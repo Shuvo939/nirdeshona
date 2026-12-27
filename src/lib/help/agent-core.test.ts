@@ -68,7 +68,7 @@ describe("knowledge base", () => {
     expect(top("how can I read offline", "en")).toBe("offline");
     expect(top("সার্টিফিকেট পাব কীভাবে", "bn")).toBe("certificate");
     expect(top("is there an android app", "en")).toBe("install");
-    expect(top("জিপিএ হিসাব করব", "bn")).toBe("tools");
+    expect(top("জিপিএ হিসাব করব", "bn")).toBe("gpa-tool");
   });
   it("has both languages and valid links in every entry", () => {
     const ids = new Set(KB.map((e) => e.id));

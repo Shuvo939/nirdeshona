@@ -83,7 +83,8 @@ function factor(s: string, i: number): Hit | null {
     } else if ((m = at(RE.caret, s, end))) {
       tex += `^{${(m[1] ?? m[2]).replace("−", "-")}}`;
       strong = true;
-    } else if (letters && s[end] === "'") {
+    } else if (letters && s[end] === "'" && !/^'(m|ll|ve|re|d|s|t)(?![A-Za-z])/.test(s.slice(end, end + 4))) {
+      // (I'm, A's: an apostrophe, not a complement.)
       // A complement is written as in the textbook and the exam: a bar over the letter or the whole bracket.
       m = /'+/y.exec(s.slice(end));
       // Only the last letter, with its index: ABCᵢ' is AB and the complement of Cᵢ.

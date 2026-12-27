@@ -1227,7 +1227,7 @@ const bn = {
         intro: "আসসালামু আলাইকুম! আমি দিশা। সাইটের যেকোনো সাহায্য, পড়ার প্রশ্ন বা একটু গল্প, যা খুশি লিখুন। বাংলা বা English, যেভাবে সুবিধা।",
         introUser: "আসসালামু আলাইকুম, {name}! আমি দিশা। আপনার অ্যাকাউন্ট, পরীক্ষা বা পড়ার প্রশ্ন লিখুন, বইয়ের ছবিও দিতে পারেন।",
         ph: "আপনার প্রশ্ন লিখুন…",
-        starters: ["আমার রেজাল্ট", "পড়ার টিপস দাও", "পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "একটা জোকস বলো", "একটা ধাঁধা দাও"],
+        starters: ["নির্দেশনায় কী কী আছে?", "পরীক্ষা কীভাবে দেব?", "একটা মজার তথ্য বলো"],
       },
       course: {
         intro: "আমি দিশা, তোমার AI শিক্ষক। এই কোর্সের যা বোঝোনি লেখো, সহজ করে বুঝিয়ে দেব।",
@@ -4672,7 +4672,7 @@ const en: Dict = {
         intro: "Hi! I'm Disha. Ask for help with the site, a study question or just a chat. Bangla or English, whichever you like.",
         introUser: "Hi {name}! I'm Disha. Ask about your account, an exam or something you're studying. You can send a photo of your book too.",
         ph: "Type your question…",
-        starters: ["My results", "Study tips", "I forgot my password", "How much is Pro?", "Tell me a joke", "Give me a riddle"],
+        starters: ["What is on Nirdeshona?", "How do I take an exam?", "Tell me a fun fact"],
       },
       course: {
         intro: "I'm Disha, your AI teacher. Write what you didn't understand in this course and I'll explain it simply.",

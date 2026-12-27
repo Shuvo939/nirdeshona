@@ -37,7 +37,7 @@ const RULES: [ChatIntent, RegExp][] = [
   ["care", /(আত্মহত্যা|মরে যেতে|মরতে চাই|বাঁচতে ইচ্ছা করে না|নিজেকে শেষ|নিজের ক্ষতি)|\b(suicid|kill myself|end my life|want to die|self[- ]?harm|hurt myself)\b/],
   ["sad", /(মন খারাপ|একা লাগ|কষ্ট লাগ|কান্না|দুঃখ|হতাশ|ভালো লাগছে না|ভালো লাগে না)|\b(sad|lonely|depressed|feel(ing)? (low|down|bad)|crying|heartbroken|mon kharap)\b/],
   ["stress", /(টেনশন|ভয় লাগ|নার্ভাস|চাপ লাগ|পরীক্ষার ভয়|পড়া মনে থাকে না|পড়তে ইচ্ছা করে না|মনোযোগ)|\b(stress|anxious|nervous|scared of (the )?exam|exam fear|can'?t focus|can'?t concentrate|no motivation to study|tension)\b/],
-  ["bored", /(বোর|বিরক্ত লাগছে|কিছু করার নেই|সময় কাটে না|গল্প কর|কথা বল আমার সাথে|আড্ডা)|\b(bored|boring|nothing to do|talk to me|let'?s chat|kotha bolo|golpo)\b/],
+  ["bored", /(বোর(িং| লাগ| হ|্ড হয়ে|$|\s)|বিরক্ত লাগছে|কিছু করার নেই|সময় কাটে না|গল্প কর|কথা বল আমার সাথে|আড্ডা)|\b(bored|boring|nothing to do|talk to me|let'?s chat|kotha bolo|golpo)\b/],
   ["joke", /(জোকস|জোক|কৌতুক|হাসাও|মজার কিছু|হাসির)|\b(joke|make me laugh|something funny|jokes)\b/],
   ["riddle", /(ধাঁধা|ধাধা)|\b(riddle|puzzle me|dhadha)\b/],
   ["fact", /(মজার তথ্য|অজানা তথ্য|জানো কি|জানেন কি|নতুন কিছু জানাও)|\b(fun fact|random fact|did you know|tell me something (new|interesting))\b/],
@@ -45,7 +45,7 @@ const RULES: [ChatIntent, RegExp][] = [
   ["motivate", /(অনুপ্রেরণা|উৎসাহ|মোটিভেশন|সাহস দাও|পারব তো|পারবো তো)|\b(motivat|inspire me|encourage me|can i do it)\b/],
   ["time", /(কয়টা বাজে|কটা বাজে|এখন সময় কত|সময় কত)|\b(what time is it|current time|time now|koyta baje)\b/],
   ["date", /(আজ কত তারিখ|আজকের তারিখ|আজ কী বার|আজ কি বার|কত তারিখ)|\b(what('?s| is) the date|today'?s date|what day is (it|today))\b/],
-  ["math", /^[\s\d০-৯+\-*/×÷().=?%^]+$|(যোগ|বিয়োগ|গুণ|ভাগ)\s*(কত|করো)|\b(calculate|what is \d)/],
+  ["math", /^[\s\d০-৯+\-*/×÷().=?%^]+$|(যোগ|বিয়োগ|গুণ|ভাগ)\s*(কত|করো)|[\d০-৯]\s*-?(এর|র)\s*[\d০-৯.]+\s*(%|শতাংশ|পার্সেন্ট)|\b(calculate|what is \d)/],
   ["capabilities", /(তুমি কী কী পার|তুমি কি পারো|তুমি কী করতে পার|তোমার কাজ কী)|\b(what can you do|how can you help|your features)\b/],
   ["compliment", /(তুমি অনেক ভালো|তুমি দারুণ|তুমি সুন্দর|ভালো লাগছে তোমার সাথে|তুমি স্মার্ট)|\b(you'?re (great|awesome|smart|nice|cool|the best)|i like you|good bot)\b/],
   ["love", /(ভালোবাস|প্রেম|বিয়ে কর|গার্লফ্রেন্ড|বয়ফ্রেন্ড|ক্রাশ)|\b(i love you|marry me|girlfriend|boyfriend|crush|date me)\b/],
@@ -94,6 +94,7 @@ const toLatin = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.i
  */
 export function evaluate(input: string): number | null {
   let s = toLatin(input.toLowerCase())
+    .replace(/(\d+(?:\.\d+)?)\s*(?:-?(?:এর|র)|er)\s*(\d+(?:\.\d+)?)\s*(?:%|শতাংশ|পার্সেন্ট|percent)/g, "($2/100*$1)")
     .replace(/(কত|হয়|=|\?|করো|what is|calculate)/g, " ")
     .replace(/যোগ/g, "+")
     .replace(/বিয়োগ/g, "-")
@@ -101,7 +102,7 @@ export function evaluate(input: string): number | null {
     .replace(/ভাগ/g, "/")
     .replace(/×/g, "*")
     .replace(/÷/g, "/")
-    .replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g, "($1/100*$2)")
+    .replace(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s*of\s*(\d+(?:\.\d+)?)/g, "($1/100*$2)")
     .replace(/\s+/g, "");
   if (!s || !/\d/.test(s) || !/^[\d+\-*/^().%]+$/.test(s) || !/[+\-*/^%]/.test(s)) return null;
   s = s.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");

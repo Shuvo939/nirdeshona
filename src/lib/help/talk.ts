@@ -649,6 +649,8 @@ export function talk(text: string, lang: Lang, lastAgent = ""): Reply | null {
 
   for (const e of ENTRIES) {
     if (words > (e.max ?? 8)) continue;
+    // "ভর্তি পরীক্ষা কবে?" and "আইসিটি পরীক্ষা আছে?" want an answer, not good wishes.
+    if (["exam_soon", "admission", "job"].includes(e.id) && /[?？]|(^|\s)(কবে|কোথায়|কত|কয়টা|সিলেবাস|when|where|syllabus)(\s|$)/i.test(text) && !/(^|\s)(কাল|কালকে|আগামীকাল|পরশু|tomorrow)(\s|$)/i.test(text)) continue;
     const m = e.re.exec(c);
     if (!m) continue;
     let reply = vary(e[lang], c);

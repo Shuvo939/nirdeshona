@@ -13,6 +13,8 @@ export type KbEntry = {
   en: { q: string; a: string };
   /** Ids of entries worth suggesting next. */
   next?: string[];
+  /** Questions that are plainly this one, tried before any scoring (tested on the cleaned message). */
+  ask?: RegExp;
 };
 
 export const KB: KbEntry[] = [
@@ -108,6 +110,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "install",
+    ask: /অ্যাপ(টা)? .{0,14}(নামাব|ডাউনলোড|ইনস্টল|আছে|কোথায়|পাব)|(install|download|is there) .{0,10}app( |$)/,
     keys: ["অ্যাপ", "এপ", "ইনস্টল", "হোম স্ক্রিন", "প্লে স্টোর", "app", "install", "home screen", "play store", "apk", "android", "iphone"],
     bn: {
       q: "নির্দেশনার অ্যাপ আছে?",
@@ -146,6 +149,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "write-blog",
+    ask: /(ব্লগ|নির্দেশনা)(ে|য়|তে)? .{0,14}(লিখ|লেখা (পাঠা|দেব|দিব|দিতে|জমা))|লেখক হ(ব|তে)|write for (the blog|nirdeshona)|become a writer/,
     keys: ["লেখক", "ব্লগ লিখ", "লেখা প্রকাশ", "পোস্ট দেব", "লিখতে চাই", "writer", "write", "blog", "publish", "post article", "contributor", "likhte chai"],
     bn: {
       q: "আমি কি নির্দেশনায় লিখতে পারি?",
@@ -210,6 +214,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "custom-quiz",
+    ask: /(নিজের|নিজে|নিজের মতো) .{0,8}(কুইজ|টেস্ট)|কুইজ (বানাব|বানাতে|তৈরি)|(make|build|create) (my own|a|your own) (quiz|test)/,
     keys: ["নিজের কুইজ", "কুইজ বানা", "প্র্যাকটিস বানা", "প্রশ্ন বাছাই", "custom quiz", "build quiz", "make quiz", "own quiz", "practice set"],
     bn: {
       q: "নিজের মতো কুইজ বানাব কীভাবে?",
@@ -272,6 +277,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "certificate",
+    ask: /(সার্টিফিকেট|সনদ)(টা|টি)? .{0,12}(কীভাবে|কিভাবে|পাব|ডাউনলোড|নামাব)|(কীভাবে|কিভাবে) .{0,12}(সার্টিফিকেট|সনদ)|(get|download) (a |my |the )?(course )?certificate/,
     keys: ["সার্টিফিকেট", "সনদ", "সনদপত্র", "যাচাই", "certificate", "certification", "verify certificate", "serial"],
     bn: {
       q: "কোর্সের সার্টিফিকেট পাব কীভাবে?",
@@ -384,6 +390,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "study-setup",
+    ask: /(শ্রেণি|ক্লাস|বিভাগ|লক্ষ্য)(টা)? .{0,14}(বদল|পরিবর্তন|পাল্ট|চেঞ্জ)|change my (class|group|goal)/,
     keys: ["শ্রেণি বদল", "বিভাগ বদল", "গ্রুপ বদল", "মানবিক", "বিজ্ঞান", "ব্যবসায়", "লক্ষ্য", "পরীক্ষার তারিখ", "কাউন্টডাউন", "পড়ার সময়", "আমার বিষয়", "class change", "group change", "change class", "my subjects", "goal", "exam date", "countdown", "study plan", "humanities", "science group", "commerce", "manobik", "biggan", "bibhag"],
     bn: {
       q: "আমার শ্রেণি, বিভাগ বা লক্ষ্য বদলাব কীভাবে?",
@@ -471,5 +478,139 @@ export const KB: KbEntry[] = [
       q: "How do I contact you?",
       a: "Fastest: write to me right here — if I can't solve it, I'll pass your question straight to our team. You can also use the [contact form](/contact); replies usually come by e-mail within one working day.",
     },
+  },
+  {
+    id: "about-site",
+    ask: /^(নির্দেশনা|nirdeshona|এই সাইট|এই ওয়েবসাইট|সাইটটা|সাইটে|নির্দেশনায়|এখানে)( টা| আসলে)? ?(কী|কি|কিসের|সম্পর্কে|নিয়ে|কী কী|কি কি)( |$)|what is (on )?nirdeshona|what is this (site|website)|tell me about nirdeshona/,
+    keys: ["নির্দেশনা কী", "নির্দেশনা সম্পর্কে", "what is nirdeshona", "about nirdeshona"],
+    bn: {
+      q: "নির্দেশনায় কী কী আছে?",
+      a: "নির্দেশনা একটা বাংলা শেখার জায়গা: স্কুল, কলেজ, ভর্তি আর চাকরির প্রস্তুতির জন্য।\n\n- [পরীক্ষা](/exams): মডেল টেস্ট, লাইভ পরীক্ষা, নিজের কুইজ, ব্যাখ্যাসহ ফল\n- [কোর্স](/courses): পাঠ, অনুশীলন আর সার্টিফিকেট\n- [রিভিশন](/dashboard/review): ভুল করা প্রশ্ন ঠিক সময়ে ফিরে আসে\n- [কমিউনিটি](/community): গ্রুপ আর নির্দেশনা ব্লগ\n- [টুলস](/tools), [সার্কুলার](/circulars) আর [ডকুমেন্টস](/documents)\n\nবেশিরভাগই ফ্রি। আমি, দিশা, সব পাতায় আছি।",
+    },
+    en: {
+      q: "What is on Nirdeshona?",
+      a: "Nirdeshona is a place to learn in Bangla and English: school, college, admission and job preparation.\n\n- [Exams](/exams): model tests, live exams, your own quizzes, results with explanations\n- [Courses](/courses): lessons, practice and certificates\n- [Revision](/dashboard/review): questions you missed come back at the right time\n- [Community](/community): groups and the Nirdeshona blog\n- [Tools](/tools), [circulars](/circulars) and [documents](/documents)\n\nMost of it is free, and I'm on every page.",
+    },
+    next: ["guest-exam", "custom-quiz", "about-founder"],
+  },
+  {
+    id: "about-founder",
+    ask: /(কে|কারা) (বানিয়েছে|বানাইছে|তৈরি করেছে|চালায়|প্রতিষ্ঠা)|(প্রতিষ্ঠাতা|মালিক) (কে|কারা)|নির্দেশনার (প্রতিষ্ঠাতা|মালিক)|who (made|built|created|owns|runs|founded)( this| the)? ?(site|website|nirdeshona)?$|founder of nirdeshona/,
+    keys: ["প্রতিষ্ঠাতা", "founder"],
+    bn: { q: "নির্দেশনা কে বানিয়েছে?", a: "নির্দেশনার প্রতিষ্ঠাতা ও পরিচালক জাহিদুল হক শুভ, ঢাকা বিশ্ববিদ্যালয়ের সমাজবিজ্ঞান বিভাগের শিক্ষার্থী। আরও পড়ুন: [আমাদের সম্পর্কে](/about)।" },
+    en: { q: "Who made Nirdeshona?", a: "Nirdeshona was founded and is run by Jahidul Haque Shuvo, Sociology, University of Dhaka. More: [About us](/about)." },
+    next: ["about-site", "contact"],
+  },
+  {
+    id: "take-exam",
+    ask: /(পরীক্ষা|টেস্ট|কুইজ) (কীভাবে|কিভাবে) (দেব|দিব|দেবো|দিবো|দেয়|শুরু)|(কীভাবে|কিভাবে) (পরীক্ষা|মডেল টেস্ট|টেস্ট) (দেব|দিব|দিতে|দেয়|শুরু)|how (do|can) i (start|take|give|sit) (an |a |the )?(exam|test|model test)/,
+    keys: ["পরীক্ষা শুরু", "start exam", "take exam"],
+    bn: { q: "পরীক্ষা কীভাবে দেব?", a: "1. [পরীক্ষা](/exams) পাতায় শ্রেণি আর বিষয় বেছে একটা পরীক্ষা খুলুন।\n2. **শুরু করুন** চাপুন; সময় তখন থেকেই চলে।\n3. উত্তর নিজে থেকে সেভ হয়, নেট চলে গেলেও হারায় না।\n4. শেষে **জমা দিন**। প্র্যাকটিসে ফল আর ব্যাখ্যা সঙ্গে সঙ্গেই।\n\nনিজের মতো প্রশ্ন চাইলে [কুইজ বানান](/exams/practice)।" },
+    en: { q: "How do I take an exam?", a: "1. On [Exams](/exams) choose your class and subject and open an exam.\n2. Press **Start**; the clock runs from then.\n3. Answers save by themselves and survive a lost connection.\n4. Press **Submit**. Practice exams show the result and explanations at once.\n\nFor your own mix of questions, [make a quiz](/exams/practice)." },
+    next: ["exam-rules", "custom-quiz", "guest-exam"],
+  },
+  {
+    id: "negative",
+    ask: /(নেগেটিভ|নেগেটিভ মার্ক|ভুল উত্তরে নম্বর|negative mark)/,
+    keys: ["নেগেটিভ মার্কিং", "negative marking"],
+    bn: { q: "নেগেটিভ মার্কিং আছে?", a: "সব পরীক্ষায় নেই। যেটায় আছে, সেখানে ভুল উত্তরে কত কাটবে তা শুরু করার আগেই পরীক্ষার পাতায় লেখা থাকে। বিসিএস নিয়মের পরীক্ষায় প্রতি ভুলে ০.৫ কাটে। উত্তর না দিলে কিছু কাটে না।" },
+    en: { q: "Is there negative marking?", a: "Not in every exam. Where there is, the exam page says how much a wrong answer costs before you start. BCS-style exams take off 0.5 for each wrong answer. A blank costs nothing." },
+    next: ["exam-rules", "bcs"],
+  },
+  {
+    id: "marking",
+    ask: /(খাতা|লিখিত (উত্তর|পরীক্ষা)).{0,24}(দেখে|দেখা|দেখায়|মূল্যায়ন|নম্বর দেয়)|(এআই|ai).{0,16}(খাতা|নম্বর|মূল্যায়ন|মার্ক)|(নম্বর|মার্ক|মূল্যায়ন|খাতা).{0,20}(ভুল (মনে|হয়েছে|দিয়েছে|এসেছে)|আপত্তি|কম (দিয়েছে|এসেছে))|(my|the) (mark|marks|score|grade)s? (is|are|seems?|looks?) wrong|how (are|is) (written )?(answers?|papers?) (marked|graded)/,
+    keys: ["খাতা দেখা", "মূল্যায়ন", "marking", "grading"],
+    bn: { q: "লিখিত উত্তর কীভাবে মূল্যায়ন হয়?", a: "- বহুনির্বাচনি, শূন্যস্থান আর সংখ্যার উত্তর নিয়ম ধরে সঙ্গে সঙ্গে মেলানো হয়।\n- লিখিত উত্তর AI দেখে প্রশ্নের নির্দিষ্ট মানদণ্ড ধরে; কোন পয়েন্ট পেয়েছেন, কোনটা বাদ গেছে, তা ফলাফলে লেখা থাকে। AI নিশ্চিত না হলে উত্তরটা শিক্ষকের কাছে যায়।\n\n**নম্বর ভুল মনে হলে** প্রশ্ন আর পরীক্ষার নামসহ [যোগাযোগ](/contact) থেকে লিখুন। কেউ দেখে নম্বর বদলালে নোটিফিকেশন পাবেন।" },
+    en: { q: "How are written answers marked?", a: "- Multiple choice, blanks and numbers are checked by rules at once.\n- Written answers are marked by AI against that question's own criteria; the result shows which points you got and which you missed. When the AI isn't sure, a teacher looks.\n\n**If a mark looks wrong**, write to us from [Contact](/contact) with the exam and question. You'll get a notification if it changes." },
+    next: ["exam-rules", "revision"],
+  },
+  {
+    id: "edit-profile",
+    ask: /(নাম|ছবি|ইউজারনেম|প্রোফাইল( ছবি| পিক)?|স্কুলের নাম|জেলা)(টা|টি)? .{0,16}(বদল|পরিবর্তন|পাল্ট|চেঞ্জ|ঠিক কর|আপলোড|দেব)|(change|edit|update|upload) (my )?(name|photo|picture|profile|username|avatar)/,
+    keys: ["নাম বদল", "ছবি বদল", "change name", "change photo"],
+    bn: { q: "নাম বা ছবি বদলাব কীভাবে?", a: "[প্রোফাইল সম্পাদনা](/dashboard/profile/edit) পাতায় নাম, ছবি, ইউজারনেম, প্রতিষ্ঠান আর পরিচিতি বদলানো যায়। শ্রেণি বা বিভাগ বদলাতে: [পড়াশোনার তথ্য](/welcome?edit)।" },
+    en: { q: "How do I change my name or photo?", a: "On [Edit profile](/dashboard/profile/edit) you can change your name, photo, username, institution and bio. For your class or group: [Study details](/welcome?edit)." },
+    next: ["study-setup", "privacy"],
+  },
+  {
+    id: "email-missing",
+    ask: /(ইমেইল|ইমেল|মেইল|মেইলে|ইমেইলে|কোড|ওটিপি|লিংক|লিঙ্ক)(ে|টা)? .{0,16}(আসছে না|আসে না|আসেনি|পাচ্ছি না|পাইনি|আসতেছে না)|(e ?mail|code|otp|link).{0,20}(not (coming|arriv|received)|isn'?t (coming|arriving)|didn'?t (come|arrive|get)|never (came|arrived))/,
+    keys: ["কোড আসছে না", "ইমেইল আসছে না", "code not coming", "no email"],
+    bn: { q: "ইমেইলে লিংক বা কোড আসছে না", a: "1. **স্প্যাম** আর **প্রমোশন** ফোল্ডার দেখুন; কয়েক মিনিট দেরিও হতে পারে।\n2. ইমেইল ঠিকানার বানান মিলিয়ে নিন।\n3. আবার পাঠান: নতুন অ্যাকাউন্টে [লগইন](/login) করার চেষ্টা করলেই নতুন লিংক যায়; পাসওয়ার্ডের জন্য [এখানে](/forgot-password)।\n4. Gmail হলে **Google দিয়ে চালিয়ে যান** চাপুন, কোনো লিংক লাগবে না।\n\nতাও না এলে বলুন \"মানুষের সাথে কথা বলতে চাই\", আমাদের দল দেখবে।" },
+    en: { q: "The email link or code isn't arriving", a: "1. Check **spam** and **promotions**; it can also take a few minutes.\n2. Check the spelling of your address.\n3. Send it again: trying to [log in](/login) to a new account sends a fresh link; for a password, use [this page](/forgot-password).\n4. With Gmail, press **Continue with Google** and no link is needed.\n\nStill nothing? Say \"talk to a person\" and our team will look." },
+    next: ["password", "signin"],
+  },
+  {
+    id: "logout",
+    ask: /(লগ ?আউট|সাইন ?আউট|log ?out|sign ?out)/,
+    keys: ["লগআউট", "logout"],
+    bn: { q: "লগ আউট করব কীভাবে?", a: "ওপরে ডান দিকে নিজের **ছবি** চাপুন, মেনুর একদম নিচে **লগ আউট**। অন্য ফোন বা কম্পিউটার থেকে বের হতে: [সেটিংস → নিরাপত্তা](/account)।" },
+    en: { q: "How do I log out?", a: "Tap your **photo** at the top right; **Log out** is at the bottom of the menu. To sign out other devices: [Settings → Security](/account)." },
+    next: ["delete-account", "password"],
+  },
+  {
+    id: "notes",
+    ask: /নোট(টা|গুলো|স)? .{0,14}(কোথায়|লিখব|রাখব|লেখা যায়|বানাব|পাব)|(where|how).{0,20}(my )?notes/,
+    keys: ["নোট লিখব", "my notes"],
+    bn: { q: "নোট কোথায় লিখব?", a: "কোর্সের পাঠে **নোট** খুলে লিখুন, পাঠের সঙ্গেই থেকে যায়। সব নোট এক জায়গায়: [আমার নোট](/dashboard/notes); সেখান থেকে সারাংশ আর কুইজও বানানো যায়।" },
+    en: { q: "Where do I write notes?", a: "Open **Notes** in a course lesson and write; it stays with that lesson. All of them are in [My notes](/dashboard/notes), where you can also make a summary or a quiz." },
+    next: ["offline", "saved-page"],
+  },
+  {
+    id: "gpa-tool",
+    ask: /(জিপিএ|সিজিপিএ|gpa|cgpa).{0,20}(হিসাব|বের|ক্যালকুলেটর|গণনা|calculat|work out)|(work out|calculate).{0,12}(gpa|cgpa)/,
+    keys: ["জিপিএ হিসাব", "gpa calculator"],
+    bn: { q: "জিপিএ হিসাব করব কীভাবে?", a: "[জিপিএ ক্যালকুলেটরে](/tools/gpa-calculator) প্রতিটি বিষয়ের গ্রেড দিন, চতুর্থ বিষয়সহ ফল বেরিয়ে আসবে। বিশ্ববিদ্যালয়ের জন্য [সিজিপিএ ক্যালকুলেটর](/tools/cgpa-calculator)।" },
+    en: { q: "How do I work out my GPA?", a: "Enter each subject's grade in the [GPA calculator](/tools/gpa-calculator); it counts the optional subject too. For university, use the [CGPA calculator](/tools/cgpa-calculator)." },
+    next: ["tools"],
+  },
+  {
+    id: "age-tool",
+    ask: /বয়স .{0,14}(হিসাব|বের|ক্যালকুলেটর|গণনা)|age calculator|(calculate|work out) my age/,
+    keys: ["বয়স হিসাব", "age calculator"],
+    bn: { q: "বয়স হিসাব করব কীভাবে?", a: "[বয়স ক্যালকুলেটরে](/tools/age-calculator) জন্মতারিখ দিন: বছর, মাস, দিন ধরে বয়স আর চাকরির বয়সসীমা মিলছে কি না, দুটোই দেখাবে।" },
+    en: { q: "How do I work out my age?", a: "Enter your date of birth in the [age calculator](/tools/age-calculator): it gives your age in years, months and days and checks a job's age limit." },
+    next: ["tools"],
+  },
+  {
+    id: "cv-tool",
+    ask: /(সিভি|বায়োডাটা|জীবনবৃত্তান্ত|রেজুমে|\bcv\b|resume|biodata).{0,16}(বানা|তৈরি|লিখব|make|create|build)|(make|create|build|write) (a |my )?(cv|resume|biodata)/,
+    keys: ["সিভি বানাব", "make cv"],
+    bn: { q: "সিভি বানাব কীভাবে?", a: "[সিভি মেকারে](/tools/cv-maker) ফর্ম পূরণ করুন, পাশে সঙ্গে সঙ্গে A4 সিভি দেখাবে; শেষে PDF নামিয়ে নিন। বাংলা আর ইংরেজি দুটোই হয়, তথ্য আপনার ফোনেই থাকে।\n\nভালো সিভিতে থাকে: যোগাযোগ, ২-৩ লাইনের পরিচিতি, শিক্ষা (নতুনটা আগে), অভিজ্ঞতা, দক্ষতা। এক-দুই পৃষ্ঠাই যথেষ্ট।" },
+    en: { q: "How do I make a CV?", a: "Fill in the form in the [CV maker](/tools/cv-maker) and watch the A4 page beside it; download the PDF at the end. It works in Bangla and English, and your details stay on your device.\n\nA good CV has contacts, a 2-3 line profile, education (latest first), experience and skills, in one or two pages." },
+    next: ["tools", "documents"],
+  },
+  {
+    id: "buy-pro",
+    ask: /(প্রো|প্ল্যান|প্যাকেজ|সাবস্ক্রিপশন).{0,12}(কীভাবে|কিভাবে)? ?(কিনব|কিনতে|নেব|নিব|চালু করব)|(বিকাশ|নগদ|রকেট|কার্ড)(ে|এ| দিয়ে)? .{0,18}(টাকা|পেমেন্ট|দেওয়া|দেব|পাঠাব)|পেমেন্ট .{0,10}(কীভাবে|কিভাবে|করব)|how (do|can) i (buy|get|pay for) (pro|a plan)|how do i pay|pay (with|by) (bkash|nagad|card)/,
+    keys: ["প্রো কিনব", "buy pro", "bkash"],
+    bn: { q: "প্রো কিনব কীভাবে?", a: "অনলাইনে (বিকাশ, নগদ, রকেট, কার্ড) টাকা দেওয়া শিগগিরই চালু হচ্ছে। তার আগে:\n\n- [প্ল্যান ও দাম](/pricing) থেকে **১৪ দিনের ফ্রি ট্রায়াল** শুরু করুন, কার্ড লাগে না আর নিজে থেকে টাকা কাটে না।\n- এখনই কিনতে চাইলে প্ল্যানের নিচে **কিনতে যোগাযোগ** চাপুন, আমাদের দল চালু করে দেবে।\n\nনির্দেশনার নামে অন্য কেউ টাকা চাইলে দেবেন না।" },
+    en: { q: "How do I buy Pro?", a: "Paying online (bKash, Nagad, Rocket, card) is coming soon. Until then:\n\n- Start the **14-day free trial** from [Plans & pricing](/pricing); no card is needed and nothing is charged by itself.\n- To buy now, use the contact button under a plan and our team will switch it on.\n\nDon't pay anyone else who asks for money in Nirdeshona's name." },
+    next: [],
+  },
+  {
+    id: "studio",
+    ask: /(নিজের|নিজে|আমার) (একটা )?(পরীক্ষা|কোর্স)( বা কোর্স)? (কীভাবে |কিভাবে )?(বানাব|তৈরি)|(শিক্ষক|টিচার) (হব|হতে|হিসেবে)|make my own (exam|course)|become a teacher/,
+    keys: ["স্টুডিও", "studio", "শিক্ষক হব"],
+    bn: { q: "নিজের পরীক্ষা বা কোর্স বানাব কীভাবে?", a: "শিক্ষক হিসেবে অনুমোদন থাকলে [স্টুডিও](/dashboard/studio)-তে প্রশ্ন, পরীক্ষা আর কোর্স বানিয়ে শিক্ষার্থীদের দিতে পারবেন। অনুমোদন না থাকলে [আমাদের সঙ্গে কাজ করুন](/work-with-us) পাতা থেকে আবেদন করুন।\n\nশুধু নিজে অনুশীলনের জন্য হলে [কুইজ বানান](/exams/practice), এখনই পারবেন।" },
+    en: { q: "How do I make my own exam or course?", a: "With an approved teacher role you can make questions, exams and courses for students in [Studio](/dashboard/studio). Without one, apply from [Work with us](/work-with-us).\n\nJust for your own practice? [Make a quiz](/exams/practice) right now." },
+    next: ["custom-quiz", "write-blog"],
+  },
+  {
+    id: "trial",
+    ask: /(ফ্রি )?ট্রায়াল(টা)? .{0,16}(কীভাবে|কিভাবে|কী|কি|কতদিন|নেব|শুরু|পাব)|(কীভাবে|কিভাবে) .{0,10}ট্রায়াল|(how|what|start).{0,20}trial( work)?/,
+    keys: ["ফ্রি ট্রায়াল", "free trial"],
+    bn: { q: "ফ্রি ট্রায়াল কীভাবে কাজ করে?", a: "[প্ল্যান ও দাম](/pricing) পাতায় **ফ্রি ট্রায়াল** চাপলেই প্রোর সব সুবিধা চালু হয়, একজন একবার পান। কার্ড লাগে না। মেয়াদ শেষে নিজে থেকেই ফ্রি প্ল্যানে ফিরে যাবেন, টাকা কাটবে না আর আপনার ফল, নোট, কোর্স সব থেকে যাবে।" },
+    en: { q: "How does the free trial work?", a: "Press **Free trial** on [Plans & pricing](/pricing) and everything in Pro is on; each person can have it once. No card is needed. When it ends you go back to Free by yourself, nothing is charged, and your results, notes and courses stay." },
+    next: ["buy-pro"],
+  },
+  {
+    id: "board-dates",
+    ask: /^(?!.*(লাইভ|live|মডেল|model)).*(বোর্ড|এসএসসি|এইচএসসি|জেএসসি|দাখিল|আলিম|ssc|hsc|board).{0,30}(রেজাল্ট|ফল|ফলাফল|রুটিন|পরীক্ষা|result|routine|exam)(র|ের|টা|s)? ?(তারিখ )?(কবে|কখন|কোথায় দেখ|দেখব|দেবে|দিবে|শুরু|date)|^(?!.*(live|model)).*when.{0,20}(ssc|hsc|board) (exam|result|routine)/,
+    keys: ["বোর্ড পরীক্ষার রুটিন", "বোর্ডের রেজাল্ট", "board result"],
+    bn: { q: "বোর্ড পরীক্ষার রুটিন বা ফল কোথায় দেখব?", a: "এসএসসি, এইচএসসি আর সমমানের পরীক্ষার তারিখ, রুটিন ও ফল শিক্ষা বোর্ড ঠিক করে, তাই আন্দাজে বলছি না। দেখুন:\n\n- **ফল:** educationboardresults.gov.bd (রোল, বোর্ড আর সাল লাগে)\n- **রুটিন ও নোটিশ:** নিজের শিক্ষা বোর্ডের ওয়েবসাইট\n\nততদিন [মডেল টেস্ট](/exams) দিয়ে প্রস্তুতি চালিয়ে যান।" },
+    en: { q: "Where are board exam dates and results?", a: "The education boards set the dates, routines and results of SSC, HSC and equal exams, so I won't guess. Look here:\n\n- **Results:** educationboardresults.gov.bd (roll, board and year)\n- **Routine and notices:** your own board's website\n\nMeanwhile, keep preparing with [model tests](/exams)." },
+    next: ["take-exam", "custom-quiz"],
   },
 ];

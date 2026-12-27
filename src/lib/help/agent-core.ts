@@ -5,6 +5,7 @@
  * help article and keep personal details out of anything that could reach an AI provider.
  */
 
+import { isBanglishWord } from "./banglish";
 import { normalize, terms } from "./search";
 
 export type Lang = "bn" | "en";
@@ -24,9 +25,10 @@ export function detectLang(text: string, fallback: Lang): Lang {
   const bn = (text.match(/[ঀ-৿]/g) ?? []).length;
   const latin = (text.match(/[a-z]/gi) ?? []).length;
   if (bn === 0 && latin === 0) return fallback;
-  if (bn >= latin) return "bn";
+  // "passive voice এর নিয়ম কী?": English terms inside a Bangla sentence stay Bangla.
+  if (bn >= latin || (text.match(/[ঀ-৿]+/g) ?? []).length >= 2) return "bn";
   const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-  const banglish = words.filter((w) => BANGLISH.has(w)).length;
+  const banglish = words.filter((w) => BANGLISH.has(w) || isBanglishWord(w)).length;
   return banglish >= 2 && banglish / words.length >= 0.25 ? "bn" : "en";
 }
 

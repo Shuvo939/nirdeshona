@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { DishaFace } from "./disha-face";
 import type { DishaAsk } from "./open-sathi";
+import { useStarters } from "./use-starters";
 
 type A = Dict["help"]["agent"];
 type Reply = { lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; error?: DishaErrorKey };
@@ -249,7 +250,8 @@ export function DishaChat({
 
   const last = msgs[msgs.length - 1];
   const lastQuestion = [...msgs].reverse().find((m) => m.from === "user")?.text ?? "";
-  const starters = place === "ictLesson" ? L.course.lessonStarters : place === "ict" ? L.course.starters : place === "read" ? L.readStarters : L.site.starters;
+  const fixed = place === "ictLesson" ? L.course.lessonStarters : place === "ict" ? L.course.starters : place === "read" ? L.readStarters : L.site.starters;
+  const starters = useStarters(status !== "loading" && msgs.length === 0, path, locale, userId, fixed);
   const iconBtn = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
   const chip = "rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
 
@@ -400,7 +402,8 @@ export function DishaChat({
             {/* First questions, or the ones that follow on from the last answer. */}
             {!busy && msgs.length === 0 && (
               <div className="flex flex-wrap gap-2 pb-2.5">
-                {starters.map((s) => (
+                {!starters && [36, 28, 44].map((w) => <span key={w} aria-hidden className="h-8.5 animate-pulse rounded-full bg-muted motion-reduce:animate-none" style={{ width: `${w / 4}rem` }} />)}
+                {starters?.map((s) => (
                   <button key={s} type="button" onClick={() => void send(s)} className={chip}>
                     {s}
                   </button>
