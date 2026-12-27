@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, ChevronDown, Gift, ShieldCheck, Sparkles, X } from "@/components/icons";
+import { Check, ChevronDown, Gift, ShieldCheck, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { TrialButton } from "@/components/pricing/trial-button";
@@ -8,7 +8,7 @@ import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { FEATURE_KEYS, FEATURES, listPlans } from "@/lib/plans";
-import { perMonth, savedPercent, termLabel } from "@/lib/plans/price";
+import { perMonth, planMonths, savedPercent, termLabel } from "@/lib/plans/price";
 import { cn, href } from "@/lib/utils";
 
 // Plans change rarely; saving a plan revalidates this page.
@@ -39,6 +39,9 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
     return limit === null ? P.noLimit : (FEATURES[k].period === "day" ? P.perDay : P.perMonthN).replace("{n}", n(limit));
   };
   const limits = pro ? FEATURE_KEYS.filter((k) => k.startsWith("ai.") && FEATURES[k].live).map((k) => ({ k, name: bn ? FEATURES[k].bn : FEATURES[k].en, free: limitOf(free, k), pro: limitOf(pro, k) })) : [];
+  // FAQ answers name the longest plan and its price from the plans themselves.
+  const longest = [...paid].sort((a, b) => (planMonths(b) ?? 0) - (planMonths(a) ?? 0))[0];
+  const fill = (text: string) => text.replace("{year}", longest ? (bn ? longest.nameBn : longest.nameEn) : "").replace("{m}", longest ? n(perMonth(longest) ?? longest.priceBdt) : "");
   const loginHref = `${href(lang, "/login")}?next=${encodeURIComponent(pricingPath)}`;
   const trialLabels = { starting: P.starting, on: P.trialOn, used: P.trialUsed, running: P.trialRunning, failed: P.failed };
 
@@ -46,7 +49,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
     <>
       <PageHero eyebrow={<Eyebrow>{P.eyebrow}</Eyebrow>} title={P.title} text={P.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: P.title }]} />
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-10 sm:gap-14">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {paid.map((p) => {
             const save = savedPercent(p);
             const monthly = perMonth(p);
@@ -55,7 +58,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                 key={p.id}
                 className={cn(
                   "relative flex flex-col rounded-3xl bg-card p-6 shadow-soft",
-                  p.featured && "dark bg-background text-foreground ring-1 ring-border lg:-my-2 lg:py-8",
+                  p.featured && "dark bg-background text-foreground ring-1 ring-border xl:-my-2 xl:py-8",
                 )}
               >
                 {p.featured && (
@@ -128,8 +131,9 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                 </li>
               ))}
             </ul>
-            {limits.length > 0 && (
-              <div className="mt-6 overflow-hidden rounded-2xl border border-border" data-ai-limits>
+          </div>
+          {limits.length > 0 && (
+              <div className="self-start overflow-hidden rounded-3xl bg-card shadow-soft" data-ai-limits>
                 <table className="w-full text-sm">
                   <thead className="bg-muted/60 text-left">
                     <tr>
@@ -150,43 +154,6 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                 </table>
               </div>
             )}
-          </div>
-          <div className="rounded-3xl bg-card p-6 shadow-soft sm:p-8">
-            <h2 className="text-xl font-bold">{P.whyTitle}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{P.whyText}</p>
-            <div className="mt-5 overflow-hidden rounded-2xl border border-border">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/60 text-left">
-                  <tr>
-                    <th className="px-3 py-2.5 font-semibold">
-                      <span className="sr-only">{lang === "en" ? "Feature" : "সুবিধা"}</span>
-                    </th>
-                    <th className="px-3 py-2.5 font-bold">{P.us}</th>
-                    <th className="px-3 py-2.5 font-semibold text-muted-foreground">{P.them}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {P.rows.map(([k, us, them]) => (
-                    <tr key={k} className="border-t border-border align-top">
-                      <td className="px-3 py-2.5 text-muted-foreground">{k}</td>
-                      <td className="px-3 py-2.5 font-semibold">
-                        <span className="inline-flex items-start gap-1.5">
-                          <Check className="mt-0.5 size-4 shrink-0 text-success" />
-                          {us}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5 text-muted-foreground">
-                        <span className="inline-flex items-start gap-1.5">
-                          <X className="mt-0.5 size-4 shrink-0 text-danger/70" />
-                          {them}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </section>
 
         <section className="mx-auto w-full max-w-3xl">
@@ -198,7 +165,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                   {q}
                   <ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" />
                 </summary>
-                <p className="mt-2 text-[15px] text-muted-foreground">{a}</p>
+                <p className="mt-2 text-[15px] text-muted-foreground">{fill(a)}</p>
               </details>
             ))}
           </div>

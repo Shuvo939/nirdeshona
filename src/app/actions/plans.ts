@@ -10,6 +10,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { creditGrants, planFeatures, plans, subscriptions } from "@/lib/db/schema";
 import { FEATURE_KEYS, isFeature } from "@/lib/plans/features";
+import { tooLong } from "@/lib/plans/price";
 
 const Id = z.uuid();
 const DAY = 86_400_000;
@@ -23,7 +24,7 @@ const PlanInput = z.object({
   descriptionEn: z.string().trim().max(400).optional(),
   priceBdt: z.coerce.number().int().min(0).max(1_000_000),
   interval: z.enum(["free", "month", "year", "lifetime"]),
-  intervalCount: z.coerce.number().int().min(1).max(10).default(1),
+  intervalCount: z.coerce.number().int().min(1).max(12).default(1),
   compareBdt: z.coerce.number().int().min(0).max(1_000_000).optional().or(z.literal("").transform(() => undefined)),
   trialDays: z.coerce.number().int().min(0).max(365),
   sort: z.coerce.number().int().min(0).max(1000),
@@ -49,6 +50,8 @@ export async function savePlan(_p: ActionState, form: FormData): Promise<ActionS
     featured: featured === "on",
     updatedAt: new Date(),
   };
+  // An older, longer plan can still be edited while it stays switched off.
+  if (tooLong(v) && (!id || active === "on")) return { fieldErrors: { intervalCount: "A plan can run for one year at most" } };
   const [clash] = await db.select({ id: plans.id }).from(plans).where(eq(plans.slug, v.slug));
   if (clash && clash.id !== id) return { fieldErrors: { slug: "This slug is taken" } };
   let planId = id;

@@ -263,7 +263,7 @@ async function compareAnswer(lang: Lang): Promise<AgentReply> {
   const rows = (Object.keys(FEATURES) as Feature[]).filter((k) => FEATURES[k].live && a[k] !== b[k]).map((k) => `| ${bn ? FEATURES[k].bn : FEATURES[k].en} | ${show(k, a[k])} | ${show(k, b[k])} |`);
   const text = bn
     ? `পরীক্ষা, ফলাফল, ব্যাখ্যা, রিভিশন, টুলস আর লেখা ফ্রিতেই আছে। প্রোতে যা বাড়ে:\n\n| | ফ্রি | প্রো |\n|---|---|---|\n${rows.join("\n")}\n\n[প্ল্যান ও দাম](/${lang}/pricing)`
-    : `Exams, results, explanations, revision, tools and articles are free. Pro adds:\n\n| | Free | Pro |\n|---|---|---|\n${rows.join("\n")}\n\n[Plans & pricing](/${lang}/pricing)`;
+    : `Exams, results, explanations, revision, tools and blog posts are free. Pro adds:\n\n| | Free | Pro |\n|---|---|---|\n${rows.join("\n")}\n\n[Plans & pricing](/${lang}/pricing)`;
   return { lang, text, suggestions: bn ? ["প্রো প্ল্যানের দাম কত?", "ফ্রি ট্রায়াল কীভাবে কাজ করে?", "প্রো কিনব কীভাবে?"] : ["How much is Pro?", "How does the free trial work?", "How do I buy Pro?"], source: "data" };
 }
 

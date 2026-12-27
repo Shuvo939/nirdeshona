@@ -9,7 +9,7 @@ continues from the first step that is not done.
 | 1 | Disha and chats always a popup on phones; the header's theme button | done (#418) |
 | 2 | No site-wide daily AI limits | done |
 | 3 | Leftover "article" wording and pages (W0) | done |
-| 4 | New plans and prices, then AI credits and packs | to do |
+| 4 | New plans and prices (4a, done), then AI credits (4b), waiting written answers (4c), packs and purchase requests (4d) | in progress |
 | 5 | Disha: feedback, reports, the admin section | to do |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
@@ -29,7 +29,11 @@ continues from the first step that is not done.
   All marking is exempt, practice too, so no result waits because of it.
 - **Step 3.** The post editor moved from `/admin/articles/…` to `/admin/blog/<id>/edit` and `/admin/blog/new`; old addresses
   redirect. Help-centre pieces are still called help articles (they were never blog posts). The table keeps its name.
+- **Step 4a.** The market comparison on `/pricing` is gone altogether: none of its rows had a source. Lifetime plans can't be
+  made either (longer than a year). `carriedDays()` turns remaining days into days of equal worth; purchase approval (4d) uses it.
 
 ## Left for Shuvo
 
 - Make the GitHub repository private (planned, not done by Claude).
+- **Pro doesn't open Pro courses or remove ads yet.** The Pro plans have no row for `courses.pro` and `ads.free` in the database, so
+  both are off, although `/pricing` promises every course. Turn them on in Admin → Plans if that is what you want.
