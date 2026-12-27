@@ -366,9 +366,9 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
       const [claimed] = await tx
         .update(examAttempts)
         .set({
-          status: graded.pending.length > 0 ? "grading" : "graded",
+          status: graded.unmarked ? "grading" : "graded",
           submittedAt: new Date(closedAt),
-          gradedAt: graded.pending.length > 0 ? null : new Date(),
+          gradedAt: graded.unmarked ? null : new Date(),
           objectiveScore: graded.objective,
           subjectiveScore: 0,
           totalScore: graded.total,
@@ -487,7 +487,8 @@ export async function recomputeAttempt(attemptId: string) {
       objective: sql<number>`coalesce(sum(${attemptAnswers.score}) filter (where ${attemptAnswers.gradedBy} = 'rule'), 0)::float`,
       subjective: sql<number>`coalesce(sum(${attemptAnswers.score}) filter (where ${attemptAnswers.gradedBy} in ('ai','teacher')), 0)::float`,
       total: sql<number>`coalesce(sum(${attemptAnswers.score}), 0)::float`,
-      pending: sql<number>`count(*) filter (where ${attemptAnswers.status} = 'pending')::int`,
+      // Waiting for the AI, or for a teacher because the AI couldn't: no mark yet. (An AI mark a teacher should check has one.)
+      pending: sql<number>`count(*) filter (where ${attemptAnswers.status} = 'pending' or (${attemptAnswers.status} = 'needs_review' and ${attemptAnswers.score} is null))::int`,
     })
     .from(attemptAnswers)
     .where(eq(attemptAnswers.attemptId, attemptId));
@@ -594,8 +595,9 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
       .set({ status: giveUp ? "failed" : "queued", lastError: message.slice(0, 500), lockedAt: null, updatedAt: new Date() })
       .where(eq(gradingJobs.id, job.id));
     if (giveUp) {
-      // Give up on AI: a teacher marks it.
-      await db.update(attemptAnswers).set({ status: "needs_review", score: 0 }).where(eq(attemptAnswers.id, answerId));
+      // Give up on AI: a teacher marks it. No mark until then (never a zero), so the attempt stays unfinished:
+      // no leaderboard, certificate, pass mark or coach counts it.
+      await db.update(attemptAnswers).set({ status: "needs_review", score: null }).where(eq(attemptAnswers.id, answerId));
       const [a] = await db.select({ attemptId: attemptAnswers.attemptId }).from(attemptAnswers).where(eq(attemptAnswers.id, answerId));
       if (a) await recomputeAttempt(a.attemptId);
       return "done";

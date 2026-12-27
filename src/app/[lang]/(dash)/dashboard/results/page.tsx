@@ -22,11 +22,12 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
   const rows = await listMyAttempts(user.id);
   const now = requestTime();
   const open = (at: Date | null) => !at || at.getTime() <= now;
-  const items = rows.map(({ attempt, title, slug, resultPublishAt, passMarks, examStatus }) => ({
+  const items = rows.map(({ attempt, title, slug, resultPublishAt, passMarks, examStatus, incomplete }) => ({
     id: attempt.id,
     title,
     slug,
     status: attempt.status,
+    incomplete,
     // A score that isn't published yet never reaches the browser.
     score: open(resultPublishAt) ? attempt.totalScore : 0,
     max: attempt.maxScore,

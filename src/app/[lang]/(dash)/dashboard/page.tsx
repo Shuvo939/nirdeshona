@@ -338,11 +338,11 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           <Empty icon={<ClipboardCheck className="size-5" />} text={t.dashboard.none} link={{ to: href(locale, "/exams"), label: t.home.startExam }} />
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
-            {attempts.slice(0, 5).map(({ attempt, title, resultPublishAt }) => {
+            {attempts.slice(0, 5).map(({ attempt, title, resultPublishAt, incomplete }) => {
               const show = attempt.status === "graded" && visible(resultPublishAt);
               const p = pct(attempt.totalScore, attempt.maxScore);
               const status =
-                attempt.status === "in_progress" ? t.exams.continue : attempt.status === "grading" || (attempt.status === "graded" && !show) ? t.dashboard.grading : null;
+                attempt.status === "in_progress" ? t.exams.continue : incomplete ? t.exams.incomplete : attempt.status === "grading" || (attempt.status === "graded" && !show) ? t.dashboard.grading : null;
               return (
                 <li key={attempt.id}>
                   <Link href={href(locale, `/exams/attempt/${attempt.id}`)} className="group flex items-center gap-4 p-4 transition hover:bg-muted/50">

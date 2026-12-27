@@ -87,6 +87,9 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const L = getDict(locale).pdf;
   const { attempt, exam } = view;
   const grading = attempt.status === "grading" || attempt.status === "submitted";
+  // The AI has done what it can and a teacher must mark the rest: the total is only what is marked so far.
+  const waiting = grading ? view.questions.filter((q) => q.status === "needs_review" && q.score == null).length : 0;
+  const incomplete = waiting > 0 && !view.questions.some((q) => q.status === "pending");
   const pct = attempt.maxScore > 0 ? Math.round((Math.max(0, attempt.totalScore) / attempt.maxScore) * 100) : 0;
   const qs = view.questions;
   const outcomes = qs.map(outcomeOf);
@@ -116,8 +119,9 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const maxTime = Math.max(1, ...qs.map((q) => q.timeSpentMs));
   const fastest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs <= b.timeSpentMs ? a : b)) : null;
   const slowest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs >= b.timeSpentMs ? a : b)) : null;
-  const passed = exam.passMarks != null ? attempt.totalScore >= exam.passMarks : null;
+  const passed = exam.passMarks != null && !grading ? attempt.totalScore >= exam.passMarks : null;
   const grade = pct >= 80 ? 0 : pct >= 65 ? 1 : pct >= 50 ? 2 : 3;
+  const verdict = grading ? (incomplete ? t.incomplete : t.gradingShort) : t.gradeLabels[grade];
   // Lifted toward white so it reads on the dark hero.
   const tone = `color-mix(in srgb, ${pct >= 80 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--danger)"} 75%, white)`;
   const pending = outcomes.filter((o) => o === "pending").length;
@@ -156,7 +160,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       id: q.id,
       no: no(i),
       outcome: outcomes[i],
-      score: q.status === "pending" ? null : (q.score ?? 0),
+      score: q.status === "pending" || q.status === "needs_review" ? (q.score ?? null) : (q.score ?? 0),
       marks: q.marks,
       timeMs: q.timeSpentMs,
       flagged: q.flagged,
@@ -215,7 +219,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
             <p className="text-xs text-white/65 sm:text-sm">{t.result}</p>
             <h1 className="mt-0.5 line-clamp-3 text-[1.05rem] font-bold leading-snug sm:text-3xl">{exam.title}</h1>
             <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold sm:text-xl" style={{ color: grading ? undefined : tone }}>
-              <Award className="size-4 sm:size-5" /> {t.gradeLabels[grade]}
+              {grading ? <Hourglass className="size-4 sm:size-5" /> : <Award className="size-4 sm:size-5" />} {verdict}
             </p>
           </div>
         </div>
@@ -254,7 +258,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                 retakeHref={extras.retakeHref}
                 labels={{ share: t.shareResult, pdf: L.button, retake: t.retake, copied: t.copied, download: t.dl.download, image: t.dl.image, imageHint: t.dl.imageHint, pdfHint: t.dl.pdfHint, print: t.dl.print }}
                 extra={
-                  mine && !grading ? (
+                  mine && (!grading || incomplete) ? (
                     <RemoveResultButton
                       id={attempt.id}
                       title={exam.title}
@@ -274,7 +278,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                     exam={exam}
                     attempt={attempt}
                     pct={pct}
-                    gradeLabel={t.gradeLabels[grade]}
+                    gradeLabel={verdict}
                     accuracy={accuracy}
                     timeMs={timeTaken}
                     rank={extras.rank}
@@ -311,7 +315,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
         )}
         {grading && (
           <p className="mt-6 flex items-center gap-2 rounded-2xl bg-white/10 p-3 text-sm">
-            <Hourglass className="size-4 shrink-0" /> {t.grading}
+            <Hourglass className="size-4 shrink-0" /> {incomplete ? t.incompleteNote.replace("{n}", formatNumber(waiting, locale)) : t.grading}
           </p>
         )}
       </section>

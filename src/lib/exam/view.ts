@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { archivedAnswers } from "./archive";
@@ -232,7 +232,17 @@ async function finishedView(row: Row, userId: string) {
 
 export async function listMyAttempts(userId: string) {
   return db
-    .select({ attempt: examAttempts, title: exams.title, slug: exams.slug, resultPublishAt: exams.resultPublishAt, passMarks: exams.passMarks, mode: exams.mode, examStatus: exams.status })
+    .select({
+      attempt: examAttempts,
+      title: exams.title,
+      slug: exams.slug,
+      resultPublishAt: exams.resultPublishAt,
+      passMarks: exams.passMarks,
+      mode: exams.mode,
+      examStatus: exams.status,
+      // An answer waits for a teacher's mark: the result is incomplete, not being graded.
+      incomplete: sql<boolean>`${examAttempts.status} = 'grading' and exists (select 1 from attempt_answers aa where aa.attempt_id = ${examAttempts.id} and aa.status = 'needs_review' and aa.score is null)`,
+    })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
     .where(and(eq(examAttempts.userId, userId), isNull(examAttempts.hiddenAt)))

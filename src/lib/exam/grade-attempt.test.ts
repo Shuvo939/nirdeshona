@@ -32,6 +32,13 @@ describe("gradeAttempt", () => {
       expect(r.rows[0]?.status).toBe("needs_review");
     }
   });
+  it("leaves an answer nobody could mark without a score, and the result unfinished", () => {
+    const manual = gradeAttempt([mcq("q1", { optionIds: ["a"] }), written("w", "an answer", "manual")], true);
+    expect(manual.rows[1]).toMatchObject({ status: "needs_review", score: null });
+    expect(manual).toMatchObject({ unmarked: true, total: 2, pending: [] });
+    expect(gradeAttempt([written("w", "an answer")], true)).toMatchObject({ unmarked: true, pending: ["w"] });
+    expect(gradeAttempt([mcq("q1", null), written("w", " ")], true).unmarked).toBe(false);
+  });
   it("marks objective answers by rules and totals them", () => {
     const r = gradeAttempt([mcq("q1", { optionIds: ["a"] }), mcq("q2", { optionIds: ["b"] }), mcq("q3", null)], false);
     expect(r.rows.map((x) => [x.status, x.score])).toEqual([
@@ -57,7 +64,7 @@ describe("gradeAttempt", () => {
 
   it("sends written answers to AI only when AI is allowed and configured", () => {
     expect(gradeAttempt([written("w", "an answer")], true).pending).toEqual(["w"]);
-    expect(gradeAttempt([written("w", "an answer")], false).rows[0]).toMatchObject({ status: "needs_review", score: 0 });
+    expect(gradeAttempt([written("w", "an answer")], false).rows[0]).toMatchObject({ status: "needs_review", score: null });
     expect(gradeAttempt([written("w", "an answer", "manual")], true).rows[0].status).toBe("needs_review");
     expect(gradeAttempt([written("w", "   ")], true).rows[0].status).toBe("unanswered");
   });

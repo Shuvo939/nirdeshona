@@ -72,7 +72,8 @@ export async function entriesForStaff(examId: string) {
     from competition_entries e
     join users u on u.id = e.user_id
     left join lateral (
-      select a.total_score, a.max_score, a.status from exam_attempts a
+      -- No score while an answer still waits for its mark.
+      select case when a.status = 'graded' then a.total_score end as total_score, a.max_score, a.status from exam_attempts a
       where a.exam_id = e.exam_id and a.user_id = e.user_id
       order by (a.status = 'graded') desc, a.total_score desc limit 1
     ) b on true
