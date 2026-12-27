@@ -1,5 +1,5 @@
-import { CardsSkeleton } from "@/components/ui/skeleton";
+import { ToolsRouteSkeleton } from "@/components/ui/route-skeleton";
 
 export default function Loading() {
-  return <CardsSkeleton />;
+  return <ToolsRouteSkeleton />;
 }

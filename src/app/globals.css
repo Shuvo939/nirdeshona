@@ -1135,8 +1135,9 @@ body { --page: var(--canvas); background: var(--page); }
   [data-side-shell]:has([data-side-right]) > div > [data-side-footer] { display: none; }
   body:has([data-side-shell]) :is([data-site-header], [data-social-header]) > div { max-width: none; padding-inline: 1.5rem; }
 
-  /* Dashboard: each page's hero is a rounded card, and everything below lines up with its edges. */
-  .dash-main > section:first-child:not([data-cover]) {
+  /* Dashboard: each page's hero is a rounded card, and everything below lines up with its edges.
+     (React puts a <template> before a skeleton that arrives with the first HTML.) */
+  .dash-main > :is(section:first-child, template:first-child + section):not([data-cover]) {
     --page: var(--card);
     margin-bottom: 1.5rem;
     border-radius: 1.5rem;
@@ -1145,8 +1146,8 @@ body { --page: var(--canvas); background: var(--page); }
     box-shadow: var(--elev-card);
   }
   .dash-main > section[data-cover] { max-width: none; margin-bottom: 1.5rem; padding: 0; }
-  .dash-main > section:first-child:not([data-cover]) > div:last-child { max-width: none; padding: 1.5rem 1.75rem; }
-  .dash-main > section:first-child ~ div:not(.fixed) { max-width: none; padding-inline: 0; }
+  .dash-main > :is(section:first-child, template:first-child + section):not([data-cover]) > div:last-child { max-width: none; padding: 1.5rem 1.75rem; }
+  .dash-main > :is(section:first-child, template:first-child + section) ~ div:not(.fixed) { max-width: none; padding-inline: 0; }
 
   /* The widest page column is as wide as the header, so both start on the same line. */
   main { --container-6xl: 80rem; }

@@ -1,5 +1,5 @@
-import { ListSkeleton } from "@/components/ui/skeleton";
+import { LeaderboardSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <ListSkeleton />;
+  return <LeaderboardSkeleton />;
 }

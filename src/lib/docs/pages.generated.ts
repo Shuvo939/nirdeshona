@@ -560,6 +560,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "পাতা-খোলার-সময়ের-ছাঁচ",
+    "text": "পাতা খোলার সময়ের ছাঁচ"
+   },
+   {
+    "depth": 3,
     "id": "ফলাফলের-পাতায়-চ্যাট",
     "text": "ফলাফলের পাতায় চ্যাট"
    },
@@ -1913,6 +1918,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "loading-placeholders",
+    "text": "Loading placeholders"
    },
    {
     "depth": 3,
