@@ -21,6 +21,9 @@ export function estimateCost(model: string, inputTokens = 0, outputTokens = 0): 
   return (inputTokens * p.inPerM + outputTokens * p.outPerM) / 1_000_000;
 }
 
+/** Workers AI: US$ per 1,000 neurons (developers.cloudflare.com/workers-ai/platform/pricing). */
+export const neuronCost = (neurons: number) => (neurons * 0.011) / 1000;
+
 /** Work that never waits for the optional monthly limit: marking and safety. */
 export const isAlwaysOn = (feature: string) => feature === "grading" || feature.startsWith("moderation");
 

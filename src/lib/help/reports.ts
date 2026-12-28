@@ -271,7 +271,7 @@ export async function draftFix(id: string): Promise<string[] | null> {
     user: JSON.stringify({ question: r.question, reported_answer: r.answer.slice(0, 3000), readers: said.filter((x) => x.comment || x.expected) }),
     maxOutputTokens: 1500,
     temperature: 0.3,
-    feature: "support",
+    feature: "disha-draft",
   }).catch(() => null);
   if (!out) return null;
   try {

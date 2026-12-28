@@ -107,7 +107,7 @@ src/lib/syllabus/            levels, subjects and the paper/chapter/topic tree (
 src/lib/exam/                service.ts (start/save/submit/grade/maintenance), view.ts (what pages may show)
 src/lib/institutions/        schools/coaching centres: create, join by student/teacher code, members, linked quizzes, results
 src/lib/grading/             rules.ts (deterministic), ai-grader.ts (prompt + validation), normalize.ts (Bangla-aware)
-src/lib/ai/                  provider layer with fallback
+src/lib/ai/                  provider layer; which model does which job (tasks.ts)
 src/lib/email/               provider layer (Resend; more providers plug in here), English-only template (detail/list cards), idempotent log
 src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
 src/lib/content/queries.ts   read queries for public pages
@@ -319,7 +319,18 @@ every run also re-syncs the pool to the current size. Needs `CF_HYPERDRIVE_TOKEN
 the database still resizes and the Autopilot tab says the pool isn't managed. Why: the 20k load tests stalled at
 Hyperdrive's default pool (60) with the database half idle — start p95 10 s.
 
-Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, errors; no prompt text) for
+**Which AI does which job** is one table, `lib/ai/tasks.ts` (key = the call's `feature`): the order of models, timeout, ceilings per
+call and which providers the owner may choose. Only Gemini and Cloudflare Workers AI are in use. Help about the site and
+comment translation go to Workers `gpt-oss-20b`, then Gemini; safety checks to Workers `llama-4-scout`; everything else is Gemini,
+and marking can't be given to Workers. The owner changes the first model in Admin → AI tasks (`ai_tasks`, one press back); a choice
+is tried once before it is saved, and written samples (`lib/ai/samples.ts`, also `scripts/ai/task-eval.mts`) show whether a model passes:
+95% through the checks, 90% within 6 seconds. A caller's `accept(text)` checks a reply in code; one that fails goes to the next model.
+Rest after a limit is per model; only trouble with the Cloudflare account rests all of Workers AI. HTTP 410 (retired) rests the
+model for a day and shows a warning there. A reply with only reasoning is a failure, and reasoning is never shown.
+The free jobs have a daily number per person (`lib/ai/free-use.ts`, Settings → Free AI use); kept answers aren't counted, and a guest is
+a keyed hash of address and browser. Someone in distress is answered by our own words before any model, limit or closed topic.
+
+Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, neurons, errors; no prompt text) for
 /admin/usage → AI; callers that must not wake the database pass `log: false`. `ai_calls.payer` says whose key paid;
 only `platform` rows count towards the limits. **The site has no daily AI limit**: cost is controlled per member (their plan),
 so a busy day never closes the AI for everyone. Two brakes exist, both off (0) by default, in Admin → Settings → AI budget:

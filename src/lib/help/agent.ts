@@ -2,7 +2,8 @@ import "server-only";
 
 import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { AiBudgetError, completeJson, taskReady } from "@/lib/ai";
+import type { FreeTurn } from "@/lib/ai/free-use";
 import { myCertificates, myCourses, listCourses } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { exams, helpSearches } from "@/lib/db/schema";
@@ -14,9 +15,10 @@ import { FEATURES, type Feature } from "@/lib/plans/features";
 import { listOpenExams } from "@/lib/content/queries";
 import { search as siteSearch } from "@/lib/search";
 
+import { answerPrompt, chatPrompt, HELP_PROMPT, readAnswer, readChat, type HelpAsk, type HelpReply } from "./ai-prompts";
 import { followUps, selfKind, wantsCircular, wantsThing, wantsWriting } from "./ask";
 import { fromBanglish } from "./banglish";
-import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, stripPersonal, taka, type Lang } from "./agent-core";
+import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, taka, type Lang } from "./agent-core";
 import { chatIntent, chatReply, vary } from "./chat";
 import { knowledgeAnswer } from "./knowledge";
 import { clean, isRemark, keepTalking, talk } from "./talk";
@@ -33,14 +35,11 @@ import { STUDY, starters } from "./starters";
  * site data (plans and prices, upcoming live exams) → the agent's knowledge (kb.ts) and the help
  * articles → the site's own articles, courses, exams and documents. Only when none of that fits a
  * real question does it ask an AI model, with the matching help text as its only source, the
- * reader's personal details removed and a daily cap (Admin → Settings → AI budget → support).
+ * reader's personal details removed and a daily number per person (Admin → Settings → Free AI use).
  * Before any AI call it looks in its learned answers (learned.ts): a question answered once by AI
  * — or written by an editor — is answered from there, in one of several versions, with no AI call.
  */
 type AiOut = { versions: string[]; provider: string; model: string };
-const VERSIONS = 3;
-/** Changes with the prompts below. */
-const CHAT_VERSION = "disha-chat.v1";
 
 export type AgentTurn = { role: "user" | "agent"; text: string };
 export type AgentCard = { title: string; href: string; sub?: string | null };
@@ -62,7 +61,7 @@ export type AgentReply = {
   why?: string;
 };
 /** From the admin or the owner's settings, not from the reader. */
-export type AgentTune = { /** lib/help/behaviour-rules mannerNote */ manner?: string; /** Say where AI would answer instead of asking it (a test). */ noAi?: boolean; /** The plan a test reader has. */ plan?: "free" | "pro" };
+export type AgentTune = { /** lib/help/behaviour-rules mannerNote */ manner?: string; /** Say where AI would answer instead of asking it (a test). */ noAi?: boolean; /** The plan a test reader has. */ plan?: "free" | "pro"; /** Counts a free AI answer (lib/ai/free-use); none in a test. */ free?: FreeTurn };
 const WOULD_ASK: AiOut = { versions: ["(AI would write this answer.)"], provider: "none", model: "not asked" };
 
 export const AGENT_NAME = { bn: "দিশা", en: "Disha" } as const;
@@ -395,78 +394,36 @@ function relevantCards(message: string, cards: AgentCard[]): AgentCard[] {
 
 /* -------------------------------------------------------------- AI (rare) */
 
-async function aiAnswer(message: string, lang: Lang, context: Doc[], tune?: AgentTune): Promise<AiOut | null> {
-  if (tune?.noAi) return WOULD_ASK;
-  if (configuredProviders().length === 0) return null;
-  const facts = context
-    .slice(0, 4)
-    .map((d, i) => `[${i + 1}] ${d.title}\n${d.body.slice(0, 900)}`)
-    .join("\n\n");
-  const system = [
-    `You are Disha, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, community groups and tools.`,
-    `Answer in ${lang === "bn" ? "natural, warm Bangla" : "clear, friendly English"}, in at most 120 words of Markdown.`,
-    `Write ${VERSIONS} versions of the answer with the same facts but different wording and openings, so a repeat question doesn't get the same words.`,
-    ...(tune?.manner ? [tune.manner] : []),
-    `Use ONLY the facts below. If they don't answer the question, set "found" to false — never invent features, prices, dates or policies.`,
-    `Never claim to be a human. Don't ask for passwords or personal details. Links must be site paths from the facts.`,
-    `Reply as JSON: {"found": boolean, "answers": string[]}.`,
-    `FACTS:\n${facts || "(none)"}`,
-  ].join("\n");
+/** Asks for a reply until one passes its checks (Workers AI or Gemini, lib/ai/tasks); null when none does. */
+async function askAi(feature: "support" | "chat", ask: HelpAsk, read: (text: string) => HelpReply): Promise<AiOut | null> {
+  let good: HelpReply | null = null;
   try {
-    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 1300, temperature: 0.5, feature: "support" });
-    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { found?: boolean; answers?: unknown; answer?: unknown };
-    const versions = toVersions(parsed.answers ?? parsed.answer, 10);
-    return parsed.found && versions.length ? { versions, provider: r.provider, model: r.model } : null;
+    const r = await completeJson({ ...ask, feature, accept: (text) => ((good = read(text)).ok ? null : good.why) });
+    const v = good as HelpReply | null;
+    return v?.ok && v.found && v.versions.length ? { versions: v.versions, provider: r.provider, model: r.model } : null;
   } catch (err) {
-    if (!(err instanceof AiBudgetError)) console.warn("[help agent] ai", err instanceof Error ? err.message : err);
+    if (!(err instanceof AiBudgetError)) console.warn(`[help agent] ${feature}`, err instanceof Error ? err.message : err);
     return null;
   }
+}
+
+/** A question about the site, answered only from the help texts given. */
+async function aiAnswer(message: string, lang: Lang, context: Doc[], tune?: AgentTune): Promise<AiOut | null> {
+  if (tune?.noAi) return WOULD_ASK;
+  if (!taskReady("support") || (tune?.free && !(await tune.free.take()))) return null;
+  return askAi("support", answerPrompt(message, lang, context, tune?.manner), (text) => readAnswer(text, lang, context, message));
 }
 
 /**
  * Disha as a study companion when nothing on the site answers: general knowledge and friendly
- * conversation, short and warm, varied (higher temperature). Never states Nirdeshona facts (prices,
- * rules, dates) — those come only from the site's own data above. Personal details removed; the
- * same daily AI cap as every support answer.
+ * conversation, short and warm. Never states Nirdeshona facts (prices, rules, dates): those come only
+ * from the site's own data above.
  */
 async function aiChat(message: string, lang: Lang, history: AgentTurn[], tune?: AgentTune): Promise<AiOut | null> {
-  if (tune?.noAi && message.trim().split(/\s+/).length > 1) return WOULD_ASK;
-  if (configuredProviders().length === 0) return null;
-  const words = message.trim().split(/\s+/).length;
-  if (words < 2) return null;
-  const recent = history
-    .slice(-6)
-    .map((h) => `${h.role === "user" ? "Student" : "Disha"}: ${stripPersonal(h.text).slice(0, 300)}`)
-    .join("\n");
-  const system = [
-    `You are Disha, a warm, cheerful study companion on Nirdeshona, a Bangladeshi learning site for school, college, admission and job-exam students.`,
-    `Reply in ${lang === "bn" ? "natural, friendly Bangla (চলিত ভাষা)" : "clear, friendly English"}, in at most 110 words of Markdown. Vary your wording; a light emoji is fine.`,
-    tune?.manner ?? "",
-    `You may explain study topics (science, maths, languages, Bangladesh, general knowledge) simply and correctly, and chat kindly about everyday things.`,
-    `Never state facts about Nirdeshona itself (prices, plans, rules, dates, features) — say the support chat can check those. Never claim to be human.`,
-    `Don't ask for personal details. Refuse anything harmful, sexual or hateful politely. If the student seems in distress, be caring and suggest talking to someone they trust or calling 999 in an emergency.`,
-    `If you are not sure of a fact, say so instead of guessing.`,
-    `Write ${VERSIONS} versions of the reply, each correct and complete, with different wording and openings.`,
-    `Reply as JSON: {"answers": string[]}.`,
-    recent ? `RECENT CHAT:\n${recent}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
-  try {
-    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 1200, temperature: 0.85, feature: "support" });
-    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { answers?: unknown; answer?: unknown };
-    const versions = toVersions(parsed.answers ?? parsed.answer, 4);
-    return versions.length ? { versions, provider: r.provider, model: r.model } : null;
-  } catch (err) {
-    if (!(err instanceof AiBudgetError)) console.warn("[help agent] chat", err instanceof Error ? err.message : err);
-    return null;
-  }
-}
-
-/** The model's versions as clean strings (an old single "answer" still works). */
-function toVersions(v: unknown, min: number): string[] {
-  const list = Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
-  return [...new Set(list.filter((x): x is string => typeof x === "string").map((x) => x.trim()).filter((x) => x.length > min))].slice(0, 5);
+  if (message.trim().split(/\s+/).length < 2) return null;
+  if (tune?.noAi) return WOULD_ASK;
+  if (!taskReady("chat") || (tune?.free && !(await tune.free.take()))) return null;
+  return askAi("chat", chatPrompt(message, lang, history, tune?.manner), (text) => readChat(text, lang));
 }
 
 /**
@@ -614,7 +571,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     if (chat) {
       await note(lang, message, 1);
       const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
-      return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai", model: chat.model, version: CHAT_VERSION };
+      return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai", model: chat.model, version: HELP_PROMPT };
     }
   }
 
@@ -631,7 +588,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     if (ai) {
       await note(lang, message, 1);
       const text = await fromAi(ai, { message, lang, standalone, kind: "help" });
-      return { lang, text: localiseLinks(text, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai", model: ai.model, version: CHAT_VERSION };
+      return { lang, text: localiseLinks(text, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai", model: ai.model, version: HELP_PROMPT };
     }
   }
   // 6. A friendly general answer (study questions, everyday chat): the AI as a study companion,
@@ -640,10 +597,19 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   if (chat) {
     await note(lang, message, 1);
     const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
-    return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai", model: chat.model, version: CHAT_VERSION };
+    return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai", model: chat.model, version: HELP_PROMPT };
   }
   await note(lang, message, 0);
   if (remark) return { lang, ...keepTalking(lang, seed), source: "chat" };
+  // Today's free AI answers are used up: say so, and offer people instead.
+  if (tune?.free?.over)
+    return {
+      lang,
+      text: lang === "bn" ? "আজ আমার AI দিয়ে দেওয়া ফ্রি উত্তরগুলো শেষ, কাল আবার পাবেন। সাইটের সাহায্য, আপনার ফলাফল আর সাধারণ প্রশ্নের উত্তর এখনো দিতে পারব। জরুরি হলে নিচের ফর্মে আমাদের দলকে লিখুন।" : "My free AI answers for today are used up; you'll have new ones tomorrow. I can still help with the site, your results and common questions. If it can't wait, write to our team below.",
+      handoff: true,
+      suggestions: [],
+      source: "fallback",
+    };
   if (!aboutSite && !viewer)
     return {
       lang,

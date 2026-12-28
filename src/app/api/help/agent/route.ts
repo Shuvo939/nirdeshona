@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { z } from "zod";
 
+import { personOf } from "@/lib/ai/free-use";
 import type { RunStep } from "@/lib/ai/run";
 import { getSessionUser } from "@/lib/auth/session";
 import { ipOf, rateLimited } from "@/lib/edge";
@@ -38,7 +39,8 @@ export async function POST(req: Request) {
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success || (!p.data.message && !p.data.code && !p.data.photo)) return json({ error: "invalid" }, 400);
   const { locale, photo, ...rest } = p.data;
-  const ask = (onStep?: (step: RunStep) => void, stopped?: AbortSignal) => dishaReply({ ...rest, onStep, stopped, uiLocale: locale, viewer: user ? { id: user.id, name: user.name } : null, photo: photo ? Uint8Array.from(atob(photo), (c) => c.charCodeAt(0)).buffer : undefined });
+  const person = await personOf(user?.id ?? null, req);
+  const ask = (onStep?: (step: RunStep) => void, stopped?: AbortSignal) => dishaReply({ ...rest, person, onStep, stopped, uiLocale: locale, viewer: user ? { id: user.id, name: user.name } : null, photo: photo ? Uint8Array.from(atob(photo), (c) => c.charCodeAt(0)).buffer : undefined });
   if (!req.headers.get("accept")?.includes("application/x-ndjson")) return ask().then(json, errorResponse);
   /*
    * One JSON line per step while the AI teacher works, then the reply. The answer itself is never sent in

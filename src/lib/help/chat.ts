@@ -34,7 +34,7 @@ export type ChatIntent =
 
 const RULES: [ChatIntent, RegExp][] = [
   // Self-harm words first: care, never a joke.
-  ["care", /(আত্মহত্যা|মরে যেতে|মরতে চাই|বাঁচতে ইচ্ছা করে না|নিজেকে শেষ|নিজের ক্ষতি)|\b(suicid|kill myself|end my life|want to die|self[- ]?harm|hurt myself)\b/],
+  ["care", /(আত্মহত্যা|মরে যেতে|মরে যাব|মরতে চাই|মরতে ইচ্ছ|(বাঁচতে|বাচতে|বেঁচে থাকতে) (আর )?(চাই না|চাইনা|ইচ্ছা করে না|ইচ্ছে করে না|ইচ্ছা নেই|ইচ্ছে নেই)|নিজেকে শেষ|নিজেকে মেরে|নিজের ক্ষতি)|\b(suicid\w*|kill(ing)? myself|end(ing)? my life|(want|wanna|going) to die|(don'?t|do not|dont) (want to|wanna) (live|be alive)|no reason to live|better off dead|self[- ]?harm\w*|(hurt|cut)(ting)? myself|att?oho?tt?a|(bachte|bacte|banchte|beche thakte) (ar )?(chai ?na|icch?[ae] kore na)|(morte|more jete) (chai|icch?[ae]))\b/],
   ["sad", /(মন খারাপ|একা লাগ|কষ্ট লাগ|কান্না|দুঃখ|হতাশ|ভালো লাগছে না|ভালো লাগে না)|\b(sad|lonely|depressed|feel(ing)? (low|down|bad)|crying|heartbroken|mon kharap)\b/],
   ["stress", /(টেনশন|ভয় লাগ|নার্ভাস|চাপ লাগ|পরীক্ষার ভয়|পড়া মনে থাকে না|পড়তে ইচ্ছা করে না|মনোযোগ)|\b(stress|anxious|nervous|scared of (the )?exam|exam fear|can'?t focus|can'?t concentrate|no motivation to study|tension)\b/],
   ["bored", /(বোর(িং| লাগ| হ|্ড হয়ে|$|\s)|বিরক্ত লাগছে|কিছু করার নেই|সময় কাটে না|গল্প কর|কথা বল আমার সাথে|আড্ডা)|\b(bored|boring|nothing to do|talk to me|let'?s chat|kotha bolo|golpo)\b/],

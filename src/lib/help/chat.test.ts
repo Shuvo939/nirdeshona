@@ -6,6 +6,8 @@ describe("everyday chat", () => {
   it("puts care first, whatever the length", () => {
     expect(chatIntent("আমি আর বাঁচতে ইচ্ছা করে না")).toBe("care");
     expect(chatIntent("sometimes I want to die before exams and I don't know what to do about all of it anymore")).toBe("care");
+    for (const t of ["আমি আর বাঁচতে চাই না", "বেঁচে থাকতে ইচ্ছে করে না", "ami ar bachte chai na", "amar more jete icche kore", "I don't want to live anymore", "thinking about suicide", "I keep cutting myself"]) expect(chatIntent(t), t).toBe("care");
+    for (const t of ["how do cells die", "I want to live in Dhaka", "আমি বাঁচাতে চাই সময়", "cut the paper myself"]) expect(chatIntent(t), t).not.toBe("care");
     expect(chatReply("care", "", "bn").text).toContain("৯৯৯");
   });
 

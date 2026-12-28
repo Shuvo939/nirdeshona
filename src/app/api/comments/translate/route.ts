@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { personOf } from "@/lib/ai/free-use";
+import { getSessionUser } from "@/lib/auth/session";
 import { translateComments } from "@/lib/community/translate";
 import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
@@ -18,7 +20,8 @@ export async function POST(req: Request) {
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return json({ error: "invalid" }, 400);
   try {
-    return json({ translations: await translateComments(body.data.ids, body.data.to) });
+    const user = await getSessionUser();
+    return json(await translateComments(body.data.ids, body.data.to, await personOf(user?.id ?? null, req)));
   } catch (err) {
     console.error("[translate]", err instanceof Error ? err.message : err);
     return json({ translations: {} }, 503);

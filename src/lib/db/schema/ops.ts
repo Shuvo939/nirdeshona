@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -144,6 +144,8 @@ export const aiCalls = pgTable(
     latencyMs: integer().notNull().default(0),
     inputTokens: integer(),
     outputTokens: integer(),
+    // Workers AI is billed in neurons, not tokens.
+    neurons: real(),
     // A later provider answered after this one failed (or this one answered after another failed).
     fallback: boolean().notNull().default(false),
     // Quota or rate limit: the provider rests until then.

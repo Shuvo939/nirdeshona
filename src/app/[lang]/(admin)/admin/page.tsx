@@ -293,7 +293,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                 ["Email (Resend) — sign-up, reset, codes", emailConfigured()],
                 ["Google sign-in", googleEnabled()],
                 ["Staff 2-step codes", emailConfigured()],
-                ["Workers AI (translation backup)", workersAiAvailable()],
+                ["Workers AI (Disha's help, comment translation, safety)", workersAiAvailable()],
               ] as const
             ).map(([label, on]) => (
               <p key={label} className="flex items-center gap-2">

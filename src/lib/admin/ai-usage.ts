@@ -20,6 +20,7 @@ export type AiUsage = {
     p95Ms: number | null;
     inputTokens: number;
     outputTokens: number;
+    neurons: number;
     lastError: string | null;
     lastErrorAt: string | null;
     restUntil: string | null;
@@ -50,6 +51,7 @@ export async function aiUsage(days = 30): Promise<Source<AiUsage>> {
                (percentile_cont(0.95) within group (order by latency_ms) filter (where ok))::int as p95_ms,
                coalesce(sum(input_tokens), 0)::bigint as input,
                coalesce(sum(output_tokens), 0)::bigint as output,
+               coalesce(sum(neurons), 0)::float8 as neurons,
                max(rest_until) as rest_until,
                (array_agg(error order by created_at desc) filter (where not ok))[1] as last_error,
                max(created_at) filter (where not ok) as last_error_at
@@ -86,6 +88,7 @@ export async function aiUsage(days = 30): Promise<Source<AiUsage>> {
           p95Ms: p.p95_ms == null ? null : Number(p.p95_ms),
           inputTokens: Number(p.input),
           outputTokens: Number(p.output),
+          neurons: Number(p.neurons),
           restUntil: iso(p.rest_until),
           lastError: (p.last_error as string) ?? null,
           lastErrorAt: iso(p.last_error_at),

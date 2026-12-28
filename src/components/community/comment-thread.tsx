@@ -73,6 +73,7 @@ export type ThreadLabels = ReactorLabels & {
   seeTranslation: string;
   translating: string;
   translateFailed: string;
+  translateLimit: string;
   viewMore: string;
   joinPrompt: string;
   signIn: string;
@@ -691,8 +692,8 @@ export function CommentThread({
     async (id: string) => {
       setTranslating((s) => new Set(s).add(id));
       const res = await fetch("/api/comments/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids: [id], to: locale }) })
-        .then((r) => r.json() as Promise<{ translations: Record<string, string> }>)
-        .catch(() => ({ translations: {} as Record<string, string> }));
+        .then((r) => r.json() as Promise<{ translations: Record<string, string>; limited?: boolean }>)
+        .catch(() => ({ translations: {} as Record<string, string>, limited: false }));
       setTranslating((s) => {
         const n = new Set(s);
         n.delete(id);
@@ -702,9 +703,9 @@ export function CommentThread({
       if (text) {
         setItems((prev) => prev && prev.map((c) => (c.id === id ? { ...c, translation: text } : c)));
         setOriginal((s) => new Set(s).add(id));
-      } else toast(L.translateFailed);
+      } else toast(res.limited ? L.translateLimit : L.translateFailed);
     },
-    [locale, L.translateFailed],
+    [locale, L.translateFailed, L.translateLimit],
   );
 
   // Deep links: #comment-<id> opens its thread, scrolls to it and highlights it for a moment.
