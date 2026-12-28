@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ToolShell } from "@/components/study/kit/shell";
-import { ToolView } from "@/components/study/kit/tool-view";
+import { CoachDesk } from "@/components/study/coach/desk";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -23,7 +23,7 @@ export default async function CoachPage({ params }: PageProps<"/[lang]/study/coa
   const data = await deskData("coach", lang, user?.id ?? null);
   return (
     <ToolShell lang={lang} tool="coach" title={L.title} text={L.text}>
-      <ToolView data={data} />
+      <CoachDesk data={data} />
     </ToolShell>
   );
 }

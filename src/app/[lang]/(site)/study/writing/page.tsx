@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ToolShell } from "@/components/study/kit/shell";
-import { ToolView } from "@/components/study/kit/tool-view";
+import { WritingDesk } from "@/components/study/writing/desk";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -23,7 +23,7 @@ export default async function WritingPage({ params, searchParams }: PageProps<"/
   const data = await deskData("writing", lang, user?.id ?? null, { run: typeof sp.run === "string" ? sp.run : undefined });
   return (
     <ToolShell lang={lang} tool="writing" title={L.title} text={L.text} history={user ? "writing" : undefined} keeps={data.keeps}>
-      <ToolView data={data} />
+      <WritingDesk data={data} />
     </ToolShell>
   );
 }

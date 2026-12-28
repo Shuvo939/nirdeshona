@@ -19,7 +19,7 @@ continues from the first step that is not done.
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | done |
 | 8 | Cost per call, tokens, alerts, the AI cost page | done |
 | 8a | Groups in the right sidebar on computers (new request, 28 Dec) | done |
-| 8b | Every AI tool inside Disha (new request, 28 Dec) | in progress (branch `disha-one-place`) |
+| 8b | Every AI tool inside Disha (new request, 28 Dec) | done |
 | 8a+ | Exams page: tab card, sorts of paper, load on scroll (new request, 28 Dec) | done |
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | to do |
 | 9 | One's own AI | to do |
@@ -86,3 +86,6 @@ continues from the first step that is not done.
   It states wrong general facts (the length of the Liberation War, three different ways), and so did the 120b model, so Disha's everyday talk and
   general knowledge (`chat`) stays with Gemini. m2m100 is gone; its translations are made again when next asked for. The care answer for someone in
   distress now also knows more ways of saying it, and comes before everything else.
+
+- **Step 8b.** The tools keep their own addresses (search engines, history, shared links); Disha opens the same component. The mode follows what is given (a
+  photo, a PDF, a long text, words such as "routine"), and Disha only suggests a tool, she never opens one by herself. Picking a model waits for step 9.

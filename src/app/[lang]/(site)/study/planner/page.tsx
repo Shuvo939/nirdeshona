@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ToolShell } from "@/components/study/kit/shell";
-import { ToolView } from "@/components/study/kit/tool-view";
+import { PlannerDesk } from "@/components/study/planner/desk";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -23,7 +23,7 @@ export default async function StudyPlannerPage({ params, searchParams }: PagePro
   const data = await deskData("planner", lang, user?.id ?? null, { d: typeof sp.d === "string" ? sp.d : undefined });
   return (
     <ToolShell lang={lang} tool="planner" title={L.title} text={L.text}>
-      <ToolView data={data} />
+      <PlannerDesk data={data} />
     </ToolShell>
   );
 }

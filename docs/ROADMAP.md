@@ -26,8 +26,8 @@ table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are t
 | 8 | AI cost of every call, cost page, alerts, live marking first | done, live (#441) |
 | 8a | Community groups in the right sidebar on computers | done, live (#442) |
 | 8a+ | Exams page: class, group and subject in one tab card, sorts of paper (board, creative, model test …) read from the exam itself (`lib/exam/kinds.ts`), 12 cards then load on scroll; community rules above the groups | done, live (#443) |
-| 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | **in progress**, branch `disha-one-place` |
-| 8c | Pages in order: "Your groups" / "More groups" tabs, search beside "For you", courses page with the exams page's filter | to do |
+| 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | done (branch `disha-one-place`); choosing a model by name comes with 9, when there is a real choice |
+| 8c | Pages in order: "Your groups" / "More groups" tabs, search beside "For you", courses page with the exams page's filter | **next**, branch `page-order` |
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | to do |
 | 10 | `grade-v2` and the model test | half built on branch `model-test`; its migration number must follow the latest |
 | 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | to do |

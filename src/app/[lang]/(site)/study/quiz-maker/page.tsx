@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ToolShell } from "@/components/study/kit/shell";
-import { ToolView } from "@/components/study/kit/tool-view";
+import { QuizDesk } from "@/components/study/quiz/desk";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -23,7 +23,7 @@ export default async function QuizMakerPage({ params, searchParams }: PageProps<
   const data = await deskData("quiz", lang, user?.id ?? null, { run: typeof sp.run === "string" ? sp.run : undefined });
   return (
     <ToolShell lang={lang} tool="quiz" title={L.title} text={L.text} history={user ? "quiz" : undefined} keeps={data.keeps}>
-      <ToolView data={data} />
+      <QuizDesk data={data} />
     </ToolShell>
   );
 }
