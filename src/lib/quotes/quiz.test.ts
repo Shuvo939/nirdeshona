@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isQuoteAddress, quoteMarkdown } from "./embed";
 import { askable, makeQuiz, type PoolQuote } from "./quiz";
 
-const q = (i: number, author: string, text = `words number ${i}`): PoolQuote => ({ id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, text, author, authorSlug: null, source: "A book", categorySlug: "life", locale: "en" });
+const q = (i: number, author: string, text = `words number ${i}`): PoolQuote => ({ id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, no: 1000000000000000 + i, text, author, authorSlug: null, source: "A book", categorySlug: "life", locale: "en" });
 
 describe("whose words", () => {
   it("asks up to ten, each with four different names and the right one among them", () => {
@@ -28,12 +28,14 @@ describe("whose words", () => {
 describe("a quote inside a post", () => {
   it("is a block quote that ends with a link to its page", () => {
     const md = quoteMarkdown("bn", { ...q(1, "কেউ *একজন*"), text: "এক\nদুই" });
-    expect(md).toBe("> এক\n>\n> দুই\n>\n> [কেউ \\*একজন\\*, A book](/bn/quotes/life/00000000-0000-4000-8000-000000000001)");
+    expect(md).toBe("> এক\n>\n> দুই\n>\n> [কেউ \\*একজন\\*, A book](/bn/quotes/life/1000000000000001)");
     expect(isQuoteAddress(md.match(/\((.*)\)$/)![1])).toBe(true);
   });
   it("only our own quote pages count", () => {
     expect(isQuoteAddress("https://evil.example/bn/quotes/life/00000000-0000-4000-8000-000000000001")).toBe(false);
     expect(isQuoteAddress("https://nirdeshona.com/en/quotes/life/00000000-0000-4000-8000-000000000001")).toBe(true);
+    expect(isQuoteAddress("https://nirdeshona.com/en/quotes/life/1000000000000001")).toBe(true);
+    expect(isQuoteAddress("/bn/quotes/life/12345")).toBe(false);
     expect(isQuoteAddress("/bn/quotes/life")).toBe(false);
   });
 });

@@ -2,27 +2,23 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ExternalLink, Quote } from "@/components/icons";
 
-import { CommentThread } from "@/components/community/comment-thread";
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
-import { authorHref, categoryName, quotesHref } from "@/components/quotes/quote-item";
+import { authorHref, categoryName, quoteHref, quotesHref } from "@/components/quotes/quote-item";
 import { QuoteRead } from "@/components/quotes/quote-read";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ShareLinks } from "@/components/quotes/share-links";
 import { SourceLine } from "@/components/quotes/source-line";
 import Link from "@/components/ui/link";
-import { site } from "@/config/site";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { isQuoteId, isQuoteNo } from "@/lib/quotes/path";
 import { getQuote, relatedQuotes } from "@/lib/quotes/queries";
 import { quotationLd } from "@/lib/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
 import { href } from "@/lib/utils";
 
-const isId = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
-
 async function load(lang: string, id: string) {
-  if (!isLocale(lang) || !isId(id)) notFound();
+  if (!isLocale(lang) || !(isQuoteNo(id) || isQuoteId(id))) notFound();
   const q = await getQuote(lang, id).catch(() => null);
   if (!q) notFound();
   return { locale: lang as Locale, q };
@@ -38,16 +34,17 @@ export async function quoteMetadata(lang: string, id: string): Promise<Metadata>
     title: `“${short(q.text, 60)}” — ${q.author}`,
     description: short(q.text, 200),
     // The same quote opens in both languages; search engines keep the one it is written in.
-    alternates: { canonical: `/${q.locale}/quotes/${q.categorySlug ?? "general"}/${q.id}` },
+    alternates: { canonical: quoteHref(q.locale, q) },
     openGraph: { type: "article", title: `“${short(q.text, 90)}” — ${q.author}`, description: q.source ?? undefined, ...(images && { images }) },
     ...(images && { twitter: { card: "summary_large_image" as const, images: images.map((i) => i.url) } }),
   };
 }
 
-/** One quote: large, with every action and share link, then more by the author and on the topic. */
+/** One quote: large, with every action, then more by the author and on the topic. */
 export async function QuotePage({ lang, category, id }: { lang: string; category: string; id: string }) {
   const { locale, q } = await load(lang, id);
-  if (category !== (q.categorySlug ?? "general")) permanentRedirect(href(locale, `/quotes/${q.categorySlug ?? "general"}/${q.id}`));
+  // Another topic in the address, or the id older links have.
+  if (category !== (q.categorySlug ?? "general") || !isQuoteNo(id)) permanentRedirect(quoteHref(locale, q));
   const t = getDict(locale);
   const L = t.quotes;
   const related = await relatedQuotes(locale, q, 16).catch(() => []);
@@ -55,11 +52,10 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
   const byAuthor = related.filter((r) => same(r));
   const onTopic = related.filter((r) => !same(r));
   const cat = categoryName(q, locale);
-  const path = `/${locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`;
 
   return (
     <QuotesFrame locale={locale}>
-      <JsonLd data={quotationLd({ text: q.text, author: q.author, authorSlug: q.authorSlug, source: q.source, checked: q.sourceState === "checked", locale: q.locale, path: `/${q.locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`, topic: cat ?? null })} />
+      <JsonLd data={quotationLd({ text: q.text, author: q.author, authorSlug: q.authorSlug, source: q.source, checked: q.sourceState === "checked", locale: q.locale, path: quoteHref(q.locale, q), topic: cat ?? null })} />
       <QuoteRead q={{ id: q.id, quiet: q.quiet, categorySlug: q.categorySlug, authorSlug: q.authorSlug }} />
       <div className="flex flex-col gap-2 sm:gap-4">
         <nav aria-label={t.quotes.topics} className="flex flex-wrap items-center gap-1.5 px-1 text-sm text-muted-foreground max-sm:px-3">
@@ -126,21 +122,10 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
               ))}
             </ul>
           )}
-          <div className="mt-6 flex flex-col gap-3 border-t border-border pt-3">
+          <div className="mt-6 border-t border-border pt-3">
             <QuoteActions q={q} locale={locale} labels={L} wide />
-            <ShareLinks url={`${site.url}${path}`} text={`“${short(q.text, 200)}” — ${q.author}`} labels={{ copyLink: L.copyLink, linkCopied: L.linkCopied }} />
           </div>
         </figure>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-6">
-          <CommentThread
-            target={{ kind: "quote", id: q.id }}
-            locale={locale}
-            loginHref={`${href(locale, "/login")}?next=${encodeURIComponent(`${path}#comments`)}`}
-            signupHref={href(locale, "/signup")}
-            postAuthorId={null}
-            labels={t.community}
-          />
-        </div>
         {[
           { key: "author", title: L.byAuthor.replace("{author}", q.author), all: authorHref(locale, q), list: byAuthor.slice(0, 4) },
           { key: "topic", title: L.related, all: quotesHref(locale, { cat: q.categorySlug }), list: onTopic.slice(0, 6) },

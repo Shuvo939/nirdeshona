@@ -61,10 +61,18 @@ test("an author's quotes open from the list, and old addresses still answer", as
   await expect(quote).toBeVisible();
   expect((await page.request.get("/bn/quotes/authors/no-such-author")).status()).toBe(404);
 
-  const one = await page.locator(main).locator("[data-quotes-feed] a[href]").evaluateAll((a) => a.map((x) => x.getAttribute("href")!).find((h) => /\/quotes\/[a-z-]+\/[0-9a-f-]{36}$/.test(h)));
+  const one = await page.locator(main).locator("[data-quotes-feed] a[href]").evaluateAll((a) => a.map((x) => x.getAttribute("href")!).find((h) => /\/quotes\/[a-z-]+\/[1-9][0-9]{15}$/.test(h)));
   expect(one).toBeTruthy();
   for (const path of [one!, one!.replace(/\/[^/]+$/, "")]) expect((await page.request.get(path)).status(), path).toBe(200);
   expect((await page.request.get("/bn/quotes/no-such-topic")).status()).toBe(404);
+  // The address a quote had before it got a number leads to the new one.
+  const { items } = (await (await page.request.get("/api/quotes?locale=bn&limit=1")).json()) as { items: { id: string; no: number; categorySlug: string | null }[] };
+  const [q] = items;
+  await page.goto(`/bn/quotes/${q.categorySlug ?? "general"}/${q.id}`);
+  await expect(page).toHaveURL(new RegExp(`/${q.no}$`));
+  await expect(page.locator(main).locator("figure").first().getByRole("button", { name: "শেয়ার" })).toBeVisible();
+  await expect(page.locator(main).getByRole("link", { name: "Facebook" })).toHaveCount(0);
+  await expect(page.locator(main).locator("#comments")).toHaveCount(0);
 });
 
 test.describe("a reader's own part", () => {
@@ -160,7 +168,7 @@ test("the full screen goes from quote to quote with the arrow keys and closes wi
 });
 
 test("whose words: the source shows after an answer, the result at the end", async ({ page }) => {
-  const items = ["Aesop", "Homer", "Hafez", "Plato"].map((author, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, text: `Words ${i}`, author, authorSlug: null, source: `Book ${i}`, categorySlug: null, locale: "en" }));
+  const items = ["Aesop", "Homer", "Hafez", "Plato"].map((author, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, no: 1000000000000000 + i, text: `Words ${i}`, author, authorSlug: null, source: `Book ${i}`, categorySlug: null, locale: "en" }));
   await page.route("**/api/quotes/quiz?*", (r) => r.fulfill({ json: { items } }));
   await page.goto("/en/quotes/quiz");
   const quiz = page.locator("[data-quiz]");

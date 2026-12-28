@@ -28,7 +28,6 @@ const candidates = () =>
         id: quotes.id, locale: quotes.locale, tags: quotes.tags, name: quotes.author, category: categories.slug, author: people.slug, quiet: quietOf,
         likes: sql<number>`(select count(*)::int from quote_likes l where l.quote_id = ${quotes.id})`,
         saves: sql<number>`(select count(*)::int from quote_saves s where s.quote_id = ${quotes.id})`,
-        comments: sql<number>`(select count(*)::int from comments c where c.quote_id = ${quotes.id} and c.status = 'visible')`,
       })
       .from(quotes)
       .leftJoin(categories, eq(categories.id, quotes.categoryId))
@@ -44,7 +43,7 @@ const candidates = () =>
       publishedAt: null,
       views: 0,
       reactions: r.likes,
-      comments: r.comments,
+      comments: 0,
       saves: r.saves,
       kind: "quote" as const,
       locale: r.locale,

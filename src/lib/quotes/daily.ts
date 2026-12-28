@@ -7,6 +7,7 @@ import { categories, notificationPrefs, quoteAuthors as people, quoteDays, quote
 import type { Locale } from "@/lib/i18n/config";
 
 import { daysAround, dhakaToday, quoteDue } from "./days";
+import { quotePath } from "./path";
 import { cols, plain, shown, type QuoteItem } from "./queries";
 
 /*
@@ -91,7 +92,7 @@ export async function sendDailyQuotes(now = new Date()): Promise<{ sent: number 
     const q = of.get(locale);
     if (!q) continue;
     await db.update(notificationPrefs).set({ lastQuoteAt: now }).where(eq(notificationPrefs.userId, p.userId));
-    await notify(p.userId, { kind: "quote", title: `“${q.text.length > 150 ? `${q.text.slice(0, 149)}…` : q.text}”`, body: q.author, href: `/quotes/${q.categorySlug ?? "general"}/${q.id}` }, { email: false });
+    await notify(p.userId, { kind: "quote", title: `“${q.text.length > 150 ? `${q.text.slice(0, 149)}…` : q.text}”`, body: q.author, href: quotePath(q.categorySlug, q.no) }, { email: false });
     sent++;
   }
   return { sent };

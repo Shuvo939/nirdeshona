@@ -18,7 +18,6 @@ import {
   enrollments,
   forumGroups,
   forumThreads,
-  quotes,
   sections,
   users,
 } from "@/lib/db/schema";
@@ -37,7 +36,7 @@ import { setting } from "@/lib/settings";
 export const CommentBody = z.string().trim().min(2, "মন্তব্য অন্তত ২ অক্ষরের হতে হবে").max(2000, "মন্তব্য ২০০০ অক্ষরের মধ্যে রাখুন");
 
 /** `course`: every question of a course in one list: its own and those of all its lessons. */
-export type Target = { kind: "article" | "lesson" | "thread" | "course" | "quote"; id: string };
+export type Target = { kind: "article" | "lesson" | "thread" | "course"; id: string };
 
 export type CommentItem = {
   id: string;
@@ -67,7 +66,6 @@ async function threadWhere(target: Target) {
     return { write: { courseId: target.id }, where: or(eq(comments.courseId, target.id), inArray(comments.lessonId, lessons))! };
   }
   if (target.kind === "lesson") return { write: { lessonId: target.id }, where: eq(comments.lessonId, target.id) };
-  if (target.kind === "quote") return { write: { quoteId: target.id }, where: eq(comments.quoteId, target.id) };
   if (target.kind === "thread") return { write: { threadId: target.id }, where: eq(comments.threadId, target.id) };
   const fam = await articleFamily(target.id);
   return { write: { articleId: fam.threadId }, where: inArray(comments.articleId, fam.ids) };
@@ -177,7 +175,7 @@ export async function forgetCourseQa(rows: { lessonId: string | null; courseId: 
   }
 }
 
-const placeCols = { articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId, courseId: comments.courseId, quoteId: comments.quoteId };
+const placeCols = { articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId, courseId: comments.courseId };
 
 /** Keep the posts' counter objects in step after comments change (lib/counters/post-stats.ts). */
 export async function syncCommentCounts(articleIds: (string | null)[]) {
@@ -201,11 +199,7 @@ export async function countThread(target: Target): Promise<number> {
 }
 
 /** Where a comment lives, for notifications and moderation links (path without the language). */
-export async function commentPath(c: { id: string; articleId: string | null; lessonId: string | null; threadId?: string | null; courseId?: string | null; quoteId?: string | null }, locale: Locale): Promise<{ path: string; title: string } | null> {
-  if (c.quoteId) {
-    const [q] = await db.select({ text: quotes.text, category: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(and(eq(quotes.id, c.quoteId), eq(quotes.status, "published")));
-    return q ? { path: `/quotes/${q.category ?? "general"}/${c.quoteId}#comment-${c.id}`, title: q.text.slice(0, 60) } : null;
-  }
+export async function commentPath(c: { id: string; articleId: string | null; lessonId: string | null; threadId?: string | null; courseId?: string | null }, locale: Locale): Promise<{ path: string; title: string } | null> {
   if (c.threadId) {
     const [t] = await db
       .select({ title: forumThreads.title, body: forumThreads.body, kind: forumThreads.kind, group: forumGroups.slug })
@@ -254,7 +248,6 @@ export async function canUseThread(target: Target, user: { id: string; staff: bo
     const [a] = await db.select({ id: articles.id }).from(articles).where(and(eq(articles.id, target.id), eq(articles.status, "published")));
     return !!a;
   }
-  if (target.kind === "quote") return (await db.select({ id: quotes.id }).from(quotes).where(and(eq(quotes.id, target.id), eq(quotes.status, "published")))).length > 0;
   if (target.kind === "thread") {
     const [t] = await db.select({ status: forumThreads.status }).from(forumThreads).where(eq(forumThreads.id, target.id));
     return !!t && (t.status === "open" || (!!user?.staff && t.status !== "deleted"));
@@ -291,7 +284,7 @@ export async function addComment(
   if (hasBadWords(body)) return { ok: false, error: "bad_words" };
   if (!(await canUseThread(target, user))) return { ok: false, error: "not_found" };
   const { write: own, where } = await threadWhere(target);
-  let write: { articleId?: string | null; lessonId?: string | null; threadId?: string | null; courseId?: string | null; quoteId?: string | null } = own;
+  let write: { articleId?: string | null; lessonId?: string | null; threadId?: string | null; courseId?: string | null } = own;
 
   if (!user.staff) {
     const recent = await db
@@ -445,7 +438,7 @@ export type MyComment = {
   body: string;
   createdAt: string;
   editedAt: string | null;
-  kind: "article" | "lesson" | "quote";
+  kind: "article" | "lesson";
   isReply: boolean;
   where: { path: string; title: string } | null;
   replies: number;
@@ -476,12 +469,8 @@ export async function myComments(userId: string, limit = 300): Promise<MyComment
       courseSlug: courses.slug,
       courseTitle: courses.title,
       builtin: courses.builtin,
-      quoteId: comments.quoteId,
-      quote: quotes.text,
-      quoteTopic: sql<string | null>`(select slug from categories c where c.id = ${quotes.categoryId})`,
     })
     .from(comments)
-    .leftJoin(quotes, eq(quotes.id, comments.quoteId))
     .leftJoin(articles, eq(articles.id, comments.articleId))
     .leftJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
@@ -509,9 +498,7 @@ export async function myComments(userId: string, limit = 300): Promise<MyComment
   return rows.map((r) => {
     const counts = Object.fromEntries(REACTIONS.map((k) => [k, 0])) as Record<Reaction, number>;
     for (const x of reactRows) if (x.commentId === r.id) counts[x.kind as Reaction] = x.n;
-    const where = r.quoteId
-      ? { path: `/quotes/${r.quoteTopic ?? "general"}/${r.quoteId}#comment-${r.id}`, title: (r.quote ?? "").slice(0, 80) }
-      : r.articleId
+    const where = r.articleId
       ? r.aSlug && r.aStatus === "published"
         ? { path: `/${r.section}/${r.category ?? "general"}/${r.aSlug}#comment-${r.id}`, title: r.aTitle ?? "" }
         : null
@@ -525,7 +512,7 @@ export async function myComments(userId: string, limit = 300): Promise<MyComment
       body: r.body,
       createdAt: r.createdAt.toISOString(),
       editedAt: r.editedAt?.toISOString() ?? null,
-      kind: r.quoteId ? "quote" : r.articleId ? "article" : "lesson",
+      kind: r.articleId ? "article" : "lesson",
       isReply: !!r.parentId,
       where,
       replies: replies.get(r.id) ?? 0,

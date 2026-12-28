@@ -11,6 +11,7 @@ import { createSet, deleteSet, putInSet, SET_NAME_MAX, updateSet } from "@/lib/q
 import { setQuoteHour } from "@/lib/quotes/daily";
 import { QUOTE_HOURS } from "@/lib/quotes/days";
 import { keepPicture } from "@/lib/quotes/share-picture";
+import { quotePath } from "@/lib/quotes/path";
 import { decideSubmission, submitQuote } from "@/lib/quotes/submit";
 
 /*
@@ -109,7 +110,7 @@ export async function keepSharePictures(list: { id: string; key: string; mark: s
     const q = await keepPicture(x.id, x.key, x.mark);
     if (!q) continue;
     kept++;
-    for (const lang of ["bn", "en"]) revalidatePath(`/${lang}/quotes/${q.category ?? "general"}/${x.id}`);
+    for (const lang of ["bn", "en"]) revalidatePath(`/${lang}${quotePath(q.category, q.no)}`);
   }
   return { kept };
 }

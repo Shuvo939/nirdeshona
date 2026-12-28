@@ -235,11 +235,10 @@ export async function quoteNumbers() {
         (select count(*)::int from quote_author_follows) as follows, (select count(*)::int from notification_prefs where quote_hour is not null) as daily, (select count(*)::int from quotes s where s.submitted_by is not null) as sent
       from quotes where trashed_at is null`),
     db.select({ name: categories.nameEn, n: sql<number>`count(*)::int` }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(and(alive, eq(quotes.status, "published"))).groupBy(categories.nameEn).orderBy(desc(sql`count(*)`)),
-    db.execute<{ id: string; text: string; author: string; slug: string | null; likes: number; saves: number; comments: number }>(sql`
-      select q.id, q.text, q.author, c.slug, l.n as likes, s.n as saves, m.n as comments from quotes q left join categories c on c.id = q.category_id,
-        lateral (select count(*)::int as n from quote_likes x where x.quote_id = q.id) l, lateral (select count(*)::int as n from quote_saves x where x.quote_id = q.id) s,
-        lateral (select count(*)::int as n from comments x where x.quote_id = q.id and x.status = 'visible') m
-      where q.status = 'published' and q.trashed_at is null and l.n + s.n + m.n > 0 order by l.n + 2 * s.n + 2 * m.n desc limit 10`),
+    db.execute<{ id: string; text: string; author: string; slug: string | null; no: string; likes: number; saves: number }>(sql`
+      select q.id, q.no, q.text, q.author, c.slug, l.n as likes, s.n as saves from quotes q left join categories c on c.id = q.category_id,
+        lateral (select count(*)::int as n from quote_likes x where x.quote_id = q.id) l, lateral (select count(*)::int as n from quote_saves x where x.quote_id = q.id) s
+      where q.status = 'published' and q.trashed_at is null and l.n + s.n > 0 order by l.n + 2 * s.n desc limit 10`),
     db.execute<{ id: string; bn: string; en: string; quotes: number; followers: number }>(sql`
       select a.id, a.name_bn as bn, a.name_en as en, (select count(*)::int from quotes q where q.author_id = a.id and q.status = 'published') as quotes, count(f.user_id)::int as followers
       from quote_authors a left join quote_author_follows f on f.author_id = a.id where a.merged_into is null group by a.id order by count(f.user_id) desc, 4 desc limit 10`),

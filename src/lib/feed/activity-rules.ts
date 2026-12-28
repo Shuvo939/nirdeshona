@@ -22,7 +22,7 @@ export type ExamInfo = { slug: string; title: string; locale: string; subject: s
 export type GroupInfo = { id: string; slug: string; name: string; members: number; posts: number; image: string | null };
 export type CourseInfo = { path: string; slug: string; title: string; subtitle: string | null; coverKey: string | null; category: string | null; lessons: number; access: string; locale: string };
 
-export type QuoteInfo = { id: string; text: string; author: string; authorSlug: string | null; source: string | null; categorySlug: string | null; locale: string; quiet: boolean };
+export type QuoteInfo = { id: string; no: number; text: string; author: string; authorSlug: string | null; source: string | null; categorySlug: string | null; locale: string; quiet: boolean };
 
 export type Activity =
   | { kind: "class" }

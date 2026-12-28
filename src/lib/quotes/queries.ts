@@ -10,6 +10,7 @@ import { memo } from "@/lib/memo";
 import { likePattern, searchVariants, searchWords, stemOf } from "@/lib/search/variants";
 
 import { fuzzyIds, wordKeys } from "./fuzzy";
+import { isQuoteNo, quotePath } from "./path";
 import { QUIET_SLUGS } from "./quiet";
 
 /*
@@ -24,6 +25,8 @@ export type QuoteItem = {
   /** Nothing is learned from it (lib/quotes/quiet.ts). */
   quiet: boolean;
   id: string;
+  /** The 16 digits in its address. */
+  no: number;
   text: string;
   author: string;
   /** The author's page; null while a quote isn't tied to one. */
@@ -36,19 +39,18 @@ export type QuoteItem = {
   categoryNameBn: string | null;
   categoryNameEn: string | null;
   likes: number;
-  comments: number;
 };
 
 /** Slugs as SQL text; ours, never the reader's. */
 const QUIET = sql.join(QUIET_SLUGS.map((s) => sql`${s}`), sql`, `);
 export const quietOf = sql<boolean>`(coalesce(${categories.slug}, '') in (${QUIET}) or ${quotes.tags} && array[${QUIET}]::text[] or coalesce(${people.quiet}, false))`;
-const commentsOf = sql<number>`(select count(*)::int from comments c where c.quote_id = ${quotes.id} and c.status = 'visible')`;
 const likesOf = sql<number>`(select count(*)::int from quote_likes ql where ql.quote_id = ${quotes.id})`;
 
 const nameIn = (locale: string) => (locale === "en" ? sql<string>`coalesce(nullif(${people.nameEn}, ''), ${quotes.author})` : sql<string>`coalesce(nullif(${people.nameBn}, ''), ${quotes.author})`);
 
 export const cols = (locale: string) => ({
   id: quotes.id,
+  no: quotes.no,
   text: quotes.text,
   author: nameIn(locale),
   authorSlug: people.slug,
@@ -60,7 +62,6 @@ export const cols = (locale: string) => ({
   categoryNameBn: categories.nameBn,
   categoryNameEn: categories.nameEn,
   likes: likesOf,
-  comments: commentsOf,
   quiet: quietOf,
 });
 
@@ -166,6 +167,7 @@ export async function browseQuotes(opts: {
   return rows.map(plain);
 }
 
+/** One published quote by its number, or by the id older links have. */
 export async function getQuote(locale: Locale, id: string): Promise<(QuoteItem & QuoteMore) | null> {
   const [r] = await db
     .select({
@@ -182,7 +184,7 @@ export async function getQuote(locale: Locale, id: string): Promise<(QuoteItem &
     .from(quotes)
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
     .leftJoin(people, eq(people.id, quotes.authorId))
-    .where(and(shown, eq(quotes.id, id)))
+    .where(and(shown, isQuoteNo(id) ? eq(quotes.no, Number(id)) : eq(quotes.id, id)))
     .limit(1);
   return r ? { ...r, createdAt: r.createdAt.toISOString() } : null;
 }
@@ -264,7 +266,7 @@ export async function followAuthor(userId: string, slug: string, on: boolean): P
 /** Quotes with a checked source for "Whose words?" (lib/quotes/quiz.ts), the page's language first. */
 export async function quizPool(locale: Locale, limit = 160) {
   return db
-    .select({ id: quotes.id, text: quotes.text, author: nameIn(locale), authorSlug: people.slug, source: quotes.source, categorySlug: categories.slug, locale: quotes.locale })
+    .select({ id: quotes.id, no: quotes.no, text: quotes.text, author: nameIn(locale), authorSlug: people.slug, source: quotes.source, categorySlug: categories.slug, locale: quotes.locale })
     .from(quotes)
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
     .innerJoin(people, eq(people.id, quotes.authorId))
@@ -342,8 +344,8 @@ export async function quoteTagNames(locale: Locale) {
 
 /** Every published quote and every topic with one, for the sitemap. */
 export async function quoteAddresses(): Promise<{ topics: string[]; quotes: { path: string; locale: string; createdAt: Date }[] }> {
-  const rows = await db.select({ id: quotes.id, locale: quotes.locale, createdAt: quotes.createdAt, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(shown).orderBy(desc(quotes.createdAt)).limit(10_000);
-  return { topics: [...new Set(rows.map((r) => r.topic).filter((x): x is string => !!x))], quotes: rows.map((r) => ({ path: `/quotes/${r.topic ?? "general"}/${r.id}`, locale: r.locale, createdAt: r.createdAt })) };
+  const rows = await db.select({ no: quotes.no, locale: quotes.locale, createdAt: quotes.createdAt, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(shown).orderBy(desc(quotes.createdAt)).limit(10_000);
+  return { topics: [...new Set(rows.map((r) => r.topic).filter((x): x is string => !!x))], quotes: rows.map((r) => ({ path: quotePath(r.topic, r.no), locale: r.locale, createdAt: r.createdAt })) };
 }
 
 /** Authors with published quotes, for the sitemap. */

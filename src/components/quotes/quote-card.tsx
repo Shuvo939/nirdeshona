@@ -1,11 +1,11 @@
 "use client";
 
-import { Bookmark, MessageCircle, Quote, Share2 } from "@/components/icons";
+import { Bookmark, Quote, Share2 } from "@/components/icons";
 import { useEffect, useRef } from "react";
 
 import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
-import { formatNumber, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { authorHref, categoryName, quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
@@ -17,7 +17,7 @@ import { SourceLine } from "./source-line";
 
 type Tone = "light" | "dark";
 
-/** React, comments, save, share and the rest: the same row under every quote. */
+/** React, save, share and the rest: the same row under every quote. */
 export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; wide?: boolean; full?: boolean }) {
   const { saved, save } = useQuoteState();
   const isSaved = saved.has(q.id);
@@ -47,10 +47,6 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
   return (
     <div className="-ml-2.5 flex items-center gap-0.5">
       <QuoteReact q={q} locale={locale} className={btn} word={wide} />
-      <Link href={`${quoteHref(locale, q)}#comments`} aria-label={labels.comments} title={labels.comments} className={btn}>
-        <MessageCircle className="size-5" />
-        {q.comments > 0 && <span className="tabular-nums">{formatNumber(q.comments, locale)}</span>}
-      </Link>
       <button type="button" onClick={() => {
         if (!isSaved) quoteSignal("save", q);
         save(q.id);

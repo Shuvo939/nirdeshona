@@ -69,7 +69,7 @@ describe.runIf(process.env.ITEST)("quotes: reactions, collections, sending in, t
     expect(await S.decideSubmission(id, { publish: true, checked: true })).toBe(true);
     expect(await S.decideSubmission(id, { publish: false })).toBe(false); // already decided
     expect(await getQuote("bn", id)).toMatchObject({ sourceState: "checked" });
-    expect(await S.submitQuote(you, { text, author: "অন্য", source: "x y z", categoryId: null, locale: "bn" })).toMatchObject({ error: "same", path: `/quotes/general/${id}` });
+    expect(await S.submitQuote(you, { text, author: "অন্য", source: "x y z", categoryId: null, locale: "bn" })).toMatchObject({ error: "same", path: expect.stringMatching(/^\/quotes\/general\/[1-9][0-9]{15}$/) });
     expect((await S.mySubmissions(me))[0]).toMatchObject({ id, status: "published" });
     expect((await db.select().from(s.notifications).where(eq(s.notifications.userId, me)))).toHaveLength(1);
   });
@@ -92,14 +92,14 @@ describe.runIf(process.env.ITEST)("quotes: reactions, collections, sending in, t
     expect(await db.select().from(s.notifications).where(and(eq(s.notifications.userId, you), eq(s.notifications.kind, "quote")))).toHaveLength(0);
   });
 
-  it("a comment on a quote links back to it", async () => {
-    const C = await import("@/lib/community/comments");
-    const r = await C.addComment({ id: me, name: "পরীক্ষা", staff: true }, { kind: "quote", id: ids[1] }, "সুন্দর কথা", null, "bn");
-    expect(r.ok).toBe(true);
-    expect(await C.listThread({ kind: "quote", id: ids[1] }, null, "bn")).toHaveLength(1);
-    expect((await C.myComments(me))[0].where?.path).toContain(`/quotes/general/${ids[1]}#comment-`);
-    const { browseQuotes } = await import("./queries");
-    expect((await browseQuotes({ locale: "bn", sort: "latest", author: "পরীক্ষা লেখক", limit: 10 })).find((q) => q.id === ids[1])?.comments).toBe(1);
+  it("every quote has its own 16-digit number, and opens by it or by its older id", async () => {
+    const { getQuote } = await import("./queries");
+    const all = await db.select({ id: s.quotes.id, no: s.quotes.no }).from(s.quotes);
+    expect(all.every((q) => /^[1-9][0-9]{15}$/.test(String(q.no)))).toBe(true);
+    expect(new Set(all.map((q) => q.no)).size).toBe(all.length);
+    const { no } = all.find((q) => q.id === ids[1])!;
+    expect((await getQuote("bn", String(no)))?.id).toBe(ids[1]);
+    expect((await getQuote("bn", ids[1]))?.no).toBe(no);
   });
 
   it("keeps a link picture only for the words it was drawn from", async () => {
@@ -113,7 +113,7 @@ describe.runIf(process.env.ITEST)("quotes: reactions, collections, sending in, t
     await db.update(s.quotes).set({ source: "নতুন উৎস" }).where(eq(s.quotes.id, ids[0]));
     expect(await P.keepPicture(ids[0], key, q.mark)).toBeNull();
     const again = (await P.missingPictures(500)).find((x) => x.id === ids[0])!;
-    expect(await P.keepPicture(ids[0], key, again.mark)).toEqual({ category: null });
+    expect(await P.keepPicture(ids[0], key, again.mark)).toMatchObject({ category: null });
     expect((await S.getQuote("bn", ids[0]))?.shareImage).toBe(key);
     expect((await P.missingPictures(500)).some((x) => x.id === ids[0])).toBe(false);
     await db.delete(s.media).where(eq(s.media.key, key));

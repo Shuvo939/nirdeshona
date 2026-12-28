@@ -6,6 +6,7 @@ import Link from "@/components/ui/link";
 import { formatNumber } from "@/lib/i18n/config";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
+import { quotePath } from "@/lib/quotes/path";
 import { quoteNumbers } from "@/lib/quotes/admin";
 
 export const metadata = { title: "Quote numbers" };
@@ -39,9 +40,9 @@ export default async function QuoteNumbers({ params }: PageProps<"/[lang]/admin/
       </div>
       <h2 className="mb-3 mt-8 font-semibold">Readers like these most</h2>
       {top.length === 0 ? <Empty>No reactions or saves yet.</Empty> : (
-        <Table head={["Quote", "Reactions", "Saves", "Comments"]}>
+        <Table head={["Quote", "Reactions", "Saves"]}>
           {top.map((q) => (
-            <tr key={q.id}><td className="px-4 py-3"><Link href={`/${lang}/quotes/${q.slug ?? "general"}/${q.id}`} className="line-clamp-2 hover:underline">{q.text}</Link><span className="text-muted-foreground">— {q.author}</span></td><td className="px-4 py-3 tabular-nums">{n(q.likes)}</td><td className="px-4 py-3 tabular-nums">{n(q.saves)}</td><td className="px-4 py-3 tabular-nums">{n(q.comments)}</td></tr>
+            <tr key={q.id}><td className="px-4 py-3"><Link href={`/${lang}${quotePath(q.slug, q.no)}`} className="line-clamp-2 hover:underline">{q.text}</Link><span className="text-muted-foreground">— {q.author}</span></td><td className="px-4 py-3 tabular-nums">{n(q.likes)}</td><td className="px-4 py-3 tabular-nums">{n(q.saves)}</td></tr>
           ))}
         </Table>
       )}

@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, questions, quotes, reports, sections, messages, users } from "@/lib/db/schema";
+import { quotePath } from "@/lib/quotes/path";
 import { canReportMessage } from "@/lib/messages";
 
 export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "message", "quote"] as const;
@@ -212,7 +213,7 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
       .where(inArray(comments.id, com));
     const { commentPath } = await import("@/lib/community/comments");
     for (const r of rows) {
-      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId, courseId: r.courseId, quoteId: r.quoteId }, "bn").catch(() => null);
+      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId, courseId: r.courseId }, "bn").catch(() => null);
       out.set(`comment:${r.id}`, { title: p?.title ?? null, excerpt: r.body, link: p ? `/bn${p.path}` : null, author: r.author, status: r.status });
     }
   }
@@ -237,8 +238,8 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
 
   const quo = ids("quote");
   if (quo.length) {
-    const rows = await db.select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, status: quotes.status, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(inArray(quotes.id, quo));
-    for (const r of rows) out.set(`quote:${r.id}`, { title: `${r.author}${r.source ? ` · ${r.source}` : ""}`, excerpt: r.text.slice(0, 300), link: `/bn/quotes/${r.topic ?? "general"}/${r.id}`, author: null, status: r.status });
+    const rows = await db.select({ id: quotes.id, no: quotes.no, text: quotes.text, author: quotes.author, source: quotes.source, status: quotes.status, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(inArray(quotes.id, quo));
+    for (const r of rows) out.set(`quote:${r.id}`, { title: `${r.author}${r.source ? ` · ${r.source}` : ""}`, excerpt: r.text.slice(0, 300), link: `/bn${quotePath(r.topic, r.no)}`, author: null, status: r.status });
   }
 
   const msg = ids("message");

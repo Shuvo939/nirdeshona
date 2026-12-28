@@ -148,7 +148,7 @@ const bn = {
       title: "কার বাণী?", text: "বাণীটা পড়ুন, কে বলেছেন বেছে নিন। শুধু যাচাই করা উৎসের বাণীই এখানে আসে।", soon: "শিগগিরই আসছে", soonText: "খেলাটা চালু করার মতো যথেষ্ট যাচাই করা বাণী এখনো হয়নি। উৎস যাচাই চলছে।",
       of: "{n}/{of}", right: "ঠিক!", wrong: "হয়নি", next: "পরেরটা", finish: "ফলাফল", done: "শেষ!", score: "{n}/{of}", all: "সবগুলো ঠিক, দারুণ!", good: "ভালো হয়েছে। আরেকবার চেষ্টা করবেন?", low: "নিচের বাণীগুলো পড়ে আরেকবার খেলুন।", again: "আবার খেলুন",
     },
-    more: "আরও", close: "বন্ধ করুন", comments: "মন্তব্য", copyText: "লেখা কপি করুন", report: "ভুল জানান",
+    more: "আরও", close: "বন্ধ করুন", copyText: "লেখা কপি করুন", report: "ভুল জানান",
     sets: {
       mine: "আমার সংগ্রহ", all: "সব সেভ করা", put: "সংগ্রহে রাখুন", new: "নতুন সংগ্রহ", newName: "সংগ্রহের নাম", make: "তৈরি করুন",
       none: "এখনো কোনো সংগ্রহ নেই। ওপরে নাম লিখে প্রথমটা তৈরি করুন।", empty: "এই সংগ্রহে এখনো কোনো বাণী নেই।",
@@ -3565,7 +3565,7 @@ const en: Dict = {
       title: "Whose words?", text: "Read the quote and pick who said it. Only quotes with a checked source are asked.", soon: "Coming soon", soonText: "There aren't enough quotes with a checked source for this game yet. Checking is under way.",
       of: "{n} of {of}", right: "Right!", wrong: "Not quite", next: "Next", finish: "Result", done: "Finished!", score: "{n} of {of}", all: "Every one right. Well done!", good: "Nicely done. One more round?", low: "Read the quotes below and play again.", again: "Play again",
     },
-    more: "More", close: "Close", comments: "Comments", copyText: "Copy the words", report: "Report a mistake",
+    more: "More", close: "Close", copyText: "Copy the words", report: "Report a mistake",
     sets: {
       mine: "My collections", all: "All saved", put: "Add to a collection", new: "New collection", newName: "Name of the collection", make: "Create",
       none: "No collections yet. Write a name above to make the first.", empty: "No quotes in this collection yet.",
