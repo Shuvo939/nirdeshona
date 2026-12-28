@@ -18,19 +18,23 @@ dropped: see "Where every earlier request lives" at the end.
 
 **A new session starts here.** The steps run in order: build, test, merge, deploy, smoke check, next. The full command is
 `.tmp-local/final-command.md` (only on Shuvo's laptop); decisions taken on the way are in `docs/AI_PROGRESS.md`. Update this
-table at the end of every step.
+table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are the command of 28 Dec 2026: `docs/PERSONALISATION.md`, with "Done when" for each.
 
 | Step | Work | State |
 |---|---|---|
 | 1–7 | Popups, no site-wide limits, blog wording, plans and credits, Disha, study tools, which AI does what | done, live (last: #440) |
 | 8 | AI cost of every call, cost page, alerts, live marking first | done, live (#441) |
 | 8a | Community groups in the right sidebar on computers | done, live (#442) |
-| 8a+ | Exams page: class, group and subject in one tab card, sorts of paper (board, creative, model test …) read from the exam itself (`lib/exam/kinds.ts`), 12 cards then load on scroll; community rules above the groups | done (branch `exam-list`) |
-| 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | **next**, branch `disha-one-place` |
+| 8a+ | Exams page: class, group and subject in one tab card, sorts of paper (board, creative, model test …) read from the exam itself (`lib/exam/kinds.ts`), 12 cards then load on scroll; community rules above the groups | done, live (#443) |
+| 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | done (branch `disha-one-place`); choosing a model by name comes with 9, when there is a real choice |
+| 8c | Pages in order: "Your groups" / "More groups" tabs, search beside "For you", courses page with the exams page's filter | **next**, branch `page-order` |
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | to do |
 | 10 | `grade-v2` and the model test | half built on branch `model-test`; its migration number must follow the latest |
+| 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | to do |
 | 11 | Search by meaning, related posts, explanations (with Gemini Batch for the big run), voice | to do |
-| 12 | Admin panel in line with the main site, then one final report in Bengali | to do |
+| 11b | Personalisation everywhere: one store of interests (`feed_interests`), skipping, something new in every ten, every list ordered by `lib/feed` | to do |
+| 11c | Our own adverts between feed cards and Pro messages at the right moment | to do |
+| 12 | Admin panel in line with the main site, with one page for personalisation and adverts, then one final report in Bengali | to do |
 
 ---
 

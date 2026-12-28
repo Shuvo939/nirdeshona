@@ -1,7 +1,8 @@
 import type { TutorMode } from "@/lib/ict/tutor-rules";
+import type { DeskTool } from "@/lib/study/tools";
 
-/** What a button on the page hands to Disha. `draft`: the question waits in the box instead of being sent. */
-export type DishaAsk = { question?: string; draft?: boolean; mode?: TutorMode; code?: string; lang?: string; output?: string; lesson?: string };
+/** What a button on the page hands to Disha. `draft`: the question waits in the box instead of being sent. `tool`: a study tool opens beside the talk. */
+export type DishaAsk = { question?: string; draft?: boolean; mode?: TutorMode; code?: string; lang?: string; output?: string; lesson?: string; tool?: DeskTool };
 
 let waiting: DishaAsk | null = null;
 

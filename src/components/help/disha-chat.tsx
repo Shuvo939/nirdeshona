@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowUp, Check, ChevronDown, ChevronRight, History, LifeBuoy, Loader2, LogIn, Megaphone, Minus, Paperclip, Send, Sparkles, SquarePen, X } from "@/components/icons";
+import { stayHere } from "@/components/layout/nav-progress";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -20,6 +22,11 @@ import type { Dict } from "@/lib/i18n/dict";
 import { MODES, QUESTION_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
 import { cn } from "@/lib/utils";
 
+import { ToolIcon } from "@/components/study/kit/tool-icon";
+import { deskHints, TEXT_WORDS } from "@/lib/help/desk-hint";
+import { handFile, handOver } from "@/lib/browser/draft";
+import { deskOf, type DeskTool } from "@/lib/study/tools";
+
 import { AgentBubble, AnswerKeep } from "./disha-answer";
 import { AnswerSay, ChatSay } from "./answer-say";
 import { DishaFace } from "./disha-face";
@@ -29,6 +36,9 @@ import { DishaStart } from "./disha-start";
 import type { DishaAsk } from "./open-sathi";
 import { useChat } from "@/components/messages/chat-dock";
 import { useStarters } from "./use-starters";
+
+// The place for a study tool beside the talk loads when the first one is opened.
+const DishaDesk = dynamic(() => import("./disha-desk").then((m) => m.DishaDesk), { ssr: false });
 
 type A = Dict["help"]["agent"];
 type Reply = { lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string };
@@ -368,6 +378,17 @@ export function DishaChat({
     box.current?.focus();
   };
 
+  /** Open a study tool here; what is in the box goes along when it is a text to work with. */
+  const toTool = (tool: DeskTool, take = false) => {
+    if (take && text.trim()) {
+      handOver(tool, { text: text.trim() });
+      setText("");
+    }
+    chat?.openDesk(tool);
+  };
+  const hints = busy || photo || ctx?.code ? [] : deskHints(text);
+  const desk = chat?.desk ?? null;
+
   const last = msgs[msgs.length - 1];
   const lastAsked = [...msgs].reverse().find((m) => m.from === "user");
   const lastQuestion = [...msgs].reverse().find((m) => m.from === "user")?.text ?? "";
@@ -378,7 +399,22 @@ export function DishaChat({
   const chip = "min-h-11 rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
 
   return (
-    <div className={cn("@container flex min-h-0 flex-col bg-card", "h-full w-full", variant === "pane" && "overflow-hidden rounded-3xl shadow-soft", className)}>
+    <div
+      className={cn("@container flex h-full min-h-0 w-full bg-card", variant === "pane" && "overflow-hidden rounded-3xl shadow-soft", className)}
+      onClickCapture={(e) => {
+        // A link to a study tool, in an answer or inside another tool: it opens here.
+        const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
+        if (!chat || !a || e.defaultPrevented || a.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const url = new URL(a.href, window.location.href);
+        const to = url.origin === window.location.origin ? deskOf(url.pathname + url.search) : null;
+        if (!to) return;
+        e.preventDefault();
+        stayHere();
+        chat.openDesk(to.tool, to.search);
+      }}
+    >
+      {desk && chat && <DishaDesk lang={locale} desk={desk} who={userId} onOpen={chat.openDesk} onStay={chat.stayDesk} onLeave={chat.leave} onClose={chat.closeDesk} className="flex-1" />}
+      <div className={cn("@container flex min-h-0 flex-col", desk ? "w-[23rem] shrink-0 border-l border-border @max-6xl:hidden" : "w-full")}>
       {/* Who you're talking to */}
       <div className={cn("flex items-center border-b border-border", variant === "popup" ? "gap-1.5 px-1.5 py-1.5 pl-3" : "gap-2.5 px-3 py-2.5 sm:px-4")}>
         <DishaFace className={variant === "popup" ? "size-9 max-sm:size-10" : "size-10"} />
@@ -450,6 +486,7 @@ export function DishaChat({
                     setText(q);
                   }}
                   onAsk={(q) => void send(q)}
+                  onTool={(k) => toTool(k)}
                 />
               )}
               {msgs.map((m, at) =>
@@ -605,6 +642,15 @@ export function DishaChat({
                 {mode === "hint" && <p className="min-w-0 flex-1 basis-40 text-xs leading-snug text-muted-foreground">{T.hintNote}</p>}
               </div>
             )}
+            {hints.length > 0 && (
+              <div className="mb-2 flex flex-wrap gap-2" data-disha-hints>
+                {hints.map((k) => (
+                  <button key={k} type="button" onClick={() => toTool(k, k === "quiz" || k === "writing" ? text.trim().split(/\s+/).length >= TEXT_WORDS : false)} className={cn(chip, "inline-flex items-center gap-2 pl-2")}>
+                    <ToolIcon tool={k} className="size-7 rounded-lg" /> {T.desk.hints[k]}
+                  </button>
+                ))}
+              </div>
+            )}
             <form
               className="rounded-[1.6rem] border border-border bg-card p-1.5 shadow-[0_2px_14px_rgb(0_0_0/0.06)] focus-within:border-foreground/25"
               onSubmit={(e) => {
@@ -645,6 +691,11 @@ export function DishaChat({
                   locale={locale}
                   photos={!!user}
                   room={QUESTION_MAX}
+                  onPdf={(f) => {
+                    handFile(f);
+                    toTool("pdf");
+                  }}
+                  onTool={(k) => toTool(k)}
                   onBad={() => setNote(L.photoBad)}
                   onPhoto={(p) => {
                     setPhoto(p);
@@ -704,6 +755,7 @@ export function DishaChat({
         </>
       )}
       {dialog}
+      </div>
     </div>
   );
 }

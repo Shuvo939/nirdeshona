@@ -65,6 +65,11 @@ function stopGoing(finish = true) {
   goingLink = null;
 }
 
+/** A link that opened something on this page after all (a study tool in Disha): no line at the top. */
+export function stayHere() {
+  stopGoing(false);
+}
+
 function Bar() {
   const pathname = usePathname();
   const search = useSearchParams();

@@ -13,3 +13,15 @@ export const TOOLS = {
 } as const;
 export type ToolKey = keyof typeof TOOLS;
 export const TOOL_KEYS = Object.keys(TOOLS) as ToolKey[];
+
+/** The tools that open beside the talk with Disha, and have an address of their own too. */
+export const DESK_TOOLS = ["writing", "pdf", "quiz", "coach", "planner"] as const satisfies readonly ToolKey[];
+export type DeskTool = (typeof DESK_TOOLS)[number];
+
+/** Which tool an address on this site opens, and what it asks of it; null for any other page. */
+export function deskOf(address: string): { tool: DeskTool; search: string } | null {
+  const [path, search = ""] = address.split("#")[0].split("?");
+  const at = path.replace(/^\/(bn|en)(?=\/)/, "").replace(/\/$/, "");
+  const tool = DESK_TOOLS.find((k) => TOOLS[k].path === at);
+  return tool ? { tool, search } : null;
+}

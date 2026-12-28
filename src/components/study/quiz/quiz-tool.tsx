@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { addMyCards } from "@/app/actions/own-cards";
@@ -18,6 +17,7 @@ import { AVOID_MAX, COUNTS, HARDNESS, isRight, QUIZ_TYPES, rightAnswer, TEXT_MAX
 import { runTitle, type Run } from "@/lib/study/run-rules";
 import { cn, href } from "@/lib/utils";
 
+import { useToolNav } from "../kit/nav";
 import { NextSteps, ResultActions, Useful } from "../kit/result-actions";
 import { SourceBar } from "../kit/source-bar";
 import { field } from "../kit/text-box";
@@ -38,7 +38,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
   const S = toolText(lang);
   const T = S.quiz;
   const n = (v: number) => formatNumber(v, lang);
-  const router = useRouter();
+  const router = useToolNav();
   const path = href(lang, "/study/quiz-maker");
   const { value: d, change, ready } = useDraft<Draft>("quiz", userId, EMPTY);
   const { busy, ask, stop } = useAsk<Reply | { ok?: undefined; error: string }>("/api/study/quiz-maker");
@@ -144,7 +144,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
           {busy ? (
             <Waiting lang={lang} what={T.making} onStop={stop} />
           ) : (
-            <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-3xl bg-card p-3 shadow-float sm:flex-row sm:items-center sm:gap-4 md:static md:shadow-soft">
+            <div className="sticky bottom-[calc(var(--tab-bar,4.25rem)+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-3xl bg-card p-3 shadow-float sm:flex-row sm:items-center sm:gap-4 md:static md:shadow-soft">
               <button type="submit" disabled={!!credits && left < cost} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-make>
                 {userId ? <ListChecks className="size-4" /> : <LogIn className="size-4" />} {userId ? T.make : S.login}
               </button>

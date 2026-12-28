@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
-import { ArrowRight, ClipboardCheck, FolderOpen, GraduationCap, KeyRound, Flame, ListChecks, LogIn, Megaphone, Repeat, School, Trophy } from "@/components/icons";
+import { ArrowRight, ClipboardCheck, FolderOpen, GraduationCap, KeyRound, Flame, ListChecks, LogIn, Megaphone, Repeat, School, Sparkles, Trophy } from "@/components/icons";
 
 import { IconArt } from "@/components/illustrations/art";
 import { AskClass, ForYouHead } from "@/components/account/for-you-head";
+import { DeskLink } from "@/components/help/desk-link";
+import { DishaFace } from "@/components/help/disha-face";
 import { toolNames } from "@/components/study/kit/shell";
 import { ToolIcon } from "@/components/study/kit/tool-icon";
 import { QodCard } from "@/components/study/qod-card";
@@ -18,7 +20,7 @@ import { myClassNamed } from "@/lib/prefs";
 import { toolText } from "@/lib/i18n/tools";
 import { coachStats } from "@/lib/coach";
 import { hubNumbers } from "@/lib/study/hub";
-import { TOOL_KEYS, TOOLS, type ToolKey } from "@/lib/study/tools";
+import { DESK_TOOLS, TOOLS, type ToolKey } from "@/lib/study/tools";
 import { questionOfTheDay, reviewStats, syncCards, type ReviewStats } from "@/lib/study";
 import { needsSubjects, takesSubject } from "@/lib/syllabus/choices";
 import { groupRank } from "@/lib/syllabus/groups";
@@ -165,26 +167,45 @@ export async function StudyHub({ lang, intro }: { lang: Locale; intro?: ReactNod
           {T.tools}
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">{T.toolsText}</p>
-        <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-          {TOOL_KEYS.map((k) => {
-            const card = "flex h-full w-full flex-col items-start gap-3 rounded-3xl bg-card p-4 text-left shadow-soft hover:bg-muted lg:flex-row lg:items-center";
-            const inner = (
-              <>
+        {/* One place for everything with an AI in it: Disha, and the tools that open beside the talk. */}
+        <div className="nd-panel mt-3 rounded-3xl bg-card p-4 shadow-soft sm:p-6" data-disha-card>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <DishaFace className="size-12 shrink-0 sm:size-14" />
+            <div className="min-w-0 flex-1">
+              <h3 className="text-base font-bold leading-snug sm:text-lg">{names.tutor}</h3>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground max-sm:hidden">{T.dishaText}</p>
+            </div>
+            <Link href={href(lang, TOOLS.tutor.path)} data-tool="tutor" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background">
+              <Sparkles className="size-4" /> {T.ask}
+            </Link>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:hidden">{T.dishaText}</p>
+          <ul className="-mx-2 mt-3 grid gap-x-3 border-t border-border pt-2 sm:grid-cols-2 lg:grid-cols-3">
+            {DESK_TOOLS.map((k) => (
+              <li key={k}>
+                <DeskLink lang={lang} tool={k} className="flex min-h-14 w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-muted">
+                  <ToolIcon tool={k} className="size-10" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-snug">{names[k]}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{line[k]}</span>
+                  </span>
+                </DeskLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ul className="mt-2.5 grid gap-2.5 sm:mt-3 sm:grid-cols-3 sm:gap-3">
+          {(["practice", "saved", "results"] as const).map((k) => (
+            <li key={k} data-tool={k}>
+              <Link href={href(lang, TOOLS[k].path)} className="flex h-full w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft hover:bg-muted">
                 <ToolIcon tool={k} />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold leading-snug sm:text-[0.95rem]">{names[k]}</span>
                   <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{line[k]}</span>
                 </span>
-              </>
-            );
-            return (
-              <li key={k} data-tool={k} className="max-lg:last:col-span-2">
-                <Link href={href(lang, TOOLS[k].path)} className={card}>
-                  {inner}
-                </Link>
-              </li>
-            );
-          })}
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
       {mine && exams.length > 0 && (

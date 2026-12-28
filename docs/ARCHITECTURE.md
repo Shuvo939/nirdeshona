@@ -363,6 +363,12 @@ the reasons; failing again is `rejected`: not shown, not saved, not counted. A `
 retry but never loses a right answer. Failed checks are logged by name (`[ai check]`), never the answer. `lib/ai/body.ts` decides
 what a model may be sent (schema, temperature, length field); a 400 on a schema is retried once without it.
 
+**Study tools inside Disha.** Written check, PDF, quiz, coach and routine open beside the talk (`components/help/disha-desk.tsx`): on computers the window
+grows and holds both, on phones the tool covers the talk and "back" returns to it. What a tool starts with comes from one place, `lib/study/desk.ts`: its page
+reads it directly, Disha through `GET /api/study/desk`, so it must stay plain JSON (`desk.db.test.ts`). A tool moves with `useToolNav()` (`kit/nav.tsx`), never
+`useRouter`, or it would leave the window. Links to a tool inside the chat open it there; elsewhere use `DeskLink`. What someone writes suggests a tool by
+rules in the browser (`lib/help/desk-hint.ts`), no AI. The tools' pages import `study/<tool>/desk.tsx` directly; only Disha loads them on demand (`kit/tool-view.tsx`).
+
 **Study tools (`/study/*`)** share one frame, `components/study/kit`: `ToolShell` (small hero, own tint and icon from `lib/study/tools.ts`, history button),
 `TextBox` with a photo button, `Waiting` (the real step, a cancel button), `ResultActions` and `NextSteps`. Results are saved by the server in `tool_runs`
 (`lib/study/runs.ts`: list, search, rename, delete through the Trash, share by an unguessable key at `/shared/<key>`; not kept when the member turned
