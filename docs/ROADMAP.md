@@ -24,7 +24,8 @@ table at the end of every step.
 |---|---|---|
 | 1–7 | Popups, no site-wide limits, blog wording, plans and credits, Disha, study tools, which AI does what | done, live (last: #440) |
 | 8 | AI cost of every call, cost page, alerts, live marking first | done, live (#441) |
-| 8a | Community groups in the right sidebar on computers | done (branch `community-groups`) |
+| 8a | Community groups in the right sidebar on computers | done, live (#442) |
+| 8a+ | Exams page: class, group and subject in one tab card, sorts of paper (board, creative, model test …) read from the exam itself (`lib/exam/kinds.ts`), 12 cards then load on scroll; community rules above the groups | done (branch `exam-list`) |
 | 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | **next**, branch `disha-one-place` |
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | to do |
 | 10 | `grade-v2` and the model test | half built on branch `model-test`; its migration number must follow the latest |

@@ -379,7 +379,7 @@ export function ExamsSkeleton() {
         {/* A member opens in their own class: the filters, then the list. A guest chooses a class first. */}
         <div className="member-only">
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-3 gap-1 rounded-3xl bg-card p-1.5 shadow-soft">
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-card p-1.5 shadow-soft">
               {times(3, (i) => (
                 <div key={i} className="flex flex-col gap-1.5 px-3 py-2.5 sm:px-4">
                   <Skeleton className="h-3 w-10 rounded-lg" />
