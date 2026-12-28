@@ -27,7 +27,7 @@ export function DailyCard({ locale, days, title, not }: { locale: Locale; days: 
   const q = useToday(days);
   if (q.id === not) return null;
   return (
-    <aside className="hero-pattern rounded-2xl p-5 text-white shadow-soft">
+    <section className="hero-pattern rounded-2xl p-5 text-white shadow-soft">
       <Link href={href(locale, "/quotes/daily")} className="text-sm font-semibold text-white/70 hover:text-white">
         {title}
       </Link>
@@ -37,7 +37,7 @@ export function DailyCard({ locale, days, title, not }: { locale: Locale; days: 
         </span>
         <span className="mt-2 block text-sm text-white/75">{q.author}</span>
       </Link>
-    </aside>
+    </section>
   );
 }
 
@@ -70,7 +70,7 @@ export function DailyQuote({ locale, days, labels }: { locale: Locale; days: { d
 
   const long = q.text.length > 220;
   return (
-    <section className="hero-pattern relative overflow-hidden rounded-3xl p-6 text-white shadow-soft sm:p-10">
+    <section className="hero-pattern relative overflow-hidden rounded-3xl p-5 text-white shadow-soft sm:p-10">
       <Quote className="pointer-events-none absolute -right-4 -top-6 size-44 text-white/[0.05] sm:size-60" aria-hidden />
       <div className="relative flex items-center justify-between gap-3">
         <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white/85">
@@ -86,7 +86,7 @@ export function DailyQuote({ locale, days, labels }: { locale: Locale; days: { d
         </blockquote>
       </Link>
       <div className="relative mt-5 flex items-center gap-3">
-        <span className="h-px w-8 bg-accent" aria-hidden />
+        <span className="mt-3 h-px w-8 self-start bg-accent" aria-hidden />
         <span>
           <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
             {q.author}

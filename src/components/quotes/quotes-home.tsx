@@ -1,14 +1,12 @@
 import { DailyQuote } from "@/components/quotes/daily-quote";
 import { QuotesExplorer } from "@/components/quotes/quotes-explorer";
-import { CalendarDays, CircleHelp, Plus } from "@/components/icons";
 import { EmptyArt } from "@/components/illustrations/art";
-import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { dailyQuotes } from "@/lib/quotes/daily";
 import { browseQuotes, quoteAuthors, quoteTagNames } from "@/lib/quotes/queries";
 
-import { href } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { QuotesFrame, quoteTopics } from "./quotes-frame";
 
@@ -37,22 +35,9 @@ export async function QuotesHome({ locale, view, topic }: { locale: Locale; view
       {first.length === 0 && !daily.length ? (
         <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />
       ) : (
-        <div className="flex flex-col gap-2 sm:gap-4">
+        // On phones the dark card starts right under the tabs.
+        <div className={cn("flex flex-col gap-2 sm:gap-4", daily.length > 0 && "max-sm:-mt-2")}>
           {daily.length > 0 && <DailyQuote locale={locale} days={daily} labels={L} />}
-          {/* The side menu has these on computers. */}
-          {home && (
-            <nav aria-label={L.more} className="no-scrollbar flex gap-2 overflow-x-auto py-1 max-sm:px-3 lg:hidden">
-              {[
-                { to: "/quotes/daily", Icon: CalendarDays, text: L.day.archive },
-                { to: "/quotes/quiz", Icon: CircleHelp, text: L.quiz.title },
-                { to: "/quotes/new", Icon: Plus, text: L.send.link },
-              ].map(({ to, Icon, text }) => (
-                <Link key={to} href={href(locale, to)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold">
-                  <Icon className="size-4" /> {text}
-                </Link>
-              ))}
-            </nav>
-          )}
           <QuotesExplorer locale={locale} home={home} seed={seed} initial={first.slice(0, PAGE)} initialMore={first.length > PAGE} initialCat={topic?.slug ?? null} topics={topics} authors={authors} tags={tags} labels={L} />
         </div>
       )}

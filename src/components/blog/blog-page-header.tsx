@@ -6,7 +6,7 @@ import { VerifiedBadge } from "@/components/ui/verified-badge";
 /** The blog's top, like a Facebook page: cover, the Nirdeshona mark, name, numbers, write and share. */
 export function BlogPageHeader({ name, lead, stats, write, shareLabel, copiedLabel, url }: { name: string; lead: string; stats: string[]; write: (className: string) => ReactNode; shareLabel: string; copiedLabel: string; url: string }) {
   return (
-    <section className="overflow-hidden bg-card shadow-soft sm:rounded-2xl">
+    <section className="overflow-hidden bg-card shadow-soft max-sm:-mt-2 sm:rounded-2xl">
       <div className="hero-pattern relative aspect-[3/1] max-h-56 w-full" aria-hidden />
       <div className="relative z-10 -mt-10 px-4 pb-4 sm:-mt-12 sm:px-5">
         <span className="inline-block rounded-2xl bg-card p-1 shadow-soft">

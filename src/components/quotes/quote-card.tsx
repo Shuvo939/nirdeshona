@@ -130,7 +130,7 @@ export function QuoteCard({
         </blockquote>
       </Link>
       <figcaption className="mt-4 flex items-center gap-2 text-sm">
-        <span className={cn("h-px w-5 shrink-0", dark ? "bg-white/40" : "bg-foreground/30")} aria-hidden />
+        <span className={cn("mt-2.5 h-px w-5 shrink-0 self-start", dark ? "bg-white/40" : "bg-foreground/30")} aria-hidden />
         <span className="min-w-0">
           <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
             {q.author}
