@@ -29,6 +29,7 @@ table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are t
 | 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | done, live (#444); choosing a model by name comes with 9, when there is a real choice |
 | 8c | Pages in order: "Your groups" / "More groups" tabs, search beside "For you", courses page with the exams page's filter; nobody signed in is asked to log in, sign up or start a trial they used (guard: `e2e/signed-in-state.spec.ts`) | done, live (#445) |
 | 8d | Quotes (বাণী) as a system of its own, asked for on 28 Dec 2026: header like the community's with "বাণী" beside the logo, left and right sidebars, and every modern feature that fits in four parts and then 200 checked quotes: `docs/QUOTES.md` | part 1 built (`quotes-1-shell`), parts 2–4 and the quotes to do: `docs/QUOTES.md`. After part 1: the study page in the exams page's style (`study-page`) |
+| 8e | Tools (টুলস) rebuilt as eight studios, command of 28 Dec 2026: `docs/TOOLS.md`. Phases 1–5 before step 9, 6–10 between the later steps, all before 12 | to do (the CV example fix is #446) |
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | to do |
 | 10 | `grade-v2` and the model test | half built on branch `model-test`; its migration number must follow the latest |
 | 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | to do |

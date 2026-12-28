@@ -1,0 +1,104 @@
+# Step 8e: Tools (টুলস), eight studios
+
+Shuvo's command of 28 Dec 2026, word for word below. It replaces everything said about tools before. **A new session starts at the table.**
+Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 between the later steps, all before step 12.
+
+| Phase | Work | State |
+|---|---|---|
+| 0 | The CV example no longer wipes the person's own writing (`cv-sample`, #446) | in review |
+| 1 | Structure and home: header, studio shell, own address for every task, 301 from the old ones, search that knows tasks, typos and Banglish, saved work carried over | to do |
+| 2 | CV Studio | to do |
+| 3 | Photo Studio | to do |
+| 4 | PDF Studio | to do |
+| 5 | Letters, then the application pack | to do |
+| 6 | Results | to do |
+| 7 | Text Studio | to do |
+| 8 | Calculators | to do |
+| 9 | Everyday: calendar, focus timer, typing lab, QR studio | to do |
+| 10 | Last check of everything | to do |
+
+## Done when
+
+Every studio also has to pass all six points of "মানের শর্ত" below, with the comparison table written in this file.
+
+- **1:** `/tools` has the shared header with "টুলস" beside the logo; the home takes a file or a sentence and offers what can be done with it; each studio card has its own colour, icon and small preview;
+  every old address answers 301 to its new one; an old saved CV, letter or note opens in the new place; a studio that isn't rebuilt yet still opens the old tool; search tests pass for typos and Banglish.
+- **2:** 12+ templates over one set of data, sections added and dragged, several CVs, cover letter, live page breaks, PDF and Word opened and checked with a two-page Bangla CV.
+- **3:** a 10 MB photo cropped, given a background and brought under an exact KB; signature made transparent; passport sheet printed; HEIC, JPG, PNG and WebP in; many at once.
+- **4:** a 100-page PDF joined, split, arranged, made smaller, numbered, marked, signed, locked and opened with its own password; camera scan with corners and shadows corrected.
+- **5:** 60+ letters found by search and group, details typed once fill all of them, cover pages, PDF and Word; then the application pack: checklist, sizes from the circular, one ZIP.
+- **6:** board subjects and university grade rules ready, all semesters, "what do I need", chart, result card and PDF; every rule tested with known examples.
+- **7:** full editor, every count and limit, find and replace, Bijoy ↔ Unicode, difference of two texts, text from a photo, APA and MLA.
+- **8:** a sentence is answered with steps; history; scientific, EMI, profit, age limits, land by area and shares, receipts; official source and date shown.
+- **9:** three calendars together, Pomodoro counted in the study plan, typing taught by weak letters, typing test for jobs, designed QR, many QR at once, scan.
+- **10:** every studio at 360, 390 and 1280, light and dark, bn and en, keyboard and screen reader, on a slow phone; the comparison tables are true.
+
+## Decisions and why
+
+- (filled in as each phase is built)
+
+## The command
+
+টুলস সেকশনের চূড়ান্ত নির্দেশ। আগে টুলস নিয়ে কিছু দিয়ে থাকলে এটা তার জায়গা নেবে। এখনকার ১৫টা টুল ছিল ডেমো। নাম, কাঠামো, ডিজাইন, ফিচার সব নতুন করে বিশ্বমানের বানাও। হিসাবের সঠিক সূত্র ও টেস্ট রাখবে, বাকি কোনো কিছু আঁকড়ে থাকার দরকার নেই। যেখানে নির্দেশ নেই সেখানে ইউজারের জন্য সবচেয়ে ভালোটা নিজে ঠিক করবে, আর কারণ docs/TOOLS.md-তে লিখবে।
+
+### শুরু ও ক্রম
+- পুরো কমান্ড docs/TOOLS.md-তে রাখো, প্রতিটি পর্বের "Done when" ও অগ্রগতির টেবিলসহ। ROADMAP-এ ধাপ ৮ঙ (8e), ৮ঘ-র পরে ও ৯-এর আগে। অন্য কোনো ধাপ বাদ যাবে না।
+- এখনই, চলমান কাজের ফাঁকে ছোট একটা PR: সিভিতে "নমুনা দেখুন" চাপলে ইউজারের লেখা মুছে যায়, এটা বন্ধ করো।
+- ধাপ ৮ঙ-র পর্বগুলো: ১) কাঠামো ও হোম ২) সিভি ৩) ফটো ৪) PDF ৫) আবেদনপত্র ৬) রেজাল্ট ৭) লেখা ৮) হিসাব ৯) সময়, টাইপিং ও কিউআর ১০) শেষ যাচাই।
+- পর্ব ১–৫ শেষ হলে ধাপ ৯-এ যাও, বাকি পর্বগুলো পরের ধাপগুলোর ফাঁকে করো। ধাপ ১২-এর আগে সব শেষ হবে।
+
+### নাম ও কাঠামো
+সেকশনের নাম "টুলস" (en: Tools), হেডারে লোগোর ডান পাশে, কমিউনিটি ও বাণীর একই হেডার দিয়ে।
+
+১. সিভি স্টুডিও (CV Studio): সিভি, কভার লেটার, বায়োডাটা
+২. ফটো স্টুডিও (Photo Studio): মাপ, KB, পটভূমি, পাসপোর্ট শিট, স্বাক্ষর, ফরম্যাট
+৩. PDF স্টুডিও (PDF Studio): জোড়া, ভাগ, ছোট করা, স্ক্যান, ছবি ↔ PDF
+৪. আবেদনপত্র (Letters): দরখাস্ত, চিঠি, কভার পেজ
+৫. রেজাল্ট (Results): জিপিএ, সিজিপিএ, লক্ষ্য পরিকল্পনা
+৬. লেখার টুল (Text Studio): শব্দ গণনা, রূপান্তর, তুলনা, ছবি থেকে লেখা
+৭. হিসাব (Calculators): শতকরা, ভ্যাট, EMI, বয়স, টাকা কথায়, জমি, একক
+৮. দৈনন্দিন (Everyday): ক্যালেন্ডার, ফোকাস ঘড়ি, টাইপিং ল্যাব, কিউআর স্টুডিও
+
+- প্রতিটি নির্দিষ্ট কাজের নিজস্ব ঠিকানা ও পেজ থাকবে (যেমন /tools/photo/passport), যাতে গুগল থেকে সরাসরি আসা যায়। পুরোনো ঠিকানা নতুনটায় 301।
+- ব্রাউজারে সেভ থাকা পুরোনো সিভি, দরখাস্ত ও অন্য লেখা নতুন টুলে নিজে থেকে চলে আসবে।
+
+### ডিজাইন
+- ওয়েবসাইটের পাতা নয়, একটা অ্যাপের মতো। টুল খুললে প্রথম পর্দাতেই কাজ শুরু। বড় হেডিং, সাজসজ্জার আইকন ও বড় ফুটার নেই।
+- কম্পিউটার: বামে স্টুডিওর টুল, মাঝে কাজের জায়গা, ডানে সেটিংস। মোবাইল: কাজের জায়গা পুরো পর্দায়, মূল বোতাম নিচে আটকানো, সেটিংস নিচ থেকে খোলে।
+- হোম: "কী করতে চান?" সার্চ ও ফাইল ফেলার জায়গা। ছবি বা PDF ফেললে কী কী করা যাবে দেখাবে। তারপর চলমান কাজ, পছন্দের টুল, ৮টা স্টুডিও, জনপ্রিয় কাজ।
+- স্টুডিওর কার্ড একরকম নয়: প্রতিটির নিজস্ব শান্ত রং, নিজেদের আঁকা আইকন ও কাজের ছোট প্রিভিউ। সাইটের ডিজাইন টোকেন মেনে।
+- সার্চ কাজ, বানান ভুল ও বাংলিশ বুঝবে ("chobi choto", "ছবি KB কমানো")।
+- সব স্টুডিওতে একই ভিত্তি: ফাইল নেওয়া, আগের ও পরের ধাপে ফেরা, নিজে থেকে সেভ, প্রিভিউ, এক্সপোর্ট, কীবোর্ড শর্টকাট, স্পষ্ট ভুলের বার্তা।
+- এক টুলের ফল সরাসরি অন্য টুলে যাবে: ছবি ঠিক করে সিভিতে, সিভি থেকে আবেদনপত্রে, সব মিলিয়ে এক PDF।
+
+### আবেদন প্যাক, আমাদের বিশেষত্ব
+"চাকরি বা ভর্তির আবেদন" নামে একটা পথ: ছবি, স্বাক্ষর, সিভি, আবেদনপত্র ও সনদের PDF একে একে তৈরি, কোনটা হলো তার চেকলিস্ট, শেষে সব এক ZIP-এ। সাইটের সার্কুলারে মাপ দেওয়া থাকলে সেখান থেকেই বসবে। পর্ব ৫-এর শেষে বানাও।
+
+### স্টুডিওর ফিচার
+সিভি: ১২+ পেশাদার টেমপ্লেট (সরকারি, করপোরেট, ফ্রেশার, শিক্ষক, একাডেমিক, ATS-বান্ধব, বিয়ের বায়োডাটা), টেমপ্লেট বদলালে লেখা অক্ষত, রং, ফন্ট ও ফাঁকা, অংশ যোগ ও টেনে সাজানো, একাধিক সিভি ও সংস্করণ, বাংলা ও ইংরেজি আলাদা, কভার লেটার, পূর্ণতার পরামর্শ, পাতা ভাঙার লাইভ প্রিভিউ, PDF ও Word।
+ফটো: টেনে ক্রপ, পটভূমি সরানো ও রং, মুখ মাঝখানে বসানোর গাইড, নির্দিষ্ট KB, স্বাক্ষর স্বচ্ছ করা, একসাথে অনেক ছবি, পাসপোর্ট শিট প্রিন্ট, HEIC, JPG, PNG, WebP, আগে-পরে তুলনা। মুখের চেহারা বা গায়ের রং বদলানোর ফিচার নয়।
+PDF: জোড়া, ভাগ, পাতা সাজানো, ঘোরানো ও মোছা, নির্দিষ্ট MB-তে ছোট করা, ছবি ↔ PDF, ক্যামেরা স্ক্যানার (কোণ ও ছায়া ঠিক করা), পাতা নম্বর, জলছাপ, স্বাক্ষর ও লেখা বসানো, পাসওয়ার্ড দেওয়া, নিজের পাসওয়ার্ড দিয়ে খোলা।
+আবেদনপত্র: ৬০+ নমুনা, খোঁজা যায় ও বিভাগ করা, একবার তথ্য দিলে সবখানে বসে, পুরো লেখা সম্পাদনা, অ্যাসাইনমেন্টের কভার পেজ, PDF ও Word।
+রেজাল্ট: বোর্ড ও বিভাগের বিষয় আগে থেকে, বিশ্ববিদ্যালয়ভেদে গ্রেড নিয়ম, সব সেমিস্টার, "কত পেলে কত হবে", গ্রাফ, ফলাফলের কার্ড ও PDF।
+লেখা: পূর্ণ সম্পাদক, সব ধরনের গণনা ও সীমা, খোঁজা ও বদলানো, বিজয় ↔ ইউনিকোড, দুই লেখার পার্থক্য, ছবি থেকে লেখা, APA ও MLA রেফারেন্স।
+হিসাব: স্বাভাবিক বাক্যে প্রশ্ন ("৫০০-এর ১৫% কত?"), ধাপে ধাপে সমাধান, হিসাবের ইতিহাস, বৈজ্ঞানিক ক্যালকুলেটর, EMI, লাভ-ক্ষতি, বয়স ও চাকরির বয়সসীমা, এলাকাভেদে জমির মাপ ও অংশীদারের ভাগ, রসিদ ও চালান।
+দৈনন্দিন: বাংলা, ইংরেজি ও হিজরি একসাথে ক্যালেন্ডার, পোমোডোরো যা স্টাডি প্ল্যানে হিসাব পাঠায়, দুর্বল অক্ষর ধরে টাইপিং শেখানো ও চাকরির টাইপিং পরীক্ষা, লোগো ও ডিজাইনসহ কিউআর, একসাথে অনেক কিউআর, কিউআর স্ক্যান।
+
+### সেভ, খরচ ও প্রো
+- অতিথির সব কিছু ডিভাইসে। সদস্য চাইলে স্পষ্ট সম্মতিতে অ্যাকাউন্টে সেভ করবে, সব ডিভাইসে পাবে, ইচ্ছামতো মুছবে। ছবি ও PDF ফাইল সার্ভারে যাবে না। গোপনীয়তার লেখা প্রতিটি টুলে সত্যি হবে।
+- AI ছাড়া সব ফ্রি, জলছাপ বা লুকানো সীমা নেই। AI-এর কাজ (সিভির লেখা উন্নত করা, আবেদনপত্রের খসড়া) এখনকার ক্রেডিট নিয়মে। AI ইউজারের নামে কোনো যোগ্যতা বা অভিজ্ঞতা বানাবে না।
+- দিশা কাজ বুঝে সঠিক টুল খুলবে। টুলের ব্যবহার ধাপ ১১খ-এর আগ্রহে যাবে, ভেতরের লেখা নয়।
+
+### মানের শর্ত
+কোনো স্টুডিও তখনই শেষ, যখন সব সত্যি:
+1. ওই কাজের সেরা ৩টা টুলের সাথে পাশাপাশি তুলনার টেবিল আছে, মূল কাজের প্রতিটি ফিচারে আমরা সমান বা ভালো। না হলে কোথায় পিছিয়ে তা লেখা আছে। ধারণা নেবে, ডিজাইন, টেমপ্লেট বা লেখা কপি নয়।
+2. নতুন মানুষ নির্দেশনা না পড়ে ১ মিনিটে প্রথম ফল পায়।
+3. আসল ফাইল দিয়ে পরীক্ষা করা: ২ পাতার বাংলা সিভি, ১০ MB ছবি, ১০০ পাতার PDF। নামানো ফাইল খুলে দেখা হয়েছে।
+4. বাংলা যুক্তাক্ষর PDF ও Word-এ ঠিক, PDF-এর লেখা কপি করা যায়। এক চাপে নামানোর পথে যুক্তাক্ষর ভাঙলে প্রিন্ট পদ্ধতি রাখো ও জানাও।
+5. 360, 390, 1280px, লাইট ও ডার্ক, বাংলা ও ইংরেজি, কীবোর্ড ও স্ক্রিন রিডারে চলে। কম দামি ফোনে আটকে যায় না।
+6. প্রতিটি সূত্রে পরিচিত উদাহরণের টেস্ট। বয়সসীমা, ভ্যাট, ছবি ও জমির মাপ অফিসিয়াল উৎস থেকে, উৎস ও তারিখ দেখানো।
+
+### কাজের নিয়ম
+- ভারী লাইব্রেরি শুধু দরকারের সময় ব্রাউজারে লোড, Worker-এ নয়। প্রতিটির লাইসেন্স বাণিজ্যিক ব্যবহারে ঠিক কি না দেখো।
+- প্রতি পর্বে এক বা একাধিক PR: টেস্ট, merge, লাইভ চেক। অর্ধেক তৈরি টুল লাইভে দেখাবে না, নতুনটা তৈরি না হওয়া পর্যন্ত পুরোনোটা চলবে।
+- প্রতি পর্ব শেষে TOOLS.md আপডেট করে সহজ বাংলায় জানাও: কী হলো, কী বাকি, কোথায় এখনো পিছিয়ে, কী যাচাই হয়নি।
