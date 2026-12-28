@@ -10,6 +10,7 @@ import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { trashItem } from "@/lib/trash";
+import { QUOTE_PAGES } from "@/components/social/nav";
 import { articles, categories, documents, media, quotes, sections } from "@/lib/db/schema";
 import { markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
 import { refreshNextScheduled } from "@/lib/content/schedule";
@@ -254,6 +255,8 @@ export async function saveCategory(_p: ActionState, form: FormData): Promise<Act
   if (clash.length) return { fieldErrors: { slug: "Slug already used in this section" } };
   if (d.id && d.parentId === d.id) return { fieldErrors: { parentId: "A category can't be its own parent" } };
 
+  // Addresses the quotes pages use themselves (/quotes/all, …).
+  if ((QUOTE_PAGES as readonly string[]).includes(slug)) return { fieldErrors: { slug: "This address is used by the quotes pages" } };
   // A sub-category takes its parent's expert-review rule (legal / health); a top category keeps its own.
   const [parent] = d.parentId ? await db.select({ expertReview: categories.expertReview }).from(categories).where(eq(categories.id, d.parentId)) : [];
   const [own] = d.id ? await db.select({ expertReview: categories.expertReview }).from(categories).where(eq(categories.id, d.id)) : [];

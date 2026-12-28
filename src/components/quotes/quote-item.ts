@@ -19,7 +19,7 @@ export type QuoteLabels = ReturnType<typeof getDict>["quotes"];
 export const quoteHref = (locale: string, q: Pick<QuoteView, "id" | "categorySlug">) => `/${locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`;
 
 export const quotesHref = (locale: string, f: { cat?: string | null; author?: string | null } = {}) => {
-  const base = `/${locale}/quotes${f.cat ? `/${f.cat}` : ""}`;
+  const base = `/${locale}/quotes${f.cat ? `/${f.cat}` : f.author ? "/all" : ""}`;
   return f.author ? `${base}?author=${encodeURIComponent(f.author)}` : base;
 };
 

@@ -6,7 +6,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BlogHome } from "@/components/blog/blog-home";
 import { ArticleCard } from "@/components/content/article-card";
 import { DocumentList } from "@/components/content/lists";
-import { QuotesHome } from "@/components/quotes/quotes-home";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { tintOf } from "@/lib/content/tint";
@@ -58,7 +57,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   ]);
   const name = pick(section, "name", locale);
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
-  const unit = section.kind === "resource" ? t.section.docUnit : section.kind === "quotes" ? t.section.quoteUnit : t.section.articleUnit;
+  const unit = section.kind === "resource" ? t.section.docUnit : t.section.articleUnit;
   const [featured, ...rest] = articles;
 
   return (
@@ -89,8 +88,6 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
 
       {slug === "blog" ? (
         <BlogHome locale={locale} sectionId={section.id} categories={categories} counts={counts} />
-      ) : section.kind === "quotes" ? (
-        <QuotesHome locale={locale} categories={categories} counts={counts} />
       ) : (
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4">
         {categories.length > 0 && (

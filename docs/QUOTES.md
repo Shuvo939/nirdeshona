@@ -4,7 +4,7 @@ Shuvo's command of 28 Dec 2026, word for word, with "Done when" for each part. *
 
 | Part | Work | State |
 |---|---|---|
-| 1 | Own place and look (`quotes-1-shell`) | next, after 8c is live |
+| 1 | Own place and look (`quotes-1-shell`) | built, in review. Left for later parts: authors born or died today (part 2), named collections in the left menu (part 3) |
 | 2 | Authors, topics, facts (`quotes-2-authors`) | to do |
 | 3 | Reader features (`quotes-3-reader`) | to do |
 | 4 | Personal order, search, admin (`quotes-4-personal`) | to do |

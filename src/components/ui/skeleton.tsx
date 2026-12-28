@@ -802,6 +802,27 @@ export function FeedSkeleton() {
   );
 }
 
+/** The quotes: today's quote large (or a title), search, order, cards. */
+export function QuotesSkeleton() {
+  return (
+    <SideSkeleton>
+      <Status className="flex w-full flex-col gap-2 sm:gap-4">
+        <Skeleton className="h-64 w-full rounded-3xl bg-border" />
+        <Skeleton className="h-12 rounded-full bg-card max-sm:mx-3" />
+        <Skeleton className="h-11 w-72 rounded-full max-sm:mx-3" />
+        {times(3, (i) => (
+          <div key={i} className="flex flex-col gap-3 rounded-3xl bg-card p-6 shadow-soft">
+            <Skeleton className="size-7 rounded-lg" />
+            <Skeleton className="h-5 w-full rounded-lg" />
+            <Skeleton className="h-5 w-3/4 rounded-lg" />
+            <Skeleton className="mt-2 h-4 w-32 rounded-lg" />
+          </div>
+        ))}
+      </Status>
+    </SideSkeleton>
+  );
+}
+
 /** The blog: cover with the logo card, tabs, posts. */
 export function BlogSkeleton() {
   return (

@@ -211,10 +211,10 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
       <PageHero
         compact
         title={t.exams.title}
-        titleAfter={<span className="ml-2 inline-block translate-y-[-0.2em] rounded-full bg-card px-2.5 py-0.5 align-middle text-xs font-semibold text-muted-foreground shadow-soft">{n(totalExams)}</span>}
+        titleAfter={<span className="ml-2 inline-block translate-y-[-0.2em] rounded-full bg-card px-2.5 py-0.5 align-middle text-xs font-semibold text-foreground/70 shadow-soft">{n(totalExams)}</span>}
         actions={<JoinCodeButton locale={locale} labels={{ code: B.code, title: J.title, text: J.text, button: J.button, field: t.exams.comp.code, hint: t.exams.comp.codeHint }} />}
       >
-        <form action={href(locale, "/exams")} method="get" role="search" className="mt-3 flex h-11 max-w-xl items-center gap-2 rounded-full bg-card pl-4 pr-1 shadow-soft">
+        <form action={href(locale, "/exams")} method="get" role="search" className="mt-3 flex h-11 max-w-xl items-center gap-2 rounded-full bg-card pl-4 pr-1 shadow-soft transition focus-within:ring-2 focus-within:ring-foreground/15">
           {active && <input type="hidden" name="level" value={active.slug} />}
           {activeGroup && <input type="hidden" name="group" value={activeGroup} />}
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />

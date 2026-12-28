@@ -238,7 +238,7 @@ export async function BlogHome({
         initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}
         personal={own ? { seed, start: "choices" in own ? own.choices : null } : undefined}
         mix={community}
-        nav={community ? <><SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} />{search}</> : undefined}
+        nav={community ? <><SocialSubnav inline locale={locale} name={t.social.name} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} />{search}</> : undefined}
         threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}

@@ -1,10 +1,13 @@
 /**
- * The community's sections, shared by the header tabs, the phone tab bar and the side menu.
+ * Places with the community's own shell (header with icon tabs, side menu, right column): the
+ * community and the quotes. The header, the phone row and the side menu all read their tabs here.
  * `match` decides which tab is active for a path (without the /bn or /en prefix).
  */
-export type SocialTabKey = "feed" | "groups" | "blog";
+export type SocialSpace = "community" | "quotes";
+export type SocialTabKey = "feed" | "groups" | "blog" | "quotesHome" | "quotesAll" | "quoteAuthors" | "quoteSets";
 
 export type SocialTab = { key: SocialTabKey; href: string; match: (path: string) => boolean };
+export type TabLabels = Partial<Record<SocialTabKey, string>>;
 
 export const SOCIAL_TABS: SocialTab[] = [
   { key: "feed", href: "/community", match: (p) => p === "/community" },
@@ -12,6 +15,30 @@ export const SOCIAL_TABS: SocialTab[] = [
   // On blog.nirdeshona.com the address has no "/blog" (/bn/education): anything outside /community is the blog.
   { key: "blog", href: "/blog", match: (p) => p === "/blog" || p.startsWith("/blog/") || !p.startsWith("/community") },
 ];
+
+const under = (base: string) => (p: string) => p === base || p.startsWith(`${base}/`);
+
+const QUOTE_TABS: SocialTab[] = [
+  { key: "quotesHome", href: "/quotes", match: (p) => p === "/quotes" },
+  { key: "quoteAuthors", href: "/quotes/authors", match: under("/quotes/authors") },
+  { key: "quoteSets", href: "/quotes/collections", match: under("/quotes/collections") },
+  // Topics and single quotes belong to "all quotes".
+  { key: "quotesAll", href: "/quotes/all", match: under("/quotes") },
+];
+const SHOWN: SocialTabKey[] = ["quotesHome", "quotesAll", "quoteAuthors", "quoteSets"];
+
+/** `tabs` in the order they are matched; `shown` in the order they stand. */
+export const SPACES: Record<SocialSpace, { home: string; tabs: SocialTab[]; shown: SocialTab[] }> = {
+  community: { home: "/community", tabs: SOCIAL_TABS, shown: SOCIAL_TABS },
+  quotes: { home: "/quotes", tabs: QUOTE_TABS, shown: SHOWN.map((k) => QUOTE_TABS.find((t) => t.key === k)!) },
+};
+
+/** Addresses under /quotes that are pages of their own, so no topic can take them. */
+export const QUOTE_PAGES = ["all", "authors", "collections"] as const;
+
+export function activeTab(space: SocialSpace, path: string): SocialTabKey | null {
+  return SPACES[space].tabs.find((t) => t.match(path))?.key ?? null;
+}
 
 /** The path without its language prefix: "/bn/blog/x" → "/blog/x". */
 export function stripLocale(pathname: string): string {

@@ -166,14 +166,15 @@ export async function toggleQuote(userId: string, quoteId: string, action: "like
 }
 
 /** The reader's saved quotes, newest save first (any language). */
-export async function savedQuotes(userId: string, limit = 12): Promise<QuoteItem[]> {
+export async function savedQuotes(userId: string, limit = 12, offset = 0): Promise<QuoteItem[]> {
   const rows = await db
     .select(cols)
     .from(quoteSaves)
     .innerJoin(quotes, eq(quotes.id, quoteSaves.quoteId))
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
     .where(and(eq(quoteSaves.userId, userId), eq(quotes.status, "published")))
-    .orderBy(desc(quoteSaves.createdAt))
-    .limit(limit);
+    .orderBy(desc(quoteSaves.createdAt), desc(quoteSaves.quoteId))
+    .limit(limit)
+    .offset(offset);
   return rows.map(plain);
 }

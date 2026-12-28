@@ -27,7 +27,8 @@ type Item = { to: string; icon: LucideIcon; label: string; tint: string };
 
 /**
  * Every section of the site, one tap each, the same for everyone (nothing to customise): the first
- * row is always on screen, the rest open with "All sections". Members' home and the menu use it, so
+ * eight are always on screen, the rest open with "More sections". Rows are always full: 4 across on
+ * phones, 8 from sm up, so keep the number of items a multiple of 8. Members' home and the menu use it, so
  * a section is easy to reach without changing the bottom bar or shortcuts.
  */
 export function ExploreGrid({ locale, t, className }: { locale: Locale; t: Dict; className?: string }) {
@@ -60,7 +61,7 @@ export function ExploreGrid({ locale, t, className }: { locale: Locale; t: Dict;
       </Link>
     </li>
   );
-  const grid = "grid grid-cols-4 gap-1 sm:grid-cols-6";
+  const grid = "grid grid-cols-4 gap-1 sm:grid-cols-8";
   return (
     <section className={cn("rounded-3xl bg-card p-3 shadow-soft sm:p-4", className)} aria-labelledby="explore-title">
       <h2 id="explore-title" className="px-2 pt-1 text-base font-semibold">

@@ -5,7 +5,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { ArticleCard } from "@/components/content/article-card";
 import { DocumentList } from "@/components/content/lists";
-import { QuotesHome } from "@/components/quotes/quotes-home";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
@@ -62,7 +61,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
   // A blog topic with sub-categories (Education → SSC, HSC…): the topic and its sub-categories.
   const top = parent ?? category;
   const kids = await getSubcategories(top.id);
-  const unit = section.kind === "resource" ? t.section.docUnit : section.kind === "quotes" ? t.section.quoteUnit : t.section.articleUnit;
+  const unit = section.kind === "resource" ? t.section.docUnit : t.section.articleUnit;
 
   return (
     <>
@@ -86,7 +85,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
       </PageHero>
 
       <div className="mx-auto max-w-6xl px-4">
-        {siblings.length > 1 && section.kind !== "quotes" && (
+        {siblings.length > 1 && (
           <nav aria-label={t.section.categories} className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1">
             <Link href={href(locale, `/${s}`)} className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium shadow-soft">
               {t.section.allIn}
@@ -131,8 +130,6 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
 
         {section.kind === "resource" ? (
           <DocumentList locale={locale} categoryId={category.id} />
-        ) : section.kind === "quotes" ? (
-          <QuotesHome locale={locale} categories={siblings} counts={counts} category={category.slug} inset />
         ) : articles.length === 0 ? (
           <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />
         ) : (

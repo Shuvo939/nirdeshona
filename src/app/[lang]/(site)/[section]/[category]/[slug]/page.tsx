@@ -16,7 +16,6 @@ import { Toc } from "@/components/content/article-tools";
 import { ReadingSize } from "@/components/content/reading-size";
 import { SaveOffline } from "@/components/offline/save-offline";
 import { RichMarkdown } from "@/components/content/rich-markdown";
-import { QuotePage, quoteMetadata } from "@/components/quotes/quote-page";
 import { Icon } from "@/components/ui/icon";
 import { FollowPerson } from "@/components/people/follow-person";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -68,7 +67,6 @@ const OG_LOCALE: Record<string, string> = { bn: "bn_BD", en: "en_US" };
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">): Promise<Metadata> {
   const { lang, section, slug } = await params;
-  if (section === "quotes") return quoteMetadata(lang, slug);
   const { article, sectionSlug, categorySlug, versions, originalLocale } = await load(lang, section, slug);
   const cover = publicUrl(article.coverKey);
   const own = article.locale === lang;
@@ -91,8 +89,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/
 
 export default async function ArticlePage({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">) {
   const { lang, section: s, category: c, slug } = await params;
-  // Quotes have their own page (a quote is addressed by id).
-  if (s === "quotes") return <QuotePage lang={lang} category={c} id={slug} />;
   const { locale, article, authorName, authorImage, authorUsername, authorBio, sectionSlug, categorySlug, translated } = await load(lang, s, slug);
   // The other-language version was opened but this language has its own: go there.
   if (translated) permanentRedirect(href(locale, `/${translated.sectionSlug}/${translated.categorySlug ?? "general"}/${translated.slug}`));

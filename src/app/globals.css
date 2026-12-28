@@ -1355,3 +1355,14 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 .pdf-text ::selection { background: rgb(0 90 255 / 0.28); color: transparent; }
 .pdf-text br::selection { background: transparent; }
 .pdf-text .pdf-mark { background: rgb(255 208 0 / 0.42); border-radius: 2px; }
+
+/* Something that already lies on a card (or the white page header) is outlined, never lifted: a shadow on
+   white looks like a smudge. One rule for the whole site, so components keep writing `shadow-soft`.
+   Focus rings stay (Tailwind draws them as shadows too); floating things use shadow-float and are untouched. */
+:is(.bg-card, .glass-card) :is(.shadow-soft, .shadow-sm, .shadow-md, .glass-card):not(.absolute, .fixed),
+:is(.bg-card, .glass-card) :is(.shadow-soft, .shadow-sm, .shadow-md, .glass-card):not(.absolute, .fixed):hover {
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+}
+:is(.bg-card, .glass-card) :is(.shadow-soft.border-border, .glass-card, .bg-card:is(.shadow-soft, .shadow-sm, .shadow-md):not([class*="border-"])):not(.absolute, .fixed) {
+  border: 1px solid var(--border);
+}

@@ -19,7 +19,7 @@ const OLD_DEFAULT_TABS = ["exams,review,feed", "study,feed,exams"];
 /** Saved with every choice, so a member who really wants an earlier default's order can have it. */
 const VERSION = 2;
 
-/** One-tap shortcuts (member home, dashboard header and footer). */
+/** One-tap shortcuts (dashboard, its footer and the menu; the member home has every section instead). */
 export const SHORTCUT_KEYS = [
   // A short list of the things people open most (not every page): the rest is one tap away in the menu.
   "exams",
@@ -40,7 +40,7 @@ export const SHORTCUT_MAX = 6;
 export const DEFAULT_SHORTCUTS: ShortcutKey[] = ["practice", "results", "saved", "notes"];
 
 /** Blocks of the member home (/me) that can be moved or hidden. */
-export const HOME_BLOCKS = ["goal", "shortcuts", "space", "exams", "qod", "courses", "reading", "teacher"] as const;
+export const HOME_BLOCKS = ["goal", "space", "exams", "qod", "courses", "reading", "teacher"] as const;
 export type HomeBlock = (typeof HOME_BLOCKS)[number];
 
 /** Blocks of the dashboard overview. */
@@ -72,9 +72,9 @@ export type Prefs = {
 
 /** The default home order for each kind of member (students: their space and exams first…). */
 export function defaultHomeOrder(kind: "student" | "teacher" | "general"): HomeBlock[] {
-  if (kind === "general") return ["goal", "shortcuts", "reading", "qod", "exams", "courses", "space", "teacher"];
-  if (kind === "teacher") return ["teacher", "shortcuts", "exams", "reading", "qod", "goal", "courses", "space"];
-  return ["goal", "space", "shortcuts", "exams", "qod", "courses", "reading", "teacher"];
+  if (kind === "general") return ["goal", "reading", "qod", "exams", "courses", "space", "teacher"];
+  if (kind === "teacher") return ["teacher", "exams", "reading", "qod", "goal", "courses", "space"];
+  return ["goal", "space", "exams", "qod", "courses", "reading", "teacher"];
 }
 
 export const DEFAULT_PREFS: Prefs = {

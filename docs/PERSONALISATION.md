@@ -10,7 +10,7 @@ Shuvo's command, word for word, then "Done when" for each part and the state. A 
 
 | Step | Part | State |
 |---|---|---|
-| 8c | Groups tabs, search beside "For you", courses page like exams | to do |
+| 8c | Groups tabs, search beside "For you", courses page like exams | done, live (#445) |
 | 11a | One keyword table for everything | to do |
 | 11b | Personalisation everywhere | to do |
 | 11c | Our own adverts and Pro messages | to do |

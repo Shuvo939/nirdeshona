@@ -26,7 +26,7 @@ describe("normalizePrefs", () => {
 describe("arrange", () => {
   it("puts the member's order first, keeps the rest in default order, drops hidden", () => {
     const d = defaultHomeOrder("student");
-    expect(arrange(d, { order: ["reading", "qod"], hidden: ["teacher", "courses"] })).toEqual(["reading", "qod", "goal", "space", "shortcuts", "exams"]);
+    expect(arrange(d, { order: ["reading", "qod"], hidden: ["teacher", "courses"] })).toEqual(["reading", "qod", "goal", "space", "exams"]);
     expect(arrange(["a", "b"] as const, { order: ["z" as "a"], hidden: [] })).toEqual(["a", "b"]);
   });
   it("maps start pages", () => {
