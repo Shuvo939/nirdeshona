@@ -652,7 +652,7 @@ export function DishaChat({
               </div>
             )}
             <form
-              className="rounded-[1.6rem] border border-border bg-card p-1.5 shadow-[0_2px_14px_rgb(0_0_0/0.06)] focus-within:border-foreground/25"
+              className="rounded-[1.6rem] border border-border bg-card p-1.5 focus-within:border-foreground/25"
               onSubmit={(e) => {
                 e.preventDefault();
                 void send(text);

@@ -10,7 +10,7 @@ import { AskClass } from "@/components/account/for-you-head";
 import { ExamAutoPick, ExamQuickTiles, JoinCodeButton } from "@/components/exam/exam-browse";
 import { ExamCard } from "@/components/exam/exam-card";
 import { EmptyArt } from "@/components/illustrations/art";
-import { ListFilter, type FilterChip, type FilterTab } from "@/components/ui/list-filter";
+import { ListFilter, type FilterChip } from "@/components/ui/list-filter";
 import { MoreCards } from "@/components/ui/more-cards";
 import { PageHero } from "@/components/ui/page-hero";
 import { examFacets, examTypes, levelTree, listOpenExams } from "@/lib/content/queries";
@@ -20,11 +20,11 @@ import { getSessionUser } from "@/lib/auth/session";
 import { studyOf } from "@/lib/feed/activity";
 import { studyTopics } from "@/lib/feed/activity-rules";
 import { rankExams, subjectInterest } from "@/lib/feed/picks";
+import { examScope, scopeTabs } from "@/lib/exam/browse";
 import { examKinds, kindChips, parseKinds } from "@/lib/exam/kinds";
 import { practisedSubjects } from "@/lib/exam/stats";
 import { myClassNamed } from "@/lib/prefs";
-import { needsSubjects, subjectOrder, takesSubject } from "@/lib/syllabus/choices";
-import { GROUP_LEVELS, groupRank } from "@/lib/syllabus/groups";
+import { needsSubjects } from "@/lib/syllabus/choices";
 import { href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
@@ -55,14 +55,12 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const subjectParam = one(sp.subject);
   const mode = one(sp.mode) === "live" || one(sp.mode) === "practice" ? (one(sp.mode) as "live" | "practice") : undefined;
   const groupParam = one(sp.group);
-  const group = groupParam === "science" || groupParam === "commerce" || groupParam === "humanities" ? groupParam : undefined;
   const chosen = parseKinds(one(sp.kind));
   const q = one(sp.q)?.slice(0, 60);
   const all = one(sp.all) === "1";
   const picking = one(sp.pick) === "1";
   const t = getDict(locale);
   const B = t.exams.browse;
-  const bn = locale === "bn";
   const n = (v: number) => formatNumber(v, locale);
 
   const user = await getSessionUser();
@@ -77,58 +75,18 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const untouched = !subjectParam && !q && !mode && !all && !picking;
   const ownLevel = untouched && facets.length ? tree.find((l) => l.slug === mine?.level && facets.some((f) => f.levelId === l.id || tree.find((x) => x.id === f.levelId)?.parentId === l.id))?.slug : undefined;
   const levelParam = one(sp.level) ?? ownLevel;
-  const byId = new Map(tree.map((l) => [l.id, l]));
-  const nameOf = (l: { nameBn: string; nameEn: string }) => (bn ? l.nameBn : l.nameEn);
-  // Exams sit on a class (SSC) or one of its sub-classes (an admission unit): the menu shows the
-  // classes, and a second menu beside it the sub-classes of the chosen one.
-  const topOf = (id: string) => {
-    const l = byId.get(id);
-    return l?.parentId && byId.has(l.parentId) ? l.parentId : id;
-  };
-  const count = new Map<string, number>();
-  for (const f of facets) {
-    count.set(f.levelId, (count.get(f.levelId) ?? 0) + f.n);
-    const top = topOf(f.levelId);
-    if (top !== f.levelId) count.set(top, (count.get(top) ?? 0) + f.n);
-  }
-  const facetLevel = new Map(facets.map((f) => [f.levelId, f]));
-  const levelFor = (id: string) => {
-    const l = byId.get(id);
-    const f = facetLevel.get(id);
-    return { id, slug: l?.slug ?? f?.levelSlug ?? id, name: l ? nameOf(l) : f ? (bn ? f.levelBn : f.levelEn) : "", n: count.get(id) ?? 0 };
-  };
-  const topIds = [...new Set(facets.map((f) => topOf(f.levelId)))];
-  const order = new Map(tree.map((l, i) => [l.id, i]));
-  const levels = topIds.sort((a, b) => (order.get(a) ?? 999) - (order.get(b) ?? 999)).map(levelFor);
-  const picked = levelParam ? tree.find((l) => l.slug === levelParam || (UUID.test(levelParam) && l.id === levelParam)) : undefined;
-  const active = picked ? levelFor(topOf(picked.id)) : undefined;
-  const activeSub = picked && active && picked.id !== active.id ? levelFor(picked.id) : undefined;
-  const subs = active ? tree.filter((l) => l.parentId === active.id && count.get(l.id)).map((l) => levelFor(l.id)) : [];
-  const scope = active ? (activeSub ? [activeSub.id] : [active.id, ...subs.map((x) => x.id)]) : null;
+  // Class, group and subject: the same rules and the same tabs as /study (lib/exam/browse.ts).
+  const at = examScope({ facets, tree, mine, practised, locale, level: levelParam, group: groupParam });
+  const { levels, active, activeSub, activeGroup, own, takes, live } = at;
   const totalExams = facets.reduce((s, f) => s + f.n, 0);
   const browsing = !picking && (!!levelParam || !!subjectParam || !!q || !!mode || all);
 
-  // Class 9 to HSC and admission: the group narrows subjects (a humanities student doesn't see physics). A member's
-  // own group is chosen from the start, like their class; "all" shows every group.
-  const grouped = !!active && (GROUP_LEVELS.test(active.slug) || active.slug.startsWith("admission"));
-  const activeGroup = grouped ? (group ?? (groupParam === "all" ? undefined : ((mine?.group as typeof group) ?? undefined))) : undefined;
-  // In their own class and group, only the subjects they take (economics but not civics).
-  const own = !!mine && !!active && mine.level === active.slug && mine.group === (activeGroup ?? null);
-  const studies = { level: active?.slug ?? null, group: activeGroup ?? null, subjects: own ? mine.subjects : [] };
-  const takes = (slug: string | null, levelSlug?: string | null) => takesSubject(slug, studies, levelSlug ?? active?.slug ?? null);
-  const often = (id: string) => (practised.includes(id) ? practised.indexOf(id) : 999);
-  const subjects = facets
-    .filter((f) => !scope || scope.includes(f.levelId))
-    .filter((f) => takes(f.subjectSlug, f.levelSlug))
-    .sort((a, b) => subjectOrder(a.subjectSlug) - subjectOrder(b.subjectSlug) || groupRank(a.subjectSlug, activeGroup ?? null) - groupRank(b.subjectSlug, activeGroup ?? null));
-  const subjectChips = active ? [...new Map(subjects.map((f) => [f.subjectId, { id: f.subjectId, name: bn ? f.subjectBn : f.subjectEn }])).values()] : [];
   // One subject is always open: the one they practise most, else the first (Bangla). A search or the live list looks in all of them.
-  const usual = [...subjectChips].sort((a, b) => often(a.id) - often(b.id))[0]?.id;
-  const subject = subjectParam && UUID.test(subjectParam) ? subjectParam : q || mode === "live" ? undefined : usual;
+  const subject = subjectParam && UUID.test(subjectParam) ? subjectParam : q || mode === "live" ? undefined : at.usual;
 
   const items = browsing
     ? await listOpenExams(locale, {
-        levelIds: scope ?? (levelParam ? ["00000000-0000-0000-0000-000000000000"] : undefined),
+        levelIds: at.levelIds,
         subjectId: subject,
         mode,
         q,
@@ -154,47 +112,28 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
 
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const merged = { level: (activeSub ?? active)?.slug ?? (all ? undefined : levelParam), group: activeGroup ?? (grouped && groupParam === "all" ? "all" : undefined), subject: subjectParam, mode, kind: one(sp.kind), q, all: all && !active ? "1" : undefined, ...o };
+    const merged = { level: (activeSub ?? active)?.slug ?? (all ? undefined : levelParam), group: at.group, subject: subjectParam, mode, kind: one(sp.kind), q, all: all && !active ? "1" : undefined, ...o };
     for (const [k, v] of Object.entries(merged)) if (v) u.set(k, v);
     const s = u.toString();
     return href(locale, `/exams${s ? `?${s}` : ""}`);
   };
 
-  const levelHref = (slug: string) => href(locale, `/exams?level=${slug}`);
-  const tabs: FilterTab[] = [
-    {
-      key: "class",
-      label: B.classTab,
-      value: activeSub?.name ?? active?.name ?? t.exams.allExams,
-      options: levels.map((l) => ({ href: levelHref(l.slug), label: l.name, count: n(l.n), active: active?.id === l.id })),
-      more:
-        active && subs.length > 0
-          ? { label: active.name, options: [{ href: levelHref(active.slug), label: B.allOf, active: !activeSub }, ...subs.map((x) => ({ href: levelHref(x.slug), label: x.name, count: n(x.n), active: activeSub?.id === x.id }))] }
-          : undefined,
-      all: { href: href(locale, "/exams?all=1"), label: B.showAll, active: !active },
+  const tabs = scopeTabs(at, {
+    t,
+    n,
+    subject,
+    asked: !!subjectParam,
+    link: (p) => {
+      const u = new URLSearchParams(Object.entries(p).filter((e): e is [string, string] => !!e[1]));
+      return href(locale, `/exams?${u}`);
     },
-  ];
-  if (grouped)
-    tabs.push({
-      key: "group",
-      label: B.group,
-      value: activeGroup ? t.onboarding.groups[activeGroup] : B.allGroups,
-      options: [
-        ...(["science", "commerce", "humanities"] as const).map((g) => ({ href: qs({ group: g, subject: undefined, kind: undefined }), label: t.onboarding.groups[g], active: activeGroup === g })),
-        { href: qs({ group: "all", subject: undefined, kind: undefined }), label: B.allGroups, active: !activeGroup },
-      ],
-    });
-  if (subjectChips.length > 1 || (subjectParam && subjectChips.length > 0))
-    tabs.push({
-      key: "subject",
-      label: B.subjectTab,
-      value: subjectChips.find((x) => x.id === subject)?.name ?? B.allSubjects,
-      options: subjectChips.map((x) => ({ href: qs({ subject: x.id, q: undefined, mode: undefined, kind: undefined }), label: x.name, count: n(subjects.reduce((sum, f) => sum + (f.subjectId === x.id ? f.n : 0), 0)), active: subject === x.id })),
-    });
+    allHref: href(locale, "/exams?all=1"),
+    allLabel: B.showAll,
+    allValue: t.exams.allExams,
+  });
 
   const { forms, occasions } = kindChips([...kinds.values()], chosen);
   const asChip = (c: (typeof forms)[number] | (typeof occasions)[number]): FilterChip => ({ key: c.kind, href: qs({ kind: c.param }), label: B.kinds[c.kind], count: n(c.n), active: c.on, off: !c.on && c.n === 0 });
-  const live = subjects.reduce((sum, f) => sum + f.live, 0);
   const sorts: FilterChip[][] = [
     forms.map(asChip),
     [
@@ -232,7 +171,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
 
         {!browsing ? (
           <section aria-labelledby="pick-title" className="flex flex-col gap-3">
-            {!picking && <ExamAutoPick locale={locale} slugs={tree.filter((l) => count.get(l.id)).map((l) => l.slug)} opening={B.opening} />}
+            {!picking && <ExamAutoPick locale={locale} slugs={tree.filter((l) => at.counts.get(l.id)).map((l) => l.slug)} opening={B.opening} />}
             <div>
               <h2 id="pick-title" className="text-lg font-bold">
                 {B.pickTitle}
@@ -282,7 +221,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           </section>
         ) : (
           <ListFilter tabs={tabs} groups={chips} chipsLabel={B.kindRow}>
-            {own && mine.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
+            {own && mine?.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
 
             {shown.length === 0 ? (
               <EmptyArt title={t.section.emptyTitle} text={levelParam || subjectParam || q || activeGroup || mode || any ? t.exams.noMatch : t.exams.empty} />

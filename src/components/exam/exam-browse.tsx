@@ -12,6 +12,8 @@ import { pickQuery } from "@/lib/exam/pick";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn, href } from "@/lib/utils";
 
+import { quickTile, quickTileIcon } from "@/components/ui/quick-tile";
+
 type Summary = { attempts: number; answered: number; correct: number; streak: number };
 type TileLabels = { quiz: string; quizText: string; saved: string; savedText: string; progress: string; progressText: string; accuracy: string; streak: string };
 
@@ -36,12 +38,10 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
   }, [user]);
   const n = (v: number) => formatNumber(v, locale);
   const pct = s?.answered ? Math.round((s.correct / s.answered) * 100) : null;
-  const tile = "group flex min-w-0 flex-col gap-2 rounded-2xl bg-card p-3 shadow-soft transition hover:shadow-md sm:flex-row sm:items-center sm:gap-3 sm:p-4";
-  const icon = "grid size-9 shrink-0 place-items-center rounded-xl sm:size-11";
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3">
-      <Link href={href(locale, "/exams/practice")} className={cn(tile, "bg-primary text-primary-foreground")}>
-        <span className={cn(icon, "bg-white/15")}>
+      <Link href={href(locale, "/exams/practice")} className={cn(quickTile, "bg-primary text-primary-foreground")}>
+        <span className={cn(quickTileIcon, "bg-white/15")}>
           <Shuffle className="size-[18px]" />
         </span>
         <span className="min-w-0">
@@ -49,8 +49,8 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
           <span className="block truncate text-xs opacity-75">{L.quizText}</span>
         </span>
       </Link>
-      <Link href={href(locale, user ? "/dashboard/saved?tab=questions" : "/login")} className={tile}>
-        <span className={cn(icon, "bg-accent-soft text-accent")}>
+      <Link href={href(locale, user ? "/dashboard/saved?tab=questions" : "/login")} className={quickTile}>
+        <span className={cn(quickTileIcon, "bg-accent-soft text-accent")}>
           <Bookmark className="size-[18px]" />
         </span>
         <span className="min-w-0">
@@ -58,8 +58,8 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
           <span className="block truncate text-xs text-muted-foreground">{L.savedText}</span>
         </span>
       </Link>
-      <Link href={href(locale, user ? "/dashboard/results" : "/login")} className={tile}>
-        <span className={cn(icon, "bg-muted text-foreground")}>
+      <Link href={href(locale, user ? "/dashboard/results" : "/login")} className={quickTile}>
+        <span className={cn(quickTileIcon, "bg-muted text-foreground")}>
           <ChartNoAxesColumn className="size-[18px]" />
         </span>
         <span className="min-w-0">
