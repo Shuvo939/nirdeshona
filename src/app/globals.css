@@ -670,7 +670,6 @@ html:not(.dark) .dark {
   border-radius: 9999px;
   background: var(--card);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .search-field:hover,

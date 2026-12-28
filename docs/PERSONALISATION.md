@@ -3,7 +3,7 @@
 Shuvo's command, word for word, then "Done when" for each part and the state. A new session reads this, `docs/ROADMAP.md`
 (the first table) and `docs/AI_PROGRESS.md`, and goes on from the first step that is not done. All three are updated at the end of every step.
 
-**Order:** 8b → 8c (new) → 8d (quotes) → 9 → 10 → 11a (new) → 11 → 11b (new) → 11c (new) → 12
+**Order:** 8b → 8c (new) → 8d (quotes) → 8e (tools, `docs/TOOLS.md`) → 9 → 10 → 11a (new) → 11 → 11b (new) → 11c (new) → 12
 (৮খ = 8b, ৮গ = 8c, ১১ক = 11a, ১১খ = 11b, ১১গ = 11c)
 
 ## State
