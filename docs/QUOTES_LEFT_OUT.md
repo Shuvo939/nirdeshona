@@ -1,0 +1,203 @@
+# Quotes left out (29 Dec 2026)
+
+184 of the first 229 lines matched with their sources in part 5. None of them was ever on the site, so nothing was
+removed from the database; the lines stay here and can come back. The 20 quotes that were already live all stay.
+
+## People do not use it as a quote (51)
+
+Real lines of real authors, but seen as a quote on fewer than three Bengali sites (three million pages counted).
+
+- “শক্তি যার নাই নিজে বড়ো হইবারে / বড়োকে করিতে ছোটো তাই সে কি পারে।” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “অসাধ্য চেষ্টা”
+- “অদৃষ্টেরে শুধালেম, ‘চিরদিন পিছে / অমোঘ নিষ্ঠুর বলে কে মোরে ঠেলিছে।’ / সে কহিল, ‘ফিরে দেখো।’ দেখিলাম থামি, / সম্মুখে ঠেলিছে মোরে পশ্চাতের আমি।” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “চালক”
+- “জন্ম মৃত্যু দোঁহে মিলে জীবনের খেলা, / যেমন চলার অঙ্গ পা-তোলা পা-ফেলা।” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “জীবন”
+- “ধ্বনিটিরে প্রতিধ্বনি সদা ব্যঙ্গ করে— / ধ্বনি-কাছে ঋণী সে যে পাছে ধরা পড়ে।” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “অকৃতজ্ঞ”
+- “দয়া বলে, ‘কে গো তুমি, মুখে নাহি কথা।’ / অশ্রুভরা আঁখি বলে, ‘আমি কৃতজ্ঞতা।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “পরিচয়”
+- “অনুগ্রহ দুঃখ করে, ‘দিই, নাহি পাই।’ / করুণা কহেন, ‘আমি দিই, নাহি চাই।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “প্রভেদ”
+- “‘কত বড়ো আমি’ কহে নকল হীরাটি। / ‘তাই তো সন্দেহ করি নহ ঠিক খাঁটি।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “সন্দেহের কারণ”
+- “শেষ কহে, ‘একদিন সব শেষ হবে, / হে আরম্ভ, বৃথা তব অহংকার তবে।’ / আরম্ভ কহিল, ‘ভাই, যেথা শেষ হয় / সেইখানে পুনরায় আরম্ভ-উদয়।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “আরম্ভ ও শেষ”
+- “মৃত্যু কহে, ‘পুত্র নিব’; চোর কহে, ‘ধন’; / ভাগ্য কহে, ‘সব নিব যা তোর আপন’। / নিন্দুক কহিল, ‘লব তব যশোভার’; / কবি কহে, ‘কে লইবে আনন্দ আমার’।” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “অপরিহরণীয়”
+- “‘তোরে সবে নিন্দা করে গুণহীন ফুল।’ / শুনিয়া নীরবে হাসি কহিল শিমুল, / ‘যতক্ষণ নিন্দা করে আমি চুপে চুপে / ফুটে উঠি আপনার পরিপূর্ণ রূপে।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “বিফল নিন্দা”
+- “সূর্য দুঃখ করি বলে নিন্দা শুনি স্বীয়, / ‘কী করিলে হব আমি সকলের প্রিয়।’ / বিধি কহে, ‘ছাড়ো তবে এ সৌর সমাজ, / দু-চারি জনেরে লয়ে করো ক্ষুদ্র কাজ।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “মহতের দুঃখ”
+- “টিকি মুণ্ডে চড়ি উঠি কহে ডগা নাড়ি, / ‘হাত পা প্রত্যেক কাজে ভুল করে ভারি।’ / হাত পা কহিল হাসি, ‘হে অভ্রান্ত চুল, / কাজ করি আমরা যে, তাই করি ভুল।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “কৃতীর প্রমাদ”
+- “মরু কহে, ‘অধমেরে এত দাও জল, / ফিরে কিছু দিব হেন কী আছে সম্বল।’ / মেঘ কহে, ‘কিছু নাহি চাই মরুভূমি, / আমারে দানের সুখ দান করো তুমি।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “দীনের দান”
+- “স্বপ্ন কহে, ‘আমি মুক্ত, নিয়মের পিছে / নাহি চলি।’ সত্য কহে, ‘তাই তুমি মিছে।’ / স্বপ্ন কয়, ‘তুমি বদ্ধ অনন্ত শৃঙ্খলে।’ / সত্য কয়, ‘তাই মোরে সত্য সবে বলে।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “সত্যের সংযম”
+- “চন্দ্র কহে, ‘বিশ্বে আলো দিয়েছি ছড়ায়ে, / কলঙ্ক যা আছে তাহা আছে মোর গায়ে।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “নিজের ও সাধারণের”
+- “তৃষিত গর্দভ গেল সরোবরতীরে, / ‘ছি ছি কালো জল’ বলি চলি এল ফিরে। / কহে জল, ‘জল কালো জানে সব গাধা, / যে জন অধিক জানে বলে জল সাদা।’” — রবীন্দ্রনাথ ঠাকুর, কণিকা, “অল্প জানা ও বেশি জানা”
+- “যে আঁধারে ভাইকে দেখিতে নাহি পায় / সে আঁধারে অন্ধ নাহি দেখে আপনায়।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৬৩
+- “যে করে ধর্মের নামে / বিদ্বেষ সঞ্চিত / ঈশ্বরকে অর্ঘ্য হতে / সে করে বঞ্চিত।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৬৪
+- “সে লড়াই ঈশ্বরের বিরুদ্ধে লড়াই / যে যুদ্ধে ভাইকে মারে ভাই।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৮৮
+- “সব চেয়ে ভক্তি যার / অস্ত্রদেবতারে / অস্ত্র যত জয়ী হয় / আপনি সে হারে।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৮২
+- “বাহিরে বস্তুর বোঝা, / ধন বলে তায়। / কল্যাণ সে অন্তরের / পরিপূর্ণতায়।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৩২
+- “বাহির হতে বহিয়া আনি / সুখের উপাদান। / আপনা-মাঝে আনন্দের / আপনি সমাধান।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৩১
+- “আপনার রুদ্ধদ্বার-মাঝে / অন্ধকার নিয়ত বিরাজে। / আপন-বাহিরে মেলো চোখ, / সেইখানে অনন্ত আলোক।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৭
+- “শূন্য ঝুলি নিয়ে হায় / ভিক্ষু মিছে ফেরে, / আপনারে দেয় যদি / পায় সকলেরে।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৭৪
+- “যাওয়া-আসার একই যে পথ / জান না তা কি অন্ধ। / যাবার পথ রোধিতে গেলে / আসার পথ বন্ধ।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৬১
+- “বড়োই সহজ / রবিরে ব্যঙ্গ করা, / আপন আলোকে / আপনি দিয়েছে ধরা।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১১৮
+- “সফলতা লভি যবে / মাথা করি নত, / জাগে মনে আপনার / অক্ষমতা যত।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৮১
+- “যে যায় তাহারে আর / ফিরে ডাকা বৃথা। / অশ্রুজলে স্মৃতি তার / হোক পল্লবিতা।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৬৬
+- “মুহূর্ত মিলায়ে যায় / তবু ইচ্ছা করে— / আপন স্বাক্ষর রবে / যুগে যুগান্তরে।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৫৩
+- “আপন শোভার মূল্য / পুষ্প নাহি বোঝে, / সহজে পেয়েছে যাহা / দেয় তা সহজে।” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৬
+- “শিকড় ভাবে, “সেয়ানা আমি, / অবোধ যত শাখা। / ধূলি ও মাটি সেই তো খাঁটি, / আলোকলোক ফাঁকা।”” — রবীন্দ্রনাথ ঠাকুর, স্ফুলিঙ্গ, ১৭৩
+- “ফ্যাশনটা হল মুখোশ, স্টাইলটা মুখশ্রী।” — রবীন্দ্রনাথ ঠাকুর, শেষের কবিতা, “অমিত-চরিত”
+- “সম্ভবপরের জন্যে সব সময়ে প্রস্তুত থাকাই সভ্যতা; বর্বরতা পৃথিবীতে সকল বিষয়েই অপ্রস্তুত।” — রবীন্দ্রনাথ ঠাকুর, শেষের কবিতা, “অমিত-চরিত”
+- “তুফানে পড়িয়া মাঝি হাল যদি ছাড়ে, / তা’র কাছে নদীর তরঙ্গ আরো বাড়ে” — রজনীকান্ত সেন, অমৃত, “বিহ্বলতা”
+- “দার্শনিক বলে, “ভাই, কেন বল জ্ঞানী? / ‘কিছু যে জানিনা,’ আমি এইমাত্র জানি।”” — রজনীকান্ত সেন, অমৃত, “বিনয়”
+- “যূথি বলে, “কিন্তু ভাই, রূপ কিছু নয়, / গুণের আদর দেখ চিরস্থায়ী হয়।” — রজনীকান্ত সেন, অমৃত, “রূপ ও গুণ”
+- “এক কূল ভাঙ্গে নদী, অন্য কূল গড়ে” — রজনীকান্ত সেন, অমৃত, “ভালমন্দ”
+- “সুখ-দুখ-ভাল-মন্দ-জড়িত সংসার; / অবিমিশ্র কিছু নাই সৃষ্ট বিধাতার।” — রজনীকান্ত সেন, অমৃত, “ভালমন্দ”
+- “নীচবংশ ব’লে, ঘৃণা ক’রনা কখন, / তা’র মধ্যে জন্মে কত অমূল্য রতন” — রজনীকান্ত সেন, অমৃত, “বংশ-গৌরব”
+- “জগতে মহৎ প্রচেষ্টা যাহা কিছু আছে তাহা মনুষ্যহৃদয়ের আত্ম-বিশ্বাস ও সৃষ্টিশক্তির প্রতিচ্ছায়া মাত্র।” — সুভাষচন্দ্র বসু, তরুণের স্বপ্ন, “গোড়ার কথা”
+- “আমরা এই পৃথিবীতে জন্মগ্রহণ করিয়াছি একটা উদ্দেশ্য সাধনের নিমিত্ত—একটা বাণী প্রচারের জন্য।” — সুভাষচন্দ্র বসু, তরুণের স্বপ্ন, “তরুণের স্বপ্ন”
+- “আমরা অনন্ত পথের যাত্রী বটে কিন্তু আমরা অচেনা পথই ভালবাসি—অজানা ভবিষ্যৎই আমাদের নিকট অত্যন্ত প্রিয়।” — সুভাষচন্দ্র বসু, তরুণের স্বপ্ন, “তরুণের স্বপ্ন”
+- “বিদ্যাবান আর রাজা না হয় সমান। / স্বদেশে নৃপতি পূজ্য সর্ব্বত্র বিদ্বান॥” — চাণক্য, চাণক্যশ্লোক (পদ্যানুবাদ), শ্লোক ১
+- “কি করিবে কুলে তার বিদ্যা নাহি যার। / বিদ্যাবান অকুলীন মান্য দেবতার॥” — চাণক্য, চাণক্যশ্লোক (পদ্যানুবাদ), শ্লোক ৪
+- “রাজদ্বারে শ্মশানেতে সহায় যে হয়। / দুর্ভিক্ষেতে আর শক্রু যুদ্ধের সময়। / বিপদে বিপদ জ্ঞান উৎসবে উৎসব। / যাহার সমান জ্ঞান সেই সে বান্ধব॥” — চাণক্য, চাণক্যশ্লোক (পদ্যানুবাদ), শ্লোক ১৫
+- “মনেতে করিবে কার্য্য না কবে কথায়। / অন্যেতে জানিলে কর্ম্ম সিদ্ধ নাহি পায়॥” — চাণক্য, চাণক্যশ্লোক (পদ্যানুবাদ), শ্লোক ৩৬
+- “পুস্তকে শিক্ষিত বিদ্যা মুখে নাহি আসে। / ধন আছে বটে কিন্তু আছে পরবশে॥ / অকস্মাৎ কার্য্য যদি হয় উপস্থিত। / সে বিদ্যা সে ধনে কিছু নাহি করে হিত॥” — চাণক্য, চাণক্যশ্লোক (পদ্যানুবাদ), শ্লোক ৮১
+- “নিঃশেষ করিবে ঋণ অগ্নি আর ব্যাধি। / কি জানি আপদ ঘটে পুন বাড়ে যদি॥” — চাণক্য, চাণক্যশ্লোক (পদ্যানুবাদ), শ্লোক ৩৮
+- “মুদিত কোরো না নিদ্রে, নয়ন আমার, / দিনমানে কি হইল, দেখি একবার। / সারাদিন কি করিনু, কোথায় গেলাম, / দেখিয়া শুনিয়া, আজ কিবা শিখিলাম।” — নারায়ণচন্দ্র বিদ্যারত্ন, নীতিকণা, “আত্মপরীক্ষা”
+- “আর তুমি মানুষের প্রতি অবজ্ঞাভরে তোমার গাল বাঁকা কর না এবং যমীনে উদ্ধতভাবে বিচরণ কর না।” — আল-কুরআন, সূরা লুকমান, আয়াত ৩১:১৮
+- “যে দানের পর কষ্ট দেয়া হয় তার চেয়ে ভাল কথা ও ক্ষমা উত্তম।” — আল-কুরআন, সূরা আল-বাকারা, আয়াত ২:২৬৩
+
+## Replaced by a better form of the same words (3)
+
+A fuller or better known form is in the batches.
+
+- “বিপদের মুখে এ বয়স অগ্রণী / এ বয়স তবু নতুন কিছু তো করে।” — সুকান্ত ভট্টাচার্য, ছাড়পত্র, “আঠারো বছর বয়স”
+- “আল্লাহর অনুগ্রহ হতে নিরাশ হয়ো না; নিশ্চয় আল্লাহ সমস্ত গোনাহ ক্ষমা করে দেবেন।” — আল-কুরআন, সূরা আয-যুমার, আয়াত ৩৯:৫৩
+- “নিশ্চয় আল্লাহ্ সবরকারীদের সাথে আছেন।” — আল-কুরআন, সূরা আল-বাকারা, আয়াত ২:১৫৩
+
+## Known in English, not seen in use here yet (130)
+
+Kept for a later batch: they come in only when a count shows people in Bangladesh use them.
+
+- “If you shed tears when you miss the sun, you also miss the stars.” — Rabindranath Tagore, Stray Birds, 6
+- “What you are you do not see, what you see is your shadow.” — Rabindranath Tagore, Stray Birds, 18
+- “We come nearest to the great when we are great in humility.” — Rabindranath Tagore, Stray Birds, 57
+- “The stars are not afraid to appear like fireflies.” — Rabindranath Tagore, Stray Birds, 48
+- “We read the world wrong and say that it deceives us.” — Rabindranath Tagore, Stray Birds, 75
+- “If you shut your door to all errors truth will be shut out.” — Rabindranath Tagore, Stray Birds, 130
+- “A mind all logic is like a knife all blade. It makes the hand bleed that uses it.” — Rabindranath Tagore, Stray Birds, 193
+- “Life is given to us, we earn it by giving it.” — Rabindranath Tagore, Stray Birds, 56
+- “Let life be beautiful like summer flowers and death like autumn leaves.” — Rabindranath Tagore, Stray Birds, 82
+- “Do not blame your food because you have no appetite.” — Rabindranath Tagore, Stray Birds, 40
+- “We live in this world when we love it.” — Rabindranath Tagore, Stray Birds, 279
+- “Give me the strength lightly to bear my joys and sorrows.” — Rabindranath Tagore, Gitanjali, 36
+- “The same stream of life that runs through my veins night and day runs through the world and dances in rhythmic measures.” — Rabindranath Tagore, Gitanjali, 69
+- “If it be not fitting, do it not. If it be not true, speak it not.” — Marcus Aurelius, Meditations, Book XII
+- “Men are disturbed not by things, but by the views which they take of things.” — Epictetus, The Enchiridion, V
+- “Sickness is an impediment to the body, but not to the will unless itself pleases.” — Epictetus, The Enchiridion, IX
+- “He who knows other men is discerning; he who knows himself is intelligent. He who overcomes others is strong; he who overcomes himself is mighty.” — Lao Tzu, Tao Te Ching, 33
+- “The highest excellence is like (that of) water.” — Lao Tzu, Tao Te Ching, 8
+- “The soft overcomes the hard; and the weak the strong.” — Lao Tzu, Tao Te Ching, 36
+- “Sincere words are not fine; fine words are not sincere.” — Lao Tzu, Tao Te Ching, 81
+- “The tree which fills the arms grew from the tiniest sprout; the tower of nine storeys rose from a (small) heap of earth; the journey of a thousand li commenced with a single step.” — Lao Tzu, Tao Te Ching, 64
+- “Learning without thought is labour lost; thought without learning is perilous.” — Confucius, Analects, II.15
+- “I will not be afflicted at men's not knowing me; I will be afflicted that I do not know men.” — Confucius, Analects, I.16
+- “When we see men of worth, we should think of equalling them; when we see men of a contrary character, we should turn inwards and examine ourselves.” — Confucius, Analects, IV.17
+- “What you do not want done to yourself, do not do to others.” — Confucius, Analects, XV.23
+- “When you know a thing, to hold that you know it; and when you do not know a thing, to allow that you do not know it;-- this is knowledge.” — Confucius, Analects, II.17
+- “To see what is right and not to do it is want of courage.” — Confucius, Analects, II.24
+- “The superior man is modest in his speech, but exceeds in his actions.” — Confucius, Analects, XIV.29
+- “They who know the truth are not equal to those who love it, and they who love it are not equal to those who delight in it.” — Confucius, Analects, VI.18
+- “The commander of the forces of a large state may be carried off, but the will of even a common man cannot be taken from him.” — Confucius, Analects, IX.25
+- “When I walk along with two others, they may serve me as my teachers.” — Confucius, Analects, VII.21
+- “Reading maketh a full man; conference a ready man; and writing an exact man.” — Francis Bacon, Essays, “Of Studies”
+- “Some books are to be tasted, others to be swallowed, and some few to be chewed and digested.” — Francis Bacon, Essays, “Of Studies”
+- “Revenge is a kind of wild justice; which the more man's nature runs to, the more ought law to weed it out.” — Francis Bacon, Essays, “Of Revenge”
+- “A wise man will make more opportunities, than he finds.” — Francis Bacon, Essays, “Of Ceremonies, and Respects”
+- “For a crowd is not company; and faces are but a gallery of pictures.” — Francis Bacon, Essays, “Of Friendship”
+- “He that will not apply new remedies, must expect new evils; for time is the greatest innovator.” — Francis Bacon, Essays, “Of Innovations”
+- “Trust thyself: every heart vibrates to that iron string.” — Ralph Waldo Emerson, “Self-Reliance”
+- “Nothing can bring you peace but yourself. Nothing can bring you peace but the triumph of principles.” — Ralph Waldo Emerson, “Self-Reliance”
+- “The only reward of virtue, is virtue; the only way to have a friend is to be one.” — Ralph Waldo Emerson, “Friendship”
+- “Books are the best of things, well used; abused, among the worst.” — Ralph Waldo Emerson, “The American Scholar”
+- “If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.” — Henry David Thoreau, Walden, “Conclusion”
+- “If a man does not keep pace with his companions, perhaps it is because he hears a different drummer. Let him step to the music which he hears, however measured or far away.” — Henry David Thoreau, Walden, “Conclusion”
+- “If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.” — Henry David Thoreau, Walden, “Conclusion”
+- “Rather than love, than money, than fame, give me truth.” — Henry David Thoreau, Walden, “Conclusion”
+- “Things do not change; we change.” — Henry David Thoreau, Walden, “Conclusion”
+- “Our life is frittered away by detail.” — Henry David Thoreau, Walden, “Where I Lived, and What I Lived For”
+- “To affect the quality of the day, that is the highest of arts.” — Henry David Thoreau, Walden, “Where I Lived, and What I Lived For”
+- “I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.” — Henry David Thoreau, Walden, “Where I Lived, and What I Lived For”
+- “Books are the treasured wealth of the world and the fit inheritance of generations and nations.” — Henry David Thoreau, Walden, “Reading”
+- “The mass of men lead lives of quiet desperation.” — Henry David Thoreau, Walden, “Economy”
+- “The difficulty, my friends, is not to avoid death, but to avoid unrighteousness; for that runs faster than death.” — Socrates, Plato, Apology
+- “No evil can happen to a good man, either in life or after death.” — Socrates, Plato, Apology
+- “Your children are not your children.” — Kahlil Gibran, The Prophet, “On Children”
+- “Work is love made visible.” — Kahlil Gibran, The Prophet, “On Work”
+- “Your pain is the breaking of the shell that encloses your understanding.” — Kahlil Gibran, The Prophet, “On Pain”
+- “But let there be spaces in your togetherness.” — Kahlil Gibran, The Prophet, “On Marriage”
+- “The deeper that sorrow carves into your being, the more joy you can contain.” — Kahlil Gibran, The Prophet, “On Joy and Sorrow”
+- “And let there be no purpose in friendship save the deepening of the spirit.” — Kahlil Gibran, The Prophet, “On Friendship”
+- “Beauty is eternity gazing at itself in a mirror.” — Kahlil Gibran, The Prophet, “On Beauty”
+- “Say not, “I have found the truth,” but rather, “I have found a truth.”” — Kahlil Gibran, The Prophet, “On Self-Knowledge”
+- “If he is indeed wise he does not bid you enter the house of his wisdom, but rather leads you to the threshold of your own mind.” — Kahlil Gibran, The Prophet, “On Teaching”
+- “This above all: to thine own self be true; And it must follow, as the night the day, Thou canst not then be false to any man.” — William Shakespeare, Hamlet, Act I, Scene III
+- “Brevity is the soul of wit.” — William Shakespeare, Hamlet, Act II, Scene II
+- “There is nothing either good or bad but thinking makes it so.” — William Shakespeare, Hamlet, Act II, Scene II
+- “We know what we are, but know not what we may be.” — William Shakespeare, Hamlet, Act IV, Scene V
+- “There is a tide in the affairs of men, Which, taken at the flood, leads on to fortune.” — William Shakespeare, Julius Caesar, Act IV, Scene III
+- “The fault, dear Brutus, is not in our stars, But in ourselves, that we are underlings.” — William Shakespeare, Julius Caesar, Act I, Scene II
+- “Some are born great, some achieve greatness, and some have greatness thrust upon ’em.” — William Shakespeare, Twelfth Night, Act II, Scene V
+- “How far that little candle throws his beams! So shines a good deed in a naughty world.” — William Shakespeare, The Merchant of Venice, Act V, Scene I
+- “The quality of mercy is not strain’d, It droppeth as the gentle rain from heaven Upon the place beneath.” — William Shakespeare, The Merchant of Venice, Act IV, Scene I
+- “The fool doth think he is wise, but the wise man knows himself to be a fool.” — William Shakespeare, As You Like It, Act V, Scene I
+- “Love all, trust a few, Do wrong to none.” — William Shakespeare, All’s Well That Ends Well, Act I, Scene I
+- “Our doubts are traitors, And make us lose the good we oft might win By fearing to attempt.” — William Shakespeare, Measure for Measure, Act I, Scene IV
+- “Better three hours too soon than a minute too late.” — William Shakespeare, The Merry Wives of Windsor, Act II, Scene II
+- “Love is not love Which alters when it alteration finds.” — William Shakespeare, Sonnet 116
+- “Literature is my Utopia. Here I am not disfranchised.” — Helen Keller, The Story of My Life, Chapter XXI
+- “Everything has its wonders, even darkness and silence, and I learn, whatever state I may be in, therein to be content.” — Helen Keller, The Story of My Life, Chapter XXII
+- “Every one who wishes to gain true knowledge must climb the Hill Difficulty alone, and since there is no royal road to the summit, I must zigzag it in my own way.” — Helen Keller, The Story of My Life, Chapter XX
+- “Lost Time is never found again; and what we call Time enough, always proves little enough.” — Benjamin Franklin, The Way to Wealth
+- “Sloth makes all Things difficult, but Industry all easy.” — Benjamin Franklin, The Way to Wealth
+- “Resolve to perform what you ought; perform without fail what you resolve.” — Benjamin Franklin, Autobiography
+- “You have seen how a man was made a slave; you shall see how a slave was made a man.” — Frederick Douglass, Narrative of the Life of Frederick Douglass, Chapter X
+- “Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.” — Booker T. Washington, Up from Slavery, Chapter II
+- “I do not wish them to have power over men; but over themselves.” — Mary Wollstonecraft, A Vindication of the Rights of Woman, Chapter 4
+- “I’m not afraid of storms, for I’m learning how to sail my ship.” — Louisa May Alcott, Little Women, Chapter 44
+- “Have regular hours for work and play, make each day both useful and pleasant, and prove that you understand the worth of time by employing it well.” — Louisa May Alcott, Little Women, Chapter 11
+- “I am no bird; and no net ensnares me; I am a free human being with an independent will.” — Charlotte Brontë, Jane Eyre, Chapter XXIII
+- “Life appears to me too short to be spent in nursing animosity or registering wrongs.” — Charlotte Brontë, Jane Eyre, Chapter VI
+- “Prejudices, it is well known, are most difficult to eradicate from the heart whose soil has never been loosened or fertilised by education: they grow there, firm as weeds among stones.” — Charlotte Brontë, Jane Eyre, Chapter XXIX
+- “It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness.” — Charles Dickens, A Tale of Two Cities, Book the First, Chapter I
+- “A wonderful fact to reflect upon, that every human creature is constituted to be that profound secret and mystery to every other.” — Charles Dickens, A Tale of Two Cities, Book the First, Chapter III
+- “He who knows only his own side of the case, knows little of that.” — John Stuart Mill, On Liberty, Chapter II
+- “Over himself, over his own body and mind, the individual is sovereign.” — John Stuart Mill, On Liberty, Chapter I
+- “The greatest thing in the world is for a man to know that he is his own.” — Michel de Montaigne, Essays, “Of Solitude”
+- “We have all sufficient strength to support the misfortunes of others.” — François de La Rochefoucauld, Maxims, 19
+- “If we had no faults we should not take so much pleasure in noting those of others.” — François de La Rochefoucauld, Maxims, 31
+- “We are never so happy or so unhappy as we suppose.” — François de La Rochefoucauld, Maxims, 49
+- “Quarrels would not last long if the fault was only on one side.” — François de La Rochefoucauld, Maxims, 496
+- “The desire to appear clever often prevents our being so.” — François de La Rochefoucauld, Maxims, 199
+- “Keep the faculty of effort alive in you by a little gratuitous exercise every day.” — William James, Talks to Teachers, Chapter VIII
+- “Conquer myself rather than fortune, and change my desires rather than the order of the world.” — René Descartes, Discourse on the Method, Part III
+- “The perusal of all excellent books is, as it were, to interview with the noblest men of past ages, who have written them.” — René Descartes, Discourse on the Method, Part I
+- “A wise man, therefore, proportions his belief to the evidence.” — David Hume, An Enquiry Concerning Human Understanding, Section X
+- “The books that the world calls immoral are books that show the world its own shame.” — Oscar Wilde, The Picture of Dorian Gray, Chapter XIX
+- “The truth is rarely pure and never simple.” — Oscar Wilde, The Importance of Being Earnest, Act I
+- “Memory, my dear Cecily, is the diary that we all carry about with us.” — Oscar Wilde, The Importance of Being Earnest, Act II
+- “I declare, after all, there is no enjoyment like reading! How much sooner one tires of anything than of a book!” — Jane Austen, Pride and Prejudice, Chapter XI
+- “There is a stubbornness about me that never can bear to be frightened at the will of others. My courage always rises with every attempt to intimidate me.” — Jane Austen, Pride and Prejudice, Chapter XXXI
+- “The Moving Finger writes; and, having writ, / Moves on: nor all thy Piety nor Wit / Shall lure it back to cancel half a Line, / Nor all thy Tears wash out a Word of it.” — Omar Khayyam, Rubáiyát, 51
+- “For as it is not one swallow or one fine day that makes a spring, so it is not one day or a short time that makes a man blessed and happy.” — Aristotle, Nicomachean Ethics, Book I
+- “No one would choose to live without friends though he should have all the other good things in the world.” — Aristotle, Nicomachean Ethics, Book VIII
+- “No man is born wise; but wisdom and virtue require a tutor, though we can easily learn to be vicious without a master.” — Seneca, Seneca’s Morals
+- “A man who dares to waste one hour of time has not discovered the value of life.” — Charles Darwin, Life and Letters of Charles Darwin, Volume 1
+- “Apprehension, uncertainty, waiting, expectation, fear of surprise, do a patient more harm than any exertion.” — Florence Nightingale, Notes on Nursing
+- “The beginning is the most important part of any work.” — Plato, The Republic, Book II
+- “Bodily exercise, when compulsory, does no harm to the body; but knowledge which is acquired under compulsion obtains no hold on the mind.” — Plato, The Republic, Book VII
+- “The direction in which education starts a man, will determine his future life.” — Plato, The Republic, Book IV
+- “No society can surely be flourishing and happy, of which the far greater part of the members are poor and miserable.” — Adam Smith, The Wealth of Nations, Book I, Chapter VIII
+- “Science is the great antidote to the poison of enthusiasm and superstition.” — Adam Smith, The Wealth of Nations, Book V, Chapter I
+- “If you know the enemy and know yourself, you need not fear the result of a hundred battles.” — Sun Tzu, The Art of War, III.18
+- “Supreme excellence consists in breaking the enemy’s resistance without fighting.” — Sun Tzu, The Art of War, III.2
+- “He who fights with monsters should be careful lest he thereby become a monster.” — Friedrich Nietzsche, Beyond Good and Evil, 146
+- “Lo! with hardship goeth ease.” — The Quran, Surah Ash-Sharh, 94:6
+- “Lo! Allah is with the steadfast.” — The Quran, Surah Al-Baqarah, 2:153
+- “Lo! Allah changeth not the condition of a folk until they (first) change that which is in their hearts.” — The Quran, Surah Ar-Ra‘d, 13:11
+- “A kind word with forgiveness is better than almsgiving followed by injury.” — The Quran, Surah Al-Baqarah, 2:263
+- “My Lord! Increase me in knowledge.” — The Quran, Surah Ta-Ha, 20:114
+- “The strong is not the one who overcomes the people by his strength, but the strong is the one who controls himself while in anger.” — Hadith, Sahih al-Bukhari, 6114
+- “None of you will have faith till he wishes for his (Muslim) brother what he likes for himself.” — Hadith, Sahih al-Bukhari, 13

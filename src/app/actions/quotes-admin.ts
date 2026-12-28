@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
-import { decideSource, mergeAuthors, mergeQuotes, planDay, planImport, runImport, saveAuthor, saveTag, unplanDay, type Planned } from "@/lib/quotes/admin";
+import { decideSource, mergeAuthors, mergeQuotes, planDay, planImport, publishDrafts, runImport, saveAuthor, saveTag, unplanDay, type Planned } from "@/lib/quotes/admin";
 
 /* The quotes' admin pages (/admin/quotes/*). Editors and above; every change is logged. */
 const Id = z.uuid();
@@ -103,7 +103,7 @@ export async function unplanQuoteDay(d: string, locale: string): Promise<{ ok: b
 
 export async function decideQuoteSource(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await actionUser("editor");
-  const p = z.object({ id: Id, source: text(200), checkedUrl: url, staffNote: text(500), keep: z.string().optional() }).safeParse(Object.fromEntries(form));
+  const p = z.object({ id: Id, source: text(200), checkedUrl: url, staffNote: text(2000), keep: z.string().optional() }).safeParse(Object.fromEntries(form));
   if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
   const { id, keep, ...d } = p.data;
   if (!keep && !d.source) return { fieldErrors: { source: "Say where it was found" } };
@@ -111,4 +111,14 @@ export async function decideQuoteSource(_: ActionState, form: FormData): Promise
   await logActivity(me.id, keep ? "quote.source.unsure" : "quote.source.checked", { type: "quote", id });
   refresh();
   return { ok: true };
+}
+
+export async function publishQuotes(ids: string[]): Promise<number> {
+  const me = await actionUser("editor");
+  const p = z.array(Id).min(1).max(100).safeParse(ids);
+  if (!p.success) return 0;
+  const n = await publishDrafts(p.data);
+  if (n) await logActivity(me.id, "quote.publish", undefined, { count: n });
+  refresh();
+  return n;
 }

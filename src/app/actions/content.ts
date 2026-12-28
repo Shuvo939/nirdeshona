@@ -354,7 +354,7 @@ const QuoteInput = z.object({
   original: opt(2000),
   translator: opt(120),
   checkedUrl: opt(500).refine((v) => !v || /^https?:\/\/\S+$/i.test(v), "A web address"),
-  staffNote: opt(500),
+  staffNote: opt(2000),
   status: z.enum(["draft", "review", "published", "archived"]),
 });
 

@@ -7,6 +7,7 @@ import { AdminHeader, Badge, btnGhost, Card, Empty, input, Pager } from "@/compo
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { sectionsWithCategories } from "@/lib/admin/queries";
 import { PER, quoteList } from "@/lib/quotes/admin";
+import { DraftList } from "@/components/admin/quotes/draft-list";
 import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { QuoteItem } from "@/components/today/work-items";
 import { getDict } from "@/lib/i18n/dict";
@@ -18,6 +19,7 @@ import { quoteAuthors, quoteTagNames } from "@/lib/quotes/queries";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
+import { StaffNote } from "@/components/admin/quotes/staff-note";
 
 export const metadata = { title: "Quotes" };
 
@@ -55,16 +57,16 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sent" value="1" defaultChecked={!!sent} className="size-4" /> Sent in by members</label>
         <button className={btnGhost}>Search</button>
       </form>
-      {rows.length === 0 ? <Empty>No quotes yet.</Empty> : (
+      {rows.length === 0 ? <Empty>No quotes here.</Empty> : status === "draft" ? <DraftList key={page} rows={rows} base={base} /> : (
         <ul className="grid gap-3 md:grid-cols-2">
           {rows.map((r) => (
             r.status === "review" && r.by ? (
               <QuoteItem key={r.id} L={getDict("en").today} id={r.id} head={<div className="text-sm"><p>“{r.text}”</p><p className="mt-2 text-muted-foreground">— {r.author}{r.source && `, ${r.source}`} · sent by {r.by} <Link href={`${base}?edit=${r.id}`} className="font-semibold text-primary">Edit</Link></p></div>} />
             ) : (
               <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-card p-4 text-sm shadow-soft">
-                <p>“{r.text}”</p>
+                <p className="whitespace-pre-line">“{r.text}”</p>
                 <p className="text-muted-foreground">— {r.author}{r.source && `, ${r.source}`}</p>
-                {r.staffNote && <p className="rounded-xl bg-warning-soft px-3 py-2 text-warning">{r.staffNote}</p>}
+                {r.staffNote && <StaffNote text={r.staffNote} />}
                 {r.by && <p className="text-muted-foreground">Sent by {r.by}{r.note && `: ${r.note}`}</p>}
                 <p className="mt-auto flex flex-wrap items-center gap-2">
                   <Badge value={r.status} /> <Badge value={r.sourceState === "checked" ? "verified" : "pending"}>{r.sourceState === "checked" ? "source checked" : "source not certain"}</Badge>
