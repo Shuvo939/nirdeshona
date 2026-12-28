@@ -39,7 +39,10 @@ export const SAID: readonly FeedEvent[] = ["hide", "unhide", "more", "less", "no
 /** What the store needs per post. */
 /** `words`: what the post is about beyond its topics (lib/feed/keywords.ts). */
 export type ItemMeta = { topics: string[]; words?: string[]; author: string | null; kind: ItemKind };
-export type ItemKind = "article" | "post" | "question";
+export type ItemKind = "article" | "post" | "question" | "quote";
+
+/** Topics of quotes ("say:courage") are a taste of their own: they never order the posts, nor the posts' topics the quotes. */
+export const SAYING = "say:";
 
 export const HALF_LIFE_DAYS = 45;
 /** At or below these, a topic is "not interested" and a writer is muted: left out of the feed. */

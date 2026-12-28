@@ -7,13 +7,16 @@ import { InlineText } from "@/components/content/math";
 import { MATH_PARTS, MD_MATH } from "@/components/content/md-math";
 import { CourseCover } from "@/components/course/course-cover";
 import { JoinButton } from "@/components/forum/group-parts";
-import { ChartNoAxesColumn, CheckCircle2, ChevronRight, ClipboardCheck, Clock, GraduationCap, Hourglass, ListChecks, Loader2, PlayCircle, Radio, Repeat, Target, ThumbsDown, UserRoundPen, Users, UsersRound, XCircle, type LucideIcon } from "@/components/icons";
+import { ChartNoAxesColumn, CheckCircle2, ChevronRight, ClipboardCheck, Clock, GraduationCap, Hourglass, ListChecks, Loader2, PlayCircle, Quote as QuoteIcon, Radio, Repeat, Target, ThumbsDown, UserRoundPen, Users, UsersRound, XCircle, type LucideIcon } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { optionLetter } from "@/lib/exam/labels";
-import { TUNABLE_KINDS, type Activity, type ActivityWhy, type ExamInfo } from "@/lib/feed/activity-rules";
+import { TUNABLE_KINDS, type Activity, type ActivityWhy, type ExamInfo, type QuoteInfo } from "@/lib/feed/activity-rules";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+
+import { authorHref, quoteHref } from "@/components/quotes/quote-item";
+import { watchQuote } from "@/components/quotes/signals";
 
 import { CardMenu, menuItem } from "./thread-card";
 
@@ -21,7 +24,7 @@ export type ActivityLabels = { A: Dict["feed"]["activity"]; groups: Dict["groups
 
 const fill = (s: string, v: Record<string, string | number | null>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
-const ICON: Record<Activity["kind"], LucideIcon> = { class: UserRoundPen, continue: PlayCircle, question: Target, exam: ClipboardCheck, live: Radio, groups: UsersRound, course: GraduationCap, week: ChartNoAxesColumn };
+const ICON: Record<Activity["kind"], LucideIcon> = { class: UserRoundPen, continue: PlayCircle, question: Target, exam: ClipboardCheck, live: Radio, groups: UsersRound, course: GraduationCap, quote: QuoteIcon, week: ChartNoAxesColumn };
 
 const go = "inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-40";
 
@@ -130,9 +133,34 @@ function Body({ a, locale, L }: { a: Activity; locale: Locale; L: ActivityLabels
           </span>
         </Link>
       );
+    case "quote":
+      return <Saying q={a.quote} locale={locale} A={A} />;
     case "week":
       return <Week a={a} locale={locale} A={A} />;
   }
+}
+
+function Saying({ q, locale, A }: { q: QuoteInfo; locale: Locale; A: ActivityLabels["A"] }) {
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => watchQuote(box.current, q), [q]);
+  return (
+    <figure ref={box}>
+      <Link href={quoteHref(locale, q)} className="block">
+        <blockquote lang={q.locale} className="line-clamp-6 font-display text-[1.15rem] leading-[1.75]">{q.text}</blockquote>
+      </Link>
+      <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+        <span className="min-w-0">
+          <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
+            {q.author}
+          </Link>
+          {q.source && <span className="block text-[13px] text-muted-foreground">{q.source}</span>}
+        </span>
+        <Link href={href(locale, "/quotes")} className="inline-flex items-center gap-1 font-semibold hover:underline">
+          {A.quote.go} <ChevronRight className="size-4" />
+        </Link>
+      </figcaption>
+    </figure>
+  );
 }
 
 function Row({ icon: Icon, to, title, note, bar, strong }: { icon: LucideIcon; to: string; title: string; note?: string; bar?: number; strong?: boolean }) {

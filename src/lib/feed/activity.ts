@@ -16,6 +16,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { memo } from "@/lib/memo";
 import { SHARED, shared } from "@/lib/shared-cache";
 import { publicUrl } from "@/lib/storage/url";
+import { sayingsForFeed } from "@/lib/quotes/for-you";
 import { asPractice, askable } from "@/lib/study";
 import { takesSubject } from "@/lib/syllabus/choices";
 
@@ -147,12 +148,13 @@ export async function feedActivities(o: { locale: Locale; page: number; seed: st
   const interest = Object.fromEntries(Object.entries(o.topics ?? {}).filter(([k]) => k.startsWith("sub:")).map(([k, v]) => [k.slice(4), v]));
   const rank = (id: string) => unit(`${o.seed}:${id}`);
 
-  const [names, pool, allExams, allCourses, groups] = await Promise.all([
+  const [names, pool, allExams, allCourses, groups, sayings] = await Promise.all([
     subjectNames().catch(() => []),
     poolOf(locale, levelIds.slice().sort().join(",")).catch(() => [] as PoolRow[]),
     memo(`feed:exams:${locale}`, 5 * MIN, () => listOpenExams(locale)),
     memo(`feed:courses:${locale}`, 5 * MIN, () => listCourses(locale)),
     listGroups(userId).catch(() => []),
+    o.off?.includes("quote") ? [] : sayingsForFeed({ locale, topics: o.topics, seed: o.seed }).catch(() => []),
   ]);
   const nameOf = (slug: string | null) => {
     const r = names.find((x) => x.slug === slug);
@@ -189,6 +191,7 @@ export async function feedActivities(o: { locale: Locale; page: number; seed: st
     lives: lives.length,
     groups: toJoin.length,
     courses: open.length,
+    quotes: sayings.length,
     week: answered >= 10,
     off: o.off,
   });
@@ -244,6 +247,7 @@ export async function feedActivities(o: { locale: Locale; page: number; seed: st
       const c = open[n];
       out.push({ kind, course: { path: builtinHome(builtins.find((b) => b.id === c.id)?.builtin) ?? `/courses/${c.slug}`, slug: c.slug, title: c.title, subtitle: c.subtitle, coverKey: c.coverKey, category: c.category ?? null, lessons: c.lessons, access: c.access ?? "free", locale: c.locale ?? locale }, why: me ? { code: "class" } : { code: "open" } });
     }
+    if (kind === "quote" && sayings[n]) out.push({ kind, quote: sayings[n] });
     if (kind === "week") {
       const got = st.days.reduce((s, d) => s + d.got, 0);
       const of = st.days.reduce((s, d) => s + d.of, 0);

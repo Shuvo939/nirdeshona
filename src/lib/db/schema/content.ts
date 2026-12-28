@@ -401,6 +401,8 @@ export const quoteAuthors = pgTable(
     /** Only a picture whose licence is known; without one the first letter stands in. */
     photoUrl: text(),
     photoCredit: text(),
+    /** Known for their faith or politics: reading them teaches the site nothing about a reader (lib/quotes/quiet.ts). */
+    quiet: boolean().notNull().default(false),
     /** A spelling that turned out to be someone already here: its address leads to that author. */
     mergedInto: uuid(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

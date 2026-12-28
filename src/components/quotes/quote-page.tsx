@@ -5,6 +5,7 @@ import { Quote } from "@/components/icons";
 import { CommentThread } from "@/components/community/comment-thread";
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
 import { authorHref, categoryName, quotesHref } from "@/components/quotes/quote-item";
+import { QuoteRead } from "@/components/quotes/quote-read";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
 import { ShareLinks } from "@/components/quotes/share-links";
 import { SourceLine } from "@/components/quotes/source-line";
@@ -56,6 +57,7 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
 
   return (
     <QuotesFrame locale={locale}>
+      <QuoteRead q={{ id: q.id, quiet: q.quiet, categorySlug: q.categorySlug, authorSlug: q.authorSlug }} />
       <div className="flex flex-col gap-2 sm:gap-4">
         <nav aria-label={t.quotes.topics} className="flex flex-wrap items-center gap-1.5 px-1 text-sm text-muted-foreground max-sm:px-3">
           <Link href={href(locale, "/quotes")} className="hover:text-foreground hover:underline">

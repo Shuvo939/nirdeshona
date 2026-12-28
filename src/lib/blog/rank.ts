@@ -1,4 +1,4 @@
-import type { Profile, Why } from "@/lib/feed/learn-rules";
+import { SAYING, type Profile, type Why } from "@/lib/feed/learn-rules";
 
 /*
  * The "for you" order of the blog feed. Pure and deterministic (given a seed), so it is tested
@@ -28,7 +28,7 @@ export type RankCandidate = {
   topics?: string[];
   /** What it is about, in single words (lib/feed/keywords.ts). */
   words?: string[];
-  kind?: "article" | "post" | "question";
+  kind?: "article" | "post" | "question" | "quote";
   /** A question nobody has answered yet. */
   unanswered?: boolean;
   /** Whom it is written for ("ssc", "hsc", "admission", "job"); none = everyone. */
@@ -113,16 +113,19 @@ function rarity(cands: RankCandidate[]): (w: string) => number {
   return (w) => Math.min(1, Math.log(1 + cands.length / (n.get(w) ?? 1)) / Math.log(1 + Math.max(2, cands.length) / 2));
 }
 
-function context(s: RankSignals, rare: (w: string) => number = () => 1): Ctx {
+function context(s: RankSignals, rare: (w: string) => number = () => 1, sayings = false): Ctx {
   const topics: Record<string, number> = { ...(s.profile?.topics ?? {}) };
   // The browser's own history counts too (all a visitor has; a member's first days on a device).
   for (const [k, v] of Object.entries(s.cats ?? {})) topics[k] = (topics[k] ?? 0) + v * 0.6;
   for (const k of s.prefs?.more ?? []) topics[k] = (topics[k] ?? 0) + 10;
+  // The strongest interest sets the scale, so quotes and posts are measured apart.
+  for (const k of Object.keys(topics)) if (k.startsWith(SAYING) !== sayings) delete topics[k];
   const authors: Record<string, number> = { ...(s.profile?.authors ?? {}) };
   for (const [k, v] of Object.entries(s.authors ?? {})) authors[k] = (authors[k] ?? 0) + v * 0.6;
+  for (const k of Object.keys(authors)) if (k.startsWith("q.") !== sayings) delete authors[k];
   const words: Record<string, number> = {};
   for (const src of [s.profile?.words, s.words]) for (const [k, v] of Object.entries(src ?? {})) if (v > 0) words[k] = (words[k] ?? 0) + v * rare(k);
-  const kinds = s.profile?.kinds ?? {};
+  const kinds = Object.fromEntries(Object.entries(s.profile?.kinds ?? {}).filter(([k]) => (k === "quote") === sayings));
   return { topics, tMax: maxOf(topics), authors, aMax: maxOf(authors), kinds, kMax: maxOf(kinds), pMax: maxOf(s.peers), learned: maxOf(topics) > 0, words, wMax: maxOf(words) };
 }
 
@@ -240,7 +243,7 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
   const muted = new Set([...(s.prefs?.muted ?? []), ...(s.profile?.muted ?? [])]);
   const blocked = new Set(s.profile?.blocked ?? []);
   const skipRead = !!s.prefs?.skipRead;
-  const x = context(s, rarity(cands));
+  const x = context(s, rarity(cands), cands[0]?.kind === "quote");
   const pool = cands
     .filter((c) => !hidden.has(c.id) && !(c.authorId && muted.has(c.authorId)) && !(skipRead && s.read?.[c.id]) && !topicsOf(c).some((t) => blocked.has(t)))
     .map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed, x) }));

@@ -18,6 +18,9 @@ type State = {
   track: (ids: string[]) => void;
   react: (id: string, kind: Reaction | null, baseLikes: number) => void;
   save: (id: string, on?: boolean) => void;
+  /** Quotes put away with "fewer like this", until undone. */
+  fewer: Set<string>;
+  setFewer: (id: string, on: boolean) => void;
   /** Shared by every quote on the page: what the reactions are called, and the "who reacted" sheet's words. */
   names: ReactorLabels & { chooseReaction: string };
   loginHref: string;
@@ -29,6 +32,7 @@ export function QuoteStateProvider({ loginHref, names, children }: { loginHref: 
   const [mine, setMine] = useState<Record<string, Reaction>>({});
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [likes, setLikes] = useState<Record<string, number>>({});
+  const [fewer, putFewer] = useState<Set<string>>(() => new Set());
   const signedIn = useRef<boolean | null>(null);
   const asked = useRef(new Set<string>());
   const queue = useRef(new Set<string>());
@@ -122,9 +126,20 @@ export function QuoteStateProvider({ loginHref, names, children }: { loginHref: 
     [saved, loginHref, send],
   );
 
+  const setFewer = useCallback(
+    (id: string, on: boolean) =>
+      putFewer((s) => {
+        const n = new Set(s);
+        if (on) n.add(id);
+        else n.delete(id);
+        return n;
+      }),
+    [],
+  );
+
   const value = useMemo(
-    () => ({ mine, saved, likes, track, names, loginHref, react: (id: string, k: Reaction | null, b: number) => void react(id, k, b), save: (id: string, on?: boolean) => void save(id, on) }),
-    [mine, saved, likes, track, names, loginHref, react, save],
+    () => ({ mine, saved, likes, track, names, loginHref, fewer, setFewer, react: (id: string, k: Reaction | null, b: number) => void react(id, k, b), save: (id: string, on?: boolean) => void save(id, on) }),
+    [mine, saved, likes, track, names, loginHref, fewer, setFewer, react, save],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

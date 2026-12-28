@@ -6,6 +6,7 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { articles, categories, circulars, courses, documents, exams, forumGroups, forumThreads, notices, openings, sections, surveys, users } from "@/lib/db/schema";
 import { TOOL_KEYS, TOOL_SLUGS } from "@/lib/tools/slugs";
+import { browseQuotes } from "@/lib/quotes/queries";
 import { getDict } from "@/lib/i18n/dict";
 import { dhakaToday } from "@/lib/circulars/rules";
 import { plainText } from "@/lib/docs/plain-text";
@@ -18,9 +19,9 @@ import { guidePages } from "./guides";
 import type { SearchScope } from "./scope";
 import { likePattern, normalizeQuery, searchVariants, searchWords, stemOf } from "./variants";
 
-export type SearchKind = "article" | "exam" | "document" | "category" | "course" | "post" | "group" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening";
+export type SearchKind = "article" | "exam" | "document" | "category" | "course" | "post" | "group" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening" | "quote";
 /** The order results are grouped in. */
-export const SEARCH_KINDS: SearchKind[] = ["category", "exam", "course", "article", "post", "group", "circular", "opening", "notice", "survey", "tool", "document", "person", "help", "guide"];
+export const SEARCH_KINDS: SearchKind[] = ["category", "exam", "course", "article", "quote", "post", "group", "circular", "opening", "notice", "survey", "tool", "document", "person", "help", "guide"];
 /** `lang` is the content's language: an English article can match a Bangla search (shown with a badge). */
 export type SearchHit = { kind: SearchKind; id: string; title: string; snippet: string | null; path: string; lang: Locale };
 
@@ -81,7 +82,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
       guidePages(locale).catch(() => []),
     ]);
     const today = dhakaToday();
-    const [posts, groups, circs, people, news, polls, jobs] = await Promise.all([
+    const [posts, groups, circs, people, news, polls, jobs, sayings] = await Promise.all([
       findPosts(v, locale, limitPerKind),
       findGroups(v, locale, limitPerKind),
       db
@@ -119,6 +120,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .orderBy(desc(openings.createdAt))
         .limit(limitPerKind)
         .catch(() => []),
+      browseQuotes({ locale, sort: "popular", q, limit: limitPerKind, slips: "names" }).catch(() => []),
     ]);
     const helpHits = strong(rankHelp(q, help, limitPerKind));
     const guideHits = strong(rankHelp(q, guides, limitPerKind));
@@ -134,6 +136,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .filter((h) => !crs.some((c) => `/courses/${c.slug}` === h.path))
         .map((h) => ({ kind: "course" as const, ...h, lang: locale })),
       ...crs.map((c) => ({ kind: "course" as const, id: c.id, title: c.title, snippet: c.subtitle, path: `/courses/${c.slug}`, lang: c.lang as Locale })),
+      ...sayings.map((x) => ({ kind: "quote" as const, id: x.id, title: `“${short(x.text, 90)}”`, snippet: x.author, path: `/quotes/${x.categorySlug ?? "general"}/${x.id}`, lang: x.locale as Locale })),
       ...posts,
       ...groups,
       ...circs.map((c) => ({ kind: "circular" as const, id: c.slug, title: (bn ? c.titleBn : (c.titleEn ?? c.titleBn)), snippet: c.org, path: `/circulars/${c.slug}`, lang: locale })),

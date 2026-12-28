@@ -6,6 +6,11 @@ import { db } from "@/lib/db";
 import { categories, quoteAuthorFollows, quoteAuthors as people, quoteLikes, quoteSaves, quotes, quoteTags, users } from "@/lib/db/schema";
 import type { Reaction } from "@/lib/community/reaction-kinds";
 import type { Locale } from "@/lib/i18n/config";
+import { memo } from "@/lib/memo";
+import { likePattern, searchVariants, searchWords, stemOf } from "@/lib/search/variants";
+
+import { fuzzyIds, wordKeys } from "./fuzzy";
+import { QUIET_SLUGS } from "./quiet";
 
 /*
  * Reads and toggles for the quotes (বাণী) section: browsing with filters, one quote with its
@@ -16,6 +21,8 @@ import type { Locale } from "@/lib/i18n/config";
 export type QuoteSort = "latest" | "popular" | "random";
 
 export type QuoteItem = {
+  /** Nothing is learned from it (lib/quotes/quiet.ts). */
+  quiet: boolean;
   id: string;
   text: string;
   author: string;
@@ -32,6 +39,9 @@ export type QuoteItem = {
   comments: number;
 };
 
+/** Slugs as SQL text; ours, never the reader's. */
+const QUIET = sql.join(QUIET_SLUGS.map((s) => sql`${s}`), sql`, `);
+export const quietOf = sql<boolean>`(coalesce(${categories.slug}, '') in (${QUIET}) or ${quotes.tags} && array[${QUIET}]::text[] or coalesce(${people.quiet}, false))`;
 const commentsOf = sql<number>`(select count(*)::int from comments c where c.quote_id = ${quotes.id} and c.status = 'visible')`;
 const likesOf = sql<number>`(select count(*)::int from quote_likes ql where ql.quote_id = ${quotes.id})`;
 
@@ -51,6 +61,7 @@ export const cols = (locale: string) => ({
   categoryNameEn: categories.nameEn,
   likes: likesOf,
   comments: commentsOf,
+  quiet: quietOf,
 });
 
 /** What only a quote's own page shows. */
@@ -79,8 +90,35 @@ export const base = (locale: string) =>
     .leftJoin(people, eq(people.id, quotes.authorId))
     .$dynamic();
 
-/** Escapes LIKE wildcards so a search for "100%" finds the text, not everything. */
-const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+/** Every word of the search somewhere in the quote, its author's names or its source, whatever the ending. */
+const holds = (q: string) =>
+  and(
+    ...searchWords(q).map((w) =>
+      or(...[...new Set([...searchVariants(w), ...searchVariants(stemOf(w))])].flatMap((f) => [quotes.text, quotes.author, quotes.source, people.nameBn, people.nameEn].map((c) => ilike(c, likePattern(f))))),
+    ),
+  );
+
+/** The words of every quote, for a search with a slip in it. Read only when a search finds nothing. */
+const fuzzyRows = () =>
+  memo("quotes:words", 5 * 60_000, async () => {
+    const rows = await db
+      .select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, bn: people.nameBn, en: people.nameEn, also: people.aliases })
+      .from(quotes)
+      .leftJoin(people, eq(people.id, quotes.authorId))
+      .where(shown)
+      .limit(5000);
+    return rows.map((r) => {
+      const names = [r.author, r.bn, r.en, ...(r.also ?? [])].filter(Boolean).join(" ");
+      return { id: r.id, names: [...new Set(wordKeys(names))], words: [...new Set(wordKeys(`${names} ${r.source ?? ""} ${r.text}`))] };
+    });
+  });
+
+/** These quotes, in this order. */
+export async function quotesByIds(locale: Locale, ids: string[]): Promise<QuoteItem[]> {
+  if (!ids.length) return [];
+  const by = new Map((await base(locale).where(and(shown, inArray(quotes.id, ids)))).map((r) => [r.id, plain(r)]));
+  return ids.map((id) => by.get(id)).filter((x): x is QuoteItem => !!x);
+}
 
 export async function browseQuotes(opts: {
   locale: Locale;
@@ -92,6 +130,8 @@ export async function browseQuotes(opts: {
   /** Only quotes written in this language. */
   lang?: Locale;
   q?: string;
+  /** What a slip of spelling is looked for in: everything, or only names (the site's own search). */
+  slips?: "all" | "names";
   /** Keeps the random order stable while the reader pages through it. */
   seed?: string;
   limit: number;
@@ -103,7 +143,7 @@ export async function browseQuotes(opts: {
     opts.tag ? sql`${opts.tag} = any(${quotes.tags})` : undefined,
     opts.categorySlug ? eq(categories.slug, opts.categorySlug) : undefined,
     opts.author ? or(eq(people.slug, opts.author), eq(quotes.author, opts.author), eq(people.nameBn, opts.author), eq(people.nameEn, opts.author)) : undefined,
-    opts.q ? or(ilike(quotes.text, like(opts.q)), ilike(quotes.author, like(opts.q)), ilike(quotes.source, like(opts.q)), ilike(people.nameBn, like(opts.q)), ilike(people.nameEn, like(opts.q))) : undefined,
+    opts.q ? holds(opts.q) : undefined,
   );
   const order =
     opts.sort === "popular"
@@ -116,6 +156,11 @@ export async function browseQuotes(opts: {
     .orderBy(ownFirst(opts.locale), ...order)
     .limit(opts.limit)
     .offset(opts.offset ?? 0);
+  // Nothing as typed: a letter or two may be wrong. Only for a search of all quotes, not inside a filter.
+  if (!rows.length && opts.q && !opts.offset && !opts.categorySlug && !opts.author && !opts.tag && !opts.lang) {
+    const all = await fuzzyRows();
+    return quotesByIds(opts.locale, fuzzyIds(opts.q, opts.slips === "names" ? all.map((r) => ({ id: r.id, words: r.names })) : all, Math.min(opts.limit, 12)));
+  }
   return rows.map(plain);
 }
 

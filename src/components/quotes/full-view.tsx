@@ -10,11 +10,13 @@ import { cn } from "@/lib/utils";
 
 import { QuoteActions } from "./quote-card";
 import { authorHref, type QuoteLabels, type QuoteView } from "./quote-item";
+import { quoteSignal } from "./signals";
 import { SourceLine } from "./source-line";
 import { useListen } from "./use-listen";
 
-/** Where more quotes come from: the filters of the list it was opened on, or a mix. */
-export type FullStart = { items: QuoteView[]; at: number; query?: Record<string, string> };
+type Page = { items: QuoteView[]; more: boolean };
+/** `next`: more of the list it was opened on; without it, a mix. */
+export type FullStart = { items: QuoteView[]; at: number; next?: (have: QuoteView[]) => Promise<Page> };
 
 const TONES = ["", "bg-white/[0.04]", "bg-accent/15"];
 
@@ -29,7 +31,7 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
   const list = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const [seed] = useState(() => Math.random().toString(36).slice(2, 10));
-  const offset = useRef(start.query ? start.items.length : 0);
+  const offset = useRef(0);
 
   const go = useCallback((i: number, smooth = true) => {
     const el = list.current?.children[i] as HTMLElement | undefined;
@@ -40,11 +42,13 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
   useEffect(() => {
     if (!more || busy.current || at < items.length - 3) return;
     busy.current = true;
-    const p = new URLSearchParams({ locale, ...(start.query ?? { sort: "random", seed }), offset: String(offset.current) });
-    void fetch(`/api/quotes?${p}`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error(String(r.status));
-        const d = (await r.json()) as { items: QuoteView[]; more: boolean };
+    const mix = async (): Promise<Page> => {
+      const r = await fetch(`/api/quotes?${new URLSearchParams({ locale, sort: "random", seed, offset: String(offset.current) })}`);
+      if (!r.ok) throw new Error(String(r.status));
+      return (await r.json()) as Page;
+    };
+    void (start.next ? start.next(items) : mix())
+      .then((d) => {
         offset.current += d.items.length;
         busy.current = false;
         setItems((cur) => [...cur, ...d.items.filter((x) => !cur.some((c) => c.id === x.id))]);
@@ -54,7 +58,7 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
         busy.current = false;
         setMore(false);
       });
-  }, [at, items.length, more, locale, seed, start.query]);
+  }, [at, items, more, locale, seed, start]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -70,6 +74,11 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
   }, [at, go, items.length]);
 
   const q = items[at] ?? items[0];
+  // A quote stayed on is one that spoke to them.
+  useEffect(() => {
+    const from = performance.now();
+    return () => quoteSignal("dwell", q, Math.round(performance.now() - from));
+  }, [q]);
   const nav = "grid size-12 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30";
   return (
     <Overlay open onClose={onClose} side="full" z={85} closeLabel={L.close} className="matte text-white md:left-0 md:top-0 md:h-dvh md:w-full md:translate-x-0 md:rounded-none" bodyClassName="relative overflow-hidden">

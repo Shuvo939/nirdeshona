@@ -10,10 +10,10 @@ import type { PracticeQuestion } from "@/lib/exam/practice";
  * nothing is asked and nothing leaves the site.
  */
 
-export const ACTIVITY_KINDS = ["class", "continue", "question", "exam", "live", "groups", "course", "week"] as const;
+export const ACTIVITY_KINDS = ["class", "continue", "question", "exam", "live", "groups", "course", "quote", "week"] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 /** Kinds a reader can ask to see less of (the rest are their own unfinished work or a one-time ask). */
-export const TUNABLE_KINDS = ["question", "exam", "live", "groups", "course", "week"] as const;
+export const TUNABLE_KINDS = ["question", "exam", "live", "groups", "course", "quote", "week"] as const;
 
 /** Why a card is here, in the reader's own terms ("open": for anyone, so nothing is said). */
 export type ActivityWhy = { code: "weak" | "class" | "popular" | "open"; name?: string | null };
@@ -21,6 +21,8 @@ export type ActivityWhy = { code: "weak" | "class" | "popular" | "open"; name?: 
 export type ExamInfo = { slug: string; title: string; locale: string; subject: string | null; level: string | null; minutes: number; questions: number; attempts: number; startsAt: string | null; endsAt: string | null };
 export type GroupInfo = { id: string; slug: string; name: string; members: number; posts: number; image: string | null };
 export type CourseInfo = { path: string; slug: string; title: string; subtitle: string | null; coverKey: string | null; category: string | null; lessons: number; access: string; locale: string };
+
+export type QuoteInfo = { id: string; text: string; author: string; authorSlug: string | null; source: string | null; categorySlug: string | null; locale: string; quiet: boolean };
 
 export type Activity =
   | { kind: "class" }
@@ -30,13 +32,14 @@ export type Activity =
   | { kind: "live"; exam: ExamInfo; why: ActivityWhy }
   | { kind: "groups"; groups: GroupInfo[]; why: ActivityWhy }
   | { kind: "course"; course: CourseInfo; why: ActivityWhy }
+  | { kind: "quote"; quote: QuoteInfo }
   | { kind: "week"; answered: number; pct: number | null; days: { day: string; n: number }[] };
 
 /** An entry of the plan: what to show, before its question, exam … is loaded. */
 export type Slot = { kind: ActivityKind; n: number };
 
 /** What there is to show. */
-export type Stock = { ask: boolean; going: boolean; questions: number; exams: number; lives: number; groups: number; courses: number; week: boolean; off?: readonly string[] };
+export type Stock = { ask: boolean; going: boolean; questions: number; exams: number; lives: number; groups: number; courses: number; quotes: number; week: boolean; off?: readonly string[] };
 
 /** Cards on the first page of ten posts, and on every later one. */
 export const FIRST_PAGE = 5;
@@ -57,6 +60,7 @@ export function planCards(s: Stock): Slot[] {
     live: off.has("live") ? 0 : s.lives,
     groups: off.has("groups") || !s.groups ? 0 : 1,
     course: off.has("course") ? 0 : s.courses,
+    quote: off.has("quote") ? 0 : s.quotes,
     week: s.week && !off.has("week") ? 1 : 0,
   };
   const used: Partial<Record<ActivityKind, number>> = {};
@@ -71,7 +75,7 @@ export function planCards(s: Stock): Slot[] {
   take("continue");
   take("class");
   take("live");
-  const turn: ActivityKind[] = ["question", "exam", "groups", "question", "course", "week", "question", "live"];
+  const turn: ActivityKind[] = ["question", "exam", "groups", "question", "quote", "course", "week", "question", "live"];
   for (let i = 0; out.length < MAX_CARDS; i++) {
     const k = turn[i % turn.length];
     const last = out[out.length - 1]?.kind;

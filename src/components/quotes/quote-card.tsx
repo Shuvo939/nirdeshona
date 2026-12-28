@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark, MessageCircle, Quote, Share2 } from "@/components/icons";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
@@ -12,6 +12,7 @@ import { authorHref, categoryName, quoteHref, quotesHref, type QuoteLabels, type
 import { QuoteMenu } from "./quote-menu";
 import { QuoteReact } from "./quote-react";
 import { useQuoteState } from "./quote-state";
+import { quoteLess, quoteSignal, watchQuote } from "./signals";
 import { SourceLine } from "./source-line";
 
 type Tone = "light" | "dark";
@@ -25,6 +26,7 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
     tone === "dark" ? "text-white/75 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
   );
   async function share() {
+    quoteSignal("share", q);
     const url = new URL(quoteHref(locale, q), window.location.origin).toString();
     if (navigator.share) {
       try {
@@ -49,7 +51,10 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
         <MessageCircle className="size-5" />
         {q.comments > 0 && <span className="tabular-nums">{formatNumber(q.comments, locale)}</span>}
       </Link>
-      <button type="button" onClick={() => save(q.id)} aria-pressed={isSaved} aria-label={isSaved ? labels.saved : labels.save} title={isSaved ? labels.saved : labels.save} className={cn(btn, isSaved && (tone === "dark" ? "text-white" : "text-foreground"))}>
+      <button type="button" onClick={() => {
+        if (!isSaved) quoteSignal("save", q);
+        save(q.id);
+      }} aria-pressed={isSaved} aria-label={isSaved ? labels.saved : labels.save} title={isSaved ? labels.saved : labels.save} className={cn(btn, isSaved && (tone === "dark" ? "text-white" : "text-foreground"))}>
         <Bookmark className={cn("size-5", isSaved && "fill-current")} />
         {wide && <span className="max-sm:sr-only">{isSaved ? labels.saved : labels.save}</span>}
       </button>
@@ -83,13 +88,26 @@ export function QuoteCard({
   /** Sliders: same height cards, long quotes cut after a few lines. */
   clamp?: boolean;
 }) {
-  const { track } = useQuoteState();
+  const { track, fewer, setFewer } = useQuoteState();
+  const card = useRef<HTMLElement>(null);
+  const gone = fewer.has(q.id);
   useEffect(() => track([q.id]), [q.id, track]);
+  useEffect(() => watchQuote(card.current, q), [q, gone]);
   const cat = categoryName(q, locale);
   const tone: Tone = dark ? "dark" : "light";
 
+  if (gone)
+    return (
+      <div role="status" className={cn("flex items-center justify-between gap-3 rounded-3xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground", className)}>
+        {labels.lessDone}
+        <button type="button" onClick={() => (quoteLess(q, false), setFewer(q.id, false))} className="shrink-0 rounded-full border border-border px-3.5 py-1.5 font-semibold text-foreground hover:bg-muted">
+          {labels.undo}
+        </button>
+      </div>
+    );
   return (
     <figure
+      ref={card}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-3xl p-5 pb-3 sm:p-6 sm:pb-3",
         dark ? "hero-pattern text-white shadow-soft" : "border border-border bg-card shadow-soft",

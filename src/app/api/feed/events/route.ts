@@ -6,7 +6,7 @@ import { recordEvents } from "@/lib/feed/learn";
 import { FEED_EVENTS } from "@/lib/feed/learn-rules";
 import { sameOrigin } from "@/lib/http";
 
-const item = z.string().regex(/^(t:)?[0-9a-f-]{36}$/i);
+const item = z.string().regex(/^([ts]:)?[0-9a-f-]{36}$/i);
 const Body = z.object({
   events: z
     .array(
@@ -15,7 +15,7 @@ const Body = z.object({
         item: item.optional(),
         ms: z.number().int().min(0).max(3_600_000).optional(),
         // A topic key as the feed gives it: a slug, "#tag" (tags can be Bangla), "sub:physics" or "lvl:hsc".
-        topic: z.string().min(1).max(60).regex(/^(#|sub:|lvl:)?[\p{L}\p{N}_-]+$/u).optional(),
+        topic: z.string().min(1).max(60).regex(/^(#|sub:|lvl:|say:)?[\p{L}\p{N}_-]+$/u).optional(),
         q: z.string().trim().min(2).max(100).optional(),
         author: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
       }),
