@@ -7,9 +7,8 @@ test("a visitor changes the subject and filters by sort of paper", async ({ page
   const tabs = filter.locator("button[aria-controls=list-filter-panel]");
   await expect(tabs).toHaveCount(3);
 
-  // The three tabs stand in one line.
-  const tops = await tabs.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(1);
+  // The three tabs stand in one line (asked again until the page's styles are there).
+  await expect.poll(() => tabs.evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size)).toBe(1);
 
   const panel = page.locator("#list-filter-panel");
   await expect(async () => {

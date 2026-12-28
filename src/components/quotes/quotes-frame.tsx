@@ -1,16 +1,20 @@
 import { cache, type ReactNode } from "react";
 
 import { CommunityFrame } from "@/components/social/frame";
+import { Plus } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
 import { formatNumber, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { authorsByDay, browseQuotes, dailyQuote, quoteAuthors } from "@/lib/quotes/queries";
+import { dailyQuotes } from "@/lib/quotes/daily";
+import { authorsByDay, browseQuotes, quoteAuthors } from "@/lib/quotes/queries";
 import { href } from "@/lib/utils";
 
 import { QuoteStateProvider } from "./quote-state";
 import { AuthorFace } from "./author-face";
 import { AuthorsToday } from "./authors-today";
+import { DailyCard } from "./daily-quote";
+import { SetLinks } from "./my-sets";
 import { quoteHref } from "./quote-item";
 import { TopicLinks } from "./topic-links";
 
@@ -32,34 +36,35 @@ const card = "rounded-2xl border border-border bg-card p-4 shadow-soft";
  * popular quotes and authors at the right. `big`: today's quote already stands in the middle.
  */
 export async function QuotesFrame({ locale, title, text, big, children }: { locale: Locale; title?: string; text?: string | null; big?: boolean; children: ReactNode }) {
-  const L = getDict(locale).quotes;
+  const t = getDict(locale);
+  const L = t.quotes;
+  const { reactionsTitle, all, noReactions, loadError, close, staff, reactions, chooseReaction } = t.community;
+  const names = { reactionsTitle, all, noReactions, loadError, close, staff, reactions, chooseReaction };
   // The page may be a day or more old when it is read: the browser picks today out of the coming days.
   const [topics, daily, popular, authors, days] = await Promise.all([
     quoteTopics(locale),
-    big ? null : dailyQuote(locale).catch(() => null),
+    big ? [] : dailyQuotes(locale).catch(() => []),
     browseQuotes({ locale, sort: "popular", limit: 4 }).catch(() => []),
     quoteAuthors(locale, 8).catch(() => []),
     authorsByDay(nearDays()).catch(() => []),
   ]);
-  const left = topics.length > 0 && (
-    <div className="border-t border-border pt-3">
-      <p className="mb-1 px-2.5 text-xs font-semibold text-muted-foreground">{L.topics}</p>
-      <TopicLinks locale={locale} topics={topics} />
-    </div>
+  const left = (
+    <>
+      {topics.length > 0 && (
+        <div className="border-t border-border pt-3">
+          <p className="mb-1 px-2.5 text-xs font-semibold text-muted-foreground">{L.topics}</p>
+          <TopicLinks locale={locale} topics={topics} />
+        </div>
+      )}
+      <SetLinks locale={locale} labels={L} />
+      <Link href={href(locale, "/quotes/new")} className="flex h-11 items-center justify-center gap-2 rounded-full bg-foreground/[0.05] text-sm font-semibold transition hover:bg-foreground/10">
+        <Plus className="size-4" /> {L.send.link}
+      </Link>
+    </>
   );
   const right = (
     <>
-      {daily && (
-        <section className="hero-pattern rounded-2xl p-5 text-white shadow-soft">
-          <h2 className="text-sm font-semibold text-white/70">{L.daily}</h2>
-          <Link href={quoteHref(locale, daily)} className="mt-2 block">
-            <span lang={daily.locale} className="line-clamp-6 font-display text-lg leading-relaxed">
-              “{daily.text}”
-            </span>
-            <span className="mt-2 block text-sm text-white/75">{daily.author}</span>
-          </Link>
-        </section>
-      )}
+      {daily.length > 0 && <DailyCard locale={locale} days={daily} title={L.daily} />}
       <AuthorsToday locale={locale} authors={days} labels={L} />
       {popular.length > 0 && (
         <section className={card}>
@@ -103,7 +108,7 @@ export async function QuotesFrame({ locale, title, text, big, children }: { loca
   );
   return (
     <CommunityFrame locale={locale} space="quotes" left={left} right={right}>
-      <QuoteStateProvider loginHref={href(locale, "/login")}>
+      <QuoteStateProvider loginHref={href(locale, "/login")} names={names}>
         {title && (
           <header className={`mb-2 sm:mb-4 ${card} sm:p-5`}>
             <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>

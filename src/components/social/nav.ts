@@ -22,6 +22,7 @@ const QUOTE_TABS: SocialTab[] = [
   { key: "quotesHome", href: "/quotes", match: (p) => p === "/quotes" },
   { key: "quoteAuthors", href: "/quotes/authors", match: under("/quotes/authors") },
   { key: "quoteSets", href: "/quotes/collections", match: under("/quotes/collections") },
+  { key: "quotesHome", href: "/quotes", match: under("/quotes/daily") },
   // Topics and single quotes belong to "all quotes".
   { key: "quotesAll", href: "/quotes/all", match: under("/quotes") },
 ];
@@ -34,7 +35,7 @@ export const SPACES: Record<SocialSpace, { home: string; tabs: SocialTab[]; show
 };
 
 /** Addresses under /quotes that are pages of their own, so no topic can take them. */
-export const QUOTE_PAGES = ["all", "authors", "collections"] as const;
+export const QUOTE_PAGES = ["all", "authors", "collections", "daily", "new", "quiz"] as const;
 
 export function activeTab(space: SocialSpace, path: string): SocialTabKey | null {
   return SPACES[space].tabs.find((t) => t.match(path))?.key ?? null;

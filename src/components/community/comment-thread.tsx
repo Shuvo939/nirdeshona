@@ -22,7 +22,7 @@ import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
 import { TextHint } from "@/components/moderation/text-hint";
 
-type Target = { kind: "article" | "lesson" | "thread" | "course"; id: string };
+type Target = { kind: "article" | "lesson" | "thread" | "course" | "quote"; id: string };
 /** Narrow a long thread down: words to look for, unanswered questions, or the reader's own. */
 export type ThreadFilter = { q: string; only: "all" | "open" | "mine" };
 type Sort = "relevant" | "newest" | "oldest";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ClipboardCheck, Flag, Inbox, ListChecks, NotebookPen, PenLine, Sparkles } from "@/components/icons";
+import { CheckCircle2, ClipboardCheck, Flag, Inbox, ListChecks, NotebookPen, PenLine, Quote, Sparkles } from "@/components/icons";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
-import { GradeItem, InboxItem, PostItem, QuestionItem, ReportItem, WriterItem } from "@/components/today/work-items";
+import { GradeItem, InboxItem, PostItem, QuestionItem, QuoteItem, ReportItem, WriterItem } from "@/components/today/work-items";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
@@ -31,7 +31,7 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
   const L = t.today;
   const n = (v: number) => formatNumber(v, lang);
   const w = await todaysWork(user);
-  const total = w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total;
+  const total = w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total + w.quotes.total;
   const more = (total: number, shown: number) => (total > shown ? <p className="px-2 text-xs text-muted-foreground">{L.more.replace("{n}", n(total - shown))}</p> : null);
   const when = (d: Date | null | undefined) => (d ? formatDate(d, lang, true) : "");
 
@@ -45,6 +45,7 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
                 ["grade", L.grade, w.grade.total],
                 ["questions", L.questions, w.questions.total],
                 ["posts", L.posts, w.posts.total],
+                ["quotes", L.quotes, w.quotes.total],
                 ["writers", L.writers, w.writers.total],
                 ["reports", L.reports, w.reports.total],
                 ["inbox", L.inbox, w.inbox.total],
@@ -149,6 +150,30 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
               </PostItem>
             ))}
             {more(w.posts.total, w.posts.rows.length)}
+          </Queue>
+        )}
+
+        {w.quotes.total > 0 && (
+          <Queue id="quotes" icon={<Quote className="size-5" />} title={L.quotes} text={L.quotesText} n={n(w.quotes.total)}>
+            {w.quotes.rows.map((q) => (
+              <QuoteItem
+                key={q.id}
+                L={L}
+                id={q.id}
+                head={
+                  <>
+                    <p lang={q.locale} className="text-lg font-semibold leading-relaxed">“{q.text}”</p>
+                    <p className="mt-1 text-sm">
+                      {q.author} · {q.source}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {[q.category, q.by, when(q.createdAt)].filter(Boolean).join(" · ")}
+                    </p>
+                  </>
+                }
+              />
+            ))}
+            {more(w.quotes.total, w.quotes.rows.length)}
           </Queue>
         )}
 

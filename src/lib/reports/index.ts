@@ -4,12 +4,12 @@ import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-
 import { z } from "zod";
 
 import { db } from "@/lib/db";
-import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, questions, reports, sections, messages, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, questions, quotes, reports, sections, messages, users } from "@/lib/db/schema";
 import { canReportMessage } from "@/lib/messages";
 
-export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "message"] as const;
+export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "message", "quote"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
-export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "other"] as const;
+export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "wrong_text", "wrong_author", "wrong_source", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_STATUSES = ["open", "reviewing", "resolved", "dismissed"] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
@@ -56,6 +56,8 @@ async function targetExists(type: ReportType, id: string, reporterId: string): P
       const [t] = await db.select({ a: forumThreads.authorId, s: forumThreads.status }).from(forumThreads).where(eq(forumThreads.id, id));
       return !!t && t.a !== reporterId && (t.s === "open" || t.s === "closed");
     }
+    case "quote":
+      return (await db.select({ id: quotes.id }).from(quotes).where(and(eq(quotes.id, id), eq(quotes.status, "published")))).length > 0;
     case "message":
       return canReportMessage(reporterId, id);
   }
@@ -204,13 +206,13 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
   const com = ids("comment");
   if (com.length) {
     const rows = await db
-      .select({ id: comments.id, body: comments.body, status: comments.status, author: users.name, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId, courseId: comments.courseId })
+      .select({ id: comments.id, body: comments.body, status: comments.status, author: users.name, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId, courseId: comments.courseId, quoteId: comments.quoteId })
       .from(comments)
       .innerJoin(users, eq(users.id, comments.userId))
       .where(inArray(comments.id, com));
     const { commentPath } = await import("@/lib/community/comments");
     for (const r of rows) {
-      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId, courseId: r.courseId }, "bn").catch(() => null);
+      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId, courseId: r.courseId, quoteId: r.quoteId }, "bn").catch(() => null);
       out.set(`comment:${r.id}`, { title: p?.title ?? null, excerpt: r.body, link: p ? `/bn${p.path}` : null, author: r.author, status: r.status });
     }
   }
@@ -231,6 +233,12 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
         author: r.author,
         status: r.status,
       });
+  }
+
+  const quo = ids("quote");
+  if (quo.length) {
+    const rows = await db.select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, status: quotes.status, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(inArray(quotes.id, quo));
+    for (const r of rows) out.set(`quote:${r.id}`, { title: `${r.author}${r.source ? ` · ${r.source}` : ""}`, excerpt: r.text.slice(0, 300), link: `/bn/quotes/${r.topic ?? "general"}/${r.id}`, author: null, status: r.status });
   }
 
   const msg = ids("message");

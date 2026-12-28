@@ -96,7 +96,7 @@ export const viewHits = pgTable(
   (t) => [primaryKey({ columns: [t.itemType, t.itemId, t.visitor, t.day] }), index().on(t.day)],
 );
 
-export const reportTarget = pgEnum("report_target", ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition", "message"]);
+export const reportTarget = pgEnum("report_target", ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition", "message", "quote"]);
 export const reportStatus = pgEnum("report_status", ["open", "reviewing", "resolved", "dismissed"]);
 
 /**
@@ -184,6 +184,9 @@ export const notificationPrefs = pgTable("notification_prefs", {
   emailOff: boolean().notNull().default(false), // unsubscribed from every non-essential mail
   lastDigestAt: timestamp({ withTimezone: true }),
   lastReminderAt: timestamp({ withTimezone: true }),
+  /** Quote of the day: the Dhaka hour it should arrive (a cron run's hour); empty = off. */
+  quoteHour: integer(),
+  lastQuoteAt: timestamp({ withTimezone: true }),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 

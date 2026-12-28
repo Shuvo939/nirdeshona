@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Quote } from "@/components/icons";
 
+import { CommentThread } from "@/components/community/comment-thread";
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
 import { authorHref, categoryName, quotesHref } from "@/components/quotes/quote-item";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
@@ -112,10 +113,20 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
             </ul>
           )}
           <div className="mt-6 flex flex-col gap-3 border-t border-border pt-3">
-            <QuoteActions q={q} locale={locale} labels={L} open={false} wide />
+            <QuoteActions q={q} locale={locale} labels={L} wide />
             <ShareLinks url={`${site.url}${path}`} text={`“${short(q.text, 200)}” — ${q.author}`} labels={{ copyLink: L.copyLink, linkCopied: L.linkCopied }} />
           </div>
         </figure>
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-6">
+          <CommentThread
+            target={{ kind: "quote", id: q.id }}
+            locale={locale}
+            loginHref={`${href(locale, "/login")}?next=${encodeURIComponent(`${path}#comments`)}`}
+            signupHref={href(locale, "/signup")}
+            postAuthorId={null}
+            labels={t.community}
+          />
+        </div>
         {[
           { key: "author", title: L.byAuthor.replace("{author}", q.author), all: authorHref(locale, q), list: byAuthor.slice(0, 4) },
           { key: "topic", title: L.related, all: quotesHref(locale, { cat: q.categorySlug }), list: onTopic.slice(0, 6) },

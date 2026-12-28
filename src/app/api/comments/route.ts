@@ -6,7 +6,7 @@ import { translationAvailable } from "@/lib/community/translate";
 import { guestCached } from "@/lib/edge";
 import { json } from "@/lib/http";
 
-const Query = z.object({ target: z.enum(["article", "lesson", "thread", "course"]), id: z.uuid(), lang: z.enum(["bn", "en"]) });
+const Query = z.object({ target: z.enum(["article", "lesson", "thread", "course", "quote"]), id: z.uuid(), lang: z.enum(["bn", "en"]) });
 
 /** A comment thread with the viewer's own reactions and stored translations into `lang`. */
 export async function GET(req: Request) {

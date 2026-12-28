@@ -66,3 +66,67 @@ test("an author's quotes open from the list, and old addresses still answer", as
   for (const path of [one!, one!.replace(/\/[^/]+$/, "")]) expect((await page.request.get(path)).status(), path).toBe(200);
   expect((await page.request.get("/bn/quotes/no-such-topic")).status()).toBe(404);
 });
+
+test.describe("a reader's own part", () => {
+  test.use({ storageState: authFile("student") });
+
+  test("react, put in a new collection, share it, delete it", async ({ page, browser }) => {
+    await page.goto("/bn/quotes/all");
+    const card = page.locator(main).locator("[data-quotes-feed] figure").first();
+    const like = card.getByRole("button", { name: "লাইক" });
+    const pressed = await like.getAttribute("aria-pressed");
+    const sent = page.waitForResponse((r) => /\/api\/quotes\/[0-9a-f-]{36}$/.test(r.url()) && r.request().method() === "POST");
+    await like.click();
+    expect((await sent).status()).toBe(200);
+    await expect(like).toHaveAttribute("aria-pressed", pressed === "true" ? "false" : "true");
+
+    const name = `সংগ্রহ ${Date.now()}`;
+    await card.getByRole("button", { name: "আরও", exact: true }).click();
+    await page.getByRole("button", { name: "সংগ্রহে রাখুন" }).click();
+    await page.getByPlaceholder("সংগ্রহের নাম").fill(name);
+    await page.locator("[data-set-picker]").getByRole("button", { name: "তৈরি করুন" }).click();
+    await expect(page.locator("[data-set-picker]").getByRole("checkbox", { name })).toBeChecked();
+
+    await page.goto("/bn/quotes/collections");
+    await page.locator("[data-set-tiles]").getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.locator(main).locator("figure")).toHaveCount(1);
+    const url = page.url();
+    const guest = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    expect((await guest.request.get(url)).status()).toBe(404);
+    await page.locator("[data-set-head]").getByRole("switch").click();
+    await expect(page.locator("[data-set-head]").getByRole("switch")).toHaveText("সবাই দেখতে পারে");
+    await expect.poll(async () => (await guest.request.get(url)).status()).toBe(200);
+    await guest.close();
+    await page.locator("[data-set-head]").getByRole("button", { name: "মুছুন" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "মুছুন" }).click();
+    await expect(page).toHaveURL(/\/quotes\/collections$/);
+  });
+
+  test("a quote needs a source, and one that is here already is said to be", async ({ page }) => {
+    await page.goto("/bn/quotes/all");
+    const text = (await page.locator(main).locator("[data-quotes-feed] blockquote").first().textContent())!.trim();
+    await page.goto("/bn/quotes/new");
+    const form = page.locator("[data-send-quote]");
+    await form.getByLabel("বাণী", { exact: true }).fill(text);
+    await form.getByLabel("কে বলেছেন").fill("কেউ একজন");
+    await form.getByRole("button", { name: "পাঠান" }).click();
+    await expect(form.getByText("উৎস ছাড়া বাণী নেওয়া হয় না")).toBeVisible();
+    await form.getByLabel("কোথায় আছে").fill("একটি বই");
+    await form.getByRole("button", { name: "পাঠান" }).click();
+    await expect(form.getByRole("status")).toContainText("আগে থেকেই আছে");
+  });
+
+  test("the daily quote is off until an hour is picked", async ({ page }) => {
+    await page.goto("/bn/quotes/daily");
+    const box = page.locator("[data-daily-hour]");
+    await expect(box.getByRole("button", { name: "দরকার নেই" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-day-list] li").first()).toContainText("আজ");
+    await box.getByRole("button", { name: "সকাল ৯টা" }).click();
+    await expect(page.getByText("প্রতিদিন এই সময়ে পাঠাব")).toBeVisible();
+    await page.reload();
+    await expect(box.getByRole("button", { name: "সকাল ৯টা" })).toHaveAttribute("aria-pressed", "true");
+    await box.getByRole("button", { name: "দরকার নেই" }).click();
+    await expect(page.getByText("আর পাঠাব না")).toBeVisible();
+  });
+});

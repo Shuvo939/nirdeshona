@@ -7,11 +7,12 @@ import { useAccount } from "@/components/account/account-provider";
 
 import { bookmark, react } from "@/app/actions/community";
 import { reactThread, threadCommunity, toggleThreadSave } from "@/app/actions/forum";
-import { REACTIONS, REACTION_TEXT, topReactions, type Reaction } from "@/lib/community/reaction-kinds";
+import { REACTIONS, topReactions, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { loadCommunity } from "./community-data";
+import { ReactionButton } from "./reaction-button";
 import { ReactionIcon, ReactionStack } from "./reaction-icon";
 import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
 import { toast } from "./toast";
@@ -108,13 +109,8 @@ export function PostReactions({
   const [counts, setCounts] = useState<Counts>(initial.counts);
   const [mine, setMine] = useState<Reaction | null>(initial.mine);
   const [comments, setComments] = useState(commentTotal);
-  const [picker, setPicker] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [saved, setSaved] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  const hover = useRef<number | null>(null);
-  const press = useRef<number | null>(null);
-  const longPressed = useRef(false);
   // Latest choice wins: only the newest wanted state is sent, so fast taps never double count.
   const wanted = useRef<Reaction | null | undefined>(undefined);
   const busy = useRef(false);
@@ -162,18 +158,6 @@ export function PostReactions({
     return () => window.removeEventListener("nd:comment-count", on);
   }, [articleId]);
 
-  useEffect(() => {
-    if (!picker) return;
-    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setPicker(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPicker(false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [picker]);
-
   async function flush() {
     busy.current = true;
     const target = wanted.current ?? null;
@@ -196,7 +180,6 @@ export function PostReactions({
   }
 
   function choose(next: Reaction | null) {
-    setPicker(false);
     if (status === "ready" && !user) return openLogin(loginHref);
     setCounts((c) => {
       const u = { ...c };
@@ -209,17 +192,6 @@ export function PostReactions({
     wanted.current = next;
     if (!busy.current) void flush();
   }
-
-  const openSoon = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    if (hover.current) window.clearTimeout(hover.current);
-    hover.current = window.setTimeout(() => setPicker(true), 350);
-  };
-  const closeSoon = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    if (hover.current) window.clearTimeout(hover.current);
-    hover.current = window.setTimeout(() => setPicker(false), 300);
-  };
 
   async function toggleSave() {
     if (status === "ready" && !user) return openLogin(loginHref);
@@ -297,66 +269,10 @@ export function PostReactions({
         </div>
       )}
       <div className={cn("flex border-t border-border py-1", bleed && "px-2 sm:px-0")}>
-        <div ref={wrap} className="relative flex-1" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
-          {picker && (
-            <div
-              role="menu"
-              aria-label={labels.chooseReaction}
-              className="animate-menu-in absolute bottom-full left-0 z-30 mb-2 flex gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-float"
-            >
-              {REACTIONS.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  role="menuitem"
-                  title={labels.reactions[r]}
-                  aria-label={labels.reactions[r]}
-                  onClick={() => choose(mine === r ? null : r)}
-                  className={cn(
-                    "grid size-10 place-items-center rounded-full transition duration-150 hover:-translate-y-1 hover:scale-125 focus-visible:-translate-y-1 focus-visible:scale-125 sm:size-11",
-                    mine === r && "bg-muted",
-                  )}
-                >
-                  <ReactionIcon type={r} size={34} />
-                </button>
-              ))}
-            </div>
-          )}
-          <button
-            type="button"
-            aria-pressed={!!mine}
-            aria-haspopup="menu"
-            aria-label={mine ? labels.reactions[mine] : labels.reactions.like}
-            title={mine ? labels.reactions[mine] : labels.reactions.like}
-            onClick={() => {
-              if (longPressed.current) {
-                longPressed.current = false;
-                return;
-              }
-              choose(mine ? null : "like");
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setPicker(true);
-              }
-            }}
-            onTouchStart={() => {
-              longPressed.current = false;
-              press.current = window.setTimeout(() => {
-                longPressed.current = true;
-                setPicker(true);
-              }, 400);
-            }}
-            onTouchEnd={() => press.current && window.clearTimeout(press.current)}
-            onTouchMove={() => press.current && window.clearTimeout(press.current)}
-            onContextMenu={(e) => e.preventDefault()}
-            className={cn(btn, "w-full [-webkit-touch-callout:none]", mine ? REACTION_TEXT[mine] : "text-muted-foreground")}
-          >
-            {mine ? <ReactionIcon type={mine} size={24} /> : <ThumbsUp className="size-6" strokeWidth={1.9} />}
-            <span>{mine ? labels.reactions[mine] : labels.reactions.like}</span>
-          </button>
-        </div>
+        <ReactionButton mine={mine} names={labels.reactions} label={labels.chooseReaction} onChoose={choose} wrapClassName="flex-1" className={cn(btn, "w-full")}>
+          {mine ? <ReactionIcon type={mine} size={24} /> : <ThumbsUp className="size-6" strokeWidth={1.9} />}
+          <span>{labels.reactions[mine ?? "like"]}</span>
+        </ReactionButton>
         <button type="button" onClick={goComment} className={btn}>
           <MessageCircle className="size-5" strokeWidth={1.9} /> {labels.commentAction}
         </button>
