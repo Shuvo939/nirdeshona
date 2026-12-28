@@ -1,27 +1,30 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
-import { Search, SlidersHorizontal } from "@/components/icons";
+import { Search } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { AdSlot } from "@/components/ads/ad-slot";
 import { AskClass } from "@/components/account/for-you-head";
-import { ChipRow, ExamAutoPick, ExamQuickTiles, JoinCodeButton, PickMenu } from "@/components/exam/exam-browse";
+import { ExamAutoPick, ExamQuickTiles, JoinCodeButton } from "@/components/exam/exam-browse";
 import { ExamCard } from "@/components/exam/exam-card";
+import { MoreExams } from "@/components/exam/more-exams";
+import { ExamFilter, type FilterChip, type FilterTab } from "@/components/exam/exam-filter";
 import { EmptyArt } from "@/components/illustrations/art";
 import { PageHero } from "@/components/ui/page-hero";
-import { examFacets, levelTree, listOpenExams } from "@/lib/content/queries";
+import { examFacets, examTypes, levelTree, listOpenExams } from "@/lib/content/queries";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { getSessionUser } from "@/lib/auth/session";
 import { studyOf } from "@/lib/feed/activity";
 import { studyTopics } from "@/lib/feed/activity-rules";
 import { rankExams, subjectInterest } from "@/lib/feed/picks";
+import { examKinds, kindChips, parseKinds } from "@/lib/exam/kinds";
 import { practisedSubjects } from "@/lib/exam/stats";
 import { myClassNamed } from "@/lib/prefs";
 import { needsSubjects, subjectOrder, takesSubject } from "@/lib/syllabus/choices";
 import { GROUP_LEVELS, groupRank } from "@/lib/syllabus/groups";
-import { cn, href } from "@/lib/utils";
+import { href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/exams">): Promise<Metadata> {
@@ -31,6 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/exams">): 
 }
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : undefined);
+const FIRST = 12;
 const UUID = /^[0-9a-f-]{36}$/;
 
 /*
@@ -38,7 +42,8 @@ const UUID = /^[0-9a-f-]{36}$/;
  * - Nothing chosen: a level chooser built from the facet counts, and the six newest exams under it
  *   (so the page is never empty). Members whose setup names a class are sent to it (src/proxy.ts, or ExamAutoPick the
  *   first time), so most people never see this state.
- * - A level, search, mode or ?all=1: the filtered list.
+ * - A level, search, mode or ?all=1: the filtered list. Class, group and subject are tabs of one card, the sorts of
+ *   paper (`kind=board,creative`, lib/exam/kinds.ts) a row under it; `mode=live` lists the live exams of every subject.
  * `level` takes a slug (what the chooser links to) or a level id (older links).
  */
 export default async function ExamsPage({ params, searchParams }: PageProps<"/[lang]/exams">) {
@@ -50,6 +55,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const mode = one(sp.mode) === "live" || one(sp.mode) === "practice" ? (one(sp.mode) as "live" | "practice") : undefined;
   const groupParam = one(sp.group);
   const group = groupParam === "science" || groupParam === "commerce" || groupParam === "humanities" ? groupParam : undefined;
+  const chosen = parseKinds(one(sp.kind));
   const q = one(sp.q)?.slice(0, 60);
   const all = one(sp.all) === "1";
   const picking = one(sp.pick) === "1";
@@ -125,25 +131,78 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
         subjectId: subject,
         mode,
         q,
+        limit: 400,
       })
     : await listOpenExams(locale, { newest: true, limit: 6 });
   const fitting = active && !subject ? items.filter((i) => takes(i.subjectSlug)) : items;
   // A member's own order (lib/feed/picks.ts): live ones stay on top, then what they haven't taken and where they are weak.
   // A search and a visitor keep the usual order.
-  const shown =
+  const ordered =
     study && browsing && !q
       ? [...fitting.filter((i) => i.exam.mode === "live"), ...rankExams(fitting.filter((i) => i.exam.mode !== "live"), { results: study.results, chosen: study.me?.subjects, interest: subjectInterest(studyTopics(study.results)), taken: new Set(study.taken), locale })]
       : fitting;
 
+  // The sorts of paper in this list (board, creative …), read from the exams themselves.
+  const types = browsing ? await examTypes(ordered.map((i) => i.exam.id)) : new Map<string, string[]>();
+  const kinds = new Map(ordered.map((i) => [i.exam.id, examKinds({ title: i.exam.title, slug: i.exam.slug, types: types.get(i.exam.id) ?? [], pattern: !!i.exam.patternId })]));
+  const shown = ordered.filter((i) => [chosen.form, chosen.occasion].every((k) => !k || kinds.get(i.exam.id)!.includes(k)));
+
+  // The first cards come with the page; the rest are fetched a few at a time as the reader scrolls.
+  const first = shown.slice(0, FIRST);
+  const rest = shown.slice(FIRST).map((i) => i.exam.id);
+
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const merged = { level: (activeSub ?? active)?.slug ?? (all ? undefined : levelParam), group: activeGroup ?? (grouped && groupParam === "all" ? "all" : undefined), subject: subjectParam, mode, q, all: all && !active ? "1" : undefined, ...o };
+    const merged = { level: (activeSub ?? active)?.slug ?? (all ? undefined : levelParam), group: activeGroup ?? (grouped && groupParam === "all" ? "all" : undefined), subject: subjectParam, mode, kind: one(sp.kind), q, all: all && !active ? "1" : undefined, ...o };
     for (const [k, v] of Object.entries(merged)) if (v) u.set(k, v);
     const s = u.toString();
     return href(locale, `/exams${s ? `?${s}` : ""}`);
   };
-  const chip = (on: boolean) =>
-    cn("inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[13px] font-medium transition", on ? "bg-primary text-primary-foreground" : "bg-card shadow-soft hover:bg-muted");
+
+  const levelHref = (slug: string) => href(locale, `/exams?level=${slug}`);
+  const tabs: FilterTab[] = [
+    {
+      key: "class",
+      label: B.classTab,
+      value: activeSub?.name ?? active?.name ?? t.exams.allExams,
+      options: levels.map((l) => ({ href: levelHref(l.slug), label: l.name, count: n(l.n), active: active?.id === l.id })),
+      more:
+        active && subs.length > 0
+          ? { label: active.name, options: [{ href: levelHref(active.slug), label: B.allOf, active: !activeSub }, ...subs.map((x) => ({ href: levelHref(x.slug), label: x.name, count: n(x.n), active: activeSub?.id === x.id }))] }
+          : undefined,
+      all: { href: href(locale, "/exams?all=1"), label: B.showAll, active: !active },
+    },
+  ];
+  if (grouped)
+    tabs.push({
+      key: "group",
+      label: B.group,
+      value: activeGroup ? t.onboarding.groups[activeGroup] : B.allGroups,
+      options: [
+        ...(["science", "commerce", "humanities"] as const).map((g) => ({ href: qs({ group: g, subject: undefined, kind: undefined }), label: t.onboarding.groups[g], active: activeGroup === g })),
+        { href: qs({ group: "all", subject: undefined, kind: undefined }), label: B.allGroups, active: !activeGroup },
+      ],
+    });
+  if (subjectChips.length > 0)
+    tabs.push({
+      key: "subject",
+      label: B.subjectTab,
+      value: subjectChips.find((x) => x.id === subject)?.name ?? B.allSubjects,
+      options: subjectChips.map((x) => ({ href: qs({ subject: x.id, q: undefined, mode: undefined, kind: undefined }), label: x.name, count: n(subjects.reduce((sum, f) => sum + (f.subjectId === x.id ? f.n : 0), 0)), active: subject === x.id })),
+    });
+
+  const { forms, occasions } = kindChips([...kinds.values()], chosen);
+  const asChip = (c: (typeof forms)[number] | (typeof occasions)[number]): FilterChip => ({ key: c.kind, href: qs({ kind: c.param }), label: B.kinds[c.kind], count: n(c.n), active: c.on, off: !c.on && c.n === 0 });
+  const live = subjects.reduce((sum, f) => sum + f.live, 0);
+  const sorts: FilterChip[][] = [
+    forms.map(asChip),
+    [
+      ...occasions.map(asChip),
+      ...(live > 0 || mode === "live" ? [{ key: "live", href: qs({ mode: mode === "live" ? undefined : "live", subject: undefined, kind: undefined }), label: t.exams.modes.live, count: n(live), active: mode === "live", live: true }] : []),
+    ],
+  ];
+  const any = !!chosen.form || !!chosen.occasion || mode === "live";
+  const chips = sorts.some((g) => g.length) ? [[{ key: "all", href: qs({ kind: undefined, mode: undefined }), label: t.exams.all, active: !any }, ...sorts[0]], sorts[1]] : [];
 
   const J = t.exams.comp.join;
   return (
@@ -221,94 +280,23 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
             )}
           </section>
         ) : (
-          <>
-            {/* Class at the left and group at the far right, mode between them (a line of its own on phones); then one scrolling line of subjects. */}
-            <div className="flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                <PickMenu
-                  dark
-                  icon={<SlidersHorizontal className="size-4 shrink-0" />}
-                  label={active?.name ?? t.exams.allExams}
-                  items={[
-                    ...levels.map((l) => ({ href: href(locale, `/exams?level=${l.slug}`), label: l.name, count: n(l.n), active: active?.id === l.id })),
-                    { href: href(locale, "/exams?all=1"), label: B.showAll, active: !active, strong: true },
-                  ]}
-                />
-                <nav aria-label={t.exams.filterMode} className="order-last flex w-full min-w-0 rounded-full bg-muted p-1 sm:order-none sm:w-auto">
-                  {([undefined, "practice", "live"] as const).map((m) => (
-                    <Link
-                      key={m ?? "all"}
-                      href={qs({ mode: m })}
-                      aria-current={mode === m ? "page" : undefined}
-                      className={cn("flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-xs font-semibold transition sm:flex-none", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}
-                    >
-                      {m ? t.exams.modes[m] : t.exams.all}
-                    </Link>
-                  ))}
-                </nav>
-                {active && subs.length > 0 && !grouped && (
-                  <span className="ml-auto flex min-w-0">
-                    <PickMenu
-                      label={activeSub?.name ?? B.allOf}
-                      items={[
-                        { href: href(locale, `/exams?level=${active.slug}`), label: B.allOf, count: n(active.n), active: !activeSub },
-                        ...subs.map((x) => ({ href: href(locale, `/exams?level=${x.slug}`), label: x.name, count: n(x.n), active: activeSub?.id === x.id })),
-                      ]}
-                    />
-                  </span>
-                )}
-                {grouped && (
-                  <span className="ml-auto flex min-w-0">
-                    <PickMenu
-                      label={activeGroup ? t.onboarding.groups[activeGroup] : B.group}
-                      items={[
-                        ...(["science", "commerce", "humanities"] as const).map((g) => ({ href: qs({ group: g, subject: undefined }), label: t.onboarding.groups[g], active: activeGroup === g })),
-                        { href: qs({ group: "all", subject: undefined }), label: B.allGroups, active: !activeGroup, strong: true },
-                      ]}
-                    />
-                  </span>
-                )}
-                {!grouped && !(active && subs.length > 0) && <span className="ml-auto hidden shrink-0 text-sm text-muted-foreground sm:block">{B.results.replace("{n}", n(shown.length))}</span>}
-              </div>
-
-              {(subjectChips.length > 1 || (grouped && subs.length > 0)) && (
-                <ChipRow label={t.exams.filterSubject} active={subject}>
-                  {grouped && active && subs.length > 0 && (
-                    <span className="flex shrink-0">
-                      <PickMenu
-                        label={activeSub?.name ?? B.allOf}
-                        items={[
-                          { href: href(locale, `/exams?level=${active.slug}`), label: B.allOf, count: n(active.n), active: !activeSub },
-                          ...subs.map((x) => ({ href: href(locale, `/exams?level=${x.slug}`), label: x.name, count: n(x.n), active: activeSub?.id === x.id })),
-                        ]}
-                      />
-                    </span>
-                  )}
-                  {subjectChips.length > 1 &&
-                    subjectChips.map((s) => (
-                      <Link key={s.id} href={qs({ subject: s.id, q: undefined })} aria-current={subject === s.id ? "page" : undefined} className={chip(subject === s.id)}>
-                        {s.name}
-                      </Link>
-                    ))}
-                </ChipRow>
-              )}
-            </div>
-
+          <ExamFilter tabs={tabs} groups={chips} chipsLabel={B.kindRow}>
             {own && mine.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
 
             {shown.length === 0 ? (
-              <EmptyArt title={t.section.emptyTitle} text={levelParam || subjectParam || q || activeGroup || mode ? t.exams.noMatch : t.exams.empty} />
+              <EmptyArt title={t.section.emptyTitle} text={levelParam || subjectParam || q || activeGroup || mode || any ? t.exams.noMatch : t.exams.empty} />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-                {shown.map((item, i) => (
+                {first.map((item, i) => (
                   <Fragment key={item.exam.id}>
                     <ExamCard item={item} locale={locale} headingLevel="h2" />
-                    {i === Math.min(shown.length, 6) - 1 && <AdSlot slot="list-inline" className="col-span-full" />}
+                    {i === Math.min(first.length, 6) - 1 && <AdSlot slot="list-inline" className="col-span-full" />}
                   </Fragment>
                 ))}
+                <MoreExams key={rest.join()} locale={locale} ids={rest} label={B.more} failed={B.moreFailed} />
               </div>
             )}
-          </>
+          </ExamFilter>
         )}
       </div>
     </>

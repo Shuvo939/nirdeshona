@@ -11,6 +11,7 @@ import {
   categories,
   documents,
   examQuestions,
+  questions,
   exams,
   levels,
   profiles,
@@ -444,6 +445,8 @@ export type ExamFilter = {
   q?: string;
   newest?: boolean;
   limit?: number;
+  /** Only these (the next cards of a list the reader scrolls). */
+  ids?: string[];
 };
 
 export function listOpenExams(locale: Locale, f: ExamFilter = {}) {
@@ -474,6 +477,7 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
           inArray(exams.status, ["open", "scheduled"]),
           eq(exams.custom, false),
           isNull(exams.joinCode), // institution quizzes are unlisted
+          f.ids ? inArray(exams.id, f.ids) : undefined,
           f.levelId ? eq(exams.levelId, f.levelId) : undefined,
           f.levelIds?.length ? inArray(exams.levelId, f.levelIds) : undefined,
           f.subjectId ? eq(exams.subjectId, f.subjectId) : undefined,
@@ -494,8 +498,22 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
               desc(exams.createdAt),
             ]),
       )
-      .limit(Math.min(f.limit ?? 120, 120))
+      .limit(Math.min(f.limit ?? 120, 400))
   );
+}
+
+/** The question types of these exams (top-level ones), for the sorts of paper on /exams (lib/exam/kinds.ts). */
+export async function examTypes(ids: string[]): Promise<Map<string, string[]>> {
+  if (!ids.length) return new Map();
+  const rows = await safe([] as { id: string; types: string[] }[], () =>
+    db
+      .select({ id: examQuestions.examId, types: sql<string[]>`array_agg(distinct ${questions.type}::text)` })
+      .from(examQuestions)
+      .innerJoin(questions, eq(questions.id, examQuestions.questionId))
+      .where(inArray(examQuestions.examId, ids))
+      .groupBy(examQuestions.examId),
+  );
+  return new Map(rows.map((r) => [r.id, r.types]));
 }
 
 /** Every visible level with its parent (family → exam), for the class and sub-class menus on /exams. */
@@ -536,6 +554,7 @@ export function examFacets() {
       subjectBn: string;
       subjectEn: string;
       n: number;
+      live: number;
     }[],
     () =>
       db
@@ -549,6 +568,7 @@ export function examFacets() {
           subjectBn: subjects.nameBn,
           subjectEn: subjects.nameEn,
           n: sql<number>`count(*)::int`,
+          live: sql<number>`(count(*) filter (where ${exams.mode} = 'live'))::int`,
         })
         .from(exams)
         .innerJoin(levels, eq(levels.id, exams.levelId))

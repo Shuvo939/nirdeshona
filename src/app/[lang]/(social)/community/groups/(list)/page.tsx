@@ -57,7 +57,7 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
           counts={counts}
           community
           kind="groups"
-          right={<><GroupsCard locale={lang} /><RulesCard locale={lang} /></>}
+          right={<><RulesCard locale={lang} /><GroupsCard locale={lang} /></>}
           extra={
             <section className="bg-card p-3 shadow-soft sm:rounded-2xl xl:hidden">
               <div className="mb-2 flex items-center justify-between px-1">
@@ -92,7 +92,7 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
   }
 
   return (
-    <CommunityFrame locale={lang} left={<MyGroupsRail locale={lang} />} right={<><GroupsCard locale={lang} /><RulesCard locale={lang} /></>}>
+    <CommunityFrame locale={lang} left={<MyGroupsRail locale={lang} />} right={<><RulesCard locale={lang} /><GroupsCard locale={lang} /></>}>
       <header className="mb-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
         <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
           <UsersRound className="size-6" /> {G.title}
