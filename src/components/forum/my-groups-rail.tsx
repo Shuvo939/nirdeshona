@@ -10,6 +10,7 @@ import { publicUrl } from "@/lib/storage/url";
 import { cn, href } from "@/lib/utils";
 
 import { GroupIcon } from "./group-icon";
+import { GroupTabs } from "./group-tabs";
 
 type Group = { id: string; slug: string; category: string; nameBn: string; nameEn: string; avatarKey?: string | null; joined: boolean };
 const SHOWN = 12;
@@ -47,30 +48,34 @@ function Rows({ locale, list, current }: { locale: Locale; list: Group[]; curren
   );
 }
 
-/** The groups in the right-hand column of wide screens: this member's own, then others for them. */
+/** The groups in the right-hand column of wide screens: this member's own and others for them, as two tabs. A visitor sees one list. */
 export async function GroupsCard({ locale, current }: { locale: Locale; current?: string }) {
   const G = getDict(locale).groups;
-  const all = await groupsFor();
+  const [user, all] = await Promise.all([getSessionUser(), groupsFor()]);
   if (!all.length) return null;
   const mine = all.filter((g) => g.joined);
-  const rest = all.filter((g) => !g.joined).slice(0, Math.max(0, SHOWN - mine.length));
+  const rest = all.filter((g) => !g.joined).slice(0, SHOWN);
+  const none = (text: string) => <p className="px-2 py-1 text-sm text-muted-foreground">{text}</p>;
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-soft">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{mine.length ? G.mine : G.title}</h2>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">{G.title}</h2>
         <Link href={`${href(locale, "/community/groups")}?all=1`} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
           {G.seeAll}
         </Link>
       </div>
-      <div className="-mx-2">
-        <Rows locale={locale} list={mine.length ? mine : rest} current={current} />
-        {mine.length > 0 && rest.length > 0 && (
-          <>
-            <h3 className="mb-1 mt-3 border-t border-border px-2 pt-3 text-sm font-semibold text-muted-foreground">{G.others}</h3>
-            <Rows locale={locale} list={rest} current={current} />
-          </>
-        )}
-      </div>
+      {user ? (
+        <GroupTabs
+          count={mine.length}
+          labels={G}
+          mine={<div className="-mx-2">{mine.length ? <Rows locale={locale} list={mine} current={current} /> : none(G.noneMine)}</div>}
+          more={<div className="-mx-2">{rest.length ? <Rows locale={locale} list={rest} current={current} /> : none(G.allJoined)}</div>}
+        />
+      ) : (
+        <div className="-mx-2">
+          <Rows locale={locale} list={rest} current={current} />
+        </div>
+      )}
     </section>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { MessageCircleQuestion, NotebookPen } from "@/components/icons";
+import { Loader2, MessageCircleQuestion, NotebookPen } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { enrollCourse, myLessonNotes } from "@/app/actions/courses";
+import { useAccount } from "@/components/account/account-provider";
 import { CommentThread } from "@/components/community/comment-thread";
 import { LessonNotes, type NoteItem } from "@/components/course/notes";
 import Link from "@/components/ui/link";
@@ -27,6 +28,7 @@ type Labels = { qa: string; notes: string; enrollForNotes: string; enroll: strin
 export function LessonExtras({ lessonId, courseId, self, locale, labels, community, notes }: { lessonId: string; courseId: string; self: string; locale: Locale; labels: Labels; community: Dict["community"]; notes: Dict["notes"] }) {
   const [tab, setTab] = useState<"qa" | "notes">("qa");
   const { me, refresh } = useIctMe();
+  const { user, status } = useAccount();
   const [mine, setMine] = useState<NoteItem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const enrolled = !!me?.enrolled;
@@ -58,7 +60,9 @@ export function LessonExtras({ lessonId, courseId, self, locale, labels, communi
       <div className="p-4 sm:p-5">
         {tab === "qa" ? (
           <CommentThread target={{ kind: "lesson", id: lessonId }} locale={locale} loginHref={login} signupHref={`/${locale}/signup`} postAuthorId={null} labels={community} title={community.qaTitle} placeholder={community.qaPlaceholder} empty={community.qaEmpty} />
-        ) : !me ? (
+        ) : status === "loading" || (user && !me) ? (
+          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+        ) : !user ? (
           <Link href={login} className="text-sm font-semibold underline">{labels.enrollForNotes}</Link>
         ) : !enrolled ? (
           <div className="flex flex-col items-start gap-3">

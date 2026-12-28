@@ -3,6 +3,7 @@ import { Check, ChevronDown, Coins, Gift, ShieldCheck, Sparkles } from "@/compon
 import { notFound } from "next/navigation";
 
 import { BuyButton, Checkout } from "@/components/pricing/checkout";
+import { BuyLabel, CurrentPlan, IfTrial, MemberFree, MyPlanProvider } from "@/components/pricing/my-plan";
 import { Shelf } from "@/components/pricing/shelf";
 import { TrialButton } from "@/components/pricing/trial-button";
 import Link from "@/components/ui/link";
@@ -54,7 +55,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
   const trialLabels = { starting: P.starting, on: P.trialOn, used: P.trialUsed, running: P.trialRunning, failed: P.failed };
 
   return (
-    <>
+    <MyPlanProvider>
       <PageHero eyebrow={<Eyebrow>{P.eyebrow}</Eyebrow>} title={P.title} text={P.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: P.title }]} />
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-10 sm:gap-14">
         <Shelf
@@ -102,13 +103,17 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                     <Coins className="size-4" /> {C.perMonth.replace("{n}", n(p.credits))}
                   </p>
                 )}
+                <CurrentPlan planId={p.id} lang={lang} />
                 {p.trialDays > 0 && (
-                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Gift className="size-4" /> {P.trialDays.replace("{n}", n(p.trialDays))}
-                  </p>
+                  <IfTrial>
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <Gift className="size-4" /> {P.trialDays.replace("{n}", n(p.trialDays))}
+                    </p>
+                  </IfTrial>
                 )}
                 <div className="mt-4 flex flex-col gap-2 pt-1">
                   {p.trialDays > 0 && (
+                    <IfTrial>
                     <TrialButton
                       planId={p.id}
                       label={P.startTrial}
@@ -120,12 +125,13 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                         p.featured ? "bg-white text-black hover:bg-white/90" : "bg-foreground text-background hover:opacity-90",
                       )}
                     />
+                    </IfTrial>
                   )}
                   <BuyButton
                     start={{ planId: p.id }}
                     className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-[15px] font-semibold transition hover:bg-foreground/[0.05]"
                   >
-                    {S.buy}
+                    <BuyLabel planId={p.id} lang={lang} />
                   </BuyButton>
                 </div>
               </li>
@@ -157,7 +163,11 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
           </section>
         )}
 
-        <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center">
+        <section className="member-only rounded-3xl bg-card p-6 shadow-soft">
+          <h2 className="text-lg font-bold">{P.freeTitle}</h2>
+          <MemberFree lang={lang} />
+        </section>
+        <section className="guest-only flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-bold">{P.freeTitle}</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{P.freeText}</p>
@@ -243,6 +253,6 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
           how={(bn ? how.bn || how.en : how.en || how.bn).trim()}
         />
       </div>
-    </>
+    </MyPlanProvider>
   );
 }

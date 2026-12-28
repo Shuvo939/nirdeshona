@@ -322,7 +322,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     ),
     cta: () => (
       <>
-          <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
+          <section className="guest-only mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
             <div className="hero-pattern relative overflow-hidden rounded-3xl px-4 py-9 text-center text-white sm:px-10 sm:py-14">
               <h2 className="font-display text-[1.6rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
               <p className="mx-auto mt-3 max-w-xl text-sm text-white/80 sm:text-base">{t.home.ctaText}</p>

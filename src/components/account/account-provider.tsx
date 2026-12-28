@@ -62,14 +62,25 @@ export function keepMe(user: Me | null) {
   } catch {}
 }
 
-async function fetchMe(): Promise<Me | null> {
+/** The account, null when nobody is signed in, undefined when the question itself failed (offline, a server error). */
+async function askMe(): Promise<Me | null | undefined> {
   try {
     const res = await fetch("/api/me", { cache: "no-store", credentials: "same-origin" });
-    if (!res.ok) return null;
+    if (!res.ok) return undefined;
     return ((await res.json()) as { user: Me | null }).user;
   } catch {
-    return null;
+    return undefined;
   }
+}
+
+/** Asks again after a failure: a short hiccup must not make a member look signed out. */
+async function fetchMe(): Promise<Me | null | undefined> {
+  for (const wait of [1500, 5000]) {
+    const user = await askMe();
+    if (user !== undefined) return user;
+    await new Promise((r) => setTimeout(r, wait));
+  }
+  return askMe();
 }
 
 /**
@@ -82,6 +93,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     const user = await fetchMe();
+    if (user === undefined) return setState((s) => ({ ...s, status: "ready" }));
     keepMe(user);
     setState({ status: "ready", user });
   }, []);
@@ -96,6 +108,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       if (cached) queueMicrotask(() => alive && setState((s) => (s.status === "loading" ? { status: "ready", user: cached, cached: true } : s)));
       fetchMe().then((user) => {
         if (!alive) return;
+        // No answer at all: keep showing the member this browser knew.
+        if (user === undefined) return setState((s) => (s.user ? s : { status: "ready", user: null, cached: true }));
         keepMe(user);
         setState({ status: "ready", user });
       });

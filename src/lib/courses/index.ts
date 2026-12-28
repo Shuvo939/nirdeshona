@@ -90,7 +90,7 @@ const cardSelect = {
 
 export const COURSE_CATEGORIES = ["basic", "school", "hsc", "admission", "jobs", "skills"] as const;
 export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
-export type CourseFilter = { difficulty?: string; levelId?: string; q?: string; category?: string };
+export type CourseFilter = { /** Only these (the next cards of a list). */ ids?: string[]; difficulty?: string; levelId?: string; q?: string; category?: string };
 
 export async function listCourses(locale: string, f: CourseFilter = {}, limit = 60): Promise<CourseCard[]> {
   try {
@@ -104,6 +104,7 @@ export async function listCourses(locale: string, f: CourseFilter = {}, limit = 
       .where(
         and(
           eq(courses.status, "published"),
+          f.ids ? inArray(courses.id, f.ids) : undefined,
           f.difficulty === "beginner" || f.difficulty === "intermediate" || f.difficulty === "advanced" ? eq(courses.difficulty, f.difficulty) : undefined,
           f.levelId ? eq(courses.levelId, f.levelId) : undefined,
           f.category && (COURSE_CATEGORIES as readonly string[]).includes(f.category) ? eq(courses.category, f.category as CourseCategory) : undefined,

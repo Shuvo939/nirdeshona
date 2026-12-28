@@ -37,7 +37,7 @@ export default function ExerciseRunner({ payload, labels, locale, preview }: { p
   const { kind, settings: s, id } = payload;
   const data = payload.data as DataOf[Kind] | undefined;
   const practice = !!data;
-  const { user } = useAccount();
+  const { user, status } = useAccount();
   const feedback = practice ? s.feedback : s.feedback === "instant" ? "instant" : "check";
   const scored = feedback === "check" || feedback === "instant";
 
@@ -231,7 +231,7 @@ export default function ExerciseRunner({ payload, labels, locale, preview }: { p
           )}
           <span className="ml-auto text-xs text-muted-foreground">
             {s.attempts > 0 && scored && (outOfTries ? labels.limit : labels.attemptsLeft.replace("{n}", formatNumber(Math.max(0, s.attempts - used), locale)))}
-            {result && scored && (saved ? ` ${labels.saved}` : !user ? ` ${labels.loginToSave}` : "")}
+            {result && scored && (saved ? ` ${labels.saved}` : status === "ready" && !user ? ` ${labels.loginToSave}` : "")}
           </span>
         </div>
       )}

@@ -21,7 +21,8 @@ test("an institution quiz is unlisted and a student joins it with the code", asy
   await expect(s.locator("p[role=alert]")).toContainText("পাওয়া যায়নি");
 
   // The code as a student might type it.
-  await s.getByLabel("জয়েন কোড").fill("e2e-qz7");
+  // Inside #main: while the page streams in, a hidden second copy can still be in the document.
+  await s.locator("#main").getByLabel("জয়েন কোড").fill("e2e-qz7");
   await s.getByRole("button", { name: "যোগ দিন" }).click();
   await expect(s).toHaveURL(/\/bn\/exams\/e2e-institution\?code=E2EQZ7$/);
   await expect(s.getByText("প্রতিষ্ঠানের কুইজ").first()).toBeVisible();

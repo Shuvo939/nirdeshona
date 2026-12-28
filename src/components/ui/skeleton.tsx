@@ -423,14 +423,20 @@ export function ExamsSkeleton() {
 export function CoursesSkeleton() {
   return (
     <Status>
-      <HeroBlock aside>
-        <Chips className="mt-3" w={["w-24", "w-24"]} />
-        <SearchPill className="mt-5" />
+      <HeroBlock compact crumbs={false}>
+        <SearchPill className="mt-3 h-11" />
       </HeroBlock>
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
-        <div className="flex flex-col gap-2">
-          <Chips />
-          <Chips w={["w-20", "w-16", "w-24"]} />
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4">
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-card p-1.5 shadow-soft">
+            {times(2, (i) => (
+              <div key={i} className="flex flex-col gap-1.5 px-3 py-2.5 sm:px-4">
+                <Skeleton className="h-3 w-10 rounded-lg" />
+                <Skeleton className="h-4 w-3/5 rounded-lg" />
+              </div>
+            ))}
+          </div>
+          <Chips w={["w-14", "w-24", "w-24"]} />
         </div>
         <CoverCards />
       </div>

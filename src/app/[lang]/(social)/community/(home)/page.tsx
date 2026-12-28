@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AdSlot } from "@/components/ads/ad-slot";
+import { ScopeSearch } from "@/components/social/scope-search";
 import { BlogHome } from "@/components/blog/blog-home";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 
@@ -34,7 +35,7 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/commu
   return (
     <>
       <h1 className="sr-only">{t.social.name}</h1>
-      <BlogHome locale={lang} sectionId={section.id} categories={categories} counts={counts} community extra={extra} />
+      <BlogHome locale={lang} sectionId={section.id} categories={categories} counts={counts} community extra={extra} search={<ScopeSearch locale={lang} scope="posts" label={t.groups.searchPosts} />} />
     </>
   );
 }

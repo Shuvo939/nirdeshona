@@ -3,7 +3,7 @@
 Shuvo's command, word for word, then "Done when" for each part and the state. A new session reads this, `docs/ROADMAP.md`
 (the first table) and `docs/AI_PROGRESS.md`, and goes on from the first step that is not done. All three are updated at the end of every step.
 
-**Order:** 8b → 8c (new) → 9 → 10 → 11a (new) → 11 → 11b (new) → 11c (new) → 12
+**Order:** 8b → 8c (new) → 8d (quotes) → 9 → 10 → 11a (new) → 11 → 11b (new) → 11c (new) → 12
 (৮খ = 8b, ৮গ = 8c, ১১ক = 11a, ১১খ = 11b, ১১গ = 11c)
 
 ## State
@@ -32,6 +32,16 @@ Shuvo's command, word for word, then "Done when" for each part and the state. A 
 - The groups page, the right-hand list and phones have the two tabs; a member with no group lands on "More groups"; both lists follow the member's interests (test: two members with different interests see a different order in both tabs).
 - On computers a search box stands left of "For you": on the groups page it finds groups and group posts, on all posts every post, through the search that exists today.
 - `/courses` and `/exams` use the same filter component; a tab with one option is not shown; 12 cards, then load on scroll; "Continue" is still there.
+
+### ধাপ ৮ঘ (Step 8d): বাণী
+
+Shuvo, 28 Dec 2026: "বাণী যে আছে, সেটা একটা ডেডিকেটেড সিস্টেম হতে হবে। এটার যে পেজ থাকবে, সেখানে লোগোর ডান পাশে কমিউনিটির মতো করে 'বাণী' লেখা থাকবে। আর এটা কমিউনিটির মতো UI থাকবে (ডান ও বাম সাইডার সহ) আর যা যা আধুনিক ফিচার সম্ভব সব এটাতে দিতে হবে।"
+
+**Done when**
+- Every `/quotes` page has the community's header with "বাণী" / "Quotes" beside the logo, the menu at the left and the right-hand column on computers, and works as one app on phones.
+- A feed ordered by the reader's interests, topics, people (an author's page), today's quote with a streak-free reminder that can be switched off, saved quotes in own collections, search, listening, a full-screen reading mode, and a picture maker with several designs and sizes.
+- Members can send in a quote with its source; staff review it before anyone sees it. Nothing is invented: a quote without a source says so.
+- No AI call to show a page; public pages stay cached.
 
 ### ধাপ ১১ক: সবকিছুর কীওয়ার্ড এক জায়গায়
 

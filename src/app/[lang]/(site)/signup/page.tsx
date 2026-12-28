@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { AuthForm } from "@/components/auth/auth-form";
+import { safeNextPath } from "@/lib/auth/cookies";
 import { googleClientId, googleEnabled } from "@/lib/auth/google";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
@@ -14,7 +15,8 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const next = (await searchParams).next;
-  if (await getSessionUser()) redirect(`/${lang}/dashboard`);
+  // Already signed in (an old link, another tab): on to where they were going.
+  if (await getSessionUser()) redirect(safeNextPath(next, `/${lang}/dashboard`));
   const t = getDict(lang);
   return (
     <AuthCard title={t.auth.signupTitle} text={t.auth.signupSub} home={`/${lang}`}>

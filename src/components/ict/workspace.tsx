@@ -66,7 +66,7 @@ export function Workspace({ locale, L, project: p0 }: { locale: Locale; L: IctLa
   // Files put in from outside the editor (a kept draft, a sample): the editor starts again with them.
   const [gen, setGen] = useState(0);
   const [confirm, dialog] = useConfirm(locale);
-  const { user } = useAccount();
+  const { user, status } = useAccount();
   const router = useRouter();
   const first = useRef(true);
   const localKey = `nd.ict.scratch.${p0.kind}`;
@@ -202,7 +202,7 @@ export function Workspace({ locale, L, project: p0 }: { locale: Locale; L: IctLa
               <Save className="size-3.5" /> {L.saveProject}
             </button>
           )}
-          {!user && (
+          {status === "ready" && !user && (
             <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict/code`)}`} className="ml-auto shrink-0 text-xs font-semibold underline">
               {L.loginToSave}
             </Link>

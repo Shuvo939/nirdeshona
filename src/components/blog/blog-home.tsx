@@ -52,6 +52,7 @@ export async function BlogHome({
   kind,
   composerOverride,
   right,
+  search,
   viewer,
 }: {
   /** A signed-in reader: their own "for you" first page is ranked here, so nothing swaps after load. */
@@ -60,6 +61,8 @@ export async function BlogHome({
   kind?: "groups";
   composerOverride?: React.ReactNode;
   right?: React.ReactNode;
+  /** The search box beside "For you" on computers. */
+  search?: React.ReactNode;
   locale: Locale;
   sectionId: string;
   categories: Category[];
@@ -235,7 +238,7 @@ export async function BlogHome({
         initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}
         personal={own ? { seed, start: "choices" in own ? own.choices : null } : undefined}
         mix={community}
-        nav={community ? <SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} /> : undefined}
+        nav={community ? <><SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} />{search}</> : undefined}
         threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}

@@ -10,7 +10,8 @@ import { PageHero } from "@/components/ui/page-hero";
 import { getNavTree } from "@/lib/content/queries";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { search, SEARCH_KINDS, type SearchKind } from "@/lib/search";
+import { search, searchIn, SEARCH_KINDS, type SearchKind } from "@/lib/search";
+import { scopeOf } from "@/lib/search/scope";
 import { cn, href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
@@ -45,18 +46,20 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
   const t = getDict(lang);
-  const [all, tree] = await Promise.all([search(q, lang, 20), q ? Promise.resolve([]) : getNavTree()]);
+  const scope = scopeOf(sp.in);
+  const [all, tree] = await Promise.all([scope ? searchIn(scope, q, lang, 30) : search(q, lang, 20), q ? Promise.resolve([]) : getNavTree()]);
   const bn = lang === "bn";
   const found = SEARCH_KINDS.filter((k) => all.some((h) => h.kind === k));
   const kind = typeof sp.kind === "string" && (found as string[]).includes(sp.kind) ? (sp.kind as SearchKind) : null;
   const hits = kind ? all.filter((h) => h.kind === kind) : SEARCH_KINDS.flatMap((k) => all.filter((h) => h.kind === k));
   const count = (k: SearchKind | null) => (k ? all.filter((h) => h.kind === k).length : all.length);
-  const kindHref = (k: SearchKind | null) => href(lang, `/search?q=${encodeURIComponent(q)}${k ? `&kind=${k}` : ""}`);
+  const kindHref = (k: SearchKind | null) => href(lang, `/search?q=${encodeURIComponent(q)}${scope ? `&in=${scope}` : ""}${k ? `&kind=${k}` : ""}`);
 
   return (
     <>
       <PageHero title={t.ui.search} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.ui.search }]} narrow>
         <form action={href(lang, "/search")} method="get" className="mt-6 flex items-center gap-2 search-field p-1.5 pl-5">
+          {scope && <input type="hidden" name="in" value={scope} />}
           <Search className="size-5 shrink-0 text-primary" />
           <input name="q" defaultValue={q} placeholder={t.ui.searchPlaceholder} aria-label={t.ui.search} className="h-11 min-w-0 flex-1 bg-transparent outline-none" enterKeyHint="search" />
           <VoiceButton />
@@ -67,6 +70,14 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
       </PageHero>
 
       <div className="mx-auto max-w-3xl px-4">
+        {scope && (
+          <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-search-scope={scope}>
+            <span className="font-semibold">{t.ui.searchIn[scope]}</span>
+            <Link href={href(lang, `/search?q=${encodeURIComponent(q)}`)} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">
+              {t.ui.searchEverywhere}
+            </Link>
+          </p>
+        )}
         {q.trim().length >= 2 ? (
           <>
             {found.length > 1 ? (

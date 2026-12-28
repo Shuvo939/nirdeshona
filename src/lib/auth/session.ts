@@ -52,11 +52,22 @@ export async function getSessionUserId(): Promise<string | null> {
   return session?.user?.id ?? null;
 }
 
+const authSession = cache(async () => {
+  const h = await headers();
+  return getAuth()
+    .api.getSession({ headers: h })
+    .then(
+      (session) => ({ session, failed: false }),
+      () => ({ session: null, failed: true }),
+    );
+});
+
+/** True when the check itself broke (database or network), so "nobody" is not an answer to act on. */
+export const sessionCheckFailed = async (): Promise<boolean> => (await authSession()).failed;
+
 /** Current user (once per request). The role is read from the database, not the cookie cache. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await getAuth()
-    .api.getSession({ headers: await headers() })
-    .catch(() => null);
+  const { session } = await authSession();
   if (!session?.user) return null;
   const [row] = await db
     .select({

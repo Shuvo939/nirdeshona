@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth/session";
+import { getSessionUser, sessionCheckFailed } from "@/lib/auth/session";
 import { ictCourse, ictEnrolment, ictTier, publicCourse } from "@/lib/ict/course";
 import { ictSummary } from "@/lib/ict/progress";
 import { json } from "@/lib/http";
@@ -8,8 +8,10 @@ import { json } from "@/lib/http";
  * the learner's tier, enrolment and HSC ICT progress. The course pages themselves are static.
  */
 export async function GET() {
-  const [user, course] = await Promise.all([getSessionUser().catch(() => null), ictCourse().catch(() => null)]);
+  const [user, course] = await Promise.all([getSessionUser(), ictCourse().catch(() => null)]);
   const pub = publicCourse(course);
+  // A broken check is not "signed out": the page keeps what it has instead of asking a member to log in.
+  if (!user && (await sessionCheckFailed())) return json({ error: "unavailable" }, 503);
   if (!user) {
     const res = json({ user: null, course: pub });
     res.headers.set("cache-control", "private, no-store");
