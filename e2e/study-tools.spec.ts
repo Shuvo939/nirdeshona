@@ -241,7 +241,7 @@ test("quiz: history, play, mistakes to revision, share and its end, delete and r
   await page.getByRole("alertdialog").or(page.getByRole("dialog")).last().getByRole("button").last().click();
   await expect(page.getByText("ট্র্যাশে গেল")).toBeVisible();
   await page.goto("/bn/dashboard/trash");
-  await expect(page.getByText("E2E লিখিত")).toBeVisible();
+  await expect(page.getByText("E2E লিখিত").locator("visible=true").first()).toBeVisible();
 });
 
 test("someone else's result never opens", async ({ browser, baseURL }) => {

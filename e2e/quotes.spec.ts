@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { authFile } from "./global-setup";
+import { authFile, UNSURE_QUOTE } from "./global-setup";
 
 /** The quotes: a place of their own in the community's frame. Quotes come from the seed. */
 const main = "#main";
@@ -43,7 +43,7 @@ test.describe("quotes, signed in", () => {
 });
 
 test("the language filter keeps one language, and an unverified source says so", async ({ page }) => {
-  await page.goto("/bn/quotes/all?q=হাজার মাইলের যাত্রা");
+  await page.goto(`/bn/quotes/all?q=${encodeURIComponent(UNSURE_QUOTE)}`);
   const feed = page.locator(main).locator("[data-quotes-feed]");
   await expect(feed.getByText("প্রচলিত, উৎস নিশ্চিত নয়").first()).toBeVisible();
   await page.goto("/bn/quotes/all");

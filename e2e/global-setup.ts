@@ -26,6 +26,9 @@ export const OWN_EXAMS = { teacherA: "e2e-own-a", teacherB: "e2e-own-b" } as con
 export const OWN_COURSES = { teacherA: "e2e-own-course-a", teacherB: "e2e-own-course-b" } as const;
 export const OWN_QUESTIONS = { teacherA: "E2E A: which river flows past Dhaka city?", teacherB: "E2E B: কোন গ্রহকে লাল গ্রহ বলা হয়?" } as const;
 
+/** A published quote whose source nobody has found (the starter quotes are all checked). */
+export const UNSURE_QUOTE = "ই-টু-ই পরীক্ষার বাণী, যার উৎস এখনো মেলেনি";
+
 export const authFile = (who: keyof typeof ACCOUNTS) => `e2e/.auth/${who}.json`;
 
 export default async function globalSetup() {
@@ -40,6 +43,8 @@ export default async function globalSetup() {
   const sql = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
   try {
     mkdirSync("e2e/.auth", { recursive: true });
+    await sql`insert into quotes (locale, text, author, status) select 'bn', ${UNSURE_QUOTE}, 'ই-টু-ই লেখক', 'published'::publish_status
+              where not exists (select 1 from quotes where text = ${UNSURE_QUOTE})`;
     for (const [who, a] of Object.entries(ACCOUNTS) as [keyof typeof ACCOUNTS, (typeof ACCOUNTS)[keyof typeof ACCOUNTS]][]) {
       await sql`insert into users (id, name, email, email_verified, role) values (${a.id}, ${a.name}, ${a.email}, true, ${a.role})
                 on conflict (id) do update set role = excluded.role, banned = false`;

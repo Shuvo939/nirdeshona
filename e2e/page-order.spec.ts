@@ -24,7 +24,8 @@ test.describe("groups", () => {
 test("the box beside For you searches only that list", async ({ page, isMobile }) => {
   test.skip(!!isMobile, "computers only");
   await page.goto("/bn/community/groups");
-  const box = page.locator("[data-scope-search] input[name=q]");
+  // Streamed parts leave a hidden copy behind for a moment.
+  const box = page.locator("[data-scope-search] input[name=q]:visible").first();
   await expect(box).toBeVisible();
   await box.fill("বিজ্ঞান");
   await box.press("Enter");
