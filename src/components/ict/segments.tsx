@@ -64,7 +64,7 @@ export function Segments({ items, label, scroll, barClass }: { items: Segment[];
 
   return (
     <div ref={top} className="scroll-mt-16">
-      <div className={cn("sticky top-16 z-20 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-b-2xl sm:border-x sm:px-2", barClass)}>
+      <div className={cn("sticky top-(--header-h) z-20 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-b-2xl sm:border-x sm:px-2", barClass)}>
         <div role="tablist" aria-label={label} onKeyDown={keys} className={cn("gap-1 rounded-2xl bg-muted p-1", scroll ? "no-scrollbar relative flex overflow-x-auto" : "grid auto-cols-fr grid-flow-col")}>
           {items.map((i) => (
             <button

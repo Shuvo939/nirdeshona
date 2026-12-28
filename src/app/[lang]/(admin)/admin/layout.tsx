@@ -37,7 +37,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
       <NavProgress />
       {access.owner && <SitePassClaim />}
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:px-4 lg:h-[4.5rem]">
+        <div className="mx-auto flex h-(--header-h) max-w-[90rem] items-center gap-1.5 px-3 sm:px-4">
           <AdminTopBar
             base={base}
             access={access}

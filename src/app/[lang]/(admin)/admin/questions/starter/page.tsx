@@ -141,7 +141,7 @@ export default async function StarterBank({ params }: PageProps<"/[lang]/admin/q
         </section>
 
         <aside className="order-1 lg:order-2">
-          <Card className="flex flex-col gap-3 lg:sticky lg:top-24">
+          <Card className="flex flex-col gap-3 lg:sticky lg:top-20">
             <h2 className="text-base font-semibold">Next batch</h2>
             {o.next.length > 0 ? (
               <ul className="flex flex-col gap-1.5 text-sm">

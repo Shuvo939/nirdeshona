@@ -169,7 +169,7 @@ export function BoardGpa({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
       </section>
 
       <aside className="flex flex-col gap-6">
-        <section className="rounded-3xl bg-foreground p-6 text-background shadow-soft lg:sticky lg:top-24" aria-live="polite">
+        <section className="rounded-3xl bg-foreground p-6 text-background shadow-soft lg:sticky lg:top-20" aria-live="polite">
           <p className="text-sm font-semibold opacity-70">{t.yourGpa}</p>
           <p className="mt-1 font-display text-6xl font-bold tabular-nums">{result ? n(result.gpa) : "—"}</p>
           {result && <p className="mt-1 text-lg font-semibold">{result.letter}</p>}

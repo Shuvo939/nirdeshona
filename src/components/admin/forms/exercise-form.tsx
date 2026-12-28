@@ -251,7 +251,7 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
             </Card>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-20 xl:self-start">
+          <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-16 xl:self-start">
             {exercise && (
               <Card className="flex flex-col gap-2">
                 <p className="text-sm font-semibold">Embed code</p>

@@ -334,7 +334,7 @@ export function PostEditor({
       {bar ? (
         createPortal(<div className="flex items-center gap-1.5">{barActions}</div>, bar)
       ) : (
-        <div className="sticky top-[4.5rem] z-30 flex [[role=dialog]_&]:top-0 items-center gap-1.5 rounded-2xl bg-card/95 px-2 py-1.5 shadow-soft backdrop-blur-md lg:top-[5rem]">
+        <div className="sticky top-[4.5rem] z-30 flex [[role=dialog]_&]:top-0 items-center gap-1.5 rounded-2xl bg-card/95 px-2 py-1.5 shadow-soft backdrop-blur-md lg:top-16">
         <Link href={base} aria-label={E.back} title={E.back} className={cn(barBtn, "w-9 px-0 text-muted-foreground hover:bg-muted hover:text-foreground")}>
           <ArrowLeft className="size-4" />
         </Link>

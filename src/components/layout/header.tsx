@@ -11,16 +11,13 @@ import { href } from "@/lib/utils";
 
 import { SiteLogo } from "./brand";
 import { StudyName } from "@/components/social/social-tabs";
-import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
+import { DesktopNav, type LevelLink, type LinkItem, type MoreGroup } from "./desktop-nav";
 import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
 
 import { MemberTabBar } from "./member-tab-bar";
-import { MobileMenu, type DrawerSection, type MobileMenuData } from "./mobile-menu";
+import { MobileMenu, type MobileMenuData } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
-
-/** Sections grouped under "Resources" in the desktop menu; the rest (but the blog) are "Topics". */
-const RESOURCE_SLUGS = new Set(["documents", "quotes", "library"]);
 
 /** Everything both headers (site and community) need: the section tree, labels, quick links. */
 /** The "+" menu's items (CreateMenu shows each to the people it's for). */
@@ -57,17 +54,7 @@ export async function headerKit(locale: Locale) {
           categories: [],
         }));
 
-  const drawer: (DrawerSection & NavItem)[] = sections.map((s) => ({
-    slug: s.slug,
-    href: href(locale, `/${s.slug}`),
-    label: bn ? s.nameBn : s.nameEn,
-    desc: bn ? s.taglineBn : s.taglineEn,
-    icon: s.icon,
-    children: s.categories.map((c) => ({
-      href: href(locale, `/${s.slug}/${c.slug}`),
-      label: bn ? c.nameBn : c.nameEn,
-    })),
-  }));
+  const drawer = sections.map((s) => ({ slug: s.slug, href: href(locale, `/${s.slug}`), label: bn ? s.nameBn : s.nameEn, desc: bn ? s.taglineBn : s.taglineEn }));
 
   const N = t.nav;
   const X = t.navx;
@@ -100,8 +87,41 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/dashboard/results"), label: X.results, desc: X.resultsDesc, glyph: "results" },
   ];
   const levels: LevelLink[] = levelRows.map((l) => ({ href: href(locale, `/exams?level=${l.id}`), label: bn ? l.nameBn : l.nameEn }));
-  const topics = drawer.filter((d) => !RESOURCE_SLUGS.has(d.slug) && d.slug !== "blog");
-  const resources = drawer.filter((d) => RESOURCE_SLUGS.has(d.slug));
+  // "More": whatever is not learning, community or a tool. Documents and quotes only while their section is on.
+  const on = new Set(sections.map((s) => s.slug));
+  const nameOf = (slug: string) => drawer.find((d) => d.slug === slug)?.label ?? "";
+  const D = X.moreDesc;
+  const F = t.footer;
+  const to = (path: string, label: string, desc: string, glyph: LinkItem["glyph"]): LinkItem => ({ href: href(locale, path), label, desc, glyph });
+  const more: MoreGroup[] = [
+    {
+      title: X.moreGroups.useful,
+      links: [
+        ...(on.has("documents") ? [to("/documents", nameOf("documents"), D.documents, "document")] : []),
+        ...(on.has("quotes") ? [to("/quotes", nameOf("quotes"), D.quotes, "quote")] : []),
+        to("/notices", t.notices.title, D.notices, "notice"),
+        to("/surveys", t.surveys.title, D.surveys, "survey"),
+      ],
+    },
+    {
+      title: X.moreGroups.help,
+      links: [
+        to("/help", t.help.title, D.help, "help"),
+        to("/docs", t.docs.title, D.docs, "docs"),
+        to("/faq", F.faq, D.faq, "faq"),
+        to("/contact", F.contact, D.contact, "contact"),
+      ],
+    },
+    {
+      title: X.moreGroups.about,
+      links: [
+        to("/about", F.about, D.about, "about"),
+        to("/pricing", F.pricing, D.pricing, "pricing"),
+        to("/work-with-us", t.work.title, D.work, "work"),
+        to("/contact?topic=report", F.report, D.report, "report"),
+      ],
+    },
+  ];
 
   const searchLabels = {
     search: t.ui.search,
@@ -152,9 +172,7 @@ export async function headerKit(locale: Locale) {
     myProfile: t.dashboard.groups.viewProfile,
     admin: t.nav.admin,
     brand: t.brand,
-    help: t.help.title,
-    helpDesc: t.help.text,
-    x: { tabs: X.tabs, startExam: X.startExam, learnLead: X.learnLead, byLevel: X.byLevel, resources: N.resources, tools: N.tools, allTools: N.allTools, help: X.help },
+    x: { tabs: X.tabs, startExam: X.startExam, learnLead: X.learnLead, byLevel: X.byLevel, allTools: N.allTools },
     shell: t.shell,
     legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
   };
@@ -163,10 +181,9 @@ export async function headerKit(locale: Locale) {
     locale,
     learn,
     levels,
-    sections: topics,
-    resources,
     feed,
     tools,
+    more,
     loginHref: href(locale, "/login"),
     signupHref: href(locale, "/signup"),
     labels: mobileLabels,
@@ -212,11 +229,11 @@ export async function headerKit(locale: Locale) {
       markAllText: t.community.bellAllText,
     },
   };
-  return { t, drawer, learn, levels, topics, resources, feed, tools, searchLabels, quickLinks, menuData, accountLabels };
+  return { t, learn, levels, feed, tools, more, searchLabels, quickLinks, menuData, accountLabels };
 }
 
 export async function Header({ locale }: { locale: Locale }) {
-  const { t, learn, levels, topics, resources, feed, tools, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
+  const { t, learn, levels, feed, tools, more, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
   const N = t.nav;
   const X = t.navx;
 
@@ -230,13 +247,13 @@ export async function Header({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem] lg:gap-4">
+        <div className="mx-auto flex h-(--header-h) max-w-7xl items-center justify-between gap-1 px-3 sm:gap-2 sm:px-4 lg:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="lg:hidden">
               <MobileMenu {...menuData} />
             </div>
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
-              <SiteLogo className="h-9 -translate-y-[7px]" alt={t.brand} />
+              <SiteLogo className="h-9 -translate-y-[7px] lg:-translate-y-[5px]" alt={t.brand} />
             </Link>
             <StudyName locale={locale} label={t.custom.items.study} />
           </div>
@@ -244,24 +261,21 @@ export async function Header({ locale }: { locale: Locale }) {
           <DesktopNav
             learn={learn}
             levels={levels}
-            topics={topics}
-            resources={resources}
             feed={feed}
             tools={tools}
+            more={more}
             toolsHref={href(locale, "/tools")}
             examsHref={href(locale, "/exams")}
             labels={{
               learn: X.learn,
               learnLead: X.learnLead,
               byLevel: X.byLevel,
-              topics: N.topics,
-              topicsLead: N.topicsLead,
               community: X.community,
               feedLead: N.feedLead,
               more: X.more,
               moreLead: X.moreLead,
-              resources: N.resources,
-              tools: N.tools,
+              tools: X.tools,
+              toolsLead: N.toolsLead,
               allTools: N.allTools,
               allExams: X.allExams,
               startExam: X.startExam,

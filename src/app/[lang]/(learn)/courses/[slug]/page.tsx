@@ -260,7 +260,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[15px] font-bold leading-snug">{h}</span>
-                    <span className="mt-0.5 line-clamp-3 block text-[13px] leading-snug text-muted-foreground sm:text-sm">{d}</span>
+                    <span className="mt-0.5 line-clamp-3 text-[13px] leading-snug text-muted-foreground sm:text-sm">{d}</span>
                   </span>
                 </div>
               ))}

@@ -115,7 +115,7 @@ export function QrGenerator({ t }: { locale: Locale; t: Dict["tools"] }) {
           <Segmented label={Q.level} value={level} onChange={setLevel} options={(["L", "M", "Q", "H"] as Level[]).map((l) => ({ id: l, label: l }))} />
         </div>
       </section>
-      <section className={cn(panel, "flex flex-col items-center gap-4 lg:sticky lg:top-24 lg:self-start")} aria-live="polite">
+      <section className={cn(panel, "flex flex-col items-center gap-4 lg:sticky lg:top-20 lg:self-start")} aria-live="polite">
         <div className="grid aspect-square w-full max-w-72 place-items-center overflow-hidden rounded-2xl border border-border bg-muted/40">
           {png ? (
             // eslint-disable-next-line @next/next/no-img-element

@@ -34,7 +34,7 @@ export function PdfRun({ lang, run }: { lang: Locale; run: Run<"pdf"> }) {
         <PdfMarkdown text={answer} />
         {items.length > 0 && <PdfItems items={items} quiz={run.input.job !== "terms"} lang={lang} />}
       </section>
-      <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-16">
         <NextSteps
           lang={lang}
           steps={[

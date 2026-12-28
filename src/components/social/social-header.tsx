@@ -31,7 +31,7 @@ export async function SocialHeader({ locale, space = "community" }: { locale: Lo
       </a>
       <NavProgress />
       <header data-social-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-2 px-3 sm:px-4 lg:h-[4.5rem] md:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto grid h-(--header-h) max-w-7xl grid-cols-[1fr_auto] items-center gap-2 px-3 sm:px-4 md:grid-cols-[1fr_auto_1fr]">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="lg:hidden">
               <MobileMenu {...menuData} />

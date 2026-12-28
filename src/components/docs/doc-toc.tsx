@@ -147,7 +147,7 @@ export function ReadProgress() {
   return (
     <div
       aria-hidden
-      className="fixed inset-x-0 top-16 z-30 h-0.5 origin-left bg-foreground/70 print:hidden"
+      className="fixed inset-x-0 top-(--header-h) z-30 h-0.5 origin-left bg-foreground/70 print:hidden"
       style={{ transform: `scaleX(${p})` }}
     />
   );

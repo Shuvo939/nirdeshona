@@ -32,7 +32,7 @@ export function ReadingProgress({ targetId }: { targetId: string }) {
     };
   }, [targetId]);
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-16 z-30 h-[3px]">
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-(--header-h) z-30 h-[3px]">
       <div className="h-full origin-left bg-gradient-to-r from-primary to-accent" style={{ transform: `scaleX(${p})` }} />
     </div>
   );

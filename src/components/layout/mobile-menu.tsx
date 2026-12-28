@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { ChevronDown, GraduationCap, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, ShieldCheck, X, Sparkles } from "@/components/icons";
+import { GraduationCap, ChevronRight, ClipboardCheck, LayoutDashboard, Menu, ShieldCheck, X, Sparkles } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -13,15 +13,13 @@ import { SHORTCUT_DEST } from "@/components/account/catalog";
 import { usePrefs } from "@/components/account/prefs-provider";
 
 import { ThemePills } from "@/components/theme/theme";
-import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
 import { cn } from "@/lib/utils";
 
-import { GLYPH_TINT, GLYPHS, type LevelLink, type LinkItem } from "./desktop-nav";
+import { GLYPH_TINT, GLYPHS, type LevelLink, type LinkItem, type MoreGroup } from "./desktop-nav";
 import { LangPills } from "./lang-switch";
 
-export type DrawerSection = { href: string; label: string; desc: string | null; icon: string | null; children: { href: string; label: string }[] };
 export type MobileMenuLabels = {
   /** Bottom line: privacy, terms and the copyright, on one line. */
   legal: { privacy: string; terms: string; copyright: string };
@@ -47,26 +45,15 @@ export type MobileMenuLabels = {
   myProfile: string;
   admin: string;
   brand: string;
-  help: string;
-  helpDesc: string;
   x: {
-    tabs: { learn: string; topics: string; community: string; more: string };
+    tabs: { learn: string; community: string; tools: string; more: string };
     startExam: string;
     learnLead: string;
     byLevel: string;
-    resources: string;
-    tools: string;
     allTools: string;
-    help: string;
   };
   shell: {
     tagline: string;
-    about: string;
-    aboutDesc: string;
-    contact: string;
-    contactDesc: string;
-    report: string;
-    reportDesc: string;
     readyTitle: string;
     readyText: string;
     getStarted: string;
@@ -79,32 +66,30 @@ export type MobileMenuData = {
   locale: string;
   learn: LinkItem[];
   levels: LevelLink[];
-  sections: DrawerSection[];
-  resources: DrawerSection[];
   feed: LinkItem[];
   tools: LinkItem[];
+  more: MoreGroup[];
   loginHref: string;
   signupHref: string;
   labels: MobileMenuLabels;
 };
 
-type Tab = "learn" | "topics" | "community" | "more";
+type Tab = "learn" | "community" | "tools" | "more";
 const noop = () => () => {};
 
 /*
- * Full-screen phone menu. Four tabs mirror the desktop mega menus (Learn & exams, Topics,
- * Community, Resources & tools), so each screen is short and nothing is more than two taps away.
- * Account (or sign-up) sits on top; help, language and theme at the bottom.
+ * Full-screen phone menu. Four tabs mirror the desktop mega menus (Learn & exams,
+ * Community, Tools, More), so each screen is short and nothing is more than two taps away.
+ * Account (or sign-up) sits on top; language and theme at the bottom.
  * Rendered into <body>: the sticky header's backdrop-filter would otherwise trap a fixed child.
  */
 export function MobileMenu({
   locale,
   learn,
   levels,
-  sections,
-  resources,
   feed,
   tools,
+  more,
   loginHref,
   signupHref,
   labels,
@@ -117,7 +102,6 @@ export function MobileMenu({
   const { prefs } = usePrefs();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("learn");
-  const [expanded, setExpanded] = useState<string | null>(null);
   const pathname = usePathname();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const L = labels.shell;
@@ -139,64 +123,11 @@ export function MobileMenu({
   const close = () => setOpen(false);
   const isActive = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
 
-  /** Open on the tab that holds the current page (a section page → Topics, the feed → Community…). */
+  /** Open on the tab that holds the current page. */
   const openMenu = () => {
-    const inSection = sections.find((s) => isActive(s.href));
-    const t: Tab = inSection
-      ? "topics"
-      : feed.some((f) => isActive(f.href))
-        ? "community"
-        : [...resources.map((r) => r.href), ...tools.map((f) => f.href), `${base}/tools`].some(isActive)
-          ? "more"
-          : "learn";
-    setTab(t);
-    setExpanded(inSection?.href ?? null);
+    const has = (links: LinkItem[]) => links.some((l) => isActive(l.href));
+    setTab(has(feed) ? "community" : isActive(`${base}/tools`) ? "tools" : more.some((g) => has(g.links)) ? "more" : "learn");
     setOpen(true);
-  };
-
-  const sectionRow = (s: DrawerSection) => {
-    const exp = expanded === s.href;
-    return (
-      <div key={s.href} className={cn("rounded-2xl transition", exp && "bg-muted/60")}>
-        <div className="flex items-center">
-          <Row
-            href={s.href}
-            icon={<Icon name={s.icon} section={s.href.split("/").pop()} className="size-4" />}
-            label={s.label}
-            desc={s.desc}
-            active={isActive(s.href)}
-            onClick={close}
-            chevron={s.children.length === 0}
-            className="min-w-0 flex-1"
-          />
-          {s.children.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setExpanded(exp ? null : s.href)}
-              aria-expanded={exp}
-              aria-label={s.label}
-              className="mr-1 grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"
-            >
-              <ChevronDown className={cn("size-4 transition", exp && "rotate-180")} />
-            </button>
-          )}
-        </div>
-        {exp && (
-          <div className="flex flex-wrap gap-1.5 px-3 pb-3 pl-[3.75rem]">
-            {s.children.map((c) => (
-              <Link
-                key={`${c.href} ${c.label}`}
-                href={c.href}
-                onClick={close}
-                className={cn("rounded-full border px-3 py-1.5 text-sm transition", isActive(c.href) ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}
-              >
-                {c.label}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    );
   };
 
   const glyphRow = (f: LinkItem) => {
@@ -204,11 +135,24 @@ export function MobileMenu({
     return <Row key={`${f.href} ${f.label}`} href={f.href} icon={<G className="size-4" />} label={f.label} desc={f.desc} active={isActive(f.href)} onClick={close} />;
   };
 
+  const tile = (f: LinkItem) => {
+    const G = GLYPHS[f.glyph];
+    const on = isActive(f.href);
+    return (
+      <Link key={`${f.href} ${f.label}`} href={f.href} onClick={close} aria-current={on ? "page" : undefined} className={tileCls(on)}>
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", GLYPH_TINT[f.glyph])}>
+          <G className="size-[18px]" />
+        </span>
+        <span className="min-w-0">{f.label}</span>
+      </Link>
+    );
+  };
+
   const tabs: { id: Tab; label: string; show: boolean }[] = [
     { id: "learn", label: T.tabs.learn, show: true },
-    { id: "topics", label: T.tabs.topics, show: sections.length > 0 },
     { id: "community", label: T.tabs.community, show: feed.length > 0 },
-    { id: "more", label: T.tabs.more, show: resources.length + tools.length > 0 },
+    { id: "tools", label: T.tabs.tools, show: tools.length > 0 },
+    { id: "more", label: T.tabs.more, show: true },
   ];
 
   const card = "rounded-2xl bg-card shadow-soft";
@@ -316,17 +260,7 @@ export function MobileMenu({
                 <>
                   <Row href={`${base}/exams`} icon={<ClipboardCheck className="size-4" />} label={T.startExam} desc={T.learnLead} active={isActive(`${base}/exams`)} onClick={close} />
                   <div className="mt-1 grid grid-cols-2 gap-1 border-t border-border pt-2">
-                    {learn.map((f) => {
-                      const G = GLYPHS[f.glyph];
-                      return (
-                        <Link key={`${f.href} ${f.label}`} href={f.href} onClick={close} aria-current={isActive(f.href) ? "page" : undefined} className={tileCls(isActive(f.href))}>
-                          <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", GLYPH_TINT[f.glyph])}>
-                            <G className="size-[18px]" />
-                          </span>
-                          <span className="min-w-0">{f.label}</span>
-                        </Link>
-                      );
-                    })}
+                    {learn.map(tile)}
                   </div>
                   {levels.length > 0 && (
                     <>
@@ -346,59 +280,30 @@ export function MobileMenu({
                 </>
               )}
 
-              {tab === "topics" && sections.map(sectionRow)}
-
               {tab === "community" && feed.map(glyphRow)}
 
-              {tab === "more" && (
+              {tab === "tools" && (
                 <>
-                  {resources.length > 0 && <GroupTitle first>{T.resources}</GroupTitle>}
-                  {resources.map(sectionRow)}
-                  {tools.length > 0 && (
-                    <>
-                      <GroupTitle first={resources.length === 0}>{T.tools}</GroupTitle>
-                      <div className="grid grid-cols-2 gap-1">
-                        {tools.map((f) => {
-                          const G = GLYPHS[f.glyph];
-                          return (
-                            <Link key={`${f.href} ${f.label}`} href={f.href} onClick={close} className={tileCls(isActive(f.href))}>
-                              <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", GLYPH_TINT[f.glyph])}>
-                                <G className="size-[18px]" />
-                              </span>
-                              <span className="min-w-0">{f.label}</span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                      <Link href={`${base}/tools`} onClick={close} className="mt-1 inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-                        {T.allTools} <ChevronRight className="size-4" />
-                      </Link>
-                    </>
-                  )}
+                  <div className="grid grid-cols-2 gap-1">{tools.map(tile)}</div>
+                  <Link href={`${base}/tools`} onClick={close} className="mt-1 inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+                    {T.allTools} <ChevronRight className="size-4" />
+                  </Link>
                 </>
               )}
+
+              {tab === "more" &&
+                more.map((g, i) => (
+                  <div key={g.title}>
+                    <GroupTitle first={i === 0}>{g.title}</GroupTitle>
+                    <div className="grid grid-cols-2 gap-1">{g.links.map(tile)}</div>
+                  </div>
+                ))}
             </nav>
           </section>
 
-          {/* Help and the page settings. */}
           <section className={cn(card, "p-2")}>
-            <GroupTitle first>{T.help}</GroupTitle>
-            {[
-              { href: `${base}/help`, icon: LifeBuoy, label: labels.help },
-              { href: `${base}/contact`, icon: Mail, label: L.contact },
-              { href: `${base}/about`, icon: Info, label: L.about },
-              { href: `${base}/contact?topic=report`, icon: Flag, label: L.report },
-            ].map((it) => (
-              <Link key={it.href} href={it.href} onClick={close} className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-[15px] font-medium transition hover:bg-foreground/[0.05]">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted">
-                  <it.icon className="size-[18px]" />
-                </span>
-                <span className="min-w-0 flex-1">{it.label}</span>
-                <ChevronRight className="size-4 text-muted-foreground/60" />
-              </Link>
-            ))}
             {/* Language on the left, theme on the right: one compact row of segmented pills. */}
-            <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-1 pb-1 pt-3">
+            <div className="flex items-center justify-between gap-2 p-1">
               <LangPills locale={locale} label={labels.language} className="rounded-full border-0 bg-muted p-1 [&>a]:rounded-full [&>a]:px-3 [&>a]:py-1.5 [&>a]:text-[13px] [&>svg]:mx-1.5" />
               <ThemePills labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} className="rounded-full border-0 bg-muted p-1 [&>button]:size-8 [&>button]:rounded-full" />
             </div>

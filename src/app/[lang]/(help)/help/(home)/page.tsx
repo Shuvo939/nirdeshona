@@ -104,7 +104,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{formatNumber(i + 1, lang)}</span>
                     <span className="min-w-0">
                       <span className="block font-semibold leading-snug sm:mt-3">{a.title}</span>
-                      {a.summary && <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{a.summary}</span>}
+                      {a.summary && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{a.summary}</span>}
                     </span>
                   </Link>
                 </li>

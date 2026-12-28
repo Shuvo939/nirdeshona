@@ -18,7 +18,7 @@ export function PolicyPage({ doc, locale }: { doc: PolicyDoc; locale: Locale }) 
       </PageHero>
       <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="lg:order-none">
-          <nav aria-label={t.ui.toc} className="rounded-3xl border border-border bg-card p-5 shadow-soft lg:sticky lg:top-24">
+          <nav aria-label={t.ui.toc} className="rounded-3xl border border-border bg-card p-5 shadow-soft lg:sticky lg:top-20">
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-deep">
               <List className="size-4 text-primary" /> {t.ui.toc}
             </p>

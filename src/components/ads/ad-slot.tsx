@@ -227,7 +227,7 @@ export function AdSlot({ slot, className, wideOnly, off }: { slot: AdSlotKey; cl
             )}
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 font-semibold leading-snug">{ad.title}</span>
-              {ad.body && <span className="mt-0.5 line-clamp-2 block text-sm opacity-75">{ad.body}</span>}
+              {ad.body && <span className="mt-0.5 line-clamp-2 text-sm opacity-75">{ad.body}</span>}
             </span>
             {ad.cta && <span className={cn("shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold", ad.bg ? "bg-white text-black" : "bg-foreground text-background")}>{ad.cta}</span>}
           </a>
