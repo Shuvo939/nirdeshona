@@ -63,7 +63,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
   const avatar = publicUrl(group.avatarKey);
 
   return (
-    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} current={group.slug} />} right={<><GroupsCard locale={locale} current={group.slug} /><RulesCard locale={locale} /></>}>
+    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} current={group.slug} />} right={<><RulesCard locale={locale} /><GroupsCard locale={locale} current={group.slug} /></>}>
       <VisitMark topics={[group.slug]} />
       {/* Facebook-style group top: a 3:1 cover and the group's picture; admins change both right here. */}
       <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
