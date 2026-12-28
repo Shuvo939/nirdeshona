@@ -4,6 +4,7 @@ import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { after } from "next/server";
 
 import { AiError, completeJson, configuredProviders } from "@/lib/ai";
+import { queueWait } from "@/lib/ai/limits";
 import { db } from "@/lib/db";
 import { articles, posts, translationJobs } from "@/lib/db/schema";
 import { bindings } from "@/lib/env";
@@ -192,6 +193,14 @@ export async function processTranslationJob(jobId: string): Promise<"done" | "fa
       .where(eq(translationJobs.id, jobId));
     return "done";
   } catch (err) {
+    const wait = queueWait(err, job.createdAt);
+    const queue = bindings().TRANSLATE_QUEUE;
+    if (wait && queue) {
+      // Google's minute is full: people come first, this waits in its queue.
+      await db.update(translationJobs).set({ status: "queued" }).where(eq(translationJobs.id, jobId));
+      await queue.send({ jobId }, { delaySeconds: wait });
+      return "skipped";
+    }
     return fail(err instanceof Error ? err.message : String(err));
   }
 }

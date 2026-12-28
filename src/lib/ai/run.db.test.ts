@@ -78,7 +78,7 @@ describe.runIf(process.env.ITEST)("runForUser (local Postgres, AI mocked)", () =
     try {
       // Room for two more platform calls today.
       cap = (await db.$count(s.aiCalls, and(eq(s.aiCalls.feature, "quizmaker"), eq(s.aiCalls.payer, "platform"), gt(s.aiCalls.createdAt, new Date(Date.now() - 86_400_000))))) + 2;
-      await logAiCalls("quizmaker", [call, call, call], "user");
+      await logAiCalls("quizmaker", [call, call, call], { payer: "user" });
       // Past the budget check: it stops only because no provider is set here.
       expect(await ask()).toContain("No AI provider");
       await logAiCalls("quizmaker", [call, call]);
