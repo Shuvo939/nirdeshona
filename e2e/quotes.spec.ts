@@ -43,9 +43,10 @@ test.describe("quotes, signed in", () => {
 });
 
 test("the language filter keeps one language, and an unverified source says so", async ({ page }) => {
-  await page.goto("/bn/quotes/all");
+  await page.goto("/bn/quotes/all?q=হাজার মাইলের যাত্রা");
   const feed = page.locator(main).locator("[data-quotes-feed]");
   await expect(feed.getByText("প্রচলিত, উৎস নিশ্চিত নয়").first()).toBeVisible();
+  await page.goto("/bn/quotes/all");
   await page.locator(main).getByRole("button", { name: "English", exact: true }).click();
   await expect(page).toHaveURL(/lang=en/);
   await expect(feed.locator('blockquote[lang="bn"]')).toHaveCount(0);
