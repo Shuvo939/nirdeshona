@@ -11,7 +11,7 @@ import { GroupComposer, JoinButton } from "@/components/forum/group-parts";
 import { ThreadCard } from "@/components/feed/thread-card";
 import { postToCard } from "@/lib/forum/groups";
 import { threadCardLabels } from "@/lib/feed/labels";
-import { MyGroupsRail } from "@/components/forum/my-groups-rail";
+import { GroupsCard, MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
 import Link from "@/components/ui/link";
@@ -63,7 +63,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
   const avatar = publicUrl(group.avatarKey);
 
   return (
-    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
+    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} current={group.slug} />} right={<><GroupsCard locale={locale} current={group.slug} /><RulesCard locale={locale} /></>}>
       <VisitMark topics={[group.slug]} />
       {/* Facebook-style group top: a 3:1 cover and the group's picture; admins change both right here. */}
       <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">

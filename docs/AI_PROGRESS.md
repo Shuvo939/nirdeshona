@@ -18,7 +18,7 @@ continues from the first step that is not done.
 | 6 | "More practice": the hub, shared frame, history, text from photos, written-answer check, quiz maker (6a, done), PDF (6b, done), coach and planner (6c, done), practice and saved questions (6d, done), results (6e, done), Disha (6f, done) | done |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | done |
 | 8 | Cost per call, tokens, alerts, the AI cost page | done |
-| 8a | Groups in the right sidebar on computers (new request, 28 Dec) | in progress (branch `community-groups`) |
+| 8a | Groups in the right sidebar on computers (new request, 28 Dec) | done |
 | 8b | Every AI tool inside Disha (new request, 28 Dec) | to do |
 | 9 | One's own AI | to do |
 | 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |

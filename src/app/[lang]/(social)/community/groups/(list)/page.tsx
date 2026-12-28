@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { GroupIcon } from "@/components/forum/group-icon";
 import { JoinButton } from "@/components/forum/group-parts";
-import { MyGroupsRail } from "@/components/forum/my-groups-rail";
+import { GroupsCard, MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
 import Link from "@/components/ui/link";
@@ -38,7 +38,7 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
     return i < 0 ? 999 : i;
   };
   const groups = await personalGroups(user?.id ?? null, await listGroups(user?.id ?? null).catch(() => []));
-  // The Groups tab: posts from groups as a personal feed (⚙ tunes it), the groups as a row on top;
+  // The Groups tab: posts from groups as a personal feed (⚙ tunes it), the groups at the right, or as a row on top where there is no right column;
   // ?all shows every group to join.
   if (!(await searchParams).all) {
     const section = await getSection(BLOG_SECTION);
@@ -57,9 +57,9 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
           counts={counts}
           community
           kind="groups"
-          right={<RulesCard locale={lang} />}
+          right={<><GroupsCard locale={lang} /><RulesCard locale={lang} /></>}
           extra={
-            <section className="bg-card p-3 shadow-soft sm:rounded-2xl">
+            <section className="bg-card p-3 shadow-soft sm:rounded-2xl xl:hidden">
               <div className="mb-2 flex items-center justify-between px-1">
                 <h2 className="text-[15px] font-bold">{G.title}</h2>
                 <Link href={`${href(lang, "/community/groups")}?all=1`} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
@@ -92,7 +92,7 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
   }
 
   return (
-    <CommunityFrame locale={lang} left={<MyGroupsRail locale={lang} />} right={<RulesCard locale={lang} />}>
+    <CommunityFrame locale={lang} left={<MyGroupsRail locale={lang} />} right={<><GroupsCard locale={lang} /><RulesCard locale={lang} /></>}>
       <header className="mb-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
         <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
           <UsersRound className="size-6" /> {G.title}

@@ -7,7 +7,7 @@ import { PostPageBar } from "@/components/feed/post-page-bar";
 import { ThreadCard } from "@/components/feed/thread-card";
 import { postToCard } from "@/lib/forum/groups";
 import { threadCardLabels } from "@/lib/feed/labels";
-import { MyGroupsRail } from "@/components/forum/my-groups-rail";
+import { GroupsCard, MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
@@ -40,7 +40,7 @@ export default async function GroupPostPage({ params }: PageProps<"/[lang]/commu
   const t = getDict(locale);
   const base = href(locale, `/community/groups/${post.group.slug}`);
   return (
-    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
+    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<><GroupsCard locale={locale} /><RulesCard locale={locale} /></>}>
       <ViewBeacon type="thread" id={post.id} />
       <PostPageBar back={base} backLabel={t.groups.back} title={post.author?.name && !post.anonymous ? t.feed.postOf.replace("{name}", post.author.name) : t.feed.aPost} sub={locale === "en" ? post.group.nameEn : post.group.nameBn} />
       <ThreadCard t={postToCard(post, locale)} locale={locale} L={threadCardLabels(t)} community={t.community} openComments />
