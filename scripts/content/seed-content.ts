@@ -21,7 +21,7 @@ import { COURSES } from "./courses";
 import { EXAMS, type SeedQuestion } from "./exams";
 import { EXERCISES } from "./exercises";
 import { seedQuoteAuthors } from "./quote-authors";
-import { noQuotesYet, reviewFirstQuotes, seedCheckedQuotes } from "./quotes-checked";
+import { noQuotesYet, reviewFirstQuotes, seedQuoteBatches } from "./quotes-checked";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { seedBlogBatch } from "./blog/seed-blog";
 import { syncIctCourse } from "./ict-course";
@@ -106,7 +106,7 @@ async function quotes(db: DB) {
     added++;
   }
   console.log(`✓ quotes: ${added} new`);
-  await seedCheckedQuotes(db);
+  await seedQuoteBatches(db);
   await reviewFirstQuotes(db);
 }
 

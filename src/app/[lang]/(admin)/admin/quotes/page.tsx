@@ -19,6 +19,7 @@ import { quoteAuthors, quoteTagNames } from "@/lib/quotes/queries";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
+import { StaffNote } from "@/components/admin/quotes/staff-note";
 
 export const metadata = { title: "Quotes" };
 
@@ -65,7 +66,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
               <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-card p-4 text-sm shadow-soft">
                 <p className="whitespace-pre-line">“{r.text}”</p>
                 <p className="text-muted-foreground">— {r.author}{r.source && `, ${r.source}`}</p>
-                {r.staffNote && <p className="rounded-xl bg-warning-soft px-3 py-2 text-warning">{r.staffNote}</p>}
+                {r.staffNote && <StaffNote text={r.staffNote} />}
                 {r.by && <p className="text-muted-foreground">Sent by {r.by}{r.note && `: ${r.note}`}</p>}
                 <p className="mt-auto flex flex-wrap items-center gap-2">
                   <Badge value={r.status} /> <Badge value={r.sourceState === "checked" ? "verified" : "pending"}>{r.sourceState === "checked" ? "source checked" : "source not certain"}</Badge>

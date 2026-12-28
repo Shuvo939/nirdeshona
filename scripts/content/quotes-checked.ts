@@ -1,7 +1,8 @@
 /*
- * Quotes looked up word for word in the source itself on 28 Dec 2026 (Bengali Wikisource, Project Gutenberg,
- * quranenc.com, quran.com, sunnah.com); every row keeps the page. They go in once, as drafts: staff publish them.
- * What staff change or bin afterwards is never written again.
+ * The quotes of the site, in batches of about a hundred (quotes/batch-N.json, quotes/drafts-N.json).
+ * Each one is popular first (seen as a quote on three or more Bengali sites, counted over three million pages) and
+ * then looked up in the source itself: those go live. Popular ones without a proved source wait as drafts.
+ * A batch goes in once; what staff change, archive or bin afterwards is never written again.
  */
 import { createHash } from "node:crypto";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -9,12 +10,35 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import * as s from "../../src/lib/db/schema";
 import { textKey } from "../../src/lib/quotes/text-key";
-import list from "./quotes-checked.json";
+import batch1 from "./quotes/batch-1.json";
+import batch2 from "./quotes/batch-2.json";
+import batch3 from "./quotes/batch-3.json";
+import batch4 from "./quotes/batch-4.json";
+import drafts1 from "./quotes/drafts-1.json";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DB = PgDatabase<PgQueryResultHKT, any, any>;
-export type CheckedQuote = { text: string; author: string; source: string; locale: string; category: string; tags: string[]; url: string; translator?: string };
-export const CHECKED: CheckedQuote[] = list;
+export type BatchQuote = {
+  text: string;
+  author: string;
+  source: string;
+  locale: string;
+  category: string;
+  tags: string[];
+  /** The page the words were read on; empty while the source is not proved. */
+  url: string;
+  /** On how many sites it was seen as a quote, and three of them. */
+  n: number;
+  places: string[];
+  state?: string;
+  /** Why it waits as a draft. */
+  note?: string;
+  original?: string;
+  translator?: string;
+  context?: string;
+  meaning?: string;
+};
+export const BATCHES: Record<string, BatchQuote[]> = { "batch 1": batch1, "batch 2": batch2, "batch 3": batch3, "batch 4": batch4, "drafts 1": drafts1 };
 
 const CHECKED_ON = new Date("2026-12-28T00:00:00Z");
 
@@ -24,19 +48,27 @@ export function quoteSeedId(q: { text: string; author: string }) {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-export async function seedCheckedQuotes(db: DB) {
-  const ids = CHECKED.map(quoteSeedId);
-  const [done] = await db.select({ id: s.quotes.id }).from(s.quotes).where(inArray(s.quotes.id, ids)).limit(1);
-  if (done) return console.log("✓ checked quotes: already in");
-  const cats = await db.select({ id: s.categories.id, slug: s.categories.slug }).from(s.categories).innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId)).where(eq(s.sections.slug, "quotes"));
+/** What staff read under a quote: why it is doubtful, and where people use it. */
+export const staffNoteOf = (q: BatchQuote) => [q.note, `Used as a quote on ${q.n} sites, for example ${q.places.join(" ")}`].filter(Boolean).join(" — ");
+
+export async function seedQuoteBatches(db: DB) {
+  const cats = new Map((await db.select({ id: s.categories.id, slug: s.categories.slug }).from(s.categories).innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId)).where(eq(s.sections.slug, "quotes"))).map((c) => [c.slug, c.id]));
   const have = new Set((await db.select({ text: s.quotes.text }).from(s.quotes)).map((q) => textKey(q.text)));
-  const rows = CHECKED.flatMap((q, i) =>
-    have.has(textKey(q.text))
-      ? []
-      : [{ id: ids[i], categoryId: cats.find((c) => c.slug === q.category)?.id ?? null, locale: q.locale, text: q.text, author: q.author, source: q.source, tags: q.tags, translator: q.translator ?? null, sourceState: "checked" as const, checkedUrl: q.url, checkedAt: CHECKED_ON, status: "draft" as const }],
-  );
-  const added = await db.insert(s.quotes).values(rows).onConflictDoNothing().returning({ id: s.quotes.id });
-  console.log(`✓ checked quotes: ${added.length} drafts`);
+  for (const [name, list] of Object.entries(BATCHES)) {
+    const [done] = await db.select({ id: s.quotes.id }).from(s.quotes).where(inArray(s.quotes.id, list.map(quoteSeedId))).limit(1);
+    if (done) continue;
+    const rows = list.flatMap((q) => {
+      if (have.has(textKey(q.text))) return [];
+      const proved = q.state !== "unsure";
+      return [{
+        id: quoteSeedId(q), categoryId: cats.get(q.category) ?? null, locale: q.locale, text: q.text, author: q.author, source: q.source || null, tags: q.tags,
+        translator: q.translator ?? null, original: q.original ?? null, context: q.context ?? null, meaning: q.meaning ?? null, staffNote: staffNoteOf(q),
+        ...(proved ? { sourceState: "checked" as const, checkedUrl: q.url, checkedAt: CHECKED_ON, status: "published" as const } : { sourceState: "unsure" as const, status: "draft" as const }),
+      }];
+    });
+    const added = rows.length ? await db.insert(s.quotes).values(rows).onConflictDoNothing().returning({ id: s.quotes.id }) : [];
+    console.log(`✓ quotes, ${name}: ${added.length} new`);
+  }
 }
 
 const WS = "https://bn.wikisource.org/wiki/";
@@ -46,6 +78,8 @@ const FOUND: { text: string; source: string; url: string }[] = [
   { text: "আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।", source: "গীতবিতান, স্বদেশ ১", url: `${WS}গীতবিতান/স্বদেশ/১` },
   { text: "আমরা সবাই রাজা আমাদের এই রাজার রাজত্বে।", source: "গীতবিতান, স্বদেশ ১০", url: `${WS}গীতবিতান/স্বদেশ/১০` },
   { text: "বল বীর — বল উন্নত মম শির!", source: "অগ্নি-বীণা, “বিদ্রোহী”", url: `${WS}অগ্নি-বীণা/বিদ্রোহী` },
+  { text: "সব লোকে কয় লালন কী জাত সংসারে।", source: "লালন-গীতিকা", url: `${WS}পাতা:লালন-গীতিকা.djvu/৭৬` },
+  { text: "গাহি সাম্যের গান — মানুষের চেয়ে বড় কিছু নাই, নহে কিছু মহীয়ান।", source: "সাম্যবাদী, “মানুষ”", url: "https://www.bangla-kobita.com/kazinazrulislam/manush/" },
   { text: "আবার আসিব ফিরে ধানসিড়িটির তীরে — এই বাংলায়।", source: "রূপসী বাংলা", url: `${WS}রূপসী_বাংলা/১৪` },
   { text: "এ বিশ্বকে এ শিশুর বাসযোগ্য করে যাব আমি — নবজাতকের কাছে এ আমার দৃঢ় অঙ্গীকার।", source: "ছাড়পত্র", url: `${WS}সুকান্ত_সমগ্র/ছাড়পত্র/ছাড়পত্র` },
   { text: "হে বঙ্গ, ভাণ্ডারে তব বিবিধ রতন।", source: "চতুর্দ্দশপদী-কবিতাবলি, “বঙ্গভাষা”", url: `${WS}চতুর্দ্দশপদী-কবিতাবলি/বঙ্গভাষা` },
@@ -57,8 +91,6 @@ const FOUND: { text: string; source: string; url: string }[] = [
 /** The ones still in doubt, and why: for staff (Admin → Quotes → Sources), never shown to readers. */
 const DOUBT: Record<string, string> = {
   "মোদের গরব, মোদের আশা, আ মরি বাংলা ভাষা!": "The song is his, but no page with the printed text was found. Look it up in গীতিগুঞ্জ.",
-  "সব লোকে কয় লালন কী জাত সংসারে।": "Lalon's songs were passed on by mouth; wordings differ. Name the printed collection it is taken from.",
-  "গাহি সাম্যের গান — মানুষের চেয়ে বড় কিছু নাই, নহে কিছু মহীয়ান।": "The poem “মানুষ” (সাম্যবাদী) was found only quoted in another book. Compare with the printed poem.",
   "শিক্ষা হলো সবচেয়ে শক্তিশালী অস্ত্র, যা দিয়ে তুমি পৃথিবী বদলে দিতে পারো।": "Said to be from his Mindset Network speech, 16 July 2003; the wording was not seen in the speech itself.",
   "Education is the most powerful weapon which you can use to change the world.": "Said to be from his Mindset Network speech, 16 July 2003; reports differ (“you can use”, “we can use”) and the speech itself was not seen.",
   "A journey of a thousand miles begins with a single step.": "Chapter 64, but in Legge's translation: “The journey of a thousand li commenced with a single step.” Name the translation these words are from.",

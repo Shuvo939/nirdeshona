@@ -7,6 +7,7 @@ import { publishQuotes } from "@/app/actions/quotes-admin";
 import { BulkList } from "@/components/admin/bulk-select";
 import { Badge } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
+import { StaffNote } from "./staff-note";
 
 type Draft = { id: string; text: string; author: string; source: string | null; sourceState: string; checkedUrl: string | null; staffNote: string | null };
 
@@ -31,7 +32,7 @@ export function DraftList({ rows, base }: { rows: Draft[]; base: string }) {
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <p className="whitespace-pre-line">“{r.text}”</p>
                   <p className="text-muted-foreground">— {r.author}{r.source && `, ${r.source}`}</p>
-                  {r.staffNote && <p className="rounded-xl bg-warning-soft px-3 py-2 text-warning">{r.staffNote}</p>}
+                  {r.staffNote && <StaffNote text={r.staffNote} />}
                   <p className="mt-auto flex flex-wrap items-center gap-2">
                     <Badge value={r.sourceState === "checked" ? "verified" : "pending"}>{r.sourceState === "checked" ? "source checked" : "source not certain"}</Badge>
                     {r.checkedUrl && <a href={r.checkedUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary">Where</a>}

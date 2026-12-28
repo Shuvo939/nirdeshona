@@ -103,7 +103,7 @@ export async function unplanQuoteDay(d: string, locale: string): Promise<{ ok: b
 
 export async function decideQuoteSource(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await actionUser("editor");
-  const p = z.object({ id: Id, source: text(200), checkedUrl: url, staffNote: text(500), keep: z.string().optional() }).safeParse(Object.fromEntries(form));
+  const p = z.object({ id: Id, source: text(200), checkedUrl: url, staffNote: text(2000), keep: z.string().optional() }).safeParse(Object.fromEntries(form));
   if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
   const { id, keep, ...d } = p.data;
   if (!keep && !d.source) return { fieldErrors: { source: "Say where it was found" } };

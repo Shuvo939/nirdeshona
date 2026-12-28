@@ -11,10 +11,26 @@ Shuvo's command of 28 Dec 2026, word for word, with "Done when" for each part. *
 | 4b | Admin and search engines (`quotes-4-admin`) | live (#453): `/admin/quotes` with tabs (`components/admin/quotes/`, `lib/quotes/admin.ts`, `actions/quotes-admin.ts`): filters and members' sent-in quotes decided in place, a queue for checking sources (`quotes.checked_url`, `checked_at`, `checked_by`, `staff_note`; the page it was found on is linked on the quote), authors (names, dates, licensed photo with its credit, the quiet tick, joining two spellings), tags, quote of the day ahead, CSV with every row shown first and drafts only, repeats (reactions, saves, collections and comments go to the one kept), numbers. Topics, authors and quotes are in the sitemap; Quotation and Person in JSON-LD (`lib/seo/json-ld.ts`; an unsure source is never a citation) |
 | 4c | Shuvo, 28 Dec 2026 (`quotes-numbers`): no comments on quotes; no separate social icons on a quote's page (the share button is enough); every quote's ID is a 16-digit decimal number | live (#454): `quotes.no` (random, unique, migration 0109) is in every address (`lib/quotes/path.ts`); addresses with the older id redirect (308). The uuid stays the key inside the database, so likes, saves and collections are untouched. There were no comments on live quotes; the `comments.quote_id` column stays unused. This replaces what the command below says about comments. |
 | 4d | Shuvo, 28 Dec 2026 (`pager-more`): phones have one row (topics, search, filters; order, language and authors in a sheet), so the first quote is on the first screen (rule 1 of part 8, done early); earlier days, "Whose words?" and "Send a quote" in one card between the quotes; every card edge to edge; the dark card, the blog's and a group's cover start right under the tabs | live (#456) |
-| 5 | Only quotes people really use: weeding, then 300 (later 1,000) popular and checked ones, about 12 topics | **in progress**, branch `quotes-content`. 229 lines already matched letter by letter with their sources wait for the "do people use it?" test |
+| 5 | Only quotes people really use: weeding, then 300 (later 1,000) popular and checked ones, about 12 topics | first 300 **done**: 377 checked quotes in four batches go live, 35 popular ones without a proved source are drafts, 13 new topics, 61 new authors. Left out: `docs/QUOTES_LEFT_OUT.md`. **Next batch: lines people post as captions** (see "Shuvo, 29 Dec") |
 | 6 | Priority and personal order, as a general part of `lib/feed` | to do |
 | 7 | The picture studio | to do |
 | 8 | Look perfected, phone first | to do |
+
+### Shuvo, 29 Dec 2026: captions first
+
+Focus on writers whose lines people post on social media (Imtiaz Mahmud, Rudra Mohammad Shahidullah, Sadat Hossain and the like), and
+prefer, for the whole site, good lines that are really used as captions. The other rules stay: a source for each, one or two sentences and at
+most 15 quotes from an author still in copyright, no whole poems. Part 6 gives "used as a caption" the most weight in the starting priority.
+
+The aim of the whole section, in his words: people take a quote as a **caption**, or **feel good reading it**. Every choice (which quotes,
+their order, the studio, the look) is judged by that. So: warm, short, everyday lines first (love, life, longing, friendship, hope, humour);
+proverbs, farming sayings and textbook lines stay findable but do not lead; "copy as a caption" (words + writer) comes first in Share.
+
+### How the batches work
+
+`scripts/content/quotes/batch-N.json` (checked, go live) and `drafts-N.json` (popular, source not proved). `n` is the number of sites it was seen
+on as a quote, `places` three of them (kept in the staff note), `url` the page the words were read on. `quotes-checked.ts` puts each batch in once;
+add a new file there for the next one. `src/lib/quotes/batches.test.ts` checks every row.
 
 ## The command
 
