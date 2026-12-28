@@ -125,7 +125,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
       <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} hashScope={popup} />
       {/* Course bar */}
       <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur" data-site-header>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-[4.5rem]">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-(--header-h)">
           <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted" aria-label={course.title}>
             <ArrowLeft className="size-4" />
           </Link>

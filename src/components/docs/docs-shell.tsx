@@ -48,7 +48,7 @@ export async function DocsHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem]">
+        <div className="mx-auto flex h-(--header-h) max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4">
           {/* Same as the help centre: the site menu on the left, then the logo (home) and the section name. */}
           <div className="lg:hidden">
             <MobileMenu {...menuData} />

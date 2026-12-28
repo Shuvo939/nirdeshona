@@ -543,7 +543,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
         </div>
 
         {/* ── More people (right rail on computers; on phones they sit at the end of About). */}
-        {people.length > 0 && <aside className={cn(sec, "hidden lg:sticky lg:top-24 lg:block")}>{peopleList}</aside>}
+        {people.length > 0 && <aside className={cn(sec, "hidden lg:sticky lg:top-20 lg:block")}>{peopleList}</aside>}
       </div>
     </>
   );

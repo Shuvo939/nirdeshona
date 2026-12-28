@@ -306,7 +306,7 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
           </Card>
         </div>
 
-        <div className={cn("min-w-0 lg:sticky lg:top-20", view !== "preview" && "hidden lg:block")}>
+        <div className={cn("min-w-0 lg:sticky lg:top-16", view !== "preview" && "hidden lg:block")}>
           <div className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-black/5">
             <div className="cv-screen">
               <CvSheet cv={cv} />

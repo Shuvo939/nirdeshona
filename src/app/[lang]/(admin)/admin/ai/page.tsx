@@ -71,7 +71,7 @@ function Job({ r }: { r: TaskRow }) {
               {r.failure ? (
                 <>
                   {formatDate(r.failure.at, "en", true)}, {r.failure.model}
-                  <span className="mt-0.5 line-clamp-3 block break-words text-xs text-muted-foreground">{r.failure.error}</span>
+                  <span className="mt-0.5 line-clamp-3 break-words text-xs text-muted-foreground">{r.failure.error}</span>
                 </>
               ) : (
                 "None"

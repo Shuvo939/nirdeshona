@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
  */
 export function SideShell({ sidebar, label = "Sidebar", footer, children, className }: { sidebar: ReactNode; label?: string; footer?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div data-side-shell className="w-full lg:grid lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div data-side-shell className="w-full lg:grid lg:min-h-[calc(100dvh-var(--header-h))] lg:grid-cols-[17rem_minmax(0,1fr)]">
       <aside
         aria-label={label}
-        className="nd-scroll-thin sticky top-[4.5rem] hidden h-[calc(100dvh-4.5rem)] flex-col gap-4 overflow-y-auto overscroll-contain border-r border-border bg-card px-3 py-4 lg:flex print:hidden"
+        className="nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h))] flex-col gap-4 overflow-y-auto overscroll-contain border-r border-border bg-card px-3 py-4 lg:flex print:hidden"
       >
         {sidebar}
       </aside>
@@ -40,14 +40,14 @@ export function SideRight({ right, label = "Related", footer, children, classNam
       </div>
     );
   return (
-    <div data-side-right className={cn("flex-1 xl:grid xl:min-h-[calc(100dvh-4.5rem)] xl:grid-cols-[minmax(0,1fr)_20rem]", className)}>
+    <div data-side-right className={cn("flex-1 xl:grid xl:min-h-[calc(100dvh-var(--header-h))] xl:grid-cols-[minmax(0,1fr)_20rem]", className)}>
       <div className="flex min-w-0 flex-col max-xl:min-h-full">
         {children}
         {footer}
       </div>
       <aside
         aria-label={label}
-        className="nd-scroll-thin sticky top-[4.5rem] hidden h-[calc(100dvh-4.5rem)] flex-col gap-4 overflow-y-auto overscroll-contain border-l border-border px-4 py-6 xl:flex print:hidden"
+        className="nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h))] flex-col gap-4 overflow-y-auto overscroll-contain border-l border-border px-4 py-6 xl:flex print:hidden"
       >
         {right}
       </aside>

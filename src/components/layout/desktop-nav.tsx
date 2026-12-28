@@ -2,21 +2,33 @@
 
 import {
   ArrowRight,
+  Bell,
+  BookOpen,
   BookOpenText,
+  BriefcaseBusiness,
   Building2,
   Calculator,
   ChartNoAxesColumn,
   ChevronDown,
+  CircleHelp,
   ClipboardCheck,
+  ClipboardList,
+  Crown,
+  Files,
+  Flag,
   FileText,
   FileUser,
   GraduationCap,
   House,
   ImageDown,
+  Info,
   Keyboard,
   KeyRound,
+  LifeBuoy,
+  Mail,
   MailOpen,
   PenLine,
+  Quote,
   Repeat,
   Target,
   Timer,
@@ -29,14 +41,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import Link from "@/components/ui/link";
-import { Icon } from "@/components/ui/icon";
-import { tintOf } from "@/lib/content/tint";
 import { cn } from "@/lib/utils";
 
-export type NavItem = { slug: string; href: string; label: string; desc: string | null; icon: string | null; children: { href: string; label: string }[] };
-
-/** A plain menu link (learn, feed, tools) with a glyph from GLYPHS. */
+/** A menu link with a glyph from GLYPHS. */
 export type LinkItem = { href: string; label: string; desc: string | null; glyph: Glyph };
+/** One column of the "More" menu. */
+export type MoreGroup = { title: string; links: LinkItem[] };
 /** An exam level shortcut (SSC, HSC, admission, job…) → /exams?level=. */
 export type LevelLink = { href: string; label: string };
 
@@ -62,6 +72,18 @@ export const GLYPHS = {
   circular: Megaphone,
   institution: Building2,
   results: ChartNoAxesColumn,
+  document: Files,
+  quote: Quote,
+  notice: Bell,
+  survey: ClipboardList,
+  help: LifeBuoy,
+  docs: BookOpen,
+  faq: CircleHelp,
+  contact: Mail,
+  about: Info,
+  pricing: Crown,
+  work: BriefcaseBusiness,
+  report: Flag,
 } satisfies Record<string, LucideIcon>;
 export type Glyph = keyof typeof GLYPHS;
 export const GLYPH_TINT: Record<Glyph, string> = {
@@ -86,26 +108,36 @@ export const GLYPH_TINT: Record<Glyph, string> = {
   circular: "tint-rose",
   institution: "tint-teal",
   results: "tint-green",
+  document: "tint-blue",
+  quote: "tint-violet",
+  notice: "tint-amber",
+  survey: "tint-green",
+  help: "tint-teal",
+  docs: "tint-blue",
+  faq: "tint-violet",
+  contact: "tint-rose",
+  about: "tint-teal",
+  pricing: "tint-amber",
+  work: "tint-green",
+  report: "tint-rose",
 };
 
 export type DesktopLabels = {
   learn: string;
   learnLead: string;
   byLevel: string;
-  topics: string;
-  topicsLead: string;
   community: string;
   feedLead: string;
   more: string;
   moreLead: string;
-  resources: string;
   tools: string;
+  toolsLead: string;
   allTools: string;
   allExams: string;
   startExam: string;
 };
 
-type Menu = "learn" | "topics" | "community" | "more";
+type Menu = "learn" | "community" | "tools" | "more";
 
 const pill = "flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 xl:px-3 text-[0.93rem] font-medium text-foreground/75 transition hover:bg-muted hover:text-foreground";
 
@@ -120,27 +152,25 @@ function Trigger({ menu, label, open, toggle, tour }: { menu: Menu; label: strin
 
 /**
  * Desktop menu (lg and up): four mega menus that mirror the phone menu's tabs —
- * Learn & exams (the product), Topics (knowledge sections), Community, Resources & tools —
+ * Learn & exams (the product), Community, Tools and More (documents, quotes, help, about us) —
  * plus the "Take an exam" button. Opens on hover (after a short delay, so passing over doesn't
  * flash a panel), on click or tap, and from the keyboard; closes on Escape, outside click and navigation.
  */
 export function DesktopNav({
   learn,
   levels,
-  topics,
-  resources,
   feed,
   tools,
+  more,
   toolsHref,
   examsHref,
   labels,
 }: {
   learn: LinkItem[];
   levels: LevelLink[];
-  topics: NavItem[];
-  resources: NavItem[];
   feed: LinkItem[];
   tools: LinkItem[];
+  more: MoreGroup[];
   toolsHref: string;
   examsHref: string;
   labels: DesktopLabels;
@@ -225,48 +255,6 @@ export function DesktopNav({
         )}
       </div>
 
-      <div data-menu="topics" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-        <Trigger menu="topics" label={labels.topics} open={open} toggle={toggle} />
-        {open === "topics" && (
-          <Panel id="nav-topics">
-            <div className="mx-auto grid max-w-7xl gap-x-6 gap-y-8 px-6 py-7 lg:grid-cols-4">
-              {topics.map((s) => (
-                <div key={s.slug} className="min-w-0">
-                  <Link href={s.href} className="group/s -m-2 flex items-start gap-3 rounded-2xl p-2 hover:bg-muted">
-                    <span className={`grid size-10 shrink-0 place-items-center rounded-2xl ${tintOf(s.slug)}`}>
-                      <Icon name={s.icon} section={s.slug} className="size-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-brand-deep group-hover/s:text-primary">{s.label}</span>
-                      {s.desc && <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">{s.desc}</span>}
-                    </span>
-                  </Link>
-                  {s.children.length > 0 && (
-                    <ul className="mt-3 flex flex-col border-l border-border pl-3">
-                      {s.children.slice(0, 7).map((c) => (
-                        <li key={`${c.href} ${c.label}`}>
-                          <Link href={c.href} className="block rounded-lg px-2 py-1.5 text-[0.9rem] text-foreground/80 hover:bg-muted hover:text-primary">
-                            {c.label}
-                          </Link>
-                        </li>
-                      ))}
-                      {s.children.length > 7 && (
-                        <li>
-                          <Link href={s.href} className="block px-2 py-1.5 text-sm font-semibold text-primary">
-                            +{s.children.length - 7}
-                          </Link>
-                        </li>
-                      )}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </div>
-            <Lead text={labels.topicsLead} />
-          </Panel>
-        )}
-      </div>
-
       {feed.length > 0 && (
         <div data-menu="community" onPointerEnter={onEnter} onPointerLeave={onLeave}>
           <Trigger menu="community" tour="feed" label={labels.community} open={open} toggle={toggle} />
@@ -285,42 +273,46 @@ export function DesktopNav({
         </div>
       )}
 
-      {(resources.length > 0 || tools.length > 0) && (
-        <div data-menu="more" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-          <Trigger menu="more" label={labels.more} open={open} toggle={toggle} />
-          {open === "more" && (
-            <Panel id="nav-more">
-              <div className="mx-auto grid max-w-7xl gap-8 px-6 py-7 lg:grid-cols-[18rem_1fr]">
-                {resources.length > 0 && (
-                  <div>
-                    <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{labels.resources}</p>
-                    <ul className="flex flex-col gap-1">
-                      {resources.map((s) => (
-                        <li key={`${s.href} ${s.label}`}>
-                          <RowLink href={s.href} label={s.label} desc={s.desc} icon={<Icon name={s.icon} section={s.slug} className="size-5" />} tint={tintOf(s.slug)} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <div>
-                  <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{labels.tools}</p>
-                  <ul className="grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
-                    {tools.map((i) => (
-                      <li key={`${i.href} ${i.label}`}>
-                        <RowLink {...glyphCard(i)} compact />
+      <div data-menu="tools" onPointerEnter={onEnter} onPointerLeave={onLeave}>
+        <Trigger menu="tools" label={labels.tools} open={open} toggle={toggle} />
+        {open === "tools" && (
+          <Panel id="nav-tools">
+            <ul className="mx-auto grid max-w-7xl gap-1 px-6 py-6 lg:grid-cols-4">
+              {tools.map((i) => (
+                <li key={`${i.href} ${i.label}`}>
+                  <RowLink {...glyphCard(i)} />
+                </li>
+              ))}
+            </ul>
+            <Lead text={labels.toolsLead} all={{ href: toolsHref, label: labels.allTools }} />
+          </Panel>
+        )}
+      </div>
+
+      <div data-menu="more" onPointerEnter={onEnter} onPointerLeave={onLeave}>
+        <Trigger menu="more" label={labels.more} open={open} toggle={toggle} />
+        {open === "more" && (
+          <Panel id="nav-more">
+            <div className="mx-auto grid max-w-7xl gap-x-8 px-6 py-6 lg:grid-cols-3">
+              {more.map((g) => (
+                <div key={g.title} className="min-w-0">
+                  <p className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{g.title}</p>
+                  <ul className="flex flex-col gap-0.5">
+                    {g.links.map((i) => (
+                      <li key={i.href}>
+                        <RowLink {...glyphCard(i)} />
                       </li>
                     ))}
                   </ul>
                 </div>
-              </div>
-              <Lead text={labels.moreLead} all={{ href: toolsHref, label: labels.allTools }} />
-            </Panel>
-          )}
-        </div>
-      )}
+              ))}
+            </div>
+            <Lead text={labels.moreLead} />
+          </Panel>
+        )}
+      </div>
 
-      <Link href={examsHref} data-tour="exams" className="ml-2 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-[0.95rem] font-semibold text-primary-foreground transition hover:opacity-90">
+      <Link href={examsHref} data-tour="exams" className="ml-2 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-1.5 text-[0.95rem] font-semibold text-primary-foreground transition hover:opacity-90">
         <ClipboardCheck className="size-4" /> {labels.startExam}
       </Link>
     </nav>
@@ -332,16 +324,16 @@ function GlyphIcon({ name }: { name: Glyph }) {
   return <G className="size-5" />;
 }
 
-/** One menu row: tinted icon tile, label and (unless compact) a one-line description. */
-function RowLink({ href, label, desc, icon, tint, compact }: { href: string; label: string; desc: string | null; icon: React.ReactNode; tint: string; compact?: boolean }) {
+/** One menu row: tinted icon tile, label and a short description. */
+function RowLink({ href, label, desc, icon, tint }: { href: string; label: string; desc: string | null; icon: React.ReactNode; tint: string }) {
   return (
-    <Link href={href} className={cn("group/r flex items-start gap-3 rounded-2xl p-2.5 transition hover:bg-muted", compact && "items-center")}>
-      <span className={cn("grid shrink-0 place-items-center rounded-xl", compact ? "size-9" : "size-10", tint)}>{icon}</span>
+    <Link href={href} className={"group/r flex items-start gap-3 rounded-2xl p-2.5 transition hover:bg-muted"}>
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tint)}>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-semibold text-brand-deep group-hover/r:text-primary">
           {label} <ArrowRight className="size-3.5 opacity-0 transition group-hover/r:translate-x-0.5 group-hover/r:opacity-100" />
         </span>
-        {!compact && desc && <span className="mt-0.5 line-clamp-2 block text-sm leading-relaxed text-muted-foreground">{desc}</span>}
+        {desc && <span className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{desc}</span>}
       </span>
     </Link>
   );

@@ -172,7 +172,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
             </section>
             <WritingResult key={r.id} lang={lang} run={r} before={shown.before} />
           </div>
-          <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-16">
             {example ? (
               <button type="button" onClick={fresh} className="h-12 rounded-full bg-foreground px-6 text-sm font-semibold text-background">
                 {S.exampleBack}
@@ -325,7 +325,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
         )}
       </form>
 
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-16">
         {progress && progress.points.length > 1 && <ProgressCard lang={lang} data={progress} />}
         <section className="rounded-3xl bg-card p-5 shadow-soft">
           <h2 className="font-bold">{S.how}</h2>

@@ -167,7 +167,7 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
                     </span>
                     <span className="min-w-0">
                       <span className="block font-semibold leading-snug sm:mt-3">{p.title}</span>
-                      <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{p.description}</span>
+                      <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</span>
                     </span>
                   </Link>
                 </li>

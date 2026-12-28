@@ -429,7 +429,7 @@ export function PracticeTool({
         </div>
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-16">
         <MySets
           sets={sets.filter((x) => x.name)}
           lang={lang}

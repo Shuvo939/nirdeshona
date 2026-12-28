@@ -98,7 +98,7 @@ export function AdminSidebar({ base, access }: { base: string; access: AdminAcce
   const groups = adminGroupsFor(access);
   return (
     <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-      <div className="sticky top-[5.5rem] max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
+      <div className="sticky top-[4.5rem] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
         <GroupList groups={groups} base={base} />
       </div>
     </nav>

@@ -114,7 +114,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
                           {h.lang !== lang && <span className="ml-2 rounded-full border border-border px-2 py-0.5">{h.lang === "en" ? "English" : "বাংলা"}</span>}
                         </span>
                         <span className="block text-lg font-semibold leading-snug group-hover:text-primary">{h.title}</span>
-                        {h.snippet && <span className="mt-1 line-clamp-2 block text-[0.95rem] text-muted-foreground">{h.snippet}</span>}
+                        {h.snippet && <span className="mt-1 line-clamp-2 text-[0.95rem] text-muted-foreground">{h.snippet}</span>}
                       </span>
                     </Link>
                   </li>
