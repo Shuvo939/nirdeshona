@@ -74,7 +74,7 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
             </>
           )}
         </nav>
-        <figure className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-10">
+        <figure className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-10">
           <h1 className="sr-only">
             {L.space.name}: {q.author}
           </h1>
@@ -83,7 +83,7 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
             {q.text}
           </blockquote>
           <figcaption className="mt-6 flex items-center gap-3">
-            <span className="h-px w-8 bg-accent" aria-hidden />
+            <span className="mt-3.5 h-px w-8 self-start bg-accent" aria-hidden />
             <span>
               <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
                 {q.author}

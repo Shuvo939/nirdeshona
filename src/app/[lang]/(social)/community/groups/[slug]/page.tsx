@@ -67,7 +67,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
     <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} current={group.slug} />} right={<><RulesCard locale={locale} /><GroupsCard locale={locale} current={group.slug} /></>}>
       <VisitMark topics={[group.slug]} />
       {/* Facebook-style group top: a 3:1 cover and the group's picture; admins change both right here. */}
-      <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+      <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft max-sm:-mt-2 max-sm:border-x-0 max-sm:border-t-0">
         <div className="hero-pattern relative aspect-[3/1] max-h-64 w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {cover && <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />}
