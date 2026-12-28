@@ -1,0 +1,99 @@
+# Step 8d: quotes (বাণী) as a system of its own
+
+Shuvo's command of 28 Dec 2026, word for word, with "Done when" for each part. **A new session starts at the table.**
+
+| Part | Work | State |
+|---|---|---|
+| 1 | Own place and look (`quotes-1-shell`) | next, after 8c is live |
+| 2 | Authors, topics, facts (`quotes-2-authors`) | to do |
+| 3 | Reader features (`quotes-3-reader`) | to do |
+| 4 | Personal order, search, admin (`quotes-4-personal`) | to do |
+| Content | 200 checked quotes as drafts, list of doubtful ones | to do, after part 4 |
+
+## The command
+
+বাণী নিয়ে আগে যে ছোট কমান্ড দিয়েছি, এটা তার বিস্তারিত রূপ। এর মধ্যে যা করে ফেলেছ তা রেখে এটার সাথে মিলিয়ে নাও।
+
+শুরুতে:
+- এই কমান্ড docs/QUOTES.md-তে রাখো, প্রতিটি ভাগের "Done when" সহ। ROADMAP-এ ধাপ ৮ঘ (8d) হিসেবে যোগ করো, ৮গ-এর পরে ও ৯-এর আগে। অন্য কোনো ধাপ বাদ যাবে না।
+- এখন ৮গ চললে আগে সেটা শেষ করো। বাণীর কাজ শুরু করে থাকলে সেটা শেষ করে ৮গ-তে ফেরো।
+- আগে পড়ো: src/components/quotes/*, lib/quotes/queries.ts, api/quotes/*, components/social/*। যা আছে তা বাড়াও, নতুন করে বানিও না।
+
+### ভাগ ১: নিজস্ব জায়গা ও UI
+1. বাণীর সব পেজ কমিউনিটির মতো: নিজস্ব হেডার, বাম ও ডান সাইডবার। SocialHeader ও CommunityFrame-কে এমন করো যাতে দুই জায়গায় চলে, কপি নয়।
+2. হেডারে লোগোর ডান পাশে "বাণী" (en: Quotes), চাপলে বাণীর হোমে। মাঝখানে আইকনসহ ট্যাব: আপনার জন্য, সব বাণী, লেখক, সংগ্রহ। মোবাইলে হেডারের নিচে এক সারিতে, নিচের বার সাইটেরটাই।
+3. বাম সাইডবার: মেনু, বিষয়ের তালিকা (সংখ্যাসহ), সেভ করা, আমার সংগ্রহ।
+4. ডান সাইডবার: আজকের বাণী, জনপ্রিয় বাণী, জনপ্রিয় লেখক, আজ যে লেখকের জন্ম বা মৃত্যুদিন। হোমের মাঝখানে আজকের বাণী বড় করে থাকলে ডানে আবার নয়।
+5. মাঝখানে ফিড: ওপরে সার্চ ও ফিল্টার, নিচে কার্ড, স্ক্রল করলে আরও।
+6. পুরোনো ঠিকানা (/quotes, /quotes/<বিষয়>, /quotes/<বিষয়>/<id>) একই থাকবে।
+
+**Done when (part 1)**
+- Every `/quotes` address answers inside the community's own shell: `SocialHeader` and `CommunityFrame` serve both places (no copy), "বাণী" / "Quotes" stands beside the logo and opens the quotes home.
+- Four tabs with icons (For you, All, Authors, Collections): in the header on computers, in one row under it on phones; the bottom bar is the site's.
+- Left: menu, topics with counts, saved, my collections. Right: today's quote (not when it is the big one in the middle), popular quotes, popular authors, authors born or gone on this day.
+- Search and filters above the cards, more on scroll; old addresses unchanged (test).
+
+### ভাগ ২: লেখক, বিষয় ও তথ্য
+1. লেখকের আলাদা টেবিল ও পেজ: নাম (বাংলা ও ইংরেজি), ছবি, ছোট পরিচিতি, জন্ম ও মৃত্যু, সব বাণী, "ফলো" বোতাম। এখনকার লেখকের নাম থেকে backfill, একই লেখকের আলাদা বানান এক জায়গায়।
+2. লেখকের তালিকা: অক্ষর অনুযায়ী ও সার্চ। ছবির লাইসেন্স জানা না থাকলে ছবি নয়, নামের প্রথম অক্ষর।
+3. এক বাণীতে একাধিক ট্যাগ (যেমন সাহস, শিক্ষা, বন্ধুত্ব), মূল বিষয় একটাই।
+4. ঐচ্ছিক: প্রেক্ষাপট, সহজ অর্থ, মূল ভাষার লেখা, অনুবাদকের নাম।
+5. উৎসের অবস্থা: "উৎস যাচাই করা", "প্রচলিত, উৎস নিশ্চিত নয়"। নিশ্চিত না হলে সেটা স্পষ্ট দেখাবে।
+6. বাংলা ও ইংরেজি দুই ভার্সনেই সব বাণী পাওয়া যাবে, ভাষার ফিল্টারসহ। নিজের ভাষারগুলো আগে।
+
+**Done when (part 2)**
+- Migration only adds: authors, tags, optional fields and the state of the source. The backfill ran on live, can run again, and no quote lost its author; spellings of one author point to one row (test).
+- An author has a page (names, letter or licensed photo, life, all quotes, Follow) and is found in the list by letter and by search.
+- A quote whose source is not sure says so on the card, on its page and on its picture.
+- Both languages show every quote, their own language first, with a language filter.
+
+### ভাগ ৩: পাঠকের ফিচার
+1. রিঅ্যাকশন: সাইটের এখনকার ফেইসবুক ধাঁচের আইকন, ইমোজি নয়। পুরোনো লাইক হারাবে না। মন্তব্য: ব্লগের কমেন্ট সিস্টেমটাই, অনুবাদ ও রিপোর্টসহ।
+2. সংগ্রহ: নিজের নামে ফোল্ডার, ব্যক্তিগত বা পাবলিক, শেয়ার করা যাবে। পুরোনো সেভগুলো "সব সেভ করা"-তে থাকবে।
+3. ছবি বানানো: এখনকার quote-image.ts বাড়িয়ে নামানোর আগে প্রিভিউ, ৬–৮টা ডিজাইন, তিন মাপ (পোস্ট, স্টোরি, চারকোনা), ফন্ট ও রং বাছাই। নির্দেশনার লোগো থাকবে।
+4. প্রতিটি বাণীর লিংক শেয়ার করলে সেই বাণীর সুন্দর প্রিভিউ ছবি দেখাবে।
+5. পড়ে শোনানো: ডিভাইসের নিজের ভয়েস দিয়ে, পেইড সার্ভিস নয়। বাংলা ভয়েস না থাকলে বোতাম দেখাবে না।
+6. পূর্ণ পর্দার মোড: একটা করে বাণী, সোয়াইপ করলে পরেরটা।
+7. প্রতিদিনের বাণী: ইউজার চাইলে তার পছন্দের সময়ে নোটিফিকেশন, ডিফল্টে বন্ধ। আগের দিনের বাণীর আর্কাইভ।
+8. সদস্যরা বাণী জমা দিতে পারবে, উৎস দেওয়া বাধ্যতামূলক। আগে থেকে থাকলে জানাবে। স্টাফ অনুমোদন না করলে প্রকাশ হবে না। ভুল বা উৎস নিয়ে রিপোর্টের বোতামও থাকবে।
+9. "কার বাণী?" ছোট কুইজ, শুধু উৎস যাচাই করা বাণী দিয়ে, AI ছাড়া।
+10. বাণী পোস্ট, গ্রুপ ও ব্লগে কার্ড হিসেবে জোড়া যাবে।
+
+**Done when (part 3)**
+- Reactions, comments, translation and reports are the site's own systems; the number of old likes and saves is the same before and after (test).
+- Collections (private or public) can be made, renamed, shared and undone from the Trash; old saves are in "all saved".
+- The picture maker previews 6–8 designs in three sizes; every quote link has its own share picture.
+- Listening uses the device's voice and hides without one; full-screen mode moves by swipe and keys; the daily quote is off until asked for, at the chosen time; earlier days have an archive.
+- A member's quote needs a source, a repeat is told, nothing shows before staff approve; "Whose words?" uses only checked quotes and no AI; a quote can be put in a post, a group post and a blog post.
+
+### ভাগ ৪: পার্সোনালাইজেশন, সার্চ ও অ্যাডমিন
+1. "আপনার জন্য" চলবে lib/feed-এর এখনকার ইঞ্জিনে: পড়া, রিঅ্যাকশন, সেভ, ফলো করা লেখক ও বিষয় দেখে, নতুন কিছু মিশিয়ে। একই লেখক পরপর নয়। গেস্ট ব্রাউজারের ইতিহাস দিয়ে।
+2. ধর্মীয় বা রাজনৈতিক বাণী পড়া দেখে কারও ধর্ম বা মত অনুমান করবে না। prefs.learn বন্ধ থাকলে কিছু শিখবে না।
+3. মূল কমিউনিটি ফিডে মাঝে মাঝে একটা বাণী কার্ড, ইউজার চাইলে কমাতে পারবে।
+4. ধাপ ১১ক-এর কীওয়ার্ড টেবিলে বাণী ও লেখক দুটোই থাকবে, ১১খ-তে আবার আলাদা করে বানাবে না।
+5. সার্চে বানানের সামান্য ভুলও ধরবে। সাইটের মূল সার্চ ও দিশাও বাণী খুঁজে দেবে, নিজে থেকে বানিয়ে নয়।
+6. অ্যাডমিন: লেখক ও ট্যাগ, জমা পড়া বাণীর তালিকা, CSV ইমপোর্ট (আগে প্রিভিউ), একই বাণী ধরা, আজকের বাণী আগে থেকে ঠিক করা, উৎস যাচাই, পরিসংখ্যান।
+7. SEO: লেখক ও বিষয়ের পেজ sitemap-এ, structured data (Quotation, Person)।
+
+**Done when (part 4)**
+- "For you" comes from `lib/feed`; two readers with different interests get a different order (test), never one author twice in a row, and nothing is learned while `prefs.learn` is off or from religious or political quotes.
+- The community feed has a quote now and then, and a member can turn it down.
+- Search forgives a small spelling slip; the site's search and Disha find quotes from the database, never from memory.
+- Admin: authors, tags, sent-in quotes, CSV with preview, repeats, planned quotes of the day, source check, numbers. Authors and topics are in the sitemap with structured data.
+
+### বাণীর কনটেন্ট
+- এখন বাণী খুব কম। কাজ শেষে অন্তত ২০০টা যোগ করো, নানা বিষয় ও লেখকের, প্রতিটির নির্দিষ্ট উৎসসহ।
+- স্মৃতি থেকে কোনো বাণী বা উৎস লিখবে না। প্রতিটা নির্ভরযোগ্য উৎসে মিলিয়ে নেবে, না পেলে বাদ। সংখ্যা পূরণের জন্য বানাবে না, কম হলে কমই থাক।
+- নতুনগুলো draft হিসেবে যাবে, আমি দেখে প্রকাশ করব। আগে থেকে থাকা বাণীগুলোও মিলিয়ে সন্দেহজনকগুলোর তালিকা দাও।
+- কপিরাইট শেষ হয়নি এমন লেখকের শুধু ছোট উদ্ধৃতি, পুরো কবিতা বা গান নয়।
+- কুরআন ও হাদিসের ক্ষেত্রে সূরা ও আয়াত বা গ্রন্থ ও নম্বর বাধ্যতামূলক, স্বীকৃত অনুবাদ থেকে, ছবির ডিজাইনেও উৎস থাকবে।
+
+**Done when (content)**
+- Up to 200 or more drafts, each checked against a named, reliable page that is stored with it; what could not be checked is left out. A list of doubtful existing quotes is given to Shuvo. Nothing is published by Claude.
+
+### নিয়ম
+- প্রতি ভাগে আলাদা ব্রাঞ্চ ও PR: টেস্ট, merge, লাইভ চেক, তারপর পরেরটা।
+- ডাটাবেসে শুধু যোগ, কোনো বাণী, লাইক বা সেভ হারাবে না। কিছু মুছতে হলে আগে জিজ্ঞেস করবে।
+- পাবলিক পেজের ক্যাশ থাকবে, নিজের অংশ পরে লোড হবে, কার্ড লাফাবে না।
+- 360, 390, 1280px-এ বাংলা ও ইংরেজি, লাইট ও ডার্ক, আর skeleton-ও নতুন লেআউট অনুযায়ী।
+- প্রতিটি ভাগ শেষে ডক্স আপডেট করে সহজ বাংলায় জানাও কী হলো, কী বাকি, কী যাচাই হয়নি।

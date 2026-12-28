@@ -35,13 +35,7 @@ Shuvo's command, word for word, then "Done when" for each part and the state. A 
 
 ### ধাপ ৮ঘ (Step 8d): বাণী
 
-Shuvo, 28 Dec 2026: "বাণী যে আছে, সেটা একটা ডেডিকেটেড সিস্টেম হতে হবে। এটার যে পেজ থাকবে, সেখানে লোগোর ডান পাশে কমিউনিটির মতো করে 'বাণী' লেখা থাকবে। আর এটা কমিউনিটির মতো UI থাকবে (ডান ও বাম সাইডার সহ) আর যা যা আধুনিক ফিচার সম্ভব সব এটাতে দিতে হবে।"
-
-**Done when**
-- Every `/quotes` page has the community's header with "বাণী" / "Quotes" beside the logo, the menu at the left and the right-hand column on computers, and works as one app on phones.
-- A feed ordered by the reader's interests, topics, people (an author's page), today's quote with a streak-free reminder that can be switched off, saved quotes in own collections, search, listening, a full-screen reading mode, and a picture maker with several designs and sizes.
-- Members can send in a quote with its source; staff review it before anyone sees it. Nothing is invented: a quote without a source says so.
-- No AI call to show a page; public pages stay cached.
+The whole command and its "Done when": `docs/QUOTES.md`.
 
 ### ধাপ ১১ক: সবকিছুর কীওয়ার্ড এক জায়গায়
 
