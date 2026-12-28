@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
     ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: absoluteUrl(l, `/${s}`), changeFrequency: "weekly" as const })),
     ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" as const })),
-    ...["/study", "/pricing", "/community", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
+    ...["/study", "/pricing", "/community", "/community/groups", "/quotes/all", "/quotes/authors", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
     ...["/courses", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/ict`, changeFrequency: "weekly" as const },

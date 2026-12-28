@@ -9,29 +9,33 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
+import type { SocialSpace } from "./nav";
 import { SocialSideLinks } from "./social-tabs";
+import { spaceText } from "./space-text";
 
 const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
 const quiet = "flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground";
 
 /**
- * Every community page: the community menu (with `left` below it) in the full-height sidebar, the page
+ * Every page of the community and of the quotes (`space`): its menu (with `left` below it) in the full-height sidebar, the page
  * beside it with its own footer, `right` on wide screens. Phones see only the page, every card edge to
  * edge (globals.css); the site's bottom tab bar keeps its own space.
  */
-export function CommunityFrame({ locale, left, right, footer = "community", children, className }: { locale: Locale; footer?: SideFooterKind; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+export function CommunityFrame({ locale, space = "community", left, right, footer = space === "quotes" ? "article" : "community", children, className }: { locale: Locale; space?: SocialSpace; footer?: SideFooterKind; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   const t = getDict(locale);
   const S = t.social;
+  const { name, tabs } = spaceText(locale, space);
   const menu = (
       <>
-        <nav className="flex flex-col gap-0.5" aria-label={S.name}>
-          <SocialSideLinks locale={locale} labels={{ feed: S.feed, groups: S.groups, blog: S.blog }} chips={["tint-blue", "tint-green", "tint-rose"]} />
-          <Link href={href(locale, "/dashboard/saved")} className={navItem}>
+        <nav className="flex flex-col gap-0.5" aria-label={name}>
+          <SocialSideLinks locale={locale} labels={tabs} space={space} chips={["tint-blue", "tint-green", "tint-rose", "tint-violet"]} />
+          {/* The quotes keep what is saved in their own collections. */}
+          {space === "community" && <Link href={href(locale, "/dashboard/saved")} className={navItem}>
             <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${TINTS[2]}`}>
               <Bookmark className="size-4" />
             </span>
             {S.saved}
-          </Link>
+          </Link>}
         </nav>
         {left}
         <div className="border-t border-border pt-3">
@@ -57,10 +61,10 @@ export function CommunityFrame({ locale, left, right, footer = "community", chil
   const end = <SideFooter locale={locale} kind={footer} />;
   const page = <SideColumn className={className}>{children}</SideColumn>;
   return right ? (
-    <SideShell sidebar={menu} label={S.name}>
+    <SideShell sidebar={menu} label={name}>
       <SideRight right={right} footer={end}>{page}</SideRight>
     </SideShell>
   ) : (
-    <SideShell sidebar={menu} label={S.name} footer={end}>{page}</SideShell>
+    <SideShell sidebar={menu} label={name} footer={end}>{page}</SideShell>
   );
 }

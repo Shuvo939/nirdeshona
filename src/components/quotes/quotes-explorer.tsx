@@ -27,6 +27,8 @@ const newSeed = () => Math.random().toString(36).slice(2, 10);
  */
 export function QuotesExplorer({
   locale,
+  home,
+  seed: firstSeed,
   initial,
   initialMore,
   initialCat,
@@ -35,6 +37,10 @@ export function QuotesExplorer({
   labels,
 }: {
   locale: Locale;
+  /** The home starts with the day's mix, the other lists with the newest. */
+  home?: boolean;
+  /** The seed the server mixed the first batch with. */
+  seed: string;
   initial: QuoteView[];
   initialMore: boolean;
   initialCat: string | null;
@@ -42,14 +48,14 @@ export function QuotesExplorer({
   authors: { author: string; n: number }[];
   labels: QuoteLabels;
 }) {
-  const [f, setF] = useState<Filters>({ sort: "latest", cat: initialCat, author: null, q: "" });
+  const [f, setF] = useState<Filters>({ sort: home ? "random" : "latest", cat: initialCat, author: null, q: "" });
   const fRef = useRef(f);
   const [typed, setTyped] = useState("");
   const [items, setItems] = useState(initial);
   const [more, setMore] = useState(initialMore);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const seed = useRef(newSeed());
+  const seed = useRef(firstSeed);
   const req = useRef(0);
   const sentinel = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -88,7 +94,8 @@ export function QuotesExplorer({
       if (patch.sort === "random") seed.current = newSeed();
       // Keep the address shareable: /quotes/<topic>?author=…&q=…&sort=…
       const u = new URL(window.location.href);
-      u.pathname = `/${locale}/quotes${next.cat ? `/${next.cat}` : ""}`;
+      const start = home && !next.cat && !next.author && !next.q && next.sort === "random";
+      u.pathname = `/${locale}/quotes${next.cat ? `/${next.cat}` : start ? "" : "/all"}`;
       u.search = "";
       if (next.author) u.searchParams.set("author", next.author);
       if (next.q) u.searchParams.set("q", next.q);
@@ -97,12 +104,13 @@ export function QuotesExplorer({
       void load(next, 0);
       if (opts.scroll && top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ behavior: "smooth", block: "start" });
     },
-    [load, locale],
+    [load, locale, home],
   );
 
   // Filters in the address (a shared link, or "more from this author" on a quote page).
   useEffect(() => {
     const s = new URLSearchParams(window.location.search);
+    if (![...s.keys()].length) return;
     const author = s.get("author")?.slice(0, 120) || null;
     const q = s.get("q")?.slice(0, 80) || "";
     const sort = (["latest", "popular", "random"] as const).find((x) => x === s.get("sort")) ?? "latest";
@@ -141,8 +149,8 @@ export function QuotesExplorer({
   const topicName = topics.find((t) => t.slug === f.cat)?.name;
 
   return (
-    <div ref={top} className="grid scroll-mt-24 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16.5rem]">
-      <div className="min-w-0">
+    <div ref={top} className="scroll-mt-24" data-quotes-feed>
+      <div className="min-w-0 max-sm:px-3">
         {/* Search */}
         <label className="relative block">
           <span className="sr-only">{labels.search}</span>
@@ -181,8 +189,8 @@ export function QuotesExplorer({
           </div>
         </div>
 
-        {/* Topics (all sizes) and authors (phones; the sidebar has them on large screens) */}
-        <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {/* Topics (phones and tablets; the side menu has them on computers) and authors (until there is a right column) */}
+        <div className="no-scrollbar -mx-3 mt-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 lg:hidden">
           <button type="button" onClick={() => apply({ cat: null }, { scroll: true })} className={chip(!f.cat)}>
             {labels.all}
           </button>
@@ -193,7 +201,7 @@ export function QuotesExplorer({
           ))}
         </div>
         {authors.length > 0 && (
-          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+          <div className="no-scrollbar -mx-3 mt-2 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 xl:hidden">
             {authors.map((a) => (
               <button key={a.author} type="button" onClick={() => apply({ author: f.author === a.author ? null : a.author }, { scroll: true })} className={cn(chip(f.author === a.author), "h-8 text-[13px]")}>
                 {a.author}
@@ -211,8 +219,10 @@ export function QuotesExplorer({
           </div>
         )}
 
+      </div>
+
         {/* Quotes */}
-        <div aria-busy={busy} className={cn("mt-5 columns-1 gap-4 sm:columns-2 xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid", busy && items.length > 0 && "opacity-60 transition-opacity")}>
+        <div aria-busy={busy} className={cn("mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
           {items.map((q, i) => (
             <QuoteCard key={q.id} q={q} locale={locale} labels={labels} dark={i % 7 === 3} onAuthor={(a) => apply({ author: a }, { scroll: true })} onTopic={(c) => apply({ cat: c }, { scroll: true })} />
           ))}
@@ -245,52 +255,6 @@ export function QuotesExplorer({
             </button>
           )}
         </div>
-      </div>
-
-      {/* Sidebar: authors and topics with counts */}
-      <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
-        {authors.length > 0 && (
-          <section className="rounded-3xl border border-border bg-card p-3 shadow-soft">
-            <h2 className="mb-1 px-2 pt-1 text-sm font-semibold">{labels.authors}</h2>
-            <ul className="flex flex-col">
-              {authors.map((a) => (
-                <li key={a.author}>
-                  <button
-                    type="button"
-                    onClick={() => apply({ author: f.author === a.author ? null : a.author }, { scroll: true })}
-                    aria-pressed={f.author === a.author}
-                    className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm transition hover:bg-foreground/[0.05]", f.author === a.author && "bg-foreground/[0.06] font-semibold")}
-                  >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/[0.06] text-xs font-semibold">{a.author.trim().charAt(0)}</span>
-                    <span className="min-w-0 flex-1 truncate">{a.author}</span>
-                    <span className="text-xs tabular-nums text-muted-foreground">{formatNumber(a.n, locale)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {topics.length > 0 && (
-          <section className="rounded-3xl border border-border bg-card p-3 shadow-soft">
-            <h2 className="mb-1 px-2 pt-1 text-sm font-semibold">{labels.topics}</h2>
-            <ul className="flex flex-col">
-              {topics.map((t) => (
-                <li key={t.slug}>
-                  <button
-                    type="button"
-                    onClick={() => apply({ cat: f.cat === t.slug ? null : t.slug }, { scroll: true })}
-                    aria-pressed={f.cat === t.slug}
-                    className={cn("flex w-full items-center justify-between rounded-xl px-2 py-2 text-left text-sm transition hover:bg-foreground/[0.05]", f.cat === t.slug && "bg-foreground/[0.06] font-semibold")}
-                  >
-                    {t.name}
-                    <span className="text-xs tabular-nums text-muted-foreground">{formatNumber(t.n, locale)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </aside>
     </div>
   );
 }

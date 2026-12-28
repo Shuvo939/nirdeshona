@@ -1,0 +1,110 @@
+import { cache, type ReactNode } from "react";
+
+import { CommunityFrame } from "@/components/social/frame";
+import Link from "@/components/ui/link";
+import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
+import { formatNumber, pick, type Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { browseQuotes, dailyQuote, quoteAuthors } from "@/lib/quotes/queries";
+import { href } from "@/lib/utils";
+
+import { QuoteStateProvider } from "./quote-state";
+import { quoteHref, quotesHref } from "./quote-item";
+import { TopicLinks } from "./topic-links";
+
+/** Topics with at least one quote, most first. Read once for a page. */
+export const quoteTopics = cache(async (locale: Locale) => {
+  const section = await getSection("quotes").catch(() => null);
+  if (!section?.isActive) return [];
+  const [categories, counts] = await Promise.all([getCategories(section.id), categoryCounts(section.id, section.kind, locale)]);
+  return categories.map((c) => ({ slug: c.slug, name: pick(c, "name", locale), n: counts.get(c.id) ?? 0 })).filter((c) => c.n > 0).sort((a, b) => b.n - a.n);
+});
+
+const card = "rounded-2xl border border-border bg-card p-4 shadow-soft";
+
+/**
+ * Every quotes page inside the community's frame: topics under the menu at the left; today's quote,
+ * popular quotes and authors at the right. `big`: today's quote already stands in the middle.
+ */
+export async function QuotesFrame({ locale, title, text, big, children }: { locale: Locale; title?: string; text?: string | null; big?: boolean; children: ReactNode }) {
+  const L = getDict(locale).quotes;
+  const [topics, daily, popular, authors] = await Promise.all([
+    quoteTopics(locale),
+    big ? null : dailyQuote(locale).catch(() => null),
+    browseQuotes({ locale, sort: "popular", limit: 4 }).catch(() => []),
+    quoteAuthors(locale, 8).catch(() => []),
+  ]);
+  const left = topics.length > 0 && (
+    <div className="border-t border-border pt-3">
+      <p className="mb-1 px-2.5 text-xs font-semibold text-muted-foreground">{L.topics}</p>
+      <TopicLinks locale={locale} topics={topics} />
+    </div>
+  );
+  const right = (
+    <>
+      {daily && (
+        <section className="hero-pattern rounded-2xl p-5 text-white shadow-soft">
+          <h2 className="text-sm font-semibold text-white/70">{L.daily}</h2>
+          <Link href={quoteHref(locale, daily)} className="mt-2 block">
+            <span lang={daily.locale} className="line-clamp-6 font-display text-lg leading-relaxed">
+              “{daily.text}”
+            </span>
+            <span className="mt-2 block text-sm text-white/75">{daily.author}</span>
+          </Link>
+        </section>
+      )}
+      {popular.length > 0 && (
+        <section className={card}>
+          <h2 className="mb-1 text-base font-semibold">{L.popularTitle}</h2>
+          <ul className="divide-y divide-border">
+            {popular.map((q) => (
+              <li key={q.id}>
+                <Link href={quoteHref(locale, q)} className="group block py-2.5">
+                  <span lang={q.locale} className="line-clamp-2 text-[15px] leading-relaxed group-hover:underline">
+                    {q.text}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{q.author}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {authors.length > 0 && (
+        <section className={card}>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold">{L.popularAuthors}</h2>
+            <Link href={href(locale, "/quotes/authors")} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+              {L.all}
+            </Link>
+          </div>
+          <ul className="-mx-2 flex flex-col gap-0.5">
+            {authors.map((a) => (
+              <li key={a.author}>
+                <Link href={quotesHref(locale, { author: a.author })} className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] transition hover:bg-foreground/[0.05]">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/[0.06] text-xs font-semibold">{a.author.trim().charAt(0)}</span>
+                  <span className="min-w-0 flex-1 truncate">{a.author}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">{formatNumber(a.n, locale)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+  return (
+    <CommunityFrame locale={locale} space="quotes" left={left} right={right}>
+      <QuoteStateProvider loginHref={href(locale, "/login")}>
+        {title && (
+          <header className={`mb-2 sm:mb-4 ${card} sm:p-5`}>
+            <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
+            {text && <p className="mt-1 text-sm text-muted-foreground">{text}</p>}
+          </header>
+        )}
+        {children}
+      </QuoteStateProvider>
+    </CommunityFrame>
+  );
+}
+

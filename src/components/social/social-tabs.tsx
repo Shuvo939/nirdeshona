@@ -3,30 +3,27 @@
 import { TAB_DEST } from "@/components/account/catalog";
 
 
-import { BookOpenText, type LucideIcon } from "@/components/icons";
+import { BookOpenText, FolderOpen, Quote, Sparkles, UsersRound, type LucideIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
 import { CommunityIcon, FeedIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";
 import { cn, href } from "@/lib/utils";
 
-import { SOCIAL_TABS, stripLocale, type SocialTabKey } from "./nav";
+import { activeTab, SPACES, stripLocale, type SocialSpace, type SocialTabKey, type TabLabels } from "./nav";
 
-export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, groups: CommunityIcon, blog: BookOpenText };
+export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, groups: CommunityIcon, blog: BookOpenText, quotesHome: Sparkles, quotesAll: Quote, quoteAuthors: UsersRound, quoteSets: FolderOpen };
 
-type Labels = Record<SocialTabKey, string>;
+type Labels = TabLabels;
 
-function useActive(): SocialTabKey | null {
-  const path = stripLocale(usePathname());
-  return SOCIAL_TABS.find((t) => t.match(path))?.key ?? null;
-}
+const useActive = (space: SocialSpace) => activeTab(space, stripLocale(usePathname()));
 
-/** Desktop: icon tabs in the middle of the community header, with an underline on the active one. */
-export function SocialTabs({ locale, labels }: { locale: string; labels: Labels }) {
-  const active = useActive();
+/** Desktop: icon tabs in the middle of the header, with an underline on the active one. */
+export function SocialTabs({ locale, labels, name, space = "community" }: { locale: string; labels: Labels; name: string; space?: SocialSpace }) {
+  const active = useActive(space);
   return (
-    <nav aria-label={labels.feed} className="flex h-full items-stretch gap-1">
-      {SOCIAL_TABS.map((t) => {
+    <nav aria-label={name} className="flex h-full items-stretch gap-1">
+      {SPACES[space].shown.map((t) => {
         const Ico = TAB_ICONS[t.key];
         const on = active === t.key;
         return (
@@ -53,14 +50,15 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
  * Phones, on the community's own lists (home, groups, the blog and its topics): the sections as a slim
  * row under the header; a single post or article has none. The bottom bar is the site's own.
  */
-export function SocialSubnav({ locale, labels, inline = false }: { locale: string; labels: Labels; inline?: boolean }) {
+export function SocialSubnav({ locale, labels, name, space = "community", inline = false }: { locale: string; labels: Labels; name: string; space?: SocialSpace; inline?: boolean }) {
   const path = stripLocale(usePathname());
   // On the community home the row sits under the composer (rendered there with `inline`), not in the header.
   if (path === "/community" && !inline) return null;
   if (!path.startsWith("/community") && path.split("/").length > 3) return null;
-  const items = SOCIAL_TABS.map((t) => ({ key: t.key, href: t.href, label: labels[t.key], on: t.match(path) }));
+  const active = activeTab(space, path);
+  const items = SPACES[space].shown.map((t) => ({ key: t.key, href: t.href, label: labels[t.key], on: t.key === active }));
   return (
-    <nav aria-label={labels.feed} data-header-subnav={inline ? undefined : ""} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
+    <nav aria-label={name} data-header-subnav={inline ? undefined : ""} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
       {items.map((x) => (
         <Link
           key={x.key}
@@ -75,12 +73,12 @@ export function SocialSubnav({ locale, labels, inline = false }: { locale: strin
   );
 }
 
-/** The side menu's community links, highlighted like the tabs. */
-export function SocialSideLinks({ locale, labels, chips }: { locale: string; labels: Labels; chips: string[] }) {
-  const active = useActive();
+/** The side menu's own links, highlighted like the tabs. */
+export function SocialSideLinks({ locale, labels, chips, space = "community" }: { locale: string; labels: Labels; chips: string[]; space?: SocialSpace }) {
+  const active = useActive(space);
   return (
     <>
-      {SOCIAL_TABS.map((t, i) => {
+      {SPACES[space].shown.map((t, i) => {
         const Ico = TAB_ICONS[t.key];
         const on = active === t.key;
         return (
@@ -101,10 +99,10 @@ export function SocialSideLinks({ locale, labels, chips }: { locale: string; lab
   );
 }
 
-/** The section name beside the logo: one name for the groups and the blog. */
-export function SocialName({ locale, name }: { locale: string; name: string }) {
+/** The section name beside the logo: one name for the groups and the blog, another for the quotes. */
+export function SocialName({ locale, name, space = "community" }: { locale: string; name: string; space?: SocialSpace }) {
   return (
-    <Link href={href(locale, "/community")} className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex">
+    <Link href={href(locale, SPACES[space].home)} className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex">
       {name}
     </Link>
   );

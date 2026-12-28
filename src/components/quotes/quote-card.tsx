@@ -150,7 +150,7 @@ export function QuoteCard({
         )}
       </div>
       <Link href={quoteHref(locale, q)} className="mt-3 block flex-1">
-        <blockquote lang={q.locale} className={cn("font-display text-[1.15rem] leading-[1.75] sm:text-xl sm:leading-[1.75]", clamp && "line-clamp-5")}>
+        <blockquote lang={q.locale} className={cn("font-display text-[1.15rem] leading-[1.75] sm:text-[1.35rem] sm:leading-[1.75]", clamp && "line-clamp-5")}>
           {q.text}
         </blockquote>
       </Link>

@@ -9,7 +9,6 @@ import { Fragment, type ReactNode } from "react";
 
 import PublicHome from "@/app/[lang]/(site)/(home)/page";
 import { AdSlot } from "@/components/ads/ad-slot";
-import { DashShortcuts } from "@/components/dashboard/dash-shortcuts";
 import { ArticleRow } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
 import { GuidedTour } from "@/components/help/guided-tour";
@@ -584,14 +583,12 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       </span>
     </Link>
   ));
-  const shortcutsBlock = <DashShortcuts key="shortcuts" variant="card" locale={locale} labels={t.custom.items} title={t.dshell.shortcuts} edit={t.dshell.editShortcuts} empty={t.dshell.noShortcuts} />;
 
   // Each member arranges their home (Customise → My home); the default order suits who they are:
   // students their goal and space first, readers reading first, teachers their tools first.
   const kind = type === "general" ? "general" : type === "teacher" || teacher ? "teacher" : "student";
   const parts: Record<HomeBlock, ReactNode> = {
     goal: goalBlock,
-    shortcuts: shortcutsBlock,
     space: spaceBlock || levelSetup,
     exams: (weakBlock || examsBlock) && (
       <div className="flex flex-col gap-2 sm:gap-5">
