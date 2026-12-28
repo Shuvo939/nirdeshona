@@ -24,7 +24,7 @@ function lines(ctx: CanvasRenderingContext2D, text: string, max: number): string
   return out;
 }
 
-export async function quoteImage(q: { text: string; author: string; source: string | null }, brand: { name: string; url: string }, dark: boolean): Promise<Blob | null> {
+export async function quoteImage(q: { text: string; author: string; source: string | null }, brand: { name: string; url: string }, dark: boolean, note: string | null = null): Promise<Blob | null> {
   const family = `"Hind Siliguri", system-ui, sans-serif`;
   try {
     await Promise.all([document.fonts.load(`700 60px "Hind Siliguri"`, q.text), document.fonts.load(`500 36px "Hind Siliguri"`, q.author)]);
@@ -66,7 +66,7 @@ export async function quoteImage(q: { text: string; author: string; source: stri
   // Fit the quote: the largest size whose lines fit the space between the header and the footer.
   const areaTop = PAD + 60;
   const areaBottom = H - PAD - 110;
-  const authorH = q.source ? 110 : 70;
+  const authorH = 70 + (q.source ? 40 : 0) + (note ? 44 : 0);
   let size = 84;
   let ls: string[] = [];
   for (; size >= 30; size -= 2) {
@@ -105,6 +105,12 @@ export async function quoteImage(q: { text: string; author: string; source: stri
     ctx.fillStyle = soft;
     ctx.font = `400 32px ${family}`;
     ctx.fillText(q.source.length > 48 ? `${q.source.slice(0, 47)}…` : q.source, PAD + 76, y + 50);
+  }
+  // A picture travels without the page: an unsure source is said on it too.
+  if (note) {
+    ctx.fillStyle = soft;
+    ctx.font = `400 28px ${family}`;
+    ctx.fillText(note, PAD + 76, y + (q.source ? 94 : 50));
   }
 
   // Footer.

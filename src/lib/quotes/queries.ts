@@ -3,12 +3,13 @@ import "server-only";
 import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { categories, quoteLikes, quoteSaves, quotes } from "@/lib/db/schema";
+import { categories, quoteAuthorFollows, quoteAuthors as people, quoteLikes, quoteSaves, quotes, quoteTags } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
  * Reads and toggles for the quotes (বাণী) section: browsing with filters, one quote with its
- * neighbours, likes and saves. Only published quotes in the page's language are ever shown.
+ * neighbours, likes and saves, and the people who said them. Published quotes of both languages are shown,
+ * the page's own language first; an author is named in the page's language when that name is known.
  */
 
 export type QuoteSort = "latest" | "popular" | "random";
@@ -17,7 +18,10 @@ export type QuoteItem = {
   id: string;
   text: string;
   author: string;
+  /** The author's page; null while a quote isn't tied to one. */
+  authorSlug: string | null;
   source: string | null;
+  sourceState: "checked" | "unsure";
   locale: string;
   createdAt: string;
   categorySlug: string | null;
@@ -28,23 +32,47 @@ export type QuoteItem = {
 
 const likesOf = sql<number>`(select count(*)::int from quote_likes ql where ql.quote_id = ${quotes.id})`;
 
-const cols = {
+const nameIn = (locale: string) => (locale === "en" ? sql<string>`coalesce(nullif(${people.nameEn}, ''), ${quotes.author})` : sql<string>`coalesce(nullif(${people.nameBn}, ''), ${quotes.author})`);
+
+const cols = (locale: string) => ({
   id: quotes.id,
   text: quotes.text,
-  author: quotes.author,
+  author: nameIn(locale),
+  authorSlug: people.slug,
   source: quotes.source,
+  sourceState: quotes.sourceState,
   locale: quotes.locale,
   createdAt: quotes.createdAt,
   categorySlug: categories.slug,
   categoryNameBn: categories.nameBn,
   categoryNameEn: categories.nameEn,
   likes: likesOf,
+});
+
+/** What only a quote's own page shows. */
+export type QuoteMore = {
+  authorId: string | null;
+  context: string | null;
+  meaning: string | null;
+  original: string | null;
+  translator: string | null;
+  tags: { slug: string; bn: string; en: string }[];
 };
 
 type Row = Omit<QuoteItem, "createdAt"> & { createdAt: Date };
 const plain = (r: Row): QuoteItem => ({ ...r, createdAt: r.createdAt.toISOString() });
 
-const shown = (locale: Locale) => and(eq(quotes.status, "published"), eq(quotes.locale, locale));
+const shown = eq(quotes.status, "published");
+/** The page's own language first. */
+const ownFirst = (locale: string) => sql`case when ${quotes.locale} = ${locale} then 0 else 1 end`;
+
+const base = (locale: string) =>
+  db
+    .select(cols(locale))
+    .from(quotes)
+    .leftJoin(categories, eq(categories.id, quotes.categoryId))
+    .leftJoin(people, eq(people.id, quotes.authorId))
+    .$dynamic();
 
 /** Escapes LIKE wildcards so a search for "100%" finds the text, not everything. */
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -53,7 +81,11 @@ export async function browseQuotes(opts: {
   locale: Locale;
   sort: QuoteSort;
   categorySlug?: string;
+  /** An author's address, or a name as older links have it. */
   author?: string;
+  tag?: string;
+  /** Only quotes written in this language. */
+  lang?: Locale;
   q?: string;
   /** Keeps the random order stable while the reader pages through it. */
   seed?: string;
@@ -61,10 +93,12 @@ export async function browseQuotes(opts: {
   offset?: number;
 }): Promise<QuoteItem[]> {
   const where = and(
-    shown(opts.locale),
+    shown,
+    opts.lang ? eq(quotes.locale, opts.lang) : undefined,
+    opts.tag ? sql`${opts.tag} = any(${quotes.tags})` : undefined,
     opts.categorySlug ? eq(categories.slug, opts.categorySlug) : undefined,
-    opts.author ? eq(quotes.author, opts.author) : undefined,
-    opts.q ? or(ilike(quotes.text, like(opts.q)), ilike(quotes.author, like(opts.q)), ilike(quotes.source, like(opts.q))) : undefined,
+    opts.author ? or(eq(people.slug, opts.author), eq(quotes.author, opts.author), eq(people.nameBn, opts.author), eq(people.nameEn, opts.author)) : undefined,
+    opts.q ? or(ilike(quotes.text, like(opts.q)), ilike(quotes.author, like(opts.q)), ilike(quotes.source, like(opts.q)), ilike(people.nameBn, like(opts.q)), ilike(people.nameEn, like(opts.q))) : undefined,
   );
   const order =
     opts.sort === "popular"
@@ -72,72 +106,118 @@ export async function browseQuotes(opts: {
       : opts.sort === "random"
         ? [sql`md5(${quotes.id}::text || ${opts.seed ?? "nd"})`]
         : [desc(quotes.createdAt), desc(quotes.id)];
-  const rows = await db
-    .select(cols)
-    .from(quotes)
-    .leftJoin(categories, eq(categories.id, quotes.categoryId))
+  const rows = await base(opts.locale)
     .where(where)
-    .orderBy(...order)
+    .orderBy(ownFirst(opts.locale), ...order)
     .limit(opts.limit)
     .offset(opts.offset ?? 0);
   return rows.map(plain);
 }
 
-export async function getQuote(locale: Locale, id: string): Promise<QuoteItem | null> {
+export async function getQuote(locale: Locale, id: string): Promise<(QuoteItem & QuoteMore) | null> {
   const [r] = await db
-    .select(cols)
+    .select({
+      ...cols(locale),
+      authorId: quotes.authorId,
+      context: quotes.context,
+      meaning: quotes.meaning,
+      original: quotes.original,
+      translator: quotes.translator,
+      tags: sql<QuoteMore["tags"]>`coalesce((select json_agg(json_build_object('slug', t.slug, 'bn', t.name_bn, 'en', t.name_en) order by t.name_en) from quote_tags t where t.slug = any(${quotes.tags})), '[]'::json)`,
+    })
     .from(quotes)
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
-    .where(and(shown(locale), eq(quotes.id, id)))
+    .leftJoin(people, eq(people.id, quotes.authorId))
+    .where(and(shown, eq(quotes.id, id)))
     .limit(1);
-  return r ? plain(r) : null;
+  return r ? { ...r, createdAt: r.createdAt.toISOString() } : null;
 }
 
-/** Same author first, then the same topic, newest first; never the quote itself. */
-export async function relatedQuotes(locale: Locale, q: QuoteItem, limit = 10): Promise<QuoteItem[]> {
-  const rows = await db
-    .select(cols)
-    .from(quotes)
-    .leftJoin(categories, eq(categories.id, quotes.categoryId))
-    .where(and(shown(locale), ne(quotes.id, q.id), or(eq(quotes.author, q.author), q.categorySlug ? eq(categories.slug, q.categorySlug) : undefined)))
-    .orderBy(sql`case when ${quotes.author} = ${q.author} then 0 else 1 end`, desc(quotes.createdAt))
+/** Same author first, then the same topic, the page's language first; never the quote itself. */
+export async function relatedQuotes(locale: Locale, q: QuoteItem & Pick<QuoteMore, "authorId">, limit = 10): Promise<QuoteItem[]> {
+  const same = q.authorId ? eq(quotes.authorId, q.authorId) : eq(quotes.author, q.author);
+  const rows = await base(locale)
+    .where(and(shown, ne(quotes.id, q.id), or(same, q.categorySlug ? eq(categories.slug, q.categorySlug) : undefined)))
+    .orderBy(sql`case when ${same} then 0 else 1 end`, ownFirst(locale), desc(quotes.createdAt))
     .limit(limit);
   return rows.map(plain);
 }
 
-/** The quote of the day: changes once a day, the same for everyone. */
+/** The quote of the day: changes once a day, the same for everyone. In the page's language, unless there is none. */
 export async function dailyQuote(locale: Locale): Promise<QuoteItem | null> {
-  const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from ${quotes} where ${quotes.status} = 'published' and ${quotes.locale} = ${locale}`);
+  const [{ own, n }] = await db.execute<{ own: number; n: number }>(sql`select count(*) filter (where ${quotes.locale} = ${locale})::int as own, count(*)::int as n from ${quotes} where ${quotes.status} = 'published'`);
   if (!n) return null;
   const day = Math.floor(Date.now() / 86_400_000);
-  const [r] = await db
-    .select(cols)
-    .from(quotes)
-    .leftJoin(categories, eq(categories.id, quotes.categoryId))
-    .where(shown(locale))
+  const [r] = await base(locale)
+    .where(and(shown, own ? eq(quotes.locale, locale) : undefined))
     .orderBy(asc(quotes.createdAt), asc(quotes.id))
-    .offset(day % n)
+    .offset(day % (own || n))
     .limit(1);
   return r ? plain(r) : null;
 }
 
-/** Authors with the most quotes, for the filter list. */
-export async function quoteAuthors(locale: Locale, limit = 12) {
+/** An author in a list. `other`: every other spelling, so a search finds them by any. */
+export type AuthorRow = { slug: string; author: string; other: string; photo: string | null; n: number };
+
+/** Authors with the most quotes first. */
+export async function quoteAuthors(locale: Locale, limit = 12): Promise<AuthorRow[]> {
+  const name = locale === "en" ? sql<string>`coalesce(nullif(${people.nameEn}, ''), ${people.nameBn})` : sql<string>`coalesce(nullif(${people.nameBn}, ''), ${people.nameEn})`;
   return db
-    .select({ author: quotes.author, n: sql<number>`count(*)::int` })
-    .from(quotes)
-    .where(shown(locale))
-    .groupBy(quotes.author)
-    .orderBy(desc(sql`count(*)`), asc(quotes.author))
+    .select({ slug: people.slug, author: name, other: sql<string>`concat_ws(' ', ${people.nameBn}, ${people.nameEn}, array_to_string(${people.aliases}, ' '))`, photo: people.photoUrl, n: sql<number>`count(${quotes.id})::int` })
+    .from(people)
+    .innerJoin(quotes, and(eq(quotes.authorId, people.id), shown))
+    .groupBy(people.id)
+    .orderBy(desc(sql`count(${quotes.id})`), asc(name))
     .limit(limit);
 }
 
-export async function quoteTotals(locale: Locale) {
-  const [r] = await db
-    .select({ quotes: sql<number>`count(*)::int`, authors: sql<number>`count(distinct ${quotes.author})::int` })
-    .from(quotes)
-    .where(shown(locale));
-  return r ?? { quotes: 0, authors: 0 };
+export type Author = typeof people.$inferSelect & { quotes: number; followers: number };
+
+/** One author by address; `moved` when two spellings became one. */
+export async function getAuthor(slug: string): Promise<{ author: Author } | { moved: string } | null> {
+  const [a] = await db
+    // The table is spelled out: with one table drizzle writes a bare "id", which would mean the inner row.
+    .select({
+      a: people,
+      n: sql<number>`(select count(*)::int from quotes q where q.author_id = quote_authors.id and q.status = 'published')`,
+      f: sql<number>`(select count(*)::int from quote_author_follows f where f.author_id = quote_authors.id)`,
+    })
+    .from(people)
+    .where(eq(people.slug, slug))
+    .limit(1);
+  if (!a) return null;
+  if (a.a.mergedInto) {
+    const [to] = await db.select({ slug: people.slug }).from(people).where(eq(people.id, a.a.mergedInto)).limit(1);
+    return to ? { moved: to.slug } : null;
+  }
+  return { author: { ...a.a, quotes: a.n, followers: a.f } };
+}
+
+/** Authors with a birth or death day on one of these days ("MM-DD"), most quoted first. */
+export async function authorsByDay(days: string[]) {
+  return db
+    .select({ slug: people.slug, nameBn: people.nameBn, nameEn: people.nameEn, photo: people.photoUrl, bornYear: people.bornYear, bornDay: people.bornDay, diedYear: people.diedYear, diedDay: people.diedDay })
+    .from(people)
+    .innerJoin(quotes, and(eq(quotes.authorId, people.id), shown))
+    .where(or(inArray(people.bornDay, days), inArray(people.diedDay, days)))
+    .groupBy(people.id)
+    .orderBy(desc(sql`count(${quotes.id})`))
+    .limit(24);
+}
+
+export async function followsAuthor(userId: string, slug: string): Promise<boolean> {
+  const [r] = await db.select({ id: people.id }).from(quoteAuthorFollows).innerJoin(people, eq(people.id, quoteAuthorFollows.authorId)).where(and(eq(quoteAuthorFollows.userId, userId), eq(people.slug, slug))).limit(1);
+  return !!r;
+}
+
+/** Follows or unfollows; the number of followers after it, or null for an unknown author. */
+export async function followAuthor(userId: string, slug: string, on: boolean): Promise<number | null> {
+  const [a] = await db.select({ id: people.id }).from(people).where(eq(people.slug, slug)).limit(1);
+  if (!a) return null;
+  if (on) await db.insert(quoteAuthorFollows).values({ authorId: a.id, userId }).onConflictDoNothing();
+  else await db.delete(quoteAuthorFollows).where(and(eq(quoteAuthorFollows.authorId, a.id), eq(quoteAuthorFollows.userId, userId)));
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(quoteAuthorFollows).where(eq(quoteAuthorFollows.authorId, a.id));
+  return n;
 }
 
 /** Which of these quotes the reader liked or saved. */
@@ -166,15 +246,26 @@ export async function toggleQuote(userId: string, quoteId: string, action: "like
 }
 
 /** The reader's saved quotes, newest save first (any language). */
-export async function savedQuotes(userId: string, limit = 12, offset = 0): Promise<QuoteItem[]> {
+export async function savedQuotes(userId: string, limit = 12, offset = 0, locale: string = "bn"): Promise<QuoteItem[]> {
   const rows = await db
-    .select(cols)
+    .select(cols(locale))
     .from(quoteSaves)
     .innerJoin(quotes, eq(quotes.id, quoteSaves.quoteId))
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
+    .leftJoin(people, eq(people.id, quotes.authorId))
     .where(and(eq(quoteSaves.userId, userId), eq(quotes.status, "published")))
     .orderBy(desc(quoteSaves.createdAt), desc(quoteSaves.quoteId))
     .limit(limit)
     .offset(offset);
   return rows.map(plain);
+}
+
+/** Every tag, named in the page's language. */
+export async function quoteTagNames(locale: Locale) {
+  return db.select({ slug: quoteTags.slug, name: locale === "en" ? quoteTags.nameEn : quoteTags.nameBn }).from(quoteTags).orderBy(asc(quoteTags.slug));
+}
+
+/** Authors with published quotes, for the sitemap. */
+export async function authorAddresses() {
+  return db.selectDistinct({ slug: people.slug, updatedAt: people.updatedAt }).from(people).innerJoin(quotes, and(eq(quotes.authorId, people.id), shown)).limit(5000);
 }

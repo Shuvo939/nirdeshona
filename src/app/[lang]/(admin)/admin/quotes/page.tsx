@@ -9,6 +9,7 @@ import { requireRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { quotes } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { quoteAuthors, quoteTagNames } from "@/lib/quotes/queries";
 import { isLocale } from "@/lib/i18n/config";
 import { VoiceButton } from "@/components/ui/voice-button";
 
@@ -22,10 +23,12 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
   const q = sp(s, "q");
   const editId = sp(s, "edit");
   const page = pageOf(s);
-  const [{ rows, hasNext }, sections, editing] = await Promise.all([
+  const [{ rows, hasNext }, sections, editing, tags, authors] = await Promise.all([
     listQuotesAdmin(q, page),
     sectionsWithCategories(),
     editId && /^[0-9a-f-]{36}$/.test(editId) ? db.select().from(quotes).where(eq(quotes.id, editId)).then((r) => r[0]) : undefined,
+    quoteTagNames("en"),
+    quoteAuthors(lang, 1000),
   ]);
   const cats = sections.find((x) => x.slug === "quotes")?.categories ?? [];
   const base = `/${lang}/admin/quotes`;
@@ -34,7 +37,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
       <AdminHeader title="Quotes (বাণী)" />
       <Card className="mb-6">
         <h2 className="mb-3 font-semibold">{editing ? "Edit quote" : "Add a quote"}</h2>
-        <QuoteForm key={editing?.id ?? "new"} categories={cats} quote={editing} base={base} />
+        <QuoteForm key={editing?.id ?? "new"} categories={cats} tags={tags} authors={[...new Set(authors.map((a) => a.author))]} quote={editing} base={base} />
       </Card>
       <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Search text or author" className={input} />
       <VoiceButton /><button className={btnGhost}>Search</button></form>

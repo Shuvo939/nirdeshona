@@ -3,9 +3,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Quote } from "@/components/icons";
 
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
-import { categoryName, quotesHref } from "@/components/quotes/quote-item";
+import { authorHref, categoryName, quotesHref } from "@/components/quotes/quote-item";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
 import { ShareLinks } from "@/components/quotes/share-links";
+import { SourceLine } from "@/components/quotes/source-line";
 import Link from "@/components/ui/link";
 import { site } from "@/config/site";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -25,11 +26,12 @@ async function load(lang: string, id: string) {
 const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 export async function quoteMetadata(lang: string, id: string): Promise<Metadata> {
-  const { locale, q } = await load(lang, id);
+  const { q } = await load(lang, id);
   return {
     title: `“${short(q.text, 60)}” — ${q.author}`,
     description: short(q.text, 200),
-    alternates: { canonical: `/${locale}/quotes/${q.categorySlug ?? "general"}/${q.id}` },
+    // The same quote opens in both languages; search engines keep the one it is written in.
+    alternates: { canonical: `/${q.locale}/quotes/${q.categorySlug ?? "general"}/${q.id}` },
     openGraph: { type: "article", title: `“${short(q.text, 90)}” — ${q.author}`, description: q.source ?? undefined },
   };
 }
@@ -41,8 +43,9 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
   const t = getDict(locale);
   const L = t.quotes;
   const related = await relatedQuotes(locale, q, 16).catch(() => []);
-  const byAuthor = related.filter((r) => r.author === q.author);
-  const onTopic = related.filter((r) => r.author !== q.author);
+  const same = (r: { author: string; authorSlug: string | null }) => (q.authorSlug ? r.authorSlug === q.authorSlug : r.author === q.author);
+  const byAuthor = related.filter((r) => same(r));
+  const onTopic = related.filter((r) => !same(r));
   const cat = categoryName(q, locale);
   const path = `/${locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`;
 
@@ -73,19 +76,48 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
           <figcaption className="mt-6 flex items-center gap-3">
             <span className="h-px w-8 bg-accent" aria-hidden />
             <span>
-              <Link href={quotesHref(locale, { author: q.author })} className="font-semibold hover:underline">
+              <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
                 {q.author}
               </Link>
-              {q.source && <span className="block text-sm text-muted-foreground">{q.source}</span>}
+              <SourceLine q={q} labels={L} full />
+              {q.translator && <span className="mt-0.5 block text-xs text-muted-foreground">{L.translator}: {q.translator}</span>}
             </span>
           </figcaption>
+          {(q.meaning || q.context || q.original) && (
+            <dl className="mt-6 flex flex-col gap-4 rounded-2xl bg-foreground/[0.03] p-4 text-[15px] leading-relaxed sm:p-5" lang={q.locale}>
+              {[
+                { k: L.meaning, v: q.meaning },
+                { k: L.context, v: q.context },
+                { k: L.original, v: q.original },
+              ].map(
+                (x) =>
+                  x.v && (
+                    <div key={x.k}>
+                      <dt lang={locale} className="text-xs font-semibold text-muted-foreground">{x.k}</dt>
+                      <dd className="mt-0.5 whitespace-pre-line">{x.v}</dd>
+                    </div>
+                  ),
+              )}
+            </dl>
+          )}
+          {q.tags.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {q.tags.map((x) => (
+                <li key={x.slug}>
+                  <Link href={href(locale, `/quotes/all?tag=${x.slug}`)} className="inline-flex h-8 items-center rounded-full bg-foreground/[0.05] px-3 text-sm font-medium text-foreground/80 transition hover:bg-foreground/10">
+                    #{locale === "en" ? x.en : x.bn}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-6 flex flex-col gap-3 border-t border-border pt-3">
             <QuoteActions q={q} locale={locale} labels={L} open={false} wide />
             <ShareLinks url={`${site.url}${path}`} text={`“${short(q.text, 200)}” — ${q.author}`} labels={{ copyLink: L.copyLink, linkCopied: L.linkCopied }} />
           </div>
         </figure>
         {[
-          { key: "author", title: L.byAuthor.replace("{author}", q.author), all: quotesHref(locale, { author: q.author }), list: byAuthor.slice(0, 4) },
+          { key: "author", title: L.byAuthor.replace("{author}", q.author), all: authorHref(locale, q), list: byAuthor.slice(0, 4) },
           { key: "topic", title: L.related, all: quotesHref(locale, { cat: q.categorySlug }), list: onTopic.slice(0, 6) },
         ].map(
           (x) =>

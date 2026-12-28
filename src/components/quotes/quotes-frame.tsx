@@ -5,11 +5,13 @@ import Link from "@/components/ui/link";
 import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
 import { formatNumber, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { browseQuotes, dailyQuote, quoteAuthors } from "@/lib/quotes/queries";
+import { authorsByDay, browseQuotes, dailyQuote, quoteAuthors } from "@/lib/quotes/queries";
 import { href } from "@/lib/utils";
 
 import { QuoteStateProvider } from "./quote-state";
-import { quoteHref, quotesHref } from "./quote-item";
+import { AuthorFace } from "./author-face";
+import { AuthorsToday } from "./authors-today";
+import { quoteHref } from "./quote-item";
 import { TopicLinks } from "./topic-links";
 
 /** Topics with at least one quote, most first. Read once for a page. */
@@ -20,6 +22,9 @@ export const quoteTopics = cache(async (locale: Locale) => {
   return categories.map((c) => ({ slug: c.slug, name: pick(c, "name", locale), n: counts.get(c.id) ?? 0 })).filter((c) => c.n > 0).sort((a, b) => b.n - a.n);
 });
 
+/** Yesterday and the next eight days in Dhaka, as "MM-DD". */
+const nearDays = () => Array.from({ length: 10 }, (_, i) => new Date(new Date().getTime() + 6 * 3_600_000 + (i - 1) * 86_400_000).toISOString().slice(5, 10));
+
 const card = "rounded-2xl border border-border bg-card p-4 shadow-soft";
 
 /**
@@ -28,11 +33,13 @@ const card = "rounded-2xl border border-border bg-card p-4 shadow-soft";
  */
 export async function QuotesFrame({ locale, title, text, big, children }: { locale: Locale; title?: string; text?: string | null; big?: boolean; children: ReactNode }) {
   const L = getDict(locale).quotes;
-  const [topics, daily, popular, authors] = await Promise.all([
+  // The page may be a day or more old when it is read: the browser picks today out of the coming days.
+  const [topics, daily, popular, authors, days] = await Promise.all([
     quoteTopics(locale),
     big ? null : dailyQuote(locale).catch(() => null),
     browseQuotes({ locale, sort: "popular", limit: 4 }).catch(() => []),
     quoteAuthors(locale, 8).catch(() => []),
+    authorsByDay(nearDays()).catch(() => []),
   ]);
   const left = topics.length > 0 && (
     <div className="border-t border-border pt-3">
@@ -53,6 +60,7 @@ export async function QuotesFrame({ locale, title, text, big, children }: { loca
           </Link>
         </section>
       )}
+      <AuthorsToday locale={locale} authors={days} labels={L} />
       {popular.length > 0 && (
         <section className={card}>
           <h2 className="mb-1 text-base font-semibold">{L.popularTitle}</h2>
@@ -80,9 +88,9 @@ export async function QuotesFrame({ locale, title, text, big, children }: { loca
           </div>
           <ul className="-mx-2 flex flex-col gap-0.5">
             {authors.map((a) => (
-              <li key={a.author}>
-                <Link href={quotesHref(locale, { author: a.author })} className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] transition hover:bg-foreground/[0.05]">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/[0.06] text-xs font-semibold">{a.author.trim().charAt(0)}</span>
+              <li key={a.slug}>
+                <Link href={href(locale, `/quotes/authors/${a.slug}`)} className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] transition hover:bg-foreground/[0.05]">
+                  <AuthorFace name={a.author} photo={a.photo} className="size-8 text-xs" />
                   <span className="min-w-0 flex-1 truncate">{a.author}</span>
                   <span className="text-xs tabular-nums text-muted-foreground">{formatNumber(a.n, locale)}</span>
                 </Link>

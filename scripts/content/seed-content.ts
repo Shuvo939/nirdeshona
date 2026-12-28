@@ -20,6 +20,7 @@ import { PRACTICE } from "./articles-practice";
 import { COURSES } from "./courses";
 import { EXAMS, type SeedQuestion } from "./exams";
 import { EXERCISES } from "./exercises";
+import { seedQuoteAuthors } from "./quote-authors";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { seedBlogBatch } from "./blog/seed-blog";
 import { syncIctCourse } from "./ict-course";
@@ -284,6 +285,7 @@ export async function seedContent(db: DB) {
   await articles(db, owner?.id ?? null);
   await seedBlogBatch(db, owner?.id ?? null);
   await quotes(db);
+  await seedQuoteAuthors(db);
   await documents(db);
   await exams(db, owner?.id ?? null);
   await packs(db, owner?.id ?? null);

@@ -376,6 +376,56 @@ export const documents = pgTable(
   (t) => [index().on(t.categoryId, t.status)],
 );
 
+/** Someone whose words are in the quotes. Quotes keep the name as it was typed (`quotes.author`) too. */
+export const quoteAuthors = pgTable(
+  "quote_authors",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** The page's address: /quotes/authors/<slug>. */
+    slug: text().notNull().unique(),
+    nameBn: text().notNull().default(""),
+    nameEn: text().notNull().default(""),
+    /** Other spellings that mean the same person (lib/quotes/authors.ts compares them). */
+    aliases: text().array().notNull().default(sql`'{}'::text[]`),
+    bioBn: text(),
+    bioEn: text(),
+    /** Years; negative is BC. The day is "MM-DD" and only there when it is known. */
+    bornYear: integer(),
+    bornDay: text(),
+    diedYear: integer(),
+    diedDay: text(),
+    /** Only a picture whose licence is known; without one the first letter stands in. */
+    photoUrl: text(),
+    photoCredit: text(),
+    /** A spelling that turned out to be someone already here: its address leads to that author. */
+    mergedInto: uuid(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.bornDay), index().on(t.diedDay)],
+);
+
+export const quoteAuthorFollows = pgTable(
+  "quote_author_follows",
+  {
+    authorId: uuid()
+      .notNull()
+      .references(() => quoteAuthors.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.authorId, t.userId] }), index().on(t.userId)],
+);
+
+/** What a quote is about, beside its one main topic (courage, friendship). `quotes.tags` holds the slugs. */
+export const quoteTags = pgTable("quote_tags", {
+  slug: text().primaryKey(),
+  nameBn: text().notNull(),
+  nameEn: text().notNull(),
+});
+
 /** /quotes — বাণী, উক্তি, কবিতার পঙক্তি. */
 export const quotes = pgTable(
   "quotes",
@@ -386,6 +436,15 @@ export const quotes = pgTable(
     text: text().notNull(),
     author: text().notNull(),
     source: text(),
+    authorId: uuid().references(() => quoteAuthors.id, { onDelete: "set null" }),
+    tags: text().array().notNull().default(sql`'{}'::text[]`),
+    /** "checked": someone found it in the source itself; "unsure": widely repeated, and shown so. */
+    sourceState: text().$type<"checked" | "unsure">().notNull().default("unsure"),
+    /** Optional: when and why it was said, what it means in plain words, the original and who translated it. */
+    context: text(),
+    meaning: text(),
+    original: text(),
+    translator: text(),
     status: publishStatus().notNull().default("draft"),
     // Recycle bin (lib/trash): set when moved to the bin; the row is archived meanwhile and
     // trashedFrom keeps its status to put back on restore. Purged after 30 days.
@@ -394,7 +453,7 @@ export const quotes = pgTable(
     trashedFrom: publishStatus(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.locale, t.status)],
+  (t) => [index().on(t.locale, t.status), index().on(t.authorId)],
 );
 
 /** A reader's like on a quote (one per reader). */

@@ -3,7 +3,7 @@
 import { Dices, Flame, Loader2, Search, Sparkles, X } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { QuoteCard } from "./quote-card";
@@ -11,7 +11,7 @@ import type { QuoteLabels, QuoteView } from "./quote-item";
 import { VoiceButton } from "@/components/ui/voice-button";
 
 type Sort = "latest" | "popular" | "random";
-type Filters = { sort: Sort; cat: string | null; author: string | null; q: string };
+type Filters = { sort: Sort; cat: string | null; author: string | null; tag: string | null; lang: Locale | null; q: string };
 
 const SORTS: { key: Sort; Icon: typeof Sparkles }[] = [
   { key: "latest", Icon: Sparkles },
@@ -33,7 +33,9 @@ export function QuotesExplorer({
   initialMore,
   initialCat,
   topics,
+  tags = [],
   authors,
+  of,
   labels,
 }: {
   locale: Locale;
@@ -45,10 +47,13 @@ export function QuotesExplorer({
   initialMore: boolean;
   initialCat: string | null;
   topics: { slug: string; name: string; n: number }[];
-  authors: { author: string; n: number }[];
+  tags?: { slug: string; name: string }[];
+  authors: { slug: string; author: string; n: number }[];
+  /** On an author's own page: only their quotes. */
+  of?: string;
   labels: QuoteLabels;
 }) {
-  const [f, setF] = useState<Filters>({ sort: home ? "random" : "latest", cat: initialCat, author: null, q: "" });
+  const [f, setF] = useState<Filters>({ sort: home ? "random" : "latest", cat: initialCat, author: null, tag: null, lang: null, q: "" });
   const fRef = useRef(f);
   const [typed, setTyped] = useState("");
   const [items, setItems] = useState(initial);
@@ -67,7 +72,9 @@ export function QuotesExplorer({
       setFailed(false);
       const p = new URLSearchParams({ locale, sort: next.sort, offset: String(offset) });
       if (next.cat) p.set("cat", next.cat);
-      if (next.author) p.set("author", next.author);
+      if (of ?? next.author) p.set("author", (of ?? next.author)!);
+      if (next.tag) p.set("tag", next.tag);
+      if (next.lang) p.set("lang", next.lang);
       if (next.q) p.set("q", next.q);
       if (next.sort === "random") p.set("seed", seed.current);
       try {
@@ -83,7 +90,7 @@ export function QuotesExplorer({
         if (id === req.current) setBusy(false);
       }
     },
-    [locale],
+    [locale, of],
   );
 
   const apply = useCallback(
@@ -94,17 +101,19 @@ export function QuotesExplorer({
       if (patch.sort === "random") seed.current = newSeed();
       // Keep the address shareable: /quotes/<topic>?author=…&q=…&sort=…
       const u = new URL(window.location.href);
-      const start = home && !next.cat && !next.author && !next.q && next.sort === "random";
-      u.pathname = `/${locale}/quotes${next.cat ? `/${next.cat}` : start ? "" : "/all"}`;
+      const start = home && !next.cat && !next.author && !next.tag && !next.lang && !next.q && next.sort === "random";
+      if (!of) u.pathname = `/${locale}/quotes${next.cat ? `/${next.cat}` : start ? "" : "/all"}`;
       u.search = "";
       if (next.author) u.searchParams.set("author", next.author);
+      if (next.tag) u.searchParams.set("tag", next.tag);
+      if (next.lang) u.searchParams.set("lang", next.lang);
       if (next.q) u.searchParams.set("q", next.q);
       if (next.sort !== "latest") u.searchParams.set("sort", next.sort);
       window.history.replaceState(window.history.state, "", u);
       void load(next, 0);
       if (opts.scroll && top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ behavior: "smooth", block: "start" });
     },
-    [load, locale, home],
+    [load, locale, home, of],
   );
 
   // Filters in the address (a shared link, or "more from this author" on a quote page).
@@ -112,12 +121,14 @@ export function QuotesExplorer({
     const s = new URLSearchParams(window.location.search);
     if (![...s.keys()].length) return;
     const author = s.get("author")?.slice(0, 120) || null;
+    const tag = s.get("tag")?.slice(0, 40) || null;
+    const lang = (["bn", "en"] as const).find((x) => x === s.get("lang")) ?? null;
     const q = s.get("q")?.slice(0, 80) || "";
     const sort = (["latest", "popular", "random"] as const).find((x) => x === s.get("sort")) ?? "latest";
-    if (author || q || sort !== "latest") {
+    if (author || tag || lang || q || sort !== "latest") {
       queueMicrotask(() => {
         setTyped(q);
-        apply({ author, q, sort });
+        apply({ author, tag, lang, q, sort });
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,12 +156,17 @@ export function QuotesExplorer({
       "inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-sm font-medium transition",
       active ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-card text-foreground/80 hover:bg-foreground/[0.04]",
     );
-  const filtered = !!(f.cat || f.author || f.q);
+  const filtered = !!(f.cat || f.author || f.tag || f.lang || f.q);
+  // An address may carry a name (older links) or the author's address.
+  const authorName = f.author && (authors.find((a) => a.slug === f.author)?.author ?? (items.length > 0 && items.every((x) => x.author === items[0].author) ? items[0].author : f.author));
   const topicName = topics.find((t) => t.slug === f.cat)?.name;
+
+  // An author with a handful of quotes needs no search or filters: everything is already in view.
+  const bare = !!of && !initialMore && !filtered;
 
   return (
     <div ref={top} className="scroll-mt-24" data-quotes-feed>
-      <div className="min-w-0 max-sm:px-3">
+      <div className={cn("min-w-0 max-sm:px-3", bare && "hidden")}>
         {/* Search */}
         <label className="relative block">
           <span className="sr-only">{labels.search}</span>
@@ -172,8 +188,8 @@ export function QuotesExplorer({
         </label>
 
         {/* Order */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" className="inline-flex gap-1 rounded-full bg-foreground/[0.05] p-1">
+        <div className="no-scrollbar -mx-3 mt-4 flex items-center justify-between gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+          <div role="tablist" className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
             {SORTS.map(({ key, Icon }) => (
               <button
                 key={key}
@@ -184,6 +200,14 @@ export function QuotesExplorer({
                 className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", f.sort === key ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
               >
                 <Icon className="size-4" /> {labels.sorts[key]}
+              </button>
+            ))}
+          </div>
+          {/* Both languages, the page's own first; one tap keeps only one. */}
+          <div role="group" aria-label={labels.language} className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
+            {([null, "bn", "en"] as const).map((l) => (
+              <button key={l ?? "all"} type="button" aria-pressed={f.lang === l} onClick={() => apply({ lang: l })} className={cn("inline-flex h-9 items-center rounded-full px-3 text-sm font-semibold transition", f.lang === l ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}>
+                {l === "bn" ? "বাংলা" : l === "en" ? "English" : labels.all}
               </button>
             ))}
           </div>
@@ -200,10 +224,10 @@ export function QuotesExplorer({
             </button>
           ))}
         </div>
-        {authors.length > 0 && (
+        {!of && authors.length > 0 && (
           <div className="no-scrollbar -mx-3 mt-2 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 xl:hidden">
             {authors.map((a) => (
-              <button key={a.author} type="button" onClick={() => apply({ author: f.author === a.author ? null : a.author }, { scroll: true })} className={cn(chip(f.author === a.author), "h-8 text-[13px]")}>
+              <button key={a.slug} type="button" onClick={() => apply({ author: f.author === a.slug ? null : a.slug }, { scroll: true })} className={cn(chip(f.author === a.slug), "h-8 text-[13px]")}>
                 {a.author}
               </button>
             ))}
@@ -214,7 +238,8 @@ export function QuotesExplorer({
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">{labels.filteredBy}</span>
             {topicName && <Pill onClear={() => apply({ cat: null })} label={topicName} clear={labels.clear} />}
-            {f.author && <Pill onClear={() => apply({ author: null })} label={f.author} clear={labels.clear} />}
+            {authorName && <Pill onClear={() => apply({ author: null })} label={authorName} clear={labels.clear} />}
+            {f.tag && <Pill onClear={() => apply({ tag: null })} label={`#${tags.find((x) => x.slug === f.tag)?.name ?? f.tag}`} clear={labels.clear} />}
             {f.q && <Pill onClear={() => setTyped("")} label={`“${f.q}”`} clear={labels.clear} />}
           </div>
         )}
@@ -224,14 +249,14 @@ export function QuotesExplorer({
         {/* Quotes */}
         <div aria-busy={busy} className={cn("mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
           {items.map((q, i) => (
-            <QuoteCard key={q.id} q={q} locale={locale} labels={labels} dark={i % 7 === 3} onAuthor={(a) => apply({ author: a }, { scroll: true })} onTopic={(c) => apply({ cat: c }, { scroll: true })} />
+            <QuoteCard key={q.id} q={q} locale={locale} labels={labels} dark={i % 7 === 3} onTopic={(c) => apply({ cat: c }, { scroll: true })} />
           ))}
         </div>
         {!busy && items.length === 0 && !failed && (
           <div className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
             <p>{labels.empty}</p>
             {filtered && (
-              <button type="button" onClick={() => (setTyped(""), apply({ cat: null, author: null, q: "" }))} className="mt-3 rounded-full border border-border px-4 py-1.5 text-sm font-semibold text-foreground hover:bg-muted">
+              <button type="button" onClick={() => (setTyped(""), apply({ cat: null, author: null, tag: null, lang: null, q: "" }))} className="mt-3 rounded-full border border-border px-4 py-1.5 text-sm font-semibold text-foreground hover:bg-muted">
                 {labels.clear}
               </button>
             )}
