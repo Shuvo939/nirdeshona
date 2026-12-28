@@ -101,7 +101,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     // The blog in this member's own order; the seed is the day, so home holds still while they come and go.
     forYouPage({ locale, offset: 0, seed: day.replace(/-/g, ""), signals: {} }, user).then((r) => r.items.filter((p) => !mem?.state.read[p.id]).slice(0, 5)).catch(() => []),
     study ? weakChapters(study.results, locale).catch(() => []) : Promise.resolve([]),
-    study?.me ? feedActivities({ locale, page: 0, seed: day, userId: user.id, study, topics, off: ["exam", "groups", "course", "week", "live"] }).catch(() => []) : Promise.resolve([]),
+    study?.me ? feedActivities({ locale, page: 0, seed: day, userId: user.id, study, topics, off: ["exam", "groups", "course", "quote", "week", "live"] }).catch(() => []) : Promise.resolve([]),
   ]);
   const studies = { level: profile?.levelSlug ?? null, group, subjects: profile?.subjectSlugs };
   // Subjects they chose to focus on (onboarding) come first; none chosen = all of their group.

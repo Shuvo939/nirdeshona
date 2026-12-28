@@ -3,6 +3,8 @@ import type { getDict } from "@/lib/i18n/dict";
 /** One quote as the browser gets it (dates as ISO strings). Mirrors lib/quotes QuoteItem. */
 export type QuoteView = {
   id: string;
+  /** Nothing is learned from it (lib/quotes/quiet.ts). */
+  quiet: boolean;
   text: string;
   author: string;
   authorSlug: string | null;

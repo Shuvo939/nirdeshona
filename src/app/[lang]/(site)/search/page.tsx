@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageSquareText, Search, Sparkles, UserRound, UsersRound } from "@/components/icons";
+import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageSquareText, Quote, Search, Sparkles, UserRound, UsersRound } from "@/components/icons";
 import { SathiLink } from "@/components/dashboard/sathi-link";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
@@ -38,6 +38,7 @@ const icons: Record<SearchKind, ReactNode> = {
   notice: <Bell className="size-5" />,
   survey: <ClipboardList className="size-5" />,
   opening: <Briefcase className="size-5" />,
+  quote: <Quote className="size-5" />,
 };
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[lang]/search">) {

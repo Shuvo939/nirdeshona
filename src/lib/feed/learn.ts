@@ -7,12 +7,14 @@ import { db } from "@/lib/db";
 import { articleTags, articles, categories, feedInterests, feedItemState, feedMemoryTrash, forumGroups, forumThreads, profileExperiences, profiles, tags, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
+import { quoteMeta, sayingNames } from "@/lib/quotes/meta";
+
 import { aboutTopics } from "./about";
 import { autoTopics } from "./auto-topics";
 import { keywordsOf } from "./keywords";
 import { autoTopicNames, topicVocab } from "./topics";
 
-import { deltasFor, HALF_LIFE_DAYS, MUTED, rankGroups, SAID, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
+import { deltasFor, HALF_LIFE_DAYS, MUTED, rankGroups, SAID, SAYING, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
 
 /*
  * The feed's memory of a signed-in member (tables feed_interests, feed_item_state). The browser
@@ -22,14 +24,19 @@ import { deltasFor, HALF_LIFE_DAYS, MUTED, rankGroups, SAID, tagTopic, toProfile
  */
 
 const T = "t:";
+/** A quote (lib/quotes): "s:<id>". */
+const S = "s:";
 const FADE = sql.raw(`power(0.5, extract(epoch from (now() - feed_interests.updated_at)) / ${HALF_LIFE_DAYS * 86400})`);
 
-/** Topics, writer and kind of feed items ("<article id>" or "t:<thread id>"). */
+/** Topics, writer and kind of feed items ("<article id>", "t:<thread id>" or "s:<quote id>"). */
 export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
   const out = new Map<string, ItemMeta>();
   const uuid = /^[0-9a-f-]{36}$/i;
   const tIds = ids.filter((x) => x.startsWith(T)).map((x) => x.slice(2)).filter((x) => uuid.test(x));
   const aIds = ids.filter((x) => !x.startsWith(T) && uuid.test(x));
+  const sIds = ids.filter((x) => x.startsWith(S)).map((x) => x.slice(2)).filter((x) => uuid.test(x));
+  // A quote about faith or politics isn't in here at all: nothing is kept about it.
+  for (const q of await quoteMeta(sIds)) out.set(S + q.id, q.meta);
   const [threads, arts, artTags] = await Promise.all([
     tIds.length
       ? db
@@ -205,6 +212,7 @@ export async function topicNames(topics: string[], locale: Locale): Promise<Reco
     tagSlugs.length ? db.select({ slug: tags.slug, bn: tags.nameBn, en: tags.nameEn }).from(tags).where(inArray(tags.slug, tagSlugs)) : [],
   ]);
   for (const r of [...cats, ...groups]) out[r.slug] = locale === "en" ? r.en : r.bn;
+  Object.assign(out, await sayingNames(topics.filter((t) => t.startsWith(SAYING)), locale).catch(() => ({})));
   for (const r of tg) out[`#${r.slug}`] = locale === "en" ? r.en : r.bn;
   Object.assign(out, await autoTopicNames(topics.filter((t) => t.startsWith("sub:") || t.startsWith("lvl:")), locale).catch(() => ({})));
   for (const t of topics) {

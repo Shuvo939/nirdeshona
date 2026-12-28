@@ -8,6 +8,8 @@ import { myCertificates, myCourses, listCourses } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { exams, helpSearches } from "@/lib/db/schema";
 import { listMyAttempts } from "@/lib/exam/view";
+import { sayingsAbout } from "@/lib/quotes/ask";
+import { wantedSaying } from "@/lib/quotes/ask-rules";
 import { activePlan, listPlans, planLimits } from "@/lib/plans";
 import { termText } from "@/lib/i18n/shop";
 import { onSale, shelf, termOf } from "@/lib/purchases";
@@ -345,6 +347,23 @@ async function siteAnswer(message: string, lang: Lang): Promise<AgentCard[]> {
   return [];
 }
 
+/** A quote asked for: one from the site's own collection, never one made up. */
+async function sayingAnswer(wanted: string, lang: Lang): Promise<AgentReply> {
+  const bn = lang === "bn";
+  const all = `/${lang}/quotes/all`;
+  const [q, ...rest] = await sayingsAbout(wanted, lang).catch(() => []);
+  const suggestions = bn ? ["সাহস নিয়ে বাণী", "রবীন্দ্রনাথের বাণী", "একটা বাণী বলো"] : ["Quotes about courage", "Quotes by Tagore", "Give me a quote"];
+  if (!q) return { lang, text: bn ? `এমন কোনো বাণী আমাদের সংগ্রহে এখনো নেই। ভুল কথা কারও নামে বলতে চাই না, তাই বানিয়ে বলছি না। [সব বাণী](${all}) দেখতে পারেন।` : `There is no such quote in our collection yet, and I won't make one up in somebody's name. You can look through [all quotes](${all}).`, suggestions, source: "site" };
+  const path = (x: typeof q) => `/${lang}/quotes/${x.categorySlug ?? "general"}/${x.id}`;
+  return {
+    lang,
+    text: `“${q.text}”\n\n— **${q.author}**${q.source ? `, ${q.source}` : ""}\n\n[${bn ? "বাণীটি খুলুন" : "Open this quote"}](${path(q)}) · [${bn ? "সব বাণী" : "All quotes"}](${all})`,
+    cards: rest.map((x) => ({ title: `“${x.text.length > 90 ? `${x.text.slice(0, 90).trimEnd()}…` : x.text}”`, href: path(x), sub: x.author })),
+    suggestions,
+    source: "site",
+  };
+}
+
 /** An exam or course asked for by name; null when nothing of that kind matches. */
 async function findThing(kind: "exam" | "course", message: string, lang: Lang): Promise<AgentReply | null> {
   const at = kind === "exam" ? `/${lang}/exams/` : `/${lang}/courses/`;
@@ -487,6 +506,8 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     return { lang, text: localiseLinks(site[lang].a, lang), suggestions: suggestionsFrom(lang, { ...kbDocs(lang).find((d) => d.id === `kb:${site.id}`)! }, []), source: "kb", sourceId: `kb:${site.id}`, why: "Its pattern fits this question" };
   }
   if (!inCourse && wantsCircular(message)) return circularAnswer(message, lang);
+  const saying = inCourse ? null : wantedSaying(message);
+  if (saying !== null) return sayingAnswer(saying, lang);
   const thing = wantsThing(message);
   const found = thing && (await findThing(thing, message, lang));
   if (found) {

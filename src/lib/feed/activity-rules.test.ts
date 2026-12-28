@@ -4,7 +4,7 @@ import { unit } from "@/lib/blog/rank";
 
 import { FIRST_PAGE, LATER_PAGE, pickPool, planCards, slotsOfPage, studyTopics, weakSpots, weave, type PoolRow, type Stock } from "./activity-rules";
 
-const FULL: Stock = { ask: false, going: true, questions: 10, exams: 5, lives: 2, groups: 6, courses: 3, week: true };
+const FULL: Stock = { ask: false, going: true, questions: 10, exams: 5, lives: 2, groups: 6, courses: 3, quotes: 2, week: true };
 
 describe("activity cards in the feed", () => {
   it("starts with unfinished work, then a live exam", () => {
@@ -23,8 +23,8 @@ describe("activity cards in the feed", () => {
     expect(kinds).toContain("continue");
   });
   it("ends when there is nothing, or only one kind, left", () => {
-    expect(planCards({ ask: false, going: false, questions: 0, exams: 0, lives: 0, groups: 0, courses: 0, week: false })).toEqual([]);
-    expect(planCards({ ask: true, going: false, questions: 3, exams: 0, lives: 0, groups: 0, courses: 0, week: false }).map((s) => s.kind)).toEqual(["class", "question"]);
+    expect(planCards({ ask: false, going: false, questions: 0, exams: 0, lives: 0, groups: 0, courses: 0, quotes: 0, week: false })).toEqual([]);
+    expect(planCards({ ask: true, going: false, questions: 3, exams: 0, lives: 0, groups: 0, courses: 0, quotes: 0, week: false }).map((s) => s.kind)).toEqual(["class", "question"]);
   });
   it("pages the plan without gaps or repeats", () => {
     const plan = planCards(FULL);

@@ -1,23 +1,26 @@
 "use client";
 
-import { Dices, Flame, Loader2, Maximize2, Search, Sparkles, X } from "@/components/icons";
+import { Dices, Flame, Loader2, Maximize2, Search, Sparkles, ThumbsUp, X } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
+import { feedHistory } from "@/lib/blog/history";
 import { cn } from "@/lib/utils";
 
 import { QuoteCard } from "./quote-card";
 import type { FullStart } from "./full-view";
 import type { QuoteLabels, QuoteView } from "./quote-item";
+import { knowsQuotes } from "./signals";
 import { VoiceButton } from "@/components/ui/voice-button";
 
 const FullView = dynamic(() => import("./full-view").then((m) => m.FullView), { ssr: false });
 
-type Sort = "latest" | "popular" | "random";
+type Sort = "foryou" | "latest" | "popular" | "random";
 type Filters = { sort: Sort; cat: string | null; author: string | null; tag: string | null; lang: Locale | null; q: string };
 
 const SORTS: { key: Sort; Icon: typeof Sparkles }[] = [
+  { key: "foryou", Icon: ThumbsUp },
   { key: "latest", Icon: Sparkles },
   { key: "popular", Icon: Flame },
   { key: "random", Icon: Dices },
@@ -28,6 +31,10 @@ const newSeed = () => Math.random().toString(36).slice(2, 10);
 /**
  * The quotes list with search, topic, author and order. The server renders the first batch
  * (latest, page topic); everything after that loads from /api/quotes and the address bar follows.
+ *
+ * The home opens on "For you". The page is the same for everyone and kept, with the day's mix in it: a
+ * member sees grey cards until their own list is here, a visitor reads the mix, and once this browser
+ * knows what they like, the next cards go by that.
  */
 export function QuotesExplorer({
   locale,
@@ -57,7 +64,7 @@ export function QuotesExplorer({
   of?: string;
   labels: QuoteLabels;
 }) {
-  const [f, setF] = useState<Filters>({ sort: home ? "random" : "latest", cat: initialCat, author: null, tag: null, lang: null, q: "" });
+  const [f, setF] = useState<Filters>({ sort: home ? "foryou" : "latest", cat: initialCat, author: null, tag: null, lang: null, q: "" });
   const fRef = useRef(f);
   const [typed, setTyped] = useState("");
   const [items, setItems] = useState(initial);
@@ -67,64 +74,90 @@ export function QuotesExplorer({
   const seed = useRef(firstSeed);
   const req = useRef(0);
   // The list as it is when the full screen opens; it goes on from there by the same filters.
+  // A member's own list has come (or can't): the grey cards go. Only the home waits for one.
+  const [settled, setSettled] = useState(!home);
+  // The day's mix stands in for "For you": a visitor nobody knows yet, or the personal list failed.
+  const mix = useRef(true);
   const [full, setFull] = useState<FullStart | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
 
   const paramsFor = useCallback(
     (next: Filters) => {
-      const p: Record<string, string> = { sort: next.sort };
+      const p: Record<string, string> = { sort: next.sort === "foryou" ? "random" : next.sort };
       const who = of ?? next.author;
       if (next.cat) p.cat = next.cat;
       if (who) p.author = who;
       if (next.tag) p.tag = next.tag;
       if (next.lang) p.lang = next.lang;
       if (next.q) p.q = next.q;
-      if (next.sort === "random") p.seed = seed.current;
+      if (p.sort === "random") p.seed = seed.current;
       return p;
     },
     [of],
   );
+  /** The next batch after `have` in this order. */
+  const page = useCallback(
+    async (next: Filters, have: QuoteView[]): Promise<{ items: QuoteView[]; more: boolean }> => {
+      const member = document.documentElement.dataset.account === "in";
+      if (next.sort === "foryou" && (!mix.current || (!member && knowsQuotes()))) {
+        mix.current = false;
+        const body = { locale, seed: seed.current, skip: have.map((x) => x.id), ...(!member && { signals: feedHistory.signals() }) };
+        const r = await fetch("/api/quotes/for-you", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(String(r.status));
+        return (await r.json()) as { items: QuoteView[]; more: boolean };
+      }
+      const r = await fetch(`/api/quotes?${new URLSearchParams({ locale, ...paramsFor(next), offset: String(have.length) })}`);
+      if (!r.ok) throw new Error(String(r.status));
+      return (await r.json()) as { items: QuoteView[]; more: boolean };
+    },
+    [locale, paramsFor],
+  );
   const load = useCallback(
-    async (next: Filters, offset: number) => {
+    async (next: Filters, have: QuoteView[]) => {
       const id = ++req.current;
       setBusy(true);
       setFailed(false);
-      const p = new URLSearchParams({ locale, ...paramsFor(next), offset: String(offset) });
       try {
-        const r = await fetch(`/api/quotes?${p}`);
-        if (!r.ok) throw new Error(String(r.status));
-        const d = (await r.json()) as { items: QuoteView[]; more: boolean };
+        const d = await page(next, have);
         if (id !== req.current) return;
-        setItems((cur) => (offset === 0 ? d.items : [...cur, ...d.items.filter((x) => !cur.some((c) => c.id === x.id))]));
+        setItems((cur) => (!have.length ? d.items : [...cur, ...d.items.filter((x) => !cur.some((c) => c.id === x.id))]));
         setMore(d.more);
       } catch {
         if (id === req.current) setFailed(true);
       } finally {
-        if (id === req.current) setBusy(false);
+        if (id === req.current) {
+          setBusy(false);
+          setSettled(true);
+        }
       }
     },
-    [locale, paramsFor],
+    [page],
   );
 
   const apply = useCallback(
     (patch: Partial<Filters>, opts: { scroll?: boolean } = {}) => {
       const next = { ...fRef.current, ...patch };
+      const narrowed = !!(next.cat || next.author || next.tag || next.lang || next.q);
+      // "For you" is over every quote: inside a filter the newest come first, and it is back once they are gone.
+      if (next.sort === "foryou" && narrowed) next.sort = "latest";
+      else if (home && !narrowed && !patch.sort && next.sort === "latest") next.sort = "foryou";
       fRef.current = next;
       setF(next);
-      if (patch.sort === "random") seed.current = newSeed();
+      if (patch.sort === "random" || next.sort === "foryou") seed.current = newSeed();
+      if (next.sort === "foryou") mix.current = document.documentElement.dataset.account !== "in";
       // Keep the address shareable: /quotes/<topic>?author=…&q=…&sort=…
       const u = new URL(window.location.href);
-      const start = home && !next.cat && !next.author && !next.tag && !next.lang && !next.q && next.sort === "random";
+      const start = next.sort === "foryou";
       if (!of) u.pathname = `/${locale}/quotes${next.cat ? `/${next.cat}` : start ? "" : "/all"}`;
       u.search = "";
       if (next.author) u.searchParams.set("author", next.author);
       if (next.tag) u.searchParams.set("tag", next.tag);
       if (next.lang) u.searchParams.set("lang", next.lang);
       if (next.q) u.searchParams.set("q", next.q);
-      if (next.sort !== "latest") u.searchParams.set("sort", next.sort);
+      if (next.sort !== "latest" && !start) u.searchParams.set("sort", next.sort);
       window.history.replaceState(window.history.state, "", u);
-      void load(next, 0);
+      void load(next, []);
       if (opts.scroll && top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     [load, locale, home, of],
@@ -133,13 +166,31 @@ export function QuotesExplorer({
   // Filters in the address (a shared link, or "more from this author" on a quote page).
   useEffect(() => {
     const s = new URLSearchParams(window.location.search);
+    if (home && !["author", "tag", "lang", "q", "sort"].some((k) => s.get(k))) {
+      if (document.documentElement.dataset.account !== "in") return void queueMicrotask(() => setSettled(true));
+      // A member: their own list instead of the mix; the mix stays if it can't be had.
+      const id = ++req.current;
+      mix.current = false;
+      void page(fRef.current, [])
+        .then((d) => {
+          if (id !== req.current) return;
+          if (!d.items.length) throw new Error("empty");
+          setItems(d.items);
+          setMore(d.more);
+        })
+        .catch(() => {
+          if (id === req.current) mix.current = true;
+        })
+        .finally(() => id === req.current && setSettled(true));
+      return;
+    }
     if (![...s.keys()].length) return;
     const author = s.get("author")?.slice(0, 120) || null;
     const tag = s.get("tag")?.slice(0, 40) || null;
     const lang = (["bn", "en"] as const).find((x) => x === s.get("lang")) ?? null;
     const q = s.get("q")?.slice(0, 80) || "";
     const sort = (["latest", "popular", "random"] as const).find((x) => x === s.get("sort")) ?? "latest";
-    if (author || tag || lang || q || sort !== "latest") {
+    if (home || author || tag || lang || q || sort !== "latest") {
       queueMicrotask(() => {
         setTyped(q);
         apply({ author, tag, lang, q, sort });
@@ -160,10 +211,10 @@ export function QuotesExplorer({
   useEffect(() => {
     const el = sentinel.current;
     if (!el || !more || failed) return;
-    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && !busy && void load(f, items.length), { rootMargin: "600px" });
+    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && !busy && settled && void load(f, items), { rootMargin: "600px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [more, failed, busy, f, items.length, load]);
+  }, [more, failed, busy, settled, f, items, load]);
 
   const chip = (active: boolean) =>
     cn(
@@ -204,16 +255,16 @@ export function QuotesExplorer({
         {/* Order */}
         <div className="no-scrollbar -mx-3 mt-4 flex items-center justify-between gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <div role="tablist" className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
-            {SORTS.map(({ key, Icon }) => (
+            {SORTS.filter((s) => s.key !== "foryou" || home).map(({ key, Icon }) => (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 aria-selected={f.sort === key}
-                onClick={() => (key === "random" || f.sort !== key ? apply({ sort: key }) : undefined)}
+                onClick={() => (key === "random" || key === "foryou" || f.sort !== key ? apply({ sort: key }) : undefined)}
                 className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", f.sort === key ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
               >
-                <Icon className="size-4" /> {labels.sorts[key]}
+                <Icon className="size-4 max-2xl:sm:hidden" /> {labels.sorts[key]}
               </button>
             ))}
           </div>
@@ -225,7 +276,7 @@ export function QuotesExplorer({
               </button>
             ))}
           </div>
-          <button type="button" disabled={!items.length} onClick={() => setFull({ items, at: 0, query: paramsFor(f) })} aria-label={labels.full.title} title={labels.full.title} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
+          <button type="button" disabled={!items.length} onClick={() => setFull({ items, at: 0, next: (have) => page(f, have) })} aria-label={labels.full.title} title={labels.full.title} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
             <Maximize2 className="size-[18px]" />
           </button>
         </div>
@@ -265,7 +316,12 @@ export function QuotesExplorer({
       </div>
 
         {/* Quotes */}
-        <div aria-busy={busy} className={cn("mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
+        {!settled && (
+          <div aria-hidden className="member-only mt-3 sm:mt-4" data-quotes-wait>
+            <QuoteBones />
+          </div>
+        )}
+        <div aria-busy={busy} className={cn(!settled && "guest-only", "mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
           {items.map((q, i) => (
             <QuoteCard key={q.id} q={q} locale={locale} labels={labels} dark={i % 7 === 3} onTopic={(c) => apply({ cat: c }, { scroll: true })} />
           ))}
@@ -288,12 +344,12 @@ export function QuotesExplorer({
             </span>
           )}
           {failed && (
-            <button type="button" onClick={() => void load(f, items.length)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
+            <button type="button" onClick={() => void load(f, items)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
               {labels.error} {labels.retry}
             </button>
           )}
-          {!busy && !failed && more && (
-            <button type="button" onClick={() => void load(f, items.length)} className="rounded-full border border-border bg-card px-5 py-2 text-sm font-semibold shadow-soft hover:bg-muted">
+          {settled && !busy && !failed && more && (
+            <button type="button" onClick={() => void load(f, items)} className="rounded-full border border-border bg-card px-5 py-2 text-sm font-semibold shadow-soft hover:bg-muted">
               {labels.loadMore}
             </button>
           )}
@@ -310,5 +366,22 @@ function Pill({ label, onClear, clear }: { label: string; onClear: () => void; c
         <X className="size-3.5" />
       </button>
     </span>
+  );
+}
+
+/** Three cards to come, as tall as a short quote's. */
+function QuoteBones() {
+  return (
+    <div className="flex flex-col gap-2 sm:gap-4">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="animate-pulse rounded-3xl border border-border bg-card p-5 sm:p-6">
+          <div className="size-7 rounded-lg bg-foreground/[0.07]" />
+          <div className="mt-5 h-5 w-full rounded-full bg-foreground/[0.07]" />
+          <div className="mt-3 h-5 w-3/4 rounded-full bg-foreground/[0.07]" />
+          <div className="mt-6 h-4 w-40 rounded-full bg-foreground/[0.07]" />
+          <div className="mt-5 h-8 border-t border-border" />
+        </div>
+      ))}
+    </div>
   );
 }

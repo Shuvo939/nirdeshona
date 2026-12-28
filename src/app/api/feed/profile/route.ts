@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     .slice(0, 24);
   const keys = [...top.map(([k]) => k), ...profile.blocked];
   const topAuthors = Object.entries(profile.authors)
-    .filter(([id, v]) => v > 1 && id !== user.id)
+    .filter(([id, v]) => v > 1 && id !== user.id && !id.startsWith("q."))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8);
   const [names, muted, people] = await Promise.all([

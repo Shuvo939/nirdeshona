@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { toast } from "@/components/community/toast";
-import { Copy, Flag, FolderPlus, Image as ImageIcon, Link2, Maximize2, MoreHorizontal, Pause, SquarePen, Volume2 } from "@/components/icons";
+import { Copy, Flag, FolderPlus, Image as ImageIcon, Link2, Maximize2, MoreHorizontal, Pause, SquarePen, ThumbsDown, Volume2 } from "@/components/icons";
 import { openReport } from "@/components/report/report-dialog";
 import { Overlay } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/i18n/config";
@@ -16,6 +16,7 @@ import { QUOTE_FOR_POST, quoteMarkdown } from "@/lib/quotes/embed";
 import { quoteHref, type QuoteLabels, type QuoteView } from "./quote-item";
 import { useQuoteState } from "./quote-state";
 import { SetPicker } from "./set-picker";
+import { quoteLess, quoteSignal } from "./signals";
 import { useListen } from "./use-listen";
 
 // Opened by few: their code comes when they are asked for.
@@ -27,7 +28,7 @@ const row = "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left t
 /** Everything else that can be done with a quote, behind one button. */
 export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteView; locale: Locale; labels: QuoteLabels; className: string; /** Already on the full screen. */ full?: boolean }) {
   const { user, status } = useAccount();
-  const { save, loginHref } = useQuoteState();
+  const { save, loginHref, setFewer } = useQuoteState();
   const [view, setView] = useState<null | "menu" | "sets" | "picture" | "full">(null);
   const { can: canListen, speaking, speak, stop } = useListen(q.locale);
   const router = useRouter();
@@ -56,7 +57,7 @@ export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteV
       </button>
       <Overlay open={view === "menu" || view === "sets"} onClose={close} side="bottom" z={90} title={view === "sets" ? L.sets.put : <span lang={q.locale}>{q.author}</span>} closeLabel={L.close} bodyClassName="p-3" className="lg:w-[26rem]">
         {view === "sets" ? (
-          <SetPicker quoteId={q.id} locale={locale} labels={L} onSaved={() => save(q.id, true)} />
+          <SetPicker quoteId={q.id} locale={locale} labels={L} onSaved={() => (quoteSignal("save", q), save(q.id, true))} />
         ) : (
           <div className="flex flex-col" data-quote-menu>
             {item(<FolderPlus className="size-5" />, L.sets.put, () => {
@@ -74,6 +75,11 @@ export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteV
               if (guest) return openLogin(loginHref);
               sessionStorage.setItem(QUOTE_FOR_POST, quoteMarkdown(locale, q));
               router.push(`/${locale}/community?post=1`);
+            })}
+            {!q.quiet && !full && item(<ThumbsDown className="size-5" />, L.less, () => {
+              close();
+              quoteLess(q, true);
+              setFewer(q.id, true);
             })}
             {item(<Flag className="size-5" />, L.report, () => {
               close();

@@ -187,3 +187,42 @@ test.describe("a quote in a post", () => {
     await expect(box.locator('blockquote a[href*="/quotes/"]')).toHaveCount(2);
   });
 });
+
+test.describe("quotes for you", () => {
+  test.use({ storageState: authFile("student") });
+
+  test("a member's own list comes first; one put away can come back", async ({ page }) => {
+    const mine = page.waitForResponse((r) => r.url().includes("/api/quotes/for-you"));
+    await page.goto("/bn/quotes");
+    expect((await mine).status()).toBe(200);
+    const feed = page.locator(main).locator("[data-quotes-feed]");
+    await expect(page.getByRole("tab", { name: "আপনার জন্য" })).toHaveAttribute("aria-selected", "true");
+    await expect(feed.locator("[data-quotes-wait]")).toHaveCount(0);
+    const cards = feed.locator("figure");
+    await expect(cards.first()).toBeVisible();
+    // The first card that may be learned from: a quiet quote has no "fewer".
+    for (let i = 0; i < 5; i++) {
+      await cards.nth(i).getByRole("button", { name: "আরও" }).last().click();
+      const less = page.getByRole("button", { name: "এমন কম দেখান" });
+      if (await less.count()) {
+        await less.click();
+        break;
+      }
+      await page.keyboard.press("Escape");
+    }
+    await expect(feed.getByText("এমন বাণী কম আসবে")).toBeVisible();
+    await feed.getByRole("button", { name: "ফিরিয়ে আনুন" }).click();
+    await expect(feed.getByText("এমন বাণী কম আসবে")).toHaveCount(0);
+  });
+});
+
+test("a slip in the spelling still finds the author", async ({ page }) => {
+  await page.goto("/bn/quotes/all");
+  await page.locator(main).getByRole("searchbox").fill("রবিন্দ্রনাত");
+  await expect(page.locator(main).locator("[data-quotes-feed] figure").getByText("রবীন্দ্রনাথ ঠাকুর").first()).toBeVisible();
+});
+
+test("the site's search finds quotes too", async ({ page }) => {
+  await page.goto(`/bn/search?q=${encodeURIComponent("রবীন্দ্রনাথ")}`);
+  await expect(page.locator(main).locator('a[href*="/quotes/"]').first()).toBeVisible();
+});
