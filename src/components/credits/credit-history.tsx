@@ -3,13 +3,14 @@
 import { useState } from "react";
 
 import Link from "@/components/ui/link";
+import { Pagination } from "@/components/ui/pagination";
 import type { LedgerRow } from "@/lib/credits";
 import { ACTIONS, isAction } from "@/lib/credits/rules";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { cn } from "@/lib/utils";
 
-type Page = { page: number; hasNext: boolean; rows: LedgerRow[] };
+type Page = { page: number; pages: number; rows: LedgerRow[] };
 type Only = "all" | "use" | "add";
 
 /** Where a row's result can be opened again, when it is kept. */
@@ -89,16 +90,7 @@ export function CreditHistory({ first, lang }: { first: Page; lang: Locale }) {
           })}
         </ul>
       )}
-      {(data.page > 1 || data.hasNext) && (
-        <div className="mt-3 flex justify-between gap-3">
-          <button type="button" disabled={busy || data.page === 1} onClick={() => void load(data.page - 1, only)} className="h-10 rounded-full border border-border px-5 text-sm font-semibold disabled:opacity-40">
-            {T.newer}
-          </button>
-          <button type="button" disabled={busy || !data.hasNext} onClick={() => void load(data.page + 1, only)} className="h-10 rounded-full border border-border px-5 text-sm font-semibold disabled:opacity-40">
-            {T.older}
-          </button>
-        </div>
-      )}
+      <Pagination page={data.page} pages={data.pages} busy={busy} locale={lang} onPage={(p) => void load(p, only)} className="mt-4" />
     </section>
   );
 }

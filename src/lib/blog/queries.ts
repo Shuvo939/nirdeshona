@@ -4,6 +4,7 @@ import "server-only";
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { articleAuthors, articles, categories, sections, users, writerApplications } from "@/lib/db/schema";
 
 import { BLOG_SECTION } from "./rules";
@@ -128,6 +129,7 @@ export async function blogPostsAdmin(filter: BlogAdminTab, f: { q?: string; loca
   if (f.q) where.push(or(ilike(articles.title, likeText(f.q)), ilike(articles.slug, likeText(f.q)))!);
   const rows = await db
     .select({
+      total: totalRows,
       id: articles.id,
       title: articles.title,
       slug: articles.slug,
@@ -148,9 +150,9 @@ export async function blogPostsAdmin(filter: BlogAdminTab, f: { q?: string; loca
     .leftJoin(users, eq(users.id, articles.authorId))
     .where(and(...where))
     .orderBy(filter === "review" ? asc(articles.submittedAt) : desc(articles.updatedAt))
-    .limit(ADMIN_PAGE + 1)
+    .limit(ADMIN_PAGE)
     .offset((page - 1) * ADMIN_PAGE);
-  return { rows: rows.slice(0, ADMIN_PAGE), hasNext: rows.length > ADMIN_PAGE };
+  return paged(rows, page, ADMIN_PAGE);
 }
 
 /** How many blog posts each status holds (the tab counts). One grouped query. */

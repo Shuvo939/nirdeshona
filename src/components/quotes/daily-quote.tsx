@@ -22,11 +22,12 @@ function useToday(days: { day: string; quote: QuoteView }[]): QuoteView {
   return (day ? pickDay(days, day)! : (days[1] ?? days[0])).quote;
 }
 
-/** Today's quote, small, for the right column. */
-export function DailyCard({ locale, days, title }: { locale: Locale; days: { day: string; quote: QuoteView }[]; title: string }) {
+/** Today's quote, small: the right column, or between two lists. `not`: nothing when that quote is today's. */
+export function DailyCard({ locale, days, title, not }: { locale: Locale; days: { day: string; quote: QuoteView }[]; title: string; not?: string }) {
   const q = useToday(days);
+  if (q.id === not) return null;
   return (
-    <section className="hero-pattern rounded-2xl p-5 text-white shadow-soft">
+    <aside className="hero-pattern rounded-2xl p-5 text-white shadow-soft">
       <Link href={href(locale, "/quotes/daily")} className="text-sm font-semibold text-white/70 hover:text-white">
         {title}
       </Link>
@@ -36,7 +37,7 @@ export function DailyCard({ locale, days, title }: { locale: Locale; days: { day
         </span>
         <span className="mt-2 block text-sm text-white/75">{q.author}</span>
       </Link>
-    </section>
+    </aside>
   );
 }
 

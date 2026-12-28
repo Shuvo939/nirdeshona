@@ -167,7 +167,7 @@ describe.runIf(process.env.ITEST)("AI credits (local Postgres)", () => {
     expect(await total()).toBe(100);
     await take("kept", "pdf");
     const h = await c.creditHistory(id, { per: 2 });
-    expect(h).toMatchObject({ hasNext: true, rows: [{ delta: -4, balance: 96, action: "pdf" }, { kind: "refund" }] });
+    expect(h).toMatchObject({ pages: 2, rows: [{ delta: -4, balance: 96, action: "pdf" }, { kind: "refund" }] });
     expect((await c.creditHistory(id, { only: "add" })).rows.map((x) => x.kind)).toEqual(["refund", "plan"]);
     expect((await c.creditUse(id)).actions).toEqual([{ action: "pdf", n: 4 }]);
   });

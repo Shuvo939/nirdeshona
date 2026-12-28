@@ -31,7 +31,7 @@ export default async function StudioQuestions({ params, searchParams }: PageProp
   const t = getDict(lang);
   const Q = t.studio.q;
   const n = (v: number) => formatNumber(v, lang);
-  const { rows, hasNext } = await myQuestions(user.id, { status: status || undefined, q, page });
+  const { rows, pages } = await myQuestions(user.id, { status: status || undefined, q, page });
   const qs = (o: Record<string, string | number>) => {
     const u = new URLSearchParams(Object.entries({ status, q, ...o }).filter(([k, v]) => v !== "" && !(k === "page" && Number(v) === 1)).map(([k, v]) => [k, String(v)]));
     return u.size ? `?${u}` : "";
@@ -83,7 +83,7 @@ export default async function StudioQuestions({ params, searchParams }: PageProp
             ))}
           </ul>
         )}
-        <Pagination page={page} hasNext={hasNext} hrefFor={(p) => `${base}${qs({ page: p })}`} locale={lang} />
+        <Pagination page={page} pages={pages} hrefFor={(p) => `${base}${qs({ page: p })}`} locale={lang} />
       </div>
     </>
   );

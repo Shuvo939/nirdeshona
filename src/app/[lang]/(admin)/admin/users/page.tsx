@@ -38,7 +38,7 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
   const status: UserStatus = (USER_STATUSES as readonly string[]).includes(sp(s, "status") ?? "") ? (sp(s, "status") as UserStatus) : "all";
   const sort: UserSort = (USER_SORTS as readonly string[]).includes(sp(s, "sort") ?? "") ? (sp(s, "sort") as UserSort) : "newest";
   const page = pageOf(s);
-  const [stats, { rows, hasNext }] = await Promise.all([userStats(), listUsers({ q, role, status, sort, page })]);
+  const [stats, { rows, pages }] = await Promise.all([userStats(), listUsers({ q, role, status, sort, page })]);
   const base = `/${lang}/admin/users`;
   const keep = { q, role, sort };
 
@@ -123,7 +123,7 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
       ) : (
         <UserList base={base} meId={me.id} rows={rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), lastSignInAt: r.lastSignInAt?.toISOString() ?? null }))} />
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { ...keep, status, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { ...keep, status, page: p })} />
     </>
   );
 }

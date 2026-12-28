@@ -17,6 +17,7 @@
   --muted-foreground: #666666;
   --border: #ececec;
   --primary: #0a0a0a;
+  --pager: #0c5f8c; /* the open page in a pager (ui/pagination.tsx) */
   --primary-foreground: #ffffff;
   --brand-deep: #0a0a0a;
   /* A calm brick red from the logo's family, used sparingly (badges, focus of attention).
@@ -126,6 +127,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-pager: var(--pager);
   --color-primary-foreground: var(--primary-foreground);
   --color-brand-deep: var(--brand-deep);
   --color-accent: var(--accent);

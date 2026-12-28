@@ -33,7 +33,7 @@ export default async function MediaAdmin({ params, searchParams }: PageProps<"/[
   const folder = sp(s, "folder")?.slice(0, 40);
   const unused = sp(s, "unused") === "1";
   const page = pageOf(s);
-  const [stats, { rows, hasNext }, alertMb] = await Promise.all([mediaStats(), listMedia({ q, type, bucket, folder, unused, sort, page }), setting("media.alertMb")]);
+  const [stats, { rows, pages }, alertMb] = await Promise.all([mediaStats(), listMedia({ q, type, bucket, folder, unused, sort, page }), setting("media.alertMb")]);
   const level = storageLevel(stats.bytes, alertMb);
   const freePct = Math.min(100, (stats.bytes / R2_FREE_BYTES) * 100);
   const base = `/${lang}/admin/media`;
@@ -138,7 +138,7 @@ export default async function MediaAdmin({ params, searchParams }: PageProps<"/[
           }))}
         />
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { ...keep, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { ...keep, page: p })} />
     </>
   );
 }

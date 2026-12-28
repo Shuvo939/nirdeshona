@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/audit";
 import { notify } from "@/lib/community/notify";
 import { returnPart } from "@/lib/credits";
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { dishaReplies, dishaReports, helpArticles, users, type ReportNote } from "@/lib/db/schema";
 
 import { publishedHelp } from "./index";
@@ -115,6 +116,7 @@ export async function reportGroups(f: ReportFilter) {
   const last = sql<string>`max(${dishaReports.createdAt})`;
   const rows = await db
     .select({
+      total: totalRows,
       id: sql<string>`(array_agg(${dishaReports.id} order by ${dishaReports.createdAt} desc))[1]`,
       question: sql<string>`(array_agg(${dishaReports.question} order by ${dishaReports.createdAt} desc))[1]`,
       answer: sql<string>`left((array_agg(${dishaReports.answer} order by ${dishaReports.createdAt} desc))[1], 200)`,
@@ -131,9 +133,9 @@ export async function reportGroups(f: ReportFilter) {
     // A question that couldn't be kept (only a photo) is a problem of its own.
     .groupBy(dishaReports.locale, sql`case when ${dishaReports.norm} = '' then ${dishaReports.id}::text else ${dishaReports.norm} end`)
     .orderBy(desc(severe), desc(last))
-    .limit(PER + 1)
+    .limit(PER)
     .offset((f.page - 1) * PER);
-  return { rows: rows.slice(0, PER).map((r) => ({ ...r, last: new Date(r.last) })), hasNext: rows.length > PER };
+  return { rows: rows.map((r) => ({ ...r, last: new Date(r.last) })), pages: paged(rows, f.page, PER).pages };
 }
 
 export async function reportCounts(): Promise<Record<ReportStatus, number> & { open: number; severe: number }> {

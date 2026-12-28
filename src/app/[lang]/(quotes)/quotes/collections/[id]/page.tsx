@@ -6,6 +6,7 @@ import { QuoteCard } from "@/components/quotes/quote-card";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
 import { SetHead } from "@/components/quotes/set-owner";
 import Link from "@/components/ui/link";
+import { Pagination } from "@/components/ui/pagination";
 import { getSessionUser } from "@/lib/auth/session";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -36,7 +37,6 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   const L = t.quotes;
   const count = L.count.replace("{n}", formatNumber(s.n, lang));
   const to = (p: number) => href(lang, `/quotes/collections/${s.id}${p > 1 ? `?page=${p}` : ""}`);
-  const step = "inline-flex h-11 items-center rounded-full bg-card px-6 text-sm font-semibold shadow-soft hover:bg-muted";
   return (
     <QuotesFrame locale={lang}>
       <div className="flex flex-col gap-2 sm:gap-4">
@@ -52,12 +52,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
         {s.quotes.map((q) => (
           <QuoteCard key={q.id} q={q} locale={lang} labels={L} />
         ))}
-        {s.n > PAGE && (
-          <nav className="flex justify-center gap-2">
-            {page > 1 && <Link href={to(page - 1)} className={step}>{L.sets.prev}</Link>}
-            {page * PAGE < s.n && <Link href={to(page + 1)} className={step}>{L.sets.next}</Link>}
-          </nav>
-        )}
+        <Pagination page={page} total={s.n} per={PAGE} locale={lang} hrefFor={to} className="mt-2" />
       </div>
     </QuotesFrame>
   );

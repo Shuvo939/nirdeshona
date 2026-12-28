@@ -151,9 +151,9 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
   );
 }
 
-/** Admin lists: the shared numbered pager (pass total + per when the count is known). */
-export function Pager({ page, hasNext, hrefFor, total, per }: { page: number; hasNext: boolean; hrefFor: (p: number) => string; total?: number; per?: number }) {
-  return <Pagination page={page} hasNext={hasNext} hrefFor={hrefFor} total={total} per={per} />;
+/** Admin lists: the shared numbered pager; `pages` from lib/db/paged, or `total` + `per`. */
+export function Pager(p: { page: number; hrefFor: (p: number) => string; pages?: number; total?: number; per?: number }) {
+  return <Pagination {...p} />;
 }
 
 export function Label({ text, children, hint, error, className }: { text: string; children: ReactNode; hint?: string; error?: string; className?: string }) {

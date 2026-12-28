@@ -25,7 +25,7 @@ export default async function DishaQuestions({ params, searchParams }: PageProps
   const rating = (["up", "down"] as const).find((v) => v === sp(s, "rating"));
   const topic = TOPICS.find((t) => t === sp(s, "topic"));
   const f = { days, source: isSource(src) ? src : undefined, topic, rating, locale: sp(s, "locale"), q: sp(s, "q")?.slice(0, 100), page: pageOf(s) };
-  const { rows, hasNext } = await dishaQuestions(f);
+  const { rows, pages } = await dishaQuestions(f);
   const base = `/${lang}/admin/disha`;
   const from = (v: string) => (Object.keys(SOURCES) as SourceKey[]).find((k) => (SOURCES[k].from as readonly string[]).includes(v));
   return (
@@ -112,7 +112,7 @@ export default async function DishaQuestions({ params, searchParams }: PageProps
           })}
         </Table>
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(`${base}/questions`, { days: String(days), source: f.source, topic, rating, locale: f.locale, q: f.q, page: p })} />
+      <Pager page={f.page} pages={pages} hrefFor={(p) => qs(`${base}/questions`, { days: String(days), source: f.source, topic, rating, locale: f.locale, q: f.q, page: p })} />
     </>
   );
 }

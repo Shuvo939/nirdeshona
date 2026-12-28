@@ -76,7 +76,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
           ))}
         </ul>
       )}
-      <Pager page={page} total={total} per={PER} hasNext={page * PER < total} hrefFor={(p) => qs(base, { q, status, source, language, sent, page: p })} />
+      <Pager page={page} total={total} per={PER} hrefFor={(p) => qs(base, { q, status, source, language, sent, page: p })} />
     </>
   );
 }

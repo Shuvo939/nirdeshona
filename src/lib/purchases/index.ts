@@ -5,6 +5,7 @@ import { and, asc, count, desc, eq, gt, inArray, isNull, lt, or, sql } from "dri
 import { notify } from "@/lib/community/notify";
 import { addCredits } from "@/lib/credits";
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { courseGrants, courses, creditPacks, enrollments, packages, plans, purchases, siteTexts, subscriptions, users } from "@/lib/db/schema";
 import { activePlan } from "@/lib/plans";
 
@@ -150,14 +151,14 @@ export async function pendingPurchases(): Promise<number> {
 
 export async function purchaseList(status: "pending" | "decided", page: number, per = 20) {
   const rows = await db
-    .select({ p: purchases, name: users.name, username: users.username, email: users.email })
+    .select({ total: totalRows, p: purchases, name: users.name, username: users.username, email: users.email })
     .from(purchases)
     .innerJoin(users, eq(users.id, purchases.userId))
     .where(status === "pending" ? eq(purchases.status, "pending") : inArray(purchases.status, ["approved", "rejected", "canceled"]))
     .orderBy(status === "pending" ? asc(purchases.createdAt) : desc(purchases.decidedAt))
-    .limit(per + 1)
+    .limit(per)
     .offset((page - 1) * per);
-  return { rows: rows.slice(0, per), hasNext: rows.length > per };
+  return paged(rows, page, per);
 }
 
 /** Approved, but a crash stopped the handing over: finish it. */

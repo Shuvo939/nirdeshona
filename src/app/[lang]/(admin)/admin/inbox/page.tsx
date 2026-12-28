@@ -34,7 +34,7 @@ export default async function InboxAdmin({ params, searchParams }: PageProps<"/[
   const s = await searchParams;
   const status = sp(s, "status") ?? "new";
   const page = pageOf(s);
-  const { rows, hasNext } = await listMessages(status, page);
+  const { rows, pages } = await listMessages(status, page);
   const base = `/${lang}/admin/inbox`;
 
   return (
@@ -79,7 +79,7 @@ export default async function InboxAdmin({ params, searchParams }: PageProps<"/[
           ))}
         </ul>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { status, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { status, page: p })} />
     </>
   );
 }

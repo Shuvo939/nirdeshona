@@ -4,6 +4,7 @@ import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-
 import { z } from "zod";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, questions, quotes, reports, sections, messages, users } from "@/lib/db/schema";
 import { quotePath } from "@/lib/quotes/path";
 import { canReportMessage } from "@/lib/messages";
@@ -114,12 +115,13 @@ export type ReportGroup = {
 const PAGE = 20;
 
 /** Reports grouped by what was reported, most reported first, with a title and a link for each target. */
-export async function listReportGroups(f: { status: ReportStatus; type?: ReportType; page: number }): Promise<{ rows: ReportGroup[]; hasMore: boolean }> {
+export async function listReportGroups(f: { status: ReportStatus; type?: ReportType; page: number }): Promise<{ rows: ReportGroup[]; pages: number }> {
   // Reports on kinds that no longer exist (answers, tuition posts) stay in the table but aren't listed.
   const where: SQL[] = [eq(reports.status, f.status), inArray(reports.targetType, [...REPORT_TYPES])];
   if (f.type) where.push(eq(reports.targetType, f.type));
   const groups = await db
     .select({
+      total: totalRows,
       type: reports.targetType,
       id: reports.targetId,
       count: sql<number>`count(*)::int`,
@@ -132,11 +134,10 @@ export async function listReportGroups(f: { status: ReportStatus; type?: ReportT
     .where(and(...where))
     .groupBy(reports.targetType, reports.targetId)
     .orderBy(desc(sql`count(*)`), desc(max(reports.createdAt)))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((f.page - 1) * PAGE);
-  const hasMore = groups.length > PAGE;
-  const page = groups.slice(0, PAGE);
-  if (!page.length) return { rows: [], hasMore: false };
+  const { rows: page, pages } = paged(groups, f.page, PAGE);
+  if (!page.length) return { rows: [], pages };
 
   const handler = db.select({ id: users.id, name: users.name }).from(users).as("handler");
   const items = await db
@@ -161,7 +162,7 @@ export async function listReportGroups(f: { status: ReportStatus; type?: ReportT
 
   const info = await describeTargets(page.map((g) => ({ type: g.type as ReportType, id: g.id })));
   return {
-    hasMore,
+    pages,
     rows: page.map((g) => {
       const d = info.get(`${g.type}:${g.id}`);
       return {

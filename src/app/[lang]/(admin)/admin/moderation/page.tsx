@@ -135,7 +135,7 @@ export default async function ModerationAdmin({ params, searchParams }: PageProp
           </Table>
         )}
         <div className="mt-4">
-          <Pager page={page} hasNext={events.hasNext} hrefFor={(p) => qs(base, { f: filter, page: String(p) })} />
+          <Pager page={page} pages={events.pages} hrefFor={(p) => qs(base, { f: filter, page: String(p) })} />
         </div>
       </section>
 

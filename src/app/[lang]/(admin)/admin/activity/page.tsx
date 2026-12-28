@@ -16,7 +16,7 @@ export default async function ActivityAdmin({ params, searchParams }: PageProps<
   const s = await searchParams;
   const action = sp(s, "action");
   const page = pageOf(s);
-  const { rows, hasNext } = await listActivity(page, action);
+  const { rows, pages } = await listActivity(page, action);
   const base = `/${lang}/admin/activity`;
   return (
     <>
@@ -35,7 +35,7 @@ export default async function ActivityAdmin({ params, searchParams }: PageProps<
           ))}
         </Table>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { action, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { action, page: p })} />
     </>
   );
 }

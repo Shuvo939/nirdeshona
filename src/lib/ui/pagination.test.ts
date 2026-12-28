@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pageItems, rangeOf } from "./pagination";
+import { pageItems } from "./pagination";
 
 describe("pageItems", () => {
   it("short lists show every page", () => {
@@ -16,22 +16,12 @@ describe("pageItems", () => {
     expect(pageItems(4, 16)).toEqual([1, 2, 3, 4, 5, "gap", 16]);
   });
   it("first two and last two pages around the current one (Shuvo's layout)", () => {
-    expect(pageItems(5, 10, false, 0, 2)).toEqual([1, 2, "gap", 5, "gap", 9, 10]);
-    expect(pageItems(1, 10, false, 0, 2)).toEqual([1, 2, "gap", 9, 10]);
-    expect(pageItems(4, 10, false, 0, 2)).toEqual([1, 2, 3, 4, "gap", 9, 10]);
-    expect(pageItems(5, 10, false, 0, 1)).toEqual([1, "gap", 5, "gap", 10]);
+    expect(pageItems(5, 10, 0, 2)).toEqual([1, 2, "gap", 5, "gap", 9, 10]);
+    expect(pageItems(1, 10, 0, 2)).toEqual([1, 2, "gap", 9, 10]);
+    expect(pageItems(4, 10, 0, 2)).toEqual([1, 2, 3, 4, "gap", 9, 10]);
+    expect(pageItems(5, 10, 0, 1)).toEqual([1, "gap", 5, "gap", 10]);
   });
-  it("unknown total: up to the next page, then a gap", () => {
-    expect(pageItems(1, null, true)).toEqual([1, 2, "gap"]);
-    expect(pageItems(5, null, true)).toEqual([1, "gap", 4, 5, 6, "gap"]);
-    expect(pageItems(5, null, false)).toEqual([1, "gap", 4, 5]);
-  });
-});
-
-describe("rangeOf", () => {
-  it("clips to the total", () => {
-    expect(rangeOf(2, 20, 312)).toEqual({ from: 21, to: 40 });
-    expect(rangeOf(16, 20, 312)).toEqual({ from: 301, to: 312 });
-    expect(rangeOf(1, 20, 0)).toEqual({ from: 0, to: 0 });
+  it("the sample: page 5 of 9", () => {
+    expect(pageItems(5, 9, 0, 2)).toEqual([1, 2, "gap", 5, "gap", 8, 9]);
   });
 });

@@ -17,7 +17,7 @@ export default async function ExamsAdmin({ params, searchParams }: PageProps<"/[
   const s = await searchParams;
   const page = pageOf(s);
   const q = sp(s, "q")?.trim() || undefined;
-  const { rows, hasNext } = await listExamsAdmin(page, q);
+  const { rows, pages } = await listExamsAdmin(page, q);
   const base = `/${lang}/admin/exams`;
   return (
     <>
@@ -41,7 +41,7 @@ export default async function ExamsAdmin({ params, searchParams }: PageProps<"/[
           ))}
         </Table>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { q, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { q, page: p })} />
     </>
   );
 }

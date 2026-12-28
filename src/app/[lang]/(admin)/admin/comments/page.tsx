@@ -23,7 +23,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
   const status = sp(s, "status") ?? "visible";
   const q = sp(s, "q");
   const page = pageOf(s);
-  const { rows, hasNext } = await listCommentsAdmin(status, q, page);
+  const { rows, pages } = await listCommentsAdmin(status, q, page);
   const base = `/${lang}/admin/comments`;
 
   return (
@@ -65,7 +65,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
           }))}
         />
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { status, q, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { status, q, page: p })} />
     </>
   );
 }
