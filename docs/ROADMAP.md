@@ -14,6 +14,25 @@ dropped: see "Where every earlier request lives" at the end.
 
 ---
 
+## Now: the final AI command (updated 28 Dec 2026)
+
+**A new session starts here.** The steps run in order: build, test, merge, deploy, smoke check, next. The full command is
+`.tmp-local/final-command.md` (only on Shuvo's laptop); decisions taken on the way are in `docs/AI_PROGRESS.md`. Update this
+table at the end of every step.
+
+| Step | Work | State |
+|---|---|---|
+| 1–7 | Popups, no site-wide limits, blog wording, plans and credits, Disha, study tools, which AI does what | done, live (last: #440) |
+| 8 | AI cost of every call, cost page, alerts, live marking first | done (branch `ai-costs`) |
+| 8a | Community groups in the right sidebar on computers | next: branch `community-groups` is written, needs checks, then ship |
+| 8b | Every AI tool inside Disha: one composer, "+" for photo / PDF / notes, modes (ask, written check, PDF, quiz, coach, routine), model Auto or chosen, results in a panel beside the chat (full screen on phones) | to do |
+| 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | to do |
+| 10 | `grade-v2` and the model test | half built on branch `model-test`; its migration number must follow the latest |
+| 11 | Search by meaning, related posts, explanations (with Gemini Batch for the big run), voice | to do |
+| 12 | Admin panel in line with the main site, then one final report in Bengali | to do |
+
+---
+
 ## 0. Status update (10 Dec 2026)
 
 Section 1 below is the 6 Dec picture. Since then (PR #50–#109):

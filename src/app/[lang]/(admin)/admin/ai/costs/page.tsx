@@ -120,7 +120,7 @@ export default async function AiCostsPage({ params }: PageProps<"/[lang]/admin/a
             </ol>
           </Card>
           <Card>
-            <h2 className="font-semibold">Dearest calls this month</h2>
+            <h2 className="font-semibold">Most expensive calls this month</h2>
             {c.big.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Nothing yet.</p>}
             <ol className="mt-2 divide-y divide-border text-sm">
               {c.big.map((b, i) => (

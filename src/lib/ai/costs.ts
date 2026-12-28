@@ -72,10 +72,22 @@ export async function aiCosts(now = new Date()) {
     features,
     groups,
     people,
-    days,
+    days: everyDay(days),
     big,
     tokens,
   };
+}
+
+/** The days without a call too, so the chart keeps its time scale. */
+export function everyDay<T extends { day: string; usd: number; jobs: number }>(rows: T[]): { day: string; usd: number; jobs: number }[] {
+  if (!rows.length) return [];
+  const by = new Map(rows.map((r) => [r.day, r]));
+  const out = [];
+  for (let t = Date.parse(rows[0].day); t <= Date.parse(rows.at(-1)!.day); t += 86_400_000) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    out.push(by.get(day) ?? { day, usd: 0, jobs: 0 });
+  }
+  return out;
 }
 
 /** Calls logged before the cost was kept get it from their tokens. Small: only the models still missing it. */

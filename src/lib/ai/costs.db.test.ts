@@ -63,6 +63,22 @@ describe.runIf(process.env.ITEST)("AI costs and alerts (local Postgres)", () => 
     expect(mail).toHaveBeenCalledTimes(2);
   });
 
+  it("without ADMIN_EMAIL the super admin gets the mail", async () => {
+    const { db, s, eq } = await tables();
+    const { checkAlerts } = await import("./alerts");
+    vi.stubEnv("ADMIN_EMAIL", "");
+    await db.update(s.users).set({ role: "super_admin" }).where(eq(s.users.id, TAG));
+    await db.insert(s.aiCalls).values(call({ costUsd: 12 }));
+    await checkAlerts(now);
+    expect(mail).toHaveBeenCalledWith(expect.objectContaining({ to: `${TAG}@example.invalid` }));
+    vi.stubEnv("ADMIN_EMAIL", "owner@example.invalid");
+  });
+
+  it("days without a call stay in the chart", async () => {
+    const { everyDay } = await import("./costs");
+    expect(everyDay([{ day: "2031-05-30", usd: 1, jobs: 0 }, { day: "2031-06-01", usd: 2, jobs: 0 }]).map((d) => [d.day, d.usd])).toEqual([["2031-05-30", 1], ["2031-05-31", 0], ["2031-06-01", 2]]);
+  });
+
   it("a big job the owner started is not an unusual day", async () => {
     const { db, s } = await tables();
     const { checkAlerts } = await import("./alerts");

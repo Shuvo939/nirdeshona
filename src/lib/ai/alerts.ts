@@ -97,11 +97,11 @@ async function limits() {
 }
 
 async function tell(a: Alert): Promise<void> {
-  const owners = await rowsOf<{ id: string }>(sql`select id from users where role = 'super_admin'`);
+  const owners = await rowsOf<{ id: string; email: string }>(sql`select id, email from users where role = 'super_admin'`);
   for (const o of owners) await notify(o.id, { kind: "system", title: a.title, body: a.body, href: null }, { email: false });
-  const to = env("ADMIN_EMAIL");
-  if (!to) return;
-  await queueEmail({
+  // Without ADMIN_EMAIL the super admins get it at their own address.
+  const set = env("ADMIN_EMAIL");
+  for (const [i, to] of (set ? [set] : owners.map((o) => o.email)).entries()) await queueEmail({
     to,
     subject: a.title,
     eyebrow: "AI cost and health",
@@ -109,7 +109,7 @@ async function tell(a: Alert): Promise<void> {
     body: `${a.body} Nothing was stopped.`,
     cta: { label: "Open AI costs", url: `https://${env("ADMIN_HOST") ?? "admin.nirdeshona.com"}/en/admin/ai/costs` },
     template: "ai-alert",
-    idempotencyKey: `ai-alert-${a.key}`,
+    idempotencyKey: `ai-alert-${a.key}-${i}`,
   }).catch((e: unknown) => console.warn("[ai alerts] e-mail", e instanceof Error ? e.message : e));
 }
 
