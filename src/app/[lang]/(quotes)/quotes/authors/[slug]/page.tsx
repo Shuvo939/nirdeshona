@@ -6,6 +6,9 @@ import { AuthorFace } from "@/components/quotes/author-face";
 import { FollowAuthor } from "@/components/quotes/follow-author";
 import { QuotesExplorer } from "@/components/quotes/quotes-explorer";
 import { QuotesFrame, quoteTopics } from "@/components/quotes/quotes-frame";
+import { JsonLd } from "@/components/seo/json-ld";
+import { lifeDate, quoteAuthorLd } from "@/lib/seo/json-ld";
+import { publicUrl } from "@/lib/storage/url";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { lifeText } from "@/lib/quotes/authors";
@@ -50,6 +53,7 @@ export default async function AuthorPage({ params }: PageProps<"/[lang]/quotes/a
   const other = locale === "en" ? a.nameBn : a.nameEn;
   return (
     <QuotesFrame locale={locale}>
+      <JsonLd data={quoteAuthorLd({ name, slug: a.slug, other, bio, photo: publicUrl(a.photoUrl), born: lifeDate(a.bornYear, a.bornDay), died: lifeDate(a.diedYear, a.diedDay) }, locale)} />
       <div className="flex flex-col gap-2 sm:gap-4">
         <header className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7" data-quote-author>
           <div className="flex items-center gap-4 sm:gap-5">

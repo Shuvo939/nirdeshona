@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Quote } from "@/components/icons";
+import { ExternalLink, Quote } from "@/components/icons";
 
 import { CommentThread } from "@/components/community/comment-thread";
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
 import { authorHref, categoryName, quotesHref } from "@/components/quotes/quote-item";
 import { QuoteRead } from "@/components/quotes/quote-read";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ShareLinks } from "@/components/quotes/share-links";
 import { SourceLine } from "@/components/quotes/source-line";
 import Link from "@/components/ui/link";
@@ -14,6 +15,7 @@ import { site } from "@/config/site";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { getQuote, relatedQuotes } from "@/lib/quotes/queries";
+import { quotationLd } from "@/lib/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
 import { href } from "@/lib/utils";
 
@@ -57,6 +59,7 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
 
   return (
     <QuotesFrame locale={locale}>
+      <JsonLd data={quotationLd({ text: q.text, author: q.author, authorSlug: q.authorSlug, source: q.source, checked: q.sourceState === "checked", locale: q.locale, path: `/${q.locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`, topic: cat ?? null })} />
       <QuoteRead q={{ id: q.id, quiet: q.quiet, categorySlug: q.categorySlug, authorSlug: q.authorSlug }} />
       <div className="flex flex-col gap-2 sm:gap-4">
         <nav aria-label={t.quotes.topics} className="flex flex-wrap items-center gap-1.5 px-1 text-sm text-muted-foreground max-sm:px-3">
@@ -87,6 +90,11 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
                 {q.author}
               </Link>
               <SourceLine q={q} labels={L} full />
+              {q.checkedUrl && (
+                <a href={q.checkedUrl} target="_blank" rel="noopener nofollow" className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                  {L.checkedAt} <ExternalLink className="size-3" aria-hidden />
+                </a>
+              )}
               {q.translator && <span className="mt-0.5 block text-xs text-muted-foreground">{L.translator}: {q.translator}</span>}
             </span>
           </figcaption>

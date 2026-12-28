@@ -353,6 +353,8 @@ const QuoteInput = z.object({
   meaning: opt(1000),
   original: opt(2000),
   translator: opt(120),
+  checkedUrl: opt(500).refine((v) => !v || /^https?:\/\/\S+$/i.test(v), "A web address"),
+  staffNote: opt(500),
   status: z.enum(["draft", "review", "published", "archived"]),
 });
 
@@ -369,9 +371,9 @@ export async function saveQuote(_p: ActionState, form: FormData): Promise<Action
     // The picture links show has these words on it: new words need a new one (lib/quotes/share-picture.ts).
     const [was] = await db.select({ text: quotes.text, author: quotes.author, source: quotes.source, state: quotes.sourceState }).from(quotes).where(eq(quotes.id, id)).limit(1);
     const same = was && was.text === values.text && was.author === values.author && (was.source ?? "") === (values.source ?? "") && was.state === values.sourceState;
-    await db.update(quotes).set(same ? values : { ...values, shareImage: null }).where(eq(quotes.id, id));
+    await db.update(quotes).set({ ...values, ...(!same && { shareImage: null }), ...(values.sourceState === "checked" && was?.state !== "checked" && { checkedAt: new Date(), checkedBy: user.id }) }).where(eq(quotes.id, id));
   }
-  else [{ id }] = await db.insert(quotes).values(values).returning({ id: quotes.id });
+  else [{ id }] = await db.insert(quotes).values({ ...values, ...(values.sourceState === "checked" && { checkedAt: new Date(), checkedBy: user.id }) }).returning({ id: quotes.id });
   await logActivity(user.id, given ? "quote.update" : "quote.create", { type: "quote", id: id! }, { author: values.author });
   refresh();
   return { ok: true, id: id! };

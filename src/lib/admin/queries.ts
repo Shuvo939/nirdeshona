@@ -31,7 +31,6 @@ import {
   levels,
   questionOptions,
   questions,
-  quotes,
   rubrics,
   sections,
   subjects,
@@ -131,17 +130,6 @@ export async function listDocumentsAdmin(q: string | undefined, page: number) {
 export async function getDocumentAdmin(id: string) {
   const [row] = await db.select().from(documents).where(eq(documents.id, id));
   return row ?? null;
-}
-
-export async function listQuotesAdmin(q: string | undefined, page: number) {
-  const rows = await db
-    .select()
-    .from(quotes)
-    .where(and(isNull(quotes.trashedAt), q ? or(ilike(quotes.text, like(q)), ilike(quotes.author, like(q))) : undefined))
-    .orderBy(desc(quotes.createdAt))
-    .limit(PAGE + 1)
-    .offset((page - 1) * PAGE);
-  return paged(rows);
 }
 
 /* ------------------------------------------------------------------ curriculum + questions */

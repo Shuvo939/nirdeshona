@@ -73,6 +73,8 @@ export type QuoteMore = {
   translator: string | null;
   tags: { slug: string; bn: string; en: string }[];
   shareImage: string | null;
+  /** The page the words were found on. */
+  checkedUrl: string | null;
 };
 
 type Row = Omit<QuoteItem, "createdAt"> & { createdAt: Date };
@@ -174,6 +176,7 @@ export async function getQuote(locale: Locale, id: string): Promise<(QuoteItem &
       original: quotes.original,
       translator: quotes.translator,
       shareImage: quotes.shareImage,
+      checkedUrl: sql<string | null>`case when ${quotes.sourceState} = 'checked' then ${quotes.checkedUrl} end`,
       tags: sql<QuoteMore["tags"]>`coalesce((select json_agg(json_build_object('slug', t.slug, 'bn', t.name_bn, 'en', t.name_en) order by t.name_en) from quote_tags t where t.slug = any(${quotes.tags})), '[]'::json)`,
     })
     .from(quotes)
@@ -335,6 +338,12 @@ export async function savedQuotes(userId: string, limit = 12, offset = 0, locale
 /** Every tag, named in the page's language. */
 export async function quoteTagNames(locale: Locale) {
   return db.select({ slug: quoteTags.slug, name: locale === "en" ? quoteTags.nameEn : quoteTags.nameBn }).from(quoteTags).orderBy(asc(quoteTags.slug));
+}
+
+/** Every published quote and every topic with one, for the sitemap. */
+export async function quoteAddresses(): Promise<{ topics: string[]; quotes: { path: string; locale: string; createdAt: Date }[] }> {
+  const rows = await db.select({ id: quotes.id, locale: quotes.locale, createdAt: quotes.createdAt, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(shown).orderBy(desc(quotes.createdAt)).limit(10_000);
+  return { topics: [...new Set(rows.map((r) => r.topic).filter((x): x is string => !!x))], quotes: rows.map((r) => ({ path: `/quotes/${r.topic ?? "general"}/${r.id}`, locale: r.locale, createdAt: r.createdAt })) };
 }
 
 /** Authors with published quotes, for the sitemap. */

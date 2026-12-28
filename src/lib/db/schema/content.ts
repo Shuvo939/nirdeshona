@@ -451,6 +451,12 @@ export const quotes = pgTable(
     meaning: text(),
     original: text(),
     translator: text(),
+    /** Where the source was looked up, by whom and when; shown on the quote's own page once it is "checked". */
+    checkedUrl: text(),
+    checkedAt: timestamp({ withTimezone: true }),
+    checkedBy: text().references(() => users.id, { onDelete: "set null" }),
+    /** For staff only: what is doubtful about it. */
+    staffNote: text(),
     /** Sent in by a member: waits with status "review" until staff decide. `reviewNote` is what they were told. */
     submittedBy: text().references(() => users.id, { onDelete: "set null" }),
     reviewNote: text(),

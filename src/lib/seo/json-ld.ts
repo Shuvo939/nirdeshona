@@ -124,3 +124,24 @@ export function profileLd(p: { url: string; name: string; username?: string | nu
 
 /** Safe to drop into a <script> tag: "<" can never close it. */
 export const ldString = (data: Ld | Ld[]) => JSON.stringify(data).replace(/</g, "\\u003c");
+
+type QuoteAuthor = { name: string; slug: string | null; other?: string | null; bio?: string | null; photo?: string | null; born?: string | null; died?: string | null };
+const personLd = (a: QuoteAuthor, locale: string): Ld =>
+  clean({ "@type": "Person", ...(a.slug && { "@id": abs(`/quotes/authors/${a.slug}#person`), url: abs(`/${locale}/quotes/authors/${a.slug}`) }), name: a.name, alternateName: a.other && a.other !== a.name ? a.other : null, description: a.bio, image: a.photo ? abs(a.photo) : null, birthDate: a.born, deathDate: a.died });
+
+/** A date schema.org reads: "1861-05-07", "1861", "-0469"; null when the year isn't known. */
+export function lifeDate(year: number | null, day: string | null): string | null {
+  if (year === null) return null;
+  // Year 0 is 1 BC in ISO 8601.
+  if (year < 0) return `-${String(-year - 1).padStart(4, "0")}`;
+  return `${String(year).padStart(4, "0")}${day ? `-${day}` : ""}`;
+}
+
+/** One quote and who said it. An unsure source is not claimed as a citation. */
+export function quotationLd(q: { text: string; author: string; authorSlug: string | null; source: string | null; checked: boolean; locale: string; path: string; topic: string | null }): Ld {
+  return { "@context": "https://schema.org", ...clean({ "@type": "Quotation", "@id": abs(`${q.path}#quote`), url: abs(q.path), text: q.text, inLanguage: q.locale, about: q.topic, citation: q.checked ? q.source : null, creator: personLd({ name: q.author, slug: q.authorSlug }, q.locale) }) };
+}
+
+export function quoteAuthorLd(a: QuoteAuthor, locale: string): Ld {
+  return { "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: personLd(a, locale) };
+}
