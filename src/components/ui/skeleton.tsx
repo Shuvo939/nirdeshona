@@ -311,30 +311,9 @@ export function HomeSkeleton() {
   );
 }
 
-/** Study: hero with a drawing, "what to do" rows, then panels beside a narrow column. */
+/** Study: built like the exams page, and the filter is there for guests too. */
 export function StudySkeleton() {
-  return (
-    <Status>
-      <HeroBlock aside />
-      <div className="mx-auto max-w-6xl px-4 pb-6">
-        <Row end className="rounded-3xl bg-card p-6 shadow-soft sm:p-8" />
-      </div>
-      <div className="mx-auto max-w-6xl px-4 pb-10">
-        <Skeleton className="h-6 w-40 rounded-lg" />
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-          {times(9, (i) => (
-            <div key={i} className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft max-lg:last:col-span-2 lg:flex-row lg:items-center">
-              <Skeleton className="size-11 shrink-0" />
-              <div className="flex-1">
-                <Skeleton className="h-4 w-24 rounded-lg" />
-                <Skeleton className="mt-2 h-3 w-full max-w-40 rounded-lg" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Status>
-  );
+  return <ExamsSkeleton study />;
 }
 
 /** A study tool: its short header, then the work at the left and help at the right on computers. */
@@ -361,7 +340,7 @@ export function StudyToolSkeleton() {
 }
 
 /** Exams: search in the hero, three shortcuts, class tiles, exam cards. */
-export function ExamsSkeleton() {
+export function ExamsSkeleton({ study }: { study?: boolean }) {
   return (
     <Status>
       <HeroBlock compact crumbs={false}>
@@ -377,7 +356,7 @@ export function ExamsSkeleton() {
           ))}
         </div>
         {/* A member opens in their own class: the filters, then the list. A guest chooses a class first. */}
-        <div className="member-only">
+        <div className={study ? undefined : "member-only"}>
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-card p-1.5 shadow-soft">
               {times(3, (i) => (
@@ -394,16 +373,20 @@ export function ExamsSkeleton() {
             </div>
           </div>
         </div>
-        <Skeleton className="guest-only h-6 w-40 rounded-lg" />
-        <div className="guest-only grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {times(8, (i) => (
-            <div key={i} className="flex h-14 items-center justify-between gap-3 rounded-2xl bg-card px-4 shadow-soft">
-              <Skeleton className="h-4 w-1/2 rounded-lg" />
-              <Skeleton className="size-6 rounded-full" />
+        {!study && (
+          <>
+            <Skeleton className="guest-only h-6 w-40 rounded-lg" />
+            <div className="guest-only grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {times(8, (i) => (
+                <div key={i} className="flex h-14 items-center justify-between gap-3 rounded-2xl bg-card px-4 shadow-soft">
+                  <Skeleton className="h-4 w-1/2 rounded-lg" />
+                  <Skeleton className="size-6 rounded-full" />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <Skeleton className="guest-only mt-4 h-6 w-40 rounded-lg" />
+            <Skeleton className="guest-only mt-4 h-6 w-40 rounded-lg" />
+          </>
+        )}
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {times(3, (i) => (
             <div key={i} className={panel}>
