@@ -146,14 +146,29 @@ export const aiCalls = pgTable(
     outputTokens: integer(),
     // Workers AI is billed in neurons, not tokens.
     neurons: real(),
+    // Our estimate at list prices when it was made (lib/ai/prices). For super admins only.
+    costUsd: real(),
+    // Whose request it was: a member, or a visitor. Neither: the site's or the team's own work.
+    userId: text().references(() => users.id, { onDelete: "set null" }),
+    guest: boolean().notNull().default(false),
+    // The answer hit the length limit; it was asked again with more room.
+    cut: boolean().notNull().default(false),
     // A later provider answered after this one failed (or this one answered after another failed).
     fallback: boolean().notNull().default(false),
     // Quota or rate limit: the provider rests until then.
     restUntil: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.createdAt), index().on(t.provider, t.createdAt)],
+  (t) => [index().on(t.createdAt), index().on(t.provider, t.createdAt), index().on(t.userId, t.createdAt)],
 );
+
+/** What the owner was told about AI cost and failures (lib/ai/alerts). The key makes each one go out once. */
+export const aiAlerts = pgTable("ai_alerts", {
+  key: text().primaryKey(),
+  title: text().notNull(),
+  body: text().notNull(),
+  at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 /**
  * Per-user notification choices (Step 9). One row, created on first save; no row = defaults

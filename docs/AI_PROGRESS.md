@@ -17,7 +17,9 @@ continues from the first step that is not done.
 | 4h | The blog among all posts; the feed learns words, searches and the profile (new request, 27 Dec) | done |
 | 6 | "More practice": the hub, shared frame, history, text from photos, written-answer check, quiz maker (6a, done), PDF (6b, done), coach and planner (6c, done), practice and saved questions (6d, done), results (6e, done), Disha (6f, done) | done |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | done |
-| 8 | Cost per call, tokens, alerts, the AI cost page | to do |
+| 8 | Cost per call, tokens, alerts, the AI cost page | done |
+| 8a | Groups in the right sidebar on computers (new request, 28 Dec) | in progress (branch `community-groups`) |
+| 8b | Every AI tool inside Disha (new request, 28 Dec) | to do |
 | 9 | One's own AI | to do |
 | 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |
 | 11 | Search by meaning, related posts, explanations, voice (W4–W9) | to do |
@@ -64,6 +66,10 @@ continues from the first step that is not done.
 
 - **Step 6f.** Disha's answers are not shown word by word: they are checked first, so the steps are shown instead. The hint mode never gives the final
   answer until it is asked for. Members' conversations moved from the device to the account (migration 0102); the privacy policy says so.
+
+- **Step 8.** The cheaper Gemini Batch API is not used yet: today's team jobs are small and someone usually waits for them. It comes with
+  the thousands of explanations of step 11 (W8). Two identical requests at one moment are not joined: on Workers one request can't wait for
+  another's call. Kept answers, translations and summaries already stop repeats.
 
 ## Left for Shuvo
 

@@ -337,6 +337,16 @@ so a busy day never closes the AI for everyone. Two brakes exist, both off (0) b
 a daily cap per feature, and a monthly spending limit for the whole site (`ai.monthUsd`), which never pauses exam marking or
 moderation. List prices live in `lib/ai/prices.ts`, with the date they were checked.
 
+**What it costs.** Each logged call keeps our estimate (`ai_calls.cost_usd`), the member (`user_id`) or `guest`, and whether the answer was
+`cut` at the length limit; a cut answer is asked once more with twice the room. Admin → AI tasks & costs → Costs (`lib/ai/costs.ts`,
+super admin) shows today, the month, the forecast, splits by job, person and provider, and how long answers really are.
+`lib/ai/alerts.ts` tells the owner (bell, and e-mail to `ADMIN_EMAIL`, or to the super admins when it isn't set) about an unusual day, the month's
+marks, a member near their plan's price, Gemini's limit, a job failing often and a retired model. The key in `ai_alerts` makes each go out once;
+an alert never stops anything. It is checked after a logged call, at most every 5 minutes per isolate.
+
+**Who goes first** (`lib/ai/lanes.ts`): live marking, then what someone waits for on a page, then practice marking, then the team's jobs. A 429
+met by one lane holds back that lane and those behind it only. Question making and blog translation then wait in their queue (`queueWait`).
+
 A learner's AI tool (PDF assistant, tutors, notes summary, writing, quiz maker, coach) runs through `runForUser()`
 in `lib/ai/run.ts`: closed while an exam is running, one use taken from the plan *before* the call (`reserveUse`, atomic)
 and given back (`releaseUse`) when no usable answer came. The tool passes its prompt, parser, save step and contract.

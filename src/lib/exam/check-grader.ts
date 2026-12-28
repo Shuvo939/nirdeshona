@@ -69,6 +69,8 @@ type Job = {
   parentStem?: string | null;
   maxScore: number;
   answer: string;
+  /** Who it is for and how urgent (lib/ai/lanes). */
+  ask?: Pick<AiRequest, "who" | "lane">;
 };
 
 /** Mark with checks, or null when this answer isn't for `grade-v2`. */
@@ -103,7 +105,7 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
   const known = await recall(key, rubric.id);
   if (known) return known;
 
-  const req: AiRequest = { ...buildChecksPrompt(input), maxOutputTokens: checksOutputTokens(rubric.criteria), schema: CHECKS_SCHEMA, temperature: 0, feature: "grading", model: grader.model };
+  const req: AiRequest = { ...buildChecksPrompt(input), maxOutputTokens: checksOutputTokens(rubric.criteria), schema: CHECKS_SCHEMA, temperature: 0, feature: "grading", model: grader.model, ...job.ask };
   const spent = { inputTokens: 0, outputTokens: 0, latencyMs: 0 };
   const ask = async (r: AiRequest): Promise<AiResponse> => {
     try {

@@ -4,11 +4,12 @@ import { bindings, env } from "@/lib/env";
 
 import { capsFor, chatBody, geminiConfig } from "./body";
 import type { JsonSchema } from "./contract";
+import { laneOf, Rest, type Lane } from "./lanes";
 import { rateLimitCooldown } from "./limits";
 import type { Payer } from "./payer";
 import { isTask, SAFETY_MODEL, TASKS, type Step } from "./tasks";
 import { isAccountTrouble, isRetired, workersInput, workersText } from "./workers";
-import { dhakaMonthStart, estimateCost, isAlwaysOn, neuronCost } from "./prices";
+import { callCost, dhakaMonthStart, estimateCost, isAlwaysOn, neuronCost } from "./prices";
 
 /*
  * AI provider layer. Features call completeJson() only; which model answers which job is in
@@ -34,12 +35,18 @@ export type AiRequest = {
   feature?: string;
   /** A fast check of the reply: why it can't be used, or null. One that fails goes to the next model. */
   accept?: (text: string) => string | null;
+  /** Whose request it is, for the cost page. Never sent to a provider. */
+  who?: Who;
+  /** Who goes first when a provider is short of room (lib/ai/lanes); left out: by the feature. */
+  lane?: Lane;
   /** Providers already asked about this. */
   skip?: string[];
   /** false = don't write ai_calls rows (callers that must not wake the database). */
   log?: boolean;
 };
-export type AiAttempt = { provider: string; model: string; ok: boolean; status: number | null; error: string | null; latencyMs: number; inputTokens?: number; outputTokens?: number; /** Workers AI is billed in neurons. */ neurons?: number; restUntil: Date | null };
+export type AiAttempt = { provider: string; model: string; ok: boolean; status: number | null; error: string | null; latencyMs: number; inputTokens?: number; outputTokens?: number; /** Workers AI is billed in neurons. */ neurons?: number; /** Stopped at the length limit. */ cut?: boolean; restUntil: Date | null };
+/** A member, or a visitor. */
+export type Who = { userId: string } | { guest: string | true };
 export type AiResponse = { provider: string; model: string; text: string; inputTokens?: number; outputTokens?: number; neurons?: number; latencyMs: number; attempts: AiAttempt[] };
 
 export class AiError extends Error {
@@ -99,7 +106,7 @@ async function overBudget(feature: string): Promise<boolean> {
 
 const DAY = 86_400_000;
 
-type Provider = { name: string; configured(): boolean; model(): string; call(req: AiRequest): Promise<Omit<AiResponse, "provider" | "latencyMs" | "attempts">> };
+type Provider = { name: string; configured(): boolean; model(): string; call(req: AiRequest): Promise<Omit<AiResponse, "provider" | "latencyMs" | "attempts"> & { cut?: boolean }> };
 
 function classify(status: number, body: string, retryAfter?: string | null): AiError {
   const cooldown = status === 429 ? rateLimitCooldown(body, retryAfter) : status >= 500 ? 15_000 : 0;
@@ -141,13 +148,13 @@ const gemini: Provider = {
       generationConfig: geminiConfig(r),
     }));
     const data = JSON.parse(body) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
       usageMetadata?: GeminiUsage;
       modelVersion?: string;
     };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     // The model that really answered: an alias ("…-latest") names it here.
-    return { model: data.modelVersion || model, text, inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: geminiOutput(data.usageMetadata) };
+    return { model: data.modelVersion || model, text, cut: data.candidates?.[0]?.finishReason === "MAX_TOKENS", inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: geminiOutput(data.usageMetadata) };
   },
 };
 
@@ -162,10 +169,10 @@ function openAiCompatible(name: string, defaultBaseUrl: string, keyVar: string, 
       const model = req.model ?? this.model();
       const body = await send(`${env(baseVar) ?? defaultBaseUrl}/chat/completions`, { authorization: `Bearer ${env(keyVar)}` }, req, (r) => chatBody(r, model, capsFor(name, model)));
       const data = JSON.parse(body) as {
-        choices?: { message?: { content?: string } }[];
+        choices?: { message?: { content?: string }; finish_reason?: string }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number };
       };
-      return { model, text: data.choices?.[0]?.message?.content ?? "", inputTokens: data.usage?.prompt_tokens, outputTokens: data.usage?.completion_tokens };
+      return { model, text: data.choices?.[0]?.message?.content ?? "", cut: data.choices?.[0]?.finish_reason === "length", inputTokens: data.usage?.prompt_tokens, outputTokens: data.usage?.completion_tokens };
     },
   };
 }
@@ -190,9 +197,7 @@ const workers: Provider = {
       throw new AiError(msg, true, isAccountTrouble(msg) ? 10 * 60_000 : 30_000, /\b429\b|rate limit|capacity/i.test(msg) ? 429 : null);
     }
     const r = workersText(out);
-    if (!r.text) throw new AiError(r.cut ? "Only thinking, no answer: cut off at the length limit" : "Empty answer", true);
-    if (r.cut) throw new AiError("The answer was cut off at the length limit", true);
-    return { model, text: r.text, inputTokens: r.inputTokens, outputTokens: r.outputTokens, neurons: r.neurons };
+    return { model, text: r.text, cut: r.cut, inputTokens: r.inputTokens, outputTokens: r.outputTokens, neurons: r.neurons };
   },
 };
 
@@ -225,12 +230,16 @@ export const workersAiAvailable = () => workers.configured();
  * trouble never stops the others; only trouble with the account rests them all.
  * Only for the platform's own keys: a limit on a person's key must never stop anyone else.
  */
-const resting = new Map<string, number>();
+const resting = new Rest();
 const restKey = (provider: string, model: string) => (provider === "workers-ai" ? `${provider}:${model}` : provider);
-const isResting = (provider: string, model: string) => Math.max(resting.get(provider) ?? 0, resting.get(restKey(provider, model)) ?? 0) > Date.now();
-function rest(provider: string, model: string, ms: number, error: string): number {
+const restsUntil = (provider: string, model: string, lane: Lane) => Math.max(resting.of(provider, lane), resting.of(restKey(provider, model), lane));
+const isResting = (provider: string, model: string, lane: Lane) => restsUntil(provider, model, lane) > Date.now();
+function rest(provider: string, model: string, ms: number, error: string, lane: Lane): number {
   const until = Date.now() + ms;
-  resting.set(provider === "workers-ai" && isAccountTrouble(error) && !isRetired(null, error) ? provider : restKey(provider, model), until);
+  const gone = isRetired(null, error);
+  const account = provider === "workers-ai" && isAccountTrouble(error) && !gone;
+  // A retired model or a closed account answers nobody; a full minute only holds back this lane and those behind it.
+  resting.set(account ? provider : restKey(provider, model), account || gone ? "live" : lane, until);
   return until;
 }
 
@@ -262,37 +271,44 @@ export async function completeJson(asked: AiRequest, only?: string[]): Promise<A
   if (req.feature && req.log !== false && (await overBudget(req.feature))) throw new AiBudgetError(req.feature);
   const all = await stepsFor(req, only);
   if (all.length === 0) throw new AiError("No AI provider configured (set GEMINI_API_KEY)", false);
-  const steps = all.filter((s) => !isResting(s.provider, s.model));
-  if (steps.length === 0) throw new AiError(`Every model for this is resting after a limit (${all.map((s) => s.model).join(", ")})`, true);
+  const lane = req.lane ?? laneOf(req.feature);
+  const steps = all.filter((s) => !isResting(s.provider, s.model, lane));
+  if (steps.length === 0) throw new AiError(`Every model for this is resting after a limit (${all.map((s) => s.model).join(", ")})`, true, Math.min(...all.map((s) => restsUntil(s.provider, s.model, lane))) - Date.now());
   let last: unknown;
   const attempts: AiAttempt[] = [];
   try {
-    for (const { provider, model } of steps) {
+    // A model whose answer was cut off is asked once more with twice the room, before the next one.
+    const turns = steps.flatMap((s) => [{ ...s, room: 1 }, { ...s, room: 2 }]);
+    let cutOff = false;
+    for (const { provider, model, room } of turns) {
+      if (room === 2 && !cutOff) continue;
+      cutOff = false;
       const started = Date.now();
       try {
-        const r = await PROVIDERS[provider].call({ ...req, model });
+        const { cut, ...r } = await PROVIDERS[provider].call({ ...req, model, maxOutputTokens: (req.maxOutputTokens ?? 1024) * room });
         const latencyMs = Date.now() - started;
-        const bad = req.accept?.(r.text) ?? null;
-        attempts.push({ provider, model: r.model || model, ok: !bad, status: null, error: bad && `Failed the check: ${bad}`.slice(0, 300), latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, neurons: r.neurons, restUntil: null });
+        cutOff = !!cut;
+        const bad = cut ? (r.text ? "cut off at the length limit" : "only thinking, cut off at the length limit") : !r.text ? "empty answer" : (req.accept?.(r.text) ?? null);
+        attempts.push({ provider, model: r.model || model, ok: !bad, status: null, error: bad && `Failed the check: ${bad}`.slice(0, 300), latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, neurons: r.neurons, cut: cutOff, restUntil: null });
         if (!bad) return { ...r, provider, latencyMs, attempts };
         last = new AiError(`${provider}: ${bad}`, true);
       } catch (err) {
         last = err;
         const msg = err instanceof Error ? err.message : String(err);
         console.warn(`[ai] ${model} failed: ${msg}`);
-        const until = err instanceof AiError && err.cooldownMs > 0 ? rest(provider, model, err.cooldownMs, msg) : null;
+        const until = err instanceof AiError && err.cooldownMs > 0 ? rest(provider, model, err.cooldownMs, msg, lane) : null;
         attempts.push({ provider, model, ok: false, status: err instanceof AiError ? err.status : null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: until ? new Date(until) : null });
         // Bad key or bad request: still try the next one.
       }
     }
     throw last instanceof Error ? last : new AiError(String(last), true);
   } finally {
-    if (req.log !== false) await logAiCalls(req.feature ?? "other", attempts);
+    if (req.log !== false) await logAiCalls(req.feature ?? "other", attempts, { who: req.who });
   }
 }
 
 /** Write the attempts to ai_calls (never throws: logging must not break grading or translation). */
-export async function logAiCalls(feature: string, attempts: AiAttempt[], payer: Payer = "platform"): Promise<void> {
+export async function logAiCalls(feature: string, attempts: AiAttempt[], { payer = "platform", who }: { payer?: Payer; who?: Who } = {}): Promise<void> {
   if (!attempts.length) return;
   try {
     const [{ db }, { aiCalls }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema")]);
@@ -310,10 +326,19 @@ export async function logAiCalls(feature: string, attempts: AiAttempt[], payer: 
         inputTokens: a.inputTokens ?? null,
         outputTokens: a.outputTokens ?? null,
         neurons: a.neurons ?? null,
+        costUsd: payer === "platform" && (a.neurons || a.inputTokens || a.outputTokens) ? callCost(a) : null,
+        userId: who && "userId" in who ? who.userId : null,
+        guest: !!who && "guest" in who,
+        cut: !!a.cut,
         fallback: fellBack,
         restUntil: a.restUntil,
       })),
     );
+    // Looked at after the reply has gone out; it needs the database, which is awake now.
+    if (payer === "platform") {
+      const work = (await import("./alerts")).maybeCheckAlerts();
+      await import("@opennextjs/cloudflare").then(({ getCloudflareContext }) => getCloudflareContext().ctx.waitUntil(work)).catch(() => {});
+    }
   } catch (err) {
     console.warn("[ai] log failed:", err instanceof Error ? err.message : err);
   }
@@ -341,27 +366,32 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
   if (!fileReaderConfigured()) throw new AiError("Reading files needs GEMINI_API_KEY", false);
   if (file.data.byteLength > FILE_MAX_BYTES) throw new AiError("The file is too large to read in one request", false);
   const model = (await stepsFor(req).catch(() => [])).find((s) => s.provider === "gemini")?.model ?? PROVIDERS.gemini.model();
-  const started = Date.now();
   const attempts: AiAttempt[] = [];
+  let started = Date.now();
   try {
-    const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, req, (r) => ({
-      systemInstruction: { parts: [{ text: r.system }] },
-      contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: r.user }] }],
-      generationConfig: geminiConfig(r, 8192),
-    }));
-    const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: GeminiUsage };
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    const latencyMs = Date.now() - started;
-    const inputTokens = data.usageMetadata?.promptTokenCount;
-    const outputTokens = geminiOutput(data.usageMetadata);
-    attempts.push({ provider: "gemini", model, ok: true, status: null, error: null, latencyMs, inputTokens, outputTokens, restUntil: null });
-    return { provider: "gemini", model, text, inputTokens, outputTokens, latencyMs, attempts };
+    for (let room = 1; ; room++) {
+      started = Date.now();
+      const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, { ...req, maxOutputTokens: (req.maxOutputTokens ?? 8192) * room }, (r) => ({
+        systemInstruction: { parts: [{ text: r.system }] },
+        contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: r.user }] }],
+        generationConfig: geminiConfig(r, 8192),
+      }));
+      const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[]; usageMetadata?: GeminiUsage };
+      const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+      const cut = data.candidates?.[0]?.finishReason === "MAX_TOKENS";
+      const latencyMs = Date.now() - started;
+      const inputTokens = data.usageMetadata?.promptTokenCount;
+      const outputTokens = geminiOutput(data.usageMetadata);
+      attempts.push({ provider: "gemini", model, ok: !cut, status: null, error: cut ? "Failed the check: cut off at the length limit" : null, latencyMs, inputTokens, outputTokens, cut, restUntil: null });
+      if (!cut) return { provider: "gemini", model, text, inputTokens, outputTokens, latencyMs, attempts };
+      if (room === 2) throw new AiError("The answer was cut off at the length limit", true);
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    attempts.push({ provider: "gemini", model, ok: false, status: err instanceof AiError ? err.status : null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: null });
+    if (!attempts.at(-1)?.cut || attempts.length < 2) attempts.push({ provider: "gemini", model, ok: false, status: err instanceof AiError ? err.status : null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: null });
     throw err instanceof AiError ? err : new AiError(msg, true);
   } finally {
-    if (req.log !== false) await logAiCalls(req.feature ?? "other", attempts);
+    if (req.log !== false) await logAiCalls(req.feature ?? "other", attempts, { who: req.who });
   }
 }
 
@@ -385,7 +415,7 @@ async function runSafety(job: "moderation_text" | "moderation_image", input: Rec
   if (!ai) return null;
   const feature = trying ? "ai-test" : job;
   const model = trying ?? (await stepsFor({ system: "", user: "", feature: job }).catch(() => []))[0]?.model ?? SAFETY_MODEL;
-  if (!trying && isResting("workers-ai", model)) return null;
+  if (!trying && isResting("workers-ai", model, "front")) return null;
   const started = Date.now();
   try {
     const out = await Promise.race([ai.run(model, input), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), TASKS[job].timeoutMs))]);
@@ -398,7 +428,7 @@ async function runSafety(job: "moderation_text" | "moderation_image", input: Rec
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     const status = isRetired(null, msg) ? 410 : null;
-    const until = msg === "timeout" ? null : rest("workers-ai", model, status === 410 ? DAY : isAccountTrouble(msg) ? 10 * 60_000 : 2 * 60_000, msg);
+    const until = msg === "timeout" ? null : rest("workers-ai", model, status === 410 ? DAY : isAccountTrouble(msg) ? 10 * 60_000 : 2 * 60_000, msg, "front");
     await logAiCalls(feature, [{ provider: "workers-ai", model, ok: false, status, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: until ? new Date(until) : null }]);
     return null;
   }

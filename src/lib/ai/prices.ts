@@ -16,13 +16,19 @@ const PRICES: { match: RegExp; inPerM: number; outPerM: number }[] = [
 ];
 const FALLBACK = { inPerM: 0.5, outPerM: 1.5 };
 
+/** US$ per million tokens in and out. */
+export const ratesOf = (model: string): { inPerM: number; outPerM: number } => PRICES.find((x) => x.match.test(model)) ?? FALLBACK;
+
 export function estimateCost(model: string, inputTokens = 0, outputTokens = 0): number {
-  const p = PRICES.find((x) => x.match.test(model)) ?? FALLBACK;
+  const p = ratesOf(model);
   return (inputTokens * p.inPerM + outputTokens * p.outPerM) / 1_000_000;
 }
 
 /** Workers AI: US$ per 1,000 neurons (developers.cloudflare.com/workers-ai/platform/pricing). */
 export const neuronCost = (neurons: number) => (neurons * 0.011) / 1000;
+
+/** One call: Workers AI by neurons, the others by tokens. */
+export const callCost = (c: { model: string; inputTokens?: number | null; outputTokens?: number | null; neurons?: number | null }) => (c.neurons ? neuronCost(c.neurons) : estimateCost(c.model, c.inputTokens ?? 0, c.outputTokens ?? 0));
 
 /** Work that never waits for the optional monthly limit: marking and safety. */
 export const isAlwaysOn = (feature: string) => feature === "grading" || feature.startsWith("moderation");

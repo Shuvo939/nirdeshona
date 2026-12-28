@@ -2,7 +2,6 @@ import "server-only";
 
 import { and, eq, gt, inArray, or, sql } from "drizzle-orm";
 
-import { estimateCost } from "@/lib/ai/prices";
 import { db } from "@/lib/db";
 import { aiCalls, plans, users } from "@/lib/db/schema";
 import { planMonths } from "@/lib/plans/price";
@@ -21,7 +20,7 @@ export async function creditsAdmin() {
     creditPriceList(),
     setting("ai.usdTaka"),
     db
-      .select({ feature: aiCalls.feature, model: aiCalls.model, n: sql<number>`count(*)::int`, i: sql<number>`coalesce(sum(${aiCalls.inputTokens}), 0)::float`, o: sql<number>`coalesce(sum(${aiCalls.outputTokens}), 0)::float` })
+      .select({ feature: aiCalls.feature, model: aiCalls.model, n: sql<number>`count(*)::int`, usd: sql<number>`coalesce(sum(${aiCalls.costUsd}), 0)::float` })
       .from(aiCalls)
       .where(and(eq(aiCalls.ok, true), eq(aiCalls.payer, "platform"), gt(aiCalls.createdAt, sql`now() - interval '30 days'`)))
       .groupBy(aiCalls.feature, aiCalls.model),
@@ -30,7 +29,7 @@ export async function creditsAdmin() {
   const real = (feature: string | undefined) => {
     const rows = calls.filter((c) => c.feature === feature);
     const n = rows.reduce((s, r) => s + r.n, 0);
-    return n ? { n, taka: (rows.reduce((s, r) => s + estimateCost(r.model, r.i, r.o), 0) / n) * taka } : null;
+    return n ? { n, taka: (rows.reduce((s, r) => s + r.usd, 0) / n) * taka } : null;
   };
   const pro = all.filter((p) => p.interval !== "free" && p.priceBdt > 0);
   return {

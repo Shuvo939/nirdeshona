@@ -69,7 +69,7 @@ export async function runForUser<T, C>(job: {
     if (job.stopped?.aborted) return { ok: false, error: "unavailable" };
     const ctx = job.context();
     const checked = (await setting("ai.checks")) > 0;
-    const req: AiRequest = { ...prompt, temperature: contract.temperature, maxOutputTokens: contract.maxOutputTokens(ctx), feature: contract.budget, ...(checked ? { schema: contract.schema } : {}) };
+    const req: AiRequest = { ...prompt, temperature: contract.temperature, maxOutputTokens: contract.maxOutputTokens(ctx), feature: contract.budget, ...(job.trial ? {} : { who: { userId: job.userId } }), ...(checked ? { schema: contract.schema } : {}) };
     const ask = async (r: AiRequest) => {
       const got = await (job.photo ? completeJsonWithFile(r, { data: job.photo, mime: "image/jpeg" }) : completeJson(r));
       return { ...got, text: mendTex(got.text) };
