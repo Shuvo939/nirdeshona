@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { DuplicateReject } from "@/components/admin/duplicate-reject";
-import { AdminHeader, Badge, btnGhost, Card, Empty } from "@/components/admin/ui";
+import { AdminHeader, Badge, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { requireStaff } from "@/lib/auth/session";
 import { duplicateReport, fillMissingHashes, NEAR } from "@/lib/exam/bank";
@@ -36,7 +36,6 @@ export default async function DuplicateQuestions({ params }: PageProps<"/[lang]/
       <AdminHeader
         title="Duplicate questions"
         text={`Exact copies share their text and options; similar ones are at least ${Math.round(NEAR * 100)}% alike in the same subject. Reject the extra copy — questions students have answered stay in their results.`}
-        action={<Link className={btnGhost} href={base}>Question bank</Link>}
       />
       {filled > 0 && <p className="mb-4 rounded-2xl bg-secondary px-4 py-2 text-sm">Checked {filled} older questions for the first time.</p>}
       <h2 className="mb-3 text-base font-semibold">Exact copies · {groups.length}</h2>

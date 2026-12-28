@@ -1179,6 +1179,40 @@ body { --page: var(--canvas); background: var(--page); }
 .nd-scroll-thin { scrollbar-width: none; }
 .nd-scroll-thin::-webkit-scrollbar { display: none; }
 
+/* Admin lists. A table's rows are small cards on phones: the first cell is the title, the others follow in lines under
+   it, each with its column's name before it (ui.tsx puts the names in --h1, --h2 …). */
+@media (max-width: 39.99rem) {
+  .admin-table, .admin-table > tbody { display: block; }
+  .admin-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-table > tbody > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; padding: 0.875rem 1rem; }
+  .admin-table > tbody > tr > td { display: block; width: auto; min-width: 0; max-width: 100%; padding: 0; text-align: left; overflow-wrap: anywhere; }
+  .admin-table > tbody > tr > :is(td:first-child:not([data-pick]), td[colspan], td[data-main]) { flex: 1 0 100%; }
+  .admin-table > tbody > tr > td:first-child:not([data-pick]), .admin-table > tbody > tr > td[data-main] { font-size: 0.9375rem; font-weight: 500; }
+  .admin-table > tbody > tr > td:empty { display: none; }
+  .admin-table > tbody > tr > td:not(:first-child, [colspan], [data-main])::before { margin-right: 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 400; text-transform: none; color: var(--muted-foreground); }
+  /* Text that is a block of its own stays on the line of its column's name. */
+  .admin-table > tbody > tr > td:not(:first-child, [data-main]) > p:first-child { display: inline; }
+  .admin-table > tbody > tr > td:nth-child(2):not([data-main], [colspan])::before { content: var(--h2); }
+  .admin-table > tbody > tr > td:nth-child(3):not([data-main], [colspan])::before { content: var(--h3); }
+  .admin-table > tbody > tr > td:nth-child(4):not([data-main], [colspan])::before { content: var(--h4); }
+  .admin-table > tbody > tr > td:nth-child(5):not([data-main], [colspan])::before { content: var(--h5); }
+  .admin-table > tbody > tr > td:nth-child(6):not([data-main], [colspan])::before { content: var(--h6); }
+  .admin-table > tbody > tr > td:nth-child(7):not([data-main], [colspan])::before { content: var(--h7); }
+  .admin-table > tbody > tr > td:nth-child(8):not([data-main], [colspan])::before { content: var(--h8); }
+  .admin-table > tbody > tr > td:nth-child(9):not([data-main], [colspan])::before { content: var(--h9); }
+  /* A tick box first: it sits at the card's corner, the title beside it. */
+  .admin-table > tbody > tr > td[data-pick] { position: absolute; left: 1rem; top: 0.9rem; width: auto; padding: 0; }
+  .admin-table tr:has(> td[data-pick]) { padding-left: 2.9rem; }
+}
+/* A row whose title is a link opens from anywhere on the row; its other links and buttons stay above. */
+.admin-table > tbody > tr { position: relative; transition: background-color 0.15s; }
+.admin-table > tbody > tr > td:is(:first-child:not([data-pick]), [data-main]) { position: static !important; }
+.admin-table > tbody > tr > td:is(:first-child, [data-main]) > a:first-child::after { content: ""; position: absolute; inset: 0; }
+.admin-table > tbody > tr :is(button, input, select, label, summary), .admin-table > tbody > tr > td a:not(:is(td:first-child, td[data-main]) > a:first-child) { position: relative; z-index: 1; }
+/* A filter bar at work (admin/filter-bar.tsx): what it filters fades until the new list is there. */
+[data-filter-bar] ~ *, :has(> [data-filter-bar]) ~ * { transition: opacity 0.2s; }
+[data-filter-bar][data-busy] ~ *, :has(> [data-filter-bar][data-busy]) ~ * { opacity: 0.45; }
+
 /* Pages with a sidebar on computers (ui/side-shell.tsx): the sidebar runs to the bottom of the screen at the
    left edge, the header lines up with it, and the site-wide footers give way to the page column's own. */
 @media (min-width: 64rem) {

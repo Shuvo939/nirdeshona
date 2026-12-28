@@ -1,14 +1,12 @@
 import { ExternalLink, Mail } from "@/components/icons";
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { InboxActions } from "@/components/admin/inbox-actions";
-import { AdminHeader, Badge, Empty, Pager } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Badge, Empty, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listMessages } from "@/lib/admin/queries";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Inbox" };
 
@@ -39,24 +37,17 @@ export default async function InboxAdmin({ params, searchParams }: PageProps<"/[
 
   return (
     <>
-      <AdminHeader title="Inbox" text="Messages from the contact form and “report a mistake” links." />
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {TABS.map((t) => (
-          <Link
-            key={t.v}
-            href={qs(base, { status: t.v })}
-            className={cn("rounded-full px-4 py-1.5 text-sm font-medium", status === t.v ? "bg-primary text-primary-foreground" : "bg-card")}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </div>
+      <AdminHeader
+        title="Inbox"
+        text="Messages from the contact form and “report a mistake” links."
+        tabs={<AdminTabs label="Status" items={TABS.map((t) => ({ href: qs(base, { status: t.v }), label: t.label, active: status === t.v }))} />}
+      />
       {rows.length === 0 ? (
         <Empty>No messages here.</Empty>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((m) => (
-            <li key={m.id} className={cn("rounded-3xl border bg-card p-5 shadow-soft", m.status === "new" ? "border-primary/40" : "border-border")}>
+            <li key={m.id} className={"rounded-3xl bg-card p-4 shadow-soft sm:p-5"}>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge value={m.topic} />
                 {m.status === "new" && <Badge value="new">new</Badge>}

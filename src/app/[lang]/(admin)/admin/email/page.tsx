@@ -61,7 +61,7 @@ export default async function EmailAdmin({ params, searchParams }: PageProps<"/[
         </p>
       )}
 
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5 [&>*:last-child]:max-sm:col-span-2">
         <Kpi icon={<Send className="size-3.5" />} label="Handed to Resend" value={nf.format(handedOver(t))} sub={`${nf.format(t.queued)} still queued`} />
         <Kpi icon={<CheckCircle2 className="size-3.5" />} label="Delivered" value={pct(rate)} tone={rate !== null && rate < 0.95 ? "warn" : rate !== null ? "ok" : undefined} sub={`${nf.format(t.delivered)} of ${nf.format(t.delivered + t.bounced + t.complained)} with a delivery report`} />
         <Kpi icon={<MailX className="size-3.5" />} label="Bounced or complaint" value={pct(bad, 1)} tone={bad !== null && bad > 0.04 ? "danger" : bad ? "warn" : undefined} sub={`${nf.format(t.bounced)} bounced · ${nf.format(t.complained)} complaints`} />
@@ -69,7 +69,7 @@ export default async function EmailAdmin({ params, searchParams }: PageProps<"/[
         <Kpi icon={<PauseCircle className="size-3.5" />} label="Held back" value={nf.format(t.skipped)} tone={t.skipped ? "warn" : undefined} sub="plan allowance or suppressed address" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 items-start lg:grid-cols-2">
         <Panel title="Last 14 days" icon={<Mail className="size-4" />}>
           {r.daily.length === 0 ? (
             <p className="text-sm text-muted-foreground">No mail in the last 14 days.</p>

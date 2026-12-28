@@ -3,11 +3,10 @@ import { notFound } from "next/navigation";
 
 import { reviewWriterApplication } from "@/app/actions/blog";
 import { DecisionForm } from "@/components/admin/decision-form";
-import { AdminHeader, Card, Empty } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Card, Empty } from "@/components/admin/ui";
 import { requireRole } from "@/lib/auth/session";
 import { writerApplicationsAdmin } from "@/lib/blog/queries";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Writers" };
 
@@ -25,14 +24,11 @@ export default async function WritersAdmin({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <AdminHeader title="Writers" text="Members apply to write for the blog. Approved writers send each post to an editor (Blog posts → Waiting for review)." />
-      <nav className="mb-4 flex gap-2">
-        {TABS.map((t) => (
-          <Link key={t} href={`${base}?tab=${t}`} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold capitalize", t === tab ? "bg-foreground text-background" : "border border-border")}>
-            {t}
-          </Link>
-        ))}
-      </nav>
+      <AdminHeader
+        title="Writers"
+        text="Members apply to write for the blog. Approved writers send each post to an editor (Blog posts → Waiting for review)."
+        tabs={<AdminTabs label="Status" items={TABS.map((t) => ({ href: `${base}?tab=${t}`, label: t[0]!.toUpperCase() + t.slice(1), active: t === tab }))} />}
+      />
       {rows.length === 0 ? (
         <Empty>{tab === "pending" ? "No applications waiting." : `No ${tab} applications.`}</Empty>
       ) : (

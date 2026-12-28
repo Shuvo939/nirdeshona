@@ -6,7 +6,7 @@ import { ExamCompetition } from "@/components/admin/forms/exam-competition";
 import { ExamForm } from "@/components/admin/forms/exam-form";
 import { ExamQuestions } from "@/components/admin/forms/exam-questions";
 import { ExamSlots } from "@/components/admin/forms/exam-slots";
-import { AdminHeader, Badge, Card, Table } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Badge, btnGhost, Card, Table } from "@/components/admin/ui";
 import { sp } from "@/lib/admin/params";
 import { curriculum, examResults, getExamAdmin } from "@/lib/admin/queries";
 import { ownsOrEditor } from "@/lib/auth/ownership-rules";
@@ -82,7 +82,8 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
       <AdminHeader
         title={exam.title}
         text={`${exam.mode} · ${exam.durationMinutes} min${stats.attempts ? ` · avg ${stats.avg?.toFixed(1) ?? "–"}` : ""}`}
-        action={<div className="flex items-center gap-2"><Badge value={exam.status} /><Link className="text-sm text-primary" href={`/${exam.locale}/exams/${exam.slug}`} target="_blank">Public page ↗</Link></div>}
+        tabs={<AdminTabs label="Exam" items={tabs.map(([k, label]) => ({ href: `${base}/${id}?tab=${k}`, label: label!, active: tab === k }))} />}
+        action={<div className="flex items-center gap-2"><Badge value={exam.status} /><Link className={btnGhost} href={`/${exam.locale}/exams/${exam.slug}`} target="_blank">Public page ↗</Link></div>}
       />
       {short && (
         <p className="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
@@ -94,12 +95,6 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
           Fresh paper per attempt: each section draws {exam.drawPlan.join(" + ")} questions from its pool ({exam.drawPlan.reduce((a, b) => a + b, 0)} in all).
         </p>
       )}
-      <nav className="mb-4 flex gap-1">
-        {tabs.map(([k, label]) => (
-          <Link key={k} href={`${base}/${id}?tab=${k}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>{label}</Link>
-        ))}
-      </nav>
-
       {tab === "setup" && (
         <div className="flex flex-col gap-4">
           <ExamForm key={exam.updatedAt.getTime()} levels={levels} exam={exam} base={base} />

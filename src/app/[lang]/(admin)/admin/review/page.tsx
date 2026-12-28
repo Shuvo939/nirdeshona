@@ -1,7 +1,7 @@
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Empty, Pager, Table } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Empty, Pager, Table } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { reviewQueue } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
@@ -20,17 +20,25 @@ export default async function ReviewQueue({ params, searchParams }: PageProps<"/
   const base = `/${lang}/admin/review`;
   return (
     <>
-      <AdminHeader title="Grading" text="Written answers to mark: answers the AI wasn't sure about, plus a spot-check list of AI-graded answers." />
-      <nav className="mb-4 flex gap-1">
-        <Link href={base} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${view === "needs_review" ? "bg-primary text-primary-foreground" : "bg-card"}`}>Needs review</Link>
-        <Link href={`${base}?view=ai`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${view === "graded" ? "bg-primary text-primary-foreground" : "bg-card"}`}>AI-graded (spot check)</Link>
-      </nav>
+      <AdminHeader
+        title="Grading"
+        text="Written answers to mark: answers the AI wasn't sure about, plus a spot-check list of AI-graded answers."
+        tabs={
+          <AdminTabs
+            label="Answers"
+            items={[
+              { href: base, label: "Needs review", active: view === "needs_review" },
+              { href: `${base}?view=ai`, label: "AI-graded (spot check)", active: view === "graded" },
+            ]}
+          />
+        }
+      />
       {rows.length === 0 ? <Empty>{view === "needs_review" ? "Nothing waiting — all answers are graded. 🎉" : "No AI-graded answers yet."}</Empty> : (
         <Table head={["Question", "Exam · Student", "AI score", "Max", "Submitted"]}>
           {rows.map((r) => (
             <tr key={r.answer.id} className="hover:bg-muted/40">
               <td className="max-w-sm px-4 py-3"><Link href={`${base}/${r.answer.id}`} className="line-clamp-2 font-medium hover:text-primary">{r.partLabel ? `${r.partLabel}) ` : ""}{r.stem.replace(/[#*_>`]/g, "").slice(0, 140)}</Link></td>
-              <td className="px-4 py-3 text-xs">{r.examTitle}<br />{r.student}</td>
+              <td className="px-4 py-3 text-xs">{r.examTitle}<br className="max-sm:hidden" /><span className="max-sm:ml-1">{r.student}</span></td>
               <td className="px-4 py-3 tabular-nums">{r.aiScore ?? "—"}{r.aiConfidence !== null && <span className="text-xs text-muted-foreground"> ({Math.round((r.aiConfidence ?? 0) * 100)}%)</span>}</td>
               <td className="px-4 py-3 tabular-nums">{r.answer.maxScore}</td>
               <td className="px-4 py-3 text-xs">{r.submittedAt ? formatDate(r.submittedAt, "en", true) : "—"}</td>

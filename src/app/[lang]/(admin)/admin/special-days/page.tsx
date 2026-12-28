@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
+import { WindowAt } from "@/components/admin/admin-window";
 import { SpecialDayForm } from "@/components/admin/forms/special-day-form";
-import { AdminHeader, Badge, btnGhost, Card, Empty, Table } from "@/components/admin/ui";
+import { AdminHeader, Badge, btnPrimary, Empty, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
@@ -31,16 +32,15 @@ export default async function SpecialDaysAdmin({ params, searchParams }: PagePro
         title="Special days"
         text="On these days (Dhaka time) every page shows the day’s name and a quote above the header; readers can close it. Fixed days repeat every year; set a year for days whose date moves, such as Eid. Check every quote and its author before saving."
         action={
-          <Link className={btnGhost} href={`/${lang}/admin/notices`}>
-            Notices
+          <Link className={btnPrimary} href={`${base}?edit=new`} scroll={false}>
+            + New day
           </Link>
         }
       />
       {todayHit && (
         <p className="mb-4 rounded-2xl bg-success-soft px-4 py-3 text-sm font-medium text-success">Showing today: {todayHit.titleEn || todayHit.titleBn}</p>
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-        {rows.length === 0 ? (
+      {rows.length === 0 ? (
           <Empty>No special days yet.</Empty>
         ) : (
           <Table head={["Date", "Day", "Quote", ""]}>
@@ -50,17 +50,17 @@ export default async function SpecialDaysAdmin({ params, searchParams }: PagePro
                   {d.day} {MON[d.month - 1]}
                   <p className="text-xs text-muted-foreground">{d.year ?? "every year"}</p>
                 </td>
-                <td className="px-4 py-3">
+                <td data-main className="px-4 py-3">
                   <p className="font-semibold">{d.titleBn}</p>
                   {d.titleEn && <p className="text-xs text-muted-foreground">{d.titleEn}</p>}
                 </td>
                 <td className="max-w-xs px-4 py-3 text-sm text-muted-foreground">
-                  <p className="line-clamp-2">{d.quoteBn || "—"}</p>
+                  <p className="sm:line-clamp-2">{d.quoteBn || "—"}</p>
                   {d.quoteBy && <p className="text-xs">— {d.quoteBy}</p>}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   {d.hidden && <Badge value="hidden" />}{" "}
-                  <Link href={`${base}?edit=${d.id}`} className="text-sm font-semibold text-primary">
+                  <Link href={`${base}?edit=${d.id}`} scroll={false} className="text-sm font-semibold text-primary">
                     Edit
                   </Link>
                 </td>
@@ -68,11 +68,11 @@ export default async function SpecialDaysAdmin({ params, searchParams }: PagePro
             ))}
           </Table>
         )}
-        <Card className="flex flex-col gap-3">
-          <h2 className="font-semibold">{editing ? "Edit day" : "Add a day"}</h2>
+      {(editing || editId === "new") && (
+        <WindowAt closeHref={base} title={editing ? `Edit “${editing.titleEn || editing.titleBn}”` : "New day"}>
           <SpecialDayForm d={editing} base={base} />
-        </Card>
-      </div>
+        </WindowAt>
+      )}
     </>
   );
 }

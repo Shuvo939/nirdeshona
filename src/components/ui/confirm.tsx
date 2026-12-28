@@ -18,12 +18,13 @@ export type ConfirmOptions = {
   /** How many items, for the default sentence. */
   count?: number;
   confirmLabel?: string;
+  cancelLabel?: string;
   /** Icon in the circle (default: a bin). For leave / unfollow pass e.g. <UserMinus />. */
   icon?: ReactNode;
 };
 
 /**
- * The one confirm popup for members (the admin keeps its own two-step ConfirmButton).
+ * The one confirm popup, on the site and in the admin (ConfirmButton there).
  * `const [confirm, dialog] = useConfirm(locale)` → render {dialog} once, then
  * `if (await confirm({ title })) …`. Escape, the backdrop and Cancel all answer false.
  */
@@ -57,10 +58,10 @@ export function useConfirm(locale: Locale) {
           {opts?.icon ?? <Trash2 className="size-5" />}
         </span>
         <h2 className="text-lg font-semibold leading-snug">{opts?.title}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
+        {text && <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>}
         <div className="mt-2 grid w-full grid-cols-2 gap-2">
           <button type="button" autoFocus onClick={() => close(false)} className="h-11 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-muted/70">
-            {T.cancel}
+            {opts?.cancelLabel ?? T.cancel}
           </button>
           <button
             type="button"

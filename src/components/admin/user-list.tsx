@@ -77,7 +77,7 @@ export function UserList({ rows, base, meId }: { rows: UserRow[]; base: string; 
                     <span className="text-muted-foreground sm:hidden">· {u.lastSignInAt ? formatDate(new Date(u.lastSignInAt), "en") : "never signed in"}</span>
                   </span>
                 </span>
-                <span className="hidden w-28 shrink-0 text-xs text-muted-foreground sm:block">
+                <span className="hidden w-40 shrink-0 text-xs text-muted-foreground sm:block">
                   <span className="block">Joined {formatDate(new Date(u.createdAt), "en")}</span>
                   <span className="block">{u.lastSignInAt ? `Seen ${formatDate(new Date(u.lastSignInAt), "en")}` : "Never signed in"}</span>
                 </span>

@@ -1,14 +1,13 @@
-import Form from "next/form";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, AdminTabs, btnGhost, btnPrimary, Card, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch, FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, AdminTabs, btnGhost, btnPrimary, Card, Empty, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
-import { VoiceButton } from "@/components/ui/voice-button";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { learnedCounts, listLearned, unansweredQuestions } from "@/lib/help/learned";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Disha knowledge" };
 
@@ -51,9 +50,9 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
           <AdminTabs
             label="Status"
             items={[
-              { href: qs(base, { q: f.q, locale: f.locale }), label: `Live · ${n(counts.live)}`, active: status === "live" },
-              { href: qs(base, { status: "hidden", q: f.q, locale: f.locale }), label: `Hidden · ${n(counts.hidden)}`, active: status === "hidden" },
-              { href: qs(base, { status: "pending", q: f.q, locale: f.locale }), label: `Waiting · ${n(counts.pending)}`, active: status === "pending" },
+              { href: qs(base, { q: f.q, locale: f.locale }), label: "Live", count: counts.live, active: status === "live" },
+              { href: qs(base, { status: "hidden", q: f.q, locale: f.locale }), label: "Hidden", count: counts.hidden, active: status === "hidden" },
+              { href: qs(base, { status: "pending", q: f.q, locale: f.locale }), label: "Waiting", count: counts.pending, active: status === "pending" },
             ]}
           />
         }
@@ -82,26 +81,20 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
         </Card>
       )}
 
-      <Form action={base} className="mb-4 flex flex-col gap-2 sm:flex-row">
+      <FilterBar keep={["status"]}>
         {status !== "live" && <input type="hidden" name="status" value={status} />}
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl border border-border bg-background pr-1">
-          <input name="q" defaultValue={f.q} placeholder="Search questions and answers" className="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
-          <VoiceButton label="Search by voice" />
-        </div>
-        <div className="flex gap-2">
-          <select name="locale" defaultValue={f.locale ?? ""} className={cn(input, "sm:w-36")} aria-label="Language">
-            <option value="">Both languages</option>
-            <option value="bn">Bangla</option>
-            <option value="en">English</option>
-          </select>
-          <select name="sort" defaultValue={sort ?? ""} className={cn(input, "sm:w-40")} aria-label="Order">
-            <option value="">Newest first</option>
-            <option value="used">Most used</option>
-            <option value="unhelpful">Least helpful</option>
-          </select>
-          <button className={btnGhost}>Search</button>
-        </div>
-      </Form>
+        <FilterSearch value={f.q} placeholder="Search questions and answers" />
+        <FilterSelect name="locale" value={f.locale} label="Language">
+          <option value="">Both languages</option>
+          <option value="bn">Bangla</option>
+          <option value="en">English</option>
+        </FilterSelect>
+        <FilterSelect name="sort" value={sort} label="Order">
+          <option value="">Newest first</option>
+          <option value="used">Most used</option>
+          <option value="unhelpful">Least helpful</option>
+        </FilterSelect>
+      </FilterBar>
 
       {rows.length === 0 ? (
         <Empty>{f.q ? "No answers match." : status === "live" ? "Disha hasn't learned anything yet. Answers appear here after the first AI answer, or add one yourself." : "Nothing hidden."}</Empty>

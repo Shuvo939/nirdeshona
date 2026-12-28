@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive, Receipt, Bot, TrendingUp } from "@/components/icons";
+import { Activity, ArrowRight, CheckCircle2, ChevronRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive, Receipt, Bot, TrendingUp } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -87,6 +87,36 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
             </span>
           </Link>
         )}
+        {allClear ? (
+          <p className="flex items-center gap-2 rounded-3xl bg-success-soft p-4 text-sm font-semibold text-success">
+            <CheckCircle2 className="size-4 shrink-0" /> All clear: nothing is waiting. Reviews, reports, messages and grading show up here when they come in.
+          </p>
+        ) : (
+          <section className="overflow-hidden rounded-3xl bg-card shadow-soft">
+            <h2 className="px-4 pt-4 text-lg font-bold sm:px-5">Waiting for you</h2>
+            <ul className="mt-1 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+              {tasks
+                .filter((t) => t.value > 0)
+                .map((t) => (
+                  <li key={t.label} className="min-w-0">
+                    <Link href={t.href} className="group flex h-full items-center gap-3 px-4 py-3 transition hover:bg-muted/60 sm:px-5">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-warning-soft text-warning">
+                        <t.icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold leading-snug">{t.label}</span>
+                        <span className="block text-xs text-muted-foreground">{t.hint}</span>
+                      </span>
+                      <span className="text-xl font-bold tabular-nums">{formatNumber(t.value, "en")}</span>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+            <div className="h-2" />
+          </section>
+        )}
+
         <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
           {(
             [
@@ -125,7 +155,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
 
         <OftenUsed base={base} access={{ content: editor, admin, owner, staff: true }} />
 
-        <section aria-label="Quick actions" className="-mt-2 flex flex-wrap gap-2">
+        <section aria-label="Quick actions" className="no-scrollbar -mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {(
             [
               editor && [FilePlus2, "New post", `${base}/blog/new`],
@@ -136,54 +166,32 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Grading", `${base}/review`],
             ].filter(Boolean) as [typeof Plus, string, string][]
           ).map(([Ico, label, to]) => (
-            <Link key={label} href={to} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold shadow-soft transition hover:shadow-hover">
+            <Link key={label} href={to} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold shadow-soft transition hover:shadow-hover">
               <Ico className="size-4 text-muted-foreground" /> {label}
             </Link>
           ))}
         </section>
 
-        <section>
-          <h2 className="mb-3 text-xl text-brand-deep">Waiting for you</h2>
-          {allClear ? (
-            <p className="flex items-center gap-2 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">
-              <CheckCircle2 className="size-4 shrink-0" /> All clear — nothing is waiting. Reviews, reports, messages and grading show up here when they come in.
-            </p>
-          ) : (
-            <div className="grid gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
-              {tasks
-                .filter((t) => t.value > 0)
-                .map((t) => (
-                  <Link key={t.label} href={t.href} className="group flex items-center gap-3 rounded-2xl border border-warning/40 bg-card p-3.5 shadow-soft transition hover:shadow-hover sm:gap-4 sm:rounded-3xl sm:p-4">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warning-soft text-warning">
-                      <t.icon className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{t.label}</span>
-                      <span className="block text-xs text-muted-foreground">{t.hint}</span>
-                    </span>
-                    <span className="text-2xl font-bold tabular-nums text-brand-deep">{formatNumber(t.value, "en")}</span>
-                    <ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
-                  </Link>
-                ))}
-            </div>
-          )}
-        </section>
-
         {waiting.length > 0 && (
           <section className="rounded-3xl bg-card p-5 shadow-soft">
-            <h2 className="text-lg text-brand-deep">Posts waiting for review</h2>
+            <h2 className="flex items-center justify-between gap-3 text-lg font-bold">
+              Posts waiting for review
+              <Link href={`${base}/blog?tab=review`} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+                All <ArrowRight className="size-3.5" />
+              </Link>
+            </h2>
             <p className="mb-4 text-sm text-muted-foreground">
               Health and legal posts need an expert&rsquo;s approval. {admin ? "Read each one, then approve it — your name is recorded as the reviewer." : "An admin approves them."}
             </p>
             <ul className="flex flex-col divide-y divide-border">
-              {waiting.map((w) => (
+              {waiting.slice(0, 5).map((w) => (
                 <li key={w.id} className="flex flex-wrap items-center gap-3 py-3">
                   <span className="min-w-0 flex-1 basis-full sm:basis-auto">
                     <Link href={`${base}/blog/${w.id}`} className="font-semibold hover:text-primary">
                       {w.title}
                     </Link>
                     <span className="block text-xs text-muted-foreground">
-                      {w.sectionName} · {w.locale.toUpperCase()} · {w.author ?? "—"} · {formatDate(w.updatedAt, "en")}
+                      {[w.sectionName, w.locale.toUpperCase(), w.author, formatDate(w.updatedAt, "en")].filter(Boolean).join(" · ")}
                       {w.expertReview ? " · expert review" : ""}
                     </span>
                   </span>
@@ -248,7 +256,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                     </Link>
                     <span className="block truncate text-xs text-muted-foreground">{r.email}</span>
                   </span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold uppercase">{r.role}</span>
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold capitalize">{r.role.replace("_", " ")}</span>
                   <span className="text-xs text-muted-foreground">{formatDate(r.createdAt, "en")}</span>
                 </li>
               ))}
@@ -297,8 +305,11 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               ] as const
             ).map(([label, on]) => (
               <p key={label} className="flex items-center gap-2">
-                <span className={on ? "text-success" : "text-danger"}>{on ? "✓" : "✗"}</span> {label}
-                {!on && <span className="text-muted-foreground">— key not found</span>}
+                {on ? <CheckCircle2 className="size-4 shrink-0 text-success" /> : <TriangleAlert className="size-4 shrink-0 text-danger" />}
+                <span className="min-w-0">
+                  {label}
+                  {!on && <span className="text-muted-foreground"> (key not found)</span>}
+                </span>
               </p>
             ))}
             <p className="sm:col-span-2">AI grading providers: {ai.length ? ai.join(" → ") : "none configured (written answers will wait for a teacher)"}</p>

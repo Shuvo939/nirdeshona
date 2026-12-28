@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { SourceForm } from "@/components/admin/quotes/forms";
 import { AdminHeader, Badge, Card, Empty, Pager } from "@/components/admin/ui";
 import { pageOf, qs } from "@/lib/admin/params";
@@ -19,7 +18,7 @@ export default async function QuoteSources({ params, searchParams }: PageProps<"
   const { rows, total } = await sourceQueue(page);
   return (
     <>
-      <AdminHeader title="Check sources" text="Find the words in the book, poem or speech itself. Until then readers see that the source is not certain." tabs={<QuoteTabs lang={lang} on="/sources" />} />
+      <AdminHeader title="Check sources" text="Find the words in the book, poem or speech itself. Until then readers see that the source is not certain." />
       {rows.length === 0 ? <Empty>Every quote has a checked source.</Empty> : (
         <ul className="flex flex-col gap-4">
           {rows.map((q) => (

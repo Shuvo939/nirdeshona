@@ -80,7 +80,7 @@ export default async function AdsAdmin({ params }: PageProps<"/[lang]/admin/ads"
         )}
       </Card>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-2">
+      <div className="mb-6 grid gap-6 items-start lg:grid-cols-2">
         <Card>
           <h2 className="mb-3 font-semibold">Last 30 days</h2>
           {report.byDay.length === 0 ? (

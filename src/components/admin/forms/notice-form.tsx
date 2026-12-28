@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { removeNotice, saveNotice } from "@/app/actions/notices";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -24,6 +25,7 @@ export type NoticeDraft = {
 };
 
 export function NoticeForm({ n, base }: { n?: NoticeDraft; base: string }) {
+  const router = useRouter();
   return (
     <ActionForm
       action={saveNotice}
@@ -35,7 +37,7 @@ export function NoticeForm({ n, base }: { n?: NoticeDraft; base: string }) {
           <ConfirmButton
             onConfirm={async () => {
               await removeNotice(n.id);
-              window.location.assign(base);
+              router.push(base);
             }}
           >
             Delete

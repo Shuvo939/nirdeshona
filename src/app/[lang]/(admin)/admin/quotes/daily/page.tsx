@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { DayForm, Unplan } from "@/components/admin/quotes/forms";
-import { AdminHeader, Badge, btnGhost, Card, Empty, input } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch } from "@/components/admin/filter-fields";
+import { AdminHeader, Badge, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
@@ -23,10 +24,12 @@ export default async function QuoteDaily({ params, searchParams }: PageProps<"/[
   const today = dhakaToday();
   return (
     <>
-      <AdminHeader title="Quote of the day" text="A day nobody chose takes the quote that has waited longest, checked sources first." tabs={<QuoteTabs lang={lang} on="/daily" />} />
+      <AdminHeader title="Quote of the day" text="A day nobody chose takes the quote that has waited longest, checked sources first." />
       <Card className="mb-6">
         <h2 className="mb-3 font-semibold">Choose one for a day</h2>
-        <form method="get" className="flex gap-2"><input name="q" defaultValue={q} placeholder="Find a published quote: words, author or source" aria-label="Find a quote" className={input} /><button className={btnGhost}>Find</button></form>
+      <FilterBar className="mb-0 bg-transparent p-0 shadow-none">
+        <FilterSearch value={q} placeholder="Find a published quote: words, author or source" label="Find a quote" />
+      </FilterBar>
         {q && found.length === 0 && <p className="mt-3 text-sm text-muted-foreground">No published quote has that.</p>}
         <ul className="mt-2 flex flex-col divide-y divide-border">
           {found.map((r) => (

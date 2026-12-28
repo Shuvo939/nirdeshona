@@ -3,7 +3,7 @@ import { BookOpenText, ClipboardList, GraduationCap, ListChecks } from "@/compon
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { AdminHeader, Card } from "@/components/admin/ui";
+import { AdminHeader, Card, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { articleInsights, courseInsights, examInsights, hardestQuestions } from "@/lib/admin/insights";
@@ -22,19 +22,18 @@ function Pct({ v, warn, bad }: { v: number | null; warn?: number; bad?: number }
 
 function Section({ icon: I, title, text, children }: { icon: typeof ListChecks; title: string; text: string; children: ReactNode }) {
   return (
-    <Card className="min-w-0 p-0">
+    <Card className="min-w-0 overflow-hidden p-0">
       <div className="border-b border-border p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <I className="size-5 text-muted-foreground" /> {title}
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
       </div>
-      <div className="overflow-x-auto">{children}</div>
+      {children}
     </Card>
   );
 }
 
-const th = "px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground whitespace-nowrap";
 const td = "px-4 py-2.5 align-top";
 const Empty = ({ text }: { text: string }) => <p className="p-5 text-sm text-muted-foreground">{text}</p>;
 
@@ -57,18 +56,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
           {questions.length === 0 ? (
             <Empty text="Not enough answers yet." />
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className={th}>Question</th>
-                  <th className={th}>Answers</th>
-                  <th className={th}>Correct</th>
-                  <th className={th}>Skipped</th>
-                  <th className={th}>Avg time</th>
-                  <th className={th}>Most picked wrong option</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <Table className="rounded-none shadow-none" head={["Question", "Answers", "Correct", "Skipped", "Avg time", "Most picked wrong option"]}>
                 {questions.map((q) => (
                   <tr key={q.id}>
                     <td className={cn(td, "min-w-64")}>
@@ -86,8 +74,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
                     <td className={cn(td, "min-w-40 text-muted-foreground")}>{q.topWrong ? plainLine(q.topWrong, 60) : "—"}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </Table>
           )}
         </Section>
 
@@ -95,18 +82,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
           {exams.length === 0 ? (
             <Empty text="No attempts in the last 30 days." />
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className={th}>Exam</th>
-                  <th className={th}>Started</th>
-                  <th className={th}>Finished</th>
-                  <th className={th}>Abandoned</th>
-                  <th className={th}>Avg score</th>
-                  <th className={th}>Avg time</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <Table className="rounded-none shadow-none" head={["Exam", "Started", "Finished", "Abandoned", "Avg score", "Avg time"]}>
                 {exams.map((e) => (
                   <tr key={e.id}>
                     <td className={cn(td, "min-w-56")}>
@@ -126,8 +102,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
                     <td className={cn(td, "tabular-nums whitespace-nowrap")}>{e.avgMin === null ? "—" : `${e.avgMin} min`}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </Table>
           )}
         </Section>
 
@@ -135,17 +110,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
           {courses.length === 0 ? (
             <Empty text="No courses yet." />
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40">
-                <tr>
-                  <th className={th}>Course</th>
-                  <th className={th}>Enrolled</th>
-                  <th className={th}>Finished</th>
-                  <th className={th}>Avg progress</th>
-                  <th className={th}>Lessons</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <Table className="rounded-none shadow-none" head={["Course", "Enrolled", "Finished", "Avg progress", "Lessons"]}>
                 {courses.map((c) => (
                   <tr key={c.id}>
                     <td className={cn(td, "min-w-56")}>
@@ -164,8 +129,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
                     <td className={cn(td, "tabular-nums")}>{n(c.lessons)}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+              </Table>
           )}
         </Section>
 

@@ -1,16 +1,15 @@
-import Form from "next/form";
 import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";
-import { AdminHeader, AdminTabs, btnGhost, btnPrimary, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch, FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, AdminTabs, btnPrimary, Empty, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { site as siteConfig } from "@/config/site";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { blogPostsAdmin, blogStatusCounts, type BlogAdminTab } from "@/lib/blog/queries";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
-import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Blog posts" };
 
@@ -53,25 +52,22 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
             label="Post status"
             items={TABS.map(([k, label]) => ({
               href: qs(base, { tab: k === "review" ? undefined : k, q: f.q, locale: f.locale }),
-              label: `${label} · ${formatNumber(counts[k], "en")}`,
+              label,
+              count: counts[k],
               active: k === tab,
             }))}
           />
         }
       />
-      <Form action={base} className="mb-4 flex flex-col gap-2 sm:flex-row">
+      <FilterBar>
         {tab !== "review" && <input type="hidden" name="tab" value={tab} />}
-        <input name="q" defaultValue={f.q} placeholder="Search title or slug" className={cn(input, "sm:flex-1")} />
-        <VoiceButton />
-        <div className="flex gap-2">
-          <select name="locale" defaultValue={f.locale ?? ""} className={cn(input, "sm:w-36")} aria-label="Language">
-            <option value="">Both languages</option>
-            <option value="bn">Bangla</option>
-            <option value="en">English</option>
-          </select>
-          <button className={btnGhost}>Search</button>
-        </div>
-      </Form>
+        <FilterSearch value={f.q} placeholder="Search title or slug" />
+        <FilterSelect name="locale" value={f.locale} label="Language">
+          <option value="">Both languages</option>
+          <option value="bn">Bangla</option>
+          <option value="en">English</option>
+        </FilterSelect>
+      </FilterBar>
       {rows.length === 0 ? (
         <Empty>{filtered ? "No posts match." : tab === "review" ? "Nothing waiting — all clear." : "No posts here yet."}</Empty>
       ) : (
@@ -83,15 +79,19 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
                   {r.title}
                 </Link>
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                  {r.authorName ?? "—"}
+                  {r.authorName}
                   {r.status === "published" && (
                     // The post lives on the main site (another host), so this opens a new tab.
                     <a href={`${siteConfig.url}/${r.locale}/blog/${r.categorySlug ?? "general"}/${r.slug}`} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
                       View ↗
                     </a>
                   )}
-                  {r.status === "review" && isAdmin && <ApproveButton id={r.id} compact />}
                 </p>
+                {r.status === "review" && isAdmin && (
+                  <span className="relative z-[1] mt-2 inline-block">
+                    <ApproveButton id={r.id} compact />
+                  </span>
+                )}
               </td>
               <td className="px-4 py-3">{r.categoryName ?? <span className="text-warning">none</span>}</td>
               <td className="px-4 py-3 uppercase">{r.locale}</td>

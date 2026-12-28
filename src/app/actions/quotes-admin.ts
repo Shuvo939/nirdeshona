@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
-import { decideSource, mergeAuthors, mergeQuotes, planDay, planImport, publishDrafts, runImport, saveAuthor, saveTag, unplanDay, type Planned } from "@/lib/quotes/admin";
+import { changeQuotes, decideSource, mergeAuthors, mergeQuotes, planDay, planImport, runImport, saveAuthor, saveTag, unplanDay, type Planned, type QuoteChange } from "@/lib/quotes/admin";
 
 /* The quotes' admin pages (/admin/quotes/*). Editors and above; every change is logged. */
 const Id = z.uuid();
@@ -113,12 +113,16 @@ export async function decideQuoteSource(_: ActionState, form: FormData): Promise
   return { ok: true };
 }
 
-export async function publishQuotes(ids: string[]): Promise<number> {
+const Change = z.union([z.object({ to: z.enum(["published", "draft", "archived"]) }), z.object({ topic: Id.nullable() }), z.object({ bin: z.boolean() })]);
+/** Publish, take back, archive, move to a topic, delete or bring back: one quote or many. Says how many changed. */
+export async function changeQuotesAction(ids: string[], change: QuoteChange): Promise<number> {
   const me = await actionUser("editor");
   const p = z.array(Id).min(1).max(100).safeParse(ids);
-  if (!p.success) return 0;
-  const n = await publishDrafts(p.data);
-  if (n) await logActivity(me.id, "quote.publish", undefined, { count: n });
+  const c = Change.safeParse(change);
+  if (!p.success || !c.success) return 0;
+  const n = await changeQuotes(p.data, c.data, me.id);
+  const what = "to" in c.data ? `quote.${c.data.to}` : "topic" in c.data ? "quote.topic" : c.data.bin ? "quote.trash" : "quote.restore";
+  if (n) await logActivity(me.id, what, p.data.length === 1 ? { type: "quote", id: p.data[0]! } : undefined, { count: n });
   refresh();
   return n;
 }

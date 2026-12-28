@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { KeepOne } from "@/components/admin/quotes/forms";
 import { AdminHeader, Badge, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
@@ -18,7 +17,7 @@ export default async function QuoteRepeats({ params }: PageProps<"/[lang]/admin/
   const groups = await repeatedQuotes();
   return (
     <>
-      <AdminHeader title="Repeated quotes" text="The same words twice, or nearly. The one you keep gets the reactions, saves and collections of the others; those go to the Trash." tabs={<QuoteTabs lang={lang} on="/repeats" />} />
+      <AdminHeader title="Repeated quotes" text="The same words twice, or nearly. The one you keep gets the reactions, saves and collections of the others; those go to the Trash." />
       {groups.length === 0 ? <Empty>No quote is here twice.</Empty> : (
         <ul className="flex flex-col gap-4">
           {groups.slice(0, 50).map((g) => (

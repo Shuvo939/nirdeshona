@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { CsvImport } from "@/components/admin/quotes/forms";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { requireRole } from "@/lib/auth/session";
@@ -16,7 +15,7 @@ export default async function QuoteImport({ params }: PageProps<"/[lang]/admin/q
   const base = `/${lang}/admin/quotes`;
   return (
     <>
-      <AdminHeader title="Import quotes" text="Many at once from a CSV file. You see every row first; all of them come in as drafts." tabs={<QuoteTabs lang={lang} on="/import" />} />
+      <AdminHeader title="Import quotes" text="Many at once from a CSV file. You see every row first; all of them come in as drafts." />
       <Card>
         <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
           The first row names the columns: <b className="text-foreground">{IMPORT_COLUMNS.slice(0, 3).join(", ")}</b>, and if you like {IMPORT_COLUMNS.slice(3).join(", ")}. Tags are separated by |, language is bn or en, checked is yes only when somebody found the words in the

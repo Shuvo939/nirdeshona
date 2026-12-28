@@ -3,7 +3,7 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ReportBoard } from "@/components/admin/report-board";
-import { AdminHeader, Empty, Pager } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Empty, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
@@ -42,19 +42,11 @@ export default async function ReportsAdmin({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <AdminHeader title="Reports" text="Posts, comments, lessons and exam questions readers have reported. Most-reported first. Resolve with a short note of what was done, or dismiss when nothing is wrong." />
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {REPORT_STATUSES.map((x) => (
-          <Link
-            key={x}
-            href={qs(base, { status: x, type })}
-            className={cn("rounded-2xl border p-3 transition", status === x ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}
-          >
-            <span className="block text-xs font-semibold uppercase tracking-wide opacity-80">{x}</span>
-            <span className="text-2xl font-bold tabular-nums">{counts[x]}</span>
-          </Link>
-        ))}
-      </div>
+      <AdminHeader
+        title="Reports"
+        text="Posts, comments, lessons and exam questions readers have reported. Most-reported first. Resolve with a short note of what was done, or dismiss when nothing is wrong."
+        tabs={<AdminTabs label="Status" items={REPORT_STATUSES.map((x) => ({ href: qs(base, { status: x, type }), label: `${x[0]!.toUpperCase()}${x.slice(1)}`, count: Number(counts[x]), active: status === x }))} />}
+      />
       <div className="mb-4 flex flex-wrap gap-1.5">
         <Link href={qs(base, { status })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", !type ? "bg-foreground text-background" : "bg-card")}>
           All types

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { deleteCourse, saveCourse } from "@/app/actions/course-admin";
@@ -47,6 +48,7 @@ const TOOL_LABELS: Record<string, string> = {
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string }[] };
 
 export function CourseForm({ course, levels, base }: { course?: Course; levels: Level[]; base: string }) {
+  const router = useRouter();
   const [levelId, setLevelId] = useState(course?.levelId ?? "");
   const subjects = levels.find((l) => l.id === levelId)?.subjects ?? [];
   return (
@@ -60,7 +62,7 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
           <ConfirmButton
             onConfirm={async () => {
               const r = await deleteCourse(course.id);
-              window.location.assign(r?.error ? `${base}?archived=1` : base);
+              router.push(r?.error ? `${base}?archived=1` : base);
             }}
           >
             Delete

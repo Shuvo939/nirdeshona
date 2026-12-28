@@ -31,7 +31,7 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
   const rate = (x: number) => (stats.enrolled ? Math.round((x / stats.enrolled) * 100) : 0);
   const base = `/${lang}/admin/courses`;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-5 [&>[data-admin-header]]:mb-0 [&>[data-area-nav]]:mb-0">
       <AdminHeader
         title={course.title}
         text={`${students} students · ${finished} finished`}

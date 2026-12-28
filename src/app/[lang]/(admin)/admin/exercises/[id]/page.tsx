@@ -30,7 +30,7 @@ export default async function EditExercise({ params }: PageProps<"/[lang]/admin/
     return key;
   };
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-5 [&>[data-admin-header]]:mb-0 [&>[data-area-nav]]:mb-0">
       <AdminHeader title={row.title} text={`${KIND_INFO[row.kind].en} · ${row.slug}`} action={<Badge value={row.status} />} />
       <Card className="grid gap-4 sm:grid-cols-4">
         {[

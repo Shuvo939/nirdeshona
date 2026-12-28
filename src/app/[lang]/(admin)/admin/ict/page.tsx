@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Card, Table } from "@/components/admin/ui";
+import { AdminHeader, Card, Numbers, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { requireRole } from "@/lib/auth/session";
 import { ictBank } from "@/lib/ict/bank";
@@ -35,21 +35,14 @@ export default async function IctAdmin({ params }: PageProps<"/[lang]/admin/ict"
           </Link>
         }
       />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {(
-          [
-            ["Students", s.students],
-            ["Lessons finished", s.lessonsDone],
-            ["Saved projects", s.projects],
-            ["Challenge passes", s.passes.reduce((x, p) => x + p.n, 0)],
-          ] as const
-        ).map(([k, v]) => (
-          <Card key={k}>
-            <p className="text-xs font-semibold text-muted-foreground">{k}</p>
-            <p className="mt-1 text-2xl font-bold">{n(v)}</p>
-          </Card>
-        ))}
-      </div>
+      <Numbers
+        items={[
+          { label: "Students", value: n(s.students) },
+          { label: "Lessons finished", value: n(s.lessonsDone) },
+          { label: "Saved projects", value: n(s.projects) },
+          { label: "Challenge passes", value: n(s.passes.reduce((x, p) => x + p.n, 0)) },
+        ]}
+      />
       <Card className="mb-4">
         <h2 className="font-bold">Last 30 days</h2>
         <div className="mt-2 grid gap-2 text-sm sm:grid-cols-3 lg:grid-cols-6">

@@ -10,7 +10,7 @@ test("an admin adds a notice, hides a section, then resets the homepage", async 
   // Start from the built-in homepage, whatever an earlier run left behind.
   await page.getByRole("button", { name: "Reset to default" }).click();
   await page.getByRole("button", { name: "Yes, reset" }).click();
-  await expect(page.getByRole("button", { name: "Reset to default" })).toBeVisible(); // the reset has finished
+  await expect(page.getByRole("button", { name: "Reset to default" })).toBeEnabled(); // the reset has finished
   await expect(page.locator('li[data-block^="b-"]')).toHaveCount(0);
 
   await page.getByRole("button", { name: "Add a notice" }).click();

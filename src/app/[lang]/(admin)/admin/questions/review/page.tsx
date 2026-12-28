@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
 import { ReviewQueue } from "@/components/admin/review-queue";
-import { AdminHeader, btnGhost, Empty, input, Pager } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, btnGhost, Empty, Pager } from "@/components/admin/ui";
 import { Markdown } from "@/components/content/markdown";
 import Link from "@/components/ui/link";
 import { pageOf, qs, sp } from "@/lib/admin/params";
@@ -46,8 +48,8 @@ export default async function ReviewQueuePage({ params, searchParams }: PageProp
         text="Read each question, check the answer, then publish or reject. The AI factory's questions show what the second model thought. Rejected questions are kept, never shown to students."
         action={<Link className={btnGhost} href={`${base}/factory`}>AI factory</Link>}
       />
-      <form method="get" className="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        <select name="subject" defaultValue={f.subjectId ?? ""} className={input}>
+      <FilterBar>
+        <FilterSelect name="subject" value={f.subjectId} label="Subject" clears="node">
           <option value="">All subjects</option>
           {levels.map((l) =>
             l.subjects.length ? (
@@ -60,39 +62,33 @@ export default async function ReviewQueuePage({ params, searchParams }: PageProp
               </optgroup>
             ) : null,
           )}
-        </select>
-        <select name="node" defaultValue={f.chapterId ?? ""} className={input} disabled={!subject}>
+        </FilterSelect>
+        <FilterSelect name="node" value={f.chapterId} label="Chapter" disabled={!subject}>
           <option value="">{subject ? "Whole subject" : "Pick a subject first"}</option>
           {subject?.chapters.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
             </option>
           ))}
-        </select>
-        <select name="status" defaultValue={f.status ?? ""} className={input}>
-          <option value="">ai checked + review</option>
+        </FilterSelect>
+        <FilterSelect name="status" value={f.status} label="Status">
+          <option value="">AI checked + review</option>
           {QUEUE_STATUSES.map((x) => (
             <option key={x} value={x}>
               {x.replace("_", " ")}
             </option>
           ))}
-        </select>
-        <select name="source" defaultValue={f.source ?? ""} className={input}>
+        </FilterSelect>
+        <FilterSelect name="source" value={f.source} label="Source">
           <option value="">Any source</option>
           {SOURCE_KINDS.map((x) => (
             <option key={x} value={x}>
               {x === "ai" ? "AI factory" : x.replace("_", " ")}
             </option>
           ))}
-        </select>
-        <div className="flex gap-2">
-          {f.verdict && <input type="hidden" name="verdict" value={f.verdict} />}
-          <button className={btnGhost}>Filter</button>
-          <Link className={btnGhost} href={here}>
-            Clear
-          </Link>
-        </div>
-      </form>
+        </FilterSelect>
+        {f.verdict && <input type="hidden" name="verdict" value={f.verdict} />}
+      </FilterBar>
       <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Second-model verdict">
         <Link href={link({ verdict: undefined, page: undefined })} className={cn("rounded-full px-3 py-1.5", !f.verdict ? "bg-primary text-primary-foreground" : "bg-card shadow-soft")}>
           All · {counts.total}

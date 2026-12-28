@@ -29,7 +29,7 @@ export default async function PurchasesPage({ params, searchParams }: PageProps<
       <AdminHeader
         title="Purchases"
         text="Approving starts the plan, opens the courses and adds the credits at once, and tells the buyer."
-        tabs={<AdminTabs label="Purchases" items={[{ href: base, label: `Waiting (${waiting})`, active: view === "pending" }, { href: `${base}?view=decided`, label: "Decided", active: view === "decided" }]} />}
+        tabs={<AdminTabs label="Purchases" items={[{ href: base, label: "Waiting", count: waiting, active: view === "pending" }, { href: `${base}?view=decided`, label: "Decided", active: view === "decided" }]} />}
       />
       <div className="flex flex-col gap-4">
         {!how.bn && !how.en && <p className="rounded-2xl bg-warning-soft p-4 text-sm text-warning">Buyers don&apos;t see how to pay yet: write it below. Until then they are sent to the contact page.</p>}

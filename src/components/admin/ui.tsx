@@ -1,42 +1,49 @@
 import { Inbox } from "@/components/icons";
 
 import { AdminPageIcon } from "@/components/admin/admin-page-icon";
+import { AdminAreaNav, AdminBack } from "@/components/admin/admin-place";
+import { HeaderText } from "@/components/admin/header-text";
 import Link from "@/components/ui/link";
 import { Pagination } from "@/components/ui/pagination";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export const input = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary";
-export const btn = "inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-60";
+export const input = "w-full min-h-10 rounded-xl border border-border bg-background px-3 py-2 text-sm transition focus:border-primary";
+export const btn = "inline-flex items-center justify-center min-h-10 gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60";
 export const btnPrimary = cn(btn, "bg-primary text-primary-foreground hover:bg-brand-deep");
 export const btnGhost = cn(btn, "bg-card shadow-soft hover:bg-muted");
 export const btnDanger = cn(btn, "border border-danger/30 bg-danger-soft text-danger hover:bg-danger-soft");
 
 /**
- * Every admin page's title card: the page's sidebar icon, title, one line of help, actions on the right.
+ * Every admin page's title card: the page's icon, title, one line of help, actions on the right.
  * `tabs` (an <AdminTabs>) sit along the card's bottom edge, like the tabs under a profile header.
+ * On phones the area's other pages are a sliding row above it; a page inside another one links back.
  */
 export function AdminHeader({ title, text, action, tabs }: { title: string; text?: string; action?: ReactNode; tabs?: ReactNode }) {
   return (
-    <div className="mb-5 rounded-3xl bg-card shadow-soft">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <AdminPageIcon />
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold leading-tight sm:text-2xl">{title}</h1>
-            {text && <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>}
+    <>
+      <AdminAreaNav />
+      <div data-admin-header className="mb-4 rounded-3xl bg-card shadow-soft sm:mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 sm:p-5">
+          <div className="flex min-w-0 items-center gap-3.5 sm:flex-1 sm:basis-80">
+            <AdminPageIcon />
+            <div className="min-w-0">
+              <AdminBack />
+              <h1 className="text-xl font-bold leading-tight sm:text-2xl">{title}</h1>
+              {text && <HeaderText text={text} />}
+            </div>
           </div>
+          {action}
         </div>
-        {action}
+        {tabs}
       </div>
-      {tabs}
-    </div>
+    </>
   );
 }
 
 /** Link tabs for the bottom of an AdminHeader: one row, swipes sideways on phones, the active one underlined. */
-export function AdminTabs({ label, items }: { label: string; items: { href: string; label: string; icon?: ReactNode; active: boolean }[] }) {
+export function AdminTabs({ label, items }: { label: string; items: { href: string; label: string; icon?: ReactNode; count?: number; active: boolean }[] }) {
   return (
     <nav aria-label={label} className="border-t border-border px-2 sm:px-3">
       <ul className="no-scrollbar flex overflow-x-auto">
@@ -53,11 +60,27 @@ export function AdminTabs({ label, items }: { label: string; items: { href: stri
             >
               {t.icon}
               {t.label}
+              {!!t.count && <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium leading-none text-muted-foreground tabular-nums">{t.count.toLocaleString("en")}</span>}
             </Link>
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+/** A few numbers about the page in one quiet card: side by side, two to a row on phones. */
+export function Numbers({ items }: { items: { label: string; value: ReactNode; sub?: string }[] }) {
+  return (
+    <dl className="mb-4 grid grid-cols-2 gap-x-4 gap-y-4 rounded-3xl bg-card p-4 shadow-soft sm:flex sm:flex-wrap sm:justify-between sm:p-5">
+      {items.map((x, i) => (
+        <div key={x.label} className={cn("min-w-0", items.length % 2 === 1 && i === items.length - 1 && "col-span-2")}>
+          <dt className="truncate text-sm text-muted-foreground">{x.label}</dt>
+          <dd className="truncate text-xl font-bold tabular-nums sm:text-2xl">{x.value}</dd>
+          {x.sub && <dd className="truncate text-xs text-muted-foreground">{x.sub}</dd>}
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -117,7 +140,7 @@ const tone: Record<string, string> = {
   failed: "bg-danger-soft text-danger",
 };
 export function Badge({ children, value }: { children?: ReactNode; value: string }) {
-  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold", tone[value] ?? "bg-secondary text-primary")}>{children ?? value.replace("_", " ")}</span>;
+  return <span className={cn("inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold first-letter:uppercase", tone[value] ?? "bg-secondary text-primary")}>{children ?? value.replace("_", " ")}</span>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
@@ -132,14 +155,19 @@ export function Empty({ children }: { children: ReactNode }) {
   );
 }
 
-export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+/**
+ * A list as a table. On phones every row is a small card: the first cell is its title and the others
+ * stand under it with their column's name beside them (globals.css, .admin-table).
+ */
+export function Table({ head, children, className }: { head: string[]; children: ReactNode; className?: string }) {
+  const names = Object.fromEntries(head.map((h, i) => [`--h${i + 1}`, JSON.stringify(h)])) as CSSProperties;
   return (
-    <div className="overflow-x-auto rounded-3xl bg-card shadow-soft">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+    <div className={cn("overflow-x-auto rounded-3xl bg-card shadow-soft", className)}>
+      <table className="admin-table w-full text-left text-sm" style={names}>
+        <thead className="border-b border-border text-xs text-muted-foreground">
           <tr>
-            {head.map((h) => (
-              <th key={h} className="px-4 py-3 font-semibold">
+            {head.map((h, i) => (
+              <th key={i} className="whitespace-nowrap px-4 py-3 font-semibold">
                 {h}
               </th>
             ))}

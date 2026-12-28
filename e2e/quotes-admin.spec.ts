@@ -24,6 +24,39 @@ test.describe("quotes admin", () => {
     await expect(page.getByText("Saved ✓")).toBeVisible();
   });
 
+  test("publishing, deleting, undoing and editing happen without a reload", async ({ page }) => {
+    const mark = `m${Date.now()}`;
+    await page.goto("/en/admin/quotes");
+    // A mark on the window is gone after any full page load.
+    await page.evaluate(() => Object.assign(window, { stayed: true }));
+    await page.getByRole("button", { name: "New quote" }).click();
+    const form = page.getByRole("dialog", { name: "New quote" });
+    await form.getByLabel("Quote", { exact: true }).fill(`A line of ${mark}`);
+    await form.getByLabel("Author", { exact: true }).fill(`Writer ${mark}`);
+    await form.getByLabel("Status").selectOption("draft");
+    await form.getByRole("button", { name: "Add quote" }).click();
+    await expect(form).toBeHidden();
+
+    await page.locator("[data-filter-bar] input[name=q]").fill(mark);
+    const card = page.locator("[data-quote]", { hasText: mark });
+    await expect(page.locator("[data-quote]")).toHaveCount(1);
+    await card.getByRole("button", { name: "Publish" }).click();
+    await expect(card.getByRole("button", { name: "Take off the site" })).toBeVisible();
+
+    await card.getByRole("button", { name: "Edit" }).click();
+    const edit = page.getByRole("dialog", { name: "Edit quote" });
+    await edit.locator("textarea[name=text]").fill(`A better line of ${mark}`);
+    await edit.getByRole("button", { name: "Save changes" }).click();
+    await expect(card).toContainText("A better line");
+
+    await card.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(card).toHaveCount(0);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(card).toHaveCount(1);
+    expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
+  });
+
   test("every page of it opens", async ({ page }) => {
     for (const [to, title] of [["", "Quotes (বাণী)"], ["/sources", "Check sources"], ["/tags", "Quote tags"], ["/daily?q=a", "Quote of the day"], ["/repeats", "Repeated quotes"], ["/numbers", "Quote numbers"]]) {
       await page.goto(`/en/admin/quotes${to}`);

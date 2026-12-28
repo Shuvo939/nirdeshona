@@ -1,15 +1,14 @@
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { CommentModeration } from "@/components/admin/comment-moderation";
-import { AdminHeader, btnGhost, Empty, input, Pager } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch } from "@/components/admin/filter-fields";
+import { AdminTabs, AdminHeader, Empty, Pager } from "@/components/admin/ui";
 import { builtinHome } from "@/lib/courses/builtin-home";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listCommentsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
-import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Comments" };
 
@@ -28,20 +27,11 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
 
   return (
     <>
-      <AdminHeader title="Comments" text="Moderation hub for blog comments and lesson Q&A. Reported comments come first; hiding or restoring settles their reports. Authors' own deletions show as deleted." />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {TABS.map((t) => (
-          <Link key={t} href={qs(base, { status: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", status === t ? "bg-primary text-primary-foreground" : "bg-card")}>
-            {t}
-          </Link>
-        ))}
-        <form method="get" className="ml-auto flex gap-2">
-          <input type="hidden" name="status" value={status} />
-          <input name="q" defaultValue={q} placeholder="Search text" className={cn(input, "w-48")} />
-          <VoiceButton />
-          <button className={btnGhost}>Search</button>
-        </form>
-      </div>
+      <AdminHeader title="Comments" text="Comments on blog posts and lessons, reported ones first. Hiding or restoring one settles its reports." tabs={<AdminTabs label="Comments" items={TABS.map((t) => ({ href: qs(base, { status: t, q }), label: t[0].toUpperCase() + t.slice(1), active: status === t }))} />} />
+      <FilterBar keep={["status"]}>
+        <input type="hidden" name="status" value={status} />
+        <FilterSearch value={q} placeholder="Search in comments" />
+      </FilterBar>
       {rows.length === 0 ? (
         <Empty>No comments here.</Empty>
       ) : (

@@ -36,11 +36,11 @@ export function QuestionList({ rows, base }: { rows: QuestionRow[]; base: string
           <Table head={["", "Question", "Type", "Level · Subject", "Marks", "Status"]}>
             {rows.map((r) => (
               <tr key={r.id} className={selected.has(r.id) ? "bg-secondary/50" : "hover:bg-muted/40"}>
-                <td className="w-10 px-3 py-3">
+                <td data-pick className="w-10 px-3 py-3">
                   <input type="checkbox" aria-label="select" className="size-4 accent-[var(--primary)]" checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
                 </td>
-                <td className="max-w-md px-4 py-3">
-                  <Link href={`${base}/${r.id}`} className="line-clamp-2 font-medium hover:text-primary">
+                <td data-main className="max-w-md px-4 py-3">
+                  <Link href={`${base}/${r.id}`} className="line-clamp-2 font-medium leading-relaxed hover:text-primary">
                     {r.stem}
                   </Link>
                   {(r.parts > 0 || !!r.reports || r.pastPaper) && (
@@ -61,13 +61,13 @@ export function QuestionList({ rows, base }: { rows: QuestionRow[]; base: string
                 </td>
                 <td className="px-4 py-3 text-xs">
                   {r.typeLabel}
-                  <br />
-                  <span className="text-muted-foreground">{r.evaluation}</span>
+                  <br className="max-sm:hidden" />
+                  <span className="text-muted-foreground max-sm:ml-1">{r.evaluation}</span>
                 </td>
                 <td className="px-4 py-3 text-xs">
                   {r.level ?? "—"}
-                  <br />
-                  {r.subject ?? ""}
+                  <br className="max-sm:hidden" />
+                  <span className="max-sm:ml-1">{r.subject ?? ""}</span>
                 </td>
                 <td className="px-4 py-3 tabular-nums">{r.totalMarks}</td>
                 <td className="px-4 py-3">

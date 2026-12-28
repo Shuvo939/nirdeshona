@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { removeSpecialDay, saveSpecialDay } from "@/app/actions/notices";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -24,6 +25,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 /** Add or edit one special day; saving goes back to the list. */
 export function SpecialDayForm({ d, base }: { d?: DayDraft; base: string }) {
+  const router = useRouter();
   return (
     <ActionForm
       key={d?.id ?? "new"}
@@ -33,19 +35,14 @@ export function SpecialDayForm({ d, base }: { d?: DayDraft; base: string }) {
       className="flex flex-col gap-3"
       extraButtons={
         d ? (
-          <>
-            <a href={base} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
-              Cancel
-            </a>
-            <ConfirmButton
-              onConfirm={async () => {
-                await removeSpecialDay(d.id);
-                window.location.assign(base);
-              }}
-            >
-              Delete
-            </ConfirmButton>
-          </>
+          <ConfirmButton
+            onConfirm={async () => {
+              await removeSpecialDay(d.id);
+              router.push(base);
+            }}
+          >
+            Delete
+          </ConfirmButton>
         ) : undefined
       }
     >

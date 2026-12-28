@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { removeApplication, reviewApplication } from "@/app/actions/work";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -8,6 +9,7 @@ import { APPLICATION_STATUSES } from "@/lib/work/rules";
 
 /** Status + private notes for one application, and deleting it (and its personal data). */
 export function ApplicationReview({ id, status, notes, back }: { id: string; status: string; notes: string; back: string }) {
+  const router = useRouter();
   return (
     <ActionForm
       action={reviewApplication}
@@ -18,7 +20,7 @@ export function ApplicationReview({ id, status, notes, back }: { id: string; sta
           confirmLabel="Delete for good"
           onConfirm={async () => {
             await removeApplication(id);
-            window.location.assign(back);
+            router.push(back);
           }}
         >
           Delete

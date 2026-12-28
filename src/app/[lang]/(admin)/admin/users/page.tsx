@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { Download, Search } from "@/components/icons";
-import Link from "@/components/ui/link";
+import { Download } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { AddUser } from "@/components/admin/add-user";
 import { UserList } from "@/components/admin/user-list";
-import { AdminHeader, btnGhost, btnPrimary, Empty, input, Pager } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch, FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, AdminTabs, btnGhost, Empty, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listUsers, USER_SORTS, USER_STATUSES, userStats, type UserSort, type UserStatus } from "@/lib/admin/users";
 import { requireRole, ROLES } from "@/lib/auth/session";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
-import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata: Metadata = { robots: { index: false }, title: "Users" };
 
@@ -42,20 +41,26 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
   const base = `/${lang}/admin/users`;
   const keep = { q, role, sort };
 
-  const tiles: [UserStatus, string, number, string][] = [
-    ["all", "Members", stats.total, `+${formatNumber(stats.newMonth, "en")} in 30 days`],
-    ["new", "New this week", stats.newWeek, "joined in 7 days"],
-    ["active", "Active", stats.active, "signed in, 7 days"],
-    ["staff", "Staff", stats.staff, "teacher and up"],
-    ["unverified", "Unverified", stats.unverified, "e-mail not confirmed"],
-    ["blocked", "Blocked", stats.blocked, "can't sign in"],
-  ];
+  const counts: Partial<Record<UserStatus, number>> = {
+    all: stats.total,
+    new: stats.newWeek,
+    active: stats.active,
+    staff: stats.staff,
+    unverified: stats.unverified,
+    blocked: stats.blocked,
+  };
 
   return (
     <>
       <AdminHeader
         title="Users"
-        text="Find anyone, see everything about an account, change roles, block, verify, sign out or remove. Roles: student < teacher < editor < admin < super admin."
+        text={`Everyone with an account; ${formatNumber(stats.newMonth, "en")} joined in the last 30 days. Open one to change roles, verify, block or sign out.`}
+        tabs={
+          <AdminTabs
+            label="Users"
+            items={USER_STATUSES.map((x) => ({ href: qs(base, { ...keep, status: x === "all" ? undefined : x }), label: STATUS_LABEL[x], count: counts[x], active: status === x }))}
+          />
+        }
         action={
           <div className="flex flex-wrap gap-2">
             <AddUser base={base} superAdmin={me.role === "super_admin"} />
@@ -66,27 +71,9 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-        {tiles.map(([key, label, value, sub]) => (
-          <Link
-            key={key}
-            href={qs(base, { ...keep, status: key })}
-            className={cn("min-w-0 rounded-2xl border p-3 transition", status === key ? "border-foreground bg-foreground text-background" : "border-border bg-card")}
-          >
-            <span className="block text-2xl font-bold tabular-nums">{formatNumber(value, "en")}</span>
-            <span className="block truncate text-sm font-medium">{label}</span>
-            <span className={cn("block truncate text-[11px]", status === key ? "text-background/70" : "text-muted-foreground")}>{sub}</span>
-          </Link>
-        ))}
-      </div>
-
-      <form method="get" className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <label className="relative col-span-2 sm:min-w-64 sm:flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input name="q" defaultValue={q} placeholder="Name, e-mail or ID" className={cn(input, "h-10 pl-9 pr-11")} />
-          <VoiceButton className="absolute right-0.5 top-1/2 -translate-y-1/2" />
-        </label>
-        <select name="role" defaultValue={role ?? ""} className={cn(input, "h-10 sm:w-36")} aria-label="Role">
+      <FilterBar keep={["status"]}>
+        <FilterSearch value={q} placeholder="Name, e-mail or ID" />
+        <FilterSelect name="role" value={role} label="Role">
           <option value="">All roles</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>
@@ -95,29 +82,16 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
           ))}
           <option value="member:teacher">teacher (member role)</option>
           <option value="member:writer">writer</option>
-        </select>
-        <select name="sort" defaultValue={sort} className={cn(input, "h-10 sm:w-40")} aria-label="Sort">
+        </FilterSelect>
+        <FilterSelect name="sort" value={sort} label="Order">
           {USER_SORTS.map((x) => (
             <option key={x} value={x}>
               {SORT_LABEL[x]}
             </option>
           ))}
-        </select>
+        </FilterSelect>
         <input type="hidden" name="status" value={status} />
-        <button className={cn(btnPrimary, "col-span-2 h-10 sm:col-span-1")}>Apply</button>
-      </form>
-      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {USER_STATUSES.map((x) => (
-          <Link
-            key={x}
-            href={qs(base, { ...keep, status: x })}
-            className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium", status === x ? "bg-foreground text-background" : "bg-card")}
-          >
-            {STATUS_LABEL[x]}
-          </Link>
-        ))}
-      </div>
-
+      </FilterBar>
       {rows.length === 0 ? (
         <Empty>No users match.</Empty>
       ) : (

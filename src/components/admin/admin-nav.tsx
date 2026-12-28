@@ -1,159 +1,135 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, Menu, Plus, Search, X } from "@/components/icons";
+import { ArrowUpRight, ChevronDown, CornerDownLeft, Menu, Plus, Search, X } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, use, useEffect, useMemo, useRef, useState } from "react";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import Link from "@/components/ui/link";
+import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { Overlay } from "@/components/ui/sheet";
+import type { Waiting } from "@/lib/admin/waiting";
 import { cn } from "@/lib/utils";
 
-import { activeAdminLink, adminCreateFor, adminGroupsFor, adminTint, type AdminAccess, type AdminGroup } from "./admin-sections";
+import { activeAdminLink, adminCreateFor, adminGroupOf, adminGroupsFor, adminTint, type AdminAccess, type AdminGroup } from "./admin-sections";
 import { useCountVisits } from "./often-used";
 import { VoiceButton } from "@/components/ui/voice-button";
 
-const CLOSED_KEY = "nd.adminNav.closed";
+type Counts = Promise<Waiting>;
 
-/** Groups the person folded away (kept on this device); the group of the open page always shows. */
-function useClosedGroups() {
-  const [closed, setClosed] = useState<string[]>([]);
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? "[]");
-      if (Array.isArray(v)) queueMicrotask(() => setClosed(v.filter((x) => typeof x === "string")));
-    } catch {}
-  }, []);
-  const toggle = (title: string) =>
-    setClosed((c) => {
-      const next = c.includes(title) ? c.filter((t) => t !== title) : [...c, title];
-      try {
-        localStorage.setItem(CLOSED_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  return { closed, toggle };
+/** How much waits on a page (or in a whole area, while it is folded). */
+function Count({ of, hrefs }: { of: Counts; hrefs: string[] }) {
+  const w = use(of);
+  const n = hrefs.reduce((a, h) => a + (w[h] ?? 0), 0);
+  if (!n) return null;
+  return (
+    <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-foreground px-1.5 text-[11px] font-bold tabular-nums text-background">
+      {n > 99 ? "99+" : n}
+      <span className="sr-only"> waiting</span>
+    </span>
+  );
 }
 
-/** The grouped list of admin pages (desktop sidebar and phone drawer). A group's title folds it. */
-function GroupList({ groups, base, onNavigate }: { groups: AdminGroup[]; base: string; onNavigate?: () => void }) {
+/**
+ * The admin menu (sidebar on computers, drawer on phones): one row per area. An area with several pages
+ * opens under its row, one at a time; the open page's area is open from the start, and the list scrolls
+ * to the open page by itself.
+ */
+function GroupList({ groups, base, waiting, onNavigate }: { groups: AdminGroup[]; base: string; waiting: Counts; onNavigate?: () => void }) {
   const pathname = usePathname();
   const active = activeAdminLink(groups, base, pathname);
-  const { closed, toggle } = useClosedGroups();
+  const here = adminGroupOf(groups, active)?.title ?? null;
+  const [open, setOpen] = useState<string | null>(here);
+  const [last, setLast] = useState(here);
+  if (last !== here) {
+    setLast(here);
+    setOpen(here);
+  }
+  const row = "flex w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-left text-[15px] font-medium transition";
+  const badge = (hrefs: string[]) => (
+    <Suspense fallback={null}>
+      <Count of={waiting} hrefs={hrefs} />
+    </Suspense>
+  );
   return (
-    <div className="flex flex-col gap-3">
-      {groups.map((g) => {
-        const here = !!active && g.links.includes(active);
-        const open = here || !closed.includes(g.title);
+    <div className="flex flex-col gap-0.5">
+      <ScrollToCurrent watch={pathname} />
+      {groups.map((g, i) => {
+        const single = g.links.length === 1 ? g.links[0]! : null;
+        const isHere = g.title === here;
+        const shown = open === g.title;
+        const icon = (
+          <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", adminTint(g.links[0]!.href))}>
+            <g.icon className="size-4" />
+          </span>
+        );
         return (
-          <div key={g.title}>
-            <button
-              type="button"
-              onClick={() => !here && toggle(g.title)}
-              aria-expanded={open}
-              className={cn(
-                "mb-1 flex w-full items-center gap-1 rounded-lg px-2 py-0.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition",
-                !here && "hover:text-foreground",
-              )}
-            >
-              <span className="min-w-0 flex-1 truncate">{g.title}</span>
-              {!here && <ChevronDown aria-hidden className={cn("size-3.5 shrink-0 transition-transform", !open && "-rotate-90")} />}
-            </button>
-            {open && (
-              <ul className="flex flex-col gap-0.5">
-                {g.links.map((l) => {
-                  const on = l === active;
-                  return (
-                    <li key={l.href}>
-                      <Link
-                        href={base + l.href}
-                        onClick={onNavigate}
-                        aria-current={on ? "page" : undefined}
-                        className={cn(
-                          "flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-medium transition",
-                          on ? "bg-foreground/[0.07] text-foreground" : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground",
-                        )}
-                      >
-                        <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", adminTint(l.href))}>
-                          <l.icon className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1 truncate">{l.label}</span>
-                        {on && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+          <Fragment key={g.title}>
+            {g.under && g.under !== groups[i - 1]?.under && <p className="mb-1 mt-3 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.under}</p>}
+            {single ? (
+              <Link
+                href={base + single.href}
+                onClick={onNavigate}
+                aria-current={single === active ? "page" : undefined}
+                className={cn(row, single === active ? "bg-foreground/[0.07] text-foreground" : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground")}
+              >
+                {icon}
+                <span className="min-w-0 flex-1 truncate">{single.label}</span>
+                {badge([single.href])}
+              </Link>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(shown ? null : g.title)}
+                  aria-expanded={shown}
+                  className={cn(row, isHere && !shown ? "bg-foreground/[0.07] text-foreground" : isHere ? "text-foreground" : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground")}
+                >
+                  {icon}
+                  <span className={cn("min-w-0 flex-1 truncate", isHere && "font-semibold")}>{g.title}</span>
+                  {!shown && badge(g.links.map((l) => l.href))}
+                  <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200", shown && "rotate-180")} />
+                </button>
+                <div inert={!shown} className={cn("grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none", shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+                  <ul className="ml-[1.6rem] min-h-0 overflow-hidden border-l border-border pl-3">
+                    {g.links.map((l) => {
+                      const on = l === active;
+                      return (
+                        <li key={l.href} className="py-px first:pt-1 last:pb-1.5">
+                          <Link
+                            href={base + l.href}
+                            onClick={onNavigate}
+                            aria-current={on ? "page" : undefined}
+                            className={cn(
+                              "flex min-h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition max-lg:min-h-10",
+                              on ? "bg-foreground/[0.07] font-semibold text-foreground" : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
+                            )}
+                          >
+                            <span className="min-w-0 flex-1 truncate">{l.label}</span>
+                            {badge([l.href])}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
             )}
-          </div>
+          </Fragment>
         );
       })}
     </div>
   );
 }
 
-/** Desktop: a sticky, grouped sidebar beside the page. */
-export function AdminSidebar({ base, access }: { base: string; access: AdminAccess }) {
+/** Computers: inside the full-height sidebar (ui/side-shell.tsx). */
+export function AdminSidebar({ base, access, waiting }: { base: string; access: AdminAccess; waiting: Counts }) {
   useCountVisits(base, access);
-  const groups = adminGroupsFor(access);
-  return (
-    <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-      <div className="sticky top-[4.5rem] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
-        <GroupList groups={groups} base={base} />
-      </div>
-    </nav>
-  );
-}
-
-export function AdminSubBar({ base, access, todo }: { base: string; access: AdminAccess; todo: { key: string; label: string; href: string; n: number }[] }) {
   const groups = useMemo(() => adminGroupsFor(access), [access]);
-  const pathname = usePathname();
-  const current = activeAdminLink(groups, base, pathname);
-  const group = current && groups.find((g) => g.links.includes(current));
   return (
-    <div className="border-t border-border/70">
-      <div className="mx-auto flex h-11 max-w-[90rem] items-center gap-3 px-3 sm:px-4">
-        <nav aria-label="Breadcrumb" className="flex min-w-0 shrink-0 items-center gap-1 text-sm">
-          <Link href={base} className="hidden text-muted-foreground hover:text-foreground sm:inline">
-            Admin
-          </Link>
-          {group && (
-            <>
-              <ChevronRight className="hidden size-3.5 text-muted-foreground/60 sm:block" />
-              <span className="hidden text-muted-foreground md:inline">{group.title}</span>
-              <ChevronRight className="hidden size-3.5 text-muted-foreground/60 md:block" />
-            </>
-          )}
-          {current && (
-            <span className="flex min-w-0 items-center gap-1.5 font-semibold" aria-current="page">
-              <current.icon className="size-4 shrink-0 text-muted-foreground" />
-              <span className="max-w-[9rem] truncate sm:max-w-none">{current.label}</span>
-            </span>
-          )}
-        </nav>
-        <div className="ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
-          {todo.length === 0 ? (
-            <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
-              <CheckCircle2 className="size-3.5 text-success" /> Nothing waiting
-            </span>
-          ) : (
-            <>
-              <span className="hidden shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground xl:inline">Waiting</span>
-              {todo.map((t) => (
-                <Link
-                  key={t.key}
-                  href={base + t.href}
-                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-2.5 py-1 text-xs font-medium transition hover:bg-muted"
-                >
-                  <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-white">{t.n > 99 ? "99+" : t.n}</span>
-                  {t.label}
-                </Link>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+    <nav aria-label="Admin sections">
+      <GroupList groups={groups} base={base} waiting={waiting} />
+    </nav>
   );
 }
 
@@ -161,7 +137,7 @@ export function AdminSubBar({ base, access, todo }: { base: string; access: Admi
  * The left half of the admin header: on phones a menu button (grouped drawer), the app icon with an
  * "Admin" tag; then "Jump to" (Ctrl+K) and "New" shortcuts.
  */
-export function AdminTopBar({ base, access, siteHref, brand }: { base: string; access: AdminAccess; siteHref: string; brand: React.ReactNode }) {
+export function AdminTopBar({ base, access, siteHref, brand, waiting }: { base: string; access: AdminAccess; siteHref: string; brand: React.ReactNode; waiting: Counts }) {
   const groups = useMemo(() => adminGroupsFor(access), [access]);
   const create = adminCreateFor(access);
   const [drawer, setDrawer] = useState(false);
@@ -211,7 +187,7 @@ export function AdminTopBar({ base, access, siteHref, brand }: { base: string; a
 
       <Overlay open={drawer} onClose={() => setDrawer(false)} side="left" title="Admin" hideFrom="lg" footer={<Link href={siteHref} onClick={() => setDrawer(false)} className="flex items-center justify-center gap-1.5 rounded-xl bg-muted py-2.5 text-sm font-semibold">View site <ArrowUpRight className="size-3.5" /></Link>}>
         <div className="p-3">
-          <GroupList groups={groups} base={base} onNavigate={() => setDrawer(false)} />
+          <GroupList groups={groups} base={base} waiting={waiting} onNavigate={() => setDrawer(false)} />
         </div>
       </Overlay>
       <JumpDialog open={jump} onClose={() => setJump(false)} groups={groups} create={create} base={base} />

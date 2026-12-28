@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { deleteDocument, saveDocument } from "@/app/actions/content";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -9,9 +10,10 @@ import { UploadField } from "@/components/admin/upload-field";
 type Doc = { id: string; categoryId: string | null; slug: string; titleBn: string; titleEn: string; descriptionBn: string | null; descriptionEn: string | null; fileKey: string | null; fileName: string | null; sourceUrl: string | null; status: string };
 
 export function DocumentForm({ categories, doc, base }: { categories: { id: string; nameEn: string; nameBn: string }[]; doc?: Doc; base: string }) {
+  const router = useRouter();
   return (
     <ActionForm action={saveDocument} redirectTo={`${base}/{id}`} submitLabel={doc ? "Save document" : "Create document"} className="grid gap-5 lg:grid-cols-[1fr_300px]"
-      extraButtons={doc ? <ConfirmButton onConfirm={async () => { await deleteDocument(doc.id); window.location.assign(base); }}>Delete</ConfirmButton> : undefined}>
+      extraButtons={doc ? <ConfirmButton onConfirm={async () => { await deleteDocument(doc.id); router.push(base); }}>Delete</ConfirmButton> : undefined}>
       {(s) => (
         <>
           <input type="hidden" name="id" value={doc?.id ?? ""} />

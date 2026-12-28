@@ -1,7 +1,9 @@
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Badge, btnGhost, btnPrimary, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch, FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, Badge, btnPrimary, Empty, Pager, Table } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listExercisesAdmin } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/session";
@@ -10,7 +12,6 @@ import { KINDS } from "@/lib/exercises/model";
 import { readSettings } from "@/lib/exercises/settings";
 import { KIND_INFO } from "@/lib/exercises/syntax";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Exercises" };
 
@@ -33,25 +34,23 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
         action={<Link className={btnPrimary} href={`${base}/new`}>+ New exercise</Link>}
       />
       {sp(s, "archived") && <p className="mb-4 rounded-xl bg-warning-soft p-3 text-sm text-warning">Readers have tried that exercise, so it was archived instead of deleted.</p>}
-      <form method="get" className="mb-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Search title or slug" className={`${input} max-w-xs`} />
-        <VoiceButton />
-        <select name="kind" aria-label="Kind" defaultValue={kind ?? ""} className={`${input} w-auto`}>
+      <FilterBar>
+        <FilterSearch value={q} placeholder="Search title or slug" />
+        <FilterSelect name="kind" value={kind} label="Kind">
           <option value="">All types</option>
           {KINDS.map((k) => (
             <option key={k} value={k}>
               {KIND_INFO[k].en}
             </option>
           ))}
-        </select>
-        <select name="status" aria-label="Status" defaultValue={status ?? ""} className={`${input} w-auto`}>
+        </FilterSelect>
+        <FilterSelect name="status" value={status} label="Status">
           <option value="">Any status</option>
           <option value="draft">Draft</option>
           <option value="published">Published</option>
           <option value="archived">Archived</option>
-        </select>
-        <button className={btnGhost}>Filter</button>
-      </form>
+        </FilterSelect>
+      </FilterBar>
       {rows.length === 0 ? (
         <Empty>No exercises yet. Create one, then paste its embed code into a blog post or lesson.</Empty>
       ) : (

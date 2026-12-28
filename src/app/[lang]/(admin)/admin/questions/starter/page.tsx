@@ -54,7 +54,6 @@ export default async function StarterBank({ params }: PageProps<"/[lang]/admin/q
         text="Fill the bank subject by subject — SSC, HSC, admission, then job exams — with the AI question factory. Each batch goes to the emptiest chapters first, and nothing more is queued while review is full: growth follows review, not generation. Everything waits in review until a person publishes it."
         action={
           <div className="flex flex-wrap gap-2">
-            <Link className={btnGhost} href={`${base}/questions/factory`}>Factory</Link>
             <Link className={btnGhost} href={`${base}/settings`}>Targets</Link>
           </div>
         }

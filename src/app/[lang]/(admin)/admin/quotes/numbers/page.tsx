@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { AdminHeader, Card, Empty, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { formatNumber } from "@/lib/i18n/config";
@@ -25,7 +24,7 @@ export default async function QuoteNumbers({ params }: PageProps<"/[lang]/admin/
   ];
   return (
     <>
-      <AdminHeader title="Quote numbers" text="Totals only; nobody's own list is shown." tabs={<QuoteTabs lang={lang} on="/numbers" />} />
+      <AdminHeader title="Quote numbers" text="Totals only; nobody's own list is shown." />
       <div className="grid gap-4 md:grid-cols-3">
         {groups.map(([title, rows]) => (
           <Card key={title}>

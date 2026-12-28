@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { AuthorForm, MergeAuthor } from "@/components/admin/quotes/forms";
 import { AdminHeader, btnGhost, Card } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
@@ -21,7 +20,7 @@ export default async function QuoteAuthorEdit({ params }: PageProps<"/[lang]/adm
   const all = a && !a.mergedInto ? await authorNames() : [];
   return (
     <>
-      <AdminHeader title={a ? a.nameEn || a.nameBn : "New author"} text={a?.mergedInto ? "Joined with another author: this address leads there." : undefined} action={a && <Link href={`/${lang}/quotes/authors/${a.slug}`} className={btnGhost}>See the page</Link>} tabs={<QuoteTabs lang={lang} on="/authors" />} />
+      <AdminHeader title={a ? a.nameEn || a.nameBn : "New author"} text={a?.mergedInto ? "Joined with another author: this address leads there." : undefined} action={a && <Link href={`/${lang}/quotes/authors/${a.slug}`} className={btnGhost}>See the page</Link>} />
       <Card><AuthorForm key={a?.id ?? "new"} a={a ?? undefined} base={base} /></Card>
       {a && !a.mergedInto && (
         <Card className="mt-6">

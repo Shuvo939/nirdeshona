@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Check, Copy, Download, PackageOpen, Upload } from "@/components/icons";
 import { useMemo, useRef, useState } from "react";
 
@@ -37,6 +38,7 @@ const FEEDBACK_HELP: Record<Settings["feedback"], string> = {
 };
 
 export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; base: string; labels: Record<"bn" | "en", ExerciseLabels> }) {
+  const router = useRouter();
   const [title, setTitle] = useState(exercise?.title ?? "");
   const [slug, setSlug] = useState(exercise?.slug ?? "");
   const [locale, setLocale] = useState<"bn" | "en">(exercise?.locale === "en" ? "en" : "bn");
@@ -128,7 +130,7 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
             <ConfirmButton
               onConfirm={async () => {
                 const r = await deleteExercise(exercise.id);
-                window.location.assign(r.archived ? `${base}?archived=1` : base);
+                router.push(r.archived ? `${base}?archived=1` : base);
               }}
             >
               Delete

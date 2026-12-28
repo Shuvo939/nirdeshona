@@ -2,7 +2,8 @@ import { asc, desc, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { CoursePriceForm, PackageForm, type SellCourse, type SellPackage } from "@/components/admin/forms/package-forms";
-import { AdminHeader, Badge, Card, Empty } from "@/components/admin/ui";
+import { WindowAt } from "@/components/admin/admin-window";
+import { AdminHeader, Badge, btnPrimary, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
@@ -44,17 +45,26 @@ export default async function PackagesPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <AdminHeader title="Packages & course prices" text="A course is paid for once and has its own length. A package brings courses, some Pro and credits together for one kind of reader." />
+      <AdminHeader
+        title="Packages & course prices"
+        text="A course is paid for once and has its own length. A package brings courses, some Pro and credits together for one kind of reader."
+        action={
+          <Link href={`${base}?edit=new`} scroll={false} className={btnPrimary}>
+            + New package
+          </Link>
+        }
+      />
       <div className="flex flex-col gap-6">
         {stuck.length > 0 && (
           <p className="rounded-2xl bg-warning-soft p-4 text-sm text-warning">
             <b>Locked, but nobody can buy:</b> {stuck.map((c) => c.title).join(", ")}. Give a price below, or put it in a package on sale.
           </p>
         )}
-        <Card>
-          <h2 className="mb-3 font-semibold">{editing ? `Edit “${editing.nameEn}”` : "New package"}</h2>
-          <PackageForm key={editing?.id ?? `new${packs.length}`} pack={editing} courses={sold} proPerDay={proPerDay} base={base} />
-        </Card>
+        {(editing || editId === "new") && (
+          <WindowAt closeHref={base} title={editing ? `Edit “${editing.nameEn}”` : "New package"}>
+            <PackageForm key={editing?.id ?? `new${packs.length}`} pack={editing} courses={sold} proPerDay={proPerDay} base={base} />
+          </WindowAt>
+        )}
         {packs.length === 0 ? (
           <Empty>No packages yet. Buyers see the section once one is on sale.</Empty>
         ) : (
@@ -62,14 +72,14 @@ export default async function PackagesPage({ params, searchParams }: PageProps<"
             {list.map((p) => {
               const missing = p.courseIds.filter((id) => !sold.some((c) => c.id === id)).length;
               return (
-                <li key={p.id} className="flex flex-col gap-1.5 rounded-2xl bg-card p-4 text-sm shadow-soft">
+                <li key={p.id} className="relative flex flex-col gap-1.5 rounded-3xl bg-card p-4 text-sm shadow-soft transition hover:shadow-hover">
                   <div className="flex items-start justify-between gap-3">
                     <p className="min-w-0 font-semibold">
                       {p.nameEn} <span className="font-normal text-muted-foreground">· {p.nameBn}</span>
                     </p>
                     <span className="flex shrink-0 items-center gap-2">
                       <Badge value={p.active && onSale(p) && !missing ? "active" : "inactive"} />
-                      <Link href={`${base}?edit=${p.id}`} className="font-semibold underline underline-offset-2">
+                      <Link href={`${base}?edit=${p.id}`} scroll={false} className="font-semibold after:absolute after:inset-0">
                         Edit
                       </Link>
                     </span>
