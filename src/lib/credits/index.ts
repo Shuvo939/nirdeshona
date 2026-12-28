@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gt, lt, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { creditCharges, creditGrants, creditLedger, creditPrices, plans } from "@/lib/db/schema";
 import { notify } from "@/lib/community/notify";
 import { activePlan } from "@/lib/plans";
@@ -250,13 +251,13 @@ export async function creditHistory(userId: string, q: { page?: number; per?: nu
   const per = q.per ?? 20;
   const page = Math.max(1, q.page ?? 1);
   const rows = await db
-    .select()
+    .select({ ...getTableColumns(creditLedger), total: totalRows })
     .from(creditLedger)
     .where(and(eq(creditLedger.userId, userId), q.only === "use" ? lt(creditLedger.delta, 0) : q.only === "add" ? gt(creditLedger.delta, 0) : undefined))
     .orderBy(desc(creditLedger.seq))
-    .limit(per + 1)
+    .limit(per)
     .offset((page - 1) * per);
-  return { page, hasNext: rows.length > per, rows: rows.slice(0, per).map((r): LedgerRow => ({ id: r.id, delta: r.delta, balance: r.balance, kind: r.kind, action: r.action, ref: r.ref, at: r.createdAt.toISOString() })) };
+  return { page, pages: paged(rows, page, per).pages, rows: rows.map((r): LedgerRow => ({ id: r.id, delta: r.delta, balance: r.balance, kind: r.kind, action: r.action, ref: r.ref, at: r.createdAt.toISOString() })) };
 }
 
 /** Credits spent in the last 30 days (Dhaka days), by day and by job; refunds are taken off. */

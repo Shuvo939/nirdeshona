@@ -98,7 +98,7 @@ export default async function CreditsAdmin({ params, searchParams }: PageProps<"
                 ))}
               </Table>
             )}
-            <Pager page={page} hasNext={ledger[1].hasNext} hrefFor={(p) => `/${lang}/admin/credits?user=${encodeURIComponent(who)}&page=${p}`} />
+            <Pager page={page} pages={ledger[1].pages} hrefFor={(p) => `/${lang}/admin/credits?user=${encodeURIComponent(who)}&page=${p}`} />
           </>
         )}
       </div>

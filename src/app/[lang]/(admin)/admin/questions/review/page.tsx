@@ -32,7 +32,7 @@ export default async function ReviewQueuePage({ params, searchParams }: PageProp
     chapterId: uuid(sp(s, "node")),
     page: pageOf(s),
   };
-  const [{ rows, hasNext }, counts, levels] = await Promise.all([reviewQueue(f), queueCounts(f), curriculum()]);
+  const [{ rows, pages }, counts, levels] = await Promise.all([reviewQueue(f), queueCounts(f), curriculum()]);
   const subject = levels.flatMap((l) => l.subjects).find((x) => x.id === f.subjectId);
   const base = `/${lang}/admin/questions`;
   const here = `${base}/review`;
@@ -134,7 +134,7 @@ export default async function ReviewQueuePage({ params, searchParams }: PageProp
           }))}
         />
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => link({ page: p })} />
+      <Pager page={f.page} pages={pages} hrefFor={(p) => link({ page: p })} />
     </>
   );
 }

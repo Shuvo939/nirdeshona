@@ -33,7 +33,7 @@ export default async function QuoteSources({ params, searchParams }: PageProps<"
           ))}
         </ul>
       )}
-      <Pager page={page} total={total} per={10} hasNext={page * 10 < total} hrefFor={(p) => qs(`${base}/sources`, { page: p })} />
+      <Pager page={page} total={total} per={10} hrefFor={(p) => qs(`${base}/sources`, { page: p })} />
     </>
   );
 }

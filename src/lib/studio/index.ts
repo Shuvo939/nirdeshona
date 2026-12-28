@@ -3,6 +3,7 @@ import "server-only";
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { courses, enrollments, examAttempts, exams, questions, users } from "@/lib/db/schema";
 
 /*
@@ -120,11 +121,11 @@ export async function myQuestions(userId: string, f: { status?: string; q?: stri
   const statusCond =
     f.status === "review" ? sql`${questions.status} in ('review','ai_checked')` : f.status && ["draft", "active", "retired", "rejected"].includes(f.status) ? sql`${questions.status} = ${f.status}` : undefined;
   const rows = await db
-    .select({ id: questions.id, type: questions.type, stem: questions.stem, status: questions.status, marks: questions.marks, updatedAt: questions.updatedAt })
+    .select({ total: totalRows, id: questions.id, type: questions.type, stem: questions.stem, status: questions.status, marks: questions.marks, updatedAt: questions.updatedAt })
     .from(questions)
     .where(and(eq(questions.createdBy, userId), sql`${questions.parentId} is null`, statusCond, text ? sql`${questions.stem} ilike ${`%${text.replace(/[%_\\]/g, (m) => `\\${m}`)}%`}` : undefined))
     .orderBy(desc(questions.updatedAt))
-    .limit(per + 1)
+    .limit(per)
     .offset((f.page - 1) * per);
-  return { rows: rows.slice(0, per).map((r) => ({ ...r, stem: r.stem.replace(/[#*_>`$]/g, "").slice(0, 220), marks: Number(r.marks) })), hasNext: rows.length > per };
+  return { rows: rows.map((r) => ({ ...r, stem: r.stem.replace(/[#*_>`$]/g, "").slice(0, 220), marks: Number(r.marks) })), pages: paged(rows, f.page, per).pages };
 }

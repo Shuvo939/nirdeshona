@@ -3,6 +3,7 @@ import "server-only";
 import { and, count, desc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { media, moderationEvents, moderationTerms, users } from "@/lib/db/schema";
 import { publicUrl } from "@/lib/storage/url";
 
@@ -34,17 +35,17 @@ export async function moderationEventList(filter: string | undefined, page: numb
   if (filter === "open") where.push(eq(moderationEvents.reviewed, false), inArray(moderationEvents.action, ["warn_ack", "image_review", "care"]));
   else if (filter && filter !== "all") where.push(eq(moderationEvents.action, filter));
   const rows = await db
-    .select({ e: moderationEvents, name: users.name, username: users.username, mediaKey: media.key, mediaBucket: media.bucket })
+    .select({ total: totalRows, e: moderationEvents, name: users.name, username: users.username, mediaKey: media.key, mediaBucket: media.bucket })
     .from(moderationEvents)
     .leftJoin(users, eq(users.id, moderationEvents.userId))
     .leftJoin(media, sql`${media.id}::text = ${moderationEvents.ref}`)
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(moderationEvents.createdAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
   return {
-    rows: rows.slice(0, PAGE).map((r) => ({ ...r, image: r.mediaKey && r.mediaBucket === "public" ? publicUrl(r.mediaKey) : null })),
-    hasNext: rows.length > PAGE,
+    pages: paged(rows, page, PAGE).pages,
+    rows: rows.map((r) => ({ ...r, image: r.mediaKey && r.mediaBucket === "public" ? publicUrl(r.mediaKey) : null })),
   };
 }
 

@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, gt, ilike, inArray, isNull, lt, ne, or, sql,
 
 import { describeAgent } from "@/lib/account/security";
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { accounts, articles, auditLog, bookmarks, certificates, comments, courseLessons, courses, enrollments, examAttempts, exams, knownDevices, profiles, reports, sessions, users, userRoles } from "@/lib/db/schema";
 
 /* Admin → Users: the list (search, filters, sort, stats, export) and one person's full picture. */
@@ -62,6 +63,7 @@ export async function listUsers(f: UserFilter) {
   const order = f.sort === "oldest" ? [asc(users.createdAt)] : f.sort === "last_seen" ? [sql`${users.lastSignInAt} desc nulls last`] : f.sort === "name" ? [asc(users.name)] : [desc(users.createdAt)];
   const rows = await db
     .select({
+      total: totalRows,
       id: users.id,
       name: users.name,
       email: users.email,
@@ -80,9 +82,9 @@ export async function listUsers(f: UserFilter) {
     .from(users)
     .where(where(f))
     .orderBy(...order)
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((f.page - 1) * PAGE);
-  return { rows: rows.slice(0, PAGE), hasNext: rows.length > PAGE };
+  return paged(rows, f.page, PAGE);
 }
 
 /** Everyone matching the filter, for the CSV export (capped). */

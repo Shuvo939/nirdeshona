@@ -23,7 +23,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
   const kind = sp(s, "kind");
   const status = sp(s, "status");
   const page = pageOf(s);
-  const { rows, hasNext } = await listExercisesAdmin({ q, kind, status, page });
+  const { rows, pages } = await listExercisesAdmin({ q, kind, status, page });
   const base = `/${lang}/admin/exercises`;
   return (
     <>
@@ -73,7 +73,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
           ))}
         </Table>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { q, kind, status, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { q, kind, status, page: p })} />
     </>
   );
 }

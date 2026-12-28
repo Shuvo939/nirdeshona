@@ -3,6 +3,7 @@ import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 
 export const MEDIA_TYPES = ["all", "image", "pdf", "other"] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
@@ -82,13 +83,14 @@ export async function listMedia(o: { q?: string; type: MediaType; bucket?: strin
     uploader_id: string | null;
     uploader_name: string | null;
     used_in: string[];
+    total: number;
   }>(sql`
     select m.id, m.bucket, m.key, m.mime, m.size, m.width, m.height, m.alt, m.created_at,
-      u.id as uploader_id, u.name as uploader_name, ${USAGE} as used_in
+      u.id as uploader_id, u.name as uploader_name, ${USAGE} as used_in, ${totalRows} as total
     from media m left join users u on u.id = m.uploaded_by
     where ${filters(o)}
     order by ${order}
-    limit ${PAGE + 1} offset ${(o.page - 1) * PAGE}`);
+    limit ${PAGE} offset ${(o.page - 1) * PAGE}`);
   const list = [...rows].map(
     (r): MediaRow => ({
       id: r.id,
@@ -105,7 +107,7 @@ export async function listMedia(o: { q?: string; type: MediaType; bucket?: strin
       usedIn: r.used_in ?? [],
     }),
   );
-  return { rows: list.slice(0, PAGE), hasNext: list.length > PAGE };
+  return { rows: list, pages: paged([...rows], o.page, PAGE).pages };
 }
 
 export async function mediaStats() {

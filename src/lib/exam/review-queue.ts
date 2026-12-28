@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { chapters, levels, questionAiMeta, questionOptions, questions, questionSources, subjects } from "@/lib/db/schema";
 import { subtreeIds } from "@/lib/syllabus";
 
@@ -42,6 +43,7 @@ export async function reviewQueue(f: QueueFilter) {
   if (f.verdict) where.push(eq(questionAiMeta.verdict, f.verdict));
   const rows = await db
     .select({
+      total: totalRows,
       id: questions.id,
       type: questions.type,
       stem: questions.stem,
@@ -73,10 +75,9 @@ export async function reviewQueue(f: QueueFilter) {
     .where(and(...where))
     // Disagreements first (they need the most care), then the rest in the order they were made.
     .orderBy(...(f.importId ? [sql`(select s.page from ${questionSources} s where s.question_id = ${questions.id} and s.import_id is not null limit 1)`, asc(questions.sort), asc(questions.createdAt)] : [sql`case ${questionAiMeta.verdict} when 'disagree' then 0 when 'unsure' then 1 when 'none' then 2 else 3 end`, asc(questions.createdAt)]))
-    .limit(PER_PAGE + 1)
+    .limit(PER_PAGE)
     .offset((f.page - 1) * PER_PAGE);
-  const page = rows.slice(0, PER_PAGE);
-  const ids = page.map((r) => r.id);
+  const ids = rows.map((r) => r.id);
   const [opts, srcs] = ids.length
     ? await Promise.all([
         db.select({ questionId: questionOptions.questionId, text: questionOptions.text, isCorrect: questionOptions.isCorrect, matchKey: questionOptions.matchKey }).from(questionOptions).where(inArray(questionOptions.questionId, ids)).orderBy(asc(questionOptions.sort)),
@@ -84,12 +85,12 @@ export async function reviewQueue(f: QueueFilter) {
       ])
     : [[], []];
   return {
-    rows: page.map((r) => ({
+    rows: rows.map((r) => ({
       ...r,
       options: opts.filter((o) => o.questionId === r.id),
       sources: srcs.filter((s) => s.questionId === r.id).map((s) => (s.kind === "ai" ? "AI" : [s.kind.replace("_", " "), s.exam, s.authority, s.year, s.verifiedAt ? "verified" : null].filter(Boolean).join(" · "))),
     })),
-    hasNext: rows.length > PER_PAGE,
+    pages: paged(rows, f.page, PER_PAGE).pages,
   };
 }
 export type QueueRow = Awaited<ReturnType<typeof reviewQueue>>["rows"][number];

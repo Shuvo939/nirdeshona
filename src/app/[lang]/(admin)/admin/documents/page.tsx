@@ -17,7 +17,7 @@ export default async function DocumentsAdmin({ params, searchParams }: PageProps
   const s = await searchParams;
   const q = sp(s, "q");
   const page = pageOf(s);
-  const { rows, hasNext } = await listDocumentsAdmin(q, page);
+  const { rows, pages } = await listDocumentsAdmin(q, page);
   const base = `/${lang}/admin/documents`;
   return (
     <>
@@ -38,7 +38,7 @@ export default async function DocumentsAdmin({ params, searchParams }: PageProps
           ))}
         </Table>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { q, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { q, page: p })} />
     </>
   );
 }

@@ -3,7 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ExternalLink, Quote } from "@/components/icons";
 
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
-import { authorHref, categoryName, quoteHref, quotesHref } from "@/components/quotes/quote-item";
+import { authorHref, categoryName, quoteHref, quotesHref, type QuoteView } from "@/components/quotes/quote-item";
+import { DailyCard } from "@/components/quotes/daily-quote";
 import { QuoteRead } from "@/components/quotes/quote-read";
 import { QuotesFrame } from "@/components/quotes/quotes-frame";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -11,6 +12,7 @@ import { SourceLine } from "@/components/quotes/source-line";
 import Link from "@/components/ui/link";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { dailyQuotes } from "@/lib/quotes/daily";
 import { isQuoteId, isQuoteNo } from "@/lib/quotes/path";
 import { getQuote, relatedQuotes } from "@/lib/quotes/queries";
 import { quotationLd } from "@/lib/seo/json-ld";
@@ -40,21 +42,22 @@ export async function quoteMetadata(lang: string, id: string): Promise<Metadata>
   };
 }
 
-/** One quote: large, with every action, then more by the author and on the topic. */
+/** One quote: large, with every action, then more by the author, today's quote and more on the topic.
+ * Its tags are not shown: they work behind the scenes (search, order, suggestions). */
 export async function QuotePage({ lang, category, id }: { lang: string; category: string; id: string }) {
   const { locale, q } = await load(lang, id);
   // Another topic in the address, or the id older links have.
   if (category !== (q.categorySlug ?? "general") || !isQuoteNo(id)) permanentRedirect(quoteHref(locale, q));
   const t = getDict(locale);
   const L = t.quotes;
-  const related = await relatedQuotes(locale, q, 16).catch(() => []);
+  const [related, daily] = await Promise.all([relatedQuotes(locale, q, 16).catch(() => []), dailyQuotes(locale).catch(() => [])]);
   const same = (r: { author: string; authorSlug: string | null }) => (q.authorSlug ? r.authorSlug === q.authorSlug : r.author === q.author);
   const byAuthor = related.filter((r) => same(r));
   const onTopic = related.filter((r) => !same(r));
   const cat = categoryName(q, locale);
 
   return (
-    <QuotesFrame locale={locale}>
+    <QuotesFrame locale={locale} big>
       <JsonLd data={quotationLd({ text: q.text, author: q.author, authorSlug: q.authorSlug, source: q.source, checked: q.sourceState === "checked", locale: q.locale, path: quoteHref(q.locale, q), topic: cat ?? null })} />
       <QuoteRead q={{ id: q.id, quiet: q.quiet, categorySlug: q.categorySlug, authorSlug: q.authorSlug }} />
       <div className="flex flex-col gap-2 sm:gap-4">
@@ -111,41 +114,32 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
               )}
             </dl>
           )}
-          {q.tags.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {q.tags.map((x) => (
-                <li key={x.slug}>
-                  <Link href={href(locale, `/quotes/all?tag=${x.slug}`)} className="inline-flex h-8 items-center rounded-full bg-foreground/[0.05] px-3 text-sm font-medium text-foreground/80 transition hover:bg-foreground/10">
-                    #{locale === "en" ? x.en : x.bn}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
           <div className="mt-6 border-t border-border pt-3">
             <QuoteActions q={q} locale={locale} labels={L} wide />
           </div>
         </figure>
-        {[
-          { key: "author", title: L.byAuthor.replace("{author}", q.author), all: authorHref(locale, q), list: byAuthor.slice(0, 4) },
-          { key: "topic", title: L.related, all: quotesHref(locale, { cat: q.categorySlug }), list: onTopic.slice(0, 6) },
-        ].map(
-          (x) =>
-            x.list.length > 0 && (
-              <section key={x.key} className="flex flex-col gap-2 sm:gap-4">
-                <div className="mt-3 flex items-center justify-between gap-3 px-1 max-sm:px-3">
-                  <h2 className="text-lg font-bold">{x.title}</h2>
-                  <Link href={x.all} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground">
-                    {t.ui.viewAll}
-                  </Link>
-                </div>
-                {x.list.map((r) => (
-                  <QuoteCard key={r.id} q={r} locale={locale} labels={L} />
-                ))}
-              </section>
-            ),
-        )}
+        <More title={L.byAuthor.replace("{author}", q.author)} all={authorHref(locale, q)} list={byAuthor.slice(0, 4)} locale={locale} />
+        {daily.length > 0 && <DailyCard locale={locale} days={daily} title={L.daily} not={q.id} />}
+        <More title={L.related} all={quotesHref(locale, { cat: q.categorySlug })} list={onTopic.slice(0, 6)} locale={locale} />
       </div>
     </QuotesFrame>
+  );
+}
+
+function More({ title, all, list, locale }: { title: string; all: string; list: QuoteView[]; locale: Locale }) {
+  const t = getDict(locale);
+  if (!list.length) return null;
+  return (
+    <section className="flex flex-col gap-2 sm:gap-4">
+      <div className="mt-3 flex items-center justify-between gap-3 px-1 max-sm:px-3">
+        <h2 className="text-lg font-bold">{title}</h2>
+        <Link href={all} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground">
+          {t.ui.viewAll}
+        </Link>
+      </div>
+      {list.map((r) => (
+        <QuoteCard key={r.id} q={r} locale={locale} labels={t.quotes} />
+      ))}
+    </section>
   );
 }
