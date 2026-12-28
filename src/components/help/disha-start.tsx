@@ -4,6 +4,8 @@ import { Calculator, GraduationCap, Lightbulb, ListChecks, PenLine } from "@/com
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
+import { DESK_TOOLS, type DeskTool } from "@/lib/study/tools";
+import { ToolIcon } from "@/components/study/kit/tool-icon";
 import { cn } from "@/lib/utils";
 
 const DO = [
@@ -25,6 +27,7 @@ export function DishaStart({
   onMode,
   onWeak,
   onAsk,
+  onTool,
 }: {
   locale: Locale;
   modes: Record<TutorMode, string>;
@@ -36,6 +39,7 @@ export function DishaStart({
   onMode: (m: TutorMode) => void;
   onWeak: (question: string) => void;
   onAsk: (question: string) => void;
+  onTool: (tool: DeskTool) => void;
 }) {
   const T = dishaText(locale);
   const head = "text-xs font-semibold text-muted-foreground";
@@ -55,6 +59,18 @@ export function DishaStart({
                   <span className="block text-sm font-semibold leading-snug">{modes[m]}</span>
                   <span className="block text-xs leading-snug text-muted-foreground">{T.start.does[m]}</span>
                 </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className={head}>{T.desk.title}</p>
+        <ul className="mt-2 flex flex-wrap gap-2" data-disha-tools>
+          {DESK_TOOLS.map((k) => (
+            <li key={k}>
+              <button type="button" onClick={() => onTool(k)} className={cn(chip, "flex items-center gap-2 pl-2")} data-tool={k}>
+                <ToolIcon tool={k} className="size-7 rounded-lg" /> {T.desk.names[k]}
               </button>
             </li>
           ))}

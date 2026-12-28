@@ -37,6 +37,12 @@ const bn = {
     cost: "পড়ার উত্তরে {n} ক্রেডিট লাগে। সাইটের সাহায্য ফ্রি।",
   },
   ph: { explain: "কী বুঝতে চান, লিখুন…", solve: "অঙ্কটা লিখুন বা ছবি দিন…", hint: "অঙ্কটা লিখুন বা ছবি দিন…", test: "কোন বিষয় বা অধ্যায় থেকে?", example: "কিসের উদাহরণ চান?", mistake: "আপনার উত্তর বা কোড দিন…", code: "কোড দিন…", steps: "কী ধাপে ধাপে দেখতে চান?", fix: "আপনার লেখাটা এখানে দিন…" },
+  desk: {
+    title: "টুল খুলুন",
+    names: { writing: "লিখিত উত্তর যাচাই", pdf: "PDF সহকারী", quiz: "নোট থেকে কুইজ", coach: "আমার প্রস্তুতি", planner: "পড়ার রুটিন" },
+    hints: { writing: "লিখিত উত্তর যাচাই করুন", pdf: "PDF খুলুন", quiz: "লেখা থেকে কুইজ বানান", coach: "আমার প্রস্তুতি দেখুন", planner: "পড়ার রুটিন খুলুন" },
+    past: "আগের ফলাফল", back: "দিশার কাছে ফিরুন", close: "টুল বন্ধ করুন", loading: "আনছি…", failed: "টুলটি খোলা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।", again: "আবার চেষ্টা",
+  },
   whole: "পুরো সমাধান",
   hintOnly: "শুধু ইঙ্গিত",
   hintNote: "এক ধাপ করে এগোবেন। শেষ উত্তর চাইলে তবেই দেখাবে।",
@@ -47,7 +53,7 @@ const bn = {
   steps: { send: "পাঠাচ্ছি…", read: "পড়ার লেখা খুঁজছি…", write: "উত্তর লিখছি…", check: "উত্তর মিলিয়ে দেখছি…", again: "ঠিক করে আবার লিখছি…" },
   stop: "থামান",
   stopped: "থামানো হয়েছে। ক্রেডিট কাটেনি।",
-  attach: { open: "ছবি বা PDF দিন", camera: "ছবি তুলুন", gallery: "ছবি বেছে নিন", text: "ছবি বা PDF থেকে লেখা", textNote: "আপনার ডিভাইসেই পড়া হয়, ক্রেডিট লাগে না" },
+  attach: { open: "ছবি, PDF বা টুল", pdf: "PDF খুলুন", camera: "ছবি তুলুন", gallery: "ছবি বেছে নিন", text: "ছবি বা PDF থেকে লেখা", textNote: "আপনার ডিভাইসেই পড়া হয়, ক্রেডিট লাগে না" },
   picture: { title: "ছবি ঠিক করে নিন", hint: "কোণা টেনে শুধু প্রশ্নটুকু রাখুন, উত্তর ভালো আসবে।", rotate: "ঘোরান", blurry: "ছবিটি ঝাপসা মনে হচ্ছে। আবার তুললে উত্তর ঠিক আসার সম্ভাবনা বাড়বে।", again: "আবার তুলুন", use: "ছবিটি দিন" },
   chats: {
     find: "কথোপকথন খুঁজুন…", all: "সব", none: "কিছু মেলেনি।", loading: "আনছি…",
@@ -95,6 +101,12 @@ const en: typeof bn = {
     cost: "A study answer takes {n} credits. Help with the site is free.",
   },
   ph: { explain: "What should I explain?", solve: "Type the problem or send a photo…", hint: "Type the problem or send a photo…", test: "Which subject or chapter?", example: "An example of what?", mistake: "Your answer or code…", code: "Paste the code…", steps: "What should I go through step by step?", fix: "Put your writing here…" },
+  desk: {
+    title: "Open a tool",
+    names: { writing: "Written-answer check", pdf: "PDF assistant", quiz: "Quiz from notes", coach: "My preparation", planner: "Study routine" },
+    hints: { writing: "Check a written answer", pdf: "Open a PDF", quiz: "Make a quiz from a text", coach: "See my preparation", planner: "Open my routine" },
+    past: "Earlier results", back: "Back to Disha", close: "Close the tool", loading: "Loading…", failed: "The tool couldn't be opened. Check the internet and try again.", again: "Try again",
+  },
   whole: "Full solution",
   hintOnly: "Hints only",
   hintNote: "One step at a time. The final answer comes only when you ask for it.",
@@ -105,7 +117,7 @@ const en: typeof bn = {
   steps: { send: "Sending…", read: "Looking for what to read…", write: "Writing the answer…", check: "Checking the answer…", again: "Correcting it…" },
   stop: "Stop",
   stopped: "Stopped. No credits were taken.",
-  attach: { open: "Add a photo or PDF", camera: "Take a photo", gallery: "Choose a photo", text: "Text from a photo or PDF", textNote: "Read on your own device, no credits" },
+  attach: { open: "Photo, PDF or a tool", pdf: "Open a PDF", camera: "Take a photo", gallery: "Choose a photo", text: "Text from a photo or PDF", textNote: "Read on your own device, no credits" },
   picture: { title: "Get the photo ready", hint: "Drag the corners to keep only the question: the answer will be better.", rotate: "Rotate", blurry: "This photo looks blurry. A new one is more likely to get a right answer.", again: "Take another", use: "Use this photo" },
   chats: {
     find: "Search conversations…", all: "All", none: "Nothing matches.", loading: "Loading…",

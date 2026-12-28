@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { checkAction, planToRoutineAction } from "@/app/actions/study-planner";
@@ -18,6 +17,8 @@ import { duration } from "@/lib/i18n/planner";
 import { startPath } from "@/lib/study/plan-items";
 import { cn, href } from "@/lib/utils";
 
+import { useToolNav } from "../kit/nav";
+
 export type Advice = { plan: CoachPlan; batch: string | null; tasks: PlanTask[]; createdAt: string; current: boolean };
 type Errors = Dict["study"]["coach"]["errors"];
 type Reply = ({ ok: true; cached: boolean; remaining: number | null } & Omit<Advice, "current">) | { ok?: false; error: string };
@@ -26,7 +27,7 @@ type Reply = ({ ok: true; cached: boolean; remaining: number | null } & Omit<Adv
 export function CoachPlanCard({ lang, saved, credits, enough, errors, sample }: { lang: Locale; saved: Advice | null; credits: ToolCredits | null; enough: boolean; errors: Errors; sample?: boolean }) {
   const T = coachText(lang);
   const P = T.plan;
-  const router = useRouter();
+  const router = useToolNav();
   const [, begin] = useTransition();
   const [advice, setAdvice] = useState(saved);
   const [cached, setCached] = useState(false);

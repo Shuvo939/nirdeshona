@@ -76,6 +76,15 @@ export function useDraft<T extends object>(tool: string, userId: string | null, 
   return { value, change, reset, ready };
 }
 
+let file: File | null = null;
+/** A PDF chosen in Disha's box, for the PDF tool that opens next. It never leaves the page. */
+export const handFile = (f: File) => void (file = f);
+export function takeFile(): File | null {
+  const f = file;
+  file = null;
+  return f;
+}
+
 const HAND = "nd.study.hand";
 /** Gives a text to the tool that is opened next. */
 export function handOver(to: string, data: { text: string; title?: string }) {

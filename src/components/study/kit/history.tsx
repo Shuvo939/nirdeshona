@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { myRuns, renameMyRun, trashMyRuns } from "@/app/actions/study-runs";
@@ -17,13 +16,15 @@ import { toolText } from "@/lib/i18n/tools";
 import type { RunRow, RunTool } from "@/lib/study/run-rules";
 import { cn } from "@/lib/utils";
 
+import { useToolNav } from "./nav";
+
 const PAGE = 30;
 
 /** A tool's earlier results: search, open, rename, delete, and the switch that keeps no more. */
 export function HistorySheet({ lang, tool, path, keeps, onClose }: { lang: Locale; tool: RunTool; path: string; keeps: boolean; onClose: () => void }) {
   const T = toolText(lang).history;
   const n = (v: number) => formatNumber(v, lang);
-  const router = useRouter();
+  const router = useToolNav();
   const { save } = usePrefs();
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [more, setMore] = useState(false);
@@ -74,7 +75,7 @@ export function HistorySheet({ lang, tool, path, keeps, onClose }: { lang: Local
     setRows((x) => x?.filter((y) => y.id !== r.id) ?? null);
     toast(T.removed);
     // The result on screen may be the one that went.
-    if (new URL(window.location.href).searchParams.get("run") === r.id) router.replace(path);
+    if ((router.run ?? new URL(window.location.href).searchParams.get("run")) === r.id) router.replace(path);
   }
 
   async function rename(id: string) {

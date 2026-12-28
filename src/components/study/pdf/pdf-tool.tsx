@@ -2,7 +2,6 @@
 
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { toast } from "@/components/community/toast";
@@ -12,7 +11,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
 import { accountKey } from "@/lib/account-storage";
 import { loadChats, newChatId } from "@/lib/browser/chat-store";
-import { handOver } from "@/lib/browser/draft";
+import { handOver, takeFile } from "@/lib/browser/draft";
 import { shelfAdd, shelfClaim, shelfFile, shelfFind, shelfGet, shelfList, shelfPut, shelfRemove, type ShelfMsg, type ShelfPdf, type ShelfRow } from "@/lib/browser/pdf-shelf";
 import { figureOn, openPdf, pagesJpeg, textOf } from "@/lib/browser/pdf-text";
 import { formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
@@ -25,6 +24,7 @@ import { aboutHere, isHard, pictureFor, picturesFor } from "@/lib/pdfchat/pictur
 import { chunkPages, FILE_MAX, PAGES_MAX, pickChunks, readability, type Chunk } from "@/lib/pdfchat/rules";
 import { cn, href } from "@/lib/utils";
 
+import { useToolNav } from "../kit/nav";
 import { useAsk } from "../kit/wait";
 import { PagesDialog, ReadDialog } from "./dialogs";
 import { pdfExample } from "./example";
@@ -46,7 +46,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
   const S = toolText(lang);
   const T = S.pdf;
   const n = (v: number) => formatNumber(v, lang);
-  const router = useRouter();
+  const router = useToolNav();
   const path = href(lang, "/study/pdf");
   const owner = userId ?? GUEST;
   const [shelf, setShelf] = useState<ShelfRow[] | null>(null);
@@ -137,6 +137,13 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
       setOpening(false);
     }
   }
+
+  // A PDF chosen in Disha's box opens at once.
+  useEffect(() => {
+    const f = takeFile();
+    if (f) queueMicrotask(() => void open(f));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the tool opens
+  }, []);
 
   async function reopen(id: string) {
     setError(null);

@@ -226,7 +226,7 @@ export function PdfTalk({ lang, name, msgs, busy, closed, text, onText, onAsk, o
           </ol>
         )}
       </div>
-      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 shrink-0 rounded-3xl bg-card p-3 shadow-float md:bottom-4 lg:static lg:shadow-soft">
+      <div className="sticky bottom-[calc(var(--tab-bar,4.25rem)+env(safe-area-inset-bottom))] z-20 shrink-0 rounded-3xl bg-card p-3 shadow-float md:bottom-4 lg:static lg:shadow-soft">
         {closed ?? (
           <form
             onSubmit={(e) => {

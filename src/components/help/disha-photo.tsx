@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState, type ChangeEvent } from "react";
 
-import { Camera, Images, Plus, RotateCw, ScanText, TriangleAlert } from "@/components/icons";
+import { Camera, FileText, Images, Plus, RotateCw, ScanText, TriangleAlert } from "@/components/icons";
 import { CropBox } from "@/components/photo/crop-box";
 import { Overlay } from "@/components/ui/sheet";
 import { preparePage } from "@/lib/browser/ocr";
@@ -12,6 +12,8 @@ import { cut, toCanvas, turned, WHOLE, type Box } from "@/lib/browser/picture";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
 import { photoText } from "@/lib/i18n/photo";
+import type { DeskTool } from "@/lib/study/tools";
+import { ToolIcon } from "@/components/study/kit/tool-icon";
 import { cn } from "@/lib/utils";
 
 const PhotoDialog = dynamic(() => import("@/components/photo/photo-dialog").then((m) => m.PhotoDialog), { ssr: false });
@@ -21,11 +23,15 @@ type Pic = { canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean };
 const SOFT = 12;
 const picOf = (canvas: HTMLCanvasElement): Pic => ({ canvas, url: canvas.toDataURL("image/jpeg", 0.8), box: WHOLE, soft: preparePage(canvas).sharp < SOFT });
 
+/** What "+" opens besides files; a PDF has its own line above. */
+const TOOLS_HERE = ["writing", "quiz", "coach", "planner"] as const satisfies readonly DeskTool[];
+
 /**
  * "+" beside Disha's box: a photo for the teacher (taken or chosen, then cut, turned and checked for blur
  * before it costs anything), or only the words of a photo or PDF, read on this device for free.
+ * Then a PDF, and the study tools, which open beside the talk.
  */
-export function DishaAttach({ locale, photos, room, onPhoto, onText, onBad }: { locale: Locale; /** Signed in: the teacher can look at a photo. */ photos: boolean; room: number; onPhoto: (p: Photo) => void; onText: (text: string) => void; onBad: () => void }) {
+export function DishaAttach({ locale, photos, room, onPhoto, onText, onPdf, onTool, onBad }: { locale: Locale; /** Signed in: the teacher can look at a photo. */ photos: boolean; room: number; onPhoto: (p: Photo) => void; onText: (text: string) => void; onPdf: (file: File) => void; onTool: (tool: DeskTool) => void; onBad: () => void }) {
   const T = dishaText(locale);
   const P = photoText(locale);
   const [menu, setMenu] = useState(false);
@@ -33,6 +39,7 @@ export function DishaAttach({ locale, photos, room, onPhoto, onText, onBad }: { 
   const [pic, setPic] = useState<Pic | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
+  const pdf = useRef<HTMLInputElement>(null);
   const taken = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = "";
@@ -47,13 +54,25 @@ export function DishaAttach({ locale, photos, room, onPhoto, onText, onBad }: { 
     <div className="relative">
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden data-disha-file="camera" onChange={taken} />
       <input ref={gallery} type="file" accept="image/*" hidden data-disha-file="gallery" onChange={taken} />
+      <input
+        ref={pdf}
+        type="file"
+        accept="application/pdf,.pdf"
+        hidden
+        data-disha-file="pdf"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) onPdf(f);
+        }}
+      />
       <button type="button" onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu} aria-label={T.attach.open} title={T.attach.open} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95">
         <Plus className={cn("size-5 transition", menu && "rotate-45")} />
       </button>
       {menu && (
         <>
           <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />
-          <ul role="menu" onClick={() => setMenu(false)} className="animate-menu-in absolute bottom-full left-0 z-20 mb-2 w-64 rounded-2xl border border-border bg-card p-1.5 shadow-float">
+          <ul role="menu" onClick={() => setMenu(false)} className="animate-menu-in nd-scroll-thin absolute bottom-full left-0 z-20 mb-2 max-h-[min(26rem,60dvh)] w-64 overflow-y-auto rounded-2xl border border-border bg-card p-1.5 shadow-float">
             {photos && (
               <>
                 <li>
@@ -69,6 +88,11 @@ export function DishaAttach({ locale, photos, room, onPhoto, onText, onBad }: { 
               </>
             )}
             <li>
+              <button type="button" role="menuitem" onClick={() => pdf.current?.click()} className={item}>
+                <FileText className="size-[18px] shrink-0" /> {T.attach.pdf}
+              </button>
+            </li>
+            <li>
               <button type="button" role="menuitem" onClick={() => setText(true)} className={item}>
                 <ScanText className="size-[18px] shrink-0" />
                 <span>
@@ -77,6 +101,14 @@ export function DishaAttach({ locale, photos, room, onPhoto, onText, onBad }: { 
                 </span>
               </button>
             </li>
+            <li role="separator" className="mx-3 my-1.5 border-t border-border" />
+            {TOOLS_HERE.map((k) => (
+              <li key={k}>
+                <button type="button" role="menuitem" onClick={() => onTool(k)} className={cn(item, "pl-2")}>
+                  <ToolIcon tool={k} className="size-7 rounded-lg" /> {T.desk.names[k]}
+                </button>
+              </li>
+            ))}
           </ul>
         </>
       )}

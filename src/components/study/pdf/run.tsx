@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 
 import { addMyCards } from "@/app/actions/own-cards";
 import { toast } from "@/components/community/toast";
@@ -12,6 +11,7 @@ import { jobMarkdown } from "@/lib/pdfchat/jobs";
 import type { Run } from "@/lib/study/run-rules";
 import { href } from "@/lib/utils";
 
+import { useToolNav } from "../kit/nav";
 import { NextSteps, ResultActions, Useful } from "../kit/result-actions";
 import { PdfItems, PdfMarkdown, PdfPrint } from "./talk";
 
@@ -20,7 +20,7 @@ export function PdfRun({ lang, run }: { lang: Locale; run: Run<"pdf"> }) {
   const S = toolText(lang);
   const T = S.pdf;
   const n = (v: number) => formatNumber(v, lang);
-  const router = useRouter();
+  const router = useToolNav();
   const { answer, items } = run.result;
   const text = jobMarkdown({ answer, items });
   return (

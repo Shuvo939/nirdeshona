@@ -346,6 +346,8 @@ const bn = {
   hub: {
     tools: "আরও অনুশীলন",
     toolsText: "যেটা দরকার সেটা বেছে নিন, আগের কাজ সবখানেই থেকে যায়।",
+    dishaText: "প্রশ্ন করুন, ছবি বা PDF দিন। উত্তর যাচাই, কুইজ, প্রস্তুতি আর রুটিন, সব দিশার ভেতরেই খোলে।",
+    ask: "জিজ্ঞেস করুন",
     stopped: "যেখানে থেমেছিলেন",
     quizLeft: "কুইজ শেষ করেননি",
     examLeft: "পরীক্ষা চলছে",
@@ -703,6 +705,8 @@ const en: ToolStrings = {
   hub: {
     tools: "More practice",
     toolsText: "Pick what you need. Your earlier work is kept in each of them.",
+    dishaText: "Ask, or give a photo or a PDF. Answer checks, quizzes, your preparation and your routine all open inside Disha.",
+    ask: "Ask",
     stopped: "Where you stopped",
     quizLeft: "Quiz not finished",
     examLeft: "Exam running",

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 
 import { checkAction, moveItemAction } from "@/app/actions/study-planner";
@@ -16,6 +15,7 @@ import type { OldRoutine, Plan, PlannerChoices } from "@/lib/study/planner";
 import { addDays, weekOf } from "@/lib/study/planner-rules";
 import { cn, href } from "@/lib/utils";
 
+import { useToolNav } from "../kit/nav";
 import { AutoSheet } from "./auto-sheet";
 import { FocusTimer, type FocusFor } from "./focus";
 import { MissedCard } from "./missed";
@@ -58,7 +58,7 @@ export type PlannerProps = {
 
 export function Planner({ lang, today, start, range, board, plan, daysLeft, streak, exams, old, sample }: PlannerProps) {
   const T = plannerText(lang);
-  const router = useRouter();
+  const router = useToolNav();
   const [, begin] = useTransition();
   const [view, setView] = useState<View>("day");
   const [day, setDay] = useState(start);
@@ -373,7 +373,7 @@ export function Planner({ lang, today, start, range, board, plan, daysLeft, stre
       </div>
 
       {!empty && (
-        <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom)+0.5rem)] z-10 sm:hidden">
+        <div className="sticky bottom-[calc(var(--tab-bar,4.25rem)+env(safe-area-inset-bottom))] z-10 sm:hidden">
           <button type="button" onClick={() => add(day)} className={`${main} w-full shadow-float`} data-add-task>
             <Plus className="size-5" /> {T.add}
           </button>

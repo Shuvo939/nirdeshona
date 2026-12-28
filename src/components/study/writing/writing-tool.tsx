@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { addMyCards } from "@/app/actions/own-cards";
@@ -10,7 +9,7 @@ import { QuestionMd } from "@/components/content/question-md";
 import { CreditLine, type ToolCredits } from "@/components/credits/credit-line";
 import { Eye, Library, ListChecks, LogIn, PenLine, Repeat, RotateCcw, Timer, TriangleAlert } from "@/components/icons";
 import Link from "@/components/ui/link";
-import { handOver, useDraft } from "@/lib/browser/draft";
+import { handOver, takeOver, useDraft } from "@/lib/browser/draft";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { toolText } from "@/lib/i18n/tools";
@@ -20,6 +19,7 @@ import type { WritingProgress, WritingResult as Reply } from "@/lib/writing";
 import type { BankQuestion } from "@/lib/writing/bank";
 import { ANSWER_MAX, CREATIVE, enough, LEVELS, MARKS, minWords, QUESTION_MAX, words, type Feedback, type Part } from "@/lib/writing/rules";
 
+import { useToolNav } from "../kit/nav";
 import { NextSteps, ResultActions, Useful, type Step } from "../kit/result-actions";
 import { field, TextBox } from "../kit/text-box";
 import { useAsk, Waiting } from "../kit/wait";
@@ -58,8 +58,8 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
   const S = toolText(lang);
   const T = S.writing;
   const n = (v: number) => formatNumber(v, lang);
-  const router = useRouter();
-  const { value: d, change, reset } = useDraft<Draft>("writing", userId, EMPTY);
+  const router = useToolNav();
+  const { value: d, change, reset, ready } = useDraft<Draft>("writing", userId, EMPTY);
   const { busy, ask, stop } = useAsk<Reply | { ok?: undefined; error: string }>("/api/study/writing");
   const [shown, setShown] = useState<{ run: Run<"writing">; before: Feedback | null } | null>(run ? { run, before } : null);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +76,16 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
   const marks = parts.reduce((s, p) => s + p.marks, 0);
   const needs = creative ? 3 : minWords(marks);
   const setPart = (i: number, v: string) => (creative ? change({ answers: shape.map((_, k) => (k === i ? v : (d.answers[k] ?? ""))) }) : change({ answer: v }));
+
+  // An answer written to Disha. One already begun here stays above it.
+  const begun = useRef("");
+  useEffect(() => {
+    begun.current = d.answer;
+  });
+  useEffect(() => {
+    const got = ready ? takeOver("writing") : null;
+    if (got) change({ kind: "single", answer: [begun.current.trim(), got.text].filter(Boolean).join("\n\n").slice(0, ANSWER_MAX) });
+  }, [ready, change]);
 
   const goTop = () => window.setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 
@@ -306,7 +316,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
         {busy ? (
           <Waiting lang={lang} what={T.checking} onStop={stop} />
         ) : (
-          <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-3xl bg-card p-3 shadow-float sm:flex-row sm:items-center sm:gap-4 md:static md:shadow-soft">
+          <div className="sticky bottom-[calc(var(--tab-bar,4.25rem)+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-3xl bg-card p-3 shadow-float sm:flex-row sm:items-center sm:gap-4 md:static md:shadow-soft">
             <button type="submit" disabled={!!credits && left < credits.cost} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-check>
               {userId ? <PenLine className="size-4" /> : <LogIn className="size-4" />} {userId ? T.check : S.login}
             </button>
