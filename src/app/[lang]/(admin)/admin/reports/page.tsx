@@ -37,7 +37,7 @@ export default async function ReportsAdmin({ params, searchParams }: PageProps<"
   const ty = sp(s, "type");
   const type = (REPORT_TYPES as readonly string[]).includes(ty ?? "") ? (ty as ReportType) : undefined;
   const page = pageOf(s);
-  const [counts, { rows, hasMore }] = await Promise.all([reportStatusCounts(), listReportGroups({ status, type, page })]);
+  const [counts, { rows, pages }] = await Promise.all([reportStatusCounts(), listReportGroups({ status, type, page })]);
   const base = `/${lang}/admin/reports`;
 
   return (
@@ -87,7 +87,7 @@ export default async function ReportsAdmin({ params, searchParams }: PageProps<"
           }))}
         />
       )}
-      <Pager page={page} hasNext={hasMore} hrefFor={(p) => qs(base, { status, type, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { status, type, page: p })} />
     </>
   );
 }

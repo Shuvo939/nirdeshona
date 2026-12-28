@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, desc, eq, gte, ilike, inArray, isNotNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, gte, ilike, inArray, isNotNull, lt, sql, type SQL } from "drizzle-orm";
 
 import { estimateCost } from "@/lib/ai/prices";
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { aiCalls, dishaReplies } from "@/lib/db/schema";
 
 /* The admin's numbers about Disha (disha_replies: counts without who asked), and the lists behind them. */
@@ -79,11 +80,11 @@ export async function dishaQuestions(f: QuestionFilter) {
   if (f.locale) where.push(eq(dishaReplies.locale, f.locale));
   if (f.q) where.push(isNotNull(dishaReplies.query), ilike(dishaReplies.query, `%${f.q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`));
   const rows = await db
-    .select()
+    .select({ ...getTableColumns(dishaReplies), total: totalRows })
     .from(dishaReplies)
     .where(and(...where))
     .orderBy(desc(dishaReplies.createdAt))
-    .limit(PER + 1)
+    .limit(PER)
     .offset((f.page - 1) * PER);
-  return { rows: rows.slice(0, PER), hasNext: rows.length > PER };
+  return paged(rows, f.page, PER);
 }

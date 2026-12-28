@@ -21,7 +21,7 @@ export default async function PurchasesPage({ params, searchParams }: PageProps<
   const view = sp(q, "view") === "decided" ? "decided" : "pending";
   const page = Math.max(1, Number(sp(q, "page")) || 1);
   const base = `/${lang}/admin/purchases`;
-  const [{ rows, hasNext }, waiting, how] = await Promise.all([purchaseList(view, page), pendingPurchases(), paymentHow()]);
+  const [{ rows, pages }, waiting, how] = await Promise.all([purchaseList(view, page), pendingPurchases(), paymentHow()]);
   const money = (v: number) => `৳${v.toLocaleString("en-US")}`;
 
   return (
@@ -65,7 +65,7 @@ export default async function PurchasesPage({ params, searchParams }: PageProps<
             </div>
           </Card>
         ))}
-        <Pager page={page} hasNext={hasNext} hrefFor={(n) => `${base}?view=${view}&page=${n}`} />
+        <Pager page={page} pages={pages} hrefFor={(n) => `${base}?view=${view}&page=${n}`} />
         <Card>
           <h2 className="font-semibold">How to pay</h2>
           <p className="mb-4 mt-1 text-sm text-muted-foreground">Shown to buyers before they send a request.</p>

@@ -16,7 +16,7 @@ export default async function ReviewQueue({ params, searchParams }: PageProps<"/
   const s = await searchParams;
   const view = sp(s, "view") === "ai" ? "graded" : "needs_review";
   const page = pageOf(s);
-  const { rows, hasNext } = await reviewQueue(page, view);
+  const { rows, pages } = await reviewQueue(page, view);
   const base = `/${lang}/admin/review`;
   return (
     <>
@@ -38,7 +38,7 @@ export default async function ReviewQueue({ params, searchParams }: PageProps<"/
           ))}
         </Table>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { view: view === "graded" ? "ai" : undefined, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { view: view === "graded" ? "ai" : undefined, page: p })} />
     </>
   );
 }

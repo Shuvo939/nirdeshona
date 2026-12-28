@@ -25,7 +25,7 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
   const status = (["hidden", "pending"] as const).find((v) => v === sp(s, "status")) ?? "live";
   const sort = (["used", "unhelpful"] as const).find((v) => v === sp(s, "sort"));
   const f = { status, q: sp(s, "q"), locale: sp(s, "locale"), sort, page: pageOf(s) } as const;
-  const [{ rows, hasNext }, counts, open] = await Promise.all([listLearned(f), learnedCounts(), f.page === 1 && status === "live" && !f.q ? unansweredQuestions() : Promise.resolve([])]);
+  const [{ rows, pages }, counts, open] = await Promise.all([listLearned(f), learnedCounts(), f.page === 1 && status === "live" && !f.q ? unansweredQuestions() : Promise.resolve([])]);
   const base = `/${lang}/admin/disha/knowledge`;
   const n = (v: number) => formatNumber(v, "en");
 
@@ -129,7 +129,7 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
           ))}
         </Table>
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { status: status === "live" ? undefined : status, q: f.q, locale: f.locale, sort, page: p })} />
+      <Pager page={f.page} pages={pages} hrefFor={(p) => qs(base, { status: status === "live" ? undefined : status, q: f.q, locale: f.locale, sort, page: p })} />
     </>
   );
 }

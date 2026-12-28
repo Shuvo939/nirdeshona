@@ -1,116 +1,83 @@
 import { ChevronLeft, ChevronRight } from "@/components/icons";
+import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
-import { pageItems, rangeOf } from "@/lib/ui/pagination";
+import { pageItems } from "@/lib/ui/pagination";
 import { cn } from "@/lib/utils";
 
-import { PageJump } from "./page-jump";
-
 const TEXT = {
-  en: { nav: "Pages", prev: "Previous page", next: "Next page", page: "Page", of: "of", showing: "Showing {from}–{to} of {total}", jump: "Go to", go: "Go" },
-  bn: { nav: "পাতা", prev: "আগের পাতা", next: "পরের পাতা", page: "পাতা", of: "/", showing: "{total}টির মধ্যে {from}–{to}", jump: "পাতা নম্বর", go: "যান" },
+  en: { nav: "Pages", prev: "Previous page", next: "Next page", page: "Page" },
+  bn: { nav: "পাতা", prev: "আগের পাতা", next: "পরের পাতা", page: "পাতা" },
 };
 
-const MARK = 987654321;
+// `bg-(--card)`, not `bg-card`: on phones a card in a feed grows to the screen's edges (globals.css), a box here must not.
+const cell = "grid h-10 min-w-10 shrink-0 place-items-center rounded-[0.8rem] border px-1.5 text-[15px] font-semibold tabular-nums sm:h-12 sm:min-w-12 sm:rounded-[0.95rem] sm:text-base";
+const open = "border-border bg-(--card) text-foreground transition hover:border-pager/50 hover:bg-muted";
 
 /**
- * Numbered pager: arrow buttons, the first and last pages (two on desktop, one on phones), the current page and gaps;
- * "Showing 21–40 of 312" and a go-to-page box when the total is known.
- * Pass `total` + `per` when the count is known, else `hasNext` (the list ends at the next page).
+ * The one pager of the whole site and the admin (Shuvo's sample, 28 Dec 2026): a row of equal rounded boxes, arrows
+ * at both ends, the first and last pages always there, the open page in blue. Nothing is shown for a single page.
+ * Give `pages`, or `total` + `per`. Links by default; `onPage` for lists that load without a new address.
  */
 export function Pagination({
   page,
   hrefFor,
-  hasNext = false,
-  total,
+  onPage,
+  pages: known,
+  total = 0,
   per,
+  busy = false,
   locale = "en",
   className,
 }: {
   page: number;
-  hrefFor: (p: number) => string;
-  hasNext?: boolean;
+  hrefFor?: (p: number) => string;
+  onPage?: (p: number) => void;
+  pages?: number;
   total?: number;
   per?: number;
+  busy?: boolean;
   locale?: Locale;
   className?: string;
 }) {
   const T = TEXT[locale];
   const n = (v: number) => formatNumber(v, locale);
-  const pages = total !== undefined && per ? Math.max(1, Math.ceil(total / per)) : null;
-  const more = pages !== null ? page < pages : hasNext;
-  if (page <= 1 && !more) {
-    return total !== undefined && per && total > 0 ? <p className={cn("mt-5 text-center text-xs text-muted-foreground", className)}>{T.showing.replace("{from}", n(1)).replace("{to}", n(total)).replace("{total}", n(total))}</p> : null;
-  }
-  // The first and last pages stay visible around the current one: desktop "1 2 … 5 … 9 10",
-  // phones "1 … 5 … 10".
-  const wide = pageItems(page, pages, hasNext, 0, 2);
-  const narrow = pageItems(page, pages, hasNext, 0, 1);
-  const range = pages !== null && per ? rangeOf(page, per, total!) : null;
-  // One look everywhere (main site and admin): arrow buttons in white boxes, plain page numbers,
-  // the current page black (the site's dark & white), "…" for skipped pages.
-  const arrow = "grid size-10 shrink-0 place-items-center rounded-xl bg-card text-foreground shadow-soft transition hover:bg-muted sm:size-11";
-  const num = "grid h-9 min-w-8 shrink-0 place-items-center rounded-lg px-1.5 text-[15px] tabular-nums transition";
-  const list = (items: ReturnType<typeof pageItems>, cls: string) => (
-    <ol className={cn("items-center gap-0.5 sm:gap-1", cls)}>
-      {items.map((it, i) =>
-        it === "gap" ? (
-          <li key={`g${i}`} aria-hidden className="grid h-9 w-5 place-items-center text-sm text-muted-foreground">
-            …
-          </li>
-        ) : (
-          <li key={it}>
-            {it === page ? (
-              <span aria-current="page" className={cn(num, "bg-foreground font-bold text-background")}>
-                {n(it)}
-              </span>
-            ) : (
-              <Link href={hrefFor(it)} className={cn(num, "text-foreground/85 hover:bg-muted hover:text-foreground")} aria-label={`${T.page} ${n(it)}`}>
-                {n(it)}
-              </Link>
-            )}
-          </li>
-        ),
-      )}
+  // An address past the end still shows where one is, and the way back.
+  const pages = Math.max(page, known ?? (per ? Math.ceil(total / per) : 1));
+  if (pages <= 1) return null;
+
+  const go = (p: number, label: string, children: ReactNode, rel?: "prev" | "next") =>
+    p < 1 || p > pages ? (
+      <span aria-hidden className={cn(cell, "border-border bg-(--card) text-muted-foreground/50")}>{children}</span>
+    ) : hrefFor ? (
+      <Link href={hrefFor(p)} rel={rel} aria-label={label} className={cn(cell, open)}>{children}</Link>
+    ) : (
+      <button type="button" disabled={busy} onClick={() => onPage?.(p)} aria-label={label} className={cn(cell, open, "disabled:opacity-60")}>{children}</button>
+    );
+
+  const list = (edges: number, cls: string) => (
+    <ol className={cn("items-center gap-1.5 sm:gap-2.5", cls)}>
+      {pageItems(page, pages, 0, edges).map((it, i) => (
+        <li key={it === "gap" ? `g${i}` : it}>
+          {it === "gap" ? (
+            <span aria-hidden className="grid w-5 place-items-center text-lg font-semibold tracking-wider text-foreground sm:w-8">…</span>
+          ) : it === page ? (
+            <span aria-current="page" aria-label={`${T.page} ${n(it)}`} className={cn(cell, "border-pager bg-pager text-white")}>{n(it)}</span>
+          ) : (
+            go(it, `${T.page} ${n(it)}`, n(it))
+          )}
+        </li>
+      ))}
     </ol>
   );
 
   return (
-    <nav aria-label={T.nav} className={cn("mt-6 flex flex-col items-center gap-3", className)}>
-      <div className="flex items-center gap-2 sm:gap-4">
-        {page > 1 ? (
-          <Link href={hrefFor(page - 1)} className={arrow} aria-label={T.prev} rel="prev">
-            <ChevronLeft className="size-5" />
-          </Link>
-        ) : (
-          <span className={cn(arrow, "pointer-events-none opacity-40")} aria-hidden>
-            <ChevronLeft className="size-5" />
-          </span>
-        )}
-        {list(narrow, "flex sm:hidden")}
-        {list(wide, "hidden sm:flex")}
-        {more ? (
-          <Link href={hrefFor(page + 1)} className={arrow} aria-label={T.next} rel="next">
-            <ChevronRight className="size-5" />
-          </Link>
-        ) : (
-          <span className={cn(arrow, "pointer-events-none opacity-40")} aria-hidden>
-            <ChevronRight className="size-5" />
-          </span>
-        )}
-      </div>
-
-      {(range || (pages !== null && pages > 5)) && (
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          {range && (
-            <p className="text-xs text-muted-foreground">
-              {T.showing.replace("{from}", n(range.from)).replace("{to}", n(range.to)).replace("{total}", n(total!))}
-            </p>
-          )}
-          {pages !== null && pages > 5 && <PageJump pattern={hrefFor(MARK).replace(String(MARK), "{page}")} pages={pages} label={T.jump} go={T.go} />}
-        </div>
-      )}
+    <nav aria-label={T.nav} aria-busy={busy || undefined} className={cn("mt-6 flex items-center justify-center gap-1.5 sm:gap-2.5", className)}>
+      {go(page - 1, T.prev, <ChevronLeft className="size-5" />, "prev")}
+      {list(1, "flex sm:hidden")}
+      {list(2, "hidden sm:flex")}
+      {go(page + 1, T.next, <ChevronRight className="size-5" />, "next")}
     </nav>
   );
 }

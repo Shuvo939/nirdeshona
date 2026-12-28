@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, eq, gt, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, getTableColumns, gt, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { sathiAnswers } from "@/lib/db/schema";
 import { forget, memo } from "@/lib/memo";
 
@@ -126,13 +127,13 @@ export async function listLearned(f: { status: LearnedStatus; q?: string; locale
     where.push(sql`(${sathiAnswers.question} ilike ${like} or ${sathiAnswers.answers}::text ilike ${like} or array_to_string(${sathiAnswers.aliases}, ' ') ilike ${like})`);
   }
   const rows = await db
-    .select()
+    .select({ ...getTableColumns(sathiAnswers), total: totalRows })
     .from(sathiAnswers)
     .where(and(...where))
     .orderBy(f.sort === "used" ? sql`${sathiAnswers.uses} desc` : f.sort === "unhelpful" ? sql`${sathiAnswers.unhelpful} desc, ${sathiAnswers.uses} desc` : sql`${sathiAnswers.updatedAt} desc`)
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((f.page - 1) * PAGE);
-  return { rows: rows.slice(0, PAGE), hasNext: rows.length > PAGE };
+  return paged(rows, f.page, PAGE);
 }
 
 export async function learnedCounts(): Promise<Record<LearnedStatus, number>> {

@@ -19,7 +19,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
   await requireRole(lang, "teacher");
   const s = await searchParams;
   const f = { levelId: sp(s, "level"), subjectId: sp(s, "subject"), type: sp(s, "type"), status: sp(s, "status"), q: sp(s, "q"), job: sp(s, "job"), page: pageOf(s) };
-  const [{ rows, hasNext }, levels] = await Promise.all([listQuestionsAdmin(f), curriculum()]);
+  const [{ rows, pages }, levels] = await Promise.all([listQuestionsAdmin(f), curriculum()]);
   const subjects = levels.find((l) => l.id === f.levelId)?.subjects ?? [];
   const base = `/${lang}/admin/questions`;
   return (
@@ -75,7 +75,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
           }))}
         />
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { q: f.q, level: f.levelId, subject: f.subjectId, type: f.type, status: f.status, job: f.job, page: p })} />
+      <Pager page={f.page} pages={pages} hrefFor={(p) => qs(base, { q: f.q, level: f.levelId, subject: f.subjectId, type: f.type, status: f.status, job: f.job, page: p })} />
     </>
   );
 }

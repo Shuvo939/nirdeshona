@@ -21,7 +21,7 @@ export default async function DishaReports({ params, searchParams }: PageProps<"
   const s = await searchParams;
   const status = (["new", "looking", "fixed", "rejected"] as const).find((v) => v === sp(s, "status")) ?? ("open" as const);
   const f = { status, reason: sp(s, "reason"), locale: sp(s, "locale"), source: sp(s, "source"), mine: sp(s, "mine") ? me.id : undefined, q: sp(s, "q")?.slice(0, 100), days: Number(sp(s, "days")) || undefined, page: pageOf(s) };
-  const [{ rows, hasNext }, n] = await Promise.all([reportGroups(f), reportCounts()]);
+  const [{ rows, pages }, n] = await Promise.all([reportGroups(f), reportCounts()]);
   const base = `/${lang}/admin/disha/reports`;
   const keep = { reason: f.reason, locale: f.locale, source: f.source, mine: f.mine && "1", q: f.q, days: f.days ? String(f.days) : undefined };
   const tab = (v: ReportStatus | "open", label: string) => ({ href: qs(base, { ...keep, status: v === "open" ? undefined : v }), label, active: status === v });
@@ -93,7 +93,7 @@ export default async function DishaReports({ params, searchParams }: PageProps<"
           ))}
         </Table>
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { ...keep, status: status === "open" ? undefined : status, page: p })} />
+      <Pager page={f.page} pages={pages} hrefFor={(p) => qs(base, { ...keep, status: status === "open" ? undefined : status, page: p })} />
     </>
   );
 }

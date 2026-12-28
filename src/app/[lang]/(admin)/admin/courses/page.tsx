@@ -17,7 +17,7 @@ export default async function CoursesAdmin({ params, searchParams }: PageProps<"
   const s = await searchParams;
   const q = sp(s, "q");
   const page = pageOf(s);
-  const { rows, hasNext } = await listCoursesAdmin(q, page);
+  const { rows, pages } = await listCoursesAdmin(q, page);
   const base = `/${lang}/admin/courses`;
   return (
     <>
@@ -54,7 +54,7 @@ export default async function CoursesAdmin({ params, searchParams }: PageProps<"
           ))}
         </Table>
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { q, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { q, page: p })} />
     </>
   );
 }

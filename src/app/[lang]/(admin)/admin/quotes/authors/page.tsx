@@ -44,7 +44,7 @@ export default async function QuoteAuthors({ params, searchParams }: PageProps<"
           ))}
         </ul>
       )}
-      <Pager page={page} total={total} per={PER} hasNext={page * PER < total} hrefFor={(p) => qs(`${base}/authors`, { q, missing, page: p })} />
+      <Pager page={page} total={total} per={PER} hrefFor={(p) => qs(`${base}/authors`, { q, missing, page: p })} />
     </>
   );
 }

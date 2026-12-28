@@ -23,7 +23,7 @@ export default async function PaperCheck({ params, searchParams }: PageProps<"/[
   if (!found) notFound();
   const { imp } = found;
   const page = pageOf(await searchParams);
-  const { rows, hasNext } = await reviewQueue({ importId: id, page });
+  const { rows, pages } = await reviewQueue({ importId: id, page });
   const base = `/${lang}/admin/questions`;
   const title = [imp.exam, imp.authority, imp.year, imp.paperRef].filter(Boolean).join(" · ");
   return (
@@ -58,7 +58,7 @@ export default async function PaperCheck({ params, searchParams }: PageProps<"/[
           }))}
         />
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => `${base}/papers/${id}?page=${p}`} />
+      <Pager page={page} pages={pages} hrefFor={(p) => `${base}/papers/${id}?page=${p}`} />
     </>
   );
 }

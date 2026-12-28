@@ -22,7 +22,7 @@ export default async function CommunityAdmin({ params, searchParams }: PageProps
   const tab = sp(s, "tab") ?? "reported";
   const q = sp(s, "q");
   const page = pageOf(s);
-  const { rows, hasNext } = await listThreadsAdmin(tab, q, page);
+  const { rows, pages } = await listThreadsAdmin(tab, q, page);
   const base = `/${lang}/admin/community`;
 
   return (
@@ -59,7 +59,7 @@ export default async function CommunityAdmin({ params, searchParams }: PageProps
           }))}
         />
       )}
-      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { tab, q, page: p })} />
+      <Pager page={page} pages={pages} hrefFor={(p) => qs(base, { tab, q, page: p })} />
     </>
   );
 }

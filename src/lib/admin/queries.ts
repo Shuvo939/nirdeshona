@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 
 import { buildTree, flatten } from "@/lib/syllabus/rules";
 import { db } from "@/lib/db";
+import { paged, totalRows } from "@/lib/db/paged";
 import { withoutCriteria } from "@/lib/exam/criteria-guard";
 import {
   answerKeys,
@@ -39,13 +40,10 @@ import {
   writerApplications,
 } from "@/lib/db/schema";
 
-/* Admin read queries. Lists are paged (PAGE rows) and fetch one extra row to know if there's a next page. */
+/* Admin read queries. Lists are paged (PAGE rows) and say how many pages there are (lib/db/paged). */
 
 export const PAGE = 30;
 const like = (q?: string) => `%${(q ?? "").replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-function paged<T>(rows: T[]) {
-  return { rows: rows.slice(0, PAGE), hasNext: rows.length > PAGE };
-}
 
 export async function sectionsWithCategories() {
   const [secs, cats] = await Promise.all([
@@ -69,6 +67,7 @@ export async function listArticlesAdmin(f: { sectionId?: string; status?: string
   if (f.q) where.push(or(ilike(articles.title, like(f.q)), ilike(articles.slug, like(f.q)))!);
   const rows = await db
     .select({
+      total: totalRows,
       id: articles.id,
       title: articles.title,
       slug: articles.slug,
@@ -89,9 +88,9 @@ export async function listArticlesAdmin(f: { sectionId?: string; status?: string
     .leftJoin(users, eq(users.id, articles.authorId))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(articles.updatedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((f.page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, f.page, PAGE);
 }
 
 export async function getArticleAdmin(id: string) {
@@ -117,14 +116,14 @@ export async function articleVersionsAdmin(a: { id: string; postId: string | nul
 
 export async function listDocumentsAdmin(q: string | undefined, page: number) {
   const rows = await db
-    .select({ doc: documents, categoryName: categories.nameEn })
+    .select({ total: totalRows, doc: documents, categoryName: categories.nameEn })
     .from(documents)
     .leftJoin(categories, eq(categories.id, documents.categoryId))
     .where(and(isNull(documents.trashedAt), q ? or(ilike(documents.titleBn, like(q)), ilike(documents.titleEn, like(q))) : undefined))
     .orderBy(desc(documents.updatedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 export async function getDocumentAdmin(id: string) {
@@ -172,6 +171,7 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
   if (f.job && /^[0-9a-f-]{36}$/i.test(f.job)) where.push(sql`exists (select 1 from question_ai_meta m where m.question_id = ${questions.id} and m.job_id = ${f.job}::uuid)`);
   const rows = await db
     .select({
+      total: totalRows,
       id: questions.id,
       type: questions.type,
       evaluation: questions.evaluation,
@@ -192,9 +192,9 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
     .leftJoin(subjects, eq(subjects.id, questions.subjectId))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(questions.updatedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((f.page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, f.page, PAGE);
 }
 
 /** A question with its options, key, latest rubric and (for stimulus questions) its parts. */
@@ -228,6 +228,7 @@ export async function getQuestionFull(id: string) {
 export async function listExamsAdmin(page: number, q?: string) {
   const rows = await db
     .select({
+      total: totalRows,
       exam: exams,
       level: levels.nameEn,
       subject: subjects.nameEn,
@@ -239,9 +240,9 @@ export async function listExamsAdmin(page: number, q?: string) {
     .leftJoin(subjects, eq(subjects.id, exams.subjectId))
     .where(and(eq(exams.custom, false), q ? or(ilike(exams.title, like(q)), ilike(exams.slug, like(q))) : undefined))
     .orderBy(desc(exams.updatedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 export async function getExamAdmin(id: string) {
@@ -279,6 +280,7 @@ export async function examResults(examId: string) {
 export async function reviewQueue(page: number, status: "needs_review" | "graded" = "needs_review") {
   const rows = await db
     .select({
+      total: totalRows,
       answer: attemptAnswers,
       stem: questions.stem,
       type: questions.type,
@@ -296,9 +298,9 @@ export async function reviewQueue(page: number, status: "needs_review" | "graded
     .innerJoin(users, eq(users.id, examAttempts.userId))
     .where(status === "needs_review" ? eq(attemptAnswers.status, "needs_review") : and(eq(attemptAnswers.status, "graded"), eq(attemptAnswers.gradedBy, "ai")))
     .orderBy(asc(examAttempts.submittedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 export async function getAnswerForReview(answerId: string) {
@@ -324,13 +326,13 @@ export async function listUsersAdmin(q: string | undefined, role: string | undef
   if (q) where.push(or(ilike(users.name, like(q)), ilike(users.email, like(q)))!);
   if (role) where.push(eq(users.role, role as "student"));
   const rows = await db
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role, banned: users.banned, emailVerified: users.emailVerified, createdAt: users.createdAt, lastSignInAt: users.lastSignInAt })
+    .select({ total: totalRows, id: users.id, name: users.name, email: users.email, role: users.role, banned: users.banned, emailVerified: users.emailVerified, createdAt: users.createdAt, lastSignInAt: users.lastSignInAt })
     .from(users)
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(users.createdAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 /** One account by exact e-mail (case-insensitive), for the site switch's allow list. */
@@ -341,26 +343,26 @@ export async function findUserByEmail(email: string) {
 
 export async function listActivity(page: number, action?: string) {
   const rows = await db
-    .select({ log: auditLog, actor: users.name })
+    .select({ total: totalRows, log: auditLog, actor: users.name })
     .from(auditLog)
     .leftJoin(users, eq(users.id, auditLog.actorId))
     .where(action ? ilike(auditLog.action, like(action)) : undefined)
     .orderBy(desc(auditLog.createdAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 export async function listMessages(status: string | undefined, page: number) {
   const st = status === "read" || status === "archived" ? status : status === "all" ? undefined : "new";
   const rows = await db
-    .select()
+    .select({ ...getTableColumns(contactMessages), total: totalRows })
     .from(contactMessages)
     .where(st ? eq(contactMessages.status, st) : undefined)
     .orderBy(desc(contactMessages.createdAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 export async function countNewMessages() {
@@ -387,6 +389,7 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
     .as("open_reports");
   const base = db
     .select({
+      total: totalRows,
       c: comments,
       author: users.name,
       email: users.email,
@@ -409,9 +412,9 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
   const rows = await (reported ? base.innerJoin(open, eq(open.commentId, comments.id)) : base.leftJoin(open, eq(open.commentId, comments.id)))
     .where(where.length ? and(...where) : undefined)
     .orderBy(...(reported ? [desc(open.n), desc(comments.createdAt)] : [desc(comments.createdAt)]))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, page, PAGE);
 }
 
 /* ------------------------------------------------------------------ courses (teacher+) */
@@ -419,6 +422,7 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
 export async function listCoursesAdmin(q: string | undefined, page: number) {
   const rows = await db
     .select({
+      total: totalRows,
       course: courses,
       lessons: sql<number>`(select count(*)::int from course_lessons l where l.course_id = ${courses.id})`,
       students: sql<number>`(select count(*)::int from enrollments e where e.course_id = ${courses.id})`,
@@ -427,9 +431,9 @@ export async function listCoursesAdmin(q: string | undefined, page: number) {
     .from(courses)
     .where(q ? or(ilike(courses.title, `%${q}%`), ilike(courses.slug, `%${q}%`)) : undefined)
     .orderBy(desc(courses.updatedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((page - 1) * PAGE);
-  return { rows: rows.slice(0, PAGE), hasNext: rows.length > PAGE };
+  return paged(rows, page, PAGE);
 }
 
 export async function getCourseAdmin(id: string) {
@@ -504,6 +508,7 @@ export async function listExercisesAdmin(f: { q?: string; kind?: string; status?
     .as("a");
   const rows = await db
     .select({
+      total: totalRows,
       id: exercises.id,
       slug: exercises.slug,
       title: exercises.title,
@@ -517,9 +522,9 @@ export async function listExercisesAdmin(f: { q?: string; kind?: string; status?
     .leftJoin(attempts, eq(attempts.exerciseId, exercises.id))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(exercises.updatedAt))
-    .limit(PAGE + 1)
+    .limit(PAGE)
     .offset((f.page - 1) * PAGE);
-  return paged(rows);
+  return paged(rows, f.page, PAGE);
 }
 
 export async function getExerciseAdmin(id: string) {
@@ -692,14 +697,14 @@ export async function listThreadsAdmin(tab: string | undefined, q: string | unde
     select t.id, t.kind, t.title, left(t.body, 400) as body, t.status, t.pinned, t.faq, t.anonymous,
            t.comment_count as comments, t.score, t.created_at,
            u.name as author, u.email, g.slug as group_slug, g.name_bn as group_name,
-           coalesce(r.n, 0) as reports, r.reasons
+           coalesce(r.n, 0) as reports, r.reasons, ${totalRows} as total
     from forum_threads t
     left join users u on u.id = t.author_id
     left join forum_groups g on g.id = t.group_id
     left join r on r.id = t.id
     where ${sql.join(where, sql` and `)}
     order by ${reported ? sql`r.n desc, t.created_at desc` : sql`t.created_at desc`}
-    limit ${PAGE + 1} offset ${(page - 1) * PAGE}`);
+    limit ${PAGE} offset ${(page - 1) * PAGE}`);
   const list = [...rows].map((x) => ({
     id: String(x.id),
     kind: x.kind as "question" | "post",
@@ -719,7 +724,7 @@ export async function listThreadsAdmin(tab: string | undefined, q: string | unde
     reports: Number(x.reports),
     reasons: (x.reasons as string[] | null) ?? null,
   })) satisfies ThreadAdminRow[];
-  return { rows: list.slice(0, PAGE), hasNext: list.length > PAGE };
+  return { rows: list, pages: paged([...rows].map((x) => ({ total: Number(x.total) })), page, PAGE).pages };
 }
 
 export type AdminTodo = { key: string; label: string; href: string; n: number };

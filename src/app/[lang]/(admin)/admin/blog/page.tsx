@@ -33,7 +33,7 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
   const s = await searchParams;
   const tab = TABS.find(([k]) => k === sp(s, "tab"))?.[0] ?? "review";
   const f = { q: sp(s, "q"), locale: sp(s, "locale"), page: pageOf(s) };
-  const [{ rows, hasNext }, counts] = await Promise.all([blogPostsAdmin(tab, f), blogStatusCounts()]);
+  const [{ rows, pages }, counts] = await Promise.all([blogPostsAdmin(tab, f), blogStatusCounts()]);
   const base = `/${lang}/admin/blog`;
   const isAdmin = roleAtLeast(user.role, "admin");
   const filtered = !!(f.q || f.locale);
@@ -101,7 +101,7 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
           ))}
         </Table>
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { tab: tab === "review" ? undefined : tab, q: f.q, locale: f.locale, page: p })} />
+      <Pager page={f.page} pages={pages} hrefFor={(p) => qs(base, { tab: tab === "review" ? undefined : tab, q: f.q, locale: f.locale, page: p })} />
     </>
   );
 }
