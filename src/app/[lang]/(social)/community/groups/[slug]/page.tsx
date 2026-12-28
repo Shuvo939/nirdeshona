@@ -95,7 +95,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold leading-snug sm:text-2xl">{locale === "en" ? group.nameEn : group.nameBn}</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {n(group.memberCount)} {G.members} · {n(group.postCount)} {G.posts}
+              {[group.memberCount > 0 && `${n(group.memberCount)} ${G.members}`, group.postCount > 0 && `${n(group.postCount)} ${G.posts}`].filter(Boolean).join(" · ") || G.fresh}
             </p>
           </div>
           <JoinButton groupId={group.id} joined={member} locale={locale} G={G} className="sm:mb-1" />

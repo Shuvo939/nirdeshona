@@ -110,7 +110,8 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
           <span className="min-w-0">
             <span className="block font-semibold leading-snug">{lang === "en" ? g.nameEn : g.nameBn}</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              {n(g.memberCount)} {G.members} · {n(g.postCount)} {G.posts}
+              {/* A new group says so instead of "0 members · 0 posts". */}
+              {[g.memberCount > 0 && `${n(g.memberCount)} ${G.members}`, g.postCount > 0 && `${n(g.postCount)} ${G.posts}`].filter(Boolean).join(" · ") || G.fresh}
             </span>
           </span>
         </Link>
