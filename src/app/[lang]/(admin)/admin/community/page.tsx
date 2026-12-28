@@ -1,14 +1,13 @@
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ThreadModeration } from "@/components/admin/thread-moderation";
-import { AdminHeader, btnGhost, Empty, input, Pager } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch } from "@/components/admin/filter-fields";
+import { AdminTabs, AdminHeader, Empty, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listThreadsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
-import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Community" };
 
@@ -29,23 +28,11 @@ export default async function CommunityAdmin({ params, searchParams }: PageProps
     <>
       <AdminHeader
         title="Community"
-        text="Moderation hub for group posts. Reported items come first; hiding settles their reports. The FAQ tab holds the picked answers shown on the FAQ page. Comments are moderated on the page itself (staff see a remove button). Every action is logged."
-      />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {TABS.map((t) => (
-          <Link key={t} href={qs(base, { tab: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", tab === t ? "bg-primary text-primary-foreground" : "bg-card")}>
-            {t === "faq" ? "FAQ" : t}
-          </Link>
-        ))}
-      </div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <form method="get" className="ml-auto flex gap-2">
-          <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={q} placeholder="Search title or text" className={cn(input, "w-56")} />
-          <VoiceButton />
-          <button className={btnGhost}>Search</button>
-        </form>
-      </div>
+        text="Posts in groups, reported ones first; hiding one settles its reports. FAQ holds the picked answers of the FAQ page." tabs={<AdminTabs label="Community" items={TABS.map((t) => ({ href: qs(base, { tab: t, q }), label: t === "faq" ? "FAQ" : t[0].toUpperCase() + t.slice(1), active: tab === t }))} />} />
+      <FilterBar keep={["tab"]}>
+        <input type="hidden" name="tab" value={tab} />
+        <FilterSearch value={q} placeholder="Search title or text" />
+      </FilterBar>
       {rows.length === 0 ? (
         <Empty>{tab === "reported" ? "No open reports. All clear." : "Nothing here."}</Empty>
       ) : (

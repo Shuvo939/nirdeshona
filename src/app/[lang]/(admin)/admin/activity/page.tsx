@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 
-import { AdminHeader, btnGhost, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch } from "@/components/admin/filter-fields";
+import { AdminHeader, Empty, Pager, Table } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listActivity } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Activity log" };
 
@@ -21,7 +22,9 @@ export default async function ActivityAdmin({ params, searchParams }: PageProps<
   return (
     <>
       <AdminHeader title="Activity log" text="Every staff action: publishing, deleting, role changes, grade overrides." />
-      <form method="get" className="mb-4 flex gap-2"><input name="action" defaultValue={action} placeholder="Filter by action, e.g. blog, grade, user" className={cn(input, "max-w-sm")} /><button className={btnGhost}>Filter</button></form>
+      <FilterBar>
+        <FilterSearch name="action" value={action} placeholder="Filter by action: blog, grade, user…" />
+      </FilterBar>
       {rows.length === 0 ? <Empty>No activity yet.</Empty> : (
         <Table head={["When", "Who", "Action", "Target", "Details"]}>
           {rows.map(({ log, actor }) => (

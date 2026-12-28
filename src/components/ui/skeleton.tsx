@@ -153,25 +153,29 @@ export function AuthSkeleton() {
 export function AdminSkeleton() {
   return (
     <Status>
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="mt-2 h-4 w-80 max-w-full" />
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Skeleton className="h-10 w-full max-w-xs rounded-xl" />
-        <Skeleton className="h-10 w-28 rounded-xl" />
-        <Skeleton className="h-10 w-24 rounded-full" />
+      <div className="mb-3 flex gap-2 overflow-hidden lg:hidden">
+        {["w-24", "w-28", "w-20", "w-24"].map((w, i) => (
+          <Skeleton key={i} className={cn("h-9 shrink-0 rounded-full", w)} />
+        ))}
       </div>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="flex gap-4 border-b border-border bg-muted/40 px-4 py-3">
-          {["w-1/3", "w-1/6", "w-1/6", "w-1/6"].map((w, i) => (
-            <Skeleton key={i} className={cn("h-3", w)} />
-          ))}
+      <div className="mb-4 flex items-center gap-3.5 rounded-3xl bg-card p-4 shadow-soft sm:mb-5 sm:p-5">
+        <Skeleton className="size-11 shrink-0 rounded-2xl" />
+        <div className="min-w-0 flex-1">
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="mt-2 h-4 w-80 max-w-full" />
         </div>
+      </div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Skeleton className="h-10 w-full rounded-xl sm:max-w-xs" />
+        <Skeleton className="h-10 w-28 rounded-xl" />
+        <Skeleton className="h-10 w-28 rounded-xl" />
+      </div>
+      <div className="overflow-hidden rounded-3xl bg-card shadow-soft">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="flex items-center gap-4 border-b border-border px-4 py-3.5 last:border-0">
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-4 w-1/6" />
-            <Skeleton className="h-5 w-16 rounded-full" />
-            <Skeleton className="ml-auto h-4 w-12" />
+          <div key={i} className="flex items-center gap-4 border-b border-border px-4 py-4 last:border-0">
+            <Skeleton className="h-4 w-1/2 sm:w-1/3" />
+            <Skeleton className="hidden h-4 w-1/6 sm:block" />
+            <Skeleton className="ml-auto h-5 w-16 rounded-full" />
           </div>
         ))}
       </div>

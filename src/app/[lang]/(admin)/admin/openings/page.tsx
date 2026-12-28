@@ -25,9 +25,6 @@ export default async function OpeningsAdmin({ params }: PageProps<"/[lang]/admin
         text="Roles shown on /work-with-us. People can also send a general application without a role. Applications are under Applications."
         action={
           <div className="flex flex-wrap gap-2">
-            <Link className={btnGhost} href={`/${lang}/admin/applications`}>
-              Applications
-            </Link>
             <Link className={btnGhost} href={`/${lang}/work-with-us`}>
               Public page
             </Link>

@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Badge, btnGhost, btnPrimary, Empty, Table } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Badge, btnGhost, btnPrimary, Empty, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { listCircularsAdmin } from "@/lib/circulars";
 import { dhakaToday, phaseOf } from "@/lib/circulars/rules";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Circulars" };
 
@@ -30,6 +29,7 @@ export default async function CircularsAdmin({ params, searchParams }: PageProps
       <AdminHeader
         title="Circulars"
         text="Job and admission circulars for /circulars. Copy the facts from the official notice, link it (or upload a copy), and set the deadline and exam date — readers who save a circular get a reminder."
+        tabs={<AdminTabs label="Status" items={STATUSES.map((x) => ({ href: x ? `${base}?status=${x}` : base, label: x ? x[0]!.toUpperCase() + x.slice(1).replace("_", " ") : "All", active: status === x }))} />}
         action={
           <div className="flex flex-wrap gap-2">
             <Link className={btnGhost} href={`/${lang}/circulars`}>
@@ -41,13 +41,6 @@ export default async function CircularsAdmin({ params, searchParams }: PageProps
           </div>
         }
       />
-      <nav className="mb-4 flex flex-wrap gap-2">
-        {STATUSES.map((x) => (
-          <Link key={x || "all"} href={x ? `${base}?status=${x}` : base} className={cn(btnGhost, status === x && "bg-foreground text-background hover:bg-foreground")}>
-            {x || "All"}
-          </Link>
-        ))}
-      </nav>
       {rows.length === 0 ? (
         <Empty>No circulars yet.</Empty>
       ) : (

@@ -1,16 +1,19 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { deleteCategory, saveCategory } from "@/app/actions/content";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { toast } from "@/components/community/toast";
 import { input, Label } from "@/components/admin/ui";
 
 type Cat = { id: string; sectionId: string; parentId: string | null; slug: string; nameBn: string; nameEn: string; descriptionBn: string | null; descriptionEn: string | null; sort: number; isActive: boolean };
 
 export function CategoryForm({ sections, category, base, canDelete }: { sections: { id: string; nameEn: string; categories: { id: string; nameEn: string }[] }[]; category?: Cat; base: string; canDelete: boolean }) {
+  const router = useRouter();
   return (
     <ActionForm action={saveCategory} redirectTo={base} submitLabel={category ? "Save category" : "Add category"} className="grid gap-3 sm:grid-cols-2"
-      extraButtons={category && canDelete ? <ConfirmButton onConfirm={async () => { const r = await deleteCategory(category.id); if (r?.error) alertError(r.error); else window.location.assign(base); }}>Delete</ConfirmButton> : undefined}>
+      extraButtons={category && canDelete ? <ConfirmButton onConfirm={async () => { const r = await deleteCategory(category.id); if (r?.error) toast(r.error, 5000); else router.push(base); }}>Delete</ConfirmButton> : undefined}>
       {(s) => (
         <>
           <input type="hidden" name="id" value={category?.id ?? ""} />
@@ -36,12 +39,4 @@ export function CategoryForm({ sections, category, base, canDelete }: { sections
       )}
     </ActionForm>
   );
-}
-
-function alertError(msg: string) {
-  const el = document.createElement("div");
-  el.textContent = msg;
-  el.className = "fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger shadow-lg";
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 5000);
 }

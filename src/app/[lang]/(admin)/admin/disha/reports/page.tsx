@@ -1,7 +1,8 @@
-import Form from "next/form";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, AdminTabs, Badge, btnGhost, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterCheck, FilterSearch, FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, AdminTabs, Badge, Empty, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
@@ -28,46 +29,45 @@ export default async function DishaReports({ params, searchParams }: PageProps<"
   return (
     <>
       <AdminHeader
-        title="Reports"
+        title="Wrong answers"
         text="Answers of Disha that readers reported. Fixing one tells everyone who reported that question."
-        tabs={<AdminTabs label="Status" items={[tab("open", `Open (${n.open})`), tab("new", `New (${n.new})`), tab("looking", `Being looked at (${n.looking})`), tab("fixed", "Fixed"), tab("rejected", "Closed")]} />}
+        tabs={<AdminTabs label="Status" items={[{ ...tab("open", "Open"), count: n.open }, { ...tab("new", "New"), count: n.new }, { ...tab("looking", "Being looked at"), count: n.looking }, tab("fixed", "Fixed"), tab("rejected", "Closed")]} />}
       />
       {n.severe > 0 && status !== "fixed" && status !== "rejected" && <p className="mb-4 rounded-2xl bg-danger-soft p-4 text-sm font-semibold text-danger">{n.severe === 1 ? "One answer was" : `${n.severe} answers were`} reported as offensive or harmful. Look at that first.</p>}
-      <Form action={base} className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <FilterBar keep={["status"]}>
         {status !== "open" && <input type="hidden" name="status" value={status} />}
-        <input name="q" defaultValue={f.q} placeholder="Search" aria-label="Search" className={cn(input, "col-span-2 sm:w-56")} />
-        <select name="reason" defaultValue={f.reason ?? ""} aria-label="Reason" className={cn(input, "sm:w-44")}>
+        <FilterSearch value={f.q} placeholder="Search" />
+        <FilterSelect name="reason" value={f.reason} label="Reason">
           <option value="">Any reason</option>
           {[...REASONS, AUTO_REASON].map((r) => (
             <option key={r} value={r}>
               {reasonName(r)}
             </option>
           ))}
-        </select>
-        <select name="source" defaultValue={f.source ?? ""} aria-label="Answer from" className={cn(input, "sm:w-44")}>
+        </FilterSelect>
+        <FilterSelect name="source" value={f.source} label="Answer from">
           <option value="">Any source</option>
           <option value="ai">AI</option>
           <option value="learned">Learned answer</option>
           <option value="kb">Own knowledge</option>
           <option value="help">Help article</option>
           <option value="site">Site search</option>
-        </select>
-        <select name="locale" defaultValue={f.locale ?? ""} aria-label="Language" className={cn(input, "sm:w-36")}>
+        </FilterSelect>
+        <FilterSelect name="locale" value={f.locale} label="Language">
           <option value="">Both languages</option>
           <option value="bn">Bangla</option>
           <option value="en">English</option>
-        </select>
-        <select name="days" defaultValue={f.days ?? ""} aria-label="When" className={cn(input, "sm:w-36")}>
+        </FilterSelect>
+        <FilterSelect name="days" value={f.days ? String(f.days) : ""} label="When">
           <option value="">Any time</option>
           <option value="1">Last day</option>
           <option value="7">Last 7 days</option>
           <option value="30">Last 30 days</option>
-        </select>
-        <label className="flex items-center gap-2 px-1 text-sm">
-          <input type="checkbox" name="mine" value="1" defaultChecked={!!f.mine} className="size-4" /> Mine
-        </label>
-        <button className={btnGhost}>Filter</button>
-      </Form>
+        </FilterSelect>
+        <FilterCheck name="mine" on={!!f.mine}>
+          Mine
+        </FilterCheck>
+      </FilterBar>
       {!rows.length ? (
         <Empty>No reports here.</Empty>
       ) : (

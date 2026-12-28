@@ -1,12 +1,13 @@
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Badge, btnGhost, btnPrimary, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch } from "@/components/admin/filter-fields";
+import { AdminHeader, Badge, btnPrimary, Empty, Pager, Table } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listExamsAdmin } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Exams" };
 
@@ -21,12 +22,10 @@ export default async function ExamsAdmin({ params, searchParams }: PageProps<"/[
   const base = `/${lang}/admin/exams`;
   return (
     <>
-      <AdminHeader title="Exams" text="Live and practice exams built from the question bank." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/patterns`}>Patterns</Link><Link className={btnPrimary} href={`${base}/new`}>+ New exam</Link></span>} />
-      <form className="mb-4 flex gap-2" method="get" role="search">
-        <input name="q" defaultValue={q} placeholder="Search title or slug" aria-label="Search exams" className={input} />
-        <VoiceButton />
-        <button className={btnGhost}>Search</button>
-      </form>
+      <AdminHeader title="Exams" text="Live and practice exams built from the question bank." action={<Link className={btnPrimary} href={`${base}/new`}>+ New exam</Link>} />
+      <FilterBar>
+        <FilterSearch value={q} placeholder="Search title or slug" />
+      </FilterBar>
       {rows.length === 0 ? <Empty>{q ? "No exam matches." : "No exams yet."}</Empty> : (
         <Table head={["Exam", "Mode", "Questions", "Attempts", "When", "Status"]}>
           {rows.map(({ exam, level, subject, questionCount, attempts }) => (

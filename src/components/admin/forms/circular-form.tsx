@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { removeCircular, saveCircular } from "@/app/actions/circulars";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -32,6 +33,7 @@ export type CircularDraft = {
 type Opt = { id: string; label: string };
 
 export function CircularForm({ c, base, levels, patterns, followers }: { c?: CircularDraft; base: string; levels: Opt[]; patterns: { id: string; name: string }[]; followers?: number }) {
+  const router = useRouter();
   return (
     <ActionForm
       action={saveCircular}
@@ -43,7 +45,7 @@ export function CircularForm({ c, base, levels, patterns, followers }: { c?: Cir
           <ConfirmButton
             onConfirm={async () => {
               await removeCircular(c.id);
-              window.location.assign(base);
+              router.push(base);
             }}
           >
             {followers ? "Archive" : "Delete"}

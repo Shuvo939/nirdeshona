@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ChapterTests, TemplatePicker } from "@/components/admin/patterns";
-import { AdminHeader, Badge, btnGhost, btnPrimary, Card, Empty } from "@/components/admin/ui";
+import { AdminHeader, Badge, btnPrimary, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { curriculum } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/session";
@@ -26,9 +26,6 @@ export default async function Patterns({ params }: PageProps<"/[lang]/admin/exam
         text="A pattern is an exam's layout: sections from the syllabus, how many questions and marks each, the difficulty mix, time and negative marking. Make a model test from it in one click — the same paper for everyone, or a fresh paper for every attempt."
         action={
           <span className="flex flex-wrap gap-2">
-            <Link className={btnGhost} href={`/${lang}/admin/exams`}>
-              Exams
-            </Link>
             <Link className={btnPrimary} href={`${base}/new`}>
               + Blank pattern
             </Link>

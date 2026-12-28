@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { QuoteTabs } from "@/components/admin/quotes/quote-tabs";
 import { TagForm } from "@/components/admin/quotes/forms";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { requireRole } from "@/lib/auth/session";
@@ -16,9 +15,9 @@ export default async function QuoteTagsAdmin({ params }: PageProps<"/[lang]/admi
   const tags = await tagList();
   return (
     <>
-      <AdminHeader title="Quote tags" text="What a quote is about, beside its topic. Readers filter by these and &quot;For you&quot; follows them." tabs={<QuoteTabs lang={lang} on="/tags" />} />
+      <AdminHeader title="Quote tags" text="What a quote is about, beside its topic. Readers never see them: search and &quot;For you&quot; use them." />
       <Card className="mb-6"><h2 className="mb-3 font-semibold">New tag</h2><TagForm key={tags.length} /></Card>
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid gap-3 max-sm:gap-px md:grid-cols-2">
         {tags.map((t) => (
           <li key={t.slug} className="rounded-2xl bg-card p-4 shadow-soft">
             <details>

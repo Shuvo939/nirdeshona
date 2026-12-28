@@ -1,14 +1,14 @@
-import Form from "next/form";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, btnGhost, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterSearch, FilterSelect } from "@/components/admin/filter-fields";
+import { AdminHeader, Empty, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { dishaQuestions, isSource, SOURCES, type SourceKey } from "@/lib/help/disha-admin";
 import { TOPICS } from "@/lib/help/topics";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Questions to Disha" };
 
@@ -30,43 +30,42 @@ export default async function DishaQuestions({ params, searchParams }: PageProps
   const from = (v: string) => (Object.keys(SOURCES) as SourceKey[]).find((k) => (SOURCES[k].from as readonly string[]).includes(v));
   return (
     <>
-      <AdminHeader title="Questions" text="What was asked and where the answer came from. Who asked is not kept, personal details are removed, and small talk is only counted." />
-      <Form action={`${base}/questions`} className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <input name="q" defaultValue={f.q} placeholder="Search" aria-label="Search" className={cn(input, "col-span-2 sm:w-56")} />
-        <select name="days" defaultValue={days} aria-label="When" className={cn(input, "sm:w-36")}>
-          <option value="1">Last day</option>
+      <AdminHeader title="Questions asked" text="What was asked and where the answer came from. Who asked is not kept, personal details are removed, and small talk is only counted." />
+      <FilterBar>
+        <FilterSearch value={f.q} placeholder="Search" />
+        <FilterSelect name="days" value={String(days)} label="When">
           <option value="7">Last 7 days</option>
+          <option value="1">Last day</option>
           <option value="30">Last 30 days</option>
           <option value="180">Last 180 days</option>
-        </select>
-        <select name="source" defaultValue={f.source ?? ""} aria-label="Answer from" className={cn(input, "sm:w-48")}>
+        </FilterSelect>
+        <FilterSelect name="source" value={f.source} label="Answer from">
           <option value="">Any source</option>
           {Object.entries(SOURCES).map(([k, v]) => (
             <option key={k} value={k}>
               {v.label}
             </option>
           ))}
-        </select>
-        <select name="topic" defaultValue={topic ?? ""} aria-label="Topic" className={cn(input, "sm:w-36")}>
+        </FilterSelect>
+        <FilterSelect name="topic" value={topic} label="Topic">
           <option value="">Any topic</option>
           {TOPICS.map((t) => (
             <option key={t} value={t}>
               {cap(t)}
             </option>
           ))}
-        </select>
-        <select name="rating" defaultValue={rating ?? ""} aria-label="Rating" className={cn(input, "sm:w-36")}>
+        </FilterSelect>
+        <FilterSelect name="rating" value={rating} label="Rating">
           <option value="">Any rating</option>
           <option value="up">Helpful</option>
           <option value="down">Not helpful</option>
-        </select>
-        <select name="locale" defaultValue={f.locale ?? ""} aria-label="Language" className={cn(input, "sm:w-36")}>
+        </FilterSelect>
+        <FilterSelect name="locale" value={f.locale} label="Language">
           <option value="">Both languages</option>
           <option value="bn">Bangla</option>
           <option value="en">English</option>
-        </select>
-        <button className={btnGhost}>Filter</button>
-      </Form>
+        </FilterSelect>
+      </FilterBar>
       {!rows.length ? (
         <Empty>Nothing was asked like this.</Empty>
       ) : (

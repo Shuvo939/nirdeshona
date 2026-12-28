@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { AiTabs } from "@/components/admin/ai-tabs";
 import { AdminHeader, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { recentAlerts } from "@/lib/ai/alerts";
@@ -60,7 +59,7 @@ export default async function AiCostsPage({ params }: PageProps<"/[lang]/admin/a
   ];
   return (
     <>
-      <AdminHeader title="AI costs" text={`Our estimate at list prices (checked ${formatDate(new Date(PRICES_CHECKED), "en")}), not the bill. Members never see it.`} tabs={<AiTabs lang={lang} on="costs" />} />
+      <AdminHeader title="AI costs" text={`Our estimate at list prices (checked ${formatDate(new Date(PRICES_CHECKED), "en")}), not the bill. Members never see it.`} />
       <div className="flex flex-col gap-4">
         <Card className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
           {top.map((t) => (
@@ -96,13 +95,13 @@ export default async function AiCostsPage({ params }: PageProps<"/[lang]/admin/a
           )}
         </Card>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 items-start lg:grid-cols-3">
           <Split title="By job" rows={c.features} name={labelOf} />
           <Split title="By who asked" rows={c.groups} name={(k) => GROUP[k] ?? k} />
           <Split title="By provider" rows={c.providers} name={(k) => PROVIDER[k] ?? k} />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 items-start lg:grid-cols-2">
           <Card>
             <h2 className="font-semibold">Members who cost the most this month</h2>
             {c.people.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Nobody yet.</p>}

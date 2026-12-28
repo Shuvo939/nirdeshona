@@ -32,12 +32,13 @@ test("price, package, request, approval, open course", async ({ browser, baseURL
   await row.getByRole("button", { name: "Save" }).click();
   await expect(row.locator("summary")).toContainText("৳500, open for 1 year");
 
+  await owner.getByRole("link", { name: "New package" }).click();
   await owner.getByLabel("Name (Bangla)").fill("E2E sold প্যাকেজ");
   await owner.getByLabel("Name (English)").fill("E2E sold box");
   await owner.getByLabel("Address").fill(PACK);
   await owner.getByRole("checkbox", { name: /E2E sold course/ }).check();
   await owner.getByLabel("Days of Pro").fill("60");
-  await owner.locator("form").first().getByLabel("Price (৳)").fill("600");
+  await owner.getByRole("dialog").getByLabel("Price (৳)").fill("600");
   await expect(owner.getByText("Bought apart: ৳798.")).toBeVisible();
   await owner.getByRole("checkbox", { name: "On sale" }).check();
   await owner.getByRole("button", { name: "Create package" }).click();

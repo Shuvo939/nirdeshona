@@ -27,7 +27,7 @@ export default async function BlogReview({ params }: PageProps<"/[lang]/admin/bl
 
   return (
     <>
-      <AdminHeader title="Review blog post" text={`By ${row.authorName ?? "—"}${a.submittedAt ? ` · sent ${formatDate(a.submittedAt, "en", true)}` : ""}`} action={<Badge value={a.status} />} />
+      <AdminHeader title="Review blog post" text={[row.authorName && `By ${row.authorName}`, a.submittedAt && `sent ${formatDate(a.submittedAt, "en", true)}`].filter(Boolean).join(" · ")} action={<Badge value={a.status} />} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card className="min-w-0">
           {cover && (

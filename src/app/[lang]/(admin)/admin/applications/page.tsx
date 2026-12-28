@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Badge, btnGhost, Empty, Table } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Badge, btnGhost, Empty, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { Pagination } from "@/components/ui/pagination";
 import { sp } from "@/lib/admin/params";
@@ -37,24 +37,13 @@ export default async function ApplicationsAdmin({ params, searchParams }: PagePr
       <AdminHeader
         title="Applications"
         text="From /work-with-us. They hold personal data: read them here, don't copy them elsewhere, and delete the ones you no longer need."
-        action={
-          <Link className={btnGhost} href={`/${lang}/admin/openings`}>
-            Openings
-          </Link>
-        }
+        tabs={<AdminTabs label="Status" items={["", ...APPLICATION_STATUSES].map((x) => ({ href: qs({ status: x || null, page: null }), label: x ? x[0]!.toUpperCase() + x.slice(1).replace("_", " ") : "All", active: status === x }))} />}
       />
-      <nav className="mb-4 flex flex-wrap gap-2">
-        {["", ...APPLICATION_STATUSES].map((x) => (
-          <Link key={x || "all"} href={qs({ status: x || null, page: null })} className={cn(btnGhost, status === x && "bg-foreground text-background hover:bg-foreground")}>
-            {x || "All"}
-          </Link>
-        ))}
-        {opening && (
-          <Link href={qs({ opening: null, page: null })} className={btnGhost}>
-            Clear role filter ✕
-          </Link>
-        )}
-      </nav>
+      {opening && (
+        <Link href={qs({ opening: null, page: null })} className={cn(btnGhost, "mb-4")}>
+          Only one opening is shown · show all
+        </Link>
+      )}
       {rows.length === 0 ? (
         <Empty>No applications here.</Empty>
       ) : (

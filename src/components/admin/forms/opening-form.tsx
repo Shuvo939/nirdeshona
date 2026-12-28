@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { removeOpening, saveOpening } from "@/app/actions/work";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -22,6 +23,7 @@ export type OpeningDraft = {
 };
 
 export function OpeningForm({ o, base, applications }: { o?: OpeningDraft; base: string; applications?: number }) {
+  const router = useRouter();
   return (
     <ActionForm
       action={saveOpening}
@@ -33,7 +35,7 @@ export function OpeningForm({ o, base, applications }: { o?: OpeningDraft; base:
           <ConfirmButton
             onConfirm={async () => {
               await removeOpening(o.id);
-              window.location.assign(base);
+              router.push(base);
             }}
           >
             {applications ? "Close" : "Delete"}

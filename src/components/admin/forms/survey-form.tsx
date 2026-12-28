@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { removeSurvey, saveSurvey } from "@/app/actions/surveys";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -23,6 +24,7 @@ export type SurveyDraft = {
 };
 
 export function SurveyEditForm({ s, base, responses }: { s?: SurveyDraft; base: string; responses: number }) {
+  const router = useRouter();
   return (
     <ActionForm
       action={saveSurvey}
@@ -34,7 +36,7 @@ export function SurveyEditForm({ s, base, responses }: { s?: SurveyDraft; base: 
           <ConfirmButton
             onConfirm={async () => {
               await removeSurvey(s.id);
-              window.location.assign(base);
+              router.push(base);
             }}
           >
             {responses ? "Close" : "Delete"}

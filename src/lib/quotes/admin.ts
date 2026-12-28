@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { categories, quoteAuthors as people, quoteDays, quotes, quoteTags, sections, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 import { likePattern } from "@/lib/search/variants";
-import { trashItem } from "@/lib/trash";
+import { restoreItem, trashItem } from "@/lib/trash";
 
 import { authorKey, authorSlug } from "./authors";
 import { dhakaToday } from "./days";
@@ -20,20 +20,21 @@ import { textKey } from "./text-key";
 export const PER = 30;
 const alive = isNull(quotes.trashedAt);
 
-export type QuoteFilter = { q?: string; status?: string; source?: string; lang?: string; sent?: boolean };
+export type QuoteFilter = { q?: string; status?: string; source?: string; lang?: string; /** A topic's id, or "none". */ topic?: string; sent?: boolean };
 export async function quoteList(f: QuoteFilter, page: number) {
   const like = f.q ? likePattern(f.q) : null;
   const where = and(
     alive,
     like ? or(ilike(quotes.text, like), ilike(quotes.author, like), ilike(quotes.source, like), ilike(people.nameBn, like), ilike(people.nameEn, like)) : undefined,
-    f.status ? sql`${quotes.status}::text = ${f.status}` : undefined,
+    f.status ? sql`${quotes.status}::text = ${f.status}` : ne(quotes.status, "archived"),
     f.source === "checked" || f.source === "unsure" ? eq(quotes.sourceState, f.source) : undefined,
     f.lang === "bn" || f.lang === "en" ? eq(quotes.locale, f.lang) : undefined,
+    f.topic === "none" ? isNull(quotes.categoryId) : f.topic && /^[0-9a-f-]{36}$/.test(f.topic) ? eq(quotes.categoryId, f.topic) : undefined,
     f.sent ? isNotNull(quotes.submittedBy) : undefined,
   );
   const [rows, [{ n }]] = await Promise.all([
     db
-      .select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, sourceState: quotes.sourceState, checkedUrl: quotes.checkedUrl, staffNote: quotes.staffNote, status: quotes.status, locale: quotes.locale, topic: categories.nameEn, slug: categories.slug, by: users.name, note: quotes.reviewNote, createdAt: quotes.createdAt })
+      .select({ id: quotes.id, no: quotes.no, categoryId: quotes.categoryId, tags: quotes.tags, context: quotes.context, meaning: quotes.meaning, original: quotes.original, translator: quotes.translator, text: quotes.text, author: quotes.author, source: quotes.source, sourceState: quotes.sourceState, checkedUrl: quotes.checkedUrl, staffNote: quotes.staffNote, status: quotes.status, locale: quotes.locale, topic: categories.nameEn, slug: categories.slug, by: users.name, note: quotes.reviewNote, createdAt: quotes.createdAt })
       .from(quotes)
       .leftJoin(categories, eq(categories.id, quotes.categoryId))
       .leftJoin(people, eq(people.id, quotes.authorId))
@@ -45,6 +46,26 @@ export async function quoteList(f: QuoteFilter, page: number) {
     db.select({ n: sql<number>`count(*)::int` }).from(quotes).leftJoin(people, eq(people.id, quotes.authorId)).where(where),
   ]);
   return { rows, total: n };
+}
+
+/** How many quotes each status holds (the tabs above the list). */
+export async function quoteStatusCounts(): Promise<Record<string, number>> {
+  const rows = await db.select({ status: quotes.status, n: sql<number>`count(*)::int` }).from(quotes).where(alive).groupBy(quotes.status);
+  return Object.fromEntries(rows.map((r) => [r.status, r.n]));
+}
+
+export type QuoteChange = { to: "published" | "draft" | "archived" } | { topic: string | null } | { bin: boolean };
+
+/** One change for one or many quotes. Ones members sent in and nobody has decided on are only decided one by one. */
+export async function changeQuotes(ids: string[], c: QuoteChange, by: string): Promise<number> {
+  if ("bin" in c) {
+    let n = 0;
+    for (const id of ids) if (await (c.bin ? trashItem("quote", id, by) : restoreItem("quote", id))) n++;
+    return n;
+  }
+  const set = "to" in c ? { status: c.to } : { categoryId: c.topic };
+  const done = await db.update(quotes).set(set).where(and(inArray(quotes.id, ids), ne(quotes.status, "review"), alive)).returning({ id: quotes.id });
+  return done.length;
 }
 
 /* ------------------------------------------------------------------ authors */
@@ -221,12 +242,6 @@ export async function decideSource(id: string, d: { checked: boolean; source: st
     .update(quotes)
     .set({ source: d.source, checkedUrl: d.checkedUrl, staffNote: d.staffNote, shareImage: null, ...(d.checked ? { sourceState: "checked" as const, checkedAt: new Date(), checkedBy: by } : { sourceState: "unsure" as const }) })
     .where(eq(quotes.id, id));
-}
-
-/** Puts drafts on the site, together. Only drafts: nothing archived or waiting for a decision is touched. */
-export async function publishDrafts(ids: string[]): Promise<number> {
-  const done = await db.update(quotes).set({ status: "published" }).where(and(inArray(quotes.id, ids), eq(quotes.status, "draft"), alive)).returning({ id: quotes.id });
-  return done.length;
 }
 
 /* ------------------------------------------------------------------ numbers */

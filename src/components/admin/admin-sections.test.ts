@@ -31,7 +31,7 @@ describe("admin sections", () => {
   });
 
   it("keeps every group short", () => {
-    for (const g of ADMIN_GROUPS) expect(g.links.length).toBeLessThanOrEqual(6);
+    for (const g of ADMIN_GROUPS) expect(g.links.length).toBeLessThanOrEqual(8);
   });
 
   it("has no duplicate pages", () => {

@@ -272,7 +272,7 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
         <div className="flex flex-wrap gap-2">
           <button type="submit" className={btnPrimary} disabled={pending}>{pending ? "Saving…" : q.id ? "Save question" : "Create question"}</button>
           {q.id && (
-            <ConfirmButton onConfirm={async () => { await deleteQuestion(q.id!); window.location.assign(base); }}>Delete</ConfirmButton>
+            <ConfirmButton onConfirm={async () => { await deleteQuestion(q.id!); router.push(base); }}>Delete</ConfirmButton>
           )}
         </div>
       </div>

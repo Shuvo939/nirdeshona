@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AddTermForm, MarkReviewedButton, ModerationTester, RemoveTermButton } from "@/components/admin/moderation-tools";
-import { AdminHeader, Card, Empty, Pager, Table } from "@/components/admin/ui";
+import { AdminHeader, AdminTabs, Card, Empty, Numbers, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { moderationEventList, moderationStats, moderationTermList } from "@/lib/admin/moderation";
 import { pageOf, qs, sp } from "@/lib/admin/params";
@@ -53,31 +53,27 @@ export default async function ModerationAdmin({ params, searchParams }: PageProp
       <AdminHeader
         title="Content filter"
         text="Every comment, answer, post, message, review, profile and member image passes this filter. Extreme content is blocked; harmful content gets a warning the writer may accept (then it is posted and, for hate, sexual or threats, sent to Reports); self-harm signals show help instead. Rules are free and instant; Workers AI only gives a second opinion on borderline public posts and checks member images."
+        tabs={<AdminTabs label="Events" items={TABS.map(([key, label]) => ({ href: qs(base, { f: key }), label, active: filter === key }))} />}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ["Blocked (7 days)", total("block") + total("image_block")],
-          ["Warned", total("warn")],
-          ["Posted after warning", total("warn_ack")],
-          ["Needs a look", stats.open],
-        ].map(([label, n]) => (
-          <Card key={label} className="p-4">
-            <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="mt-1 text-2xl font-bold">{n}</p>
-          </Card>
-        ))}
-      </div>
+      <Numbers
+        items={[
+          { label: "Blocked", value: total("block") + total("image_block"), sub: "7 days" },
+          { label: "Warned", value: total("warn"), sub: "7 days" },
+          { label: "Posted after a warning", value: total("warn_ack"), sub: "7 days" },
+          { label: "Needs a look", value: stats.open },
+        ]}
+      />
 
       {(stats.byCategory.length > 0 || stats.bySurface.length > 0) && (
-        <div className="mb-6 flex flex-wrap gap-1.5 text-xs">
+        <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
           {stats.byCategory.map((c) => (
-            <span key={c.category} className="rounded-full bg-card px-2.5 py-1 shadow-sm">
+            <span key={c.category} className="rounded-full bg-card px-2.5 py-1">
               {c.category}: {c.n}
             </span>
           ))}
           {stats.bySurface.map((c) => (
-            <span key={c.surface} className="rounded-full bg-muted px-2.5 py-1">
+            <span key={c.surface} className="rounded-full bg-card px-2.5 py-1">
               on {c.surface}: {c.n}
             </span>
           ))}
@@ -86,11 +82,6 @@ export default async function ModerationAdmin({ params, searchParams }: PageProp
 
       <section className="mb-10">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          {TABS.map(([key, label]) => (
-            <Link key={key} href={qs(base, { f: key })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", filter === key ? "bg-primary text-primary-foreground" : "bg-card")}>
-              {label}
-            </Link>
-          ))}
           <span className="ml-auto">
             <MarkReviewedButton ids={unseen} />
           </span>

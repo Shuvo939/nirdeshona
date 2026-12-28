@@ -68,11 +68,14 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 ## Admin
 - Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: one console header (dashboard-style; waiting work is on the admin dashboard),
   its own account menu (`admin-user-menu.tsx`), grouped sidebar, footer — not the public header/footer;
-  add a page to `components/admin/admin-sections.ts` so it appears in the sidebar, drawer and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
+  add a page to `components/admin/admin-sections.ts` (areas: one menu row each, their pages open under it, ≤ 8 pages) so it appears in the sidebar, the phone drawer,
+  the row of pages above each phone title and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
   reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + blog/categories/documents/quotes/inbox/comments;
   admin → + users/applications/openings/homepage; super_admin only → settings/plans/e-mail/activity/usage/site (owner pages,
   `need: "owner"` + `requireRole(lang, "super_admin")` + `actionUser("super_admin")`). Every staff mutation calls `logActivity()`.
-- Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).
+- The console works without page loads. Shared widgets in `src/components/admin/`: `AdminHeader` + `AdminTabs` (a list's states, with counts), `FilterBar` + `filter-fields` (applies as you choose or type),
+  `Table` (small cards on phones; a row opens from its first link), `BulkList`, `AdminWindow` / `WindowAt` (add and edit beside the list), `Numbers`, ActionForm (toast on save), UploadField,
+  MarkdownEditor, `ConfirmButton` (popup — never `window.confirm`). Lists people work through change at once and offer Undo (`quotes/quote-manager.tsx`). Counts in the menu: `lib/admin/waiting.ts`.
 - Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from
   `R2_PUBLIC_URL` or `/api/media/<key>`.
 - Questions/exams that students have answered are retired or locked, never deleted; rubric changes create a new version.

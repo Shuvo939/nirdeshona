@@ -2,7 +2,8 @@ import { ExternalLink } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { SeoEditor } from "@/components/admin/seo-editor";
-import { AdminHeader, Card, Empty, Pager } from "@/components/admin/ui";
+import { WindowAt } from "@/components/admin/admin-window";
+import { AdminHeader, AdminTabs, Empty, Pager } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { site } from "@/config/site";
 import { pageOf, qs, sp } from "@/lib/admin/params";
@@ -10,7 +11,6 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { SEO_ISSUE_LABEL, SEO_ISSUES, type SeoIssue } from "@/lib/seo/audit";
 import { seoReport } from "@/lib/seo/report";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "SEO" };
 
@@ -35,42 +35,33 @@ export default async function SeoAdmin({ params, searchParams }: PageProps<"/[la
   const editing = editId ? all.find((r) => r.id === editId) : undefined;
   const healthy = all.length ? Math.round(((all.length - withIssues.length) / all.length) * 100) : 100;
 
-  const chip = (active: boolean) => cn("rounded-full px-3 py-1.5 text-xs font-medium", active ? "bg-foreground text-background" : "bg-muted text-foreground hover:bg-muted/70");
 
   return (
     <>
       <AdminHeader
         title="SEO"
         text={`How published posts look to search engines. ${nf.format(all.length)} posts · ${healthy}% with no issues. Most-read posts are listed first: fixing those helps most.`}
+        tabs={
+          <AdminTabs
+            label="Filter by issue"
+            items={[
+              { href: base, label: "All issues", count: withIssues.length, active: !issue },
+              ...SEO_ISSUES.filter((i) => counts[i] > 0).map((i) => ({ href: qs(base, { issue: i }), label: SEO_ISSUE_LABEL[i], count: counts[i], active: issue === i })),
+            ]}
+          />
+        }
       />
 
       {editing && (
-        <Card className="mb-5">
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-            <h2 className="min-w-0 font-semibold">{editing.title}</h2>
-            <Link href={qs(base, { issue, page: page > 1 ? page : undefined })} className="text-sm text-primary">
-              Close
-            </Link>
-          </div>
+        <WindowAt closeHref={qs(base, { issue, page: page > 1 ? page : undefined })} title={editing.title}>
           <SeoEditor key={editing.id} id={editing.id} title={editing.title} excerpt={editing.excerpt} seoTitle={editing.seoTitle} seoDescription={editing.seoDescription} url={`${site.url.replace(/^https?:\/\//, "")}${decodeURIComponent(editing.path)}`} />
-        </Card>
+        </WindowAt>
       )}
-
-      <nav className="mb-4 flex flex-wrap gap-2" aria-label="Filter by issue">
-        <Link href={base} className={chip(!issue)}>
-          All issues · {nf.format(withIssues.length)}
-        </Link>
-        {SEO_ISSUES.filter((i) => counts[i] > 0).map((i) => (
-          <Link key={i} href={qs(base, { issue: i })} className={chip(issue === i)}>
-            {SEO_ISSUE_LABEL[i]} · {nf.format(counts[i])}
-          </Link>
-        ))}
-      </nav>
 
       {shown.length === 0 ? (
         <Empty>{all.length ? "Nothing to fix here." : "No published posts yet."}</Empty>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-2 max-sm:gap-px">
           {shown.map((r) => (
             <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-card p-4 text-sm shadow-soft sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">

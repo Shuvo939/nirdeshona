@@ -27,7 +27,7 @@ export default async function DishaInsights({ params, searchParams }: PageProps<
   return (
     <>
       <AdminHeader
-        title="Insights"
+        title="Trends"
         text="What people need, where they get stuck and what is worth making next. Counts only; a question is listed only from the third time it was asked."
         tabs={<AdminTabs label="Time" items={[7, 30].map((v) => ({ href: v === 7 ? `${base}/insights` : `${base}/insights?days=${v}`, label: `${v} days`, active: v === days }))} />}
       />
@@ -50,7 +50,7 @@ export default async function DishaInsights({ params, searchParams }: PageProps<
           </ul>
         )}
       </Card>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 items-start lg:grid-cols-2">
         <Card>
           <h2 className="font-semibold">Questions and satisfaction, 8 weeks</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm">

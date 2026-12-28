@@ -1,40 +1,44 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useTransition, type ReactNode } from "react";
 
-import { btnDanger, btnGhost } from "./ui";
+import { useConfirm } from "@/components/ui/confirm";
+import { cn } from "@/lib/utils";
 
-/** Two-step button instead of window.confirm: click → "Sure?" → confirm. */
+import { btnDanger } from "./ui";
+
+/** A button that asks in a popup first, then does it without leaving the page. */
 export function ConfirmButton({
   onConfirm,
   children,
+  title,
+  text = "",
   confirmLabel = "Yes, do it",
   cancelLabel = "Cancel",
   className,
 }: {
   onConfirm: () => Promise<unknown>;
   children: ReactNode;
+  /** The question; made from the button's own words when left out. */
+  title?: string;
+  /** What will happen, in a line. */
+  text?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   className?: string;
 }) {
-  const [asking, setAsking] = useState(false);
+  const [confirm, dialog] = useConfirm("en");
   const [pending, start] = useTransition();
-  if (!asking) {
-    return (
-      <button type="button" className={className ?? btnDanger} onClick={() => setAsking(true)}>
+  const danger = !className || className.includes("danger");
+  const ask = async () => {
+    if (await confirm({ title: title ?? (typeof children === "string" ? `${children}?` : "Are you sure?"), text, confirmLabel, cancelLabel, mode: danger ? "forever" : "trash" })) start(async () => void (await onConfirm()));
+  };
+  return (
+    <>
+      <button type="button" className={cn(className ?? btnDanger, pending && "animate-pulse")} disabled={pending} aria-busy={pending} onClick={ask}>
         {children}
       </button>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <button type="button" className={btnDanger} disabled={pending} onClick={() => start(async () => { await onConfirm(); setAsking(false); })}>
-        {pending ? "…" : confirmLabel}
-      </button>
-      <button type="button" className={btnGhost} onClick={() => setAsking(false)}>
-        {cancelLabel}
-      </button>
-    </span>
+      {dialog}
+    </>
   );
 }

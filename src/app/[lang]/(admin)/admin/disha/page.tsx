@@ -57,7 +57,7 @@ export default async function DishaOverview({ params, searchParams }: PageProps<
           </Link>
         ))}
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 items-start lg:grid-cols-2">
         <Card>
           <h2 className="font-semibold">Where answers come from</h2>
           <ul className="mt-3 flex flex-col">

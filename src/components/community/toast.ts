@@ -7,7 +7,8 @@
 let el: HTMLDivElement | null = null;
 let timer: number | undefined;
 
-export function toast(message: string, ms = 2400) {
+/** `action`: a button inside it ("Undo"); such a message stays longer. */
+export function toast(message: string, ms?: number, action?: { label: string; run: () => void }) {
   if (typeof document === "undefined") return;
   if (!el) {
     el = document.createElement("div");
@@ -17,7 +18,25 @@ export function toast(message: string, ms = 2400) {
     document.body.appendChild(el);
   }
   el.textContent = message;
+  el.style.pointerEvents = action ? "auto" : "none";
+  if (action) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = action.label;
+    b.className = "ml-4 font-bold underline underline-offset-4";
+    b.onclick = () => {
+      hide();
+      action.run();
+    };
+    el.appendChild(b);
+  }
   el.style.opacity = "1";
   window.clearTimeout(timer);
-  timer = window.setTimeout(() => el && (el.style.opacity = "0"), ms);
+  timer = window.setTimeout(hide, ms ?? (action ? 7000 : 2400));
+}
+
+function hide() {
+  if (!el) return;
+  el.style.opacity = "0";
+  el.style.pointerEvents = "none";
 }

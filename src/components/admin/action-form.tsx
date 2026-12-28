@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
+import { toast } from "@/components/community/toast";
 import type { ActionState } from "@/lib/auth/action";
 
 import { btnPrimary } from "./ui";
@@ -18,6 +19,7 @@ export function ActionForm({
   redirectTo,
   className,
   extraButtons,
+  onSaved,
 }: {
   action: (prev: ActionState, form: FormData) => Promise<ActionState>;
   children: (state: ActionState) => ReactNode;
@@ -25,6 +27,8 @@ export function ActionForm({
   redirectTo?: string;
   className?: string;
   extraButtons?: ReactNode;
+  /** After it is saved, before the page refreshes: close a window, change a row. */
+  onSaved?: (r: NonNullable<ActionState>) => void;
 }) {
   const [state, setState] = useState<ActionState>(null);
   const [pending, start] = useTransition();
@@ -42,7 +46,13 @@ export function ActionForm({
           const r: ActionState = await action(state, fd).catch((err: unknown) => ({ error: err instanceof Error ? err.message : "error" }));
           setState(r);
           if (r?.ok) {
-            if (redirectTo) router.push(redirectTo.replace("{id}", r.id ?? ""));
+            toast("Saved");
+            onSaved?.(r);
+            if (redirectTo) {
+              const to = redirectTo.replace("{id}", r.id ?? "");
+              // Back to the list this form was opened over: it stays where it was.
+              router.push(to, { scroll: to.split("?")[0] !== window.location.pathname });
+            }
             else router.refresh();
           }
         });
