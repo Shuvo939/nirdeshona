@@ -21,7 +21,7 @@
     "EMAIL_FROM": "Nirdeshona <noreply@nirdeshona.com>",
     "R2_BUCKET_NAME": "nirdeshona-media",
     "R2_PRIVATE_BUCKET_NAME": "nirdeshona-private",
-    "AI_PROVIDERS": "gemini,deepseek,groq",
+    "AI_PROVIDERS": "gemini",
     // Neon project shown on /admin/usage (an id, not a secret).
     "NEON_PROJECT_ID": "withered-queen-85506880"
   },

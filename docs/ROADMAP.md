@@ -73,7 +73,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
   - AI checking of written answers in platform exams is free, with a monthly cap per user.
   - AI checking of self-practice or uploaded answers is premium.
   - When the AI budget runs out, answers go to the teacher review queue; results are never blocked.
-- **AI:** everything that works without an LLM is free; LLM features are premium — except comment translation, which stays free (click to translate, Workers AI backup). Providers: Gemini → DeepSeek → Groq. No personal data goes to AI providers.
+- **AI:** everything that works without an LLM is free; LLM features are premium — except comment translation, which stays free (click to translate). Providers: Gemini and Cloudflare Workers AI (`lib/ai/tasks.ts`). No personal data goes to AI providers.
 - **Plans:** feature-based entitlements (plans → features → user entitlements, trials, add-ons, credit packs), never a single `is_premium` flag.
 - **Email:** Resend only. Security e-mails go only to staff, and only from a new device. A second provider (AWS SES) can be added later behind `lib/email`.
 - **Reactions:** Facebook-style round coloured SVG icons, never plain emoji.

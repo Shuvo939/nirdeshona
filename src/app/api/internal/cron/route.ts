@@ -1,5 +1,6 @@
 import { runMaintenance } from "@/lib/exam/service";
 import { isInternal, json } from "@/lib/http";
+import { purgeFreeUse } from "@/lib/ai/free-use";
 import { creditUpkeep } from "@/lib/credits";
 import { purgeClearedMemory } from "@/lib/feed/learn";
 import { liveConfig } from "@/lib/help/config";
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
   // AI credits a crashed worker held on to go back; a balance that doesn't match its ledger is logged.
   await finishPurchases().catch((e: unknown) => console.error("[purchases] finish", e));
   const credits = await creditUpkeep().catch((e: unknown) => String(e).slice(0, 200));
+  await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
   return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, credits, disha, dishaWeek, feed });
 }

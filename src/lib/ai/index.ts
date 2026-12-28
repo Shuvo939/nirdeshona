@@ -6,12 +6,16 @@ import { capsFor, chatBody, geminiConfig } from "./body";
 import type { JsonSchema } from "./contract";
 import { rateLimitCooldown } from "./limits";
 import type { Payer } from "./payer";
-import { dhakaMonthStart, estimateCost, isAlwaysOn } from "./prices";
+import { isTask, SAFETY_MODEL, TASKS, type Step } from "./tasks";
+import { isAccountTrouble, isRetired, workersInput, workersText } from "./workers";
+import { dhakaMonthStart, estimateCost, isAlwaysOn, neuronCost } from "./prices";
 
 /*
- * AI provider layer. Grading code calls completeJson() only; which provider answers is
- * configuration (AI_PROVIDERS, default "gemini,deepseek,groq"). A provider that is not
- * configured is skipped; on rate limits (429) or server errors the next one is tried.
+ * AI provider layer. Features call completeJson() only; which model answers which job is in
+ * lib/ai/tasks (Gemini and Cloudflare Workers AI), changed by the owner in Admin → AI tasks.
+ * A model that is not configured or is resting is skipped; when one fails, or its reply fails the
+ * caller's check, the next one is tried. DeepSeek and Groq stay in the code for calls that name
+ * them, and answer nothing unless AI_PROVIDERS lists them.
  *
  * Never send students' personal data here — only the question, rubric and answer text.
  * Note: on Gemini's free tier Google may use the content to improve its products.
@@ -28,11 +32,15 @@ export type AiRequest = {
   model?: string;
   /** What the call is for, in the ai_calls log (grading, translation, autopilot …). */
   feature?: string;
+  /** A fast check of the reply: why it can't be used, or null. One that fails goes to the next model. */
+  accept?: (text: string) => string | null;
+  /** Providers already asked about this. */
+  skip?: string[];
   /** false = don't write ai_calls rows (callers that must not wake the database). */
   log?: boolean;
 };
-export type AiAttempt = { provider: string; model: string; ok: boolean; status: number | null; error: string | null; latencyMs: number; inputTokens?: number; outputTokens?: number; restUntil: Date | null };
-export type AiResponse = { provider: string; model: string; text: string; inputTokens?: number; outputTokens?: number; latencyMs: number; attempts: AiAttempt[] };
+export type AiAttempt = { provider: string; model: string; ok: boolean; status: number | null; error: string | null; latencyMs: number; inputTokens?: number; outputTokens?: number; /** Workers AI is billed in neurons. */ neurons?: number; restUntil: Date | null };
+export type AiResponse = { provider: string; model: string; text: string; inputTokens?: number; outputTokens?: number; neurons?: number; latencyMs: number; attempts: AiAttempt[] };
 
 export class AiError extends Error {
   constructor(
@@ -60,11 +68,11 @@ async function overMonth(feature: string, limit: number): Promise<boolean> {
   if (!month || Date.now() - month.at > 60_000) {
     const [{ db }, { aiCalls }, { and, eq, gte, sum }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema"), import("drizzle-orm")]);
     const rows = await db
-      .select({ model: aiCalls.model, input: sum(aiCalls.inputTokens), output: sum(aiCalls.outputTokens) })
+      .select({ model: aiCalls.model, input: sum(aiCalls.inputTokens), output: sum(aiCalls.outputTokens), neurons: sum(aiCalls.neurons) })
       .from(aiCalls)
       .where(and(eq(aiCalls.payer, "platform"), gte(aiCalls.createdAt, dhakaMonthStart())))
       .groupBy(aiCalls.model);
-    month = { at: Date.now(), usd: rows.reduce((s, r) => s + estimateCost(r.model, Number(r.input ?? 0), Number(r.output ?? 0)), 0) };
+    month = { at: Date.now(), usd: rows.reduce((s, r) => s + (r.neurons ? neuronCost(Number(r.neurons)) : estimateCost(r.model, Number(r.input ?? 0), Number(r.output ?? 0))), 0) };
   }
   return month.usd >= limit;
 }
@@ -89,6 +97,8 @@ async function overBudget(feature: string): Promise<boolean> {
   }
 }
 
+const DAY = 86_400_000;
+
 type Provider = { name: string; configured(): boolean; model(): string; call(req: AiRequest): Promise<Omit<AiResponse, "provider" | "latencyMs" | "attempts">> };
 
 function classify(status: number, body: string, retryAfter?: string | null): AiError {
@@ -96,9 +106,12 @@ function classify(status: number, body: string, retryAfter?: string | null): AiE
   return new AiError(`HTTP ${status}: ${body.slice(0, 300)}`, status === 429 || status >= 500, cooldown, status);
 }
 
+const timeoutOf = (req: AiRequest) => AbortSignal.timeout(isTask(req.feature) ? TASKS[req.feature].timeoutMs : 120_000);
+
 /** Send with the schema; a model that refuses it (400) gets the same request without. */
 async function send(url: string, headers: Record<string, string>, req: AiRequest, body: (req: AiRequest) => unknown): Promise<string> {
-  const post = (r: AiRequest) => fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body(r)) });
+  const signal = timeoutOf(req);
+  const post = (r: AiRequest) => fetch(url, { signal, method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body(r)) });
   let res = await post(req);
   let text = await res.text();
   if (res.status === 400 && req.schema) {
@@ -157,58 +170,119 @@ function openAiCompatible(name: string, defaultBaseUrl: string, keyVar: string, 
   };
 }
 
+/** Chat models on Cloudflare's own Workers AI (the AI binding; production, or a dev server with Cloudflare). */
+const workers: Provider = {
+  name: "workers-ai",
+  configured: () => !!bindings().AI,
+  model: () => TASKS.support.chain[0].model!,
+  async call(req) {
+    const model = req.model ?? this.model();
+    let out: unknown;
+    try {
+      out = await Promise.race([
+        bindings().AI!.run(model, workersInput(model, req)),
+        new Promise((_, no) => timeoutOf(req).addEventListener("abort", () => no(new AiError("took too long", true)), { once: true })),
+      ]);
+    } catch (err) {
+      if (err instanceof AiError) throw err;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (isRetired(null, msg)) throw new AiError(`This model was switched off: ${msg}`, true, DAY, 410);
+      throw new AiError(msg, true, isAccountTrouble(msg) ? 10 * 60_000 : 30_000, /\b429\b|rate limit|capacity/i.test(msg) ? 429 : null);
+    }
+    const r = workersText(out);
+    if (!r.text) throw new AiError(r.cut ? "Only thinking, no answer: cut off at the length limit" : "Empty answer", true);
+    if (r.cut) throw new AiError("The answer was cut off at the length limit", true);
+    return { model, text: r.text, inputTokens: r.inputTokens, outputTokens: r.outputTokens, neurons: r.neurons };
+  },
+};
+
 const PROVIDERS: Record<string, Provider> = {
   gemini,
+  "workers-ai": workers,
   deepseek: openAiCompatible("deepseek", "https://api.deepseek.com", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "deepseek-chat"),
   groq: openAiCompatible("groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY", "GROQ_MODEL", "openai/gpt-oss-120b"),
 };
 
 /** The provider chain in order, for /admin/usage (no keys, just whether one is set). */
 export function providerChain(): { name: string; configured: boolean; model: string }[] {
-  const order = (env("AI_PROVIDERS") ?? "gemini,deepseek,groq").split(",").map((s) => s.trim()).filter((n) => PROVIDERS[n]);
+  const order = (env("AI_PROVIDERS") ?? "gemini").split(",").map((s) => s.trim()).filter((n) => PROVIDERS[n] && n !== "workers-ai");
   const chain = order.map((n) => ({ name: n, configured: PROVIDERS[n].configured(), model: PROVIDERS[n].model() }));
-  return [...chain, { name: "workers-ai", configured: workersAiAvailable(), model: M2M }];
+  return [...chain, { name: "workers-ai", configured: workersAiAvailable(), model: TASKS.support.chain[0].model! }];
 }
 
 export function configuredProviders(): string[] {
-  const order = (env("AI_PROVIDERS") ?? "gemini,deepseek,groq").split(",").map((s) => s.trim());
-  return order.filter((n) => PROVIDERS[n]?.configured());
+  const order = (env("AI_PROVIDERS") ?? "gemini").split(",").map((s) => s.trim());
+  return order.filter((n) => n !== "workers-ai" && PROVIDERS[n]?.configured());
 }
 
+/** Can any model do this job now? (Not whether it is resting.) */
+export const taskReady = (task: keyof typeof TASKS): boolean => TASKS[task].allowed.some((p) => PROVIDERS[p].configured());
+export const workersAiAvailable = () => workers.configured();
+
 /*
- * Providers that just hit a quota or rate limit rest for a while (per Worker isolate), so later
- * requests go straight to the next provider instead of paying for a failing call first.
+ * A model that just hit a limit rests for a while (per Worker isolate), so later requests go
+ * straight to the next one instead of paying for a failing call first. On Workers AI one model's
+ * trouble never stops the others; only trouble with the account rests them all.
  * Only for the platform's own keys: a limit on a person's key must never stop anyone else.
  */
 const resting = new Map<string, number>();
-const isResting = (name: string) => (resting.get(name) ?? 0) > Date.now();
+const restKey = (provider: string, model: string) => (provider === "workers-ai" ? `${provider}:${model}` : provider);
+const isResting = (provider: string, model: string) => Math.max(resting.get(provider) ?? 0, resting.get(restKey(provider, model)) ?? 0) > Date.now();
+function rest(provider: string, model: string, ms: number, error: string): number {
+  const until = Date.now() + ms;
+  resting.set(provider === "workers-ai" && isAccountTrouble(error) && !isRetired(null, error) ? provider : restKey(provider, model), until);
+  return until;
+}
 
-/** Ask for a JSON answer; tries providers in order until one succeeds. */
-export async function completeJson(req: AiRequest, only?: string[]): Promise<AiResponse> {
+/** The models to try for a request, in order. */
+async function stepsFor(req: AiRequest, only?: string[]): Promise<{ provider: string; model: string }[]> {
+  const named = (names: string[]) => names.map((provider) => ({ provider, model: null as string | null }));
+  let steps: { provider: string; model: string | null }[];
+  if (only) steps = named(only);
+  else if (isTask(req.feature)) {
+    // Calls that aren't logged must not wake the database, so not for the owner's choice either.
+    const chain: Step[] = req.log === false ? TASKS[req.feature].chain : await (await import("./task-store")).taskChain(req.feature);
+    // Extra providers the site is set to use come after the job's own.
+    steps = [...chain, ...named(configuredProviders().filter((n) => !chain.some((c) => c.provider === n) && !(n in { gemini: 1 })))];
+  } else steps = named(configuredProviders());
+  return steps.filter((s) => PROVIDERS[s.provider]?.configured() && !req.skip?.includes(s.provider)).map((s) => ({ provider: s.provider, model: req.model ?? s.model ?? PROVIDERS[s.provider].model() }));
+}
+
+/** The request held to its job's ceilings. */
+function within(req: AiRequest): AiRequest {
+  if (!isTask(req.feature)) return req;
+  const t = TASKS[req.feature];
+  if (req.system.length + req.user.length > t.maxInputChars) throw new AiError(`Too long for ${req.feature}: ${req.system.length + req.user.length} characters`, false);
+  return { ...req, maxOutputTokens: Math.min(req.maxOutputTokens ?? 1024, t.maxOutputTokens) };
+}
+
+/** Ask for a JSON answer; tries the job's models in order until one gives a usable reply. */
+export async function completeJson(asked: AiRequest, only?: string[]): Promise<AiResponse> {
+  const req = within(asked);
   if (req.feature && req.log !== false && (await overBudget(req.feature))) throw new AiBudgetError(req.feature);
-  const configured = (only ?? configuredProviders()).filter((n) => PROVIDERS[n]?.configured());
-  if (configured.length === 0) throw new AiError("No AI provider configured (set GEMINI_API_KEY, DEEPSEEK_API_KEY or GROQ_API_KEY)", false);
-  const names = configured.filter((n) => !isResting(n));
-  if (names.length === 0) throw new AiError(`All AI providers are resting after rate limits (${configured.join(", ")})`, true);
+  const all = await stepsFor(req, only);
+  if (all.length === 0) throw new AiError("No AI provider configured (set GEMINI_API_KEY)", false);
+  const steps = all.filter((s) => !isResting(s.provider, s.model));
+  if (steps.length === 0) throw new AiError(`Every model for this is resting after a limit (${all.map((s) => s.model).join(", ")})`, true);
   let last: unknown;
   const attempts: AiAttempt[] = [];
   try {
-    for (const name of names) {
+    for (const { provider, model } of steps) {
       const started = Date.now();
-      const model = req.model ?? PROVIDERS[name].model();
       try {
-        const r = await PROVIDERS[name].call(req);
+        const r = await PROVIDERS[provider].call({ ...req, model });
         const latencyMs = Date.now() - started;
-        attempts.push({ provider: name, model: r.model || model, ok: true, status: null, error: null, latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, restUntil: null });
-        return { ...r, provider: name, latencyMs, attempts };
+        const bad = req.accept?.(r.text) ?? null;
+        attempts.push({ provider, model: r.model || model, ok: !bad, status: null, error: bad && `Failed the check: ${bad}`.slice(0, 300), latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, neurons: r.neurons, restUntil: null });
+        if (!bad) return { ...r, provider, latencyMs, attempts };
+        last = new AiError(`${provider}: ${bad}`, true);
       } catch (err) {
         last = err;
         const msg = err instanceof Error ? err.message : String(err);
-        console.warn(`[ai] ${name} failed: ${msg}`);
-        const rest = err instanceof AiError && err.cooldownMs > 0 ? Date.now() + err.cooldownMs : null;
-        if (rest) resting.set(name, rest);
-        attempts.push({ provider: name, model, ok: false, status: err instanceof AiError ? err.status : null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: rest ? new Date(rest) : null });
-        // Bad key or bad request — still try the next provider.
+        console.warn(`[ai] ${model} failed: ${msg}`);
+        const until = err instanceof AiError && err.cooldownMs > 0 ? rest(provider, model, err.cooldownMs, msg) : null;
+        attempts.push({ provider, model, ok: false, status: err instanceof AiError ? err.status : null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: until ? new Date(until) : null });
+        // Bad key or bad request: still try the next one.
       }
     }
     throw last instanceof Error ? last : new AiError(String(last), true);
@@ -235,6 +309,7 @@ export async function logAiCalls(feature: string, attempts: AiAttempt[], payer: 
         latencyMs: a.latencyMs,
         inputTokens: a.inputTokens ?? null,
         outputTokens: a.outputTokens ?? null,
+        neurons: a.neurons ?? null,
         fallback: fellBack,
         restUntil: a.restUntil,
       })),
@@ -265,7 +340,7 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
   if (req.feature && req.log !== false && (await overBudget(req.feature))) throw new AiBudgetError(req.feature);
   if (!fileReaderConfigured()) throw new AiError("Reading files needs GEMINI_API_KEY", false);
   if (file.data.byteLength > FILE_MAX_BYTES) throw new AiError("The file is too large to read in one request", false);
-  const model = PROVIDERS.gemini.model();
+  const model = (await stepsFor(req).catch(() => [])).find((s) => s.provider === "gemini")?.model ?? PROVIDERS.gemini.model();
   const started = Date.now();
   const attempts: AiAttempt[] = [];
   try {
@@ -290,42 +365,8 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
   }
 }
 
-/* ---------------------------------------------------------------- translation backup */
-
-const M2M = "@cf/meta/m2m100-1.2b";
-
-/** Cloudflare Workers AI is bound (production Worker); free daily allowance, then it stops. */
-export const workersAiAvailable = () => !!bindings().AI;
-
-/**
- * Plain machine translation through Workers AI (Meta m2m100). Used when no chat model is
- * configured or they are out of quota. Throws when the binding is missing or the call fails.
- */
-export async function workersTranslate(text: string, from: "bn" | "en", to: "bn" | "en", feature = "translation"): Promise<{ provider: string; model: string; text: string }> {
-  const ai = bindings().AI;
-  if (!ai) throw new AiError("Workers AI binding missing", false);
-  if (isResting("workers-ai")) throw new AiError("Workers AI is resting after a failure", true);
-  const started = Date.now();
-  let out: { translated_text?: string };
-  try {
-    out = (await ai.run(M2M, { text, source_lang: from, target_lang: to })) as { translated_text?: string };
-  } catch (err) {
-    // Out of the daily free allowance (or down): leave it alone for a while.
-    const msg = err instanceof Error ? err.message : String(err);
-    const rest = Date.now() + (/neuron|allocation|quota|limit/i.test(msg) ? 60 * 60_000 : 5 * 60_000);
-    resting.set("workers-ai", rest);
-    await logAiCalls(feature, [{ provider: "workers-ai", model: M2M, ok: false, status: null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: new Date(rest) }]);
-    throw new AiError(`Workers AI: ${msg}`, true);
-  }
-  const t = out?.translated_text?.trim();
-  await logAiCalls(feature, [{ provider: "workers-ai", model: M2M, ok: !!t, status: null, error: t ? null : "empty translation", latencyMs: Date.now() - started, restUntil: null }]);
-  if (!t) throw new AiError("Workers AI returned no translation", true);
-  return { provider: "workers-ai", model: M2M, text: t };
-}
-
 /* ---------------------------------------------------------------- content safety (lib/moderation) */
 
-const SAFETY_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 export type SafetyVerdict = { severity: 0 | 1 | 2 | 3; categories: string[] };
 
 function parseJsonObject(out: unknown): Record<string, unknown> | null {
@@ -339,23 +380,26 @@ function parseJsonObject(out: unknown): Record<string, unknown> | null {
   }
 }
 
-async function runSafety(feature: string, input: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+async function runSafety(job: "moderation_text" | "moderation_image", input: Record<string, unknown>, trying?: string): Promise<Record<string, unknown> | null> {
   const ai = bindings().AI;
-  if (!ai || isResting("workers-ai")) return null;
+  if (!ai) return null;
+  const feature = trying ? "ai-test" : job;
+  const model = trying ?? (await stepsFor({ system: "", user: "", feature: job }).catch(() => []))[0]?.model ?? SAFETY_MODEL;
+  if (!trying && isResting("workers-ai", model)) return null;
   const started = Date.now();
   try {
-    const out = await Promise.race([ai.run(SAFETY_MODEL, input), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))]);
+    const out = await Promise.race([ai.run(model, input), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), TASKS[job].timeoutMs))]);
     const parsed = parseJsonObject(out);
-    const usage = (out as { usage?: { prompt_tokens?: number; completion_tokens?: number } })?.usage;
+    const usage = (out as { usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } })?.usage;
     await logAiCalls(feature, [
-      { provider: "workers-ai", model: SAFETY_MODEL, ok: !!parsed, status: null, error: parsed ? null : "unreadable answer", latencyMs: Date.now() - started, inputTokens: usage?.prompt_tokens, outputTokens: usage?.completion_tokens, restUntil: null },
+      { provider: "workers-ai", model, ok: !!parsed, status: null, error: parsed ? null : "unreadable answer", latencyMs: Date.now() - started, inputTokens: usage?.prompt_tokens, outputTokens: usage?.completion_tokens, neurons: usage?.neurons, restUntil: null },
     ]);
     return parsed;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const rest = Date.now() + (/neuron|allocation|quota|limit/i.test(msg) ? 60 * 60_000 : 2 * 60_000);
-    if (msg !== "timeout") resting.set("workers-ai", rest);
-    await logAiCalls(feature, [{ provider: "workers-ai", model: SAFETY_MODEL, ok: false, status: null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: new Date(rest) }]);
+    const status = isRetired(null, msg) ? 410 : null;
+    const until = msg === "timeout" ? null : rest("workers-ai", model, status === 410 ? DAY : isAccountTrouble(msg) ? 10 * 60_000 : 2 * 60_000, msg);
+    await logAiCalls(feature, [{ provider: "workers-ai", model, ok: false, status, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: until ? new Date(until) : null }]);
     return null;
   }
 }
@@ -366,7 +410,7 @@ const SAFETY_CATS = ["abuse", "sexual", "hate", "threat", "selfharm", "drugs", "
  * Second opinion on borderline public writing (Bangla, Banglish or English), on Cloudflare's own
  * Workers AI. The caller removes phone numbers and e-mails first. null = no answer (rules decide).
  */
-export async function aiTextSafety(text: string): Promise<SafetyVerdict | null> {
+export async function aiTextSafety(text: string, trying?: string): Promise<SafetyVerdict | null> {
   const system =
     "You moderate a Bangladeshi education community. People write in Bangla, Banglish (Bangla in Latin letters) and English; many are students. " +
     'Classify the user text. Reply with JSON only: {"severity":0|1|2|3,"categories":[...]}. Categories: ' +
@@ -380,7 +424,7 @@ export async function aiTextSafety(text: string): Promise<SafetyVerdict | null> 
     ],
     max_tokens: 60,
     temperature: 0,
-  });
+  }, trying);
   if (!r) return null;
   const severity = Math.max(0, Math.min(3, Math.round(Number(r.severity) || 0))) as SafetyVerdict["severity"];
   const categories = (Array.isArray(r.categories) ? r.categories : []).map(String).filter((c) => SAFETY_CATS.includes(c));
@@ -388,7 +432,7 @@ export async function aiTextSafety(text: string): Promise<SafetyVerdict | null> 
 }
 
 /** Image check for member uploads: "block" (nudity, sexual, gore, hate symbols), "review" (borderline) or "ok". null = no answer. */
-export async function aiImageSafety(bytes: ArrayBuffer, mime: string): Promise<{ verdict: "ok" | "review" | "block"; categories: string[] } | null> {
+export async function aiImageSafety(bytes: ArrayBuffer, mime: string, trying?: string): Promise<{ verdict: "ok" | "review" | "block"; categories: string[] } | null> {
   const u8 = new Uint8Array(bytes);
   let bin = "";
   for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
@@ -408,7 +452,7 @@ export async function aiImageSafety(bytes: ArrayBuffer, mime: string): Promise<{
     ],
     max_tokens: 60,
     temperature: 0,
-  });
+  }, trying);
   if (!r) return null;
   const v = String(r.verdict);
   const verdict = v === "block" || v === "review" ? v : "ok";

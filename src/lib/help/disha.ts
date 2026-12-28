@@ -1,5 +1,6 @@
 import "server-only";
 
+import { freeTurn, type Person } from "@/lib/ai/free-use";
 import type { RunStep } from "@/lib/ai/run";
 import { creditPriceList } from "@/lib/credits";
 import { rateLimited } from "@/lib/edge";
@@ -13,7 +14,7 @@ import { askTutor, type TutorSource } from "@/lib/tutor";
 import { agentReply, type AgentReply, type AgentTurn, type Viewer } from "./agent";
 import { detectLang, isFollowUp, meaningfulTerms, type Lang } from "./agent-core";
 import { closedFor, mannerNote, ruleFor, type Behaviour } from "./behaviour-rules";
-import { chatIntent } from "./chat";
+import { chatIntent, chatReply } from "./chat";
 import { chatSubject } from "./chat-subject";
 import { liveConfig } from "./config";
 import { followUps, freshOnly } from "./ask";
@@ -34,7 +35,7 @@ import { pageKind } from "./starters";
  */
 export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
 export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer takes, once one was given. */ cost?: number; error?: DishaError };
-export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; /** Told what the AI teacher is doing meanwhile. */ onStep?: (s: RunStep) => void; stopped?: AbortSignal; /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest };
+export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; /** Told what the AI teacher is doing meanwhile. */ onStep?: (s: RunStep) => void; stopped?: AbortSignal; /** Who is asking, to count the free AI answers of a day. */ person?: Person; /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest };
 /** A question tried in the admin: as whom, with which behaviour (the live one when left out), and whether AI is really asked. */
 export type DishaTest = { plan: "guest" | "free" | "pro"; behaviour?: Behaviour; noAi?: boolean };
 
@@ -44,6 +45,11 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const t0 = Date.now();
   const { behaviour, version, settings } = await liveConfig();
   const lang = langOf(input);
+  // Someone in danger is answered first of all: before a closed Disha, a lesson's teacher or any limit.
+  if (!input.dry && chatIntent(input.message) === "care") {
+    const care = { lang, ...chatReply("care", input.message, lang), source: "chat" as const };
+    return { ...care, ref: countReply(care, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 }) };
+  }
   // Closed for now, on this page or to guests: said, not counted. A test asks anyway.
   const closed = input.dry ? null : closedFor(settings, pageKind(input.path ?? ""), !!input.viewer, lang);
   if (closed) return { lang, text: closed.text, suggestions: [], source: "handoff", handoff: closed.why === "off", login: closed.why === "guest" };
@@ -69,7 +75,7 @@ async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaRep
   const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
   const here = place.kind !== "page" && aboutHere(message);
   const teach = () => teacher(input, place, here || direct, manner);
-  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach, dry: !!input.dry, tune: { manner, noAi: input.dry?.noAi, plan: input.dry?.plan === "pro" ? "pro" : undefined } });
+  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach, dry: !!input.dry, tune: { manner, free: input.dry || !input.person ? undefined : freeTurn(input.person, "help"), noAi: input.dry?.noAi, plan: input.dry?.plan === "pro" ? "pro" : undefined } });
   return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
 }
 

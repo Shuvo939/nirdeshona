@@ -16,7 +16,7 @@ continues from the first step that is not done.
 | 4g | A feed, home and lists that fit each reader; 7-day trial (new requests, 27 Dec) | done |
 | 4h | The blog among all posts; the feed learns words, searches and the profile (new request, 27 Dec) | done |
 | 6 | "More practice": the hub, shared frame, history, text from photos, written-answer check, quiz maker (6a, done), PDF (6b, done), coach and planner (6c, done), practice and saved questions (6d, done), results (6e, done), Disha (6f, done) | done |
-| 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
+| 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | done |
 | 8 | Cost per call, tokens, alerts, the AI cost page | to do |
 | 9 | One's own AI | to do |
 | 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |
@@ -71,3 +71,7 @@ continues from the first step that is not done.
 - Make the GitHub repository private (planned, not done by Claude).
 - **Pro doesn't open Pro courses or remove ads yet.** The Pro plans have no row for `courses.pro` and `ads.free` in the database, so
   both are off, although `/pricing` promises every course. Turn them on in Admin → Plans if that is what you want.
+- **Step 7.** `gpt-oss-20b` passed on our 50 samples for help about the site (95–100%, nothing invented) and for comment translation, so it does both.
+  It states wrong general facts (the length of the Liberation War, three different ways), and so did the 120b model, so Disha's everyday talk and
+  general knowledge (`chat`) stays with Gemini. m2m100 is gone; its translations are made again when next asked for. The care answer for someone in
+  distress now also knows more ways of saying it, and comes before everything else.

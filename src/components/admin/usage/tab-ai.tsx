@@ -3,11 +3,15 @@ import { AlertTriangle, Bot, CircleDollarSign, Gauge, Layers, Link2, ShieldCheck
 import { aiUsage } from "@/lib/admin/ai-usage";
 import { aiCost, AI_PRICES } from "@/lib/admin/pricing";
 import { providerChain } from "@/lib/ai";
+import { TASKS } from "@/lib/ai/tasks";
+import { neuronCost } from "@/lib/ai/prices";
 import { cn } from "@/lib/utils";
 
 import { ago, Badge, Kpi, nf, nowMs, Panel, usd, when } from "./parts";
 
-const FEATURE: Record<string, string> = { grading: "Answer grading", translation: "Comment translation", autopilot: "Database autopilot", other: "Other" };
+const FEATURE: Record<string, string> = { ...Object.fromEntries(Object.entries(TASKS).map(([k, t]) => [k, t.label])), "ai-test": "Trying a model", other: "Other" };
+/** Workers AI is billed by neurons, the others by tokens. */
+const costOf = (p: { provider: string; inputTokens: number; outputTokens: number; neurons: number }) => (p.neurons ? neuronCost(p.neurons) : aiCost(p.provider, p.inputTokens, p.outputTokens));
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 const ms = (v: number | null) => (v == null ? "—" : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v} ms`);
 
@@ -21,7 +25,7 @@ export async function AiTab() {
   const rescued = a.providers.reduce((s, p) => s + p.rescued, 0);
   const limited = a.providers.reduce((s, p) => s + p.rateLimited, 0);
   const tokens = a.providers.reduce((s, p) => s + p.inputTokens + p.outputTokens, 0);
-  const cost = a.providers.reduce((s, p) => s + aiCost(p.provider, p.inputTokens, p.outputTokens), 0);
+  const cost = a.providers.reduce((s, p) => s + costOf(p), 0);
   const byName = new Map(a.providers.map((p) => [p.provider, p]));
   const now = nowMs();
   const maxDay = Math.max(1, ...a.days.map((d) => d.ok + d.failed));
@@ -56,7 +60,7 @@ export async function AiTab() {
                 <p className="truncate font-mono text-xs text-muted-foreground" title={c.model}>
                   {c.model}
                 </p>
-                {c.name === "workers-ai" && <p className="text-xs text-muted-foreground">Backup for comment translation only.</p>}
+                {c.name === "workers-ai" && <p className="text-xs text-muted-foreground">Help, comment translation and safety.</p>}
                 {resting && <p className="text-xs text-warning">Quota hit · rests until {when(p!.restUntil)}</p>}
                 <dl className="grid grid-cols-3 gap-1 text-center text-xs">
                   <div className="rounded-xl bg-muted py-1.5">
@@ -165,8 +169,9 @@ export async function AiTab() {
                       <td className="px-1 py-1.5 text-right tabular-nums">{ms(p.p95Ms)}</td>
                       <td className="px-1 py-1.5 text-right tabular-nums">
                         {nf.format(p.inputTokens)} / {nf.format(p.outputTokens)}
+                        {p.neurons > 0 && <span className="block text-xs text-muted-foreground">{nf.format(Math.round(p.neurons))} neurons</span>}
                       </td>
-                      <td className="px-1 py-1.5 text-right tabular-nums">{usd(aiCost(p.provider, p.inputTokens, p.outputTokens))}</td>
+                      <td className="px-1 py-1.5 text-right tabular-nums">{usd(costOf(p))}</td>
                     </tr>
                   ))}
                 </tbody>

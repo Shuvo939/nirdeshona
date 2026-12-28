@@ -35,9 +35,15 @@ export default async function DishaSettingsPage({ params }: PageProps<"/[lang]/a
               </li>
               <li>
                 <Link href={`/${lang}/admin/settings`} className="font-semibold underline">
-                  Settings, AI budget
+                  Settings, Free AI use
                 </Link>
-                : the most calls Disha may make in a day
+                : how many AI answers one person gets in a day
+              </li>
+              <li>
+                <Link href={`/${lang}/admin/ai`} className="font-semibold underline">
+                  AI tasks
+                </Link>
+                : which model answers
               </li>
               <li>
                 <Link href={`/${lang}/admin/plans`} className="font-semibold underline">

@@ -37,6 +37,12 @@ const LIMITS = {
   "starter.batch": { group: "Starter bank", label: "Questions per starter job", help: "", min: 5, max: 100, def: 20 },
   "ai.monthUsd": { group: "AI budget", label: "AI spending limit per month, whole site", help: "0 = off. When on, AI tools pause for the rest of the month (Dhaka time) once the estimated cost reaches it. Exam marking and safety checks never pause.", min: 0, max: 100_000, def: 0, unit: "US$" },
   "ai.usdTaka": { group: "AI budget", label: "Taka per US dollar", help: "For AI cost shown in taka in the admin.", min: 50, max: 500, def: 123 },
+  "free.help.guest": { group: "Free AI use", label: "Disha help answers per guest per day", help: "AI answers only; what Disha already knows is never counted. Over it, Disha answers without AI and offers the help form. 0 = no AI for guests.", min: 0, max: 10_000, def: 15 },
+  "free.help.free": { group: "Free AI use", label: "Disha help answers per free member per day", help: "", min: 0, max: 10_000, def: 40 },
+  "free.help.pro": { group: "Free AI use", label: "Disha help answers per paid member per day", help: "", min: 0, max: 10_000, def: 100 },
+  "free.translation.guest": { group: "Free AI use", label: "New comment translations per guest per day", help: "One already made is free for everyone and never counted.", min: 0, max: 10_000, def: 20 },
+  "free.translation.free": { group: "Free AI use", label: "New comment translations per free member per day", help: "", min: 0, max: 10_000, def: 50 },
+  "free.translation.pro": { group: "Free AI use", label: "New comment translations per paid member per day", help: "", min: 0, max: 10_000, def: 100 },
   "ai.checks": { group: "AI answers", label: "Check AI answers before showing them", help: "1 = PDF assistant, tutors, summary, quiz, coach and written-answer replies are checked by code (pages, sources, language, made-up numbers); one that fails is asked for once more, and never shown if it fails again. Adds up to one AI call. 0 = off.", min: 0, max: 1, def: 0 },
   "grading.v2": { group: "AI answers", label: "Mark written answers by checks (grade-v2)", help: "1 = the AI only says which approved checks an answer meets, and code adds the marks. Needs a fixed model in GRADING_MODEL and approved checks on the question; every other answer is marked the old way. 0 = off.", min: 0, max: 1, def: 0 },
   "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
@@ -69,7 +75,7 @@ export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translatio
 export type AiBudgetFeature = (typeof AI_BUDGET_FEATURES)[number];
 const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   grading: { label: "Answer grading calls per day", help: "Over the cap, written answers go to a teacher instead." },
-  translation: { label: "Comment translation calls per day", help: "Over the cap, the free Workers AI backup translates instead." },
+  translation: { label: "Comment translation calls per day", help: "Over the cap, comments stay as they were written." },
   "article-translation": { label: "Blog post translation calls per day", help: "Editors' one-click translations." },
   qgen: { label: "Question factory calls per day", help: "AI question writing and checking (about 2 calls per 5 questions). Over the cap, running jobs stop and can be resumed the next day." },
   tutor: { label: "AI tutor calls per day", help: "Study questions from signed-in members (each person also has a daily quota from their plan, feature ai.tutor). Over the cap the tutor says it is busy until tomorrow." },
