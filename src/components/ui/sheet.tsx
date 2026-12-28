@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 
 const noop = () => () => {};
 let locks = 0;
+// Open layers, the newest last: only that one answers Escape and keeps the focus.
+const layers: object[] = [];
 
 function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.RefObject<HTMLDivElement | null>) {
   // The latest onClose, read at key time. Parents pass a new function on every render; if it were
@@ -26,7 +28,10 @@ function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.Re
   useEffect(() => {
     if (!open) return;
     const prevFocus = document.activeElement as HTMLElement | null;
+    const me = {};
+    layers.push(me);
     const onKey = (e: KeyboardEvent) => {
+      if (layers.at(-1) !== me) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         closeRef.current();
@@ -55,6 +60,7 @@ function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.Re
     requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }));
     return () => {
       document.removeEventListener("keydown", onKey);
+      layers.splice(layers.indexOf(me), 1);
       if (--locks === 0) {
         document.body.style.overflow = "";
         document.body.style.paddingRight = "";

@@ -12,6 +12,7 @@ import { toast } from "@/components/community/toast";
 import { PostDialog } from "@/components/feed/post-dialog";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { Locale } from "@/lib/i18n/config";
+import { QUOTE_FOR_POST } from "@/lib/quotes/embed";
 import { cn, href } from "@/lib/utils";
 
 export type PostComposerLabels = {
@@ -60,7 +61,13 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
     if (!user || opened.current || new URLSearchParams(location.search).get("post") !== "1") return;
     opened.current = true;
     history.replaceState(history.state, "", location.pathname);
-    queueMicrotask(begin);
+    // A quote the reader wants to write about waits here (components/quotes/quote-menu.tsx).
+    const quote = sessionStorage.getItem(QUOTE_FOR_POST);
+    sessionStorage.removeItem(QUOTE_FOR_POST);
+    queueMicrotask(() => {
+      if (quote) setBody(`${quote}\n\n`);
+      begin();
+    });
   });
   const submit = () =>
     to &&

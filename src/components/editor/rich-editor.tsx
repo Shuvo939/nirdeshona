@@ -32,6 +32,7 @@ import {
   Palette,
   Pilcrow,
   Plus,
+  MessageSquareQuote,
   Quote,
   Redo2,
   RemoveFormatting,
@@ -57,6 +58,7 @@ import { MathTex } from "@/components/content/math";
 
 import { editorExtensions, fitPastedTables, MathBlock, MathInline, tidyMarkdown } from "./extensions";
 
+const QuotePicker = dynamic(() => import("@/components/quotes/quote-picker").then((m) => m.QuotePicker), { ssr: false });
 const EquationDialog = dynamic(() => import("./equation-dialog").then((m) => m.EquationDialog), { ssr: false });
 
 /** Asks the editor to open the equation editor for an existing maths node (its position). */
@@ -97,7 +99,7 @@ const L = {
     rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right", delRow: "Delete row", delCol: "Delete column", delTable: "Delete table",
     slashEmpty: "No matching block", slashHint: "Type / for blocks", math: "Equation",
     style: "Text style", color: "Colour", textColor: "Text colour", highlight: "Highlight", none: "None", clear: "Clear formatting", lists: "Lists", insert: "Insert",
-    indent: "Indent", outdent: "Outdent",
+    indent: "Indent", outdent: "Outdent", saying: "Quote from the quotes pages",
     pending: "Pictures upload when you save",
     alt: "Picture description", altPh: "What the picture shows (for readers who can't see it)", delImage: "Remove picture", replaceImage: "Change picture",
     upType: "This kind of picture can't be used — choose a JPG, PNG or WebP.", upLarge: "The picture is too large (up to 5 MB).", upStore: "Pictures can't be saved right now. Please try again in a moment.", upFail: "The picture didn't upload. Please try again.",
@@ -111,7 +113,7 @@ const L = {
     rowAbove: "উপরে সারি", rowBelow: "নিচে সারি", colLeft: "বাঁয়ে কলাম", colRight: "ডানে কলাম", delRow: "সারি মুছুন", delCol: "কলাম মুছুন", delTable: "টেবিল মুছুন",
     slashEmpty: "মেলে এমন কিছু নেই", slashHint: "ব্লক যোগ করতে / লিখুন", math: "সমীকরণ",
     style: "লেখার ধরন", color: "রং", textColor: "লেখার রং", highlight: "হাইলাইট", none: "কোনোটি না", clear: "ফরম্যাট মুছুন", lists: "তালিকা", insert: "যোগ করুন",
-    indent: "ভেতরে সরান", outdent: "বাইরে সরান",
+    indent: "ভেতরে সরান", outdent: "বাইরে সরান", saying: "বাণী থেকে",
     pending: "সেভ বা জমা দিলে ছবি আপলোড হবে",
     alt: "ছবির বর্ণনা", altPh: "ছবিতে কী আছে (যাঁরা দেখতে পান না তাঁদের জন্য)", delImage: "ছবি সরান", replaceImage: "ছবি বদলান",
     upType: "এই ধরনের ছবি দেওয়া যায় না — JPG, PNG বা WebP দিন।", upLarge: "ছবিটা অনেক বড় (৫ MB পর্যন্ত)।", upStore: "এখন ছবি রাখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।", upFail: "ছবি আপলোড হয়নি, আবার চেষ্টা করুন।",
@@ -310,6 +312,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
   const [source, setSource] = useState(false);
   const [full, setFull] = useState(false);
   // The equation editor: a new equation (pos null) or the maths node at `pos`.
+  const [quoting, setQuoting] = useState(false);
   const [math, setMath] = useState<{ pos: number | null; tex: string; display: boolean } | null>(null);
   const [busy, setBusy] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
@@ -691,6 +694,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
             {(close) => (
               <>
                 <Item icon={ImagePlus} label={t.image} onClick={() => { file.current?.click(); close(); }} />
+                <Item icon={MessageSquareQuote} label={t.saying} onClick={() => { setQuoting(true); close(); }} />
                 <Item icon={Table2} label={t.table} onClick={() => { ed?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); close(); }} />
                 <Item icon={CodeSquare} label={t.codeBlock} active={st?.codeBlock} onClick={() => { ed?.chain().focus().toggleCodeBlock().run(); close(); }} />
                 <Item icon={Minus} label={t.rule} onClick={() => { ed?.chain().focus().setHorizontalRule().run(); close(); }} />
@@ -710,6 +714,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
         </div>
       </div>
 
+      {quoting && ed && <QuotePicker lang={locale} onClose={() => setQuoting(false)} onPick={(md) => ed.chain().focus().insertContent(md, { contentType: "markdown" }).run()} />}
       {math && ed && (
         <EquationDialog
           lang={locale}

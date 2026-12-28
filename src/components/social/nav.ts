@@ -23,6 +23,7 @@ const QUOTE_TABS: SocialTab[] = [
   { key: "quoteAuthors", href: "/quotes/authors", match: under("/quotes/authors") },
   { key: "quoteSets", href: "/quotes/collections", match: under("/quotes/collections") },
   { key: "quotesHome", href: "/quotes", match: under("/quotes/daily") },
+  { key: "quotesHome", href: "/quotes", match: under("/quotes/quiz") },
   // Topics and single quotes belong to "all quotes".
   { key: "quotesAll", href: "/quotes/all", match: under("/quotes") },
 ];

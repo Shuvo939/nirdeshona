@@ -130,3 +130,60 @@ test.describe("a reader's own part", () => {
     await expect(page.getByText("আর পাঠাব না")).toBeVisible();
   });
 });
+
+test("a picture is made from a quote: design and size change it, and it is saved", async ({ page }) => {
+  await page.goto("/bn/quotes/all");
+  await page.locator("[data-quotes-feed]").getByRole("button", { name: "আরও", exact: true }).first().click();
+  await page.locator("[data-quote-menu]").getByRole("button", { name: "ছবি বানান" }).click();
+  const picture = page.locator("canvas[data-quote-picture][data-ready]");
+  await expect(picture).toHaveJSProperty("height", 1350);
+  await page.getByRole("button", { name: "স্টোরি" }).click();
+  await expect(picture).toHaveJSProperty("height", 1920);
+  await page.getByRole("button", { name: "নকশি কাঁথা" }).click();
+  await page.getByRole("button", { name: "হাতের লেখা" }).click();
+  const file = page.waitForEvent("download");
+  await page.getByRole("button", { name: "ছবি নামান" }).click();
+  expect((await file).suggestedFilename()).toMatch(/^nirdeshona-quote-.*-story\.png$/);
+});
+
+test("the full screen goes from quote to quote with the arrow keys and closes with Escape", async ({ page }) => {
+  await page.goto("/bn/quotes/all");
+  await page.locator("[data-quotes-feed]").getByRole("button", { name: "পুরো পর্দায় দেখুন", exact: true }).click();
+  const list = page.locator("[data-quote-full]");
+  await expect(list).toBeVisible();
+  const words = () => list.locator('section[aria-hidden="false"] blockquote').textContent();
+  const first = await words();
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(words).not.toBe(first);
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+});
+
+test("whose words: the source shows after an answer, the result at the end", async ({ page }) => {
+  const items = ["Aesop", "Homer", "Hafez", "Plato"].map((author, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, text: `Words ${i}`, author, authorSlug: null, source: `Book ${i}`, categorySlug: null, locale: "en" }));
+  await page.route("**/api/quotes/quiz?*", (r) => r.fulfill({ json: { items } }));
+  await page.goto("/en/quotes/quiz");
+  const quiz = page.locator("[data-quiz]");
+  for (let i = 0; i < 4; i++) {
+    const n = Number((await quiz.locator("p[lang]").textContent())!.slice(-1));
+    await expect(quiz.getByText(`Book ${n}`)).toHaveCount(0);
+    await quiz.getByRole("button", { name: items[i ? n : (n + 1) % 4].author }).click();
+    await expect(quiz.getByText(`Book ${n}`)).toBeVisible();
+    await quiz.getByRole("button", { name: /^(Next|Result)$/ }).click();
+  }
+  await expect(page.locator("[data-quiz-done]")).toContainText("3 of 4");
+});
+
+test.describe("a quote in a post", () => {
+  test.use({ storageState: authFile("student") });
+  test("waits in the post box, and another can be found from there", async ({ page }) => {
+    await page.goto("/bn/quotes/all");
+    await page.locator("[data-quotes-feed]").getByRole("button", { name: "আরও", exact: true }).first().click();
+    await page.locator("[data-quote-menu]").getByRole("button", { name: "পোস্টে লিখুন" }).click();
+    const box = page.getByRole("dialog");
+    await expect(box.locator('blockquote a[href*="/quotes/"]')).toHaveCount(1);
+    await box.getByRole("button", { name: "বাণী যোগ করুন" }).click();
+    await page.locator("[data-quote-picker] button").nth(1).click();
+    await expect(box.locator('blockquote a[href*="/quotes/"]')).toHaveCount(2);
+  });
+});

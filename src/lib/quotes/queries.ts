@@ -213,6 +213,18 @@ export async function followAuthor(userId: string, slug: string, on: boolean): P
   return n;
 }
 
+/** Quotes with a checked source for "Whose words?" (lib/quotes/quiz.ts), the page's language first. */
+export async function quizPool(locale: Locale, limit = 160) {
+  return db
+    .select({ id: quotes.id, text: quotes.text, author: nameIn(locale), authorSlug: people.slug, source: quotes.source, categorySlug: categories.slug, locale: quotes.locale })
+    .from(quotes)
+    .leftJoin(categories, eq(categories.id, quotes.categoryId))
+    .innerJoin(people, eq(people.id, quotes.authorId))
+    .where(and(shown, eq(quotes.sourceState, "checked")))
+    .orderBy(ownFirst(locale), sql`random()`)
+    .limit(limit);
+}
+
 /** Which of these quotes the reader liked or saved. */
 export async function viewerQuoteState(userId: string, ids: string[]) {
   if (ids.length === 0) return { liked: [] as string[], saved: [] as string[], mine: {} as Record<string, Reaction> };

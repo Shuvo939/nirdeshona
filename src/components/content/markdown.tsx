@@ -13,6 +13,7 @@ import { colorClass, parseColorHref } from "@/lib/content/colors";
 import { remarkGaps } from "@/lib/content/remark-gaps";
 import { remarkBr, tidyMarkdown } from "@/lib/content/tidy-md";
 import { slugger } from "@/lib/content/toc";
+import { isQuoteAddress } from "@/lib/quotes/embed";
 import { EMBED_LINE } from "@/lib/exercises/embed";
 import type { ExercisePayload, Kind } from "@/lib/exercises/model";
 import { QUIZ_LINE, type QuizPayload } from "@/lib/quiz/syntax";
@@ -26,6 +27,16 @@ function textOf(node: ReactNode): string {
   return Children.toArray(node)
     .map((c) => (typeof c === "string" || typeof c === "number" ? String(c) : isValidElement<{ children?: ReactNode }>(c) ? textOf(c.props.children) : ""))
     .join("");
+}
+
+/** The address of the quote a block quote ends with (lib/quotes/embed.ts), if it is one of ours. */
+function quoteIn(node: ReactNode): string | null {
+  let found: string | null = null;
+  for (const c of Children.toArray(node)) {
+    if (!isValidElement<{ href?: string; children?: ReactNode }>(c)) continue;
+    found = isQuoteAddress(c.props.href) ? c.props.href : (quoteIn(c.props.children) ?? found);
+  }
+  return found;
 }
 
 export type EmbedContext = {
@@ -83,6 +94,7 @@ export function Markdown({ children, className, embeds, math = false }: { childr
       }
       return <pre>{c}</pre>;
     },
+    blockquote: ({ children: c }) => (quoteIn(c) ? <blockquote className="nd-quote-card">{c}</blockquote> : <blockquote>{c}</blockquote>),
     // Full-width table inside a scroll box: wide tables scroll sideways on phones, narrow ones fill the column.
     table: ({ children: c }) => (
       <div className="nd-table">

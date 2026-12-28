@@ -101,4 +101,27 @@ describe.runIf(process.env.ITEST)("quotes: reactions, collections, sending in, t
     const { browseQuotes } = await import("./queries");
     expect((await browseQuotes({ locale: "bn", sort: "latest", author: "পরীক্ষা লেখক", limit: 10 })).find((q) => q.id === ids[1])?.comments).toBe(1);
   });
+
+  it("keeps a link picture only for the words it was drawn from", async () => {
+    const P = await import("./share-picture");
+    const S = await import("./queries");
+    const key = `quotes/2026/01/${randomUUID()}.jpg`;
+    await db.insert(s.media).values({ bucket: "public", key, mime: "image/jpeg", size: 1, uploadedBy: me });
+    const q = (await P.missingPictures(500)).find((x) => x.id === ids[0])!;
+    expect(q.unsure).toBe(true);
+    expect(await P.keepPicture(ids[0], "quotes/no-such-file.jpg", q.mark)).toBeNull();
+    await db.update(s.quotes).set({ source: "নতুন উৎস" }).where(eq(s.quotes.id, ids[0]));
+    expect(await P.keepPicture(ids[0], key, q.mark)).toBeNull();
+    const again = (await P.missingPictures(500)).find((x) => x.id === ids[0])!;
+    expect(await P.keepPicture(ids[0], key, again.mark)).toEqual({ category: null });
+    expect((await S.getQuote("bn", ids[0]))?.shareImage).toBe(key);
+    expect((await P.missingPictures(500)).some((x) => x.id === ids[0])).toBe(false);
+    await db.delete(s.media).where(eq(s.media.key, key));
+  });
+
+  it("asks only quotes with a checked source and a known author", async () => {
+    const { quizPool } = await import("./queries");
+    const pool = await quizPool("bn", 500);
+    expect(pool.some((x) => ids.includes(x.id))).toBe(false);
+  });
 });
