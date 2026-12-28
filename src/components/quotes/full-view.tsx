@@ -98,7 +98,7 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
             {/* Only the neighbours are drawn: a long session stays light. */}
             {Math.abs(i - at) < 3 && (
               <figure className="no-scrollbar max-h-full w-full max-w-3xl overflow-y-auto">
-                <blockquote lang={x.locale} className={cn("font-display", x.text.length > 260 ? "text-xl leading-[1.75] sm:text-3xl sm:leading-[1.65]" : x.text.length > 110 ? "text-2xl leading-[1.65] sm:text-4xl sm:leading-[1.55]" : "text-3xl leading-[1.5] sm:text-5xl sm:leading-[1.45]")}>
+                <blockquote lang={x.locale} className={cn("whitespace-pre-line font-display", x.text.length > 260 ? "text-xl leading-[1.75] sm:text-3xl sm:leading-[1.65]" : x.text.length > 110 ? "text-2xl leading-[1.65] sm:text-4xl sm:leading-[1.55]" : "text-3xl leading-[1.5] sm:text-5xl sm:leading-[1.45]")}>
                   {x.text}
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">

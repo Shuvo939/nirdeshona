@@ -279,7 +279,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <p className="flex items-center gap-2 text-sm font-medium text-white/75">
                   <QuoteIcon className="size-4 text-accent" /> {t.home.quoteTitle}
                 </p>
-                <blockquote className="mt-4 font-display text-xl leading-relaxed sm:text-2xl">
+                <blockquote className="mt-4 whitespace-pre-line font-display text-xl leading-relaxed sm:text-2xl">
                   {quote ? quote.text : bn ? "জ্ঞানই শক্তি, আর সঠিক নির্দেশনা সেই শক্তিকে পথ দেখায়।" : "Knowledge is power; good guidance shows it the way."}
                 </blockquote>
               </div>

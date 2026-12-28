@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, gte, ilike, isNotNull, isNull, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { categories, quoteAuthors as people, quoteDays, quotes, quoteTags, sections, users } from "@/lib/db/schema";
@@ -221,6 +221,12 @@ export async function decideSource(id: string, d: { checked: boolean; source: st
     .update(quotes)
     .set({ source: d.source, checkedUrl: d.checkedUrl, staffNote: d.staffNote, shareImage: null, ...(d.checked ? { sourceState: "checked" as const, checkedAt: new Date(), checkedBy: by } : { sourceState: "unsure" as const }) })
     .where(eq(quotes.id, id));
+}
+
+/** Puts drafts on the site, together. Only drafts: nothing archived or waiting for a decision is touched. */
+export async function publishDrafts(ids: string[]): Promise<number> {
+  const done = await db.update(quotes).set({ status: "published" }).where(and(inArray(quotes.id, ids), eq(quotes.status, "draft"), alive)).returning({ id: quotes.id });
+  return done.length;
 }
 
 /* ------------------------------------------------------------------ numbers */

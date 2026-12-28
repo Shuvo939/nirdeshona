@@ -76,7 +76,7 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
             {L.space.name}: {q.author}
           </h1>
           <Quote className="size-10 text-accent/80" aria-hidden />
-          <blockquote lang={q.locale} className={q.text.length > 220 ? "mt-4 font-display text-xl leading-[1.75] sm:text-2xl sm:leading-[1.75]" : "mt-4 font-display text-2xl leading-[1.6] sm:text-[2rem] sm:leading-[1.55]"}>
+          <blockquote lang={q.locale} className={q.text.length > 220 ? "mt-4 whitespace-pre-line font-display text-xl leading-[1.75] sm:text-2xl sm:leading-[1.75]" : "mt-4 whitespace-pre-line font-display text-2xl leading-[1.6] sm:text-[2rem] sm:leading-[1.55]"}>
             {q.text}
           </blockquote>
           <figcaption className="mt-6 flex items-center gap-3">

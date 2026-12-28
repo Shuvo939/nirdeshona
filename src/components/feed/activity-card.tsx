@@ -146,7 +146,7 @@ function Saying({ q, locale, A }: { q: QuoteInfo; locale: Locale; A: ActivityLab
   return (
     <figure ref={box}>
       <Link href={quoteHref(locale, q)} className="block">
-        <blockquote lang={q.locale} className="line-clamp-6 font-display text-[1.15rem] leading-[1.75]">{q.text}</blockquote>
+        <blockquote lang={q.locale} className="line-clamp-6 whitespace-pre-line font-display text-[1.15rem] leading-[1.75]">{q.text}</blockquote>
       </Link>
       <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
         <span className="min-w-0">

@@ -21,6 +21,7 @@ import { COURSES } from "./courses";
 import { EXAMS, type SeedQuestion } from "./exams";
 import { EXERCISES } from "./exercises";
 import { seedQuoteAuthors } from "./quote-authors";
+import { noQuotesYet, reviewFirstQuotes, seedCheckedQuotes } from "./quotes-checked";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { seedBlogBatch } from "./blog/seed-blog";
 import { syncIctCourse } from "./ict-course";
@@ -98,14 +99,15 @@ async function articles(db: DB, authorId: string | null) {
 
 async function quotes(db: DB) {
   let added = 0;
-  for (const q of QUOTES) {
+  // Only into an empty table: a quote staff corrected or removed must not come back.
+  if (await noQuotesYet(db)) for (const q of QUOTES) {
     const ids = await catId(db, "quotes", q.category);
-    const [exists] = await db.select({ id: s.quotes.id }).from(s.quotes).where(eq(s.quotes.text, q.text)).limit(1);
-    if (exists) continue;
     await db.insert(s.quotes).values({ categoryId: ids?.categoryId ?? null, locale: q.locale, text: q.text, author: q.author, source: q.source ?? null, status: "published" });
     added++;
   }
   console.log(`✓ quotes: ${added} new`);
+  await seedCheckedQuotes(db);
+  await reviewFirstQuotes(db);
 }
 
 async function documents(db: DB) {

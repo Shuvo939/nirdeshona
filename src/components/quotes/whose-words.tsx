@@ -106,7 +106,7 @@ export function WhoseWords({ locale, labels: L }: { locale: Locale; labels: Quot
         <span className="text-sm font-semibold tabular-nums text-muted-foreground">{Q.of.replace("{n}", n(at + 1)).replace("{of}", n(quiz.length))}</span>
       </div>
       <Quote className="mt-6 size-9 text-accent/80" aria-hidden />
-      <p lang={quote.locale} className="mt-3 min-h-20 font-display text-xl leading-[1.7] sm:min-h-28 sm:text-2xl sm:leading-[1.65]">{quote.text}</p>
+      <p lang={quote.locale} className="mt-3 min-h-20 whitespace-pre-line font-display text-xl leading-[1.7] sm:min-h-28 sm:text-2xl sm:leading-[1.65]">{quote.text}</p>
       <div role="group" aria-label={Q.title} className="mt-6 grid gap-2.5 sm:grid-cols-2">
         {choices.map((c) => {
           const is = c === quote.author;

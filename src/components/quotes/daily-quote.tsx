@@ -80,7 +80,7 @@ export function DailyQuote({ locale, days, labels }: { locale: Locale; days: { d
         </button>
       </div>
       <Link href={quoteHref(locale, q)} className="relative mt-6 block">
-        <blockquote lang={q.locale} className={long ? "font-display text-xl leading-[1.7] sm:text-2xl sm:leading-[1.7]" : "font-display text-2xl leading-[1.6] sm:text-[2.1rem] sm:leading-[1.55]"}>
+        <blockquote lang={q.locale} className={long ? "whitespace-pre-line font-display text-xl leading-[1.7] sm:text-2xl sm:leading-[1.7]" : "whitespace-pre-line font-display text-2xl leading-[1.6] sm:text-[2.1rem] sm:leading-[1.55]"}>
           “{q.text}”
         </blockquote>
       </Link>
