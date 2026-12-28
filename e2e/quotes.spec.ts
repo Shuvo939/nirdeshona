@@ -51,6 +51,22 @@ test("the language filter keeps one language, and an unverified source says so",
   await expect(feed.locator('blockquote[lang="bn"]')).toHaveCount(0);
 });
 
+test("phones: topics, search and filters in one row, the first quote on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("/bn/quotes/all");
+  const feed = page.locator(main).locator("[data-quotes-feed]");
+  await expect(feed.locator("blockquote").first()).toBeInViewport();
+  await feed.getByRole("button", { name: "ফিল্টার", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "ফিল্টার" });
+  await sheet.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page).toHaveURL(/lang=en/);
+  await sheet.getByRole("button", { name: "বাণী দেখুন" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(feed.locator('blockquote[lang="bn"]')).toHaveCount(0);
+  await feed.getByRole("button", { name: /খুঁজুন/ }).click();
+  await expect(feed.getByRole("searchbox")).toBeFocused();
+});
+
 test("an author's quotes open from the list, and old addresses still answer", async ({ page }) => {
   await page.goto("/bn/quotes/authors");
   const author = page.locator(main).locator('a[href*="/quotes/authors/"]:visible').first();

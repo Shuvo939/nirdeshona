@@ -34,7 +34,7 @@ export function AuthorList({ locale, authors, labels: L }: { locale: Locale; aut
   }, [authors, q, locale, letters]);
   return (
     <div className="flex flex-col gap-3" data-author-list>
-      <label className="flex h-12 items-center gap-2 rounded-full bg-card px-4 shadow-soft focus-within:ring-2 focus-within:ring-foreground/15 max-sm:mx-3">
+      <label className="flex h-12 items-center gap-2 rounded-full bg-card px-4 shadow-soft focus-within:ring-2 focus-within:ring-foreground/15">
         <Search className="size-[18px] shrink-0 text-muted-foreground" />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.findAuthor} aria-label={L.findAuthor} maxLength={80} className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
       </label>

@@ -791,8 +791,11 @@ export function QuotesSkeleton() {
     <SideSkeleton>
       <Status className="flex w-full flex-col gap-2 sm:gap-4">
         <Skeleton className="h-64 w-full rounded-3xl bg-border" />
-        <Skeleton className="h-12 rounded-full bg-card max-sm:mx-3" />
-        <Skeleton className="h-11 w-72 rounded-full max-sm:mx-3" />
+        <div className="flex gap-2 py-1 lg:hidden">
+          {["w-14", "w-20", "flex-1", "w-10", "w-10"].map((w, i) => <Skeleton key={i} className={cn("h-10 rounded-full bg-card", w)} />)}
+        </div>
+        <Skeleton className="h-12 rounded-full bg-card max-lg:hidden" />
+        <Skeleton className="h-11 w-72 rounded-full max-lg:hidden" />
         {times(3, (i) => (
           <div key={i} className="flex flex-col gap-3 rounded-3xl bg-card p-6 shadow-soft">
             <Skeleton className="size-7 rounded-lg" />

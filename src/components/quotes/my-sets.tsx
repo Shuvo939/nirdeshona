@@ -78,7 +78,7 @@ export function SetTiles({ locale, labels: L }: { locale: Locale; labels: QuoteL
     setsChanged();
   }
   return (
-    <section aria-label={L.sets.mine} data-set-tiles className="max-sm:px-3">
+    <section aria-label={L.sets.mine} data-set-tiles>
       <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:gap-3">
         {sets === null
           ? Array.from({ length: 2 }, (_, i) => <li key={i} aria-hidden className={cn(tile, "animate-pulse")} />)

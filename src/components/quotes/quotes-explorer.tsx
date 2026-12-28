@@ -1,12 +1,14 @@
 "use client";
 
-import { Dices, Flame, Loader2, Maximize2, Search, Sparkles, ThumbsUp, X } from "@/components/icons";
+import { CalendarDays, CircleHelp, Dices, Flame, Loader2, Maximize2, Plus, Search, SlidersHorizontal, Sparkles, ThumbsUp, X } from "@/components/icons";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
 import { feedHistory } from "@/lib/blog/history";
-import { cn } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
+import Link from "@/components/ui/link";
+import { Overlay } from "@/components/ui/sheet";
 
 import { QuoteCard } from "./quote-card";
 import type { FullStart } from "./full-view";
@@ -67,6 +69,9 @@ export function QuotesExplorer({
   const [f, setF] = useState<Filters>({ sort: home ? "foryou" : "latest", cat: initialCat, author: null, tag: null, lang: null, q: "" });
   const fRef = useRef(f);
   const [typed, setTyped] = useState("");
+  /** Phones: the search field stands where the topics were; the rest of the filters are in a sheet. */
+  const [seeking, setSeeking] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [items, setItems] = useState(initial);
   const [more, setMore] = useState(initialMore);
   const [busy, setBusy] = useState(false);
@@ -226,82 +231,131 @@ export function QuotesExplorer({
   const authorName = f.author && (authors.find((a) => a.slug === f.author)?.author ?? (items.length > 0 && items.every((x) => x.author === items[0].author) ? items[0].author : f.author));
   const topicName = topics.find((t) => t.slug === f.cat)?.name;
 
+  const sorts = SORTS.filter((x) => x.key !== "foryou" || home);
+  /** Something in the sheet differs from the page as it opens. */
+  const picked = f.sort !== (home && !f.cat && !f.q ? "foryou" : "latest") || !!f.author || !!f.lang;
+  const round = "relative grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground/80 transition hover:bg-muted";
+  const openFull = () => setFull({ items, at: 0, next: (have) => page(f, have) });
+  const field = (
+    <>
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <input
+          type="search"
+          autoFocus={seeking}
+          aria-label={labels.search}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder={labels.search}
+          maxLength={80}
+          className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-20 text-[15px] shadow-soft outline-none transition placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-foreground/20 [&::-webkit-search-cancel-button]:hidden"
+        />
+        <VoiceButton onText={setTyped} className={cn("absolute top-1/2 -translate-y-1/2", typed || seeking ? "right-10" : "right-2")} />
+        {(typed || seeking) && (
+          <button type="button" onClick={() => (setTyped(""), setSeeking(false))} aria-label={labels.clear} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+            <X className="size-4" />
+          </button>
+        )}
+    </>
+  );
   // An author with a handful of quotes needs no search or filters: everything is already in view.
   const bare = !!of && !initialMore && !filtered;
 
   return (
     <div ref={top} className="scroll-mt-24" data-quotes-feed>
-      <div className={cn("min-w-0 max-sm:px-3", bare && "hidden")}>
-        {/* Search */}
-        <label className="relative block">
-          <span className="sr-only">{labels.search}</span>
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input
-            type="search"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder={labels.search}
-            maxLength={80}
-            className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-20 text-[15px] shadow-soft outline-none transition placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-foreground/20 [&::-webkit-search-cancel-button]:hidden"
-          />
-          <VoiceButton onText={setTyped} className={cn("absolute top-1/2 -translate-y-1/2", typed ? "right-10" : "right-2")} />
-          {typed && (
-            <button type="button" onClick={() => setTyped("")} aria-label={labels.clear} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-              <X className="size-4" />
-            </button>
+      <div className={cn("min-w-0", bare && "hidden")}>
+        {/* Phones and tablets: one row, so that the first quote is on the first screen. The rest is in the sheet. */}
+        <div className="flex items-center gap-2 py-1 lg:hidden">
+          {seeking ? (
+            <div className="relative min-w-0 flex-1">
+              {field}
+            </div>
+          ) : (
+            <>
+              <div className="no-scrollbar -ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto pl-4 pr-3 [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]">
+                <button type="button" onClick={() => apply({ cat: null }, { scroll: true })} className={chip(!f.cat)}>
+                  {labels.all}
+                </button>
+                {(of ? [] : topics).map((t) => (
+                  <button key={t.slug} type="button" onClick={() => apply({ cat: f.cat === t.slug ? null : t.slug }, { scroll: true })} className={chip(f.cat === t.slug)}>
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => setSeeking(true)} aria-label={labels.search} className={round}>
+                <Search className="size-[18px]" />
+              </button>
+            </>
           )}
-        </label>
-
-        {/* Order */}
-        <div className="no-scrollbar -mx-3 mt-4 flex items-center justify-between gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-          <div role="tablist" className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
-            {SORTS.filter((s) => s.key !== "foryou" || home).map(({ key, Icon }) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={f.sort === key}
-                onClick={() => (key === "random" || key === "foryou" || f.sort !== key ? apply({ sort: key }) : undefined)}
-                className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", f.sort === key ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
-              >
-                <Icon className="size-4 max-2xl:sm:hidden" /> {labels.sorts[key]}
-              </button>
-            ))}
-          </div>
-          {/* Both languages, the page's own first; one tap keeps only one. */}
-          <div role="group" aria-label={labels.language} className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
-            {([null, "bn", "en"] as const).map((l) => (
-              <button key={l ?? "all"} type="button" aria-pressed={f.lang === l} onClick={() => apply({ lang: l })} className={cn("inline-flex h-9 items-center rounded-full px-3 text-sm font-semibold transition", f.lang === l ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}>
-                {l === "bn" ? "বাংলা" : l === "en" ? "English" : labels.all}
-              </button>
-            ))}
-          </div>
-          <button type="button" disabled={!items.length} onClick={() => setFull({ items, at: 0, next: (have) => page(f, have) })} aria-label={labels.full.title} title={labels.full.title} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
-            <Maximize2 className="size-[18px]" />
+          <button type="button" onClick={() => setSheet(true)} aria-label={labels.filter} aria-haspopup="dialog" className={round}>
+            <SlidersHorizontal className="size-[18px]" />
+            {picked && <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-accent" />}
           </button>
+        </div>
+        <Overlay open={sheet} onClose={() => setSheet(false)} side="bottom" hideFrom="lg" title={labels.filter} closeLabel={labels.close} bodyClassName="flex flex-col gap-5 p-4" footer={
+          <div className="flex gap-2">
+            <button type="button" disabled={!picked} onClick={() => apply({ sort: home ? "foryou" : "latest", author: null, lang: null }, { scroll: true })} className="h-11 flex-1 rounded-full border border-border text-sm font-semibold disabled:opacity-45">
+              {labels.clear}
+            </button>
+            <button type="button" onClick={() => setSheet(false)} className="h-11 flex-1 rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+              {labels.show}
+            </button>
+          </div>
+        }>
+          <Group title={labels.order}>
+            <div role="radiogroup" aria-label={labels.order} className="grid grid-cols-2 gap-2">
+              {sorts.map(({ key, Icon }) => (
+                <button key={key} type="button" role="radio" aria-checked={f.sort === key} onClick={() => (key === "random" || f.sort !== key) && apply({ sort: key }, { scroll: true })} className={cn("flex h-12 items-center gap-2.5 rounded-2xl border px-3.5 text-[15px] font-medium transition", f.sort === key ? "border-foreground bg-foreground/[0.05]" : "border-border text-foreground/80")}>
+                  <Icon className="size-[18px]" /> {labels.sorts[key]}
+                </button>
+              ))}
+            </div>
+          </Group>
+          <Group title={labels.language}>
+            <div role="group" aria-label={labels.language} className="grid grid-cols-3 gap-1 rounded-full bg-foreground/[0.05] p-1"><Languages at={f.lang} onPick={(lang) => apply({ lang })} all={labels.all} className="h-10 w-full justify-center" /></div>
+          </Group>
+          {!of && authors.length > 0 && (
+            <Group title={labels.authors}>
+              <div className="flex flex-wrap gap-2">
+                {authors.map((a) => (
+                  <button key={a.slug} type="button" aria-pressed={f.author === a.slug} onClick={() => apply({ author: f.author === a.slug ? null : a.slug }, { scroll: true })} className={chip(f.author === a.slug)}>
+                    {a.author}
+                  </button>
+                ))}
+              </div>
+            </Group>
+          )}
+          <button type="button" disabled={!items.length} onClick={() => (setSheet(false), openFull())} className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border border-border text-[15px] font-medium disabled:opacity-45">
+            <Maximize2 className="size-[18px]" /> {labels.full.title}
+          </button>
+        </Overlay>
+
+        {/* Computers: the search, then the order and the language. */}
+        <div className="hidden lg:block">
+          <div className="relative">{field}</div>
+          <div className="mt-4 flex items-center justify-between gap-2">
+            <div role="tablist" className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
+              {sorts.map(({ key, Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={f.sort === key}
+                  onClick={() => (key === "random" || key === "foryou" || f.sort !== key ? apply({ sort: key }) : undefined)}
+                  className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", f.sort === key ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+                >
+                  <Icon className="size-4 max-2xl:hidden" /> {labels.sorts[key]}
+                </button>
+              ))}
+            </div>
+            {/* Both languages, the page's own first; one tap keeps only one. */}
+            <div role="group" aria-label={labels.language} className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1"><Languages at={f.lang} onPick={(lang) => apply({ lang })} all={labels.all} className="h-9 px-3" /></div>
+            <button type="button" disabled={!items.length} onClick={openFull} aria-label={labels.full.title} title={labels.full.title} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
+              <Maximize2 className="size-[18px]" />
+            </button>
+          </div>
         </div>
         {full && <FullView start={full} locale={locale} labels={labels} onClose={() => setFull(null)} />}
 
-        {/* Topics (phones and tablets; the side menu has them on computers) and authors (until there is a right column) */}
-        <div className="no-scrollbar -mx-3 mt-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 lg:hidden">
-          <button type="button" onClick={() => apply({ cat: null }, { scroll: true })} className={chip(!f.cat)}>
-            {labels.all}
-          </button>
-          {topics.map((t) => (
-            <button key={t.slug} type="button" onClick={() => apply({ cat: f.cat === t.slug ? null : t.slug }, { scroll: true })} className={chip(f.cat === t.slug)}>
-              {t.name}
-            </button>
-          ))}
-        </div>
-        {!of && authors.length > 0 && (
-          <div className="no-scrollbar -mx-3 mt-2 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 xl:hidden">
-            {authors.map((a) => (
-              <button key={a.slug} type="button" onClick={() => apply({ author: f.author === a.slug ? null : a.slug }, { scroll: true })} className={cn(chip(f.author === a.slug), "h-8 text-[13px]")}>
-                {a.author}
-              </button>
-            ))}
-          </div>
-        )}
 
         {filtered && (
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
@@ -323,7 +377,10 @@ export function QuotesExplorer({
         )}
         <div aria-busy={busy} className={cn(!settled && "guest-only", "mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
           {items.map((q, i) => (
-            <QuoteCard key={q.id} q={q} locale={locale} labels={labels} dark={i % 7 === 3} onTopic={(c) => apply({ cat: c }, { scroll: true })} />
+            <Fragment key={q.id}>
+              <QuoteCard q={q} locale={locale} labels={labels} dark={i % 7 === 3} onTopic={(c) => apply({ cat: c }, { scroll: true })} />
+              {home && !filtered && i === Math.min(1, items.length - 1) && <Places locale={locale} labels={labels} />}
+            </Fragment>
           ))}
         </div>
         {!busy && items.length === 0 && !failed && (
@@ -355,6 +412,41 @@ export function QuotesExplorer({
           )}
         </div>
     </div>
+  );
+}
+
+/** Both languages, or only one. */
+function Languages({ at, onPick, all, className }: { at: Locale | null; onPick: (l: Locale | null) => void; all: string; className: string }) {
+  return ([null, "bn", "en"] as const).map((l) => (
+    <button key={l ?? "all"} type="button" aria-pressed={at === l} onClick={() => onPick(l)} className={cn("inline-flex items-center rounded-full text-sm font-semibold transition", className, at === l ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}>
+      {l === "bn" ? "বাংলা" : l === "en" ? "English" : all}
+    </button>
+  ));
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className="mb-2 font-sans text-sm font-semibold text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Phones and tablets: the other places of the section, in one card between the quotes (computers have them in the side menu). */
+function Places({ locale, labels }: { locale: Locale; labels: QuoteLabels }) {
+  return (
+    <nav aria-label={labels.more} className="grid grid-cols-3 divide-x divide-border rounded-3xl border border-border bg-card py-1 shadow-soft lg:hidden">
+      {[
+        { to: "/quotes/daily", Icon: CalendarDays, text: labels.day.archive },
+        { to: "/quotes/quiz", Icon: CircleHelp, text: labels.quiz.title },
+        { to: "/quotes/new", Icon: Plus, text: labels.send.link },
+      ].map(({ to, Icon, text }) => (
+        <Link key={to} href={href(locale, to)} className="flex min-w-0 flex-col items-center gap-1.5 px-1.5 py-3 text-center text-[13px] font-semibold leading-tight">
+          <span className="grid size-10 place-items-center rounded-full bg-foreground/[0.05]"><Icon className="size-5" /></span> {text}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

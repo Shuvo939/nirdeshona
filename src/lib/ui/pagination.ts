@@ -3,18 +3,17 @@
 export type PageItem = number | "gap";
 
 /**
- * Pages to show: the first and last `edges` pages, `around` on each side of `page`, gaps as "gap"
- * (edges 2, around 0 on page 5 of 9: 1 2 … 5 … 8 9).
+ * Pages to show. Up to `all` pages: every one. More: the first and last two, `around` on each side of `page`, and
+ * three together at the end one stands at; gaps as "gap" (page 5 of 9: 1 2 … 5 … 8 9; page 1 of 9: 1 2 3 … 8 9).
  */
-export function pageItems(page: number, pages: number, around = 1, edges = 1): PageItem[] {
-  const want = new Set<number>();
-  for (let i = 0; i < edges; i++) {
-    if (1 + i <= pages) want.add(1 + i);
-    if (pages - i >= 1) want.add(pages - i);
-  }
-  for (let p = page - around; p <= page + around; p++) if (p >= 1 && p <= pages) want.add(p);
+export function pageItems(page: number, pages: number, { all = 6, around = 0 }: { all?: number; around?: number } = {}): PageItem[] {
+  const every = Array.from({ length: pages }, (_, i) => i + 1);
+  if (pages <= all) return every;
+  const from = page <= 2 ? 1 : page - around;
+  const to = page >= pages - 1 ? pages : page + around;
+  const want = every.filter((p) => p <= 2 || p > pages - 2 || (p >= from && p <= to) || (page <= 2 && p === 3) || (page >= pages - 1 && p === pages - 2));
   const out: PageItem[] = [];
-  for (const p of [...want].sort((a, b) => a - b)) {
+  for (const p of want) {
     const prev = out[out.length - 1];
     // Never a gap that hides a single page: show it instead.
     if (typeof prev === "number" && p - prev === 2) out.push(prev + 1);
