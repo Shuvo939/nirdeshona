@@ -7,8 +7,9 @@ import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 
 import { QuoteActions } from "./quote-card";
-import { quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
+import { authorHref, quoteHref, type QuoteLabels, type QuoteView } from "./quote-item";
 import { useQuoteState } from "./quote-state";
+import { SourceLine } from "./source-line";
 
 /** The big quote at the top of the section: today's quote, with "another" for a random one. */
 export function DailyQuote({ locale, initial, labels }: { locale: Locale; initial: QuoteView; labels: QuoteLabels }) {
@@ -56,10 +57,10 @@ export function DailyQuote({ locale, initial, labels }: { locale: Locale; initia
       <div className="relative mt-5 flex items-center gap-3">
         <span className="h-px w-8 bg-accent" aria-hidden />
         <span>
-          <Link href={quotesHref(locale, { author: q.author })} className="font-semibold hover:underline">
+          <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
             {q.author}
           </Link>
-          {q.source && <span className="block text-sm text-white/60">{q.source}</span>}
+          <SourceLine q={q} labels={labels} dark />
         </span>
       </div>
       <div className="relative mt-6 border-t border-white/10 pt-3">

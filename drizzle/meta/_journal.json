@@ -736,6 +736,13 @@
       "when": 1798445265438,
       "tag": "0104_ai_costs",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798458738002,
+      "tag": "0105_quote_authors",
+      "breakpoints": true
     }
   ]
 }

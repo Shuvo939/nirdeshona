@@ -3,7 +3,7 @@ import { QuotesExplorer } from "@/components/quotes/quotes-explorer";
 import { EmptyArt } from "@/components/illustrations/art";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { browseQuotes, dailyQuote, quoteAuthors } from "@/lib/quotes/queries";
+import { browseQuotes, dailyQuote, quoteAuthors, quoteTagNames } from "@/lib/quotes/queries";
 
 import { QuotesFrame, quoteTopics } from "./quotes-frame";
 
@@ -19,11 +19,12 @@ export async function QuotesHome({ locale, view, topic }: { locale: Locale; view
   const home = view === "home";
   // The page is rebuilt once a day; the same seed pages on through the same mix.
   const seed = `d${Math.floor(new Date().getTime() / 86_400_000)}`;
-  const [first, daily, topics, authors] = await Promise.all([
+  const [first, daily, topics, authors, tags] = await Promise.all([
     browseQuotes({ locale, sort: home ? "random" : "latest", seed, categorySlug: topic?.slug, limit: PAGE + 1 }).catch(() => []),
     home ? dailyQuote(locale).catch(() => null) : null,
     quoteTopics(locale),
     quoteAuthors(locale, 12).catch(() => []),
+    quoteTagNames(locale).catch(() => []),
   ]);
   return (
     <QuotesFrame locale={locale} big={!!daily} title={topic?.name ?? (home ? undefined : L.allQuotes)} text={topic ? topic.text : L.space.tagline}>
@@ -33,7 +34,7 @@ export async function QuotesHome({ locale, view, topic }: { locale: Locale; view
       ) : (
         <div className="flex flex-col gap-2 sm:gap-4">
           {daily && <DailyQuote locale={locale} initial={daily} labels={L} />}
-          <QuotesExplorer locale={locale} home={home} seed={seed} initial={first.slice(0, PAGE)} initialMore={first.length > PAGE} initialCat={topic?.slug ?? null} topics={topics} authors={authors} labels={L} />
+          <QuotesExplorer locale={locale} home={home} seed={seed} initial={first.slice(0, PAGE)} initialMore={first.length > PAGE} initialCat={topic?.slug ?? null} topics={topics} authors={authors} tags={tags} labels={L} />
         </div>
       )}
     </QuotesFrame>

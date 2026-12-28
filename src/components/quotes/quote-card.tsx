@@ -8,9 +8,10 @@ import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-import { categoryName, quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
+import { authorHref, categoryName, quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
 import { downloadBlob, quoteImage } from "./quote-image";
 import { useQuoteState } from "./quote-state";
+import { SourceLine } from "./source-line";
 
 type Tone = "light" | "dark";
 
@@ -58,7 +59,7 @@ export function QuoteActions({ q, locale, labels, tone = "light", open = true, w
     setMaking(true);
     try {
       const dark = document.documentElement.classList.contains("dark");
-      const blob = await quoteImage(q, { name: locale === "en" ? "Nirdeshona" : "নির্দেশনা", url: "nirdeshona.com" }, dark);
+      const blob = await quoteImage(q, { name: locale === "en" ? "Nirdeshona" : "নির্দেশনা", url: "nirdeshona.com" }, dark, q.sourceState === "unsure" ? labels.unsure : null);
       if (blob) downloadBlob(blob, `nirdeshona-quote-${q.id.slice(0, 8)}.png`);
     } finally {
       setMaking(false);
@@ -98,15 +99,13 @@ export function QuoteActions({ q, locale, labels, tone = "light", open = true, w
 }
 
 /**
- * One quote in a list or slider. Every seventh card is set dark for rhythm. The author opens the
- * author's quotes (in place when the page passes onAuthor).
+ * One quote in a list or slider. Every seventh card is set dark for rhythm. The author opens their page.
  */
 export function QuoteCard({
   q,
   locale,
   labels,
   dark,
-  onAuthor,
   onTopic,
   className,
   clamp,
@@ -115,7 +114,6 @@ export function QuoteCard({
   locale: Locale;
   labels: QuoteLabels;
   dark?: boolean;
-  onAuthor?: (author: string) => void;
   onTopic?: (slug: string) => void;
   className?: string;
   /** Sliders: same height cards, long quotes cut after a few lines. */
@@ -125,7 +123,6 @@ export function QuoteCard({
   useEffect(() => track([q.id]), [q.id, track]);
   const cat = categoryName(q, locale);
   const tone: Tone = dark ? "dark" : "light";
-  const meta = dark ? "text-white/60" : "text-muted-foreground";
 
   return (
     <figure
@@ -157,16 +154,10 @@ export function QuoteCard({
       <figcaption className="mt-4 flex items-center gap-2 text-sm">
         <span className={cn("h-px w-5 shrink-0", dark ? "bg-white/40" : "bg-foreground/30")} aria-hidden />
         <span className="min-w-0">
-          {onAuthor ? (
-            <button type="button" onClick={() => onAuthor(q.author)} className="font-semibold hover:underline">
-              {q.author}
-            </button>
-          ) : (
-            <Link href={quotesHref(locale, { author: q.author })} className="font-semibold hover:underline">
-              {q.author}
-            </Link>
-          )}
-          {q.source && <span className={cn("block truncate text-xs", meta)}>{q.source}</span>}
+          <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
+            {q.author}
+          </Link>
+          <SourceLine q={q} labels={labels} dark={dark} />
         </span>
       </figcaption>
       <div className={cn("mt-3 border-t pt-1.5", dark ? "border-white/10" : "border-border")}>

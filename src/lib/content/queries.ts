@@ -846,7 +846,6 @@ function categoryCountsNow(
                 and(
                   eq(categories.sectionId, sectionId),
                   eq(quotes.status, "published"),
-                  eq(quotes.locale, locale),
                 ),
               )
               .groupBy(quotes.categoryId)

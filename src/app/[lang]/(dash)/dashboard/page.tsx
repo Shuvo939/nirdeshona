@@ -64,7 +64,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     myRecentComments(user.id, locale, 5).catch(() => []),
     countMyComments(user.id).catch(() => 0),
   ]);
-  const savedQ = await savedQuotes(user.id, 6).catch(() => []);
+  const savedQ = await savedQuotes(user.id, 6, 0, locale).catch(() => []);
   const now = requestTime();
   const D = t.dashboard;
   const certs = courses.filter((c) => c.serial);

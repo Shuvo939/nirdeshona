@@ -9,6 +9,7 @@ import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
 import { articles, categories, circulars, courses, exams, helpArticles, sections } from "@/lib/db/schema";
+import { authorAddresses } from "@/lib/quotes/queries";
 import { noticeSitemap } from "@/lib/notices";
 import { surveySitemap } from "@/lib/surveys";
 import { listOpenOpenings } from "@/lib/work";
@@ -82,6 +83,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const r of crs) pages.push({ url: `${base}/${r.locale}/courses/${r.slug}`, lastModified: r.updatedAt });
     for (const r of exs) pages.push({ url: `${base}/${r.locale}/exams/${r.slug}` });
     for (const r of helps) pages.push({ url: `${base}/${r.locale}/help/${r.slug}`, lastModified: r.updatedAt });
+  } catch {
+    // optional
+  }
+  try {
+    for (const r of await authorAddresses()) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/quotes/authors/${r.slug}`, lastModified: r.updatedAt });
   } catch {
     // optional
   }

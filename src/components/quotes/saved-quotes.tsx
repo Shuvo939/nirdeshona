@@ -23,13 +23,13 @@ export function SavedQuotes({ locale, labels: L }: { locale: Locale; labels: Quo
   const uid = user?.id;
   const load = useCallback(async (offset: number) => {
     setState("busy");
-    const r = await fetch(`/api/quotes/saved?offset=${offset}`, { cache: "no-store" }).catch(() => null);
+    const r = await fetch(`/api/quotes/saved?locale=${locale}&offset=${offset}`, { cache: "no-store" }).catch(() => null);
     const d = r?.ok ? ((await r.json().catch(() => null)) as { items: QuoteView[]; more: boolean } | null) : null;
     if (!d) return setState("failed");
     setItems((cur) => (offset ? [...(cur ?? []), ...d.items.filter((x) => !cur?.some((c) => c.id === x.id))] : d.items));
     setMore(d.more);
     setState("idle");
-  }, []);
+  }, [locale]);
   useEffect(() => {
     if (uid) queueMicrotask(() => void load(0));
   }, [uid, load]);

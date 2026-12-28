@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
@@ -11,7 +11,8 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { trashItem } from "@/lib/trash";
 import { QUOTE_PAGES } from "@/components/social/nav";
-import { articles, categories, documents, media, quotes, sections } from "@/lib/db/schema";
+import { authorFor } from "@/lib/quotes/link";
+import { articles, categories, documents, media, quotes, quoteTags, sections } from "@/lib/db/schema";
 import { markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
 import { refreshNextScheduled } from "@/lib/content/schedule";
 import { parseScheduleTime } from "@/lib/content/schedule-time";
@@ -346,6 +347,12 @@ const QuoteInput = z.object({
   text: z.string().trim().min(3).max(2000),
   author: z.string().trim().min(1).max(120),
   source: opt(200),
+  sourceState: z.enum(["checked", "unsure"]).default("unsure"),
+  tags: z.string().default("").transform((v) => [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 6)),
+  context: opt(1000),
+  meaning: opt(1000),
+  original: opt(2000),
+  translator: opt(120),
   status: z.enum(["draft", "review", "published", "archived"]),
 });
 
@@ -353,7 +360,10 @@ export async function saveQuote(_p: ActionState, form: FormData): Promise<Action
   const user = await actionUser("editor");
   const parsed = QuoteInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
-  const { id: given, ...values } = parsed.data;
+  const { id: given, ...rest } = parsed.data;
+  if (rest.sourceState === "checked" && !rest.source) return { fieldErrors: { source: "Say where it was found before marking the source as checked" } };
+  const tags = rest.tags.length ? (await db.select({ slug: quoteTags.slug }).from(quoteTags).where(inArray(quoteTags.slug, rest.tags))).map((x) => x.slug) : [];
+  const values = { ...rest, tags, authorId: await authorFor(db, rest.author, rest.locale) };
   let id = given;
   if (id) await db.update(quotes).set(values).where(eq(quotes.id, id));
   else [{ id }] = await db.insert(quotes).values(values).returning({ id: quotes.id });
