@@ -2,11 +2,9 @@
 
 import { useRef } from "react";
 
+import type { Box } from "@/lib/browser/picture";
 import { cn } from "@/lib/utils";
 
-/** The part of the page to read, each side from 0 to 1. */
-export type Box = { l: number; t: number; r: number; b: number };
-export const WHOLE: Box = { l: 0, t: 0, r: 1, b: 1 };
 const MIN = 0.08;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 

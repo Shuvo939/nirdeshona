@@ -32,7 +32,7 @@ describe("contracts", () => {
     const prompts: Record<string, string> = {
       [PDF_CONTRACT.id]: pdfPrompt("bn", "a.pdf", []) + pdfPrompt("en", "a.pdf", []),
       [PDF_JOB_CONTRACT.id]: [...PAGE_JOBS, ...PASSAGE_JOBS].map((j) => jobPrompt(j, "bn", "a.pdf", []) + jobPrompt(j, "en", "a.pdf", [])).join(""),
-      [TUTOR_CONTRACT.id]: tutorPrompt("bn", [], true) + tutorPrompt("en", [], false, { mode: "hint", here: true }),
+      [TUTOR_CONTRACT.id]: tutorPrompt("bn", [], true) + tutorPrompt("en", [], false, { mode: "hint", here: true }) + tutorPrompt("bn", [], false, { mode: "solve" }) + tutorPrompt("bn", [], false, { mode: "fix" }),
       [ICT_TUTOR_CONTRACT.id]: ictPrompt("explain", null, true) + ictPrompt("code", { title: "t", text: "x" }),
       [SUMMARY_CONTRACT.id]: summaryPrompt("bn", "c") + summaryPrompt("en", "c"),
       [QUIZ_CONTRACT.id]: quizPrompt("bn", 5) + quizPrompt("en", 10, "mixed", "hard"),
@@ -43,13 +43,13 @@ describe("contracts", () => {
     expect(Object.fromEntries(Object.entries(prompts).map(([id, p]) => [id, textHash(p, "en")]))).toMatchInlineSnapshot(`
       {
         "coach.v2": "a3a898a25693fd05",
-        "ict-tutor.v1": "49bb4c7d96f00a25",
+        "ict-tutor.v2": "49bb4c7d96f00a25",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",
         "quizmaker.v2": "47a75976d362d0f6",
         "scan.v2": "69548b48205b2cad",
         "summary.v1": "58e0f4975bd1b74d",
-        "tutor.v1": "2222d46a1f4df765",
+        "tutor.v2": "8f3fa069651d2bfb",
         "writing.v2": "325aa9f1dfb22723",
       }
     `);

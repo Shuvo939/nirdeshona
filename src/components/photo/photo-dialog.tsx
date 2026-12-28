@@ -9,6 +9,7 @@ import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { pageJpeg, preparePage, readOnDevice } from "@/lib/browser/ocr";
 import { figureOn, openPdf, pagePicture, textOf } from "@/lib/browser/pdf-text";
+import { cut, toCanvas, turned, WHOLE, type Box } from "@/lib/browser/picture";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { photoText } from "@/lib/i18n/photo";
 import { codeInside, tidySpaces } from "@/lib/pdfchat/code";
@@ -18,7 +19,7 @@ import { FILE_MAX, readability, repairBangla } from "@/lib/pdfchat/rules";
 import { SURE } from "@/lib/photo/rules";
 import { cn } from "@/lib/utils";
 
-import { CropBox, WHOLE, type Box } from "./crop-box";
+import { CropBox } from "./crop-box";
 
 const PAGES = 10;
 /** Pages of a PDF taken at once: its own text costs nothing to read, only the scanned ones count as photos. */
@@ -35,45 +36,7 @@ type Step = { name: "pages" } | { name: "pdf"; p: number; t: number } | { name: 
 
 let ids = 0;
 
-async function toCanvas(file: File): Promise<HTMLCanvasElement | null> {
-  try {
-    const img = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const k = Math.min(1, 2600 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(img.width * k));
-    c.height = Math.max(1, Math.round(img.height * k));
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(img, 0, 0, c.width, c.height);
-    img.close();
-    return c;
-  } catch {
-    return null;
-  }
-}
-
 const asPage = (canvas: HTMLCanvasElement): Page => ({ id: ++ids, canvas, url: canvas.toDataURL("image/jpeg", 0.8), box: WHOLE, soft: preparePage(canvas).sharp < SOFT });
-
-function turned(c: HTMLCanvasElement): HTMLCanvasElement {
-  const out = document.createElement("canvas");
-  out.width = c.height;
-  out.height = c.width;
-  const g = out.getContext("2d")!;
-  g.translate(out.width, 0);
-  g.rotate(Math.PI / 2);
-  g.drawImage(c, 0, 0);
-  return out;
-}
-
-function cut({ canvas, box }: Page): HTMLCanvasElement {
-  if (box === WHOLE) return canvas;
-  const out = document.createElement("canvas");
-  out.width = Math.max(1, Math.round(canvas.width * (box.r - box.l)));
-  out.height = Math.max(1, Math.round(canvas.height * (box.b - box.t)));
-  out.getContext("2d")!.drawImage(canvas, -Math.round(canvas.width * box.l), -Math.round(canvas.height * box.t));
-  return out;
-}
 
 /** The text a PDF page holds itself; null: it is a picture, in an old font that comes out garbled, or its conjuncts are lost. */
 async function ownText(doc: PDFDocumentProxy, p: number): Promise<Own> {
@@ -280,7 +243,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
         continue;
       }
       setStep({ name: "reading", ai: byAi, p: i + 1, t: pages.length, loading: false });
-      const part = cut(pages[i]);
+      const part = cut(pages[i].canvas, pages[i].box);
       if (byAi) {
         const r = await aiPage(part, live);
         if (r === null) return;

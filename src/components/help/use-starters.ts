@@ -6,6 +6,10 @@ const KEEP = 10 * 60_000;
 
 export type ChatStart = {
   starters: string[];
+  /** The reader's weakest chapters. */
+  weak?: string[];
+  /** Credits a study answer takes (signed in). */
+  cost?: number;
   /** The owner's greeting; the built-in one when empty. */
   hello?: string | null;
   notice?: { text: string; href: string | null } | null;

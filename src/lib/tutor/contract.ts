@@ -11,7 +11,7 @@ export function strayLinks(answer: string, known: string): string[] {
 }
 
 export const TUTOR_CONTRACT: Contract<{ answer: string; sources: number[] }, TutorCtx> = {
-  id: "tutor.v1",
+  id: "tutor.v2",
   budget: "tutor",
   temperature: 0.4,
   maxOutputTokens: () => 1400,
@@ -33,7 +33,7 @@ export type IctCtx = { question: string; /** Language of the code on screen, whe
 const ictLangs = (question: string): Lang[] => (/[ঀ-৿]/.test(question) || !/\p{L}/u.test(question) ? ["bn"] : []);
 
 export const ICT_TUTOR_CONTRACT: Contract<string, IctCtx> = {
-  id: "ict-tutor.v1",
+  id: "ict-tutor.v2",
   budget: "tutor",
   temperature: 0.3,
   maxOutputTokens: () => 1600,

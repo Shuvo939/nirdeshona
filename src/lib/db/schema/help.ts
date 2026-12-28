@@ -269,3 +269,24 @@ export const dishaTestRuns = pgTable(
   },
   (t) => [index().on(t.startedAt)],
 );
+
+/**
+ * A member's conversations with Disha (lib/help/chats), so they are there on every device. Only theirs:
+ * nobody else and no admin page reads them, photos aren't in them, and an exported account has them.
+ */
+export const dishaChats = pgTable(
+  "disha_chats",
+  {
+    id: uuid().primaryKey(), // made by the browser
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    subject: text().notNull().default("other"), // lib/help/chat-subject
+    msgs: jsonb().$type<Record<string, unknown>[]>().notNull(),
+    trashedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.updatedAt), index().on(t.trashedAt)],
+);

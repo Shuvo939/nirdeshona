@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### A more useful Disha
+Disha now asks what you want to do first and suggests your weak chapters. In maths you can ask for **only a hint** and work through it step by step. Photos can be cut and turned before sending, and you are told if one is blurry. Conversations are kept in your account: on every device, by subject, with search.
+
 ### Your own practice and saved questions, made anew
 [Practise your way](/exams/practice) now starts with one tap: weak chapters, past mistakes, board questions or a quick 10 minutes. You can keep a choice under a name, and written questions show their credits before you start. [Saved questions](/dashboard/saved?tab=questions) are now sorted by subject and chapter, with your own collections, flashcards and PDFs. [More](/docs/learners/exams)
 

@@ -1,7 +1,11 @@
 import "server-only";
 
+import type { RunStep } from "@/lib/ai/run";
+import { creditPriceList } from "@/lib/credits";
 import { rateLimited } from "@/lib/edge";
+import { byKey } from "@/lib/ict/content";
 import { ictToolLocked } from "@/lib/ict/course";
+import { lessonFor } from "@/lib/ict/lesson-find";
 import { askIctTutor } from "@/lib/ict/tutor";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { askTutor, type TutorSource } from "@/lib/tutor";
@@ -10,6 +14,7 @@ import { agentReply, type AgentReply, type AgentTurn, type Viewer } from "./agen
 import { detectLang, isFollowUp, meaningfulTerms, type Lang } from "./agent-core";
 import { closedFor, mannerNote, ruleFor, type Behaviour } from "./behaviour-rules";
 import { chatIntent } from "./chat";
+import { chatSubject } from "./chat-subject";
 import { liveConfig } from "./config";
 import { followUps, freshOnly } from "./ask";
 import { rememberAnswer } from "./learned";
@@ -28,8 +33,8 @@ import { pageKind } from "./starters";
  * course, when that has run out, the short study companion still answers.
  */
 export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
-export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
-export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest };
+export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer takes, once one was given. */ cost?: number; error?: DishaError };
+export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; /** Told what the AI teacher is doing meanwhile. */ onStep?: (s: RunStep) => void; stopped?: AbortSignal; /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest };
 /** A question tried in the admin: as whom, with which behaviour (the live one when left out), and whether AI is really asked. */
 export type DishaTest = { plan: "guest" | "free" | "pro"; behaviour?: Behaviour; noAi?: boolean };
 
@@ -76,6 +81,18 @@ const langOf = (input: DishaInput): Lang => {
 };
 const unavailable = (input: DishaInput): DishaReply => ({ lang: langOf(input), text: "", suggestions: [], source: "ai", error: "unavailable" });
 
+/** Where to read more: what the answer cites, and the lesson the question belongs to. */
+function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]): TutorSource[] | undefined {
+  const { message } = input;
+  let lesson: TutorSource | null = null;
+  if (place.kind === "ict" || chatSubject([message], input.path) === "ict") {
+    const here = place.kind === "ict" && place.lesson && aboutHere(message) ? byKey(place.lesson) : null;
+    lesson = here ? { title: here.lesson.title, path: `/ict/${here.chapter.slug}/${here.lesson.slug}` } : lessonFor(message);
+  }
+  const all = [...(lesson ? [{ title: lesson.title, path: `/${input.uiLocale}${lesson.path}` }] : []), ...cited];
+  return all.length ? all : undefined;
+}
+
 /** The AI teacher. Null (outside the course, plain question) = let the study companion try instead. */
 async function teacher(input: DishaInput, place: Place, must: boolean, manner: string): Promise<DishaReply | null> {
   const lang = langOf(input);
@@ -90,7 +107,7 @@ async function teacher(input: DishaInput, place: Place, must: boolean, manner: s
   if (course && input.dry?.plan !== "pro" && (await ictToolLocked(viewer.id, "tutor"))) return fail("pro");
 
   const r = course
-    ? await askIctTutor({ userId: viewer.id, mode: input.mode ?? "explain", question: message, lesson: place.lesson, code: input.code, lang: input.codeLang, output: input.output, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })), photo: input.photo, manner, trial })
+    ? await askIctTutor({ userId: viewer.id, mode: input.mode ?? "explain", question: message, lesson: place.lesson, code: input.code, lang: input.codeLang, output: input.output, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })), photo: input.photo, manner, trial, onStep: input.onStep, stopped: input.stopped })
     : await askTutor({
         userId: viewer.id,
         question: message,
@@ -103,10 +120,14 @@ async function teacher(input: DishaInput, place: Place, must: boolean, manner: s
         here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text } : undefined,
         manner,
         trial,
+        onStep: input.onStep,
+        stopped: input.stopped,
       });
+  if (input.stopped?.aborted) return { lang, text: "", suggestions: [], source: "ai", error: "unavailable" };
   if (!r.ok) return fail(r.error);
   // A question that stands on its own is kept: next time it is answered without AI.
   const alone = !history.length || !isFollowUp(message);
   if (!input.dry && !must && alone && reusable(message) && meaningfulTerms(message).length >= 2) await rememberAnswer({ lang, question: message, answers: [r.answer], kind: "study", model: r.model }).catch(() => {});
-  return { lang, text: r.answer, sources: "sources" in r ? (r.sources as TutorSource[]) : undefined, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", model: r.model, version: r.version, receipt: r.receipt };
+  const cost = trial ? undefined : (await creditPriceList().catch(() => null))?.tutor;
+  return { lang, cost, text: r.answer, sources: sourcesOf(input, place, "sources" in r ? (r.sources as TutorSource[]) : []), remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", model: r.model, version: r.version, receipt: r.receipt };
 }

@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 
-import { runForUser } from "@/lib/ai/run";
+import { runForUser, type RunStep } from "@/lib/ai/run";
 import { db } from "@/lib/db";
 import { articles, categories, sections } from "@/lib/db/schema";
 import { bestPassage, stripPersonal } from "@/lib/help/agent-core";
@@ -51,7 +51,7 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS) }));
 }
 
-export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean }): Promise<TutorResult> {
+export async function askTutor(input: { userId: string; onStep?: (s: RunStep) => void; stopped?: AbortSignal; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean }): Promise<TutorResult> {
   let passages: Passage[] = [];
   const r = await runForUser({
     userId: input.userId,
@@ -60,6 +60,8 @@ export async function askTutor(input: { userId: string; question: string; histor
     context: () => ({ lang: input.lang, question: `${input.question}\n${input.code ?? ""}`, passages }),
     photo: input.photo,
     trial: input.trial,
+    onStep: input.onStep,
+    stopped: input.stopped,
     request: async () => {
       const question = stripPersonal(input.question);
       const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));

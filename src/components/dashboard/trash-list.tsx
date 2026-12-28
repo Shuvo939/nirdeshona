@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookMarked, Shuffle, CalendarCheck, ClipboardCheck, FileText, ListChecks, MessageCircleQuestion, MessageSquare, MessagesSquare, NotebookPen, Quote, RotateCcw, Search, Star, StickyNote, Trash2, Bot, Repeat, Wand2 } from "@/components/icons";
+import { Bell, BookMarked, Shuffle, CalendarCheck, ClipboardCheck, FileText, ListChecks, MessageCircle, MessageCircleQuestion, MessageSquare, MessagesSquare, NotebookPen, Quote, RotateCcw, Search, Star, StickyNote, Trash2, Bot, Repeat, Wand2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
@@ -13,7 +13,7 @@ import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
-const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "toolRun", "card", "plan", "question", "practiceSet", "result", "document", "quote", "disha", "dishaTest"] as const;
+const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "toolRun", "card", "plan", "question", "practiceSet", "chat", "result", "document", "quote", "disha", "dishaTest"] as const;
 type Kind = (typeof KINDS)[number];
 
 export type TrashItem = { kind: Kind; id: string; title: string; detail: string | null; trashedAt: string; by: string | null; sub?: string | null };
@@ -37,6 +37,7 @@ export type TrashLabels = {
   plans: string;
   savedQuestions: string;
   practiceSets: string;
+  chats: string;
   search: string;
   restore: string;
   purge: string;
@@ -72,6 +73,7 @@ const ICON: Record<Kind, typeof Bell> = {
   plan: CalendarCheck,
   question: BookMarked,
   practiceSet: Shuffle,
+  chat: MessageCircle,
   document: FileText,
   quote: Quote,
   disha: Bot,
@@ -112,6 +114,7 @@ export function TrashList({ items, locale, L, staff = false, canPurge = true }: 
     plan: L.plans,
     question: L.savedQuestions,
     practiceSet: L.practiceSets,
+    chat: L.chats,
     document: L.documents,
     quote: L.quotes,
     disha: "Disha",

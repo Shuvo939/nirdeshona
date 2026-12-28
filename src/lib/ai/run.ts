@@ -23,6 +23,9 @@ import { mendTex } from "./tex";
 export type RunError = "exam" | "quota" | "busy" | "photo" | "unavailable" | "invalid" | "rejected";
 export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform"; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
 
+/** Where a job is, for the person waiting: gathering what to work from, writing, checking, writing it again. */
+export type RunStep = "read" | "write" | "check" | "again";
+
 type Prompt = Pick<AiRequest, "system" | "user">;
 
 export async function runForUser<T, C>(job: {
@@ -41,6 +44,9 @@ export async function runForUser<T, C>(job: {
   parse: (text: string) => T | null;
   /** A test from the admin (nobody's account): no credits, no exam lock. */
   trial?: boolean;
+  onStep?: (step: RunStep) => void;
+  /** The person stopped waiting: nothing more is asked of the AI and nothing is charged. */
+  stopped?: AbortSignal;
   /** Keep the result; if this throws, the credits are given back. */
   save?: (value: T) => Promise<void>;
 }): Promise<RunResult<T>> {
@@ -58,7 +64,9 @@ export async function runForUser<T, C>(job: {
   let done = false;
   try {
     const { contract } = job;
+    job.onStep?.("read");
     const prompt = await job.request();
+    if (job.stopped?.aborted) return { ok: false, error: "unavailable" };
     const ctx = job.context();
     const checked = (await setting("ai.checks")) > 0;
     const req: AiRequest = { ...prompt, temperature: contract.temperature, maxOutputTokens: contract.maxOutputTokens(ctx), feature: contract.budget, ...(checked ? { schema: contract.schema } : {}) };
@@ -69,7 +77,10 @@ export async function runForUser<T, C>(job: {
     let r: AiResponse;
     let value: T | null;
     try {
+      job.onStep?.("write");
       r = await ask(req);
+      if (job.stopped?.aborted) return { ok: false, error: "unavailable" };
+      job.onStep?.("check");
       value = job.parse(r.text);
       if (checked) {
         const read = (text: string, parsed: T | null) => {
@@ -84,6 +95,7 @@ export async function runForUser<T, C>(job: {
           if (first.problems.some((p) => p.stop)) return { ok: false, error: "invalid" };
           const kept = usable(first.problems);
           let again: AiResponse | null = null;
+          job.onStep?.("again");
           try {
             again = await ask({ ...req, user: req.user + repairNote(r.text, first.problems) });
           } catch (err) {
@@ -102,6 +114,7 @@ export async function runForUser<T, C>(job: {
       console.warn(`[${job.action}]`, err instanceof Error ? err.message : err);
       return { ok: false, error: "unavailable" };
     }
+    if (job.stopped?.aborted) return { ok: false, error: "unavailable" };
     if (value === null) return { ok: false, error: "invalid" };
     await job.save?.(value);
     done = true;

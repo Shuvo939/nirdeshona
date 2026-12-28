@@ -17,6 +17,8 @@ export type Facts = {
   due?: number;
   /** The weakest chapter or subject. */
   weak?: string | null;
+  /** The weakest chapters, for "quiz me on …". */
+  weakest?: string[];
   planEnds?: { trial: boolean; days: number } | null;
   /** profiles.levelSlug: "class-9", "hsc", "admission", "job"… */
   level?: string | null;
