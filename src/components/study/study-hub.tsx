@@ -144,7 +144,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
     </Link>
   );
   const some = !kind;
-  const examList = exams.slice(0, some ? 6 : FIRST);
+  const examList = exams.slice(0, some ? (q ? 6 : 3) : FIRST);
   const courseList = courses.slice(0, some ? 3 : FIRST);
   const grid = "grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3";
   const later = { exams: exams.slice(FIRST).map((e) => e.exam.id), courses: courses.slice(FIRST).map((c) => c.id) };
@@ -183,10 +183,10 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
                 ))}
               </ul>
             </div>
-            <ul className="mt-2.5 grid gap-2.5 sm:mt-3 sm:grid-cols-3 sm:gap-3">
-              {(["practice", "saved", "results"] as const).map((k) => (
+            <ul className="mt-2.5 grid gap-2.5 sm:mt-3 sm:grid-cols-2 sm:gap-3">
+              {(["practice", "saved"] as const).map((k) => (
                 <li key={k} data-tool={k}>
-                  <Link href={href(lang, TOOLS[k].path)} className="flex h-full w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft hover:bg-muted">
+                  <Link href={href(lang, TOOLS[k].path)} className="flex h-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft hover:bg-muted">
                     <ToolIcon tool={k} />
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold leading-snug sm:text-[0.95rem]">{names[k]}</span>
@@ -243,7 +243,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
               <ChartNoAxesColumn className="size-[18px]" />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold">{names.results}</span>
+              <span className="block truncate text-sm font-semibold">{T.resultsShort}</span>
               <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
                 {stats && stats.streak > 0 && (
                   <span className="inline-flex shrink-0 items-center gap-0.5" title={s.streak}>
@@ -297,6 +297,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
               </div>
             </section>
           )}
+          {((some && !q) || kind === "tools") && toolBlock}
           {(some || kind === "courses") && courseList.length > 0 && (
             <section aria-labelledby="study-courses" data-study-courses>
               <div className="mb-3 flex items-center justify-between gap-3">
@@ -313,7 +314,6 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
               </div>
             </section>
           )}
-          {((some && !q) || kind === "tools") && toolBlock}
           {some && !q && qod && (
             <QodCard
               className="nd-panel"

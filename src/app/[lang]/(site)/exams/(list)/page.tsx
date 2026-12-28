@@ -221,7 +221,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           </section>
         ) : (
           <ListFilter tabs={tabs} groups={chips} chipsLabel={B.kindRow}>
-            {own && mine.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
+            {own && mine?.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
 
             {shown.length === 0 ? (
               <EmptyArt title={t.section.emptyTitle} text={levelParam || subjectParam || q || activeGroup || mode || any ? t.exams.noMatch : t.exams.empty} />
