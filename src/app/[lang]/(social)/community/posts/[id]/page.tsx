@@ -42,7 +42,7 @@ export default async function MemberPostPage({ params }: PageProps<"/[lang]/comm
   const { locale, post } = await load(lang, id);
   const t = getDict(locale);
   return (
-    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<><GroupsCard locale={locale} /><RulesCard locale={locale} /></>}>
+    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<><RulesCard locale={locale} /><GroupsCard locale={locale} /></>}>
       <ViewBeacon type="thread" id={post.id} />
       <RecordRead id={`t:${post.id}`} cat={post.group?.slug ?? null} author={post.anonymous ? null : (post.author?.id ?? null)} />
       <PostPageBar back={href(locale, "/community")} backLabel={t.social.feed} title={post.author?.name && !post.anonymous ? t.feed.postOf.replace("{name}", post.author.name) : t.feed.aPost} sub={t.social.feed} />
