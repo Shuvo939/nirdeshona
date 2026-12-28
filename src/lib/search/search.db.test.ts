@@ -8,7 +8,7 @@ describe.runIf(process.env.ITEST)("search finds everything (local Postgres)", ()
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
     const { eq, inArray } = await import("drizzle-orm");
-    const { search } = await import("./index");
+    const { search, searchIn } = await import("./index");
 
     const t = Date.now();
     const word = `ঝিনুকমালা${t % 100000}`;
@@ -37,6 +37,12 @@ describe.runIf(process.env.ITEST)("search finds everything (local Postgres)", ()
       expect(kinds("post").find((h) => h.id === rows[3].id)?.snippet).not.toContain("রুমানা");
       expect(kinds("group")).toHaveLength(1);
       expect(kinds("person").map((h) => h.id)).toEqual([a]);
+
+      // Kept to one list: every post, or the groups and what is posted in them.
+      const posts = await searchIn("posts", word, "bn", 20);
+      expect(posts.map((h) => h.id).sort()).toEqual(rows.map((r) => r.id).sort());
+      const inGroups = await searchIn("groups", word, "bn", 20);
+      expect(inGroups.map((h) => h.id).sort()).toEqual([g.id, rows[1].id].sort());
 
       await db.delete(s.forumThreads).where(inArray(s.forumThreads.id, rows.map((r) => r.id)));
     } finally {

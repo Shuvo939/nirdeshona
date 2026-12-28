@@ -12,10 +12,10 @@ export type FilterTab = { key: string; label: string; value: string; options: Fi
 export type FilterChip = { key: string; href: string; label: string; count?: string; active: boolean; off?: boolean; live?: boolean };
 
 /**
- * The filter on /exams: class, group and subject side by side in one card. A tap opens that tab's choices inside the
- * card itself; under it one sliding row of paper sorts. A choice shows at once and the list below fades until the new one is there.
+ * The filter on /exams and /courses: class, group and subject side by side in one card. A tap opens that tab's choices inside the
+ * card itself; under it one sliding row of sorts. A choice shows at once and the list below fades until the new one is there.
  */
-export function ExamFilter({ tabs, groups, chipsLabel, children }: { tabs: FilterTab[]; groups: FilterChip[][]; chipsLabel: string; children: React.ReactNode }) {
+export function ListFilter({ tabs, groups, chipsLabel, children }: { tabs: FilterTab[]; groups: FilterChip[][]; chipsLabel: string; children: React.ReactNode }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [open, setOpen] = useState<string | null>(null);
@@ -74,7 +74,8 @@ export function ExamFilter({ tabs, groups, chipsLabel, children }: { tabs: Filte
 
   return (
     <>
-      <div className="flex flex-col gap-3" data-exam-filter>
+      <div className="flex flex-col gap-3" data-list-filter>
+        {tabs.length > 0 && (
         <div ref={card} className="max-w-full overflow-hidden rounded-2xl bg-card shadow-soft">
           <div className={cn("grid gap-1.5 p-1.5", tabs.length === 3 ? "grid-cols-[1fr_1fr_1.35fr] sm:grid-cols-3" : tabs.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
             {tabs.map((t) => (
@@ -82,7 +83,7 @@ export function ExamFilter({ tabs, groups, chipsLabel, children }: { tabs: Filte
                 key={t.key}
                 type="button"
                 aria-expanded={open === t.key}
-                aria-controls="exam-filter-panel"
+                aria-controls="list-filter-panel"
                 onClick={() => {
                   setLast(t.key);
                   setOpen(open === t.key ? null : t.key);
@@ -97,7 +98,7 @@ export function ExamFilter({ tabs, groups, chipsLabel, children }: { tabs: Filte
               </button>
             ))}
           </div>
-          <div id="exam-filter-panel" inert={!open} className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+          <div id="list-filter-panel" inert={!open} className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
             <div className="min-h-0 overflow-hidden">
               {shown && (
                 <div className="flex max-h-[50dvh] flex-col gap-3 overflow-y-auto border-t border-border p-3 sm:p-4">
@@ -114,6 +115,7 @@ export function ExamFilter({ tabs, groups, chipsLabel, children }: { tabs: Filte
             </div>
           </div>
         </div>
+        )}
 
         {chips.length > 0 && (
           <nav ref={row} aria-label={chipsLabel} className="no-scrollbar relative -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5">

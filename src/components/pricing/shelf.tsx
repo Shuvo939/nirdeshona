@@ -11,6 +11,7 @@ import { audienceOf, type Audience } from "@/lib/purchases/audience";
 import { cn } from "@/lib/utils";
 
 import { BuyButton } from "./checkout";
+import { BuyLabel, useMyPlan } from "./my-plan";
 
 type Term = { days: number | null; until: string | null };
 export type ShelfPackage = Term & { id: string; audience: Audience; name: string; text: string | null; price: number; apart: number | null; courses: { slug: string; title: string }[]; proDays: number; credits: number; featured: boolean };
@@ -23,6 +24,8 @@ export type ShelfCourse = Term & { id: string; audience: Audience; slug: string;
 export function Shelf({ lang, packages, courses }: { lang: Locale; packages: ShelfPackage[]; courses: ShelfCourse[] }) {
   const T = shopText(lang);
   const { level } = usePrefs();
+  // Theirs for good: opened, not sold again. One with an end can be made longer.
+  const owned = useMyPlan()?.courses.filter((c) => !c.endsAt).map((c) => c.slug) ?? [];
   const [picked, setPicked] = useState<Audience | null>(null);
   const n = (v: number) => formatNumber(v, lang);
   const have = (["ssc", "hsc", "admission", "job"] as const).filter((a) => [...packages, ...courses].some((x) => x.audience === a));
@@ -112,9 +115,15 @@ export function Shelf({ lang, packages, courses }: { lang: Locale; packages: She
                 <p className="text-2xl font-bold tabular-nums">
                   {c.was && c.was > c.price && <s className="mr-1.5 text-sm font-normal text-muted-foreground">৳{n(c.was)}</s>}৳{n(c.price)}
                 </p>
-                <BuyButton start={{ courseId: c.id }} className={cn(buy, "border border-border hover:bg-foreground/[0.05]")}>
-                  {T.buy}
-                </BuyButton>
+                {owned.includes(c.slug) ? (
+                  <Link href={`/${lang}/courses/${c.slug}`} className={cn(buy, "border border-border hover:bg-foreground/[0.05]")}>
+                    {T.openCourse}
+                  </Link>
+                ) : (
+                  <BuyButton start={{ courseId: c.id }} className={cn(buy, "border border-border hover:bg-foreground/[0.05]")}>
+                    <BuyLabel course={c.slug} lang={lang} />
+                  </BuyButton>
+                )}
               </li>
             ))}
           </ul>

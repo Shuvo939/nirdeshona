@@ -4,6 +4,7 @@ import { Lock, Sparkles } from "@/components/icons";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { loadProLesson } from "@/app/actions/ict-lesson";
+import { useAccount } from "@/components/account/account-provider";
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
@@ -31,16 +32,17 @@ export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Lo
       {pro || loading ? (
         <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{L.loading}</p>
       ) : (
-        <ProWall locale={locale} title={L.lessonTitle} signedIn={!!me} />
+        <ProWall locale={locale} title={L.lessonTitle} />
       )}
     </>
   );
 }
 
 /** The lock card shown in place of Pro content or a Pro tool. */
-export function ProWall({ locale, title, signedIn, compact }: { locale: Locale; title?: string; signedIn: boolean; compact?: boolean }) {
+export function ProWall({ locale, title, compact }: { locale: Locale; title?: string; compact?: boolean }) {
   const L = ICT_PRO[locale];
   const { course } = useIctMe();
+  const { user, status } = useAccount();
   const courseHref = href(locale, `/courses/${course?.slug ?? "hsc-ict"}`);
   return (
     <section className={`relative overflow-hidden rounded-3xl bg-foreground text-background ${compact ? "p-4" : "p-6 sm:p-8"}`}>
@@ -57,7 +59,7 @@ export function ProWall({ locale, title, signedIn, compact }: { locale: Locale; 
         </p>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
-        {signedIn ? (
+        {user || status === "loading" ? (
           <Link href={href(locale, `/pricing?course=${encodeURIComponent(course?.slug ?? "hsc-ict")}`)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-5 text-sm font-semibold text-foreground">
             <Sparkles className="size-4" /> {L.cta}
           </Link>
@@ -76,7 +78,7 @@ export function ProWall({ locale, title, signedIn, compact }: { locale: Locale; 
 
 /** A Pro tool of the course (labs, challenges, playground, tests, tutor): locked for free learners when staff make it Pro. */
 export function ToolGate({ tool, locale, children }: { tool: "labs" | "challenges" | "playground" | "tests" | "tutor"; locale: Locale; children: ReactNode }) {
-  const { me, toolLocked } = useIctMe();
+  const { toolLocked } = useIctMe();
   if (!toolLocked(tool)) return <>{children}</>;
-  return <ProWall locale={locale} signedIn={!!me} />;
+  return <ProWall locale={locale} />;
 }

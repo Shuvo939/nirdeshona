@@ -120,6 +120,15 @@ describe("groups in a personal order", () => {
   it("follows what the feed learned", () => {
     expect(rankGroups(all, { topics: { "ssc-science": 9 } })[0].slug).toBe("ssc-science");
   });
+  it("orders both tabs, their own groups too, by each member's interests", () => {
+    const list = [g("a", "hsc", { joined: true }), g("b", "hsc", { joined: true }), g("c", "hsc"), g("d", "hsc")];
+    const tabs = (topics: Record<string, number>) => {
+      const out = rankGroups(list, { topics });
+      return [out.filter((x) => x.joined).map((x) => x.slug).join(""), out.filter((x) => !x.joined).map((x) => x.slug).join("")];
+    };
+    expect(tabs({ a: 9, c: 9 })).toEqual(["ab", "cd"]);
+    expect(tabs({ b: 9, d: 9 })).toEqual(["ba", "dc"]);
+  });
   it("shows a visitor the liveliest first", () => {
     expect(rankGroups(all, {})[0].slug).toBe("jobs");
   });

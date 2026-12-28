@@ -11,6 +11,7 @@ import { addCredits } from "@/lib/credits";
 import { db } from "@/lib/db";
 import { creditGrants, planFeatures, plans, subscriptions } from "@/lib/db/schema";
 import { FEATURE_KEYS, isFeature } from "@/lib/plans/features";
+import { trialState } from "@/lib/plans/member-rules";
 import { tooLong } from "@/lib/plans/price";
 
 const Id = z.uuid();
@@ -169,9 +170,9 @@ export async function startTrial(planId: string): Promise<ActionState> {
     .select({ source: subscriptions.source, status: subscriptions.status, endsAt: subscriptions.endsAt })
     .from(subscriptions)
     .where(eq(subscriptions.userId, me.id));
-  if (mine.some((s) => s.source === "trial")) return { error: "used" };
   const now = new Date();
-  if (mine.some((s) => (s.status === "active" || s.status === "trialing") && (!s.endsAt || s.endsAt > now))) return { error: "running" };
+  const state = trialState(mine, now);
+  if (state !== "ok") return { error: state };
   await db.insert(subscriptions).values({
     userId: me.id,
     planId,

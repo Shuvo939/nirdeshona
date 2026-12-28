@@ -2,17 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { moreExamCards } from "@/app/actions/exam-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/lib/i18n/config";
 
 type Loaded = { id: string; card: React.ReactNode }[];
 const STEP = 12;
-// What was loaded for a list stays while the tab is open, so coming back from an exam lands at the same place.
+// What was loaded for a list stays while the tab is open, so coming back from one lands at the same place.
 const kept = new Map<string, { at: number; cards: Loaded }>();
 
-/** The rest of a long exam list: the next cards come when the end is near (a button does the same if that fails). */
-export function MoreExams({ locale, ids, label, failed }: { locale: Locale; ids: string[]; label: string; failed: string }) {
+/** The rest of a long list of cards: the next cards come when the end is near (a button does the same if that fails). */
+export function MoreCards({ load: get, locale, ids, label, failed }: { /** A server action: these cards, drawn on the server. */ load: (p: { locale: Locale; ids: string[] }) => Promise<Loaded>; locale: Locale; ids: string[]; label: string; failed: string }) {
   const key = `${locale}:${ids.join()}`;
   const [state, setState] = useState(() => kept.get(key) ?? { at: 0, cards: [] as Loaded });
   const [error, setError] = useState(false);
@@ -25,7 +24,7 @@ export function MoreExams({ locale, ids, label, failed }: { locale: Locale; ids:
     busy.current = true;
     setError(false);
     try {
-      const cards = await moreExamCards({ locale, ids: ids.slice(state.at, state.at + STEP) });
+      const cards = await get({ locale, ids: ids.slice(state.at, state.at + STEP) });
       if (!cards.length) throw new Error("no cards");
       const next = { at: state.at + STEP, cards: [...state.cards, ...cards] };
       if (kept.size > 20) kept.clear();
@@ -36,7 +35,7 @@ export function MoreExams({ locale, ids, label, failed }: { locale: Locale; ids:
     } finally {
       busy.current = false;
     }
-  }, [ids, key, locale, state]);
+  }, [get, ids, key, locale, state]);
 
   useEffect(() => {
     const el = end.current;
@@ -54,7 +53,7 @@ export function MoreExams({ locale, ids, label, failed }: { locale: Locale; ids:
         </div>
       ))}
       {left > 0 && (
-        <div ref={end} className="col-span-full" data-more-exams>
+        <div ref={end} className="col-span-full" data-more-cards>
           {error ? (
             <button type="button" onClick={() => void load()} className="mx-auto flex min-h-11 items-center rounded-full bg-card px-5 text-sm font-semibold shadow-soft hover:bg-muted">
               {failed}

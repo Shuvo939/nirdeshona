@@ -320,7 +320,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
             <button type="submit" disabled={!!credits && left < credits.cost} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-check>
               {userId ? <PenLine className="size-4" /> : <LogIn className="size-4" />} {userId ? T.check : S.login}
             </button>
-            {credits ? <CreditLine cost={credits.cost} left={left} renewsAt={credits.renewsAt} lang={lang} className="max-sm:justify-center" /> : <p className="text-center text-xs text-muted-foreground sm:text-left">{S.loginNote}</p>}
+            {credits ? <CreditLine cost={credits.cost} left={left} renewsAt={credits.renewsAt} lang={lang} className="max-sm:justify-center" /> : !userId ? <p className="text-center text-xs text-muted-foreground sm:text-left">{S.loginNote}</p> : null}
           </div>
         )}
       </form>

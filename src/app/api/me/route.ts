@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 
 import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { adminLinksHere } from "@/lib/site";
-import { getSessionUser, getSessionUserId, roleAtLeast } from "@/lib/auth/session";
+import { getSessionUser, getSessionUserId, roleAtLeast, sessionCheckFailed } from "@/lib/auth/session";
 import { sql } from "drizzle-orm";
 import { after } from "next/server";
 
@@ -41,6 +41,8 @@ export async function GET() {
   // counters (Durable Object) run side by side instead of one after the other.
   const signed = hasSessionCookie((n) => jar.get(n)?.value) ? await getSessionUserId() : null;
   const [user, cached] = signed ? await Promise.all([getSessionUser(), readUserState(signed)]) : [null, null];
+  // The check broke: say so, or the browser would take a member for a guest and ask them to log in.
+  if (!user && (await sessionCheckFailed())) return json({ error: "unavailable" }, 503);
   // Once the admin lives only at its own address, the main site shows no way into it.
   const adminHere = user && roleAtLeast(user.actualRole, "teacher") ? await adminLinksHere((await headers()).get("host")).catch(() => true) : false;
   const body = user

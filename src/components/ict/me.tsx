@@ -55,8 +55,11 @@ export function IctMeProvider({ outline, children }: { outline: Outline; childre
     queueMicrotask(() => setLoading(true));
     const r = await fetch("/api/ict/me", { cache: "no-store" }).catch(() => null);
     const j = (await r?.json().catch(() => null)) as (Me & { course?: IctAccess | null }) | { user: null; course?: IctAccess | null } | null;
-    setMe(j && j.user ? (j as Me) : null);
-    setCourse(j?.course ?? null);
+    // No answer: what is on the page stays.
+    if (r?.ok && j) {
+      setMe(j.user ? (j as Me) : null);
+      setCourse(j.course ?? null);
+    }
     setLoading(false);
   }, []);
   const uid = user?.id;

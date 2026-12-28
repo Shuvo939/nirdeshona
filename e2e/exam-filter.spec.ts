@@ -3,15 +3,15 @@ import { expect, test } from "@playwright/test";
 /** /exams: class, group and subject are tabs of one card; the sorts of paper under it filter together. */
 test("a visitor changes the subject and filters by sort of paper", async ({ page }) => {
   await page.goto("/bn/exams?level=hsc&group=science");
-  const filter = page.locator("[data-exam-filter]");
-  const tabs = filter.locator("button[aria-controls=exam-filter-panel]");
+  const filter = page.locator("[data-list-filter]");
+  const tabs = filter.locator("button[aria-controls=list-filter-panel]");
   await expect(tabs).toHaveCount(3);
 
   // The three tabs stand in one line.
   const tops = await tabs.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 
-  const panel = page.locator("#exam-filter-panel");
+  const panel = page.locator("#list-filter-panel");
   await expect(async () => {
     if ((await tabs.nth(2).getAttribute("aria-expanded")) !== "true") await tabs.nth(2).click();
     await expect(tabs.nth(2)).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });

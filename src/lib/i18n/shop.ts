@@ -28,6 +28,14 @@ const bn = {
   proMonths: "{n} মাসের প্রো",
   proDays: "{n} দিনের প্রো",
   extraCredits: "বাড়তি {n} ক্রেডিট",
+  planRunning: "আপনার প্ল্যান চালু আছে",
+  trialRunning: "আপনার ফ্রি ট্রায়াল চলছে",
+  until: "{d} পর্যন্ত",
+  extend: "মেয়াদ বাড়ান",
+  openCourse: "কোর্স খুলুন",
+  onPlan: "আপনার এখন {plan} চালু আছে, তাই ফ্রি প্ল্যানের সবকিছুও খোলা।",
+  onFree: "আপনি এখন এই প্ল্যানে আছেন: সব ফ্রি পরীক্ষা, ব্লগ, কমিউনিটি, নিজের কুইজ আর ফ্রি কোর্স।",
+  myPlan: "আমার প্ল্যান",
   package: "প্যাকেজ",
   course: "কোর্স",
   noPackage: "প্যাকেজ ছাড়া",
@@ -90,6 +98,14 @@ const en: typeof bn = {
   proMonths: "{n} months of Pro",
   proDays: "{n} days of Pro",
   extraCredits: "{n} extra credits",
+  planRunning: "Your plan is on",
+  trialRunning: "Your free trial is on",
+  until: "until {d}",
+  extend: "Make it longer",
+  openCourse: "Open course",
+  onPlan: "You are on {plan}, so everything in Free is open too.",
+  onFree: "You are on this plan now: every free exam, the blog, the community, your own quizzes and free courses.",
+  myPlan: "My plan",
   package: "Package",
   course: "Course",
   noPackage: "No package",
@@ -128,6 +144,8 @@ const en: typeof bn = {
 export const shopText = (l: Locale) => (l === "bn" ? bn : en);
 
 /** "Open for 1 year", "Open until 30 June 2027" or "For good". */
+export const untilText = (iso: string, l: Locale): string => shopText(l).until.replace("{d}", formatDate(iso, l));
+
 export function termText(t: { days: number | null; until: string | null }, l: Locale): string {
   const T = shopText(l);
   if (t.until) return T.termUntil.replace("{d}", formatDate(t.until, l));

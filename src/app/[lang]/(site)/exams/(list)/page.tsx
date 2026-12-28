@@ -4,13 +4,14 @@ import { Search } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { moreExamCards } from "@/app/actions/exam-list";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { AskClass } from "@/components/account/for-you-head";
 import { ExamAutoPick, ExamQuickTiles, JoinCodeButton } from "@/components/exam/exam-browse";
 import { ExamCard } from "@/components/exam/exam-card";
-import { MoreExams } from "@/components/exam/more-exams";
-import { ExamFilter, type FilterChip, type FilterTab } from "@/components/exam/exam-filter";
 import { EmptyArt } from "@/components/illustrations/art";
+import { ListFilter, type FilterChip, type FilterTab } from "@/components/ui/list-filter";
+import { MoreCards } from "@/components/ui/more-cards";
 import { PageHero } from "@/components/ui/page-hero";
 import { examFacets, examTypes, levelTree, listOpenExams } from "@/lib/content/queries";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
@@ -183,7 +184,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
         { href: qs({ group: "all", subject: undefined, kind: undefined }), label: B.allGroups, active: !activeGroup },
       ],
     });
-  if (subjectChips.length > 0)
+  if (subjectChips.length > 1 || (subjectParam && subjectChips.length > 0))
     tabs.push({
       key: "subject",
       label: B.subjectTab,
@@ -280,7 +281,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
             )}
           </section>
         ) : (
-          <ExamFilter tabs={tabs} groups={chips} chipsLabel={B.kindRow}>
+          <ListFilter tabs={tabs} groups={chips} chipsLabel={B.kindRow}>
             {own && mine.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
 
             {shown.length === 0 ? (
@@ -293,10 +294,10 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                     {i === Math.min(first.length, 6) - 1 && <AdSlot slot="list-inline" className="col-span-full" />}
                   </Fragment>
                 ))}
-                <MoreExams key={rest.join()} locale={locale} ids={rest} label={B.more} failed={B.moreFailed} />
+                <MoreCards load={moreExamCards} key={rest.join()} locale={locale} ids={rest} label={B.more} failed={B.moreFailed} />
               </div>
             )}
-          </ExamFilter>
+          </ListFilter>
         )}
       </div>
     </>

@@ -26,7 +26,7 @@ test("price, package, request, approval, open course", async ({ browser, baseURL
   const owner = await (await browser.newContext({ storageState: authFile("owner"), baseURL })).newPage();
   await owner.goto("/bn/admin/packages");
   await expect(owner.getByText("Locked, but nobody can buy:")).toContainText("Locked");
-  const row = owner.locator(`[data-course-price="${SLUG}"]`);
+  const row = owner.locator(`#main [data-course-price="${SLUG}"]`); // #main: a hidden copy can be there while the page streams in
   await row.locator("summary").click();
   await row.getByLabel("Price (৳)").fill("500");
   await row.getByRole("button", { name: "Save" }).click();

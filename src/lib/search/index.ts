@@ -15,6 +15,7 @@ import { search as rankHelp } from "@/lib/help/search";
 import type { Locale } from "@/lib/i18n/config";
 
 import { guidePages } from "./guides";
+import type { SearchScope } from "./scope";
 import { likePattern, normalizeQuery, searchVariants, searchWords, stemOf } from "./variants";
 
 export type SearchKind = "article" | "exam" | "document" | "category" | "course" | "post" | "group" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening";
@@ -51,14 +52,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
 
   try {
     const [arts, exs, docs, cats, crs, help, guides] = await Promise.all([
-      db
-        .select({ id: articles.id, title: articles.title, excerpt: articles.excerpt, slug: articles.slug, section: sections.slug, category: categories.slug, lang: articles.locale })
-        .from(articles)
-        .innerJoin(sections, eq(sections.id, articles.sectionId))
-        .leftJoin(categories, eq(categories.id, articles.categoryId))
-        .where(and(eq(articles.status, "published"), anyLike([articles.title, articles.excerpt, articles.body], v)))
-        .orderBy(desc(sql`${articles.locale} = ${locale}`), titleFirst([articles.title], q), desc(articles.views))
-        .limit(limitPerKind),
+      findArticles(v, q, locale, limitPerKind),
       db
         .select({ id: exams.id, title: exams.title, description: exams.description, slug: exams.slug, lang: exams.locale })
         .from(exams)
@@ -88,23 +82,8 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
     ]);
     const today = dhakaToday();
     const [posts, groups, circs, people, news, polls, jobs] = await Promise.all([
-      // Members' posts: their own and in groups (open groups only), the author's name with it.
-      db
-        .select({ id: forumThreads.id, body: forumThreads.body, anonymous: forumThreads.anonymous, lang: forumThreads.locale, author: users.name, gSlug: forumGroups.slug, gBn: forumGroups.nameBn, gEn: forumGroups.nameEn })
-        .from(forumThreads)
-        .innerJoin(users, eq(users.id, forumThreads.authorId))
-        .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
-        .where(and(eq(forumThreads.kind, "post"), isNull(forumThreads.deletedAt), inArray(forumThreads.status, ["open", "closed"]), or(isNull(forumThreads.groupId), eq(forumGroups.active, true)), anyLike([forumThreads.body], v)))
-        .orderBy(desc(sql`${forumThreads.locale} = ${locale}`), desc(forumThreads.score), desc(forumThreads.lastActivityAt))
-        .limit(limitPerKind)
-        .catch(() => []),
-      db
-        .select({ id: forumGroups.id, slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn, dBn: forumGroups.descriptionBn, dEn: forumGroups.descriptionEn, members: forumGroups.memberCount })
-        .from(forumGroups)
-        .where(and(eq(forumGroups.active, true), anyLike([forumGroups.nameBn, forumGroups.nameEn, forumGroups.descriptionBn, forumGroups.descriptionEn], v)))
-        .orderBy(desc(forumGroups.memberCount))
-        .limit(limitPerKind)
-        .catch(() => []),
+      findPosts(v, locale, limitPerKind),
+      findGroups(v, locale, limitPerKind),
       db
         .select({ slug: circulars.slug, titleBn: circulars.titleBn, titleEn: circulars.titleEn, org: circulars.organization })
         .from(circulars)
@@ -147,7 +126,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
     const bn = locale === "bn";
     return [
       ...cats.map((c) => ({ kind: "category" as const, id: c.id, title: bn ? c.nameBn : c.nameEn, snippet: (bn ? c.dBn : c.dEn) ?? null, path: `/${c.section}/${c.slug}`, lang: locale })),
-      ...arts.map((a) => ({ kind: "article" as const, id: a.id, title: a.title, snippet: a.excerpt, path: `/${a.section}/${a.category ?? "general"}/${a.slug}`, lang: a.lang as Locale })),
+      ...arts,
       ...exs.map((e) => ({ kind: "exam" as const, id: e.id, title: e.title, snippet: e.description, path: `/exams/${e.slug}`, lang: e.lang as Locale })),
       ...docs.map((d) => ({ kind: "document" as const, id: d.id, title: bn ? d.titleBn : d.titleEn, snippet: (bn ? d.dBn : d.dEn) ?? null, path: d.category ? `/documents/${d.category}` : "/documents", lang: locale })),
       // The HSC ICT course is code-defined (no `courses` row): matched by name, chapter or lesson title.
@@ -155,15 +134,8 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .filter((h) => !crs.some((c) => `/courses/${c.slug}` === h.path))
         .map((h) => ({ kind: "course" as const, ...h, lang: locale })),
       ...crs.map((c) => ({ kind: "course" as const, id: c.id, title: c.title, snippet: c.subtitle, path: `/courses/${c.slug}`, lang: c.lang as Locale })),
-      ...posts.map((x) => ({
-        kind: "post" as const,
-        id: x.id,
-        title: short(plainText(x.body), 90) ?? "",
-        snippet: [x.anonymous ? (bn ? "নাম গোপন" : "Anonymous") : x.author, x.gSlug ? (bn ? x.gBn : x.gEn) : null].filter(Boolean).join(" · "),
-        path: x.gSlug ? `/community/groups/${x.gSlug}/posts/${x.id}` : `/community/posts/${x.id}`,
-        lang: x.lang as Locale,
-      })),
-      ...groups.map((g) => ({ kind: "group" as const, id: g.id, title: bn ? g.nameBn : g.nameEn, snippet: short((bn ? g.dBn : g.dEn) ?? "") ?? `${g.members}`, path: `/community/groups/${g.slug}`, lang: locale })),
+      ...posts,
+      ...groups,
       ...circs.map((c) => ({ kind: "circular" as const, id: c.slug, title: (bn ? c.titleBn : (c.titleEn ?? c.titleBn)), snippet: c.org, path: `/circulars/${c.slug}`, lang: locale })),
       ...jobs.map((x) => ({ kind: "opening" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/work-with-us/${x.slug}`, lang: locale })),
       ...news.map((x) => ({ kind: "notice" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/notices/${x.slug}`, lang: locale })),
@@ -173,6 +145,67 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
       ...helpHits.map((h) => ({ kind: "help" as const, id: h.id, title: h.title, snippet: h.summary ?? short(plainText(h.body)), path: `/help/${h.slug}`, lang: locale })),
       ...guideHits.map((g) => ({ kind: "guide" as const, id: g.id, title: g.title, snippet: g.summary ?? null, path: g.path, lang: locale })),
     ];
+  } catch (err) {
+    console.error("[search]", err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+/** Blog posts. */
+async function findArticles(v: string[][], q: string, locale: Locale, limit: number): Promise<SearchHit[]> {
+  const rows = await db
+    .select({ id: articles.id, title: articles.title, excerpt: articles.excerpt, slug: articles.slug, section: sections.slug, category: categories.slug, lang: articles.locale })
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .where(and(eq(articles.status, "published"), anyLike([articles.title, articles.excerpt, articles.body], v)))
+    .orderBy(desc(sql`${articles.locale} = ${locale}`), titleFirst([articles.title], q), desc(articles.views))
+    .limit(limit);
+  return rows.map((a) => ({ kind: "article" as const, id: a.id, title: a.title, snippet: a.excerpt, path: `/${a.section}/${a.category ?? "general"}/${a.slug}`, lang: a.lang as Locale }));
+}
+
+/** Members' posts: their own and in groups (open groups only), the author's name with it. `inGroups`: only those in groups. */
+async function findPosts(v: string[][], locale: Locale, limit: number, inGroups = false): Promise<SearchHit[]> {
+  const bn = locale === "bn";
+  const rows = await db
+    .select({ id: forumThreads.id, body: forumThreads.body, anonymous: forumThreads.anonymous, lang: forumThreads.locale, author: users.name, gSlug: forumGroups.slug, gBn: forumGroups.nameBn, gEn: forumGroups.nameEn })
+    .from(forumThreads)
+    .innerJoin(users, eq(users.id, forumThreads.authorId))
+    .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
+    .where(and(eq(forumThreads.kind, "post"), isNull(forumThreads.deletedAt), inArray(forumThreads.status, ["open", "closed"]), inGroups ? eq(forumGroups.active, true) : or(isNull(forumThreads.groupId), eq(forumGroups.active, true)), anyLike([forumThreads.body], v)))
+    .orderBy(desc(sql`${forumThreads.locale} = ${locale}`), desc(forumThreads.score), desc(forumThreads.lastActivityAt))
+    .limit(limit)
+    .catch(() => []);
+  return rows.map((x) => ({
+    kind: "post" as const,
+    id: x.id,
+    title: short(plainText(x.body), 90) ?? "",
+    snippet: [x.anonymous ? (bn ? "নাম গোপন" : "Anonymous") : x.author, x.gSlug ? (bn ? x.gBn : x.gEn) : null].filter(Boolean).join(" · "),
+    path: x.gSlug ? `/community/groups/${x.gSlug}/posts/${x.id}` : `/community/posts/${x.id}`,
+    lang: x.lang as Locale,
+  }));
+}
+
+async function findGroups(v: string[][], locale: Locale, limit: number): Promise<SearchHit[]> {
+  const bn = locale === "bn";
+  const rows = await db
+    .select({ id: forumGroups.id, slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn, dBn: forumGroups.descriptionBn, dEn: forumGroups.descriptionEn, members: forumGroups.memberCount })
+    .from(forumGroups)
+    .where(and(eq(forumGroups.active, true), anyLike([forumGroups.nameBn, forumGroups.nameEn, forumGroups.descriptionBn, forumGroups.descriptionEn], v)))
+    .orderBy(desc(forumGroups.memberCount))
+    .limit(limit)
+    .catch(() => []);
+  return rows.map((g) => ({ kind: "group" as const, id: g.id, title: bn ? g.nameBn : g.nameEn, snippet: short((bn ? g.dBn : g.dEn) ?? "") ?? `${g.members}`, path: `/community/groups/${g.slug}`, lang: locale }));
+}
+
+/** The same search kept to one part of the community (`lib/search/scope.ts`): only its own queries run. */
+export async function searchIn(scope: SearchScope, rawQuery: string, locale: Locale, limit = 20): Promise<SearchHit[]> {
+  const q = normalizeQuery(rawQuery);
+  if (q.length < 2) return [];
+  const v = formsOf(q);
+  try {
+    const parts = scope === "groups" ? [findGroups(v, locale, limit), findPosts(v, locale, limit, true)] : [findPosts(v, locale, limit), findArticles(v, q, locale, limit)];
+    return (await Promise.all(parts)).flat();
   } catch (err) {
     console.error("[search]", err instanceof Error ? err.message : err);
     return [];
