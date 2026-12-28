@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp, Check, ChevronDown, ChevronRight, History, LifeBuoy, Loader2, LogIn, Megaphone, Minus, Paperclip, Send, Sparkles, SquarePen, X } from "@/components/icons";
+import { stayHere } from "@/components/layout/nav-progress";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -408,6 +409,7 @@ export function DishaChat({
         const to = url.origin === window.location.origin ? deskOf(url.pathname + url.search) : null;
         if (!to) return;
         e.preventDefault();
+        stayHere();
         chat.openDesk(to.tool, to.search);
       }}
     >

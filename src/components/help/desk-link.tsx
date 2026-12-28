@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { stayHere } from "@/components/layout/nav-progress";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import { TOOLS, type DeskTool } from "@/lib/study/tools";
@@ -19,6 +20,7 @@ export function DeskLink({ lang, tool, className, children }: { lang: Locale; to
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
+        stayHere();
         openSathi({ tool });
       }}
     >
