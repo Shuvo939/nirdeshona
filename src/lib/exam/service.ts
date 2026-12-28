@@ -574,18 +574,21 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
 
   try {
     const [row] = await db
-      .select({ answer: attemptAnswers, question: questions })
+      .select({ answer: attemptAnswers, question: questions, userId: examAttempts.userId, credits: examAttempts.gradingCredits })
       .from(attemptAnswers)
+      .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
       .innerJoin(questions, eq(questions.id, attemptAnswers.questionId))
       .where(eq(attemptAnswers.id, answerId));
     if (!row) throw new Error("answer not found");
     const { answer, question } = row;
+    // Practice (paid in credits) waits behind live marking and the tools people have open.
+    const ask = { who: row.userId ? { userId: row.userId } : ({ guest: true } as const), lane: row.credits ? ("practice" as const) : ("live" as const) };
 
     const parent = question.parentId ? (await db.select({ stem: questions.stem }).from(questions).where(eq(questions.id, question.parentId)))[0] : undefined;
     const text = answer.response && "text" in answer.response ? answer.response.text : JSON.stringify(answer.response ?? "");
 
     // By checks (grade-v2) when it is switched on and this question is ready for it; otherwise as below.
-    const checked = await gradeByChecks({ attemptId: answer.attemptId, question, parentStem: parent?.stem, maxScore: answer.maxScore, answer: text });
+    const checked = await gradeByChecks({ attemptId: answer.attemptId, question, parentStem: parent?.stem, maxScore: answer.maxScore, answer: text, ask });
     if (checked) {
       await db.transaction(async (tx) => {
         if (checked.ok) {
@@ -633,7 +636,7 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
         : null,
       answer: text,
     };
-    const ai = await completeJson({ ...buildPrompt(input), maxOutputTokens: 800, feature: "grading" });
+    const ai = await completeJson({ ...buildPrompt(input), maxOutputTokens: 800, feature: "grading", ...ask });
     const outcome = parseOutcome(ai.text, input);
 
     await db.transaction(async (tx) => {

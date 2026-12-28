@@ -53,9 +53,9 @@ export async function takeFree(p: Person, job: FreeJob): Promise<boolean> {
 }
 
 /** One question to Disha counts once, however many models it takes. */
-export function freeTurn(p: Person | null, job: FreeJob) {
+export function freeTurn(p: Person, job: FreeJob) {
   let asked: Promise<boolean> | null = null;
-  const turn = { over: false, take: () => (asked ??= p ? takeFree(p, job).then((ok) => ((turn.over = !ok), ok)) : Promise.resolve(true)) };
+  const turn = { person: p, over: false, take: () => (asked ??= takeFree(p, job).then((ok) => ((turn.over = !ok), ok))) };
   return turn;
 }
 export type FreeTurn = ReturnType<typeof freeTurn>;

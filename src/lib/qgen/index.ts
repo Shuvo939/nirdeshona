@@ -4,6 +4,7 @@ import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { AiBudgetError, completeJson, configuredProviders, type AiResponse } from "@/lib/ai";
+import { queueWait } from "@/lib/ai/limits";
 import { db } from "@/lib/db";
 import { chapters, levels, qgenJobs, questionAiMeta, questionOptions, questionRevisions, questions, questionSources, subjects, users } from "@/lib/db/schema";
 import { findDuplicates } from "@/lib/exam/bank";
@@ -189,6 +190,13 @@ export async function processQgenJob(jobId: string, queueNext = true): Promise<"
     gen = await completeJson({ system: p.system, user: p.user, maxOutputTokens: 6000, temperature: 0.7, feature: "qgen" });
   } catch (err) {
     if (err instanceof AiBudgetError) return finish("stopped", "The AI limit you set is reached (Settings → AI budget). Raise it or set it to 0, then resume.");
+    // Google's minute is full: people come first, this waits in its queue.
+    const wait = queueWait(err, job.startedAt);
+    const queue = bindings().QGEN_QUEUE;
+    if (wait && queueNext && queue) {
+      await queue.send({ jobId }, { delaySeconds: wait });
+      return "skipped";
+    }
     return finish("failed", `Generation failed: ${err instanceof Error ? err.message.slice(0, 300) : String(err)}`);
   }
   add(usage(gen));

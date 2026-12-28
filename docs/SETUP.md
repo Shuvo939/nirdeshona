@@ -59,6 +59,16 @@ npx wrangler secret put GOOGLE_CLIENT_ID     # optional: Google sign-in
 npx wrangler secret put GOOGLE_CLIENT_SECRET # redirect URI: https://nirdeshona.com/api/auth/callback/google
 ```
 
+Optional: `npx wrangler secret put ADMIN_EMAIL`, the address for contact messages, job applications and AI alerts.
+Without it, AI alerts go to the super admins' own addresses, and the other two send no e-mail.
+
+**AI limits per minute** (checked 28 Dec 2026)
+- Workers AI: text generation 300 requests a minute per account, `gpt-oss-20b` included
+  ([limits](https://developers.cloudflare.com/workers-ai/platform/limits/)). To ask for more:
+  [Custom Requirements Form](https://forms.gle/axnnpGDb6xrmR31T6).
+- Gemini: by the tier of the project, in Google AI Studio → Rate limits / Billing. Write its monthly spending limit in
+  Admin → Settings → AI alerts, so a warning comes at 70%.
+
 ## 3. Deploy
 
 Workers & Pages → Create → Import `Shuvo939/nirdeshona` (Workers Builds):

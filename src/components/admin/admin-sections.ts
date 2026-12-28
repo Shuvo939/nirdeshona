@@ -183,7 +183,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   {
     title: "AI",
     links: [
-      { href: "/ai", label: "AI tasks", icon: Bot, need: "owner", keywords: "model provider gemini workers cloudflare neurons which ai job backup quality check" },
+      { href: "/ai", label: "AI tasks & costs", icon: Bot, need: "owner", keywords: "cost spending month dollar alerts model provider gemini workers cloudflare neurons which ai job backup quality check" },
       { href: "/credits", label: "AI credits", icon: Coins, need: "owner", keywords: "ai quota gift ledger price margin" },
     ],
   },

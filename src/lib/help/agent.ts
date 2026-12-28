@@ -395,10 +395,10 @@ function relevantCards(message: string, cards: AgentCard[]): AgentCard[] {
 /* -------------------------------------------------------------- AI (rare) */
 
 /** Asks for a reply until one passes its checks (Workers AI or Gemini, lib/ai/tasks); null when none does. */
-async function askAi(feature: "support" | "chat", ask: HelpAsk, read: (text: string) => HelpReply): Promise<AiOut | null> {
+async function askAi(feature: "support" | "chat", ask: HelpAsk, tune: AgentTune | undefined, read: (text: string) => HelpReply): Promise<AiOut | null> {
   let good: HelpReply | null = null;
   try {
-    const r = await completeJson({ ...ask, feature, accept: (text) => ((good = read(text)).ok ? null : good.why) });
+    const r = await completeJson({ ...ask, feature, who: tune?.free?.person, accept: (text) => ((good = read(text)).ok ? null : good.why) });
     const v = good as HelpReply | null;
     return v?.ok && v.found && v.versions.length ? { versions: v.versions, provider: r.provider, model: r.model } : null;
   } catch (err) {
@@ -411,7 +411,7 @@ async function askAi(feature: "support" | "chat", ask: HelpAsk, read: (text: str
 async function aiAnswer(message: string, lang: Lang, context: Doc[], tune?: AgentTune): Promise<AiOut | null> {
   if (tune?.noAi) return WOULD_ASK;
   if (!taskReady("support") || (tune?.free && !(await tune.free.take()))) return null;
-  return askAi("support", answerPrompt(message, lang, context, tune?.manner), (text) => readAnswer(text, lang, context, message));
+  return askAi("support", answerPrompt(message, lang, context, tune?.manner), tune, (text) => readAnswer(text, lang, context, message));
 }
 
 /**
@@ -423,7 +423,7 @@ async function aiChat(message: string, lang: Lang, history: AgentTurn[], tune?: 
   if (message.trim().split(/\s+/).length < 2) return null;
   if (tune?.noAi) return WOULD_ASK;
   if (!taskReady("chat") || (tune?.free && !(await tune.free.take()))) return null;
-  return askAi("chat", chatPrompt(message, lang, history, tune?.manner), (text) => readChat(text, lang));
+  return askAi("chat", chatPrompt(message, lang, history, tune?.manner), tune, (text) => readChat(text, lang));
 }
 
 /**

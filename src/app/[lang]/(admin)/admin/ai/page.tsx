@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { AiTaskForm, AiTaskUndo, ModelCheck } from "@/components/admin/forms/ai-tasks";
+import { AiTabs } from "@/components/admin/ai-tabs";
 import { AdminHeader, Badge, Card } from "@/components/admin/ui";
 import { TriangleAlert } from "@/components/icons";
 import Link from "@/components/ui/link";
@@ -93,7 +94,7 @@ export default async function AiTasksPage({ params }: PageProps<"/[lang]/admin/a
   const tested = rows.filter((r) => "tested" in TASKS[r.id]);
   return (
     <>
-      <AdminHeader title="AI tasks" text="Which model does which job, and what answers when it fails. A change works within a minute and is tried once before it is saved." />
+      <AdminHeader title="AI tasks" text="Which model does which job, and what answers when it fails. A change works within a minute and is tried once before it is saved." tabs={<AiTabs lang={lang} on="tasks" />} />
       <div className="flex flex-col gap-4">
         {off.length > 0 && (
           <p className="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm">

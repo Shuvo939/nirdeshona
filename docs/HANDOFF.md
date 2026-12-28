@@ -5,6 +5,8 @@ Work so far was done by Claude in claude.ai chat (cloud workspace). From now on 
 work done, where things stand, and what comes next. Read it with `CLAUDE.md` (rules), `docs/ICT_GUIDELINES.md` (every course instruction from Shuvo),
 `docs/ARCHITECTURE.md` (structure), `docs/ICT.md` (the HSC ICT course) and `docs/ROADMAP.md`.
 
+**What is being done now and what comes next: the first section of `docs/ROADMAP.md`.**
+
 ## 1. How Shuvo wants work done
 
 - **Reply in Bengali.** Code, comments, commits, docs in English. UI copy in natural Bengali (+ English for /en).

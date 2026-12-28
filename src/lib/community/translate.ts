@@ -55,6 +55,7 @@ export async function translateComments(ids: string[], to: Locale, person?: Pers
           ...translatePrompt(asked, to),
           feature: "translation",
           skip: tried,
+          who: person,
           accept: (text) => {
             good.clear();
             let why = "nothing usable";

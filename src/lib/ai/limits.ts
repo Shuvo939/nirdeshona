@@ -11,3 +11,10 @@ export function rateLimitCooldown(body: string, retryAfter?: string | null): num
   if (delay) return Math.min(Math.ceil(Number(delay[1])), 3600) * 1000;
   return 60_000;
 }
+
+/** Background work met a short limit: how many seconds to wait in the queue before trying again, or null to give up. */
+export function queueWait(err: unknown, startedAt: Date | null, now = Date.now()): number | null {
+  const ms = err instanceof Error && "cooldownMs" in err ? Number(err.cooldownMs) : 0;
+  if (!(ms > 0) || ms > 3_600_000 || (startedAt && now - startedAt.getTime() > 86_400_000)) return null;
+  return Math.max(30, Math.ceil(ms / 1000));
+}

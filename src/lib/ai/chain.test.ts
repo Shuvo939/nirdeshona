@@ -42,8 +42,8 @@ describe("the next model answers when one can't", () => {
     const r = await ai.completeJson({ ...ask, feature: "support" });
     expect(r.text).toBe("from gemini");
     expect(JSON.stringify(r)).not.toContain("hidden");
-    // Neither is a reason to stop asking the model.
-    expect(run).toHaveBeenCalledTimes(2);
+    // Neither rests the model; the cut one was asked again with more room.
+    expect(run).toHaveBeenCalledTimes(3);
   });
 
   it("a retired model rests, the others on the account don't", async () => {
@@ -75,5 +75,13 @@ describe("the next model answers when one can't", () => {
     run.mockResolvedValue(said("ok"));
     expect((await ai.completeJson({ ...ask, feature: "grading" })).provider).toBe("gemini");
     expect(run).not.toHaveBeenCalled();
+  });
+
+  it("a full minute met by a big job doesn't stop a learner or marking", async () => {
+    gemini.mockResolvedValueOnce(new Response("quota: retry in 30s", { status: 429 }));
+    await expect(ai.completeJson({ ...ask, feature: "qgen" })).rejects.toThrow("429");
+    await expect(ai.completeJson({ ...ask, feature: "qgen" })).rejects.toThrow("resting");
+    expect((await ai.completeJson({ ...ask, feature: "tutor" })).text).toBe("from gemini");
+    expect((await ai.completeJson({ ...ask, feature: "grading" })).text).toBe("from gemini");
   });
 });
