@@ -123,7 +123,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/home", label: "Homepage", icon: House, need: "admin", keywords: "blocks landing" },
       { href: "/help", label: "Help centre", icon: LifeBuoy, need: "editor", keywords: "docs articles support" },
       { href: "/documents", label: "Documents", icon: FileText, need: "editor", keywords: "forms pdf downloads" },
-      { href: "/quotes", label: "Quotes", icon: Quote, need: "editor" },
+      { href: "/quotes", label: "Quotes", icon: Quote, need: "editor", keywords: "bani authors tags quote of the day csv import repeats sources বাণী" },
       { href: "/media", label: "Media", icon: Images, need: "editor", keywords: "images uploads files r2" },
       { href: "/seo", label: "SEO", icon: SearchCheck, need: "editor", keywords: "meta search google" },
     ],

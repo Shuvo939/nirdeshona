@@ -1,0 +1,114 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { logActivity } from "@/lib/audit";
+import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { decideSource, mergeAuthors, mergeQuotes, planDay, planImport, runImport, saveAuthor, saveTag, unplanDay, type Planned } from "@/lib/quotes/admin";
+
+/* The quotes' admin pages (/admin/quotes/*). Editors and above; every change is logged. */
+const Id = z.uuid();
+const text = (max: number) => z.string().trim().max(max).default("").transform((v) => v || null);
+const year = z.string().trim().default("").transform((v) => (v ? Number(v) : null)).pipe(z.number().int().min(-3000).max(2100).nullable());
+const day = z.string().trim().default("").transform((v) => v || null).pipe(z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "MM-DD, like 05-07").nullable());
+const url = z.string().trim().max(500).default("").transform((v) => v || null).pipe(z.string().regex(/^https?:\/\/\S+$/i, "A web address").nullable());
+const refresh = () => revalidatePath("/[lang]/quotes", "layout");
+
+const Author = z
+  .object({
+    nameBn: z.string().trim().max(120).default(""), nameEn: z.string().trim().max(120).default(""),
+    aliases: z.string().default("").transform((v) => [...new Set(v.split("\n").map((x) => x.trim()).filter(Boolean))].slice(0, 20)),
+    bioBn: text(300), bioEn: text(300), bornYear: year, bornDay: day, diedYear: year, diedDay: day, photoUrl: text(400), photoCredit: text(200),
+    quiet: z.string().optional().transform((v) => v === "on"),
+  })
+  .refine((a) => a.nameBn || a.nameEn, { path: ["nameBn"], message: "A name in at least one language" })
+  .refine((a) => !a.photoUrl || a.photoCredit, { path: ["photoCredit"], message: "Say whose photo it is and its licence" });
+
+export async function saveQuoteAuthor(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("editor");
+  const raw = Object.fromEntries(form);
+  const id = Id.safeParse(raw.id).data ?? null;
+  const p = Author.safeParse(raw);
+  if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
+  const saved = await saveAuthor(id, p.data);
+  if (saved === "taken") return { error: "Another author already has one of these names. Merge the two instead." };
+  await logActivity(me.id, id ? "quote.author.update" : "quote.author.create", { type: "quote_author", id: saved }, { name: p.data.nameEn || p.data.nameBn });
+  refresh();
+  return { ok: true, id: saved };
+}
+
+export async function mergeQuoteAuthors(from: string, into: string): Promise<{ ok: boolean }> {
+  const me = await actionUser("editor");
+  if (!Id.safeParse(from).success || !Id.safeParse(into).success || !(await mergeAuthors(from, into))) return { ok: false };
+  await logActivity(me.id, "quote.author.merge", { type: "quote_author", id: into }, { from });
+  refresh();
+  return { ok: true };
+}
+
+export async function saveQuoteTag(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("editor");
+  const p = z.object({ slug: z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9-]{1,38}$/, "Small English letters, digits and -"), nameBn: z.string().trim().min(1).max(60), nameEn: z.string().trim().min(1).max(60) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
+  await saveTag(p.data);
+  await logActivity(me.id, "quote.tag.save", undefined, { slug: p.data.slug });
+  refresh();
+  return { ok: true };
+}
+
+const MAX_CSV = 1_000_000;
+export async function previewQuoteCsv(csv: string): Promise<{ rows: Planned[]; problem: string | null }> {
+  await actionUser("editor");
+  if (typeof csv !== "string" || csv.length > MAX_CSV) return { rows: [], problem: "The file is too big (at most 1 MB)." };
+  return planImport(csv);
+}
+
+export async function importQuoteCsv(csv: string): Promise<{ added: number; same: number; errors: number; problem: string | null }> {
+  const me = await actionUser("editor");
+  if (typeof csv !== "string" || csv.length > MAX_CSV) return { added: 0, same: 0, errors: 0, problem: "The file is too big (at most 1 MB)." };
+  const r = await runImport(csv, me.id);
+  await logActivity(me.id, "quote.import", undefined, { added: r.added, same: r.same, errors: r.errors });
+  return r;
+}
+
+export async function keepOneQuote(drop: string, keep: string): Promise<{ ok: boolean }> {
+  const me = await actionUser("editor");
+  if (!Id.safeParse(drop).success || !Id.safeParse(keep).success || !(await mergeQuotes(drop, keep, me.id))) return { ok: false };
+  await logActivity(me.id, "quote.merge", { type: "quote", id: keep }, { drop });
+  refresh();
+  return { ok: true };
+}
+
+const Day = z.object({ day: z.string().regex(/^\d{4}-\d\d-\d\d$/, "Choose a day"), locale: z.enum(["bn", "en"]), quoteId: Id });
+export async function planQuoteDay(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("editor");
+  const p = Day.safeParse(Object.fromEntries(form));
+  if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
+  const r = await planDay(p.data.day, p.data.locale, p.data.quoteId);
+  if (r !== "ok") return { error: r === "past" ? "Choose a day still to come: today's quote is already out." : "Only a published quote can be the quote of a day." };
+  await logActivity(me.id, "quote.day.plan", { type: "quote", id: p.data.quoteId }, { day: p.data.day, locale: p.data.locale });
+  refresh();
+  return { ok: true };
+}
+
+export async function unplanQuoteDay(d: string, locale: string): Promise<{ ok: boolean }> {
+  const me = await actionUser("editor");
+  const p = Day.omit({ quoteId: true }).safeParse({ day: d, locale });
+  if (!p.success) return { ok: false };
+  await unplanDay(p.data.day, p.data.locale);
+  await logActivity(me.id, "quote.day.unplan", undefined, p.data);
+  refresh();
+  return { ok: true };
+}
+
+export async function decideQuoteSource(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("editor");
+  const p = z.object({ id: Id, source: text(200), checkedUrl: url, staffNote: text(500), keep: z.string().optional() }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
+  const { id, keep, ...d } = p.data;
+  if (!keep && !d.source) return { fieldErrors: { source: "Say where it was found" } };
+  await decideSource(id, { ...d, checked: !keep }, me.id);
+  await logActivity(me.id, keep ? "quote.source.unsure" : "quote.source.checked", { type: "quote", id });
+  refresh();
+  return { ok: true };
+}

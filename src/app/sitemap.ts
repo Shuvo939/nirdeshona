@@ -9,7 +9,7 @@ import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
 import { articles, categories, circulars, courses, exams, helpArticles, sections } from "@/lib/db/schema";
-import { authorAddresses } from "@/lib/quotes/queries";
+import { authorAddresses, quoteAddresses } from "@/lib/quotes/queries";
 import { noticeSitemap } from "@/lib/notices";
 import { surveySitemap } from "@/lib/surveys";
 import { listOpenOpenings } from "@/lib/work";
@@ -88,6 +88,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   try {
     for (const r of await authorAddresses()) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/quotes/authors/${r.slug}`, lastModified: r.updatedAt });
+    const q = await quoteAddresses();
+    for (const s of q.topics) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/quotes/${s}`, changeFrequency: "weekly" });
+    // A quote opens in both languages; search engines get the one it is written in.
+    for (const r of q.quotes) pages.push({ url: `${base}/${r.locale}${r.path}`, lastModified: r.createdAt });
   } catch {
     // optional
   }
