@@ -1,13 +1,16 @@
 "use client";
 
-import { EyeOff, Loader2 } from "@/components/icons";
-import { useEffect, useRef } from "react";
+import { EyeOff, Loader2, MessageSquareQuote } from "@/components/icons";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { LiveField } from "@/components/editor/live-field";
 import { TextHint } from "@/components/moderation/text-hint";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
+
+const QuotePicker = dynamic(() => import("@/components/quotes/quote-picker").then((m) => m.QuotePicker), { ssr: false });
 
 export type PostDialogLabels = { title: string; close: string; placeholder: string; post: string; anon: string; anonName?: string };
 
@@ -51,6 +54,8 @@ export function PostDialog({
   const { user } = useAccount();
   const ready = !busy && valid && (body.trim().length >= 2);
   const box = useRef<HTMLDivElement>(null);
+  const [quoting, setQuoting] = useState(false);
+  const lang = locale === "en" ? "en" : "bn";
   // Straight into writing, as on Facebook: the cursor waits in the editor when the layer opens.
   useEffect(() => {
     if (!open) return;
@@ -87,8 +92,14 @@ export function PostDialog({
       </div>
       {top}
       <div ref={box}>
-        <LiveField key={L.placeholder} post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={8} images={false} placeholder={L.placeholder} className="min-w-0" />
+        <LiveField key={L.placeholder} post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={lang} rows={8} images={false} placeholder={L.placeholder} className="min-w-0" />
       </div>
+      <div className="mt-2">
+        <button type="button" onClick={() => setQuoting(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold transition hover:bg-foreground/[0.04]">
+          <MessageSquareQuote className="size-4" /> {lang === "en" ? "Add a quote" : "বাণী যোগ করুন"}
+        </button>
+      </div>
+      {quoting && <QuotePicker lang={lang} onClose={() => setQuoting(false)} onPick={(md) => setBody(`${body.trim() ? `${body.trimEnd()}\n\n` : ""}${md}\n\n`.slice(0, 8000))} />}
       <TextHint text={body} surface="post" className="mt-2" />
     </Overlay>
   );

@@ -1,14 +1,18 @@
 "use client";
 
-import { Dices, Flame, Loader2, Search, Sparkles, X } from "@/components/icons";
+import { Dices, Flame, Loader2, Maximize2, Search, Sparkles, X } from "@/components/icons";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { QuoteCard } from "./quote-card";
+import type { FullStart } from "./full-view";
 import type { QuoteLabels, QuoteView } from "./quote-item";
 import { VoiceButton } from "@/components/ui/voice-button";
+
+const FullView = dynamic(() => import("./full-view").then((m) => m.FullView), { ssr: false });
 
 type Sort = "latest" | "popular" | "random";
 type Filters = { sort: Sort; cat: string | null; author: string | null; tag: string | null; lang: Locale | null; q: string };
@@ -62,21 +66,31 @@ export function QuotesExplorer({
   const [failed, setFailed] = useState(false);
   const seed = useRef(firstSeed);
   const req = useRef(0);
+  // The list as it is when the full screen opens; it goes on from there by the same filters.
+  const [full, setFull] = useState<FullStart | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
 
+  const paramsFor = useCallback(
+    (next: Filters) => {
+      const p: Record<string, string> = { sort: next.sort };
+      const who = of ?? next.author;
+      if (next.cat) p.cat = next.cat;
+      if (who) p.author = who;
+      if (next.tag) p.tag = next.tag;
+      if (next.lang) p.lang = next.lang;
+      if (next.q) p.q = next.q;
+      if (next.sort === "random") p.seed = seed.current;
+      return p;
+    },
+    [of],
+  );
   const load = useCallback(
     async (next: Filters, offset: number) => {
       const id = ++req.current;
       setBusy(true);
       setFailed(false);
-      const p = new URLSearchParams({ locale, sort: next.sort, offset: String(offset) });
-      if (next.cat) p.set("cat", next.cat);
-      if (of ?? next.author) p.set("author", (of ?? next.author)!);
-      if (next.tag) p.set("tag", next.tag);
-      if (next.lang) p.set("lang", next.lang);
-      if (next.q) p.set("q", next.q);
-      if (next.sort === "random") p.set("seed", seed.current);
+      const p = new URLSearchParams({ locale, ...paramsFor(next), offset: String(offset) });
       try {
         const r = await fetch(`/api/quotes?${p}`);
         if (!r.ok) throw new Error(String(r.status));
@@ -90,7 +104,7 @@ export function QuotesExplorer({
         if (id === req.current) setBusy(false);
       }
     },
-    [locale, of],
+    [locale, paramsFor],
   );
 
   const apply = useCallback(
@@ -211,7 +225,11 @@ export function QuotesExplorer({
               </button>
             ))}
           </div>
+          <button type="button" disabled={!items.length} onClick={() => setFull({ items, at: 0, query: paramsFor(f) })} aria-label={labels.full.title} title={labels.full.title} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
+            <Maximize2 className="size-[18px]" />
+          </button>
         </div>
+        {full && <FullView start={full} locale={locale} labels={labels} onClose={() => setFull(null)} />}
 
         {/* Topics (phones and tablets; the side menu has them on computers) and authors (until there is a right column) */}
         <div className="no-scrollbar -mx-3 mt-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 lg:hidden">

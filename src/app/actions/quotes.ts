@@ -10,6 +10,7 @@ import { screenFor } from "@/lib/moderation";
 import { createSet, deleteSet, putInSet, SET_NAME_MAX, updateSet } from "@/lib/quotes/collections";
 import { setQuoteHour } from "@/lib/quotes/daily";
 import { QUOTE_HOURS } from "@/lib/quotes/days";
+import { keepPicture } from "@/lib/quotes/share-picture";
 import { decideSubmission, submitQuote } from "@/lib/quotes/submit";
 
 /*
@@ -96,6 +97,21 @@ export async function sendQuote(input: z.input<typeof Sent>, locale: string): Pr
   if (!mod.ok) return { error: "words", message: mod.error };
   const r = await submitQuote(user.id, p.data);
   return r.ok ? { ok: true } : r.error === "same" ? { error: "same", path: r.path } : { error: r.error };
+}
+
+/** Links each drawn picture to its quote (components/quotes/draw-share-pictures.tsx). */
+export async function keepSharePictures(list: { id: string; key: string; mark: string }[]): Promise<{ kept: number }> {
+  await actionUser("editor");
+  const p = z.array(z.object({ id: Id, key: z.string().max(200), mark: z.string().regex(/^[0-9a-f]{32}$/) })).max(50).safeParse(list);
+  if (!p.success) return { kept: 0 };
+  let kept = 0;
+  for (const x of p.data) {
+    const q = await keepPicture(x.id, x.key, x.mark);
+    if (!q) continue;
+    kept++;
+    for (const lang of ["bn", "en"]) revalidatePath(`/${lang}/quotes/${q.category ?? "general"}/${x.id}`);
+  }
+  return { kept };
 }
 
 /** Staff (Today's work): publish what a member sent, or turn it down. */

@@ -365,7 +365,12 @@ export async function saveQuote(_p: ActionState, form: FormData): Promise<Action
   const tags = rest.tags.length ? (await db.select({ slug: quoteTags.slug }).from(quoteTags).where(inArray(quoteTags.slug, rest.tags))).map((x) => x.slug) : [];
   const values = { ...rest, tags, authorId: await authorFor(db, rest.author, rest.locale) };
   let id = given;
-  if (id) await db.update(quotes).set(values).where(eq(quotes.id, id));
+  if (id) {
+    // The picture links show has these words on it: new words need a new one (lib/quotes/share-picture.ts).
+    const [was] = await db.select({ text: quotes.text, author: quotes.author, source: quotes.source, state: quotes.sourceState }).from(quotes).where(eq(quotes.id, id)).limit(1);
+    const same = was && was.text === values.text && was.author === values.author && (was.source ?? "") === (values.source ?? "") && was.state === values.sourceState;
+    await db.update(quotes).set(same ? values : { ...values, shareImage: null }).where(eq(quotes.id, id));
+  }
   else [{ id }] = await db.insert(quotes).values(values).returning({ id: quotes.id });
   await logActivity(user.id, given ? "quote.update" : "quote.create", { type: "quote", id: id! }, { author: values.author });
   refresh();

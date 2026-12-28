@@ -569,6 +569,13 @@ html:not(.dark) .dark {
 .prose-nd a { color: var(--primary); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent); text-underline-offset: 4px; }
 .prose-nd a:hover { text-decoration-color: var(--primary); }
 .prose-nd strong { font-weight: 700; color: var(--foreground); }
+/* A quote from the quotes pages inside a post: a card, the name with its link below the words. */
+.prose-nd blockquote.nd-quote-card { border: 1px solid var(--border); background: var(--card); border-radius: 1.25rem; padding: 1.1rem 1.25rem; font-family: var(--font-display); font-size: 1.15em; line-height: 1.7; }
+.prose-nd blockquote.nd-quote-card::before { content: "“"; display: block; height: 0.55em; font: 700 2.6em/1 Georgia, serif; color: var(--accent); }
+.prose-nd blockquote.nd-quote-card + * { margin-top: 1em; }
+.prose-nd blockquote.nd-quote-card p:last-child { font-size: 0.78em; font-weight: 600; margin-bottom: 0; }
+.prose-nd blockquote.nd-quote-card p:last-child a { color: inherit; text-decoration: none; }
+.prose-nd blockquote.nd-quote-card p:last-child a:hover { text-decoration: underline; }
 .prose-nd blockquote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 0.85rem 1.1rem; border-radius: 0 10px 10px 0; }
 .prose-nd table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(0.95rem * var(--read-scale, 1)); display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
 /* Markdown tables come wrapped (components/content/markdown): the box scrolls, the table fills the full width. */

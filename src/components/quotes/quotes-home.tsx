@@ -1,6 +1,6 @@
 import { DailyQuote } from "@/components/quotes/daily-quote";
 import { QuotesExplorer } from "@/components/quotes/quotes-explorer";
-import { CalendarDays, Plus } from "@/components/icons";
+import { CalendarDays, CircleHelp, Plus } from "@/components/icons";
 import { EmptyArt } from "@/components/illustrations/art";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
@@ -44,6 +44,7 @@ export async function QuotesHome({ locale, view, topic }: { locale: Locale; view
             <nav aria-label={L.more} className="no-scrollbar flex gap-2 overflow-x-auto py-1 max-sm:px-3 lg:hidden">
               {[
                 { to: "/quotes/daily", Icon: CalendarDays, text: L.day.archive },
+                { to: "/quotes/quiz", Icon: CircleHelp, text: L.quiz.title },
                 { to: "/quotes/new", Icon: Plus, text: L.send.link },
               ].map(({ to, Icon, text }) => (
                 <Link key={to} href={href(locale, to)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold">

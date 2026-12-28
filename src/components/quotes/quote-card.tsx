@@ -17,7 +17,7 @@ import { SourceLine } from "./source-line";
 type Tone = "light" | "dark";
 
 /** React, comments, save, share and the rest: the same row under every quote. */
-export function QuoteActions({ q, locale, labels, tone = "light", wide }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; wide?: boolean }) {
+export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; wide?: boolean; full?: boolean }) {
   const { saved, save } = useQuoteState();
   const isSaved = saved.has(q.id);
   const btn = cn(
@@ -57,7 +57,7 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide }: { q: Q
         <Share2 className="size-5" />
         {wide && <span className="max-sm:sr-only">{labels.share}</span>}
       </button>
-      <QuoteMenu q={q} locale={locale} labels={labels} className={cn(btn, "ml-auto")} />
+      <QuoteMenu q={q} locale={locale} labels={labels} className={cn(btn, "ml-auto")} full={full} />
     </div>
   );
 }

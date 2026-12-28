@@ -1,7 +1,7 @@
 import { cache, type ReactNode } from "react";
 
 import { CommunityFrame } from "@/components/social/frame";
-import { Plus } from "@/components/icons";
+import { CircleHelp, Plus } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
 import { formatNumber, pick, type Locale } from "@/lib/i18n/config";
@@ -57,6 +57,9 @@ export async function QuotesFrame({ locale, title, text, big, children }: { loca
         </div>
       )}
       <SetLinks locale={locale} labels={L} />
+      <Link href={href(locale, "/quotes/quiz")} className="flex h-11 items-center gap-3 rounded-xl px-2.5 text-[15px] font-medium transition hover:bg-foreground/[0.05]">
+        <CircleHelp className="size-5 text-muted-foreground" /> {L.quiz.title}
+      </Link>
       <Link href={href(locale, "/quotes/new")} className="flex h-11 items-center justify-center gap-2 rounded-full bg-foreground/[0.05] text-sm font-semibold transition hover:bg-foreground/10">
         <Plus className="size-4" /> {L.send.link}
       </Link>

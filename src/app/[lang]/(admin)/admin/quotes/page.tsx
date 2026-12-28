@@ -2,6 +2,7 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { QuoteForm } from "@/components/admin/forms/quote-form";
+import { SharePictures } from "@/components/quotes/share-pictures";
 import { AdminHeader, Badge, btnGhost, Card, Empty, input, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listQuotesAdmin, sectionsWithCategories } from "@/lib/admin/queries";
@@ -35,6 +36,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
   return (
     <>
       <AdminHeader title="Quotes (বাণী)" />
+      <SharePictures show />
       <Card className="mb-6">
         <h2 className="mb-3 font-semibold">{editing ? "Edit quote" : "Add a quote"}</h2>
         <QuoteForm key={editing?.id ?? "new"} categories={cats} tags={tags} authors={[...new Set(authors.map((a) => a.author))]} quote={editing} base={base} />

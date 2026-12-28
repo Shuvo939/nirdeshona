@@ -13,6 +13,7 @@ import { site } from "@/config/site";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { getQuote, relatedQuotes } from "@/lib/quotes/queries";
+import { publicUrl } from "@/lib/storage/url";
 import { href } from "@/lib/utils";
 
 const isId = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
@@ -28,12 +29,15 @@ const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).tri
 
 export async function quoteMetadata(lang: string, id: string): Promise<Metadata> {
   const { q } = await load(lang, id);
+  const picture = publicUrl(q.shareImage);
+  const images = picture ? [{ url: picture, width: 1200, height: 630, alt: `“${short(q.text, 160)}” — ${q.author}` }] : undefined;
   return {
     title: `“${short(q.text, 60)}” — ${q.author}`,
     description: short(q.text, 200),
     // The same quote opens in both languages; search engines keep the one it is written in.
     alternates: { canonical: `/${q.locale}/quotes/${q.categorySlug ?? "general"}/${q.id}` },
-    openGraph: { type: "article", title: `“${short(q.text, 90)}” — ${q.author}`, description: q.source ?? undefined },
+    openGraph: { type: "article", title: `“${short(q.text, 90)}” — ${q.author}`, description: q.source ?? undefined, ...(images && { images }) },
+    ...(images && { twitter: { card: "summary_large_image" as const, images: images.map((i) => i.url) } }),
   };
 }
 
