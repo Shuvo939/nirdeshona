@@ -53,6 +53,8 @@ async function photoUrl(file: File): Promise<string> {
 export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
   const T = t.cv;
   const [cv, setCv] = useState<Cv>(() => emptyCv(locale));
+  /** The person's own CV, put aside while the example is on screen: the example is only looked at, never saved over it. */
+  const [mine, setMine] = useState<Cv | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [sure, setSure] = useState(false);
@@ -72,7 +74,7 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
   }, []);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || mine) return;
     const id = window.setTimeout(() => {
       try {
         localStorage.setItem(KEY, JSON.stringify(cv));
@@ -81,7 +83,7 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
       }
     }, 400);
     return () => window.clearTimeout(id);
-  }, [cv, loaded]);
+  }, [cv, loaded, mine]);
 
   useEffect(() => {
     if (!sure) return;
@@ -112,17 +114,37 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
   };
 
   const pdfLabel = T.pdf;
+  const showSample = () => {
+    // A change typed a moment ago may not be stored yet.
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cv));
+    } catch {
+      /* storage full or blocked: it stays in memory */
+    }
+    setSure(false);
+    setMine(cv);
+    setCv(sampleCv(cv.lang));
+  };
+  const backToMine = () => {
+    if (mine) setCv(mine);
+    setMine(null);
+  };
+  const blank = !!mine && JSON.stringify(mine) === JSON.stringify(emptyCv(mine.lang));
   const actions = (
     <div className="flex flex-wrap gap-2">
       <PdfButton filename={cvFileName(cv)} label={pdfLabel} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60">
         <CvSheet cv={cv} />
       </PdfButton>
-      <button type="button" onClick={() => setCv({ ...sampleCv(cv.lang), photo: cv.photo })} className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold hover:bg-muted">
-        <Sparkles className="size-4" /> {T.sample}
-      </button>
-      <button type="button" onClick={clear} className={cn("inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold hover:bg-muted", sure ? "text-danger" : "text-muted-foreground")}>
-        <Trash2 className="size-4" /> {sure ? T.clearSure : T.clear}
-      </button>
+      {!mine && (
+        <>
+          <button type="button" onClick={showSample} className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold hover:bg-muted">
+            <Sparkles className="size-4" /> {T.sample}
+          </button>
+          <button type="button" onClick={clear} className={cn("inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold hover:bg-muted", sure ? "text-danger" : "text-muted-foreground")}>
+            <Trash2 className="size-4" /> {sure ? T.clearSure : T.clear}
+          </button>
+        </>
+      )}
     </div>
   );
 
@@ -132,13 +154,31 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold">{T.cvLang}</span>
           {(["bn", "en"] as CvLang[]).map((l) => (
-            <button key={l} type="button" aria-pressed={cv.lang === l} onClick={() => set("lang", l)} className={cn(chip, cv.lang === l ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
+            <button key={l} type="button" aria-pressed={cv.lang === l} disabled={!!mine} onClick={() => set("lang", l)} className={cn(chip, cv.lang === l ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
               {l === "bn" ? "বাংলা" : "English"}
             </button>
           ))}
         </div>
         {actions}
       </div>
+
+      {mine && (
+        <div role="status" className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between" data-cv-sample>
+          <p className="text-sm">
+            <span className="font-semibold">{T.sampleOn}</span> {!blank && T.sampleSafe}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {blank && (
+              <button type="button" onClick={() => setMine(null)} className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-semibold hover:bg-muted">
+                {T.sampleUse}
+              </button>
+            )}
+            <button type="button" onClick={backToMine} className="inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background">
+              {T.sampleBack}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-1 rounded-full bg-card p-1 shadow-soft lg:hidden" role="tablist">
         {(["edit", "preview"] as const).map((v) => (
@@ -149,7 +189,7 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className={cn("flex min-w-0 flex-col gap-4", view !== "edit" && "hidden lg:flex")}>
+        <div inert={!!mine} className={cn("flex min-w-0 flex-col gap-4", mine && "opacity-60", view !== "edit" && "hidden lg:flex")}>
           <Card title={T.basics}>
             <div className="flex gap-4">
               <div className="flex shrink-0 flex-col items-center gap-1.5">
