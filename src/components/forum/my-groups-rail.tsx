@@ -1,38 +1,89 @@
+import { cache } from "react";
+
 import Link from "@/components/ui/link";
 import { getSessionUser } from "@/lib/auth/session";
 import { personalGroups } from "@/lib/feed/learn";
-import { myGroups } from "@/lib/forum/groups";
+import { listGroups } from "@/lib/forum/groups";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { publicUrl } from "@/lib/storage/url";
+import { cn, href } from "@/lib/utils";
 
 import { GroupIcon } from "./group-icon";
 
-/** "My groups" under the community menu (signed-in members on the group pages). */
-export async function MyGroupsRail({ locale }: { locale: Locale }) {
+type Group = { id: string; slug: string; category: string; nameBn: string; nameEn: string; avatarKey?: string | null; joined: boolean };
+const SHOWN = 12;
+
+/** Joined first, then what fits this member (or the usual order for a visitor). Read once for a page. */
+const groupsFor = cache(async (): Promise<Group[]> => {
   const user = await getSessionUser();
-  if (!user) return null;
-  const G = getDict(locale).groups;
-  const list = await myGroups(user.id)
-    .then((rows) => personalGroups(user.id, rows.map((r) => ({ ...r, memberCount: 0, postCount: 0, joined: true }))))
-    .catch(() => []);
+  return personalGroups(user?.id ?? null, await listGroups(user?.id ?? null)).catch(() => []);
+});
+
+function Rows({ locale, list, current }: { locale: Locale; list: Group[]; current?: string }) {
   return (
-    <div className="border-t border-border pt-3">
-      <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{G.mine}</p>
-      {list.length === 0 ? (
-        <p className="px-2.5 text-sm text-muted-foreground">{G.noneMine}</p>
-      ) : (
-        <ul className="flex flex-col gap-0.5">
-          {list.map((g) => (
-            <li key={g.id}>
-              <Link href={href(locale, `/community/groups/${g.slug}`)} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-sm font-medium transition hover:bg-foreground/[0.05]">
-                <GroupIcon slug={g.slug} category={g.category} className="size-7 rounded-lg" />
-                <span className="truncate">{locale === "en" ? g.nameEn : g.nameBn}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <ul className="flex flex-col gap-0.5">
+      {list.map((g) => {
+        const pic = publicUrl(g.avatarKey);
+        return (
+          <li key={g.id}>
+            <Link
+              href={href(locale, `/community/groups/${g.slug}`)}
+              aria-current={g.slug === current ? "page" : undefined}
+              className={cn("flex items-center gap-3 rounded-xl px-2 py-1.5 text-[15px] font-medium transition hover:bg-foreground/[0.05]", g.slug === current && "bg-foreground/[0.06] font-semibold")}
+            >
+              {pic ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={pic} alt="" className="size-9 shrink-0 rounded-lg object-cover" />
+              ) : (
+                <GroupIcon slug={g.slug} category={g.category} className="size-9 rounded-lg" />
+              )}
+              <span className="line-clamp-2 min-w-0 leading-snug">{locale === "en" ? g.nameEn : g.nameBn}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The groups in the right-hand column of wide screens: this member's own, then others for them. */
+export async function GroupsCard({ locale, current }: { locale: Locale; current?: string }) {
+  const G = getDict(locale).groups;
+  const all = await groupsFor();
+  if (!all.length) return null;
+  const mine = all.filter((g) => g.joined);
+  const rest = all.filter((g) => !g.joined).slice(0, Math.max(0, SHOWN - mine.length));
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 shadow-soft">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">{mine.length ? G.mine : G.title}</h2>
+        <Link href={`${href(locale, "/community/groups")}?all=1`} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+          {G.seeAll}
+        </Link>
+      </div>
+      <div className="-mx-2">
+        <Rows locale={locale} list={mine.length ? mine : rest} current={current} />
+        {mine.length > 0 && rest.length > 0 && (
+          <>
+            <h3 className="mb-1 mt-3 border-t border-border px-2 pt-3 text-sm font-semibold text-muted-foreground">{G.others}</h3>
+            <Rows locale={locale} list={rest} current={current} />
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** "My groups" under the community menu, only while there is no right-hand column for them (below xl). */
+export async function MyGroupsRail({ locale, current }: { locale: Locale; current?: string }) {
+  if (!(await getSessionUser())) return null;
+  const G = getDict(locale).groups;
+  const mine = (await groupsFor()).filter((g) => g.joined);
+  return (
+    <div className="border-t border-border pt-3 xl:hidden">
+      <p className="mb-1 px-2.5 text-xs font-semibold text-muted-foreground">{G.mine}</p>
+      {mine.length ? <Rows locale={locale} list={mine} current={current} /> : <p className="px-2.5 text-sm text-muted-foreground">{G.noneMine}</p>}
     </div>
   );
 }
