@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Bookmark, Check, Copy, Download, Heart, Loader2, Quote, Share2 } from "@/components/icons";
-import { useEffect, useState } from "react";
+import { Bookmark, MessageCircle, Quote, Share2 } from "@/components/icons";
+import { useEffect } from "react";
 
 import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
@@ -9,91 +9,55 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { authorHref, categoryName, quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
-import { downloadBlob, quoteImage } from "./quote-image";
+import { QuoteMenu } from "./quote-menu";
+import { QuoteReact } from "./quote-react";
 import { useQuoteState } from "./quote-state";
 import { SourceLine } from "./source-line";
 
 type Tone = "light" | "dark";
 
-/** Like, save, copy, share, image and open: the same row under every quote. */
-export function QuoteActions({ q, locale, labels, tone = "light", open = true, wide }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; open?: boolean; wide?: boolean }) {
-  const { liked, saved, likes, toggle } = useQuoteState();
-  const [copied, setCopied] = useState(false);
-  const [making, setMaking] = useState(false);
-  const isLiked = liked.has(q.id);
+/** React, comments, save, share and the rest: the same row under every quote. */
+export function QuoteActions({ q, locale, labels, tone = "light", wide }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; wide?: boolean }) {
+  const { saved, save } = useQuoteState();
   const isSaved = saved.has(q.id);
-  const count = likes[q.id] ?? q.likes;
   const btn = cn(
-    "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium transition",
+    "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium transition",
     tone === "dark" ? "text-white/75 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
   );
-  const url = () => new URL(quoteHref(locale, q), window.location.origin).toString();
-  const plain = `“${q.text}” — ${q.author}`;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(plain);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* clipboard blocked */
-    }
-  }
   async function share() {
+    const url = new URL(quoteHref(locale, q), window.location.origin).toString();
     if (navigator.share) {
       try {
-        await navigator.share({ text: plain, url: url() });
+        await navigator.share({ text: `“${q.text}” — ${q.author}`, url });
       } catch {
         /* closed */
       }
       return;
     }
     try {
-      await navigator.clipboard.writeText(url());
+      await navigator.clipboard.writeText(url);
       toast(labels.linkCopied);
     } catch {
       /* clipboard blocked */
     }
   }
-  async function image() {
-    setMaking(true);
-    try {
-      const dark = document.documentElement.classList.contains("dark");
-      const blob = await quoteImage(q, { name: locale === "en" ? "Nirdeshona" : "নির্দেশনা", url: "nirdeshona.com" }, dark, q.sourceState === "unsure" ? labels.unsure : null);
-      if (blob) downloadBlob(blob, `nirdeshona-quote-${q.id.slice(0, 8)}.png`);
-    } finally {
-      setMaking(false);
-    }
-  }
 
   return (
-    <div className={cn("flex items-center gap-0.5", wide ? "flex-wrap" : "-ml-2.5")}>
-      <button type="button" onClick={() => toggle(q.id, "like", q.likes)} aria-pressed={isLiked} aria-label={labels.like} title={labels.like} className={cn(btn, isLiked && "text-rose-500 hover:text-rose-500")}>
-        <Heart className={cn("size-[22px]", isLiked && "fill-current")} />
-        {count > 0 && <span className="tabular-nums">{formatNumber(count, locale)}</span>}
-        {wide && count === 0 && <span>{labels.like}</span>}
+    <div className="-ml-2.5 flex items-center gap-0.5">
+      <QuoteReact q={q} locale={locale} className={btn} word={wide} />
+      <Link href={`${quoteHref(locale, q)}#comments`} aria-label={labels.comments} title={labels.comments} className={btn}>
+        <MessageCircle className="size-5" />
+        {q.comments > 0 && <span className="tabular-nums">{formatNumber(q.comments, locale)}</span>}
+      </Link>
+      <button type="button" onClick={() => save(q.id)} aria-pressed={isSaved} aria-label={isSaved ? labels.saved : labels.save} title={isSaved ? labels.saved : labels.save} className={cn(btn, isSaved && (tone === "dark" ? "text-white" : "text-foreground"))}>
+        <Bookmark className={cn("size-5", isSaved && "fill-current")} />
+        {wide && <span className="max-sm:sr-only">{isSaved ? labels.saved : labels.save}</span>}
       </button>
-      <button type="button" onClick={() => toggle(q.id, "save", q.likes)} aria-pressed={isSaved} aria-label={isSaved ? labels.saved : labels.save} title={isSaved ? labels.saved : labels.save} className={cn(btn, isSaved && (tone === "dark" ? "text-white" : "text-foreground"))}>
-        <Bookmark className={cn("size-[18px]", isSaved && "fill-current")} />
-        {wide && <span>{isSaved ? labels.saved : labels.save}</span>}
+      <button type="button" onClick={() => void share()} aria-label={labels.share} title={labels.share} className={btn}>
+        <Share2 className="size-5" />
+        {wide && <span className="max-sm:sr-only">{labels.share}</span>}
       </button>
-      <button type="button" onClick={copy} aria-label={copied ? labels.copied : labels.copy} title={copied ? labels.copied : labels.copy} className={btn}>
-        {copied ? <Check className="size-[18px]" /> : <Copy className="size-[18px]" />}
-        {wide && <span>{copied ? labels.copied : labels.copy}</span>}
-      </button>
-      <button type="button" onClick={share} aria-label={labels.share} title={labels.share} className={btn}>
-        <Share2 className="size-[18px]" />
-        {wide && <span>{labels.share}</span>}
-      </button>
-      <button type="button" onClick={image} disabled={making} aria-label={making ? labels.making : labels.image} title={labels.image} className={btn}>
-        {making ? <Loader2 className="size-[18px] animate-spin" /> : <Download className="size-[18px]" />}
-        {wide && <span>{labels.image}</span>}
-      </button>
-      {open && (
-        <Link href={quoteHref(locale, q)} aria-label={labels.open} title={labels.open} className={cn(btn, "ml-auto")}>
-          <ArrowUpRight className="size-[18px]" />
-        </Link>
-      )}
+      <QuoteMenu q={q} locale={locale} labels={labels} className={cn(btn, "ml-auto")} />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { roleAtLeast } from "@/lib/auth/roles";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { db } from "@/lib/db";
 import { articles, attemptAnswers, contactMessages, examAttempts, exams, questionOptions, questions, rubrics, sections, users, writerApplications } from "@/lib/db/schema";
+import { submissionQueue } from "@/lib/quotes/submit";
 import { listReportGroups } from "@/lib/reports";
 
 /*
@@ -130,19 +131,20 @@ async function reportQueue() {
 export async function todaysWork(u: Pick<SessionUser, "id" | "role" | "instructorOnly">) {
   const s = workScope(u);
   const none = { total: 0, rows: [] };
-  const [grade, qs, posts, writers, reports, inbox] = await Promise.all([
+  const [grade, qs, posts, writers, reports, inbox, quotes] = await Promise.all([
     s.grade ? gradeQueue(u) : none,
     s.questions ? questionQueue() : none,
     s.content ? postQueue() : none,
     s.content ? writerQueue() : none,
     s.content ? reportQueue() : none,
     s.content ? inboxQueue() : none,
+    s.content ? submissionQueue(N) : none,
   ]);
-  return { scope: s, grade, questions: qs, posts, writers, reports, inbox };
+  return { scope: s, grade, questions: qs, posts, writers, reports, inbox, quotes };
 }
 
 /** The number on the "Today's work" link: everything waiting for this person. */
 export async function workCount(u: Pick<SessionUser, "id" | "role" | "instructorOnly">): Promise<number> {
   const w = await todaysWork(u);
-  return w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total;
+  return w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total + w.quotes.total;
 }

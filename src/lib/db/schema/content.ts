@@ -1,6 +1,7 @@
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgEnum,
@@ -237,6 +238,8 @@ export const comments = pgTable(
     threadId: uuid().references(() => forumThreads.id, { onDelete: "cascade" }),
     // A question about a whole course (a lesson's own questions use lessonId).
     courseId: uuid().references(() => courses.id, { onDelete: "cascade" }),
+    // A quote (/quotes).
+    quoteId: uuid().references((): AnyPgColumn => quotes.id, { onDelete: "cascade" }),
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -260,7 +263,8 @@ export const comments = pgTable(
     index().on(t.userId, t.createdAt),
     index().on(t.threadId, t.createdAt),
     index().on(t.courseId, t.createdAt),
-    check("comments_one_target", sql`num_nonnulls(${t.articleId}, ${t.lessonId}, ${t.threadId}, ${t.courseId}) = 1`),
+    index().on(t.quoteId, t.createdAt),
+    check("comments_one_target", sql`num_nonnulls(${t.articleId}, ${t.lessonId}, ${t.threadId}, ${t.courseId}, ${t.quoteId}) = 1`),
   ],
 );
 
@@ -445,6 +449,11 @@ export const quotes = pgTable(
     meaning: text(),
     original: text(),
     translator: text(),
+    /** Sent in by a member: waits with status "review" until staff decide. `reviewNote` is what they were told. */
+    submittedBy: text().references(() => users.id, { onDelete: "set null" }),
+    reviewNote: text(),
+    /** The share picture (R2 key or address), drawn from the text; cleared when the text changes. */
+    shareImage: text(),
     status: publishStatus().notNull().default("draft"),
     // Recycle bin (lib/trash): set when moved to the bin; the row is archived meanwhile and
     // trashedFrom keeps its status to put back on restore. Purged after 30 days.
@@ -453,10 +462,10 @@ export const quotes = pgTable(
     trashedFrom: publishStatus(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.locale, t.status), index().on(t.authorId)],
+  (t) => [index().on(t.locale, t.status), index().on(t.authorId), index().on(t.submittedBy)],
 );
 
-/** A reader's like on a quote (one per reader). */
+/** A reader's reaction to a quote (one per reader). A plain like from before reactions is kind "like". */
 export const quoteLikes = pgTable(
   "quote_likes",
   {
@@ -466,9 +475,56 @@ export const quoteLikes = pgTable(
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    kind: reactionKind().notNull().default("like"),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.quoteId, t.userId] }), index().on(t.userId)],
+);
+
+/** A reader's own named folder of quotes. Private until they share it; deleted ones wait in their Trash. */
+export const quoteCollections = pgTable(
+  "quote_collections",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    isPublic: boolean().notNull().default(false),
+    trashedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.updatedAt)],
+);
+
+export const quoteCollectionItems = pgTable(
+  "quote_collection_items",
+  {
+    collectionId: uuid()
+      .notNull()
+      .references(() => quoteCollections.id, { onDelete: "cascade" }),
+    quoteId: uuid()
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionId, t.quoteId] }), index().on(t.quoteId)],
+);
+
+/** The quote of each day (Asia/Dhaka), per language: written once the day is chosen, by staff ahead of time or by itself. */
+export const quoteDays = pgTable(
+  "quote_days",
+  {
+    day: date().notNull(),
+    locale: text().notNull(),
+    quoteId: uuid()
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    /** Chosen by a person (admin), not by turn. */
+    planned: boolean().notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.locale] })],
 );
 
 /** Quotes a reader saved to their collection. */

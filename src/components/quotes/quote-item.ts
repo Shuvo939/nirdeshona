@@ -14,6 +14,7 @@ export type QuoteView = {
   categoryNameBn: string | null;
   categoryNameEn: string | null;
   likes: number;
+  comments: number;
 };
 
 export type QuoteLabels = ReturnType<typeof getDict>["quotes"];

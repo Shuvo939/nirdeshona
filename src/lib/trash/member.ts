@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { released } from "@/lib/exam/released";
 import { eraseOldQuestions, eraseOldSets, eraseQuestion, eraseSet, restoreQuestion, restoreSet, trashedQuestions, trashedSets } from "@/lib/exam/saved";
 import { eraseChat, eraseOldChats, restoreChat, trashedChats } from "@/lib/help/chats";
+import { eraseOldQuoteSets, eraseQuoteSet, restoreQuoteSet, trashedQuoteSets } from "@/lib/quotes/collections";
 import { eraseOldPlans, erasePlan, restorePlan, trashedPlans } from "@/lib/study/planner";
 import { eraseCard, eraseOldCards, restoreCard, trashedCards } from "@/lib/study/own-cards";
 import { eraseOldRuns, eraseRun, restoreRun, trashedRuns } from "@/lib/study/runs";
@@ -32,7 +33,7 @@ import {
  * forever" and the 30 days only take it out of the Trash, and it stays hidden from their list.
  */
 
-export const MEMBER_KINDS = ["thread", "answer", "notification", "note", "review", "result", "toolRun", "card", "plan", "question", "practiceSet", "chat"] as const;
+export const MEMBER_KINDS = ["thread", "answer", "notification", "note", "review", "result", "toolRun", "card", "plan", "question", "practiceSet", "chat", "quoteSet"] as const;
 export type MemberKind = (typeof MEMBER_KINDS)[number];
 
 const DAY = 86_400_000;
@@ -43,7 +44,7 @@ export type MemberTrashRow = { kind: MemberKind; id: string; title: string; deta
 
 export async function memberTrash(userId: string, now = Date.now()): Promise<MemberTrashRow[]> {
   const since = new Date(now - 30 * DAY);
-  const [threads, answers, notes, notifs, reviews, results, runs, cards, plans, saved, sets, chats] = await Promise.all([
+  const [threads, answers, notes, notifs, reviews, results, runs, cards, plans, saved, sets, chats, quoteSets] = await Promise.all([
     db
       .select({ id: forumThreads.id, kind: forumThreads.kind, title: forumThreads.title, body: forumThreads.body, at: forumThreads.deletedAt, group: forumGroups.nameBn })
       .from(forumThreads)
@@ -91,6 +92,7 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
     trashedQuestions(userId),
     trashedSets(userId),
     trashedChats(userId),
+    trashedQuoteSets(userId),
   ]);
   const cut = (s: string | null | undefined, n = 200) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
   return [
@@ -103,6 +105,7 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
     ...saved.map((q) => ({ kind: "question" as const, id: q.id, title: cut(q.stem), detail: q.note ? cut(q.note, 120) : null, trashedAt: q.at!, sub: null })),
     ...sets.map((x) => ({ kind: "practiceSet" as const, id: x.id, title: cut(x.name), detail: null, trashedAt: x.at!, sub: null })),
     ...chats.map((x) => ({ kind: "chat" as const, id: x.id, title: cut(x.title), detail: null, trashedAt: x.at!, sub: null })),
+    ...quoteSets.map((x) => ({ kind: "quoteSet" as const, id: x.id, title: cut(x.name), detail: null, trashedAt: x.at!, sub: null })),
     ...plans.map((p) => ({ kind: "plan" as const, id: p.id, title: cut(p.title), detail: p.note ? cut(p.note, 120) : null, trashedAt: p.at!, sub: null })),
     ...runs.map((r) => ({ kind: "toolRun" as const, id: r.id, title: r.title, detail: r.score !== null && r.max ? `${r.score} / ${r.max}` : null, trashedAt: r.at!, sub: r.tool })),
     ...results.map((r) => ({
@@ -158,6 +161,8 @@ export async function restoreMember(userId: string, kind: MemberKind, id: string
       return restoreSet(userId, id);
     case "chat":
       return restoreChat(userId, id);
+    case "quoteSet":
+      return restoreQuoteSet(userId, id);
     case "result":
       return (await db.update(examAttempts).set({ hiddenAt: null }).where(and(eq(examAttempts.id, id), eq(examAttempts.userId, userId), isNotNull(examAttempts.hiddenAt))).returning({ id: examAttempts.id })).length > 0;
   }
@@ -208,6 +213,8 @@ export async function purgeMember(userId: string, kind: MemberKind, id: string):
       return eraseSet(userId, id);
     case "chat":
       return eraseChat(userId, id);
+    case "quoteSet":
+      return eraseQuoteSet(userId, id);
     case "result":
       return (
         (await db.update(examAttempts).set({ hiddenAt: GONE }).where(and(eq(examAttempts.id, id), eq(examAttempts.userId, userId), isNotNull(examAttempts.hiddenAt), ne(examAttempts.hiddenAt, GONE))).returning({ id: examAttempts.id }))
@@ -232,6 +239,7 @@ export async function purgeExpiredMemberTrash(now = Date.now()) {
   const plans = await eraseOldPlans(before);
   const saved = (await eraseOldQuestions(before)) + (await eraseOldSets(before));
   const chats = await eraseOldChats(before);
-  return { chats, toolRuns: runs, cards, plans, saved, threads: t, answers: a, notifications: n.length, notes: no.length, reviews: r.length };
+  const quoteSets = await eraseOldQuoteSets(before);
+  return { quoteSets, chats, toolRuns: runs, cards, plans, saved, threads: t, answers: a, notifications: n.length, notes: no.length, reviews: r.length };
 }
 

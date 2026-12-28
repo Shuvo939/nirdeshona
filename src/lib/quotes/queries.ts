@@ -3,7 +3,8 @@ import "server-only";
 import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { categories, quoteAuthorFollows, quoteAuthors as people, quoteLikes, quoteSaves, quotes, quoteTags } from "@/lib/db/schema";
+import { categories, quoteAuthorFollows, quoteAuthors as people, quoteLikes, quoteSaves, quotes, quoteTags, users } from "@/lib/db/schema";
+import type { Reaction } from "@/lib/community/reaction-kinds";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
@@ -28,13 +29,15 @@ export type QuoteItem = {
   categoryNameBn: string | null;
   categoryNameEn: string | null;
   likes: number;
+  comments: number;
 };
 
+const commentsOf = sql<number>`(select count(*)::int from comments c where c.quote_id = ${quotes.id} and c.status = 'visible')`;
 const likesOf = sql<number>`(select count(*)::int from quote_likes ql where ql.quote_id = ${quotes.id})`;
 
 const nameIn = (locale: string) => (locale === "en" ? sql<string>`coalesce(nullif(${people.nameEn}, ''), ${quotes.author})` : sql<string>`coalesce(nullif(${people.nameBn}, ''), ${quotes.author})`);
 
-const cols = (locale: string) => ({
+export const cols = (locale: string) => ({
   id: quotes.id,
   text: quotes.text,
   author: nameIn(locale),
@@ -47,6 +50,7 @@ const cols = (locale: string) => ({
   categoryNameBn: categories.nameBn,
   categoryNameEn: categories.nameEn,
   likes: likesOf,
+  comments: commentsOf,
 });
 
 /** What only a quote's own page shows. */
@@ -57,16 +61,17 @@ export type QuoteMore = {
   original: string | null;
   translator: string | null;
   tags: { slug: string; bn: string; en: string }[];
+  shareImage: string | null;
 };
 
 type Row = Omit<QuoteItem, "createdAt"> & { createdAt: Date };
-const plain = (r: Row): QuoteItem => ({ ...r, createdAt: r.createdAt.toISOString() });
+export const plain = (r: Row): QuoteItem => ({ ...r, createdAt: r.createdAt.toISOString() });
 
-const shown = eq(quotes.status, "published");
+export const shown = eq(quotes.status, "published");
 /** The page's own language first. */
 const ownFirst = (locale: string) => sql`case when ${quotes.locale} = ${locale} then 0 else 1 end`;
 
-const base = (locale: string) =>
+export const base = (locale: string) =>
   db
     .select(cols(locale))
     .from(quotes)
@@ -123,6 +128,7 @@ export async function getQuote(locale: Locale, id: string): Promise<(QuoteItem &
       meaning: quotes.meaning,
       original: quotes.original,
       translator: quotes.translator,
+      shareImage: quotes.shareImage,
       tags: sql<QuoteMore["tags"]>`coalesce((select json_agg(json_build_object('slug', t.slug, 'bn', t.name_bn, 'en', t.name_en) order by t.name_en) from quote_tags t where t.slug = any(${quotes.tags})), '[]'::json)`,
     })
     .from(quotes)
@@ -141,19 +147,6 @@ export async function relatedQuotes(locale: Locale, q: QuoteItem & Pick<QuoteMor
     .orderBy(sql`case when ${same} then 0 else 1 end`, ownFirst(locale), desc(quotes.createdAt))
     .limit(limit);
   return rows.map(plain);
-}
-
-/** The quote of the day: changes once a day, the same for everyone. In the page's language, unless there is none. */
-export async function dailyQuote(locale: Locale): Promise<QuoteItem | null> {
-  const [{ own, n }] = await db.execute<{ own: number; n: number }>(sql`select count(*) filter (where ${quotes.locale} = ${locale})::int as own, count(*)::int as n from ${quotes} where ${quotes.status} = 'published'`);
-  if (!n) return null;
-  const day = Math.floor(Date.now() / 86_400_000);
-  const [r] = await base(locale)
-    .where(and(shown, own ? eq(quotes.locale, locale) : undefined))
-    .orderBy(asc(quotes.createdAt), asc(quotes.id))
-    .offset(day % (own || n))
-    .limit(1);
-  return r ? plain(r) : null;
 }
 
 /** An author in a list. `other`: every other spelling, so a search finds them by any. */
@@ -222,27 +215,49 @@ export async function followAuthor(userId: string, slug: string, on: boolean): P
 
 /** Which of these quotes the reader liked or saved. */
 export async function viewerQuoteState(userId: string, ids: string[]) {
-  if (ids.length === 0) return { liked: [] as string[], saved: [] as string[] };
+  if (ids.length === 0) return { liked: [] as string[], saved: [] as string[], mine: {} as Record<string, Reaction> };
   const [l, s] = await Promise.all([
-    db.select({ id: quoteLikes.quoteId }).from(quoteLikes).where(and(eq(quoteLikes.userId, userId), inArray(quoteLikes.quoteId, ids))),
+    db.select({ id: quoteLikes.quoteId, kind: quoteLikes.kind }).from(quoteLikes).where(and(eq(quoteLikes.userId, userId), inArray(quoteLikes.quoteId, ids))),
     db.select({ id: quoteSaves.quoteId }).from(quoteSaves).where(and(eq(quoteSaves.userId, userId), inArray(quoteSaves.quoteId, ids))),
   ]);
-  return { liked: l.map((r) => r.id), saved: s.map((r) => r.id) };
+  return { liked: l.map((r) => r.id), saved: s.map((r) => r.id), mine: Object.fromEntries(l.map((r) => [r.id, r.kind as Reaction])) };
 }
 
 /** Likes or unlikes, saves or unsaves. Returns the new state and the like count. */
-export async function toggleQuote(userId: string, quoteId: string, action: "like" | "save", on: boolean) {
-  const [exists] = await db.select({ id: quotes.id }).from(quotes).where(and(eq(quotes.id, quoteId), eq(quotes.status, "published"))).limit(1);
-  if (!exists) return null;
+export async function toggleQuote(userId: string, quoteId: string, action: "like" | "save", on: boolean, kind: Reaction = "like") {
+  if (!(await quoteShown(quoteId))) return null;
   if (action === "like") {
-    if (on) await db.insert(quoteLikes).values({ quoteId, userId }).onConflictDoNothing();
+    if (on) await db.insert(quoteLikes).values({ quoteId, userId, kind }).onConflictDoUpdate({ target: [quoteLikes.quoteId, quoteLikes.userId], set: { kind } });
     else await db.delete(quoteLikes).where(and(eq(quoteLikes.quoteId, quoteId), eq(quoteLikes.userId, userId)));
   } else {
     if (on) await db.insert(quoteSaves).values({ quoteId, userId }).onConflictDoNothing();
     else await db.delete(quoteSaves).where(and(eq(quoteSaves.quoteId, quoteId), eq(quoteSaves.userId, userId)));
   }
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(quoteLikes).where(eq(quoteLikes.quoteId, quoteId));
-  return { on, likes: n };
+  const counts = await quoteReactions(quoteId);
+  return { on, likes: Object.values(counts).reduce((a, n) => a + n, 0), counts };
+}
+
+/** Is this quote public? */
+export async function quoteShown(id: string): Promise<boolean> {
+  return (await db.select({ id: quotes.id }).from(quotes).where(and(shown, eq(quotes.id, id))).limit(1)).length > 0;
+}
+
+/** How many of each reaction a quote has (only the kinds that were used). */
+export async function quoteReactions(quoteId: string): Promise<Partial<Record<Reaction, number>>> {
+  const rows = await db.select({ kind: quoteLikes.kind, n: sql<number>`count(*)::int` }).from(quoteLikes).where(eq(quoteLikes.quoteId, quoteId)).groupBy(quoteLikes.kind);
+  return Object.fromEntries(rows.map((r) => [r.kind, r.n]));
+}
+
+/** Who reacted, newest first (for the "who reacted" sheet). */
+export async function quoteReactors(quoteId: string, limit = 200) {
+  const rows = await db
+    .select({ id: users.id, name: users.name, image: users.image, role: users.role, username: users.username, kind: quoteLikes.kind })
+    .from(quoteLikes)
+    .innerJoin(users, eq(users.id, quoteLikes.userId))
+    .where(and(eq(quoteLikes.quoteId, quoteId), eq(users.banned, false)))
+    .orderBy(desc(quoteLikes.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({ ...r, kind: r.kind as Reaction }));
 }
 
 /** The reader's saved quotes, newest save first (any language). */

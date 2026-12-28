@@ -3,23 +3,30 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { openLogin } from "@/components/auth/login-dialog";
+import type { ReactorLabels } from "@/components/community/reactors-sheet";
+import type { Reaction } from "@/lib/community/reaction-kinds";
 
 /*
- * The reader's likes and saves for every quote on the page. Lists are cached for everyone, so
- * this asks once (in batches) which of the visible quotes the reader has liked or saved.
+ * The reader's reactions and saves for every quote on the page. Lists are cached for everyone, so
+ * this asks once (in batches) which of the visible quotes the reader has reacted to or saved.
  */
 type State = {
-  liked: Set<string>;
+  /** The reader's reaction to each quote they reacted to. */
+  mine: Record<string, Reaction>;
   saved: Set<string>;
   likes: Record<string, number>;
   track: (ids: string[]) => void;
-  toggle: (id: string, action: "like" | "save", baseLikes: number) => void;
+  react: (id: string, kind: Reaction | null, baseLikes: number) => void;
+  save: (id: string, on?: boolean) => void;
+  /** Shared by every quote on the page: what the reactions are called, and the "who reacted" sheet's words. */
+  names: ReactorLabels & { chooseReaction: string };
+  loginHref: string;
 };
 
 const Ctx = createContext<State | null>(null);
 
-export function QuoteStateProvider({ loginHref, children }: { loginHref: string; children: ReactNode }) {
-  const [liked, setLiked] = useState<Set<string>>(() => new Set());
+export function QuoteStateProvider({ loginHref, names, children }: { loginHref: string; names: State["names"]; children: ReactNode }) {
+  const [mine, setMine] = useState<Record<string, Reaction>>({});
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [likes, setLikes] = useState<Record<string, number>>({});
   const signedIn = useRef<boolean | null>(null);
@@ -34,9 +41,9 @@ export function QuoteStateProvider({ loginHref, children }: { loginHref: string;
       try {
         const r = await fetch("/api/quotes/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids }) });
         if (!r.ok) return;
-        const d = (await r.json()) as { signedIn: boolean; liked: string[]; saved: string[] };
+        const d = (await r.json()) as { signedIn: boolean; saved: string[]; mine: Record<string, Reaction> };
         signedIn.current = d.signedIn;
-        if (d.liked.length) setLiked((s) => new Set([...s, ...d.liked]));
+        setMine((m) => ({ ...d.mine, ...m }));
         if (d.saved.length) setSaved((s) => new Set([...s, ...d.saved]));
         if (!d.signedIn) return;
       } catch {
@@ -63,43 +70,62 @@ export function QuoteStateProvider({ loginHref, children }: { loginHref: string;
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const toggle = useCallback(
-    async (id: string, action: "like" | "save", baseLikes: number) => {
+  const send = useCallback(
+    async (id: string, body: object) => {
+      const r = await fetch(`/api/quotes/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+      if (r?.status === 401) {
+        signedIn.current = false;
+        openLogin(loginHref);
+      }
+      if (!r?.ok) return null;
+      signedIn.current = true;
+      return (await r.json().catch(() => null)) as { likes: number } | null;
+    },
+    [loginHref],
+  );
+
+  const react = useCallback(
+    async (id: string, kind: Reaction | null, baseLikes: number) => {
       if (signedIn.current === false) return openLogin(loginHref);
-      const set = action === "like" ? liked : saved;
-      const setter = action === "like" ? setLiked : setSaved;
-      const on = !set.has(id);
+      const was = mine[id];
+      const before = likes[id] ?? baseLikes;
+      const put = (k: Reaction | null | undefined) =>
+        setMine((m) => {
+          const n = { ...m };
+          if (k) n[id] = k;
+          else delete n[id];
+          return n;
+        });
+      put(kind);
+      setLikes((l) => ({ ...l, [id]: Math.max(0, before + (kind ? 1 : 0) - (was ? 1 : 0)) }));
+      const d = await send(id, { action: "like", on: !!kind, kind: kind ?? undefined });
+      if (d) return setLikes((l) => ({ ...l, [id]: d.likes }));
+      put(was);
+      setLikes((l) => ({ ...l, [id]: before }));
+    },
+    [mine, likes, loginHref, send],
+  );
+
+  const save = useCallback(
+    async (id: string, on = !saved.has(id)) => {
+      if (signedIn.current === false) return openLogin(loginHref);
       const flip = (v: boolean) =>
-        setter((s) => {
+        setSaved((s) => {
           const n = new Set(s);
           if (v) n.add(id);
           else n.delete(id);
           return n;
         });
       flip(on);
-      const before = likes[id] ?? baseLikes;
-      if (action === "like") setLikes((l) => ({ ...l, [id]: Math.max(0, before + (on ? 1 : -1)) }));
-      try {
-        const r = await fetch(`/api/quotes/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, on }) });
-        if (r.status === 401) {
-          signedIn.current = false;
-          flip(!on);
-          if (action === "like") setLikes((l) => ({ ...l, [id]: before }));
-          return openLogin(loginHref);
-        }
-        if (!r.ok) throw new Error(String(r.status));
-        const d = (await r.json()) as { likes: number };
-        signedIn.current = true;
-        setLikes((l) => ({ ...l, [id]: d.likes }));
-      } catch {
-        flip(!on);
-        if (action === "like") setLikes((l) => ({ ...l, [id]: before }));
-      }
+      if (!(await send(id, { action: "save", on }))) flip(!on);
     },
-    [liked, saved, likes, loginHref],
+    [saved, loginHref, send],
   );
 
-  const value = useMemo(() => ({ liked, saved, likes, track, toggle: (id: string, a: "like" | "save", b: number) => void toggle(id, a, b) }), [liked, saved, likes, track, toggle]);
+  const value = useMemo(
+    () => ({ mine, saved, likes, track, names, loginHref, react: (id: string, k: Reaction | null, b: number) => void react(id, k, b), save: (id: string, on?: boolean) => void save(id, on) }),
+    [mine, saved, likes, track, names, loginHref, react, save],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

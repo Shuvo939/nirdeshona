@@ -743,6 +743,13 @@
       "when": 1798458738002,
       "tag": "0105_quote_authors",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1798459951835,
+      "tag": "0106_quote_social",
+      "breakpoints": true
     }
   ]
 }

@@ -5,8 +5,8 @@ Shuvo's command of 28 Dec 2026, word for word, with "Done when" for each part. *
 | Part | Work | State |
 |---|---|---|
 | 1 | Own place and look (`quotes-1-shell`) | live (#447). Named collections in the left menu come with part 3 |
-| 2 | Authors, tags and facts (`quotes-2-authors`) | built: `quote_authors` (names in both languages, dates, spellings, `merged_into`), follow, `quote_tags`, `source_state` (every old quote starts as "not certain"), background, meaning, original and translator, author pages, both languages with a filter, "on this day". Seeded from the content seed (`scripts/content/quote-authors.ts`). Author photos and the lists in the admin: part 4 |
-| 3 | Reader features (`quotes-3-reader`) | to do |
+| 2 | Authors, tags and facts (`quotes-2-authors`) | live (#449): `quote_authors` (names in both languages, dates, spellings, `merged_into`), follow, `quote_tags`, `source_state` (every old quote starts as "not certain"), background, meaning, original and translator, author pages, both languages with a filter, "on this day". Seeded from the content seed (`scripts/content/quote-authors.ts`). Author photos and the lists in the admin: part 4 |
+| 3 | Reader features | `quotes-3-social` built: the site's reactions (`quote_likes.kind`, an old like stays a like), comments with translation and reports (`comments.quote_id`), report button, collections (`quote_collections`, private or shared, Trash), sending a quote in (status `review`, `submitted_by`, decided in Today's work), quote of the day kept in `quote_days` with an archive and a notification at a chosen hour (off by default). Next, `quotes-3-studio`: picture maker, share pictures, listening, full-screen mode, "Whose words?", quote cards in posts |
 | 4 | Personal order, search, admin (`quotes-4-personal`) | to do |
 | Content | 200 checked quotes as drafts, list of doubtful ones | to do, after part 4 |
 

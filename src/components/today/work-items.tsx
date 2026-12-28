@@ -8,6 +8,7 @@ import { reviewBlogPost, reviewWriterApplication } from "@/app/actions/blog";
 import { reviewAnswer } from "@/app/actions/exams";
 import { setMessageStatus } from "@/app/actions/inbox";
 import { reviewQuestions } from "@/app/actions/question-review";
+import { reviewSentQuote } from "@/app/actions/quotes";
 import { hideReportedComment, updateReports } from "@/app/actions/reports";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -168,6 +169,29 @@ export function PostItem({ L, id, categoryId, head, children }: { L: L; id: stri
         <div className="mt-3">{children}</div>
       </details>
     </Shell>
+  );
+}
+
+/** A quote a member sent in: publish it, with or without having found it in its source, or turn it down. */
+export function QuoteItem({ L, id, head }: { L: L; id: string; head: ReactNode }) {
+  const d = useDecide();
+  return (
+    <Shell
+      L={L}
+      state={d.state}
+      head={head}
+      actions={
+        <>
+          <button type="button" disabled={d.pending} onClick={() => d.run(() => reviewSentQuote(id, { publish: true, checked: true }))} className={primary}>
+            {L.quoteChecked}
+          </button>
+          <button type="button" disabled={d.pending} onClick={() => d.run(() => reviewSentQuote(id, { publish: true }))} className={ghost}>
+            {L.quoteUnsure}
+          </button>
+          <NoteDecision L={L} label={L.reject} placeholder={L.quoteWhy} pending={d.pending} onSend={(note) => d.run(() => reviewSentQuote(id, { publish: false, note }))} />
+        </>
+      }
+    />
   );
 }
 

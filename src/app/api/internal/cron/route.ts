@@ -11,6 +11,7 @@ import { finishPurchases } from "@/lib/purchases";
 import { publishDue } from "@/lib/content/schedule";
 import { refreshPointsSnapshot } from "@/lib/points";
 import { runDigests, runReminders } from "@/lib/notifications";
+import { sendDailyQuotes } from "@/lib/quotes/daily";
 import { purgeOldEvents } from "@/lib/moderation";
 import { purgeExpiredTrash } from "@/lib/trash";
 import { runCircularReminders } from "@/lib/circulars";
@@ -25,6 +26,8 @@ export async function POST(req: Request) {
   // Summary e-mails (09:00 Dhaka run only) and opted-in study reminders (lib/notifications).
   const digests = await runDigests().catch((e: unknown) => String(e).slice(0, 200));
   const reminders = await runReminders().catch((e: unknown) => String(e).slice(0, 200));
+  // Quote of the day for people who asked for it at this hour (lib/quotes/daily).
+  const quote = await sendDailyQuotes().catch((e: unknown) => String(e).slice(0, 200));
   // Saved circulars: deadline and exam reminders (09:00 Dhaka run only; lib/circulars).
   const circulars = await runCircularReminders().catch((e: unknown) => String(e).slice(0, 200));
   // Recycle bin: erase what has been in the trash for 30 days (lib/trash).
@@ -42,5 +45,5 @@ export async function POST(req: Request) {
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, credits, disha, dishaWeek, feed });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, circulars, trash, moderation, credits, disha, dishaWeek, feed });
 }

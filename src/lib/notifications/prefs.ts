@@ -61,6 +61,7 @@ export function resolvePrefs(row: PrefsRow | null | undefined): Prefs {
 /** Does this kind go to this channel? Unknown kinds behave like "system". */
 export function wants(prefs: Prefs, kind: string, channel: Channel): boolean {
   if (channel === "email" && prefs.emailOff) return false;
+  if (kind === "quote") return channel === "app"; // asked for on the quotes pages
   if (kind === "reminder") return prefs.reminders !== "off"; // opted in: bell and e-mail
   return prefs.channels[isKind(kind) ? kind : "system"][channel];
 }

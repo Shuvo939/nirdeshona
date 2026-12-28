@@ -35,6 +35,9 @@ const REASON_LABEL: Record<string, string> = {
   personal_info: "Personal info",
   copyright: "Copyright",
   broken: "Broken",
+  wrong_text: "Wrong words",
+  wrong_author: "Wrong author",
+  wrong_source: "Wrong or missing source",
   other: "Other",
 };
 

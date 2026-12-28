@@ -10,7 +10,7 @@ import { emailNotification, getPrefs } from "@/lib/notifications";
 import { resolvePrefs, wants } from "@/lib/notifications/prefs";
 import { sendPush } from "@/lib/push";
 
-export type NotificationKind = "comment_reply" | "result_ready" | "message" | "system" | "reminder";
+export type NotificationKind = "comment_reply" | "result_ready" | "message" | "system" | "reminder" | "quote";
 
 /** Run after the response when possible (push sends shouldn't hold up the action). */
 function later(fn: () => Promise<unknown>) {
