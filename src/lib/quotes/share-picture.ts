@@ -25,11 +25,11 @@ export async function missingPictures(limit = 25): Promise<MissingPicture[]> {
 }
 
 /** Keeps one picture; null when the words changed meanwhile or the file isn't a stored quote picture. */
-export async function keepPicture(id: string, key: string, seen: string): Promise<{ category: string | null } | null> {
+export async function keepPicture(id: string, key: string, seen: string): Promise<{ no: number; category: string | null } | null> {
   const [file] = await db.select({ id: media.id }).from(media).where(and(eq(media.key, key), eq(media.bucket, "public"))).limit(1);
   if (!file || !/^quotes\//.test(key)) return null;
-  const [q] = await db.update(quotes).set({ shareImage: key }).where(and(eq(quotes.id, id), sql`${mark} = ${seen}`)).returning({ categoryId: quotes.categoryId });
+  const [q] = await db.update(quotes).set({ shareImage: key }).where(and(eq(quotes.id, id), sql`${mark} = ${seen}`)).returning({ no: quotes.no, categoryId: quotes.categoryId });
   if (!q) return null;
   const [c] = await db.execute<{ slug: string }>(sql`select slug from categories where id = ${q.categoryId}`);
-  return { category: c?.slug ?? null };
+  return { no: q.no, category: c?.slug ?? null };
 }

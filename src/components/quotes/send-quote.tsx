@@ -7,11 +7,12 @@ import { useAccount } from "@/components/account/account-provider";
 import { Check, Clock, Loader2, LogIn, Send, X } from "@/components/icons";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
+import { quotePath } from "@/lib/quotes/path";
 import { cn, href } from "@/lib/utils";
 
 import type { QuoteLabels } from "./quote-item";
 
-type Sent = { id: string; text: string; author: string; status: string; note: string | null; category: string | null };
+type Sent = { id: string; no: number; text: string; author: string; status: string; note: string | null; category: string | null };
 const box = "w-full rounded-2xl bg-muted px-4 py-3 text-[15px] outline-none transition focus:bg-card focus:ring-2 focus:ring-foreground/15";
 const card = "rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5";
 const EMPTY = { text: "", author: "", source: "", categoryId: "" };
@@ -137,7 +138,7 @@ export function SendQuote({ locale, labels: L, topics, authors }: { locale: Loca
               const body = <span className="line-clamp-2">“{m.text}”</span>;
               return (
                 <li key={m.id} className="py-3">
-                  {m.status === "published" ? <Link href={href(locale, `/quotes/${m.category ?? "general"}/${m.id}`)} className="hover:underline">{body}</Link> : body}
+                  {m.status === "published" ? <Link href={href(locale, quotePath(m.category, m.no))} className="hover:underline">{body}</Link> : body}
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                     {m.author} ·
                     <span className={cn("inline-flex items-center gap-1 font-semibold", st.tone)}>

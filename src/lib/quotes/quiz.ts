@@ -6,7 +6,7 @@
 export const QUIZ_SIZE = 10;
 export const QUIZ_CHOICES = 4;
 
-export type PoolQuote = { id: string; text: string; author: string; authorSlug: string | null; source: string | null; categorySlug: string | null; locale: string };
+export type PoolQuote = { id: string; no: number; text: string; author: string; authorSlug: string | null; source: string | null; categorySlug: string | null; locale: string };
 export type QuizQuestion = { quote: PoolQuote; choices: string[] };
 
 export function shuffled<T>(list: T[], random: () => number = Math.random): T[] {

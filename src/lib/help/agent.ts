@@ -10,6 +10,7 @@ import { exams, helpSearches } from "@/lib/db/schema";
 import { listMyAttempts } from "@/lib/exam/view";
 import { sayingsAbout } from "@/lib/quotes/ask";
 import { wantedSaying } from "@/lib/quotes/ask-rules";
+import { quotePath } from "@/lib/quotes/path";
 import { activePlan, listPlans, planLimits } from "@/lib/plans";
 import { termText } from "@/lib/i18n/shop";
 import { onSale, shelf, termOf } from "@/lib/purchases";
@@ -354,7 +355,7 @@ async function sayingAnswer(wanted: string, lang: Lang): Promise<AgentReply> {
   const [q, ...rest] = await sayingsAbout(wanted, lang).catch(() => []);
   const suggestions = bn ? ["সাহস নিয়ে বাণী", "রবীন্দ্রনাথের বাণী", "একটা বাণী বলো"] : ["Quotes about courage", "Quotes by Tagore", "Give me a quote"];
   if (!q) return { lang, text: bn ? `এমন কোনো বাণী আমাদের সংগ্রহে এখনো নেই। ভুল কথা কারও নামে বলতে চাই না, তাই বানিয়ে বলছি না। [সব বাণী](${all}) দেখতে পারেন।` : `There is no such quote in our collection yet, and I won't make one up in somebody's name. You can look through [all quotes](${all}).`, suggestions, source: "site" };
-  const path = (x: typeof q) => `/${lang}/quotes/${x.categorySlug ?? "general"}/${x.id}`;
+  const path = (x: typeof q) => `/${lang}${quotePath(x.categorySlug, x.no)}`;
   return {
     lang,
     text: `“${q.text}”\n\n— **${q.author}**${q.source ? `, ${q.source}` : ""}\n\n[${bn ? "বাণীটি খুলুন" : "Open this quote"}](${path(q)}) · [${bn ? "সব বাণী" : "All quotes"}](${all})`,

@@ -13,6 +13,7 @@ import { plainText } from "@/lib/docs/plain-text";
 import { publishedHelp } from "@/lib/help";
 import { findIct } from "@/lib/ict/find";
 import { search as rankHelp } from "@/lib/help/search";
+import { quotePath } from "@/lib/quotes/path";
 import type { Locale } from "@/lib/i18n/config";
 
 import { guidePages } from "./guides";
@@ -136,7 +137,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .filter((h) => !crs.some((c) => `/courses/${c.slug}` === h.path))
         .map((h) => ({ kind: "course" as const, ...h, lang: locale })),
       ...crs.map((c) => ({ kind: "course" as const, id: c.id, title: c.title, snippet: c.subtitle, path: `/courses/${c.slug}`, lang: c.lang as Locale })),
-      ...sayings.map((x) => ({ kind: "quote" as const, id: x.id, title: `“${short(x.text, 90)}”`, snippet: x.author, path: `/quotes/${x.categorySlug ?? "general"}/${x.id}`, lang: x.locale as Locale })),
+      ...sayings.map((x) => ({ kind: "quote" as const, id: x.id, title: `“${short(x.text, 90)}”`, snippet: x.author, path: quotePath(x.categorySlug, x.no), lang: x.locale as Locale })),
       ...posts,
       ...groups,
       ...circs.map((c) => ({ kind: "circular" as const, id: c.slug, title: (bn ? c.titleBn : (c.titleEn ?? c.titleBn)), snippet: c.org, path: `/circulars/${c.slug}`, lang: locale })),

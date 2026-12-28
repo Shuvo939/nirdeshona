@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -437,6 +438,8 @@ export const quotes = pgTable(
   "quotes",
   {
     id: uuid().primaryKey().defaultRandom(),
+    /** The number in the quote's address: 16 decimal digits, and small enough for a JavaScript number. */
+    no: bigint({ mode: "number" }).notNull().unique().default(sql`(1000000000000000 + floor(random() * 8000000000000000))::bigint`),
     categoryId: uuid().references(() => categories.id, { onDelete: "set null" }),
     locale: text().notNull().default("bn"),
     text: text().notNull(),

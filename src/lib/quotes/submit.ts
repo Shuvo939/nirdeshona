@@ -8,6 +8,7 @@ import { categories, quotes, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
 import { authorFor } from "./link";
+import { quotePath } from "./path";
 import { textKey } from "./text-key";
 
 /*
@@ -16,9 +17,9 @@ import { textKey } from "./text-key";
  */
 
 /** The same words already here, whatever the spacing and punctuation. */
-export async function sameQuote(text: string, but?: string): Promise<{ id: string; status: string; category: string | null } | null> {
+export async function sameQuote(text: string, but?: string): Promise<{ id: string; no: number; status: string; category: string | null } | null> {
   const [r] = await db
-    .select({ id: quotes.id, status: quotes.status, category: categories.slug })
+    .select({ id: quotes.id, no: quotes.no, status: quotes.status, category: categories.slug })
     .from(quotes)
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
     .where(and(sql`lower(regexp_replace(normalize(${quotes.text}, NFC), '[^[:alnum:]\u0980-\u09ff]+', '', 'g')) = ${textKey(text)}`, ne(quotes.status, "archived"), but ? ne(quotes.id, but) : undefined))
@@ -31,7 +32,7 @@ export type Submission = { text: string; author: string; source: string; categor
 
 export async function submitQuote(userId: string, q: Submission): Promise<{ ok: true; id: string } | { ok: false; error: "waiting" } | { ok: false; error: "same"; path: string | null }> {
   const same = await sameQuote(q.text);
-  if (same) return { ok: false, error: "same", path: same.status === "published" ? `/quotes/${same.category ?? "general"}/${same.id}` : null };
+  if (same) return { ok: false, error: "same", path: same.status === "published" ? quotePath(same.category, same.no) : null };
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(quotes).where(and(eq(quotes.submittedBy, userId), eq(quotes.status, "review")));
   if (n >= 10) return { ok: false, error: "waiting" };
   const [r] = await db.insert(quotes).values({ ...q, status: "review", submittedBy: userId }).returning({ id: quotes.id });
@@ -40,7 +41,7 @@ export async function submitQuote(userId: string, q: Submission): Promise<{ ok: 
 
 export async function mySubmissions(userId: string) {
   return db
-    .select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, status: quotes.status, note: quotes.reviewNote, category: categories.slug, createdAt: quotes.createdAt })
+    .select({ id: quotes.id, no: quotes.no, text: quotes.text, author: quotes.author, source: quotes.source, status: quotes.status, note: quotes.reviewNote, category: categories.slug, createdAt: quotes.createdAt })
     .from(quotes)
     .leftJoin(categories, eq(categories.id, quotes.categoryId))
     .where(eq(quotes.submittedBy, userId))
@@ -67,7 +68,7 @@ export async function submissionQueue(limit: number) {
 
 /** Publish it (saying whether the source was checked), or turn it down with a reason. Only a waiting one can be decided. */
 export async function decideSubmission(id: string, d: { publish: boolean; checked?: boolean; note?: string }): Promise<boolean> {
-  const [q] = await db.select({ author: quotes.author, locale: quotes.locale, by: quotes.submittedBy, category: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(and(eq(quotes.id, id), waiting));
+  const [q] = await db.select({ no: quotes.no, author: quotes.author, locale: quotes.locale, by: quotes.submittedBy, category: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(and(eq(quotes.id, id), waiting));
   if (!q) return false;
   const set = d.publish
     ? { status: "published" as const, sourceState: d.checked ? ("checked" as const) : ("unsure" as const), authorId: await authorFor(db, q.author, q.locale), reviewNote: null }
@@ -83,7 +84,7 @@ export async function decideSubmission(id: string, d: { publish: boolean; checke
         kind: "system",
         title: d.publish ? (bn ? "আপনার পাঠানো বাণী প্রকাশিত হয়েছে" : "The quote you sent is published") : bn ? "আপনার পাঠানো বাণী প্রকাশ করা যায়নি" : "The quote you sent wasn't published",
         body: d.publish ? q.author : (d.note ?? null),
-        href: d.publish ? `/quotes/${q.category ?? "general"}/${id}` : "/quotes/new",
+        href: d.publish ? quotePath(q.category, q.no) : "/quotes/new",
       },
       { email: false },
     );

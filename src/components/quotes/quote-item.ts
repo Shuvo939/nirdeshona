@@ -1,8 +1,11 @@
 import type { getDict } from "@/lib/i18n/dict";
+import { quotePath } from "@/lib/quotes/path";
 
 /** One quote as the browser gets it (dates as ISO strings). Mirrors lib/quotes QuoteItem. */
 export type QuoteView = {
   id: string;
+  /** The 16 digits in its address. */
+  no: number;
   /** Nothing is learned from it (lib/quotes/quiet.ts). */
   quiet: boolean;
   text: string;
@@ -16,12 +19,11 @@ export type QuoteView = {
   categoryNameBn: string | null;
   categoryNameEn: string | null;
   likes: number;
-  comments: number;
 };
 
 export type QuoteLabels = ReturnType<typeof getDict>["quotes"];
 
-export const quoteHref = (locale: string, q: Pick<QuoteView, "id" | "categorySlug">) => `/${locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`;
+export const quoteHref = (locale: string, q: Pick<QuoteView, "no" | "categorySlug">) => `/${locale}${quotePath(q.categorySlug, q.no)}`;
 
 export const quotesHref = (locale: string, f: { cat?: string | null; author?: string | null } = {}) => {
   const base = `/${locale}/quotes${f.cat ? `/${f.cat}` : f.author ? "/all" : ""}`;

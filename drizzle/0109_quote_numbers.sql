@@ -1,0 +1,2 @@
+ALTER TABLE "quotes" ADD COLUMN "no" bigint DEFAULT (1000000000000000 + floor(random() * 8000000000000000))::bigint NOT NULL;--> statement-breakpoint
+ALTER TABLE "quotes" ADD CONSTRAINT "quotes_no_unique" UNIQUE("no");
