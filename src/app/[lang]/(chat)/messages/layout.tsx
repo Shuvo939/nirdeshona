@@ -23,7 +23,7 @@ export default async function MessagesLayout({ children, params }: LayoutProps<"
   return (
     <>
       <PhoneChat locale={lang} />
-      <div className="mx-auto hidden h-[calc(100dvh-4rem-1px)] w-full max-w-7xl gap-4 p-4 md:flex lg:h-[calc(100dvh-4.5rem-1px)]">
+      <div className="mx-auto hidden h-[calc(100dvh-var(--header-h)-1px)] w-full max-w-7xl gap-4 p-4 md:flex">
         <aside className="flex min-h-0 w-[22rem] shrink-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:w-[24rem]">
           <ChatList initial={items} locale={lang} L={L} />
         </aside>

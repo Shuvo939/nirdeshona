@@ -136,7 +136,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block text-[15px] leading-snug", !n.read && "font-semibold")}>{n.title}</span>
-                      {n.body && <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{n.body}</span>}
+                      {n.body && <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{n.body}</span>}
                       <span className="mt-1 block text-xs text-muted-foreground">
                         {labels.kinds[n.kind] ?? n.kind} · {formatDate(new Date(n.createdAt), locale, true)}
                       </span>

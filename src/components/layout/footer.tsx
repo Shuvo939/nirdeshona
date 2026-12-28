@@ -3,7 +3,7 @@ import Link from "@/components/ui/link";
 
 import { ThemeMenu } from "@/components/theme/theme";
 import { FacebookIcon, GithubIcon } from "@/components/ui/brand-icons";
-import { mainNav, services, site } from "@/config/site";
+import { services, site } from "@/config/site";
 import { getNavTree } from "@/lib/content/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { formatNumber } from "@/lib/i18n/config";
@@ -29,11 +29,10 @@ export async function Footer({ locale }: { locale: Locale }) {
   const tree = await getNavTree();
   const X = t.navx;
   const N = t.nav;
-  const topics = tree.length
-    ? tree.filter((s) => s.slug !== "blog").map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn }))
-    : mainNav.filter((n) => n.href !== "/exams").map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
+  // Documents and quotes: links only while their section is on.
+  const sectionLink = (slug: string) => tree.filter((s) => s.slug === slug).map((s) => ({ href: `/${slug}`, label: bn ? s.nameBn : s.nameEn }));
 
-  // The same four areas as the header menus, plus help.
+  // The same four areas as the header menus.
   const groups = [
     {
       title: X.learn,
@@ -47,7 +46,6 @@ export async function Footer({ locale }: { locale: Locale }) {
         { href: "/institutions", label: X.institutions },
       ],
     },
-    { title: N.topics, links: topics },
     {
       title: X.community,
       links: [
@@ -55,21 +53,28 @@ export async function Footer({ locale }: { locale: Locale }) {
         { href: "/community/groups", label: t.social.groups },
         { href: "/blog", label: t.social.blog },
         { href: "/leaderboard", label: X.leaderboard },
-        { href: "/tools", label: t.tools.title },
+      ],
+    },
+    {
+      title: X.moreGroups.useful,
+      links: [
+        { href: "/tools", label: X.tools },
+        ...sectionLink("documents"),
+        ...sectionLink("quotes"),
+        { href: "/notices", label: t.notices.title },
         { href: "/surveys", label: t.surveys.title },
+        { href: "/pricing", label: t.footer.pricing },
       ],
     },
     {
       title: S.help,
       links: [
         { href: "/help", label: t.help.title },
-        { href: "/about", label: t.footer.about },
-        { href: "/notices", label: t.notices.title },
-        { href: "/work-with-us", label: t.work.title },
-        { href: "/contact", label: t.footer.contact },
-        { href: "/pricing", label: t.footer.pricing },
         { href: "/docs", label: t.docs.title },
         { href: "/faq", label: t.footer.faq },
+        { href: "/about", label: t.footer.about },
+        { href: "/work-with-us", label: t.work.title },
+        { href: "/contact", label: t.footer.contact },
         { href: "/contact?topic=report", label: t.footer.report },
       ],
     },

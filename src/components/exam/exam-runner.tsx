@@ -531,7 +531,7 @@ export function ExamRunner(p: Props) {
   return (
     <div className="min-h-dvh bg-surface pb-28">
       {/* -------- top bar */}
-      <div className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur">
+      <div className="sticky top-(--header-h) z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base text-brand-deep sm:text-lg">{p.title}</p>

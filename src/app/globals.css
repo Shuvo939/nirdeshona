@@ -9,6 +9,8 @@
  * Dark & white (like web.nirdeshona.com): neutral surfaces, near-black brand, the logo's red as a rare accent.
  */
 :root {
+  /* Every header's height, and what sticks under it: 4rem on phones and tablets, 3.5rem on laptops (below). */
+  --header-h: 4rem;
   --background: #ffffff;
   --surface: #fafafa;
   --foreground: #0a0a0a;
@@ -72,6 +74,9 @@
   --rx-helpful-text: #0b7d57;
   --rx-face-text: #a35f00;
   color-scheme: light;
+}
+@media (width >= 64rem) {
+  :root { --header-h: 3.5rem; }
 }
 
 .dark {

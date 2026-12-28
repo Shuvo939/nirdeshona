@@ -202,7 +202,7 @@ function ThreadBody() {
 /** Messages while the conversation list itself loads: list beside a chat (list only on phones). */
 export function ChatSkeleton() {
   return (
-    <Status className="mx-auto flex w-full max-w-7xl gap-4 md:h-[calc(100dvh-4rem-1px)] md:p-4 lg:h-[calc(100dvh-4.5rem-1px)]">
+    <Status className="mx-auto flex w-full max-w-7xl gap-4 md:h-[calc(100dvh-var(--header-h)-1px)] md:p-4">
       <div className="flex min-h-[calc(100dvh-4rem-1px)] w-full flex-col gap-1 bg-card p-3 md:min-h-0 md:w-[22rem] md:shrink-0 md:rounded-3xl md:shadow-soft lg:w-[24rem]">
         <Skeleton className="mb-2 h-10 w-full rounded-full" />
         {Array.from({ length: 7 }, (_, i) => (
@@ -915,7 +915,7 @@ export function LessonSkeleton() {
   return (
     <div className="course-ui bg-surface">
       <div data-site-header className="sticky top-0 z-30 border-b border-border bg-background" aria-hidden>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-[4.5rem]">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-(--header-h)">
           <Skeleton className="size-9 shrink-0 rounded-xl" />
           <Skeleton className="size-9 shrink-0 rounded-xl max-sm:hidden" />
           <div className="flex-1">

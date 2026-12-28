@@ -490,7 +490,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                   <Link href={n.href ? href(locale, n.href) : "#"} className="flex items-start gap-2.5 py-2.5">
                     <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.readAt ? "bg-border" : "bg-accent")} />
                     <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 block text-sm font-medium">{n.title}</span>
+                      <span className="line-clamp-2 text-sm font-medium">{n.title}</span>
                       <span className="block text-xs text-muted-foreground">{formatDate(n.createdAt, locale, true)}</span>
                     </span>
                   </Link>

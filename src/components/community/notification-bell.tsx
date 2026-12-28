@@ -167,7 +167,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
         <div
           role="dialog"
           aria-label={labels.title}
-          className="animate-menu-in fixed inset-0 z-[80] flex flex-col bg-card sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-4 lg:mt-5 sm:max-h-[min(36rem,calc(100dvh-5rem))] sm:w-[26rem] sm:rounded-3xl sm:border sm:border-border sm:shadow-float"
+          className="animate-menu-in fixed inset-0 z-[80] flex flex-col bg-card sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-4 lg:mt-3 sm:max-h-[min(36rem,calc(100dvh-5rem))] sm:w-[26rem] sm:rounded-3xl sm:border sm:border-border sm:shadow-float"
         >
           {sel ? (
             // Select mode: how many, mark read, move to Trash, done.
@@ -248,7 +248,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className={cn("block text-[14px] leading-snug", !n.read ? "font-semibold" : "text-foreground/80")}>{n.title}</span>
-                                {n.body && <span className="mt-0.5 line-clamp-2 block text-[13px] text-muted-foreground">{n.body}</span>}
+                                {n.body && <span className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{n.body}</span>}
                                 <span className={cn("mt-1 block text-xs", n.read ? "text-muted-foreground" : "font-semibold text-foreground")}>{timeAgo(n.createdAt, locale, now)}</span>
                               </span>
                             </>

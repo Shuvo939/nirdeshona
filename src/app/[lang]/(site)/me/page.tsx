@@ -453,7 +453,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           <li key={w.id}>
             <Link href={`${href(locale, "/exams/practice")}?subject=${w.subjectId}&chapter=${w.id}`} className="group flex items-center gap-3 rounded-2xl bg-foreground/[0.04] px-3.5 py-3 transition hover:bg-foreground/[0.08]">
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 block font-semibold leading-snug">{w.name}</span>
+                <span className="line-clamp-2 font-semibold leading-snug">{w.name}</span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">{w.subject}</span>
               </span>
               <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{M.weak.right.replace("{n}", n(w.pct))}</span>

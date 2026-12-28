@@ -303,7 +303,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
             </section>
           )}
         </div>
-        <aside className="rounded-3xl bg-card p-5 shadow-soft lg:sticky lg:top-20">
+        <aside className="rounded-3xl bg-card p-5 shadow-soft lg:sticky lg:top-16">
           <h2 className="font-bold">{S.how}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{about}</p>
           <button type="button" disabled={opening} onClick={() => void sample()} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-muted px-5 text-sm font-semibold hover:bg-border/70" data-show-example>

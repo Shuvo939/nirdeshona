@@ -152,7 +152,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
             </div>
           )}
         </form>
-        <aside className="rounded-3xl bg-card p-5 shadow-soft lg:sticky lg:top-20">
+        <aside className="rounded-3xl bg-card p-5 shadow-soft lg:sticky lg:top-16">
           <h2 className="font-bold">{S.how}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{about}</p>
           <button
@@ -244,7 +244,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
               if (play.whole) store(answers, true);
             }}
           />
-          <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-16">
             {busy ? <Waiting lang={lang} what={T.making} onStop={stop} /> : <NextSteps lang={lang} steps={steps} />}
             <Say error={error} note={note} />
             {!quiz.example && (

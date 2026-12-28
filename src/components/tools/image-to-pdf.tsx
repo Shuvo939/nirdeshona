@@ -170,7 +170,7 @@ export function ImageToPdf({ locale, t }: { locale: Locale; t: Dict["tools"] }) 
           </>
         )}
       </section>
-      <section className={cn(panel, "flex h-fit flex-col gap-4 lg:sticky lg:top-24")}>
+      <section className={cn(panel, "flex h-fit flex-col gap-4 lg:sticky lg:top-20")}>
         <div>
           <Label>{P.page}</Label>
           <Segmented label={P.page} value={page} onChange={setPage} options={[{ id: "a4", label: P.a4 }, { id: "letter", label: P.letter }, { id: "fit", label: P.fit }]} />

@@ -180,7 +180,7 @@ function Tile({ icon, label, value, tint }: { icon: ReactNode; label: string; va
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl sm:size-11 sm:rounded-2xl [&>svg]:size-4 sm:[&>svg]:size-5", tint)}>{icon}</span>
       <span className="min-w-0">
         <span className="block font-display text-xl leading-none tabular-nums sm:text-2xl">{value}</span>
-        <span className="mt-1 line-clamp-2 block text-[11.5px] leading-snug text-muted-foreground sm:text-sm">{label}</span>
+        <span className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground sm:text-sm">{label}</span>
       </span>
     </div>
   );

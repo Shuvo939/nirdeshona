@@ -329,7 +329,7 @@ export function DocsSearch({
                                 </span>
                               )}
                               {r && (
-                                <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">
+                                <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
                                   <Mark text={snippet(r.entry.text, q)} q={q} />
                                 </span>
                               )}

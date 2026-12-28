@@ -152,7 +152,7 @@ export function LetterMaker({ locale, t }: { locale: Locale; t: Dict["tools"] })
           <p className="rounded-2xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">{T.tip}</p>
         </section>
 
-        <div className={cn("min-w-0 lg:sticky lg:top-20", view !== "preview" && "hidden lg:block")}>
+        <div className={cn("min-w-0 lg:sticky lg:top-16", view !== "preview" && "hidden lg:block")}>
           <div className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-black/5">
             <div className="cv-screen">
               <LetterSheet letter={letter} lang={lang} />

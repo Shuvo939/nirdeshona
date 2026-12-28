@@ -769,7 +769,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       </section>
 
       <Segments
-        barClass="lg:top-[4.5rem]"
+        barClass="lg:top-(--header-h)"
         label={t.resultParts}
         items={[
           { id: "review", label: t.review, panel: <ResultReview items={items} locale={locale} t={t} x={X} loginHref={extras.loginHref} /> },
