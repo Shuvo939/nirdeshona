@@ -1,12 +1,12 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ArrowRight, BookOpen, ClipboardList, FileText } from "@/components/icons";
-import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
-import { ChapterTests } from "@/components/ict/chapter-tests";
-import { LessonBar } from "@/components/ict/lesson-bar";
-import { KnowledgeCheck } from "@/components/ict/lesson-client";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
+import { ChapterTests } from "@/components/course-kit/chapter-tests";
+import { LessonBar } from "@/components/course-kit/lesson-bar";
+import { KnowledgeCheck } from "@/components/course-kit/lesson-client";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
 import { checkKey, pickChecks } from "@/lib/ict/chapter-check";

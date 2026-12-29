@@ -1,10 +1,10 @@
-import { ToolGate } from "@/components/ict/pro-gate";
+import { ToolGate } from "@/components/course-kit/pro-gate";
 import type { Metadata } from "next";
 import { ArrowRight } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { Lab } from "@/components/ict/lab";
-import { TutorButton } from "@/components/ict/tutor-button";
+import { TutorButton } from "@/components/course-kit/tutor-button";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";

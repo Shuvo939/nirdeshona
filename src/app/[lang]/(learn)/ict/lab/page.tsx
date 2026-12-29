@@ -1,4 +1,4 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import {
   Binary,
@@ -24,7 +24,7 @@ import {
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
-import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";

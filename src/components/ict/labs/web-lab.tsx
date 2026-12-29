@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { CodeEditor } from "../code-editor";
 import { KnobPanel } from "../knobs";
-import { Bench, Slider, useBench } from "./bench";
+import { Bench, Slider, useBench } from "@/components/course-kit/bench";
 import { chip, chipRow } from "./shared";
 
 export const WEB_TEMPLATES: Record<string, { label: string; html: string; css: string; js: string }> = {

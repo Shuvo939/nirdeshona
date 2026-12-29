@@ -1,15 +1,15 @@
-import { IctColumns } from "@/components/ict/course-right";
-import { CourseAd } from "@/components/ict/course-ad";
+import { IctColumns } from "@/components/course-kit/course-right";
+import { CourseAd } from "@/components/course-kit/course-ad";
 import type { Metadata } from "next";
 import { ClipboardCheck, Code2, FlaskConical, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { GoalCard } from "@/components/ict/course-tools";
-import { IctDashboard } from "@/components/ict/dashboard";
-import { AppList, AppRow, GroupTitle } from "@/components/ict/app-list";
-import { ChapterCount, ChapterRing, ContinueCard, HomeShortcuts } from "@/components/ict/home-client";
-import { LeftCard } from "@/components/ict/left";
-import { TutorButton } from "@/components/ict/tutor-button";
+import { GoalCard } from "@/components/course-kit/course-tools";
+import { IctDashboard } from "@/components/course-kit/dashboard";
+import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
+import { ChapterCount, ChapterRing, ContinueCard, HomeShortcuts } from "@/components/course-kit/home-client";
+import { LeftCard } from "@/components/course-kit/left";
+import { TutorButton } from "@/components/course-kit/tutor-button";
 import Link from "@/components/ui/link";
 import { CHALLENGES } from "@/lib/ict/challenges";
 import { CHAPTERS, lessonKey, totals } from "@/lib/ict/content";

@@ -11,11 +11,11 @@ import { SQL_PRESETS } from "@/lib/ict/sql-presets";
 import type { Challenge } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";
 
-import { M } from "./maths-text";
+import { M } from "@/components/course-kit/maths-text";
 
 import { CodeEditor } from "./code-editor";
 import { CodeRunner } from "./code-runner";
-import { useIctMe } from "./me";
+import { useCourseMe } from "@/components/course-kit/me";
 import { runC, runPython, SqlSession } from "./runner";
 import { openSathi } from "@/components/help/open-sathi";
 
@@ -29,7 +29,7 @@ export function ChallengeRunner({ c, L, locale }: { c: Challenge; L: IctLabels; 
   const [hints, setHints] = useState(0);
   const [fails, setFails] = useState(0);
   const { user } = useAccount();
-  const { me, refresh } = useIctMe();
+  const { me, refresh } = useCourseMe();
   const passedBefore = me?.challenges.includes(c.key);
   const all = results?.every((r) => r.ok);
 

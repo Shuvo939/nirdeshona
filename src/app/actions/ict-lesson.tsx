@@ -1,6 +1,6 @@
 "use server";
 
-import { LessonBody } from "@/components/ict/lesson-body";
+import { LessonBody } from "@/components/course-kit/lesson-body";
 import { getSessionUser } from "@/lib/auth/session";
 import { byKey } from "@/lib/ict/content";
 import { ictCourse, ictLessonOpen, ictTier } from "@/lib/ict/course";

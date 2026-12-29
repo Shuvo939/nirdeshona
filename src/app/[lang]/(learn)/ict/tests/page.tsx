@@ -1,13 +1,13 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { ToolGate } from "@/components/ict/pro-gate";
-import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
-import { Segments } from "@/components/ict/segments";
-import { StartTest } from "@/components/ict/start-test";
+import { ToolGate } from "@/components/course-kit/pro-gate";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
+import { Segments } from "@/components/course-kit/segments";
+import { StartTest } from "@/components/course-kit/start-test";
 import { PageHero } from "@/components/ui/page-hero";
 import { ictBank, ictPapers, type IctPaper } from "@/lib/ict/bank";
 import { CHAPTERS } from "@/lib/ict/content";

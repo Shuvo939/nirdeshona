@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { CodeEditor } from "../code-editor";
 import { SqlSession, type SqlResult } from "../runner";
 import { openSathi } from "@/components/help/open-sathi";
-import { Bench, useBench, type Experiment } from "./bench";
+import { Bench, useBench, type Experiment } from "@/components/course-kit/bench";
 import { QueryBuilder } from "./query-builder";
 import { chip, chipRow } from "./shared";
 

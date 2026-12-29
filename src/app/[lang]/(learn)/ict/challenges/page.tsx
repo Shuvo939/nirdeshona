@@ -1,12 +1,12 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import { Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
-import { AppList, AppRow } from "@/components/ict/app-list";
-import { ChallengeTick } from "@/components/ict/home-client";
-import { Segments } from "@/components/ict/segments";
+import { AppList, AppRow } from "@/components/course-kit/app-list";
+import { ChallengeTick } from "@/components/course-kit/home-client";
+import { Segments } from "@/components/course-kit/segments";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHALLENGES } from "@/lib/ict/challenges";
 import { isLocale, LOCALES } from "@/lib/i18n/config";

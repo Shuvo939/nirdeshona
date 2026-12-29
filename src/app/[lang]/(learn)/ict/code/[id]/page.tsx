@@ -1,4 +1,4 @@
-import { ToolGate } from "@/components/ict/pro-gate";
+import { ToolGate } from "@/components/course-kit/pro-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 

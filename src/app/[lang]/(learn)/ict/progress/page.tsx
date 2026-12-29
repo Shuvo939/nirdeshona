@@ -1,4 +1,4 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 

@@ -5,7 +5,7 @@ import { useId, useMemo } from "react";
 import { FLOWS, type FBox } from "@/lib/ict/flowcharts";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "./bench";
+import { Bench, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "@/components/course-kit/bench";
 
 const BW = 108;
 const BH = 42;

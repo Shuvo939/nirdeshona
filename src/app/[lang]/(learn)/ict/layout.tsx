@@ -1,7 +1,7 @@
-import { IctCourseHeader, IctSide, ictOutline } from "@/components/ict/course-shell";
+import { IctCourseHeader, IctSide, ictOutline } from "@/components/course-kit/course-shell";
 import { VisitMark } from "@/components/feed/visit-mark";
-import { IctMeProvider } from "@/components/ict/me";
-import { IctPrefsProvider } from "@/components/ict/prefs";
+import { CourseMeProvider } from "@/components/course-kit/me";
+import { CoursePrefsProvider } from "@/components/course-kit/prefs";
 import { SideShell } from "@/components/ui/side-shell";
 import { getDict } from "@/lib/i18n/dict";
 import { isLocale } from "@/lib/i18n/config";
@@ -14,8 +14,8 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
   return (
-    <IctMeProvider outline={ictOutline()}>
-      <IctPrefsProvider>
+    <CourseMeProvider outline={ictOutline()}>
+      <CoursePrefsProvider>
       <VisitMark topics={["sub:ict", "lvl:hsc"]} />
       <IctCourseHeader locale={locale} />
       <SideShell sidebar={<IctSide locale={locale} />} label={getDict(locale).ict.shell.contentsTitle}>
@@ -23,7 +23,7 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
           {children}
         </main>
       </SideShell>
-      </IctPrefsProvider>
-    </IctMeProvider>
+      </CoursePrefsProvider>
+    </CourseMeProvider>
   );
 }

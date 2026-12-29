@@ -3,7 +3,7 @@
 import { bcd, encodeText, utf8Bits } from "@/lib/ict/number";
 import { cn } from "@/lib/utils";
 
-import { Bench, BitRow, flip, label, Seg, Tile, useBench, type Experiment } from "./bench";
+import { Bench, BitRow, flip, label, Seg, Tile, useBench, type Experiment } from "@/components/course-kit/bench";
 import { field } from "./shared";
 
 type Code = "ascii7" | "ascii8" | "unicode" | "utf8";

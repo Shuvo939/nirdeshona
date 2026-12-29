@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { GateShape } from "@/components/ict/labs/gate-shape";
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { CIRCUIT_DEFS, placeCircuit, type Placed } from "@/lib/ict/circuits";
 import { evaluate, truthTable } from "@/lib/ict/logic";
 import { cn } from "@/lib/utils";

@@ -11,7 +11,7 @@ import { CIRCUIT_DEFS, labCircuit } from "@/lib/ict/circuits";
 import { booleanTex } from "@/lib/ict/tex";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, Seg, useBench, type Experiment } from "./bench";
+import { Bench, label, Seg, useBench, type Experiment } from "@/components/course-kit/bench";
 import { GateShape } from "./gate-shape";
 import { chip, field, TruthTable } from "./shared";
 

@@ -7,7 +7,7 @@ import { buildQuery, OPS, type Query } from "@/lib/ict/tune";
 import { cn } from "@/lib/utils";
 
 import type { SqlResult } from "../runner";
-import { label } from "./bench";
+import { label } from "@/components/course-kit/bench";
 import { chip, chipRow } from "./shared";
 
 const box = "h-10 min-w-0 rounded-xl border border-border bg-card px-2 text-sm outline-none focus:border-foreground/30";

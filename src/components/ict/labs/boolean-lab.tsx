@@ -7,7 +7,7 @@ import { booleanTex } from "@/lib/ict/tex";
 import { canonicalSop, gateCount, mintermsOf, simplify } from "@/lib/ict/logic";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, Seg, useBench, type Experiment, type Reading } from "./bench";
+import { Bench, label, Seg, useBench, type Experiment, type Reading } from "@/components/course-kit/bench";
 import { Bit, field, TruthTable } from "./shared";
 
 type S = { mode: "expr" | "table"; expr: string; other: string; env: Record<string, boolean>; n: number; cells: number[] };

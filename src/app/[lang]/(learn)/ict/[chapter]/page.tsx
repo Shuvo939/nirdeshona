@@ -1,15 +1,15 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
-import { CqDeck, ShortQa } from "@/components/ict/question-bank";
+import { CqDeck, ShortQa } from "@/components/course-kit/question-bank";
 import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { LessonBar } from "@/components/ict/lesson-bar";
-import { LessonTick } from "@/components/ict/lesson-client";
-import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
-import { ChapterGo } from "@/components/ict/home-client";
-import { Segments } from "@/components/ict/segments";
-import { ChapterTests } from "@/components/ict/chapter-tests";
+import { LessonBar } from "@/components/course-kit/lesson-bar";
+import { LessonTick } from "@/components/course-kit/lesson-client";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
+import { ChapterGo } from "@/components/course-kit/home-client";
+import { Segments } from "@/components/course-kit/segments";
+import { ChapterTests } from "@/components/course-kit/chapter-tests";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG, pickChecks } from "@/lib/ict/chapter-check";

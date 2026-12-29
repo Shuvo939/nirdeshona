@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { gate, type GateKind } from "@/lib/ict/logic";
 import { cn } from "@/lib/utils";
 

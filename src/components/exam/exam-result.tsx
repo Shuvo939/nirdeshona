@@ -3,7 +3,7 @@ import { Award, BookOpen, CheckCircle2, ChevronRight, CircleDashed, Clock, Crown
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
-import { Segments } from "@/components/ict/segments";
+import { Segments } from "@/components/course-kit/segments";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { inlineText, usesBlanks } from "@/lib/exam/blanks";

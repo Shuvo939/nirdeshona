@@ -1,16 +1,16 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { IctColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import { BookMarked, Clock, Target } from "@/components/icons";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { ReadingSize } from "@/components/content/reading-size";
-import { Blocks } from "@/components/ict/blocks";
-import { CourseAd } from "@/components/ict/course-ad";
-import { BookmarkButton, RevisionBar } from "@/components/ict/course-tools";
-import { LessonBar } from "@/components/ict/lesson-bar";
-import { LessonTalk } from "@/components/ict/course-popups";
-import { LessonBody } from "@/components/ict/lesson-body";
-import { ProGate } from "@/components/ict/pro-gate";
+import { Blocks } from "@/components/course-kit/blocks";
+import { CourseAd } from "@/components/course-kit/course-ad";
+import { BookmarkButton, RevisionBar } from "@/components/course-kit/course-tools";
+import { LessonBar } from "@/components/course-kit/lesson-bar";
+import { LessonTalk } from "@/components/course-kit/course-popups";
+import { LessonBody } from "@/components/course-kit/lesson-body";
+import { ProGate } from "@/components/course-kit/pro-gate";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
 import Link from "@/components/ui/link";

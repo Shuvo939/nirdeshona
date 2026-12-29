@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 import { CodeRunner } from "./code-runner";
 import { C_STARTER, PY_STARTER } from "./lab";
-import { M } from "./maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { SqlLab } from "./labs/sql-lab";
 import { chip, chipRow } from "./labs/shared";
 import { WEB_TEMPLATES, WebLab } from "./labs/web-lab";

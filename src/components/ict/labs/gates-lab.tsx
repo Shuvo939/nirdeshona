@@ -1,10 +1,10 @@
 "use client";
 
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { gate, GATE_INFO, GATES, type GateKind } from "@/lib/ict/logic";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "./bench";
+import { Bench, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "@/components/course-kit/bench";
 import { GateShape } from "./gate-shape";
 import { Bit, TruthTable } from "./shared";
 

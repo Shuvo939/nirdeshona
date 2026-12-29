@@ -610,9 +610,9 @@ html:not(.dark) .dark {
 .prose-nd ul[data-type="taskList"] li > label { margin-top: 0.15rem; user-select: none; }
 .prose-nd ul[data-type="taskList"] li > div { flex: 1; }
 
-/* HSC ICT lessons (components/ict/blocks): key words read like a highlighter on a textbook page. */
+/* HSC ICT lessons (components/course-kit/blocks): key words read like a highlighter on a textbook page. */
 /* Key words: a little heavier, with a thin line under the text (not a block behind it) — easy on the eyes in long reading. */
-/* The learner's course settings (components/ict/prefs.tsx puts data-ict-* on <html>). */
+/* The learner's course settings (components/course-kit/prefs.tsx puts data-ict-* on <html>). */
 [data-ict-spacing="tight"] .ict-lesson .prose-nd { line-height: 1.65; }
 [data-ict-spacing="roomy"] .ict-lesson .prose-nd { line-height: 2.2; }
 [data-ict-paper="warm"]:not(.dark) { --canvas: #f4ecdb; --background: #faf5e9; --card: #fcf8ee; --muted: #ece2cd; --border: #e0d5bd; }
