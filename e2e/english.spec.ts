@@ -119,3 +119,21 @@ test("prepositions are typed, every right one counts, and the lab knows a word's
   await page.goto("/bn/english-2nd/lab/preposition");
   await expect(page.getByText("Our success depends on our effort.")).toBeVisible();
 });
+
+test("special uses: phrases from the box, crossed out when used, and the second half fills itself", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/phrases-02");
+  const gaps = page.locator("form select");
+  await expect(gaps).toHaveCount(10);
+  await expect(async () => {
+    await gaps.first().selectOption("");
+    await gaps.first().selectOption("was born");
+    await expect(page.getByText("১/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(page.locator("form li", { hasText: "was born" })).toHaveClass(/line-through/);
+  // had better and would rather changed places: two wrong.
+  const say = ["was born", "what does … look like", "what's … like", "as soon as", "had better", "have to", "let alone", "it", "would rather", "what if"];
+  for (const [i, x] of say.entries()) await gaps.nth(i).selectOption(x);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৪/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText(/she look like\?/)).toBeVisible();
+});

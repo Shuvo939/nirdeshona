@@ -3,19 +3,22 @@ import "server-only";
 import { formatNumber } from "@/lib/i18n/config";
 
 import { ARTICLE_SETS } from "./content/article-sets";
+import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { VERB_SETS } from "./content/verb-sets";
-import { markSet, openSet, type SetSource } from "./set-text";
+import { boxOf } from "./phrases";
+import { markSet, openSet, parseSet, type SetSource } from "./set-text";
 import { formName } from "./verbs";
 
 /*
  * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
  * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
  */
-type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; sets: SetSource[] };
+type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; sets: SetSource[] };
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
+  { id: "phrases", module: 3, name: "Special uses", each: 0.5, box: true, sets: PHRASE_SETS },
   { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
 ];
 
@@ -30,7 +33,7 @@ export function findSet(slug: string) {
     const at = item.sets.findIndex((s) => setSlug(item, s) === slug);
     if (at < 0) continue;
     const next = item.sets[at + 1];
-    return { item, set: item.sets[at], n: at + 1, key: setKey(item, item.sets[at]), open: openSet(item.sets[at], item.each), next: next ? setSlug(item, next) : null };
+    return { item, set: item.sets[at], n: at + 1, key: setKey(item, item.sets[at]), open: openSet(item.sets[at], item.each), box: item.box ? boxOf(parseSet(item.sets[at].text).gaps.map((g) => g.answers[0])) : null, next: next ? setSlug(item, next) : null };
   }
   return null;
 }

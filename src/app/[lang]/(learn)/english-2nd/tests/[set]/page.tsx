@@ -38,7 +38,7 @@ export default async function SetPage({ params }: PageProps<"/[lang]/english-2nd
           text={bn ? `${f.item.name}, সেট ${n(f.n)}। বোর্ড-ধাঁচ, ${n(f.open.marks)} নম্বর, ১০ মিনিটে শেষ করার চেষ্টা করো।` : `${f.item.name}, set ${n(f.n)}. In the board's style, ${n(f.open.marks)} marks; try to finish in 10 minutes.`}
           crumbs={[{ label: L.title, href: base }, { label: L.testsPage.title, href: `${base}/tests` }, { label: f.item.name }]}
         />
-        <SetRunner key={set} item={f.item.id} choices={f.item.choices} set={{ ...f.open, slug: set }} base={base} lessons={`${base}/${ENG2.units[f.item.module].slug}`} next={f.next} locale={lang} />
+        <SetRunner key={set} item={f.item.id} choices={f.item.choices} box={f.box ?? undefined} set={{ ...f.open, slug: set }} base={base} lessons={`${base}/${ENG2.units[f.item.module].slug}`} next={f.next} locale={lang} />
       </div>
     </CourseColumns>
   );
