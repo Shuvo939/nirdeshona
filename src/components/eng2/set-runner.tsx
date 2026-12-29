@@ -7,6 +7,7 @@ import { useCourseMe } from "@/components/course-kit/me";
 import { SentenceDiff } from "@/components/course-kit/sentence-diff";
 import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { normSentence } from "@/lib/course-kit/sentence";
 import { phraseHalves, type BoxPhrase } from "@/lib/eng2/phrases";
 import { RULES } from "@/lib/eng2/rules";
 import type { SetResult } from "@/lib/eng2/sets";
@@ -16,6 +17,12 @@ import { cn } from "@/lib/utils";
 
 // The cue of a sentence to rewrite is "sentence → what to do" (lib/eng2/set-text.ts).
 const cut = (cue: string) => cue.split(" → ");
+
+/** Up to three other right sentences beside the one shown. */
+const others = (g: SetResult["gaps"][number]) => {
+  const seen = new Set([normSentence(g.right ? g.given : (g.near ?? g.answers[0]))]);
+  return g.answers.filter((x) => !seen.has(normSentence(x)) && !!seen.add(normSentence(x))).slice(0, 3);
+};
 
 const T = {
   bn: {
@@ -291,7 +298,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
                     <>
                       <p><span className="text-muted-foreground">({String.fromCharCode(97 + i)})</span> <span lang="en">{cut(set.cues[i])[0]}</span> <b lang="en">→ {cut(set.cues[i])[1]}</b></p>
                       {g.right ? <p className="mt-1 font-semibold text-success" lang="en">{g.given.trim()}</p> : <SentenceDiff given={g.given} answers={[g.near ?? g.answers[0]]} yours={t.yours} right={t.right} />}
-                      {g.answers.length > 1 && <p className="mt-1 text-muted-foreground">{t.or}: <span lang="en">{g.answers.filter((x) => x !== g.given.trim() && x !== (g.near ?? (g.right ? "" : g.answers[0]))).join(` ${t.or} `)}</span></p>}
+                      {others(g).length > 0 && <p className="mt-1 text-muted-foreground">{t.or}: <span lang="en">{others(g).join(` ${t.or} `)}</span></p>}
                       {!g.right && g.given.trim() && <p className="mt-1 text-sm text-muted-foreground">{t.other}</p>}
                     </>
                   ) : <p>

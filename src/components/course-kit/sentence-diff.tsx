@@ -8,7 +8,7 @@ export function SentenceDiff({ given, answers, yours, right }: { given: string; 
   return (
     <>
       {given.trim() && <p className="mt-1"><b>{yours}:</b> <span lang="en">{line(d.given, "rounded bg-danger-soft px-0.5 font-semibold text-danger line-through")}</span></p>}
-      <p className="mt-1"><b>{right}:</b> <span lang="en">{line(d.right, "rounded bg-success-soft px-0.5 font-semibold text-success")}</span></p>
+      <p className="mt-1"><b>{right}:</b> <span lang="en">{line(d.right, given.trim() ? "rounded bg-success-soft px-0.5 font-semibold text-success" : "")}</span></p>
     </>
   );
 }

@@ -24,6 +24,13 @@ export function expand(pattern: string): string[] {
   return all.map((x) => x.replace(/\s+/g, " ").replace(/ ([,.?!])/g, "$1").trim());
 }
 
+/** A right sentence with the end mark the task asks for: ? for a question, ! for an exclamation, else a full stop. */
+export function finish(sentence: string, given: string, ask: string): string {
+  if (/[.?!”"]$/.test(sentence)) return sentence;
+  const asked = /^interrogative/i.test(ask) || (/^(passive|active)/i.test(ask) && /\?["”]?$/.test(given.trim()));
+  return sentence + (asked ? "?" : /^exclamatory/i.test(ask) ? "!" : ".");
+}
+
 export type DiffWord = { w: string; ok: boolean };
 /** The words of both sentences, `ok` where they stand in the other one too, in order. */
 export function wordDiff(given: string, right: string): { given: DiffWord[]; right: DiffWord[]; same: number } {

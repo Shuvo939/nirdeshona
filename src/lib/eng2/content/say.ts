@@ -1,4 +1,4 @@
-import { expand } from "@/lib/course-kit/sentence";
+import { expand, finish } from "@/lib/course-kit/sentence";
 import type { FillQ } from "@/lib/ict/questions";
 
 /** "does not go" may be written "doesn't go": every accepted answer gets its short form too. */
@@ -21,5 +21,5 @@ export function fill(q: string, right: string, why: string, hint?: string): Fill
 
 /** A sentence to write anew: `right` lists every right sentence, "He [cannot/can not/] go|…" (course-kit/sentence.ts). */
 export function turn(given: string, ask: string, right: string, why: string, hint?: string): FillQ {
-  return { kind: "fill", sentence: true, q: `${given} **(${ask})** ___`, accept: right.split("|").flatMap(expand), why, ...(hint ? { hint } : {}) };
+  return { kind: "fill", sentence: true, q: `${given} **(${ask})** ___`, accept: right.split("|").flatMap(expand).map((x) => finish(x, given, ask)), why, ...(hint ? { hint } : {}) };
 }

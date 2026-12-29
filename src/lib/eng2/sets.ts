@@ -4,6 +4,7 @@ import { formatNumber } from "@/lib/i18n/config";
 
 import { frame, type Shape } from "./complete";
 import { ARTICLE_SETS } from "./content/article-sets";
+import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
 import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
@@ -23,6 +24,7 @@ export const SET_ITEMS: Item[] = [
   { id: "phrases", module: 3, name: "Special uses", each: 0.5, box: true, sets: PHRASE_SETS },
   { id: "complete", module: 4, name: "Completing sentences", each: 0.5, open: true, sets: COMPLETE_SETS },
   { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
+  { id: "change", module: 6, name: "Changing sentences", each: 1, rewrite: true, sets: CHANGE_SETS },
 ];
 
 export const setSlug = (item: Item, s: SetSource) => `${item.id}-${s.id}`;

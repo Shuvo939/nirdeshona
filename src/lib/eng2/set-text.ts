@@ -1,4 +1,4 @@
-import { expand, nearest, normSentence } from "@/lib/course-kit/sentence";
+import { expand, finish, nearest, normSentence } from "@/lib/course-kit/sentence";
 import { normText } from "@/lib/ict/questions";
 
 /*
@@ -50,9 +50,10 @@ export function markSet(s: SetSource, given: string[], judge?: (frame: string, a
   return parseSet(s.text).gaps.map((g, i) => {
     const a = (given[i] ?? "").slice(0, isRewrite(g) ? 240 : 80);
     if (isRewrite(g)) {
+      const [old, ask] = splitCue(g.cue);
       const all = g.answers.flatMap(expand);
       const right = all.some((x) => normSentence(x) === normSentence(a));
-      return { given: a, right, answers: g.answers.map((x) => expand(x)[0]), rule: g.rule, signal: g.signal, ...(right || !a.trim() ? {} : { near: nearest(a, all) }) };
+      return { given: a, right, answers: g.answers.map((x) => finish(expand(x)[0], old, ask)).filter((x, i) => !i || !right || normSentence(x) !== normSentence(a)), rule: g.rule, signal: g.signal, ...(right || !a.trim() ? {} : { near: finish(nearest(a, all), old, ask) }) };
     }
     if (g.frame && judge) {
       const v = g.answers.some((x) => normEnglish(x) === normEnglish(a)) ? "ok" : judge(g.frame, a);

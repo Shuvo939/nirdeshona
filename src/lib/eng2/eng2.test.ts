@@ -7,9 +7,12 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
-import { markSet, normEnglish, openSet, parseSet } from "./set-text";
+import { ARTICLE_RULES, CHANGE_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
+import { markSet, normEnglish, openSet, parseSet, splitCue } from "./set-text";
+import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
+import { expand, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
 import { MODULES } from "./content";
+import { CHANGE_SETS } from "./content/change-sets";
 import { ENG2 } from "./kit";
 import { JOBS, runs, SENTENCES, wordsOf } from "./sentences";
 import { tenseOf } from "./times";
@@ -220,8 +223,61 @@ describe("phrase sets", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10 };
+describe("changing sentences", () => {
+  const ASKS = ["Passive", "Active", "Negative", "Affirmative", "Interrogative", "Assertive", "Exclamatory", "Positive", "Comparative", "Superlative", "Simple", "Complex", "Compound"];
+  it("25 sets of five sentences; every right reading gets its mark and none is the old sentence", () => {
+    expect(CHANGE_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    const olds: string[] = [];
+    for (const s of CHANGE_SETS) {
+      const { gaps } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(5);
+      expect(JSON.stringify(openSet(s, 1))).not.toMatch(/[#@|[\]]{2}|\{[A-Z]/);
+      gaps.forEach((g, i) => {
+        const [old, ask] = splitCue(g.cue);
+        olds.push(normSentence(old));
+        expect(ASKS, `${s.id} ${i}`).toContain(ask);
+        expect(Object.keys(CHANGE_RULES), `${s.id} ${i}`).toContain(g.rule);
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+        for (const a of g.answers.flatMap(expand)) {
+          expect(normSentence(a), `${s.id} ${i}`).not.toBe(normSentence(old));
+          expect(a, `${s.id} ${i}`).toMatch(/^[“A-Z]/);
+          expect(a, `${s.id} ${i}`).not.toMatch(/[[\]/|]| {2}/);
+        }
+        const given = gaps.map((x) => expand(x.answers[0])[0]);
+        expect(markSet(s, given).every((x) => x.right), s.id).toBe(true);
+      });
+    }
+    expect(new Set(olds).size).toBe(125);
+    for (const r of Object.keys(CHANGE_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("compares whole sentences without commas, capitals, end marks and short forms", () => {
+    expect(normSentence("“Isn’t he brave?”")).toBe("is not he brave");
+    expect(normSentence("Though he's old, he works.")).toBe("though he is old he works");
+    expect(normSentence("The boys' room")).toBe("the boys room");
+    expect(expand("He [cannot/can not] go[ now/]")).toHaveLength(4);
+    const d = wordDiff("The glass was broke by he", "The glass was broken by him");
+    expect(d.given.filter((x) => !x.ok).map((x) => x.w)).toEqual(["broke", "he"]);
+    expect(d.right.filter((x) => !x.ok).map((x) => x.w)).toEqual(["broken", "him"]);
+    expect(nearest("Unless you read you fail", ["If you do not read, you will fail", "Unless you read, you will fail"])).toMatch(/^Unless/);
+  });
+  it("the lab: voice, degree and one idea in its forms", () => {
+    const v = (who: number, scene: number, tense: Parameters<typeof voices>[2], shape: Parameters<typeof voices>[3]) => { const x = voices(PEOPLE[who], SCENES[scene], tense, shape); return [x.active, x.passive]; };
+    expect(v(1, 0, "past", "yes")).toEqual(["He wrote a letter.", "A letter was written by him."]);
+    expect(v(0, 2, "present-cont", "yes")).toEqual(["I am helping him.", "He is being helped by me."]);
+    expect(v(5, 1, "present", "ask")).toEqual(["Do the boys clean the rooms?", "Are the rooms cleaned by the boys?"]);
+    expect(v(4, 4, "present-perf", "no")).toEqual(["Rina has not seen us.", "We have not been seen by Rina."]);
+    expect(v(4, 0, "past", "ask")).toEqual(["Did Rina write a letter?", "Was a letter written by Rina?"]);
+    expect(v(1, 0, "future-cont", "yes")[1]).toBeNull();
+    const d = (w: string) => { const x = degreesOf(w)!; return `${x.er} ${x.est}`; };
+    expect(["tall", "big", "happy", "wise", "useful", "simple", "good", "narrow", "honest", "beautiful", "clever", "slow", "deep", "thin"].map(d)).toEqual(["taller tallest", "bigger biggest", "happier happiest", "wiser wisest", "more useful most useful", "simpler simplest", "better best", "narrower narrowest", "more honest most honest", "more beautiful most beautiful", "cleverer cleverest", "slower slowest", "deeper deepest", "thinner thinnest"]);
+    expect(degreeLines("good", "group")![2][1]).toBe("Very few boys in the class are so good as Rafi.");
+    for (const f of [...JOINED, ...TURNED]) for (const [, text, part] of f.rows) expect(text).toContain(part);
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);
