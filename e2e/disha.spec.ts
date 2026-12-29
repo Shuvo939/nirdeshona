@@ -82,6 +82,28 @@ test.describe("signed in", () => {
     }
   });
 
+  test("a conversation from before goes to the account when Disha is opened", async ({ page }) => {
+    const calls: string[] = [];
+    page.on("request", (r) => r.url().endsWith("/api/help/chats") && r.method() === "PUT" && calls.push(r.url()));
+    await page.addInitScript((key) => {
+      if (sessionStorage.getItem("e2e")) return;
+      sessionStorage.setItem("e2e", "1");
+      localStorage.setItem(key, JSON.stringify([{ id: "oldone1", title: "e2e পুরোনো কথা", updatedAt: Date.now(), msgs: [{ id: 0, from: "user", text: "e2e পুরোনো কথা" }, { id: 1, from: "agent", text: "উত্তর" }] }]));
+    }, `nd.study.disha.v1:${ACCOUNTS.student.id}`);
+    const kept = page.waitForResponse((r) => r.url().endsWith("/api/help/chats") && r.request().method() === "PUT");
+    await open(page);
+    expect((await kept).status()).toBe(200);
+    await page.getByRole("button", { name: "আগের কথোপকথন" }).tap();
+    const row = page.locator("[data-disha-chat]").filter({ hasText: "e2e পুরোনো কথা" });
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText("এই ডিভাইসে");
+    await expect(page.locator("[data-disha-history]")).toContainText("সব ডিভাইসে পাবেন");
+    // Once there, it isn't sent again.
+    await page.reload();
+    await expect(page.getByRole("log", { name: "দিশা" })).toContainText("উত্তর");
+    expect(calls).toHaveLength(1);
+  });
+
   test("Stop gives the question back, and a photo is cut before it is sent", async ({ page }) => {
     await teacher(page, 4000);
     const log = await open(page);

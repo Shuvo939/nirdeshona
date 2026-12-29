@@ -37,7 +37,7 @@ describe("digest and key", () => {
   const s = buildStats([row("a", 10, 3, 10)], { score: 0, max: 0 }, { score: 3, max: 10 });
   it("has topic names and numbers only", () => {
     const d = digest(s);
-    expect(d).toContain("Subject a — ch-a: 30% of marks over 10 answers");
+    expect(d).toContain("Subject a: ch-a: 30% of marks over 10 answers");
     expect(d).toContain("Last 14 days: no answers");
     expect(topicName({ subject: "X", chapter: null })).toBe("X");
   });

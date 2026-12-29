@@ -61,7 +61,7 @@ export function buildStats(rows: TopicRow[], recent: { score: number; max: numbe
   };
 }
 
-export const topicName = (t: Pick<TopicStat, "subject" | "chapter">) => (t.chapter ? `${t.subject} — ${t.chapter}` : t.subject);
+export const topicName = (t: Pick<TopicStat, "subject" | "chapter">) => (t.chapter ? `${t.subject}: ${t.chapter}` : t.subject);
 
 /** What the AI sees: subject names and numbers only, nothing about the person. */
 export function digest(s: CoachStats): string {

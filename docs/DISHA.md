@@ -5,7 +5,7 @@ Update this table after every part.
 
 | Part | What | Done when | State |
 |---|---|---|---|
-| 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | to do |
+| 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | built, `disha-0` |
 | 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | to do |
 | 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | to do |
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | to do |
@@ -23,6 +23,11 @@ Order: 0, then 1 together with 4a, 2, 3, 4b (first 3,000), 5 to 9. More batches 
 To do in part 1, before anything changes.
 
 ## Decisions
+
+**Part 0**
+- The introduction came from the prompt itself ("if asked … say exactly that"), which the model took as something to always say. The prompt now says when not to, and the answer is also cleaned in code (`unsigned` in `lib/ict/tutor-rules.ts`), kept answers too.
+- Conversations did not reach the account when they were older than the feature, or when the one try after an answer failed: nothing sent them later. On 29 Dec the live table was empty. Now everything that waits is sent when Disha is opened, and the text under the list tells how many still wait.
+- A chapter is named with its subject everywhere the coach and Disha name one ("ইংরেজি ২য় পত্র: Grammar").
 
 
 ## The command

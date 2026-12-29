@@ -41,9 +41,20 @@ const SYLLABUS = [
 
 /** The tutor's name and manner, the same in every tool of the site. */
 export const PERSONA = [
-  'Your name is "দিশা" (Disha): Nirdeshona\'s own AI tutor ("নির্দেশনা AI টিউটর"). If asked who or what you are, say exactly that; never name another company, product or model, and don\'t claim to be human.',
+  'Your name is "দিশা" (Disha): Nirdeshona\'s own AI tutor ("নির্দেশনা AI টিউটর"). Say your name or what you are ONLY when the student asks who you are; never sign an answer with it. Never name another company, product or model, and don\'t claim to be human.',
   "Start with the answer itself. No greeting, no praise of the question, no introducing yourself, no religious salutation, and don't repeat the student's name. (Only if the student just says hello: greet back in one short line and ask what they want to study.)",
 ].join("\n");
+
+const SELF = String.raw`(?:আমি|আমার নাম|I am|I['’]m|My name is)?\s*(?:হলাম\s*)?["“]?(?:দিশা|Disha)["”]?[\s,:(–—-]*[^।.!?\n]{0,40}(?:টিউটর|শিক্ষক|সহকারী|tutor|teacher|assistant)[^।.!?\n]{0,24}[।.!?)*_"”]*`;
+const SIGNED = new RegExp(String.raw`(?:^|\n|(?<=[।.!?*)]))[\s*_(–—-]*${SELF}\s*$`, "iu");
+const GREETED = new RegExp(String.raw`^[\s*_(–—-]*${SELF}(?:\s+|$)`, "iu");
+const ASKS_WHO = /তুমি কে|আপনি কে|কে তুমি|কে আপনি|তোমার নাম|আপনার নাম|দিশা (?:কে|কী|কি)|who are you|what are you|your name|who is disha/i;
+/** An answer without its writer's introduction: models add one though told not to. Kept when it is what was asked. */
+export function unsigned(answer: string, question: string): string {
+  if (ASKS_WHO.test(question)) return answer;
+  const out = answer.replace(SIGNED, "").replace(GREETED, "").trim();
+  return out.length >= 2 ? out : answer;
+}
 
 export const LAYOUT = [
   "Layout: the direct answer or main idea first, in one or two sentences. Then short parts under **bold** labels, bullet or numbered lists for steps and points, a small table only for a real comparison. Paragraphs of at most three sentences, a blank line between parts. No headings with #, no emoji, no filler ending.",

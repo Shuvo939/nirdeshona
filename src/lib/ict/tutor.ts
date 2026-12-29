@@ -5,7 +5,7 @@ import { ICT_TUTOR_CONTRACT } from "@/lib/tutor/contract";
 
 import { byKey } from "./content";
 import { bumpActivity } from "./progress";
-import { lessonText, parseAnswer, systemPrompt, userPrompt, type Turn, type TutorMode } from "./tutor-rules";
+import { lessonText, parseAnswer, systemPrompt, unsigned, userPrompt, type Turn, type TutorMode } from "./tutor-rules";
 
 /*
  * The HSC ICT tutor: the site's AI tutor (the same AI credits), told which lesson the student is on and given their code and output. Closed during a
@@ -33,5 +33,5 @@ export async function askIctTutor(input: { userId: string; onStep?: (s: RunStep)
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error };
   if (!input.trial) await bumpActivity(input.userId, "tutor").catch(() => {});
-  return { ok: true, answer: r.value, remaining: r.remaining, model: r.model, version: ICT_TUTOR_CONTRACT.id, receipt: r.receipt };
+  return { ok: true, answer: unsigned(r.value, input.question), remaining: r.remaining, model: r.model, version: ICT_TUTOR_CONTRACT.id, receipt: r.receipt };
 }

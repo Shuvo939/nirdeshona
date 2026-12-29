@@ -9,6 +9,7 @@ import { forget, memo } from "@/lib/memo";
 
 import { meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
 import { liveConfig } from "./config";
+import { unsigned } from "@/lib/ict/tutor-rules";
 import { normalize, search, type HelpDoc } from "./search";
 
 /*
@@ -87,7 +88,7 @@ export async function learnedAnswer(message: string, lang: Lang, o: { first?: bo
       .set({ uses: sql`${sathiAnswers.uses} + 1` })
       .where(eq(sathiAnswers.id, hit.id))
       .catch(() => {});
-  return { id: hit.id, text: (text ?? "").replace(/আমি সাথী/g, "আমি দিশা").replace(/\bSathi\b/g, "Disha"), question: hit.question, human: hit.human };
+  return { id: hit.id, text: unsigned(text ?? "", message).replace(/আমি সাথী/g, "আমি দিশা").replace(/\bSathi\b/g, "Disha"), question: hit.question, human: hit.human };
 }
 
 /** Prices, plans and credits change: Disha reads them from the database each time, never from a kept answer. */

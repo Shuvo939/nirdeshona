@@ -46,13 +46,13 @@ describe("contracts", () => {
       {
         "coach.v2": "a3a898a25693fd05",
         "cv.v1": "80b730465571cbaa",
-        "ict-tutor.v2": "49bb4c7d96f00a25",
+        "ict-tutor.v3": "6b2ad0e4498910b1",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",
         "quizmaker.v2": "47a75976d362d0f6",
         "scan.v2": "69548b48205b2cad",
         "summary.v1": "58e0f4975bd1b74d",
-        "tutor.v2": "8f3fa069651d2bfb",
+        "tutor.v3": "ce005677b132e113",
         "writing.v2": "325aa9f1dfb22723",
       }
     `);
