@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
+import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
-import { Check, ChevronDown, CircleAlert, Download, Eye, FileDown, FileText, FolderOpen, Lightbulb, Loader2, Palette, Pencil, Redo2, Sparkles, Undo2 } from "@/components/icons";
+import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, Download, Eye, FileDown, FileText, FolderOpen, Lightbulb, Loader2, Palette, Pencil, Redo2, Sparkles, Undo2 } from "@/components/icons";
 import { PdfDocument } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
@@ -13,13 +14,15 @@ import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import { advice } from "@/lib/tools/cv/advice";
+import { factsOf } from "@/lib/tools/cv/ai";
 import { fileName, isBlank, MAX, newDoc, uid, type Doc, type DocKind, type Lang } from "@/lib/tools/cv/model";
 import { TIGHTER } from "@/lib/tools/cv/pages";
-import { dropDoc, openDoc, putDoc, readShelf, SHELF_KEY, type Shelf } from "@/lib/tools/cv/store";
+import { dropDoc, keepDoc, mergeCloud, openDoc, putDoc, readShelf, writeShelf, type Shelf } from "@/lib/tools/cv/store";
 import { sample } from "@/lib/tools/cv/words";
 import { taskPath } from "@/lib/tools/studios";
 import { cn } from "@/lib/utils";
 
+import { AiHelp, AskProvider, type Ask } from "./ai-help";
 import { DesignPanel } from "./design";
 import { docName, FilesSheet, versionName } from "./files";
 import { fill, iconBtn, softBtn } from "./parts";
@@ -38,6 +41,8 @@ function fresh(kind: DocKind, lang: Lang, base = newDoc(kind, lang)): Doc {
   return { ...base, letter: { ...base.letter, date, hello: bn ? "জনাব," : "Dear Sir or Madam,", bye: bn ? "বিনীত," : "Yours faithfully," } };
 }
 
+const stamped = (d: Doc): Doc => ({ ...d, at: Date.now() });
+
 /** What the server draws, before this device's own work is read: nothing random, so both sides agree. */
 function placeholder(kind: DocKind, lang: Lang): Doc {
   const d = newDoc(kind, lang);
@@ -52,8 +57,17 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   const router = useRouter();
   const work = useHistory<Doc>(() => placeholder(kind, locale));
   const doc = work.now;
-  const shelf = useRef<Shelf>({ open: {}, docs: [] });
+  const shelf = useRef<Shelf>({ open: {}, docs: [], kept: [] });
   const [docs, setDocs] = useState<Doc[]>([]);
+  const [kept, setKept] = useState<string[]>([]);
+  /** Has the account the latest of what it keeps? */
+  const [sent, setSent] = useState(true);
+  const account = useAccount();
+  const me = account.user?.id ?? null;
+  const known = !!me || account.status === "ready";
+  /** Whose shelf is open now: what is waiting is saved for that person, whoever comes next. */
+  const owner = useRef<string | null>(null);
+  const [ask, setAsk] = useState<Ask | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<"" | "saving" | "saved" | "failed">("");
   /** The example is only looked at: the person's own document waits, untouched. */
@@ -73,8 +87,9 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   const write = (next: Shelf) => {
     shelf.current = next;
     setDocs(next.docs);
+    setKept(next.kept);
     try {
-      localStorage.setItem(SHELF_KEY, JSON.stringify(next));
+      for (const [k, v] of Object.entries(writeShelf(next, owner.current))) localStorage.setItem(k, v);
       setStatus("saved");
       return true;
     } catch {
@@ -85,7 +100,32 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   const keep = (d: Doc) => {
     // An untouched page is not worth a place on the shelf.
     if (isBlank(d) && !shelf.current.docs.some((x) => x.id === d.id)) return;
-    write(putDoc(shelf.current, { ...d, at: Date.now() }));
+    write(putDoc(shelf.current, stamped(d)));
+    if (shelf.current.kept.includes(d.id)) sendSoon(d.id);
+  };
+
+  /* ---- the account: only what the person chose to keep there, a little after each pause */
+  const waiting = useRef(new Set<string>());
+  const timer = useRef(0);
+  const cloud = (body: object) => fetch("/api/tools/docs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: JSON.stringify(body).length < 60_000 });
+  const send = async (id: string, again = false) => {
+    const d = shelf.current.docs.find((x) => x.id === id);
+    if (!d || !owner.current) return true;
+    const r = await cloud({ op: "put", again, doc: { ...d, person: { ...d.person, photo: "" } } }).catch(() => null);
+    if (r?.status === 409) toast(T.cloud.full);
+    if (r?.ok) waiting.current.delete(id);
+    setSent(waiting.current.size === 0);
+    return !!r?.ok;
+  };
+  const sendAll = () => {
+    window.clearTimeout(timer.current);
+    waiting.current.forEach((id) => void send(id));
+  };
+  const sendSoon = (id: string) => {
+    waiting.current.add(id);
+    setSent(false);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(sendAll, 2500);
   };
   const last = useRef<{ doc: Doc; saved: Doc | null }>({ doc, saved: null });
   const flush = () => {
@@ -94,24 +134,63 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     keep(last.current.doc);
   };
   const flushRef = useRef(flush);
+  const autosave = useRef(flush);
   useEffect(() => {
-    flushRef.current = flush;
+    flushRef.current = () => {
+      flush();
+      sendAll();
+    };
+    autosave.current = flush;
     last.current.doc = doc;
   });
 
   const openRef = useRef(work.open);
+  const mergeRef = useRef<(c: Parameters<typeof mergeCloud>[1]) => void>(() => {});
   useEffect(() => {
+    mergeRef.current = (docs) => {
+      flush();
+      const was = shelf.current.docs.find((d) => d.id === doc.id);
+      const { shelf: next, send: up } = mergeCloud(shelf.current, docs);
+      if (next !== shelf.current) write(next);
+      const now = next.docs.find((d) => d.id === doc.id);
+      // The one on the screen was changed or removed on another device, or this device had nothing of its own yet.
+      if (now ? now !== was : was || isBlank(doc)) {
+        const other = now ?? openDoc(next, kind, locale);
+        const first = next.docs.includes(other) ? other : fresh(kind, locale, other);
+        if (now || was || next.docs.includes(other)) {
+          last.current = { doc: first, saved: first };
+          work.open(first);
+        }
+      }
+      up.forEach((d) => sendSoon(d.id));
+    };
+  });
+  useEffect(() => {
+    if (!me) return;
+    let gone = false;
+    fetch("/api/tools/docs")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => !gone && r && mergeRef.current((r as { docs: Parameters<typeof mergeCloud>[1] }).docs), () => {});
+    return () => {
+      gone = true;
+    };
+  }, [me]);
+
+  useEffect(() => {
+    if (!known) return;
     let gone = false;
     queueMicrotask(() => {
       if (gone) return;
+      owner.current = me;
       shelf.current = readShelf((k) => {
         try {
           return localStorage.getItem(k);
         } catch {
           return null;
         }
-      });
+      }, me);
       setDocs(shelf.current.docs);
+      setKept(shelf.current.kept);
       const d = openDoc(shelf.current, kind, locale);
       const first = shelf.current.docs.includes(d) ? d : fresh(kind, locale, d);
       last.current = { doc: first, saved: first };
@@ -122,11 +201,11 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     return () => {
       gone = true;
     };
-  }, [kind, locale]);
+  }, [kind, locale, known, me]);
   useEffect(() => {
     if (!loaded || last.current.saved === doc) return;
     setStatus("saving");
-    const id = window.setTimeout(() => flushRef.current(), 400);
+    const id = window.setTimeout(() => autosave.current(), 400);
     return () => window.clearTimeout(id);
   }, [doc, loaded]);
   useEffect(() => {
@@ -158,7 +237,7 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   const start = (k: DocKind) => {
     if (!room()) return;
     flush();
-    const known = k === "letter" ? openDoc({ docs: shelf.current.docs, open: {} }, "letter", locale) : null;
+    const known = k === "letter" ? openDoc({ ...shelf.current, open: {} }, "letter", locale) : null;
     const d = known && !shelf.current.docs.includes(known) ? fresh(k, locale, known) : fresh(k, locale);
     // Of another kind: it opens on that kind's own page, so it has to be on the shelf first.
     if (k !== kind) write(putDoc(shelf.current, { ...d, at: Date.now() }));
@@ -177,15 +256,37 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     else write({ ...shelf.current, docs: shelf.current.docs.map((x) => (x.id === d.id ? { ...x, title } : x)) });
   };
   const remove = async (d: Doc) => {
-    if (!(await confirmNow({ title: fill(T.docs.removeAsk, { name: docName(d, T) }), text: T.docs.removeText, mode: "forever", confirmLabel: T.docs.remove }, locale))) return;
+    if (!(await confirmNow({ title: fill(T.docs.removeAsk, { name: docName(d, T) }), text: shelf.current.kept.includes(d.id) ? T.cloud.removeText : T.docs.removeText, mode: "forever", confirmLabel: T.docs.remove }, locale))) return;
     // What is still waiting to be saved must not bring it back.
     if (d.id === doc.id) last.current.saved = last.current.doc;
+    if (shelf.current.kept.includes(d.id)) {
+      const r = await cloud({ op: "drop", id: d.id }).catch(() => null);
+      // Offline: left alone, or it would come back from the account by itself.
+      if (!r?.ok) return toast(T.cloud.wait);
+      waiting.current.delete(d.id);
+    }
     write(dropDoc(shelf.current, d.id));
     if (d.id !== doc.id) return;
     const next = openDoc(shelf.current, kind, locale);
     const first = shelf.current.docs.includes(next) ? next : fresh(kind, locale, next);
     last.current = { doc: first, saved: first };
     work.open(first);
+  };
+
+  const keepIn = async (d: Doc) => {
+    const name = docName(d, T);
+    flush();
+    if (shelf.current.kept.includes(d.id)) {
+      if (!(await confirmNow({ title: fill(T.cloud.offTitle, { name }), text: T.cloud.offText, confirmLabel: T.cloud.off, icon: <CloudOff className="size-5" /> }, locale))) return;
+      const r = await cloud({ op: "drop", id: d.id }).catch(() => null);
+      if (!r?.ok) return toast(T.cloud.wait);
+      waiting.current.delete(d.id);
+      write(keepDoc(shelf.current, d.id, false));
+      return setSent(waiting.current.size === 0);
+    }
+    if (!(await confirmNow({ title: fill(T.cloud.askTitle, { name }), text: T.cloud.askText, confirmLabel: T.cloud.yes, icon: <CloudUpload className="size-5" /> }, locale))) return;
+    if (await send(d.id, true)) write(keepDoc(shelf.current, d.id, true));
+    else toast(T.cloud.wait);
   };
 
   /* ---- one page less: a step tighter at a time, until it fits or there is nowhere to go */
@@ -268,9 +369,15 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   };
   const langLabel = kind === "letter" ? T.bar.langLetter : kind === "biodata" ? T.bar.langBiodata : T.bar.lang;
   const saved =
-    status === "failed" ? <span role="alert" className="flex items-center gap-1 text-danger"><CircleAlert className="size-3.5" /> {T.bar.failed}</span> : status ? <span className="flex items-center gap-1">{status === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-success" />} {status === "saving" ? T.bar.saving : T.bar.saved}</span> : null;
+    status === "failed" ? <span role="alert" className="flex items-center gap-1 text-danger"><CircleAlert className="size-3.5" /> {T.bar.failed}</span> : status ? <span className="flex items-center gap-1">{status === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-success" />} {status === "saving" ? T.bar.saving : !kept.includes(doc.id) ? T.bar.saved : sent ? T.cloud.saved : T.cloud.wait}</span> : null;
 
+  /** A letter is drafted from the CV written on last. */
+  const cv = () => {
+    const d = docs.filter((x) => x.kind === "cv").sort((a, b) => b.at - a.at)[0];
+    return d ? factsOf(d) : "";
+  };
   return (
+    <AskProvider value={setAsk}>
     <div data-cv-studio data-ready={loaded || undefined}>
       {pages.ruler}
       {printing && (
@@ -350,7 +457,7 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
                   <button type="button" onClick={() => (setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections })), setView("page"))} className={cn(softBtn, "bg-card lg:hidden")}><Sparkles className="size-4" /> {T.bar.sample}</button>
                 )}
                 {!blank && <Advice percent={percent} tips={tips} onGo={go} T={T} num={num} />}
-                <WritePanel doc={example ?? doc} change={change} open={part} setOpen={setPart} locale={locale} T={T} />
+                <WritePanel doc={example ?? doc} change={change} open={part} setOpen={setPart} cv={kind === "letter" ? cv() : ""} locale={locale} T={T} />
               </div>
             )}
           </div>
@@ -376,8 +483,10 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
           <SaveRow icon={FileText} name={T.bar.word} text={T.save.wordText} onClick={() => void word()} busy={busy} />
         </div>
       </Overlay>
-      <FilesSheet open={sheet === "files"} onClose={() => setSheet("")} docs={docs} now={doc.id} onOpen={show} onNew={start} onCopy={copy} onRename={rename} onRemove={(d) => void remove(d)} locale={locale} T={T} />
+      <FilesSheet open={sheet === "files"} onClose={() => setSheet("")} docs={docs} now={doc.id} onOpen={show} onNew={start} onCopy={copy} onRename={rename} onRemove={(d) => void remove(d)} kept={kept} onKeep={me ? (d) => void keepIn(d) : undefined} locale={locale} T={T} />
+      {ask && <AiHelp ask={ask} onClose={() => setAsk(null)} signedIn={!!me} loginHref={`/${locale}/login?next=${encodeURIComponent(`/${locale}${PATH[kind]}`)}`} locale={locale} T={T} />}
     </div>
+    </AskProvider>
   );
 }
 

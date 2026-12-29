@@ -14,6 +14,7 @@ export const ACTIONS = {
   summary: { credits: 10, bn: "নোটের সারাংশ", en: "Note summary" },
   quiz5: { credits: 15, bn: "৫ প্রশ্নের কুইজ", en: "Quiz of 5 questions" },
   quiz10: { credits: 25, bn: "১০ প্রশ্নের কুইজ", en: "Quiz of 10 questions" },
+  cv: { credits: 4, bn: "সিভি বা চিঠির লেখা", en: "Words for a CV or letter" },
   scan: { credits: 4, bn: "ছবি থেকে এক পৃষ্ঠা লেখা পড়া", en: "Reading one page from a photo" },
 } as const satisfies Record<string, { credits: number; bn: string; en: string }>;
 

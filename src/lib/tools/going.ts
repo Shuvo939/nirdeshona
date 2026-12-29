@@ -16,9 +16,9 @@ function saved(get: (key: string) => string | null, key: string): unknown {
 }
 
 /** `get` reads this device's storage. Anything broken or empty is left out. */
-export function goingWork(get: (key: string) => string | null): Going[] {
+export function goingWork(get: (key: string) => string | null, userId?: string | null): Going[] {
   const out: Going[] = [];
-  const shelf = readShelf(get);
+  const shelf = readShelf(get, userId);
   for (const [kind, id] of [["cv", "cv/make"], ["biodata", "cv/biodata"], ["letter", "cv/cover-letter"]] as [DocKind, TaskId][]) {
     const doc = shelf.docs.find((d) => d.kind === kind && d.id === shelf.open[kind]);
     if (doc) out.push({ id, title: text(doc.title || doc.letter.subject || doc.person.name || doc.person.headline) });

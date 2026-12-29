@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, like, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, like, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { released } from "@/lib/exam/released";
@@ -37,6 +37,7 @@ import {
   studySessions,
   studyTasks,
   toolRuns,
+  toolDocs,
   ownCards,
   subscriptions,
   sessions,
@@ -155,6 +156,7 @@ export async function exportAccount(userId: string) {
       .where(eq(jobApplications.userId, userId)),
   ]);
   const tools = await db.select({ tool: toolRuns.tool, title: toolRuns.title, input: toolRuns.input, result: toolRuns.result, score: toolRuns.score, max: toolRuns.max, createdAt: toolRuns.createdAt }).from(toolRuns).where(eq(toolRuns.userId, userId));
+  const docs = await db.select({ tool: toolDocs.tool, data: toolDocs.data, editedAt: toolDocs.editedAt }).from(toolDocs).where(and(eq(toolDocs.userId, userId), isNotNull(toolDocs.data)));
   const tasks = await db.select({ day: studyTasks.day, startMin: studyTasks.startMin, minutes: studyTasks.minutes, title: studyTasks.title, note: studyTasks.note, doneAt: studyTasks.doneAt }).from(studyTasks).where(eq(studyTasks.userId, userId));
   const sets = await db.select({ name: practiceSets.name, setup: practiceSets.setup, createdAt: practiceSets.createdAt }).from(practiceSets).where(eq(practiceSets.userId, userId));
   const chats = await db.select({ title: dishaChats.title, msgs: dishaChats.msgs, updatedAt: dishaChats.updatedAt }).from(dishaChats).where(eq(dishaChats.userId, userId));
@@ -181,7 +183,7 @@ export async function exportAccount(userId: string) {
     savedQuestions,
     ict: { lessons: ictLessons, projects: ictCode, challenges: ictPassed, settings: ictSettings[0] ?? null },
     practice: { sets, collections },
-    study: { plan: plan[0] ?? null, routine, tasks, studied, tools, cards },
+    study: { plan: plan[0] ?? null, routine, tasks, studied, tools, documents: docs, cards },
     plans,
     applications,
     chatsWithDisha: chats.map((c) => ({ title: c.title, updatedAt: c.updatedAt, messages: c.msgs.map((m) => ({ from: m.from, text: m.text })) })),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { Check } from "@/components/icons";
 import type { Locale } from "@/lib/i18n/config";
@@ -82,7 +82,7 @@ function Seen({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setSeen(true), { rootMargin: "120px" });
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && startTransition(() => setSeen(true)), { rootMargin: "120px" });
     io.observe(ref.current!);
     return () => io.disconnect();
   }, []);

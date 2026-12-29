@@ -7,6 +7,7 @@ import { toast } from "@/components/community/toast";
 import { ArrowRight, FileText, FileUp, Search, Star, X } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { VoiceButton } from "@/components/ui/voice-button";
+import { useAccount } from "@/components/account/account-provider";
 import { handFiles } from "@/lib/browser/draft";
 import type { StudioText } from "@/lib/i18n/studios";
 import { findTools, type Findable } from "@/lib/tools/find";
@@ -27,6 +28,7 @@ const h2 = "mb-2.5 flex items-center gap-2 text-lg font-bold";
 /** The tools' home: say or drop what you have, then what is under way, one's own tools, the studios and what most people use. */
 export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tasks: HomeTask[]; studios: HomeStudio[]; popular: TaskId[]; /** Where a PDF can be asked about (the study tool). */ pdfTalk: string; labels: StudioText["ui"] }) {
   const router = useRouter();
+  const me = useAccount().user?.id;
   const [q, setQ] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [over, setOver] = useState(false);
@@ -42,14 +44,14 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
       setStars(fav);
       setMine([...new Set([...fav, ...recents()])].slice(0, 8));
       try {
-        setGoing(goingWork((k) => localStorage.getItem(k)));
+        setGoing(goingWork((k) => localStorage.getItem(k), me));
       } catch {
         /* storage blocked */
       }
     };
     queueMicrotask(load);
     return onPrefs(load);
-  }, []);
+  }, [me]);
 
   const found = q.trim() ? findTools(q, tasks, 8) : [];
   const kind = files.length ? kindOf(files[0]) : null;

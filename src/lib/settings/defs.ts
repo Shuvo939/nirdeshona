@@ -81,7 +81,7 @@ const ROLE_CAPS = {
  * decided by their plan, and the whole site is never "busy" because others used it. A cap is an
  * emergency brake (every call is logged to ai_calls, which is what is counted).
  */
-export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation", "support", "qgen", "tutor", "summary", "writing", "coach", "quizmaker", "pdf", "scan"] as const;
+export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation", "support", "qgen", "tutor", "summary", "writing", "coach", "quizmaker", "pdf", "scan", "cv"] as const;
 export type AiBudgetFeature = (typeof AI_BUDGET_FEATURES)[number];
 const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   grading: { label: "Answer grading calls per day", help: "Over the cap, written answers go to a teacher instead." },
@@ -95,6 +95,7 @@ const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   pdf: { label: "PDF assistant calls per day", help: "Members' questions about their own PDFs (the browser reads the PDF and sends a few excerpts; one call per question). Over the cap members are told to try tomorrow." },
   quizmaker: { label: "Quiz maker calls per day", help: "Members' practice quizzes made from their own study text (one call per quiz). Over the cap members are told to try tomorrow." },
   scan: { label: "Photo reading calls per day", help: "Members' photographed pages read by AI (print is read on their own device first, free). Over the cap they are told to try tomorrow." },
+  cv: { label: "CV writing calls per day", help: "Members' own CV text put in better words, and drafts of cover letters. Over the cap members are told to try tomorrow." },
   support: { label: "Help-centre agent calls per day", help: "Disha answers from Nirdeshona's own help first; AI only for questions nothing else covers. Over the cap it offers the support form." },
 };
 const AI_DEFS = Object.fromEntries(

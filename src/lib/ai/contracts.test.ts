@@ -13,6 +13,7 @@ import { SCAN_CONTRACT } from "@/lib/photo/contract";
 import { scanPrompt } from "@/lib/photo/rules";
 import { QUIZ_CONTRACT } from "@/lib/quizmaker/contract";
 import { parseQuiz, systemPrompt as quizPrompt } from "@/lib/quizmaker/rules";
+import { CV_CONTRACT, cvSystem } from "@/lib/tools/cv/ai";
 import { ICT_TUTOR_CONTRACT, TUTOR_CONTRACT } from "@/lib/tutor/contract";
 import { systemPrompt as tutorPrompt } from "@/lib/tutor/rules";
 import { WRITING_CONTRACT } from "@/lib/writing/contract";
@@ -25,7 +26,7 @@ const BN = "উদ্ভিদ সূর্যের আলো ব্যবহ�
 const EN = "Plants use sunlight to make their own food, and this process is called photosynthesis";
 
 const WRITTEN = { question: "প্রবাসী আয়ের ভূমিকা কী?", level: null, parts: [{ label: "", answer: "প্রবাসী আয় বৈদেশিক মুদ্রার রিজার্ভ বাড়ায়।", marks: 5 }] };
-const ALL = [PDF_CONTRACT, PDF_JOB_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT, SCAN_CONTRACT];
+const ALL = [PDF_CONTRACT, PDF_JOB_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT, SCAN_CONTRACT, CV_CONTRACT];
 
 describe("contracts", () => {
   it("a changed prompt needs a new version: update the hash and the number in `id` together", () => {
@@ -39,10 +40,12 @@ describe("contracts", () => {
       [COACH_CONTRACT.id]: coachPrompt("bn") + coachPrompt("en"),
       [WRITING_CONTRACT.id]: writingPrompt("bn", 10, "hsc") + writingPrompt("en", 5, null) + writingPrompt("bn", 10, "ssc", { parts: 4, criteria: true, key: true }),
       [SCAN_CONTRACT.id]: scanPrompt(false) + scanPrompt(true),
+      [CV_CONTRACT.id]: cvSystem("polish", "bn") + cvSystem("polish", "en") + cvSystem("letter", "bn") + cvSystem("letter", "en"),
     };
     expect(Object.fromEntries(Object.entries(prompts).map(([id, p]) => [id, textHash(p, "en")]))).toMatchInlineSnapshot(`
       {
         "coach.v2": "a3a898a25693fd05",
+        "cv.v1": "80b730465571cbaa",
         "ict-tutor.v2": "49bb4c7d96f00a25",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",
