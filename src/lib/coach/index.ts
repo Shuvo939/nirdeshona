@@ -189,7 +189,7 @@ export async function savedAdvice(userId: string, stats: CoachStats, lang: Coach
 
 export type AdviceResult =
   | { ok: true; plan: CoachPlan; batch: string | null; tasks: PlanTask[]; createdAt: string; cached: boolean; remaining: number | null }
-  | { ok: false; error: "few" | "exam" | "quota" | "busy" | "unavailable" | "rejected" };
+  | { ok: false; error: "few" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" };
 
 export async function coachAdvice(userId: string, lang: CoachLang): Promise<AdviceResult> {
   const stats = await coachStats(userId, lang);

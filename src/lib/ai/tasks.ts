@@ -33,6 +33,8 @@ const gemini = (label: string, after: string, maxInputChars: number, maxOutputTo
 export const TASKS = {
   support: { label: "Disha: help about the site", after: "The help form", chain: [W, G], timeoutMs: 12_000, maxInputChars: 12_000, maxOutputTokens: 2000, allowed: ["workers-ai", "gemini"], tested: true },
   chat: { label: "Disha: everyday talk and general knowledge", after: "What Disha can say without AI", chain: [G], timeoutMs: 20_000, maxInputChars: 12_000, maxOutputTokens: 2000, allowed: ["gemini", "workers-ai"], tested: true },
+  study: { label: "Disha: a study answer from our own texts, free", after: "The offer to use credits", chain: [W, G], timeoutMs: 15_000, maxInputChars: 20_000, maxOutputTokens: 2000, allowed: ["workers-ai", "gemini"] },
+  "disha-check": gemini("Second check of a kept Disha answer", "Only the very same question gets it", 20_000, 700),
   translation: { label: "Comment translation", after: "The comment as it was written", chain: [W, G], timeoutMs: 20_000, maxInputChars: 40_000, maxOutputTokens: 6000, allowed: ["workers-ai", "gemini"], tested: true },
   moderation_text: { label: "Safety check of public writing", after: "The word rules decide", chain: [SAFE], timeoutMs: 6000, maxInputChars: 8000, maxOutputTokens: 60, allowed: ["workers-ai"] },
   moderation_image: { label: "Safety check of pictures", after: "People's reports decide", chain: [SAFE], timeoutMs: 6000, maxInputChars: 20_000_000, maxOutputTokens: 60, allowed: ["workers-ai"] },

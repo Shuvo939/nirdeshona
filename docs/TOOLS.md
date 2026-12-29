@@ -11,7 +11,7 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | live (#466) |
 | 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | live (#467) |
 | 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | live (#468) |
-| 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | built, `pdf-scan` |
+| 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | live (#469) |
 | 5 | Letters, then the application pack | to do |
 | 6 | Results | to do |
 | 7 | Text Studio | to do |

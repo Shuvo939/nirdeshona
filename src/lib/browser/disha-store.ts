@@ -11,10 +11,10 @@ import { loadChats, saveChats, type StoredChat } from "./chat-store";
 
 export type DishaCard = { title: string; href: string; sub?: string | null };
 export type DishaSource = { title: string; path: string };
-export type DishaErrorKey = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro";
+export type DishaErrorKey = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro";
 export type DishaMsg =
   | { id: number; from: "user"; text: string; mode?: TutorMode; code?: boolean; /** Thumbnail of a sent photo, on this device only; the photo itself is kept nowhere. */ pic?: string; photo?: boolean }
-  | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; /** What an answer like this takes. */ cost?: number; said?: 1 | -1; reported?: boolean };
+  | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; /** What an answer like this takes. */ cost?: number; said?: 1 | -1; reported?: boolean; /** The kept answer it is, to tell it another way for free. */ of?: string; /** Shows the server that Disha said this. */ sig?: string; /** It can go on with credits, once they agree. */ offer?: { credits: number; left: number; first: boolean } };
 
 /** `at`: the version the account has; without it the conversation is on this device only. */
 export type DishaChatExtra = { at?: string; /** Something was added that the account doesn't have yet. */ dirty?: boolean; subject?: ChatSubject };

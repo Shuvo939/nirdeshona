@@ -10,7 +10,7 @@ describe("ICT tutor prompt", () => {
     expect(userPrompt({ question: "আমার ফোন 01711223344, ভুল কোথায়?", code: "int main(){}" })).not.toContain("01711223344");
   });
   it("reads replies", () => {
-    expect(parseAnswer('{"answer":"এটা লুপ"}')).toBe("এটা লুপ");
+    expect(parseAnswer('{"answer":"এটা লুপ"}')?.answer).toBe("এটা লুপ");
     expect(parseAnswer("not json")).toBeNull();
     expect(lessonText([{ t: "md", md: "## শিরোনাম\n**মোটা**" }])).toBe("শিরোনাম মোটা");
   });

@@ -7,6 +7,7 @@ import { completeJson, configuredProviders } from "@/lib/ai";
 import { logActivity } from "@/lib/audit";
 import { notify } from "@/lib/community/notify";
 import { returnPart } from "@/lib/credits";
+import { payBack } from "./pay-back";
 import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
 import { dishaReplies, dishaReports, helpArticles, users, type ReportNote } from "@/lib/db/schema";
@@ -239,6 +240,8 @@ export async function fixReport(id: string, fix: Fix, by: string): Promise<{ ans
     by,
   );
   if (wrong && wrong.id !== answerId && wrong.status === "live") await setLearnedStatus(wrong.id, "hidden", by);
+  // Everyone who paid for the wrong answer gets the credits back, not only who reported it.
+  if (fix.refund && wrong?.source === "ai") await payBack(wrong.id, wrong.question).catch((e: unknown) => console.error("[disha] pay back", e));
   // The same mistake must not come back: from now on this question is checked before every change.
   await saveTest({ locale: lang, question: fix.question, as: "guest", path: "/", expectSource: null, expectId: `learned:${answerId}`, includes: [], reportId: id }, by).catch((e: unknown) => console.warn("[disha] test", e instanceof Error ? e.message : e));
   const closed = await settle(r, { status: "fixed", reply: fix.reply, refund: fix.refund, question: fix.question }, by);

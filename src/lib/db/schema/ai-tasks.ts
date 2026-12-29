@@ -1,4 +1,4 @@
-import { date, index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -27,4 +27,24 @@ export const aiFreeUse = pgTable(
     n: integer().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.day, t.who, t.job] }), index().on(t.day)],
+);
+
+/** Work given to Gemini's Batch API, at half the price, collected when it is ready (lib/ai/batch). */
+export const aiBatches = pgTable(
+  "ai_batches",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Whose work it is: "disha-check", "disha-fill" … */
+    kind: text().notNull(),
+    /** The provider's name for it ("batches/…"). */
+    name: text().notNull(),
+    model: text().notNull(),
+    /** What each request was about, in the order they were sent. */
+    items: jsonb().$type<string[]>().notNull(),
+    status: text().$type<"sent" | "done" | "failed">().notNull().default("sent"),
+    note: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    doneAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index().on(t.status, t.kind)],
 );

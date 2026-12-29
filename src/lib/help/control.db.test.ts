@@ -129,7 +129,7 @@ describe.runIf(process.env.ITEST)("controlling Disha from the admin (local Postg
     expect((await ask("how do i buy pro")).text).toContain("doesn't answer on this page");
     expect((await ask("how do i buy pro", { path: "/en/exams" })).source).toBe("kb");
     const learned = await import("./learned");
-    await learned.rememberAnswer({ lang: "en", question: `what is a ${tag} cloud`, answers: ["A cloud of water."], kind: "study" });
+    await learned.rememberAnswer({ lang: "en", question: `what is a ${tag} cloud`, answers: ["A cloud of tiny drops of water."], kind: "study" });
     expect(await learned.learnedFor("en", `what is a ${tag} cloud`)).toMatchObject({ status: "pending" });
     await c.saveSettings({ ...DEFAULT_SETTINGS, guests: false }, who.id);
     expect(await ask("how do i buy pro")).toMatchObject({ login: true });

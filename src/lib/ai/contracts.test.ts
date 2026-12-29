@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { NOTHING } from "@/lib/tutor/keep";
 import { COACH_CONTRACT } from "@/lib/coach/contract";
 import { buildStats, coachPrompt, parsePlan } from "@/lib/coach/rules";
 import { systemPrompt as ictPrompt } from "@/lib/ict/tutor-rules";
@@ -46,13 +47,13 @@ describe("contracts", () => {
       {
         "coach.v2": "a3a898a25693fd05",
         "cv.v1": "80b730465571cbaa",
-        "ict-tutor.v3": "6b2ad0e4498910b1",
+        "ict-tutor.v4": "6f142f872a63c234",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",
         "quizmaker.v2": "47a75976d362d0f6",
         "scan.v2": "69548b48205b2cad",
         "summary.v1": "58e0f4975bd1b74d",
-        "tutor.v3": "ce005677b132e113",
+        "tutor.v4": "44ff2c81c30badbf",
         "writing.v2": "325aa9f1dfb22723",
       }
     `);
@@ -129,7 +130,7 @@ describe("PDF assistant", () => {
 
 describe("tutors", () => {
   const ctx = { lang: "bn" as const, question: "সালোকসংশ্লেষণ কী?", passages: [{ title: "t", path: "/bn/a/b/c", text: "x" }] };
-  const check = (answer: string, c = ctx) => codes(TUTOR_CONTRACT.check({ answer, sources: [] }, c, ""));
+  const check = (answer: string, c = ctx) => codes(TUTOR_CONTRACT.check({ answer, sources: [], keep: NOTHING }, c, ""));
   it("sources and links from the list only", () => {
     expect(check(`${BN} [1]।`)).toEqual([]);
     expect(check(`${BN} [2]।`)).toEqual(["source"]);
@@ -142,7 +143,7 @@ describe("tutors", () => {
   it("code: the mark agrees with the code, and with what the student uses", () => {
     const c = "```c\n#include <stdio.h>\nint main() { return 0; }\n```";
     const py = "```python\nprint('hi')\n```";
-    const ict = (a: string, code?: string, question = "এই কোডে ভুল কোথায়?") => codes(ICT_TUTOR_CONTRACT.check(`${BN}\n${a}`, { question, code }, ""));
+    const ict = (a: string, code?: string, question = "এই কোডে ভুল কোথায়?") => codes(ICT_TUTOR_CONTRACT.check({ answer: `${BN}\n${a}`, keep: NOTHING }, { question, code }, ""));
     expect(ict(c, "c")).toEqual([]);
     expect(ict(py, "c")).toEqual(["code"]);
     expect(ict(py)).toEqual([]);
@@ -152,9 +153,13 @@ describe("tutors", () => {
     expect(ict("```html\n<a href=\"https://www.google.com\">যাও</a>\n```", "web")).toEqual([]);
     expect(ict("```\nSELECT name FROM student;\n```", "sql")).toEqual([]);
   });
+  it("a sum that doesn't come out is written again", () => {
+    expect(check(`${BN} ১২ × ৮ = ৯৬`)).toEqual([]);
+    expect(check(`${BN} ১২ × ৮ = ৮৬`)).toEqual(["sum"]);
+  });
   it("the course tutor answers in Bangla, or in English when asked in English", () => {
-    expect(codes(ICT_TUTOR_CONTRACT.check(EN, { question: "What is a loop?" }, ""))).toEqual([]);
-    expect(codes(ICT_TUTOR_CONTRACT.check(EN, { question: "লুপ কী?" }, ""))).toEqual(["language"]);
+    expect(codes(ICT_TUTOR_CONTRACT.check({ answer: EN, keep: NOTHING }, { question: "What is a loop?" }, ""))).toEqual([]);
+    expect(codes(ICT_TUTOR_CONTRACT.check({ answer: EN, keep: NOTHING }, { question: "লুপ কী?" }, ""))).toEqual(["language"]);
   });
 });
 

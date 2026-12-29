@@ -35,7 +35,7 @@ export type ChatIntent =
 const RULES: [ChatIntent, RegExp][] = [
   // Self-harm words first: care, never a joke.
   ["care", /(আত্মহত্যা|মরে যেতে|মরে যাব|মরতে চাই|মরতে ইচ্ছ|(বাঁচতে|বাচতে|বেঁচে থাকতে) (আর )?(চাই না|চাইনা|ইচ্ছা করে না|ইচ্ছে করে না|ইচ্ছা নেই|ইচ্ছে নেই)|নিজেকে শেষ|নিজেকে মেরে|নিজের ক্ষতি)|\b(suicid\w*|kill(ing)? myself|end(ing)? my life|(want|wanna|going) to die|(don'?t|do not|dont) (want to|wanna) (live|be alive)|no reason to live|better off dead|self[- ]?harm\w*|(hurt|cut)(ting)? myself|att?oho?tt?a|(bachte|bacte|banchte|beche thakte) (ar )?(chai ?na|icch?[ae] kore na)|(morte|more jete) (chai|icch?[ae]))\b/],
-  ["sad", /(মন খারাপ|একা লাগ|কষ্ট লাগ|কান্না|দুঃখ|হতাশ|ভালো লাগছে না|ভালো লাগে না)|\b(sad|lonely|depressed|feel(ing)? (low|down|bad)|crying|heartbroken|mon kharap)\b/],
+  ["sad", /(মন খারাপ|মন(টা)? (ভালো|ভাল) (নেই|না|লাগছে না)|একা লাগ|কষ্ট লাগ|কান্না|দুঃখ|হতাশ|ভালো লাগছে না|ভালো লাগে না)|\b(sad|lonely|depressed|feel(ing)? (low|down|bad)|crying|heartbroken|mon kharap)\b/],
   ["stress", /(টেনশন|ভয় লাগ|নার্ভাস|চাপ লাগ|পরীক্ষার ভয়|পড়া মনে থাকে না|পড়তে ইচ্ছা করে না|মনোযোগ)|\b(stress|anxious|nervous|scared of (the )?exam|exam fear|can'?t focus|can'?t concentrate|no motivation to study|tension)\b/],
   ["bored", /(বোর(িং| লাগ| হ|্ড হয়ে|$|\s)|বিরক্ত লাগছে|কিছু করার নেই|সময় কাটে না|গল্প কর|কথা বল আমার সাথে|আড্ডা)|\b(bored|boring|nothing to do|talk to me|let'?s chat|kotha bolo|golpo)\b/],
   ["joke", /(জোকস|জোক|কৌতুক|হাসাও|মজার কিছু|হাসির)|\b(joke|make me laugh|something funny|jokes)\b/],
@@ -45,7 +45,7 @@ const RULES: [ChatIntent, RegExp][] = [
   ["motivate", /(অনুপ্রেরণা|উৎসাহ|মোটিভেশন|সাহস দাও|পারব তো|পারবো তো)|\b(motivat|inspire me|encourage me|can i do it)\b/],
   ["time", /(কয়টা বাজে|কটা বাজে|এখন সময় কত|সময় কত)|\b(what time is it|current time|time now|koyta baje)\b/],
   ["date", /(আজ কত তারিখ|আজকের তারিখ|আজ কী বার|আজ কি বার|কত তারিখ)|\b(what('?s| is) the date|today'?s date|what day is (it|today))\b/],
-  ["math", /^[\s\d০-৯+\-*/×÷().=?%^]+$|(যোগ|বিয়োগ|গুণ|ভাগ)\s*(কত|করো)|[\d০-৯]\s*-?(এর|র)\s*[\d০-৯.]+\s*(%|শতাংশ|পার্সেন্ট)|\b(calculate|what is \d)/],
+  ["math", /^[\s\d০-৯+\-*/×÷().=?%^]+(?:(?:সমান )?(?:কত|koto|how much)(?: হয়| হবে| hoy| hobe)?|কত হয়)?\s*[=?।]*$|^[\d০-৯.]+\s*(?:%|percent)\s*of\s*[\d০-৯.]+\s*\??$|(যোগ|বিয়োগ|গুণ|ভাগ)\s*(কত|করো)|[\d০-৯]\s*-?(এর|র)\s*[\d০-৯.]+\s*(%|শতাংশ|পার্সেন্ট)|\b(calculate|what is \d)/],
   ["capabilities", /(তুমি কী কী পার|তুমি কি পারো|তুমি কী করতে পার|তোমার কাজ কী)|\b(what can you do|how can you help|your features)\b/],
   ["compliment", /(তুমি অনেক ভালো|তুমি দারুণ|তুমি সুন্দর|ভালো লাগছে তোমার সাথে|তুমি স্মার্ট)|\b(you'?re (great|awesome|smart|nice|cool|the best)|i like you|good bot)\b/],
   ["love", /(ভালোবাস|প্রেম|বিয়ে কর|গার্লফ্রেন্ড|বয়ফ্রেন্ড|ক্রাশ)|\b(i love you|marry me|girlfriend|boyfriend|crush|date me)\b/],
@@ -95,7 +95,7 @@ const toLatin = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.i
 export function evaluate(input: string): number | null {
   let s = toLatin(input.toLowerCase())
     .replace(/(\d+(?:\.\d+)?)\s*(?:-?(?:এর|র)|er)\s*(\d+(?:\.\d+)?)\s*(?:%|শতাংশ|পার্সেন্ট|percent)/g, "($2/100*$1)")
-    .replace(/(কত|হয়|=|\?|করো|what is|calculate)/g, " ")
+    .replace(/(সমান|কত|koto|how much|হয়|হবে|hoy|hobe|।|=|\?|করো|what is|calculate)/g, " ")
     .replace(/যোগ/g, "+")
     .replace(/বিয়োগ/g, "-")
     .replace(/গুণ/g, "*")

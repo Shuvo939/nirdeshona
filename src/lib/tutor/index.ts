@@ -11,6 +11,7 @@ import { likePattern } from "@/lib/search/variants";
 import { CODE_MAX, unsigned, type TutorMode } from "@/lib/ict/tutor-rules";
 
 import { TUTOR_CONTRACT } from "./contract";
+import type { ToKeep } from "./keep";
 import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTerms, systemPrompt, userPrompt, type Passage, type TutorLang, type TutorTurn } from "./rules";
 
 /*
@@ -22,8 +23,8 @@ import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTe
 
 export type TutorSource = { title: string; path: string };
 export type TutorResult =
-  | { ok: true; answer: string; sources: TutorSource[]; remaining: number | null; model: string; version: string; receipt: string }
-  | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected"; remaining?: number | null };
+  | { ok: true; answer: string; sources: TutorSource[]; remaining: number | null; model: string; version: string; receipt: string; keep: ToKeep; /** What it was written from: "article:<id>". */ basis: string[] }
+  | { ok: false; error: "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "rejected"; remaining?: number | null };
 
 /** Published articles that share words with the question, best first, as short passages. */
 export async function findPassages(question: string, locale: TutorLang): Promise<Passage[]> {
@@ -37,7 +38,7 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     sql` + `,
   );
   const rows = await db
-    .select({ title: articles.title, body: articles.body, slug: articles.slug, lang: articles.locale, section: sections.slug, category: categories.slug })
+    .select({ id: articles.id, title: articles.title, body: articles.body, slug: articles.slug, lang: articles.locale, section: sections.slug, category: categories.slug })
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
@@ -48,10 +49,10 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     .map((r) => ({ r, s: passageScore(r.title, r.body, terms) + (r.lang === locale ? 0.5 : 0) }))
     .sort((a, b) => b.s - a.s)
     .slice(0, PASSAGES)
-    .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS) }));
+    .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS), ref: `article:${r.id}` }));
 }
 
-export async function askTutor(input: { userId: string; onStep?: (s: RunStep) => void; stopped?: AbortSignal; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean }): Promise<TutorResult> {
+export async function askTutor(input: { userId: string; onStep?: (s: RunStep) => void; stopped?: AbortSignal; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean; key?: string; again?: () => Promise<boolean>; /** Found already on the way here. */ found?: Passage[] }): Promise<TutorResult> {
   let passages: Passage[] = [];
   const r = await runForUser({
     userId: input.userId,
@@ -60,6 +61,8 @@ export async function askTutor(input: { userId: string; onStep?: (s: RunStep) =>
     context: () => ({ lang: input.lang, question: `${input.question}\n${input.code ?? ""}`, passages }),
     photo: input.photo,
     trial: input.trial,
+    key: input.key,
+    again: input.again,
     onStep: input.onStep,
     stopped: input.stopped,
     request: async () => {
@@ -67,7 +70,7 @@ export async function askTutor(input: { userId: string; onStep?: (s: RunStep) =>
       const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));
       // A follow-up ("আরেকটু সহজ করে বলো") searches with the previous question too.
       const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
-      const found = await findPassages(searchTerms(question).length >= 2 ? question : `${lastAsked} ${question}`, input.lang).catch((err) => {
+      const found = input.found ?? await findPassages(searchTerms(question).length >= 2 ? question : `${lastAsked} ${question}`, input.lang).catch((err) => {
         console.warn("[tutor] retrieval", err instanceof Error ? err.message : err);
         return [];
       });
@@ -82,5 +85,6 @@ export async function askTutor(input: { userId: string; onStep?: (s: RunStep) =>
     parse: (text) => parseReply(text, passages.length),
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error, ...(r.error === "quota" ? { remaining: 0 } : {}) };
-  return { ok: true, answer: unsigned(r.value.answer, input.question), sources: r.value.sources.map((n) => ({ title: passages[n - 1].title, path: passages[n - 1].path })), remaining: r.remaining, model: r.model, version: TUTOR_CONTRACT.id, receipt: r.receipt };
+  const used = r.value.sources.map((n) => passages[n - 1]);
+  return { ok: true, answer: unsigned(r.value.answer, input.question), keep: r.value.keep, basis: used.flatMap((p) => p.ref ?? []), sources: used.map((p) => ({ title: p.title, path: p.path })), remaining: r.remaining, model: r.model, version: TUTOR_CONTRACT.id, receipt: r.receipt };
 }

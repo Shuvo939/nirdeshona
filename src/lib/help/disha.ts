@@ -1,45 +1,78 @@
 import "server-only";
 
-import { freeTurn, type Person } from "@/lib/ai/free-use";
+import { freeTurn, type FreeTurn, type Person } from "@/lib/ai/free-use";
 import type { RunStep } from "@/lib/ai/run";
-import { creditPriceList } from "@/lib/credits";
+import { chooseCredits, creditBalance, creditChoice, creditPriceList, paidBefore } from "@/lib/credits";
+import { courseTier } from "@/lib/courses/access";
 import { rateLimited } from "@/lib/edge";
+import { inLiveExam } from "@/lib/exam/in-live";
 import { byKey } from "@/lib/ict/content";
 import { ictToolLocked } from "@/lib/ict/course";
 import { lessonFor } from "@/lib/ict/lesson-find";
 import { askIctTutor } from "@/lib/ict/tutor";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { askTutor, type TutorSource } from "@/lib/tutor";
+import { keepsMode } from "@/lib/tutor/keep";
 
-import { agentReply, type AgentReply, type AgentTurn, type Viewer } from "./agent";
-import { detectLang, isFollowUp, meaningfulTerms, type Lang } from "./agent-core";
+import { agentReply, siteCards, type AgentCard, type AgentReply, type AgentTurn, type Viewer } from "./agent";
+import { detectLang, localiseLinks, type Lang } from "./agent-core";
+import { canRetell, STUDY_PROMPT } from "./ai-prompts";
 import { closedFor, mannerNote, ruleFor, type Behaviour } from "./behaviour-rules";
 import { chatIntent, chatReply } from "./chat";
 import { chatSubject } from "./chat-subject";
 import { liveConfig } from "./config";
 import { followUps, freshOnly } from "./ask";
-import { rememberAnswer } from "./learned";
-import { aboutHere, reusable } from "./disha-rules";
+import { claimQuestion, countUse, keptFor, keptForm, releaseQuestion, rememberAnswer, rememberForm, type LearnedHit, type May } from "./learned";
+import { aboutHere, leansOn, studyQuestion } from "./disha-rules";
+import { paidFor } from "./pay-back";
 import { placeOf, type Place } from "./place";
 import { countReply } from "./replies";
+import { exactKey, followKey, formOnly, keepable } from "./same";
 import { pageKind } from "./starters";
+import { honest, jobKey, pageText, retell, signSaid, studyWithoutCredits, type StudyLeft } from "./study";
 
 /*
  * Disha, Nirdeshona's one assistant: the same on every page, in the course player and in Messages.
- * What it knows itself comes first (lib/help/agent.ts: the site, the reader's own account, live data,
- * general knowledge and learned answers, no AI). Only a question none of that answers goes to the AI
- * teacher, told where the reader is: a lesson of HSC ICT, a lesson or post being read, or no page in
- * particular. A photo, code or a chosen way of helping ("just a hint") goes to the teacher directly.
- * The AI teacher needs a sign-in and counts against the daily `ai.tutor` allowance; outside the
- * course, when that has run out, the short study companion still answers.
+ * Every question climbs the same steps and stops at the first good answer (docs/DISHA.md, part 1):
+ *   1. in the browser, without a request (parts 2 and 3);
+ *   2. here without AI: the site, the reader's own account, live data, general knowledge and every answer
+ *      ever kept (lib/help/agent.ts, learned.ts), our own question bank (bank.ts);
+ *   3. the free AI, which only puts our own texts in order (study.ts), a daily number per person;
+ *   4. the AI teacher, paid with credits: only after the reader said yes to the price, or chose
+ *      "up to this many without asking".
+ * A photo, code, a hint or somebody's own mistake goes to step 4 at once: no kept answer fits those.
+ * Whatever AI wrote and suits everybody is kept, so nobody pays for the same question again.
  */
-export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
-export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer takes, once one was given. */ cost?: number; error?: DishaError };
-export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; /** Told what the AI teacher is doing meanwhile. */ onStep?: (s: RunStep) => void; stopped?: AbortSignal; /** Who is asking, to count the free AI answers of a day. */ person?: Person; /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest };
+export type DishaError = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
+/** Step 4 costs credits: nothing is taken until the reader agrees. `go`: they agreed already, only the photo is missing. */
+export type DishaOffer = { credits: number; left: number; /** Asked for the first time: explained. */ first: boolean; go?: boolean };
+export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer took. */ cost?: number; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
+export type DishaTurn = AgentTurn & { sig?: string };
+export type DishaInput = {
+  message: string; history: DishaTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer;
+  /** There is a photo, sent only once they agreed to the price. */ pictured?: boolean;
+  /** The price they agreed to. */ pay?: number;
+  /** With it: up to this many from now on without asking. */ upTo?: number;
+  /** The kept answer the last reply came from. */ of?: string;
+  /** A temporary conversation: nothing of it is kept. */ temp?: boolean;
+  /** Told what the AI teacher is doing meanwhile. */ onStep?: (s: RunStep) => void; stopped?: AbortSignal;
+  /** Who is asking, to count the free AI answers of a day. */ person?: Person;
+  /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest;
+};
 /** A question tried in the admin: as whom, with which behaviour (the live one when left out), and whether AI is really asked. */
 export type DishaTest = { plan: "guest" | "free" | "pro"; behaviour?: Behaviour; noAi?: boolean };
 
-const LOGIN: Record<Lang, string> = { bn: "এটা বুঝিয়ে দিতে পারব। তার আগে একবার লগইন করে নিন, একদম ফ্রি।", en: "I can explain this. Please log in first; it's free." };
+const LOGIN: Record<Lang, string> = { bn: "এটা ধাপে ধাপে বুঝিয়ে দিতে পারব। তার আগে একবার লগইন করে নিন, একদম ফ্রি।", en: "I can explain this step by step. Please log in first; it's free." };
+const SAY = {
+  bn: {
+    offer: "এর তৈরি উত্তর আমার কাছে এখনো নেই।", foundSome: "এর পুরো উত্তর আমার কাছে তৈরি নেই, তবে এগুলো কাজে লাগতে পারে।", photo: "ছবিটা পড়ে ধাপে ধাপে করে দিতে পারি।", again: "অন্যভাবে বুঝিয়ে দিতে পারি।",
+    freeOver: "আজকের ফ্রি AI উত্তরও শেষ, রাত ১২টার পর আবার পাবেন।", secret: "এই প্রশ্নটার উত্তর এখন দিতে পারছি না। একটু পরে আবার জিজ্ঞেস করবেন।",
+  },
+  en: {
+    offer: "I don't have a ready answer to this yet.", foundSome: "I don't have a full answer ready, but these may help.", photo: "I can read the photo and work it out step by step.", again: "I can explain it in another way.",
+    freeOver: "Today's free AI answers are used up too; you get new ones after midnight.", secret: "I can't answer this one right now. Please ask again a little later.",
+  },
+} as const;
 
 export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const t0 = Date.now();
@@ -58,25 +91,140 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   if (r.source === "ai" && r.version && mannerNote(manner)) r.version += `+b${input.dry?.behaviour ? "draft" : version}`;
   if (input.dry) return r;
   const ref = countReply(r, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
+  const sig = r.text && !r.offer ? await signSaid(r.text) : undefined;
   // Where the answer came from is for the admin, not for the reader's browser.
-  return { ...r, sourceId: undefined, model: undefined, version: undefined, why: undefined, ref };
+  return { ...r, sig, sourceId: undefined, model: undefined, version: undefined, why: undefined, ref };
 }
 
+const QUIZ_ME = /(?:আমাকে|amake).{0,40}(?:প্রশ্ন করো|প্রশ্ন কর|যাচাই|question koro)|\b(?:quiz me|test me|ask me (?:one|a|some|\d+) )/iu;
+
+/** What every step needs to know about this question. */
+type Asking = { input: DishaInput; lang: Lang; place: Place; manner: string; free?: FreeTurn; may: May; /** Asked about the page on screen. */ here: boolean; /** What it follows: the question before, or the page. */ before?: string; turn?: Turn };
+
 async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaReply> {
-  const { message, history, viewer } = input;
+  const { message, history, viewer, dry } = input;
+  const lang = langOf(input);
   // What the owner closed or passes to a person. Never before someone who isn't well has been answered.
-  const rule = ruleFor(message, behaviour, langOf(input));
+  const rule = ruleFor(message, behaviour, lang);
   if (rule && !["care", "sad", "stress"].includes(chatIntent(message) ?? "")) {
-    const lang = langOf(input);
     return rule.kind === "banned" ? { lang, text: rule.text, suggestions: [], source: "chat", why: `Closed topic: ${rule.word}` } : { lang, text: TO_PERSON[lang], suggestions: [], handoff: true, source: "handoff", why: `Always passed to a person: ${rule.word}` };
   }
   const manner = mannerNote(behaviour);
-  const direct = !!input.photo || !!input.code?.trim() || (!!input.mode && input.mode !== "explain");
   const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
   const here = place.kind !== "page" && aboutHere(message);
-  const teach = () => teacher(input, place, here || direct, manner);
-  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach, dry: !!input.dry, tune: { manner, free: input.dry || !input.person ? undefined : freeTurn(input.person, "help"), noAi: input.dry?.noAi, plan: input.dry?.plan === "pro" ? "pro" : undefined } });
+  const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text;
+  const on = place.kind === "read" ? place.path : place.kind === "ict" ? `/ict/${place.lesson ?? ""}` : "";
+  const a: Asking = {
+    input, lang, place, manner, here,
+    free: dry || !input.person ? undefined : freeTurn(input.person, "help"),
+    may: async (access) => dry?.plan === "pro" || (!!viewer && access.startsWith("course:") && (await courseTier(viewer.id, access.slice(7))) === "pro"),
+    before: here ? `page:${on}` : lastAsked && leansOn(message, lang) ? lastAsked : undefined,
+  };
+  const reply = await climb(a);
   return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
+}
+
+async function climb(a: Asking): Promise<DishaReply> {
+  const { input, lang, place, here } = a;
+  const { message, history, viewer, mode, dry } = input;
+  // Being asked questions is a new test every time, not an answer to keep.
+  if (!mode || mode === "explain") {
+    if (QUIZ_ME.test(message.normalize("NFC"))) return (await locked(a)) ?? teacher({ ...a, input: { ...input, mode: "test" } }, null, false);
+  }
+  // A photo, code, or something only this person can be helped with: step 4.
+  if (input.photo || input.pictured || input.code?.trim() || !keepsMode(mode)) return (await locked(a)) ?? teacher(a, null, true);
+  const again = await anotherWay(a);
+  if (again) return again;
+  const teach = async (): Promise<DishaReply> => study(a);
+  if (here || (mode && mode !== "explain")) return ((await locked(a)) ?? (here ? null : await keptReply(a))) ?? teach();
+  return agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, before: a.before, may: a.may, locked: () => locked(a) as Promise<AgentReply | null>, teach: ((a.before && studyQuestion(a.before, lang)) || studyQuestion(message, lang) || place.kind === "ict" ? teach : undefined) as (() => Promise<AgentReply | null>) | undefined, keep: !input.temp, dry: !!dry, tune: { manner: a.manner, free: a.free, noAi: dry?.noAi, plan: dry?.plan === "pro" ? "pro" : undefined } });
+}
+
+/** During their own exam every study answer is closed, the kept ones too. */
+const locked = async ({ input: { viewer, dry }, lang }: Asking): Promise<DishaReply | null> => (viewer && !dry && (await inLiveExam(viewer.id)) ? failed(lang, "exam") : null);
+const failed = (lang: Lang, error: DishaError): DishaReply => ({ lang, text: "", suggestions: [], source: "ai", error });
+
+const fromKept = (a: Asking, hit: LearnedHit): DishaReply => {
+  if (!a.input.dry) countUse(hit.id);
+  return hit.human
+    ? { lang: a.lang, text: localiseLinks(hit.text, a.lang) || TO_PERSON[a.lang], handoff: true, suggestions: [], source: "handoff", sourceId: `learned:${hit.id}` }
+    : { lang: a.lang, text: localiseLinks(hit.text, a.lang), sources: hit.sources.length ? hit.sources : undefined, suggestions: followUps(a.input.message, hit.text, a.lang, a.input.mode), source: "learned", sourceId: `learned:${hit.id}`, of: hit.worked ? undefined : hit.id, why: hit.worked ? "Worked out from the rule kept with the same sum" : "Asked before: a kept answer" };
+};
+async function keptReply(a: Asking): Promise<DishaReply | null> {
+  const { hit } = await keptFor({ message: a.input.message, lang: a.lang, before: a.before, may: a.may, dry: !!a.input.dry });
+  return hit && fromKept(a, hit);
+}
+
+/** Steps 2 and 3 for a study question, then the teacher. */
+async function study(a: Asking): Promise<DishaReply> {
+  const { input, lang } = a;
+  const { message } = input;
+  const mayKeep = await keeps(a);
+  const run = async (): Promise<DishaReply> => {
+    const got = await studyWithoutCredits({ message, lang, before: a.before, place: a.place, path: input.path, viewer: input.viewer?.id ?? null, may: a.may, manner: a.manner, free: a.free, noAi: input.dry?.noAi, dry: !!input.dry, mayKeep, turn: a.turn?.wait });
+    if (got.by === "kept") return fromKept(a, got.hit);
+    if (got.by === "secret") return { lang, text: SAY[lang].secret, suggestions: [], source: "chat", why: "In an exam running now" };
+    if (got.by === "bank") return { lang, text: localiseLinks(got.text, lang), suggestions: followUps(message, got.text, lang, input.mode), source: "bank", sourceId: `question:${got.id}`, why: "The same question is in our own question bank, with its explanation" };
+    if (got.by === "ai") return { lang, text: got.text, sources: got.sources.length ? got.sources : undefined, suggestions: followUps(message, got.text, lang, input.mode), source: "ai", sourceId: got.id ? `learned:${got.id}` : undefined, of: got.id ?? undefined, model: got.model, version: STUDY_PROMPT, why: "The free AI, from our own texts" };
+    return teacher(a, got, mayKeep && got.keep);
+  };
+  if (mayKeep) a.turn = turnFor(a, a.before ? followKey(a.before, message, lang) : exactKey(message, lang));
+  try {
+    return await run();
+  } finally {
+    await a.turn?.end();
+  }
+}
+
+/** May what AI answers here be kept for others? */
+async function keeps({ input, before }: Asking): Promise<boolean> {
+  return !input.dry && !input.temp && keepsMode(input.mode) && (!!before || !input.message || keepable(input.message, "x".repeat(40))) && (await honest(input.history));
+}
+
+/** Many people asking the same new thing at one moment: one asks the AI, the others wait for that answer. */
+type Turn = { /** Null = it's this one's to answer. */ wait: () => Promise<LearnedHit | null>; end: () => Promise<unknown> };
+function turnFor(a: Asking, key: string): Turn {
+  const name = `${a.lang}:${key}`.slice(0, 500);
+  let mine = false;
+  const get = async (): Promise<LearnedHit | null> => {
+    if ((mine = await claimQuestion(name))) return null;
+    a.input.onStep?.("read");
+    for (let i = 0; i < 20 && !a.input.stopped?.aborted; i++) {
+      await new Promise((r) => setTimeout(r, 1200));
+      const { hit } = await keptFor({ message: a.input.message, lang: a.lang, before: a.before, may: a.may });
+      if (hit) return hit;
+      if ((mine = await claimQuestion(name))) return null;
+    }
+    return null;
+  };
+  let once: Promise<LearnedHit | null> | null = null;
+  return { wait: () => (once ??= get()), end: async () => mine && releaseQuestion(name) };
+}
+
+/** "আরও সহজ করে বলো": the last answer told another way, free when it can be. */
+async function anotherWay(a: Asking): Promise<DishaReply | null> {
+  const { input, lang } = a;
+  const form = formOnly(input.message, lang);
+  const said = [...input.history].reverse().find((h) => h.role === "agent");
+  const asked = [...input.history].reverse().find((h) => h.role === "user")?.text;
+  if (!form || !said || !asked || said.text.length < 20 || chatIntent(asked)) return null;
+  const closed = await locked(a);
+  if (closed) return closed;
+  const kept = input.of ? await keptForm(input.of, form.key, a.may).catch(() => null) : null;
+  const of = kept ? input.of : undefined;
+  const chips = (text: string) => followUps(kept?.question ?? asked, text, lang);
+  if (kept?.told && kept.told !== said.text) return { lang, text: localiseLinks(kept.told, lang), sources: kept.sources.length ? kept.sources : undefined, suggestions: chips(kept.told), source: "learned", sourceId: `learned:${of}`, of, why: "Told this way before" };
+  const base = { question: kept?.question ?? asked, answer: kept?.answer ?? said.text };
+  if (canRetell(form.form)) {
+    const r = await retell({ ...base, form: form.form, n: form.key.split(":")[1], lang, free: a.free, noAi: input.dry?.noAi });
+    if (r) {
+      if (kept && !input.dry && !input.temp) await rememberForm(of!, form.key, r.text).catch(() => {});
+      return { lang, text: r.text, sources: kept?.sources.length ? kept.sources : undefined, suggestions: chips(r.text), source: "ai", of, model: r.model, version: STUDY_PROMPT, why: "The last answer told another way by the free AI" };
+    }
+  }
+  const history: DishaTurn[] = [{ role: "user", text: base.question }, { role: "agent", text: base.answer }];
+  const r = await teacher({ ...a, input: { ...input, history } }, null, false, { form: form.key, of: kept?.told ? undefined : of });
+  return r.offer ? { ...r, text: `${SAY[lang].again}${a.free?.over ? ` ${SAY[lang].freeOver}` : ""}` } : r;
 }
 
 const TO_PERSON: Record<Lang, string> = { bn: "এটা আমাদের দলের একজন দেখলে ভালো হবে। নিচের ফর্মে লিখে পাঠান, ইমেইলে উত্তর পাবেন।", en: "One of our team should look at this. Send it with the form below and you'll get a reply by e-mail." };
@@ -85,8 +233,6 @@ const langOf = (input: DishaInput): Lang => {
   const last = [...input.history].reverse().find((h) => h.role === "user")?.text ?? "";
   return detectLang(input.message, last ? detectLang(last, input.uiLocale) : input.uiLocale);
 };
-const unavailable = (input: DishaInput): DishaReply => ({ lang: langOf(input), text: "", suggestions: [], source: "ai", error: "unavailable" });
-
 /** Where to read more: what the answer cites, and the lesson the question belongs to. */
 function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]): TutorSource[] | undefined {
   const { message } = input;
@@ -99,41 +245,65 @@ function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]): Tutor
   return all.length ? all : undefined;
 }
 
-/** The AI teacher. Null (outside the course, plain question) = let the study companion try instead. */
-async function teacher(input: DishaInput, place: Place, must: boolean, manner: string): Promise<DishaReply | null> {
-  const lang = langOf(input);
-  const { viewer, message, history } = input;
+/**
+ * Step 4: the AI teacher, for credits. Without a sign-in or a yes to the price it only says what it could do.
+ * `left`: what the steps before found. `keep`: may the answer be kept. `way`: the last answer told another way.
+ */
+async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: { form: string; of?: string }): Promise<DishaReply> {
+  const { input, lang, place, manner } = a;
+  const { viewer, message, history, dry } = input;
   const course = place.kind === "ict";
-  const strict = must || course;
-  if (!viewer) return strict ? { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" } : null;
-  const fail = (error: DishaError): DishaReply | null => (strict || error === "exam" ? { lang, text: "", suggestions: [], source: "ai", error } : null);
-  const trial = !!input.dry;
-  if (input.dry?.noAi) return { lang, text: "(The AI teacher would write this answer.)", suggestions: [], source: "ai", model: "not asked" };
-  if (!trial && (await rateLimited("strict", `tutor:${viewer.id}`))) return fail("slow");
-  if (course && input.dry?.plan !== "pro" && (await ictToolLocked(viewer.id, "tutor"))) return fail("pro");
+  if (dry?.noAi) return viewer ? { lang, text: "(The AI teacher would write this answer.)", suggestions: [], source: "ai", model: "not asked" } : { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" };
+  const photo = !!input.photo || !!input.pictured;
+  const cards = (): Promise<AgentCard[]> => (photo || !message || way ? Promise.resolve([]) : siteCards(message, lang).catch(() => []));
+  if (!viewer) {
+    const found = await cards();
+    return { lang, text: `${found.length ? `${SAY[lang].foundSome} ` : ""}${LOGIN[lang]}${a.free?.over ? ` ${SAY[lang].freeOver}` : ""}`, cards: found.length ? found : undefined, login: true, suggestions: [], source: "account" };
+  }
+  if (!dry && (await rateLimited("strict", `tutor:${viewer.id}`))) return failed(lang, "slow");
+  if (course && dry?.plan !== "pro" && (await ictToolLocked(viewer.id, "tutor"))) return failed(lang, "pro");
 
+  const key = await jobKey([lang, input.mode, message, input.code, input.output, a.before, way?.form, way && history[1]?.text], input.photo);
+  const price = (await creditPriceList()).tutor;
+  if (!dry) {
+    const [choice, paid] = await Promise.all([creditChoice(viewer.id), paidBefore(viewer.id, key)]);
+    if (input.upTo !== undefined) await chooseCredits(viewer.id, { upTo: input.upTo });
+    // The price may have changed since they saw it: a higher one is asked again.
+    const yes = paid || price === 0 || (input.pay ?? 0) >= price || Math.max(choice?.upTo ?? 0, input.upTo ?? 0) >= price;
+    if (!yes || !!input.pictured) {
+      const [balance, found] = await Promise.all([creditBalance(viewer.id), yes ? [] : cards()]);
+      if (!yes || balance.total < price) {
+        if (balance.total < price) return { ...failed(lang, "quota"), cards: found.length ? found : undefined };
+        const text = `${photo ? SAY[lang].photo : found.length ? SAY[lang].foundSome : SAY[lang].offer}${a.free?.over && !photo ? ` ${SAY[lang].freeOver}` : ""}`;
+        return { lang, text, cards: found.length ? found : undefined, suggestions: [], source: "offer", offer: { credits: price, left: balance.total, first: !choice } };
+      }
+      return { lang, text: "", suggestions: [], source: "offer", offer: { credits: price, left: balance.total, first: false, go: true } };
+    }
+  }
+
+  const waited = await a.turn?.wait();
+  if (waited) return fromKept(a, waited);
+  const page = left ?? (await pageText(place, viewer.id, dry?.plan === "pro" ? "pro" : undefined).catch((): Awaited<ReturnType<typeof pageText>> => ({ access: null, locked: true })));
+  const again = async () => !a.free || a.free.take();
+  const common = { userId: viewer.id, question: message, photo: input.photo, code: input.code, output: input.output, manner, trial: !!dry, key: dry ? undefined : key, again, onStep: input.onStep, stopped: input.stopped };
   const r = course
-    ? await askIctTutor({ userId: viewer.id, mode: input.mode ?? "explain", question: message, lesson: place.lesson, code: input.code, lang: input.codeLang, output: input.output, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })), photo: input.photo, manner, trial, onStep: input.onStep, stopped: input.stopped })
-    : await askTutor({
-        userId: viewer.id,
-        question: message,
-        history: history.map((h) => ({ role: h.role === "user" ? "user" : "tutor", text: h.text })),
-        lang,
-        photo: input.photo,
-        mode: input.mode,
-        code: input.code,
-        output: input.output,
-        here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text } : undefined,
-        manner,
-        trial,
-        onStep: input.onStep,
-        stopped: input.stopped,
-      });
-  if (input.stopped?.aborted) return { lang, text: "", suggestions: [], source: "ai", error: "unavailable" };
-  if (!r.ok) return fail(r.error);
-  // A question that stands on its own is kept: next time it is answered without AI.
-  const alone = !history.length || !isFollowUp(message);
-  if (!input.dry && !must && alone && reusable(message) && meaningfulTerms(message).length >= 2) await rememberAnswer({ lang, question: message, answers: [r.answer], kind: "study", model: r.model }).catch(() => {});
-  const cost = trial ? undefined : (await creditPriceList().catch(() => null))?.tutor;
-  return { lang, cost, text: r.answer, sources: sourcesOf(input, place, "sources" in r ? (r.sources as TutorSource[]) : []), remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", model: r.model, version: r.version, receipt: r.receipt };
+    ? await askIctTutor({ ...common, mode: input.mode ?? "explain", lesson: page.locked ? undefined : place.lesson, lang: input.codeLang, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })) })
+    : await askTutor({ ...common, mode: input.mode, lang, history: history.map((h) => ({ role: h.role === "user" ? "user" : "tutor", text: h.text })), here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text, ref: place.ref } : undefined, found: left?.passages });
+  if (input.stopped?.aborted) return failed(lang, "unavailable");
+  if (!r.ok) return failed(lang, r.error);
+  const cited = "sources" in r ? (r.sources as TutorSource[]) : [];
+  const sources = sourcesOf(input, place, cited);
+  let of = way?.of;
+  if (of && !input.temp && !dry) {
+    await rememberForm(of, way!.form, r.answer).catch(() => {});
+  } else if (!way && keep && !dry && (await keeps(a)) && r.keep.question) {
+    of =
+      (await rememberAnswer({
+        // A photo's question may be in another language than the page: the answer's own script decides.
+        lang: photo ? (/[ঀ-৿]/.test(r.answer) ? "bn" : "en") : lang, question: a.before || photo || !message ? r.keep.question : message, asked: a.before || photo ? undefined : message, follow: a.before ? { before: a.before, message } : undefined,
+        asks: r.keep.asks, answers: [r.answer], kind: "study", model: r.model, rule: r.keep.rule, changes: r.keep.changes, basis: "basis" in r ? (r.basis as string[]) : page.here?.ref ? [page.here.ref] : [], sources: sources ?? [], access: page.access,
+      }).catch((e: unknown) => (console.warn("[disha] keep", e instanceof Error ? e.message : e), null))) ?? undefined;
+  }
+  if (of && !dry) await paidFor(viewer.id, r.receipt, of).catch(() => {});
+  return { lang, cost: dry ? undefined : price, text: r.answer, sources, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", sourceId: of ? `learned:${of}` : undefined, of, model: r.model, version: r.version, receipt: r.receipt };
 }

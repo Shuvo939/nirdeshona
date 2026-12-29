@@ -1,6 +1,6 @@
 import { Coins } from "@/components/icons";
 import Link from "@/components/ui/link";
-import { ACTION_KEYS, ACTIONS, creditBalance, creditHistory, creditPriceList, creditUse, isAction, type Action } from "@/lib/credits";
+import { ACTION_KEYS, ACTIONS, creditBalance, creditChoice, creditHistory, creditPriceList, creditUse, isAction, type Action } from "@/lib/credits";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { entitlement, FEATURES } from "@/lib/plans";
@@ -11,6 +11,7 @@ import { myCourseAccess, myPurchases } from "@/lib/purchases";
 import { CreditHistory } from "./credit-history";
 import { GetCredits } from "./get-credits";
 import { PurchaseList } from "./purchase-list";
+import { SpendSettings } from "./spend-settings";
 
 const DAY = 86_400_000;
 const CAN: Action[] = ["tutor", "pdf", "writing", "summary", "quiz5", "coach"];
@@ -19,7 +20,7 @@ const CAN: Action[] = ["tutor", "pdf", "writing", "summary", "quiz5", "coach"];
 export async function UsagePanel({ userId, lang }: { userId: string; lang: Locale }) {
   const T = creditText(lang);
   const n = (v: number) => formatNumber(v, lang);
-  const [b, prices, use, first, quiz, bought, access] = await Promise.all([creditBalance(userId), creditPriceList(), creditUse(userId), creditHistory(userId), entitlement(userId, "exam.custom"), myPurchases(userId), myCourseAccess(userId)]);
+  const [b, prices, use, first, quiz, bought, access, choice] = await Promise.all([creditBalance(userId), creditPriceList(), creditUse(userId), creditHistory(userId), entitlement(userId, "exam.custom"), myPurchases(userId), myCourseAccess(userId), creditChoice(userId)]);
   const S = shopText(lang);
   // The last 30 Dhaka days, empty ones too.
   const now = new Date().getTime();
@@ -77,6 +78,8 @@ export async function UsagePanel({ userId, lang }: { userId: string; lang: Local
         </p>
         <p className="mt-2 text-sm text-muted-foreground">{T.rule}</p>
       </section>
+
+      <SpendSettings lang={lang} first={choice ?? { upTo: 0, perDay: null, perMonth: null }} />
 
       <section className={card}>
         <div className="flex items-baseline justify-between gap-3">

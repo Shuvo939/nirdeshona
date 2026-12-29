@@ -779,7 +779,7 @@ const bn = {
         note: "সারাংশ শুধু আপনার নোট থেকে; এআই ভুল করতে পারে।",
         errors: {
           empty: "এই কোর্সে এখনো কোনো নোট নেই।", too_short: "সারাংশ বানানোর মতো যথেষ্ট নোট নেই — আরও কিছু লিখে আবার চেষ্টা করুন।",
-          quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।",
+          limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।",
           busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "সারাংশ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।",
         },
       },
@@ -1368,7 +1368,7 @@ const bn = {
       voiceNoSpeech: "কোনো কথা শোনা যায়নি। মাইকে চাপ দিয়ে আবার বলুন।",
       voiceFailed: "এই ব্রাউজারে কণ্ঠে লেখা এখন কাজ করছে না। Chrome-এ চেষ্টা করুন।",
       errors: {
-        quota: "আপনার AI ক্রেডিট শেষ। সাইটের যেকোনো সাহায্য এখনো চাইতে পারেন, তাতে ক্রেডিট লাগে না।",
+        limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "আপনার AI ক্রেডিট শেষ। সাইটের যেকোনো সাহায্য এখনো চাইতে পারেন, তাতে ক্রেডিট লাগে না।",
         exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে পড়ার প্রশ্ন আবার করতে পারবেন।",
         busy: "এই মুহূর্তে অনেকে জিজ্ঞেস করছেন। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
         photo: "এখন ছবি পড়া যাচ্ছে না। প্রশ্নটা লিখে পাঠান।",
@@ -2070,7 +2070,7 @@ const bn = {
         recent: "সাম্প্রতিক পরীক্ষা",
         ownQuiz: "নিজের কুইজ",
       },
-      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
     },
     writing: {
       title: "লিখিত উত্তর যাচাই",
@@ -4052,7 +4052,7 @@ const en: Dict = {
         note: "The summary comes only from your notes; AI can make mistakes.",
         errors: {
           empty: "You have no notes in this course yet.", too_short: "There isn't enough in your notes to summarise yet — write a bit more and try again.",
-          quota: "You don't have enough AI credits for this.", exam: "You have an exam running. Try again when it ends.",
+          limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "You don't have enough AI credits for this.", exam: "You have an exam running. Try again when it ends.",
           busy: "Very busy right now. Please try again later.", unavailable: "Couldn't make a summary. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute.",
         },
       },
@@ -4641,7 +4641,7 @@ const en: Dict = {
       voiceNoSpeech: "Nothing was heard. Tap the mic and try again.",
       voiceFailed: "Voice typing isn't working in this browser. Try Chrome.",
       errors: {
-        quota: "Your AI credits are used up. You can still ask for help with the site; that needs no credits.",
+        limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "Your AI credits are used up. You can still ask for help with the site; that needs no credits.",
         exam: "You have an exam running. Ask study questions again when it ends.",
         busy: "Many people are asking right now. Please try again shortly.",
         photo: "Photos can't be read right now. Type your question instead.",
@@ -5343,7 +5343,7 @@ const en: Dict = {
         recent: "Recent exams",
         ownQuiz: "Own quiz",
       },
-      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", quota: "You don't have enough AI credits for this.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
+      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "You don't have enough AI credits for this.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
     },
     writing: {
       title: "Written-answer check",

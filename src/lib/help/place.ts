@@ -5,17 +5,18 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { articles, courses, courseLessons as lessons } from "@/lib/db/schema";
 import { getEnrollment } from "@/lib/courses";
-import { courseTier, lessonOpen } from "@/lib/courses/access";
+import { courseTier, lessonIsPro, lessonOpen } from "@/lib/courses/access";
 import { findLesson, lessonKey } from "@/lib/ict/content";
 
 import type { Lang } from "./agent-core";
+import { markedRef } from "./learned";
 
 /*
  * Where Disha is being asked, read from the page's own address: a lesson of HSC ICT, a lesson of
  * another course, an article or blog post, or an ordinary page. Only text this reader may open is
  * used (published posts, lessons open to them).
  */
-export type Place = { kind: "ict"; lesson?: string } | { kind: "read"; what: "lesson" | "post"; title: string; path: string; text: string } | { kind: "page" };
+export type Place = { kind: "ict"; lesson?: string } | { kind: "read"; what: "lesson" | "post"; title: string; path: string; text: string; /** What it is, for a kept answer ("article:<id>"). */ ref: string; /** Only for those who may open it ("course:<id>"). */ access?: string } | { kind: "page" };
 
 const PAGE: Place = { kind: "page" };
 const UUID = /^[0-9a-f-]{36}$/;
@@ -34,11 +35,11 @@ export async function placeOf(path: string | undefined, userId: string | null): 
   const slug = a === "blog" ? b : c;
   if (!slug || NOT_POSTS.has(a) || slug.length > 200) return PAGE;
   const [post] = await db
-    .select({ title: articles.title, body: articles.body })
+    .select({ id: articles.id, title: articles.title, body: articles.body })
     .from(articles)
     .where(and(eq(articles.locale, locale), eq(articles.slug, slug), eq(articles.status, "published")))
     .limit(1);
-  return post ? { kind: "read", what: "post", title: post.title, path: path.split(/[?#]/)[0], text: post.body } : PAGE;
+  return post ? { kind: "read", what: "post", title: post.title, path: path.split(/[?#]/)[0], text: post.body, ref: `article:${post.id}` } : PAGE;
 }
 
 async function lessonPlace(slug: string, id: string, locale: Lang, userId: string | null): Promise<Place> {
@@ -50,7 +51,7 @@ async function lessonPlace(slug: string, id: string, locale: Lang, userId: strin
     if (!userId || !(await getEnrollment(userId, course.id))) return PAGE;
     if (!lessonOpen(course.access, lesson, await courseTier(userId, course.id))) return PAGE;
   }
-  return { kind: "read", what: "lesson", title: lesson.title, path: `/${locale}/courses/${slug}/learn/${id}`, text: lesson.body ?? "" };
+  return { kind: "read", what: "lesson", title: lesson.title, path: `/${locale}/courses/${slug}/learn/${id}`, text: lesson.body ?? "", ref: markedRef(`lesson:${id}`, lesson.body ?? ""), ...(!lesson.preview && lessonIsPro(course.access, lesson) && { access: `course:${course.id}` }) };
 }
 
 function safe(part: string): string {
