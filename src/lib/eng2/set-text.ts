@@ -2,7 +2,7 @@ import { normText } from "@/lib/ict/questions";
 
 /*
  * Practice sets of the English course as text: a passage with its gaps written in place,
- * {cue|answer|also right#rule@signal}. The signal is the word in the passage that gives the answer away.
+ * {cue|answer|also right#rule@signal}; no cue where the paper gives none ({|the#unique@sun}). The signal is the word in the passage that gives the answer away.
  */
 export type Gap = { cue: string; answers: string[]; rule: string; signal: string };
 export type SetSource = { id: string; title: string; level: 1 | 2 | 3; text: string };

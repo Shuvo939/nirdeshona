@@ -84,3 +84,19 @@ test("a laptop keeps previous, next and the course's rooms at the bottom, not in
   await bar.getByRole("link", { name: /পরের|পাঠ/ }).last().click();
   await expect(page).toHaveURL(/gerund-ing/);
 });
+
+test("articles are chosen from a list, and nothing (×) is an answer too", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/articles-06");
+  const gaps = page.locator("form select");
+  await expect(gaps).toHaveCount(10);
+  const pick = ["a", "a", "the", "a", "×", "the", "the", "the", "a", "×"];
+  await expect(async () => {
+    await gaps.first().selectOption("");
+    await gaps.first().selectOption(pick[0]);
+    await expect(page.getByText("১/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  for (const [i, x] of pick.entries()) await gaps.nth(i).selectOption(x);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৪.৫/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("link", { name: /ধ্বনি/ })).toHaveAttribute("href", /articles\/a-or-an/);
+});

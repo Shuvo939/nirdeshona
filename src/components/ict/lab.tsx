@@ -25,6 +25,7 @@ const Web = dynamic(() => import("./labs/web-lab").then((m) => m.WebLab), { ssr:
 const Sql = dynamic(() => import("./labs/sql-lab").then((m) => m.SqlLab), { ssr: false, loading: skeleton });
 const Trace = dynamic(() => import("./labs/trace-lab").then((m) => m.TraceLab), { ssr: false, loading: skeleton });
 const Flow = dynamic(() => import("./labs/flowchart-lab").then((m) => m.FlowchartLab), { ssr: false, loading: skeleton });
+const Article = dynamic(() => import("@/components/eng2/article-lab").then((m) => m.ArticleLab), { ssr: false, loading: skeleton });
 const Verb = dynamic(() => import("@/components/eng2/verb-lab").then((m) => m.VerbLab), { ssr: false, loading: skeleton });
 const Runner = dynamic(() => import("./code-runner").then((m) => m.CodeRunner), { ssr: false, loading: skeleton });
 
@@ -75,6 +76,8 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
       return <Trace {...p} L={L} />;
     case "flowchart":
       return <Flow {...p} />;
+    case "article":
+      return <Article {...p} />;
     case "verb":
       return <Verb {...p} />;
     case "c":

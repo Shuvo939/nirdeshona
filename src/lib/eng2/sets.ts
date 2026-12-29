@@ -2,6 +2,7 @@ import "server-only";
 
 import { formatNumber } from "@/lib/i18n/config";
 
+import { ARTICLE_SETS } from "./content/article-sets";
 import { VERB_SETS } from "./content/verb-sets";
 import { markSet, openSet, type SetSource } from "./set-text";
 import { formName } from "./verbs";
@@ -10,8 +11,11 @@ import { formName } from "./verbs";
  * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
  * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
  */
-type Item = { id: string; module: number; name: string; each: number; sets: SetSource[] };
-export const SET_ITEMS: Item[] = [{ id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS }];
+type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; sets: SetSource[] };
+export const SET_ITEMS: Item[] = [
+  { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
+  { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
+];
 
 export const setSlug = (item: Item, s: SetSource) => `${item.id}-${s.id}`;
 /** Where a learner's result of a set is kept (kit_progress.lesson). */
@@ -37,7 +41,8 @@ export type SetRow = ReturnType<typeof setRows>[number];
 export function markOf(slug: string, given: string[]) {
   const f = findSet(slug);
   if (!f) return null;
-  const gaps = markSet(f.set, given).map((g, i) => ({ ...g, wrote: g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: formName(g.answers[0], f.open.cues[i]) }));
+  const verbs = f.item.id === "verbs";
+  const gaps = markSet(f.set, given).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
   const right = gaps.filter((g) => g.right).length;
   return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each };
 }
