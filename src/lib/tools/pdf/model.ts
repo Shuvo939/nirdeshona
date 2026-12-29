@@ -3,6 +3,21 @@
  * Nothing is written until the file is made, so every step can be taken back.
  */
 export type Turn = 0 | 90 | 180 | 270;
+/** Words, a signature or a picture put on a page. It goes along when the page is turned. */
+export type Item = {
+  id: string;
+  /** A picture as a data URL: words too, for a PDF writer can't join Bangla letters. */
+  data: string;
+  /** Height for a width of 1. */
+  ratio: number;
+  /** Its middle, as parts of the page as it is seen now; its width as a part of the page's shorter side. */
+  x: number;
+  y: number;
+  size: number;
+  rot: Turn;
+  /** What it says, so it can be written anew; `em` is the size of its letters, a part of the shorter side. */
+  text?: { say: string; colour: string; em: number };
+};
 export type Page = {
   id: string;
   /** The file it comes from, and which page of it (from 0). An empty `src` is a blank page. */
@@ -13,6 +28,7 @@ export type Page = {
   /** As it is seen before that turn, in points (1/72 inch). */
   w: number;
   h: number;
+  items?: Item[];
 };
 export type Source = { id: string; name: string; kind: "pdf" | "image"; pages: number };
 export type Spot = "tl" | "tc" | "tr" | "bl" | "bc" | "br";
@@ -45,7 +61,9 @@ export function movePages(pages: Page[], ids: ReadonlySet<string>, to: number): 
   const next = [...before, ...moved, ...after];
   return next.every((p, i) => p === pages[i]) ? pages : next;
 }
-export const turnPages = (pages: Page[], ids: ReadonlySet<string>, by: 90 | 270): Page[] => pages.map((p) => (ids.has(p.id) ? { ...p, turn: ((p.turn + by) % 360) as Turn } : p));
+const turned = (i: Item, by: 90 | 270): Item => ({ ...i, x: by === 90 ? 1 - i.y : i.y, y: by === 90 ? i.x : 1 - i.x, rot: ((i.rot + by) % 360) as Turn });
+export const turnPages = (pages: Page[], ids: ReadonlySet<string>, by: 90 | 270): Page[] =>
+  pages.map((p) => (ids.has(p.id) ? { ...p, turn: ((p.turn + by) % 360) as Turn, ...(p.items && { items: p.items.map((i) => turned(i, by)) }) } : p));
 export const dropPages = (pages: Page[], ids: ReadonlySet<string>): Page[] => pages.filter((p) => !ids.has(p.id));
 /** A copy right after each chosen page. */
 export const copyPages = (pages: Page[], ids: ReadonlySet<string>): Page[] => pages.flatMap((p) => (ids.has(p.id) ? [p, { ...p, id: pageId() }] : [p]));
@@ -122,5 +140,13 @@ export function paperFor(paper: Paper, w: number, h: number): { w: number; h: nu
   const s = paper === "a4" ? A4 : LETTER;
   return w > h ? { w: s.h, h: s.w } : s;
 }
+
+/** Where a drawing `w`×`h` must start, and its angle, so that its middle is at `x`, `y` from the lower left and it leans `deg` against the clock. */
+export function leaning(x: number, y: number, w: number, h: number, deg: number): { x: number; y: number } {
+  const t = (deg * Math.PI) / 180;
+  return { x: x - (w / 2) * Math.cos(t) + (h / 2) * Math.sin(t), y: y - (w / 2) * Math.sin(t) - (h / 2) * Math.cos(t) };
+}
+/** Puts an item on every page, the same place on each; pages that have it already are left. */
+export const onAll = (pages: Page[], item: Item): Page[] => pages.map((p) => (p.items?.some((i) => i.data === item.data && i.x === item.x && i.y === item.y) ? p : { ...p, items: [...(p.items ?? []), { ...item, id: pageId() }] }));
 
 export const cleanName = (s: string) => s.replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").trim().slice(0, 120) || "document";

@@ -10,8 +10,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 2a | CV Studio (`cv-studio`): CV, marriage biodata, cover letter; 12 + 3 + 3 templates, live A4 pages, PDF, Word, versions, advice | live (#465) |
 | 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | live (#466) |
 | 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | live (#467) |
-| 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | built, `pdf-studio` |
-| 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | to do |
+| 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | live (#468) |
+| 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | built, `pdf-scan` |
 | 5 | Letters, then the application pack | to do |
 | 6 | Results | to do |
 | 7 | Text Studio | to do |
@@ -113,6 +113,27 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - The old address `/tools/image-to-pdf` goes to `/tools/pdf/images-to-pdf`.
 
 **Checked (4a):** 100 pages with 97 photos brought under 5 MB, a 24.7 MB scan brought under 2 MB (39 s at a quarter of this PC's speed, opened in 2 s), and its Bangla text still copied out rightly; a file locked with a Bangla password refused by two other readers without it; saved files opened again and counted. **Not checked:** Adobe Reader, a real cheap phone, Safari, a scan from a real scanner.
+
+**Phase 4b: scanner, writing and signing** (`lib/tools/pdf/scan.ts` the sums, `lib/browser/scan-desk.ts`, `components/tools/pdf/{scanner,page-writer}.tsx`)
+- **The phone's own camera takes the photo**, not a video picture in the page: it is sharper and needs no permission. The page is found on a small copy (light patch, four sides), its edges are then set right on a larger one, and what lies between them is pulled flat. When no page stands out from the table, the person is asked to put the four circles on the corners.
+- Three looks: colour (shade divided out for each colour, so a stamp stays blue), black and white, as it is. Close to A4 becomes A4; a receipt stays long.
+- Each page goes to the desk as soon as it is done, so a phone that closes the browser behind the camera loses one photo at most.
+- **What is put on a page** is a picture with its middle, width and turn as parts of the page, so it goes along when the page is turned. Words are drawn by the browser (Bangla letters join) and can't be copied as text.
+- **The signature is never stored**, on the device neither: others may use it too. It stays at hand until the tab is closed. The screen says it is a picture, not a digital certificate.
+
+| Free use, 29 Dec 2026 | Nirdeshona | [iLovePDF](https://www.ilovepdf.com/pricing) | [Smallpdf](https://smallpdf.com/pricing) | [Adobe Scan](https://www.techradar.com/pro/software-services/adobe-scan-2025-review) |
+|---|---|---|---|---|
+| Join, split, arrange, number, watermark | yes, no limit | yes, "limited document processing" | yes, daily download limit | joining is Premium |
+| Under a size | a size in MB you choose | levels, no exact size found | [strong compression is Pro](https://smallpdf.com/support) | Premium |
+| Scanner | corners, shadows, any browser | app | app | **app, best at finding pages, reads the text (25 pages)** |
+| Password on and off | yes | yes | yes, daily limit | Premium |
+| Signature | a picture | **also digital signatures (paid)** | **also e-sign requests** | not looked at |
+| PDF to Word, OCR into the PDF | no | paid OCR | paid OCR | paid export |
+| Files stay on the device | yes | no | no | goes to Adobe's cloud |
+
+**Where we are behind:** text of a scan can't be searched, no PDF to Word, no digital certificates or asking others to sign, form fields are written over and not filled in, no changing of words already in a PDF. From their pages and reviews, not from trying them.
+
+**Checked (4b):** a drawn 12-megapixel photo of a slanted page on a wooden desk, half in shadow (straight, white, no thread of the desk); two photos in a row; corners by keyboard; words, date and signature put on, turned and found again in the saved file. At a quarter of this PC's speed a photo opens in about 12 s and a page is made in about 10 s: slow, better in a worker later. **Not checked:** a real phone camera, a white page on a white table, Safari.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.

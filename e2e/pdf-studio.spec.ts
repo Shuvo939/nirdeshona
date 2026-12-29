@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { PDFDocument } from "@cantoo/pdf-lib";
+import { PDFDocument, PDFName, type PDFDict } from "@cantoo/pdf-lib";
 import { expect, test, type Page } from "@playwright/test";
 
 /*
@@ -132,4 +132,109 @@ test("work goes on from one job to the next, and is there again after closing", 
   await page.reload();
   await page.getByRole("button", { name: "শেষ কাজটা খুলুন" }).click();
   await expect(page.locator("[data-page] svg text").first()).toHaveText("খসড়া");
+});
+
+/** A page with a blue stamp and lines of writing, lying slanted on a dark desk, half in shadow. */
+async function photo(page: Page, name = "paper.jpg") {
+  const url = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [1200, 1600];
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#4a3b2c";
+    g.fillRect(0, 0, 1200, 1600);
+    g.setTransform(0.8, 0.12, -0.1, 0.8, 200, 130);
+    g.fillStyle = "#f3ead2";
+    g.fillRect(0, 0, 1000, 1414);
+    g.fillStyle = "#222";
+    g.font = "44px sans-serif";
+    for (let y = 1; y < 14; y++) g.fillText("The quick brown fox jumps over it", 90, y * 90 + 60);
+    g.fillStyle = "#2b3fae";
+    g.fillRect(700, 1270, 200, 90);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const s = g.createLinearGradient(0, 0, 1200, 0);
+    s.addColorStop(0.3, "rgb(0 0 0 / 0)");
+    s.addColorStop(1, "rgb(0 0 0 / 0.45)");
+    g.fillStyle = s;
+    g.fillRect(0, 0, 1200, 1600);
+    return c.toDataURL("image/jpeg", 0.9);
+  });
+  return { name, mimeType: "image/jpeg", buffer: Buffer.from(url.split(",")[1], "base64") };
+}
+
+test("a slanted photo with a shadow becomes a straight white page", async ({ page }) => {
+  await page.goto("/bn/tools/pdf/scan");
+  const shot = await photo(page);
+  await expect(async () => {
+    await page.locator("[data-pdf-pick]").setInputFiles([shot, { ...shot, name: "two.jpg" }]);
+    await expect(page.locator("[data-scanner=found]")).toBeVisible({ timeout: 8000 });
+  }).toPass();
+  const flat = page.locator("[data-flat]");
+  await expect(flat).toBeVisible();
+  // The corners are white in the straightened page, though the desk was dark and one side in shadow; the stamp is still blue.
+  const seen = await flat.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0);
+    const at = (x: number, y: number) => [...g.getImageData(x * c.width, y * c.height, 1, 1).data.slice(0, 3)];
+    return { ratio: c.height / c.width, corners: [at(0.03, 0.03), at(0.97, 0.03), at(0.97, 0.97), at(0.03, 0.97)], stamp: at(0.8, 0.93) };
+  });
+  expect(seen.ratio).toBeCloseTo(1.414, 1);
+  for (const c of seen.corners) expect(Math.min(...c)).toBeGreaterThan(215);
+  expect(seen.stamp[2] - seen.stamp[0]).toBeGreaterThan(70);
+  await page.locator("[data-scan-done]").click();
+  await expect(page.locator("[data-count]")).toHaveAttribute("data-count", "1");
+  // The second photo is next; its corners can be moved.
+  await expect(page.locator("[data-scanner=found]")).toBeVisible();
+  await page.locator("[data-corners]").click();
+  const corner = page.locator("[data-corner='0']");
+  const was = await corner.getAttribute("style");
+  await corner.press("ArrowRight");
+  expect(await corner.getAttribute("style")).not.toBe(was);
+  await page.locator("[data-corners-ok]").click();
+  await page.locator("[data-scan-done]").click();
+  await expect(page.locator("[data-count]")).toHaveAttribute("data-count", "2");
+  await expect(page.locator("[data-scanner]")).toHaveCount(0);
+  const doc = await PDFDocument.load((await saved(page)).data);
+  expect(doc.getPages().map((p) => Math.round(p.getHeight()))).toEqual([842, 842]);
+});
+
+test("words and a signature are put on a page and are in the file, the page's own text too", async ({ page }) => {
+  await page.goto("/bn/tools/pdf/sign");
+  await expect(async () => {
+    await page.locator("[data-pdf-pick]").setInputFiles([pdf("form.pdf", en)]);
+    await expect(page.locator("[data-writer]")).toBeVisible({ timeout: 8000 });
+  }).toPass();
+  await page.locator("[data-put=text]").click();
+  await page.locator("[data-item-words]").fill("মোঃ রহিম উদ্দিন");
+  const words = page.locator("[data-item=text]");
+  const from = (await words.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 60, from.y + from.height / 2 + 90, { steps: 5 });
+  await page.mouse.up();
+  const to = (await words.boundingBox())!;
+  expect(to.y - from.y).toBeGreaterThan(70);
+  await page.locator("[data-item-ok]").click();
+  await page.locator("[data-put=sign]").click();
+  // It slides in: measured once it stands still.
+  await page.waitForTimeout(500);
+  const pad = (await page.locator("[data-sign-pad]").boundingBox())!;
+  await page.mouse.move(pad.x + 60, pad.y + 120);
+  await page.mouse.down();
+  for (let i = 1; i < 12; i++) await page.mouse.move(pad.x + 60 + i * 24, pad.y + 120 + (i % 2 ? -50 : 40), { steps: 3 });
+  await page.mouse.up();
+  await page.locator("[data-sign-ok]").click();
+  await expect(page.locator("[data-item=image]")).toBeVisible();
+  await page.getByRole("button", { name: "সব পাতায় দিন" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-writer]")).toHaveCount(0);
+  const f = await saved(page);
+  const doc = await PDFDocument.load(f.data);
+  expect(doc.getPageCount()).toBe(3);
+  // The first page has two pictures more than it had, the last one.
+  const pictures = (d: PDFDocument) => d.getPages().map((p) => (p.node.Resources()?.lookup(PDFName.of("XObject")) as PDFDict | undefined)?.keys().length ?? 0);
+  const before = pictures(await PDFDocument.load(en));
+  expect(pictures(doc).map((v, i) => v - before[i])).toEqual([2, 1, 1]);
 });

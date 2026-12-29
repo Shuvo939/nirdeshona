@@ -1,5 +1,6 @@
 import { bestUnder, KB, padTo, setDpi } from "@/lib/tools/photo/kb";
 import type { PhotoAsk, PhotoDone, PhotoReply } from "@/lib/tools/photo/protocol";
+import { inkBox, inkOnly, type Ink } from "@/lib/tools/photo/ink";
 import { place, type Size, type View } from "@/lib/tools/photo/view";
 
 /*
@@ -148,6 +149,26 @@ export function drawView(levels: Levels, view: View, size: Size, look: Look, to?
     o.fillRect(0, 0, out.width, out.height);
   }
   o.drawImage(layer, 0, 0);
+  return out;
+}
+
+/** A phone photo of a signature is plenty at this size. */
+const INK_SIDE = 1800;
+/** Only the ink of a signature on paper, cut close. Null when there is none. */
+export function inkCanvas(src: HTMLCanvasElement, ink: Ink, strength: number): HTMLCanvasElement | null {
+  const k = Math.min(1, INK_SIDE / Math.max(src.width, src.height));
+  const [c, g] = blank(src.width * k, src.height * k);
+  g.drawImage(src, 0, 0, c.width, c.height);
+  const img = g.getImageData(0, 0, c.width, c.height);
+  inkOnly(img.data, c.width, c.height, ink, strength);
+  g.putImageData(img, 0, 0);
+  return cutToInk(c);
+}
+export function cutToInk(c: HTMLCanvasElement): HTMLCanvasElement | null {
+  const b = inkBox(c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+  if (!b) return null;
+  const [out, o] = blank(b.w, b.h);
+  o.drawImage(c, -b.x, -b.y);
   return out;
 }
 
