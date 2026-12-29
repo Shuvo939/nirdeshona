@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { soundOf } from "./articles";
+import { ARTICLE_SETS } from "./content/article-sets";
 import { VERB_SETS } from "./content/verb-sets";
-import { VERB_RULES } from "./rules";
+import { ARTICLE_RULES, RULES, VERB_RULES } from "./rules";
 import { markSet, normEnglish, openSet, parseSet } from "./set-text";
 import { MODULES } from "./content";
 import { formName, formsOf, verbPhrase } from "./verbs";
@@ -79,19 +81,54 @@ describe("verb sets", () => {
   });
 });
 
-describe("module 5", () => {
-  const m = MODULES[5];
+describe("article sets", () => {
+  it("25 sets of ten gaps: a, an, the or ×, each with a known rule and a signal", () => {
+    expect(ARTICLE_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    for (const s of ARTICLE_SETS) {
+      const { gaps, pieces } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(10);
+      expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@×]|\{\|/);
+      gaps.forEach((g, i) => {
+        expect(Object.keys(ARTICLE_RULES), `${s.id} ${i}`).toContain(g.rule);
+        expect(g.signal, `${s.id} ${i}`).not.toMatch(/[|#@]/);
+        const next = pieces[i + 1].trim();
+        for (const a of g.answers) {
+          expect(["a", "an", "the", "×"], `${s.id} ${i}`).toContain(a.toLowerCase());
+          // a before a consonant sound, an before a vowel sound.
+          if (/^an?$/i.test(a)) expect(a.toLowerCase(), `${s.id}: ${a} ${next.slice(0, 20)}`).toBe(soundOf(next)!.art);
+        }
+        // A capital only where the sentence starts.
+        if (g.answers[0] !== "×") expect(/^[A-Z]/.test(g.answers[0]), `${s.id} ${next.slice(0, 20)}`).toBe(/(^|[.?!"] ?"?)\s*$/.test(pieces[i]));
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      });
+    }
+    for (const r of Object.keys(ARTICLE_RULES)) expect(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("hears the first sound", () => {
+    const a = (w: string) => soundOf(w)!.art;
+    for (const w of ["hour", "honest man", "heir", "umbrella", "unhappy", "unidentified man", "unimportant", "MP", "SMS", "X-ray", "8", "18th", "11", "an apple", "uncle", "hourly", "onerous"]) expect(a(w), w).toBe("an");
+    for (const w of ["university", "useful", "European", "one-eyed", "house", "hero", "UK", "BA", "NATO", "union", "unit", "80s".slice(1), "100", "118", "unanimous", "Ugandan", "ewe"]) expect(a(w), w).toBe("a");
+    expect(soundOf("  ")).toBeNull();
+    expect(soundOf("MBBS")!.sure).toBe(false);
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 5: "verbs" };
+const SHAPE: Record<number, number> = { 1: 8, 5: 10 };
+describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
+  const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);
-  it("ten lessons, each with twelve questions, two drawings, a summary and a memory aid", () => {
-    expect(m.lessons).toHaveLength(10);
+  it("its lessons, each with twelve questions, two drawings, a summary and a memory aid", () => {
+    expect(m.lessons).toHaveLength(SHAPE[n]);
     for (const l of m.lessons) {
-      const n = (t: string) => l.blocks.filter((b) => b.t === t).length;
+      const n2 = (t: string) => l.blocks.filter((b) => b.t === t).length;
       expect(l.checks.length, l.slug).toBeGreaterThanOrEqual(12);
-      expect(n("figure"), l.slug).toBeGreaterThanOrEqual(2);
-      expect(n("q"), l.slug).toBeGreaterThanOrEqual(2);
-      for (const t of ["keys", "memory", "exam", "tricks", "example"]) expect(n(t), `${l.slug} ${t}`).toBe(1);
+      expect(n2("figure"), l.slug).toBeGreaterThanOrEqual(2);
+      expect(n2("q"), l.slug).toBeGreaterThanOrEqual(2);
+      for (const t of ["keys", "memory", "exam", "tricks", "example"]) expect(n2(t), `${l.slug} ${t}`).toBe(1);
       for (const b of l.blocks) if (b.t === "table") expect(b.why, `${l.slug} ${b.caption}`).toHaveLength(b.rows.length - 1);
-      for (const p of l.prereq ?? []) expect(slugs).toContain(p.replace("m5/", ""));
+      for (const p of l.prereq ?? []) expect(slugs).toContain(p.replace(`m${n}/`, ""));
     }
   });
   it("lines set without Markdown carry no single star", () => {
@@ -101,7 +138,7 @@ describe("module 5", () => {
     }
   });
   it("every rule leads to a lesson, and no question comes twice", () => {
-    for (const r of Object.values(VERB_RULES)) expect(slugs).toContain(r.lesson);
+    for (const r of Object.values(RULES[itemOf[n]])) expect(slugs).toContain(r.lesson);
     const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন বাক্যটি ঠিক?").map((q) => q.q.toLowerCase());
     expect(all.filter((q, i) => all.indexOf(q) !== i)).toEqual([]);
   });

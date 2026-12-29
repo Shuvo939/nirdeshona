@@ -1,3 +1,4 @@
+import { ArticleDots, SoundRow } from "@/components/eng2/article-figures";
 import { FormLadder, SentenceParts, TenseLine } from "@/components/eng2/figures";
 import type { ComponentType } from "react";
 
@@ -191,6 +192,8 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "tense-line": TenseLine,
   "sentence-parts": SentenceParts,
   "form-ladder": FormLadder,
+  "article-dots": ArticleDots,
+  "sound-row": SoundRow,
 };
 
 export { FIGURE_IDS } from "./ids";

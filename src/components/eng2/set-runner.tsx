@@ -6,7 +6,7 @@ import { useAccount } from "@/components/account/account-provider";
 import { useCourseMe } from "@/components/course-kit/me";
 import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
-import { VERB_RULES, type VerbRule } from "@/lib/eng2/rules";
+import { RULES } from "@/lib/eng2/rules";
 import type { SetResult } from "@/lib/eng2/sets";
 import type { OpenSet } from "@/lib/eng2/set-text";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -14,8 +14,9 @@ import { cn } from "@/lib/utils";
 
 const T = {
   bn: {
-    how: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।",
-    gap: "ফাঁক {n}, verb: {v}",
+    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।" } as Record<string, string>,
+    gap: "ফাঁক {n}",
+    pick: "বেছে নাও",
     filled: "{n}/{t} লেখা হয়েছে",
     check: "উত্তর মেলাও",
     empty: "অন্তত একটি ফাঁক লেখো",
@@ -40,8 +41,9 @@ const T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: "Write the verb in brackets in its right form. Add was, has or to where it is needed.",
-    gap: "Gap {n}, verb: {v}",
+    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed." } as Record<string, string>,
+    gap: "Gap {n}",
+    pick: "Choose",
     filled: "{n}/{t} filled in",
     check: "Check answers",
     empty: "Fill in at least one gap",
@@ -71,7 +73,7 @@ const T = {
  * One full set, written into the passage itself like an exam script. It is marked on the server
  * (/api/course/eng2/sets); every gap then shows its rule, its signal word and the lesson to go back to.
  */
-export function SetRunner({ set, base, lessons, next, locale }: { set: OpenSet & { slug: string }; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
+export function SetRunner({ set, item, choices, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
   const t = T[locale];
   const { user, status } = useAccount();
   const { refresh } = useCourseMe();
@@ -120,7 +122,7 @@ export function SetRunner({ set, base, lessons, next, locale }: { set: OpenSet &
     setGiven(set.cues.map(() => ""));
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
-  const rule = (r: string) => VERB_RULES[r as VerbRule];
+  const rule = (r: string) => RULES[item][r];
   const weak = res ? Object.entries(res.gaps.reduce<Record<string, number>>((m, g) => (g.right ? m : { ...m, [g.rule]: (m[g.rule] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition active:scale-95";
 
@@ -167,7 +169,7 @@ export function SetRunner({ set, base, lessons, next, locale }: { set: OpenSet &
           if (!res) void check();
         }}
       >
-        {!res && <p className="mb-3 text-sm text-muted-foreground">{t.how}</p>}
+        {!res && <p className="mb-3 text-sm text-muted-foreground">{t.how[item]}</p>}
         <p lang="en" className="text-[17px] leading-[2.6]">
           {set.pieces.map((piece, i) => (
             <Fragment key={i}>
@@ -179,18 +181,28 @@ export function SetRunner({ set, base, lessons, next, locale }: { set: OpenSet &
                     <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right ? res.gaps[i].given.trim() : res.gaps[i].answers[0]}</b>
                   ) : (
                     <>
-                      <input
+                      {choices ? (
+                        <select
+                          value={given[i]}
+                          onChange={(e) => write(i, e.target.value)}
+                          aria-label={t.gap.replace("{n}", String.fromCharCode(97 + i))}
+                          className={cn("mx-1 inline-block h-9 w-[4.5rem] rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted", !given[i] && "text-muted-foreground")}
+                        >
+                          <option value="" aria-label={t.pick}>___</option>
+                          {choices.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      ) : <input
                         value={given[i]}
                         onChange={(e) => write(i, e.target.value)}
-                        aria-label={t.gap.replace("{n}", String.fromCharCode(97 + i)).replace("{v}", set.cues[i])}
+                        aria-label={`${t.gap.replace("{n}", String.fromCharCode(97 + i))}${set.cues[i] ? `: ${set.cues[i]}` : ""}`}
                         autoCapitalize="none"
                         autoCorrect="off"
                         autoComplete="off"
                         spellCheck={false}
                         maxLength={60}
                         className="mx-1 inline-block h-9 w-28 sm:w-32 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted"
-                      />
-                      <span className="text-muted-foreground">({set.cues[i]})</span>
+                      />}
+                      {set.cues[i] && <span className="text-muted-foreground">({set.cues[i]})</span>}
                     </>
                   )}
                 </span>
@@ -223,14 +235,14 @@ export function SetRunner({ set, base, lessons, next, locale }: { set: OpenSet &
                 {g.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
                 <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
                   <p>
-                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}) {set.cues[i]}:</span> <b lang="en">{g.answers.join(` ${t.or} `)}</b>
+                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){set.cues[i] && ` ${set.cues[i]}:`}</span> <b lang="en">{g.answers.join(` ${t.or} `)}</b>
                   </p>
                   {!g.right && (
                     <p className="text-danger">
                       {g.given.trim() ? <>{t.yours}: <span lang="en" className="font-semibold">{g.given.trim()}</span></> : t.none}
                     </p>
                   )}
-                  {!g.right && g.given.trim() && <p>{g.wrote ? (g.needed && g.needed !== g.wrote ? t.form.replace("{a}", g.wrote).replace("{b}", g.needed) : null) : t.spell}</p>}
+                  {!g.right && g.given.trim() && <p>{g.wrote ? (g.needed && g.needed !== g.wrote ? t.form.replace("{a}", g.wrote).replace("{b}", g.needed) : null) : item === "verbs" ? t.spell : null}</p>}
                   <p className="mt-1">
                     <span className="mr-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t.signal}: {g.signal}</span>
                     {rule(g.rule).why}{" "}

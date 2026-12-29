@@ -1,7 +1,8 @@
 /*
- * The rules behind the answers of module 5 (right form of verbs): each gap of a set names one, a wrong
- * answer is explained with it, and it leads to its lesson. Safe for the browser: no answers here.
+ * The rules behind the answers of the grammar questions: each gap of a set names one, a wrong answer is
+ * explained with it, and it leads to its lesson. Safe for the browser: no answers here.
  */
+export type Rule = { name: string; why: string; lesson: string };
 export const VERB_RULES = {
   present: { name: "Simple present", why: "অভ্যাস, সাধারণ সত্য বা সব সময়ের কথা, তাই simple present।", lesson: "present-signals" },
   now: { name: "Present continuous", why: "কাজটি এখন চলছে বা ধীরে ধীরে ঘটছে, তাই am / is / are + V-ing।", lesson: "present-signals" },
@@ -17,5 +18,22 @@ export const VERB_RULES = {
   infinitive: { name: "to + base form", why: "উদ্দেশ্য বোঝাতে আর want, hope, ask, have-এর মতো শব্দের পরে to + base form।", lesson: "infinitive-participle" },
   participle: { name: "Participle", why: "বাক্যে আসল verb আগেই আছে। এই শব্দ noun বা বাক্যের বর্ণনা: নিজে করলে V-ing, তার ওপর হলে V3।", lesson: "infinitive-participle" },
   unreal: { name: "If, wish, as if, it is time", why: "যা সত্যি নয় বা এখনো হয়নি, তার জন্য verb এক ধাপ অতীতে যায়।", lesson: "unreal-forms" },
-} as const satisfies Record<string, { name: string; why: string; lesson: string }>;
-export type VerbRule = keyof typeof VERB_RULES;
+} as const satisfies Record<string, Rule>;
+
+export const ARTICLE_RULES = {
+  one: { name: "a / an: নতুন একটি", why: "একটি জিনিস, গোনা যায়, আর শ্রোতা এখনো জানে না কোনটি, তাই a বা an।", lesson: "a-an-uses" },
+  sound: { name: "a না an: ধ্বনি", why: "পরের শব্দের প্রথম অক্ষর নয়, প্রথম ধ্বনি শোনো। স্বরধ্বনি হলে an, না হলে a।", lesson: "a-or-an" },
+  again: { name: "the: আগে বলা হয়েছে", why: "জিনিসটির কথা আগে এসেছে বা অবস্থা থেকেই বোঝা যায় কোনটি, তাই the।", lesson: "the-known" },
+  defined: { name: "the: পরের অংশ চিনিয়ে দেয়", why: "পরের of, who, which বা to-এর অংশ বলে দেয় ঠিক কোনটি, তাই the।", lesson: "the-known" },
+  unique: { name: "the: একটিই আছে", why: "পৃথিবীতে বা ওই জায়গায় এমন জিনিস একটিই, তাই the।", lesson: "the-special" },
+  super: { name: "the: superlative ও ক্রম", why: "best, largest, first, same, only-র মতো শব্দ একটিকেই বোঝায়, তাই the।", lesson: "the-special" },
+  class: { name: "the: পুরো দল", why: "the + adjective মানে সেই ধরনের সব মানুষ, আর the + একবচন মানে পুরো জাতি।", lesson: "the-special" },
+  thename: { name: "নামের আগে the", why: "নদী, সাগর, পর্বতমালা, দ্বীপপুঞ্জ, পত্রিকা, ধর্মগ্রন্থ আর of বা States আছে এমন নামের আগে the বসে।", lesson: "names" },
+  noname: { name: "নামের আগে কিছু নয়", why: "মানুষ, শহর, জেলা, বেশির ভাগ দেশ, একক পাহাড়, হ্রদ, ভাষা আর দিন-মাসের নামের আগে article বসে না।", lesson: "names" },
+  general: { name: "সাধারণ কথায় কিছু নয়", why: "বহুবচন বা গোনা যায় না এমন শব্দ দিয়ে সাধারণ কথা বলা হচ্ছে, তাই article বসে না।", lesson: "zero-article" },
+  place: { name: "school, bus, lunch-এ কিছু নয়", why: "আসল কাজের জন্য school, bed বা hospital-এ যাওয়া, by + যানবাহন, খাবার বেলা আর খেলার আগে article বসে না।", lesson: "zero-article" },
+  phrase: { name: "বাঁধা শব্দগুচ্ছ", why: "এটি একটি বাঁধা শব্দগুচ্ছ, article বদলায় না।", lesson: "set-phrases" },
+} as const satisfies Record<string, Rule>;
+
+/** By the id of the set item (./sets.ts). */
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES };
