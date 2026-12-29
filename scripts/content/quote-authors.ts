@@ -2,7 +2,7 @@
  * Authors and tags of the quotes. Names and dates are Wikidata's (CC0, read on 28 and 29 Dec 2026; `wd` is the item), the
  * short lines about them are ours. A row the team has edited is left alone: only missing authors are added.
  */
-import { sql } from "drizzle-orm";
+import { and, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import * as s from "../../src/lib/db/schema";
@@ -209,6 +209,8 @@ const FIRST_TAGS: Record<string, string[]> = {
 
 export async function seedQuoteAuthors(db: DB) {
   const known = await authorIndex(db);
+  // Only these still wait for the facts: the team has not written anything about them.
+  const bare = new Set((await db.select({ id: s.quoteAuthors.id }).from(s.quoteAuthors).where(and(isNull(s.quoteAuthors.bioBn), isNull(s.quoteAuthors.bioEn)))).map((a) => a.id));
   let added = 0;
   for (const a of AUTHORS) {
     const names = { nameBn: a.bn, nameEn: a.en, aliases: a.also ?? [] };
@@ -219,9 +221,9 @@ export async function seedQuoteAuthors(db: DB) {
       added += done.length;
       for (const k of authorKeys(names)) if (done[0]) known.set(k, done[0].id);
       // An author made from a quote's name alone gets the rest; anything the team wrote stays.
-    } else await db.update(s.quoteAuthors).set(facts).where(sql`${s.quoteAuthors.id} = ${id} and ${s.quoteAuthors.bioBn} is null and ${s.quoteAuthors.bioEn} is null`);
+    } else if (bare.has(id)) await db.update(s.quoteAuthors).set(facts).where(sql`${s.quoteAuthors.id} = ${id} and ${s.quoteAuthors.bioBn} is null and ${s.quoteAuthors.bioEn} is null`);
   }
-  for (const [slug, nameBn, nameEn] of TAGS) await db.insert(s.quoteTags).values({ slug, nameBn, nameEn }).onConflictDoNothing();
+  await db.insert(s.quoteTags).values(TAGS.map(([slug, nameBn, nameEn]) => ({ slug, nameBn, nameEn }))).onConflictDoNothing();
   for (const [text, tags] of Object.entries(FIRST_TAGS)) await db.update(s.quotes).set({ tags }).where(sql`${s.quotes.text} = ${text} and cardinality(${s.quotes.tags}) = 0`);
   const tied = await linkQuotes(db);
   console.log(`✓ quote authors: ${added} new, ${tied} quotes tied to their author`);

@@ -5,7 +5,14 @@ name: Deploy to Cloudflare
 on:
   push:
     branches: [main]
+    # Changes the site never sees: notes, tests, the checks themselves. (content/docs is the site's documentation: it does deploy.)
+    paths-ignore: ["docs/**", "*.md", "e2e/**", "playwright.config.ts", "**/*.test.ts", ".github/workflows/ci.yml", ".github/workflows/loadtest.yml", "scripts/loadtest/**", "scripts/dev/**"]
   workflow_dispatch:
+    inputs:
+      all_content:
+        description: Put in every part of the starter content again, changed or not
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-production
@@ -13,6 +20,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read # was this very code checked by CI? (scripts/ci/checked.mjs)
 
 jobs:
   deploy:
@@ -30,7 +38,13 @@ jobs:
 
       - run: npm ci
 
+      - name: Checked by CI already?
+        run: node scripts/ci/checked.mjs ask
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - name: Unit tests
+        if: env.CODE_CHECKED != '1'
         run: npm test
 
       - name: Queues and database connection (Hyperdrive)
@@ -44,10 +58,11 @@ jobs:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       # Adds any starter articles, quotes, documents and practice exams that aren't in the database yet.
+      # Only the parts whose files changed go in (scripts/content/ledger.ts).
       # Existing rows are never changed, so editors' work is safe. Runs before the build so
       # prerendered pages already include new starter content.
       - name: Starter content
-        run: npm run db:seed -- content
+        run: npm run db:seed -- content ${{ inputs.all_content && 'all' || '' }}
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
@@ -86,8 +101,8 @@ jobs:
       - name: Domains
         run: node scripts/ci/cloudflare.mjs domains
 
-      # Everything on the site is compared with what Disha knows (docs/DISHA_DATA.md): a release brings content
-      # that lives in the code (tools, documentation, answers). A failure here never undoes a release.
+      # What this release changed is brought into what Disha knows (docs/DISHA_DATA.md): rows of the content seed, and content
+      # that lives in the code (tools, documentation, answers). The nightly run compares everything. A failure here never undoes a release.
       - name: What Disha knows
         continue-on-error: true
         run: npx tsx --conditions=react-server scripts/content/match.ts

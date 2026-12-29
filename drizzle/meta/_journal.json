@@ -827,6 +827,13 @@
       "when": 1798544818527,
       "tag": "0117_course_kit",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798576361209,
+      "tag": "0118_content_seeds",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,8 @@
  *   npm run db:seed          → base structure only (sections, categories, levels, subjects). Safe for production.
  *   npm run db:seed -- demo  → also a sample article, quote, documents and a practice exam (for development/testing).
  *   npm run db:seed -- content → the editorial starter content in scripts/content (articles, quotes, documents,
- *                                practice exams). Safe for production; runs on every deploy.
+ *                                practice exams). Safe for production; runs on every deploy, only what changed (content/ledger.ts).
+ *   npm run db:seed -- content all → the same, every part again, changed or not.
  * Idempotent: rows that already exist (same slug) are left alone.
  */
 import { config } from "dotenv";
@@ -13,12 +14,14 @@ import postgres from "postgres";
 
 import * as s from "../src/lib/db/schema";
 
-import { seedContent } from "./content/seed-content";
+import { runParts } from "./content/ledger";
+import { contentParts } from "./content/seed-content";
 
 config({ path: ".env.local" });
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL missing");
-const client = postgres(url, { max: 1, prepare: false });
+let asked = 0;
+const client = postgres(url, { max: 1, prepare: false, debug: () => void asked++ });
 const db = drizzle(client, { schema: s, casing: "snake_case" });
 const demo = process.argv.includes("demo");
 const content = process.argv.includes("content");
@@ -253,10 +256,13 @@ async function demoExam() {
 }
 
 async function main() {
-  await base();
-  await mergeIntoBlog();
+  const structure = async () => {
+    await base();
+    await mergeIntoBlog();
+  };
+  if (!content || demo) await structure();
   if (demo) await demoContent();
-  if (content) await seedContent(db);
+  if (content) await runParts(db, [...(demo ? [] : [{ name: "structure", from: [], alone: ["scripts/seed.ts"], run: structure }]), ...(await contentParts(db))], process.argv.includes("all"));
 }
 
 main()
@@ -264,4 +270,7 @@ main()
     console.error(err);
     process.exitCode = 1;
   })
-  .finally(() => client.end());
+  .finally(async () => {
+    await client.end();
+    console.log(`${asked} database queries`);
+  });

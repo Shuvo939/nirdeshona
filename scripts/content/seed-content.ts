@@ -2,7 +2,7 @@
  * Idempotent editorial content: rows are matched by slug (articles, documents, exams) or text (quotes)
  * and existing rows are never changed, so editors' later edits are safe.
  */
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, like, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "../../src/lib/db/schema";
@@ -28,9 +28,11 @@ import { syncEnglishCourse, syncIctCourse } from "./kit-courses";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
+import type { Part } from "./ledger";
+
 import { splitMarks } from "../../src/lib/grading/criteria";
 import { readPack } from "../../src/lib/packs/schema";
-import { importPack } from "../../src/lib/packs/write";
+import { importPack, packNote } from "../../src/lib/packs/write";
 
 type DB = PostgresJsDatabase<typeof s>;
 
@@ -42,12 +44,18 @@ function readingMinutes(md: string) {
 
 const MERGED = new Set(["education", "health", "perspective", "legal"]);
 
-async function catId(db: DB, section: string, category: string): Promise<{ sectionId: string; categoryId: string } | null> {
-  const [row] = await db
-    .select({ sectionId: s.sections.id, categoryId: s.categories.id })
-    .from(s.categories)
-    .innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId))
-    .where(and(eq(s.sections.slug, section), eq(s.categories.slug, category)));
+type Place = { sectionId: string; categoryId: string };
+let places: Promise<Map<string, Place>> | null = null;
+const allPlaces = async (db: DB) =>
+  new Map(
+    (await db.select({ section: s.sections.slug, category: s.categories.slug, sectionId: s.sections.id, categoryId: s.categories.id }).from(s.categories).innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId))).map((r) => [
+      `${r.section}/${r.category}`,
+      { sectionId: r.sectionId, categoryId: r.categoryId },
+    ]),
+  );
+
+async function catId(db: DB, section: string, category: string): Promise<Place | null> {
+  const row = (await (places ??= allPlaces(db))).get(`${section}/${category}`);
   if (row || !MERGED.has(section)) return row ?? null;
   // That section's writing lives in the blog now (migration 0071): its category is a blog
   // sub-category, renamed "<section>-<slug>" where the blog already had the slug.
@@ -56,11 +64,15 @@ async function catId(db: DB, section: string, category: string): Promise<{ secti
 
 async function articles(db: DB, authorId: string | null) {
   const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH, ...PRACTICE, ...MORE];
+  const have = new Set((await db.select({ locale: s.articles.locale, slug: s.articles.slug }).from(s.articles)).map((a) => `${a.locale}/${a.slug}`));
   let added = 0;
+  let whole = true;
   for (const [i, a] of all.entries()) {
+    if (have.has(`${a.locale ?? "bn"}/${a.slug}`)) continue;
     const ids = await catId(db, a.section, a.category);
     if (!ids) {
       console.warn(`  skip article ${a.slug}: no category ${a.section}/${a.category}`);
+      whole = false;
       continue;
     }
     const review = REVIEW_SECTIONS.has(a.section);
@@ -95,6 +107,7 @@ async function articles(db: DB, authorId: string | null) {
     from articles bn
     where en.locale = 'en' and bn.locale = 'bn' and en.slug = bn.slug and en.translation_of is null`);
   console.log(`✓ articles: ${added} new (health/legal wait in review)`);
+  return whole;
 }
 
 async function quotes(db: DB) {
@@ -111,17 +124,13 @@ async function quotes(db: DB) {
 }
 
 async function documents(db: DB) {
-  let added = 0;
+  const rows = [];
   for (const d of DOCUMENTS) {
     const ids = await catId(db, "documents", d.category);
-    const res = await db
-      .insert(s.documents)
-      .values({ categoryId: ids?.categoryId ?? null, slug: d.slug, titleBn: d.titleBn, titleEn: d.titleEn, descriptionBn: d.descriptionBn, descriptionEn: d.descriptionEn, sourceUrl: d.sourceUrl, status: "published" })
-      .onConflictDoNothing()
-      .returning({ id: s.documents.id });
-    added += res.length;
+    rows.push({ categoryId: ids?.categoryId ?? null, slug: d.slug, titleBn: d.titleBn, titleEn: d.titleEn, descriptionBn: d.descriptionBn, descriptionEn: d.descriptionEn, sourceUrl: d.sourceUrl, status: "published" as const });
   }
-  console.log(`✓ documents: ${added} new`);
+  const added = await db.insert(s.documents).values(rows).onConflictDoNothing().returning({ id: s.documents.id });
+  console.log(`✓ documents: ${added.length} new`);
 }
 
 async function addQuestion(db: DB, q: SeedQuestion, base: { levelId: string; subjectId: string; language: "bn" | "en"; negative: number }) {
@@ -154,13 +163,15 @@ async function addQuestion(db: DB, q: SeedQuestion, base: { levelId: string; sub
 
 async function exams(db: DB, createdBy: string | null) {
   let added = 0;
+  let whole = true;
+  const have = new Set((await db.select({ slug: s.exams.slug }).from(s.exams).where(inArray(s.exams.slug, EXAMS.map((e) => e.slug)))).map((e) => e.slug));
   for (const e of EXAMS) {
-    const [exists] = await db.select({ id: s.exams.id }).from(s.exams).where(eq(s.exams.slug, e.slug));
-    if (exists) continue;
+    if (have.has(e.slug)) continue;
     const [lvl] = await db.select().from(s.levels).where(eq(s.levels.slug, e.level));
     const [sub] = lvl ? await db.select().from(s.subjects).where(and(eq(s.subjects.levelId, lvl.id), eq(s.subjects.slug, e.subject))) : [];
     if (!lvl || !sub) {
       console.warn(`  skip exam ${e.slug}: no ${e.level}/${e.subject}`);
+      whole = false;
       continue;
     }
     await db.transaction(async (tx) => {
@@ -188,13 +199,14 @@ async function exams(db: DB, createdBy: string | null) {
     added++;
   }
   console.log(`✓ exams: ${added} new (${EXAMS.length} in the library)`);
+  return whole;
 }
 
 async function courses(db: DB, ownerId: string | null) {
   let added = 0;
+  const have = new Set((await db.select({ slug: s.courses.slug }).from(s.courses).where(inArray(s.courses.slug, COURSES.map((c) => c.slug)))).map((c) => c.slug));
   for (const c of COURSES) {
-    const [exists] = await db.select({ id: s.courses.id }).from(s.courses).where(eq(s.courses.slug, c.slug));
-    if (exists) continue;
+    if (have.has(c.slug)) continue;
     const [lvl] = c.level ? await db.select().from(s.levels).where(eq(s.levels.slug, c.level)) : [];
     const [sub] = lvl && c.subject ? await db.select().from(s.subjects).where(and(eq(s.subjects.levelId, lvl.id), eq(s.subjects.slug, c.subject))) : [];
     // Quiz lessons need their exam; a missing one is skipped with a warning.
@@ -254,46 +266,48 @@ async function courses(db: DB, ownerId: string | null) {
 }
 
 async function exercises(db: DB, ownerId: string | null) {
-  let added = 0;
-  for (const e of EXERCISES) {
+  const rows = EXERCISES.map((e) => {
     const p = parseExercise(e.kind, e.source);
     if (!p.ok) throw new Error(`exercise ${e.slug}: ${p.error}`);
-    const res = await db
-      .insert(s.exercises)
-      .values({
-        slug: e.slug,
-        title: e.title,
-        kind: e.kind,
-        source: e.source,
-        data: p.data,
-        settings: readSettings(e.settings ?? {}),
-        explanation: e.explanation ?? null,
-        tags: e.tags ?? [],
-        status: "published",
-        createdBy: ownerId,
-        updatedBy: ownerId,
-      })
-      .onConflictDoNothing()
-      .returning({ id: s.exercises.id });
-    added += res.length;
-  }
-  console.log(`✓ exercises: ${added} new (${EXERCISES.length} in the library)`);
+    return {
+      slug: e.slug,
+      title: e.title,
+      kind: e.kind,
+      source: e.source,
+      data: p.data,
+      settings: readSettings(e.settings ?? {}),
+      explanation: e.explanation ?? null,
+      tags: e.tags ?? [],
+      status: "published" as const,
+      createdBy: ownerId,
+      updatedBy: ownerId,
+    };
+  });
+  const added = await db.insert(s.exercises).values(rows).onConflictDoNothing().returning({ id: s.exercises.id });
+  console.log(`✓ exercises: ${added.length} new (${EXERCISES.length} in the library)`);
 }
 
-export async function seedContent(db: DB) {
+/** The starter content in parts: each goes in again only when its files change (./ledger.ts). A part that others stand on comes first. */
+export async function contentParts(db: DB): Promise<Part[]> {
   // Content is credited to the first super admin (if one exists yet).
   const [owner] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.role, "super_admin")).orderBy(asc(s.users.createdAt)).limit(1);
-  await exercises(db, owner?.id ?? null);
-  await articles(db, owner?.id ?? null);
-  await seedBlogBatch(db, owner?.id ?? null);
-  await quotes(db);
-  await seedQuoteAuthors(db);
-  await documents(db);
-  await exams(db, owner?.id ?? null);
-  await packs(db, owner?.id ?? null);
-  await courses(db, owner?.id ?? null);
-  await syncIctCourse(db, owner?.id ?? null);
-  await syncEnglishCourse(db, owner?.id ?? null);
+  const id = owner?.id ?? null;
+  const self = "scripts/content/seed-content.ts";
+  const c = (...names: string[]) => names.map((n) => `scripts/content/${n}`);
+  return [
+    { name: "exercises", from: [...c("exercises.ts"), "src/lib/exercises/parse.ts", "src/lib/exercises/settings.ts"], alone: [self], run: () => exercises(db, id) },
+    { name: "articles", from: c("articles-education.ts", "articles-en.ts", "articles-health.ts", "articles-legal.ts", "articles-more.ts", "articles-perspective.ts", "articles-practice.ts"), alone: [self], run: () => articles(db, id) },
+    { name: "blog", from: c("blog/seed-blog.ts"), run: () => seedBlogBatch(db, id) },
+    { name: "quotes", from: c("quotes-checked.ts", "quotes-docs.ts"), alone: [self], run: () => quotes(db) },
+    // New quotes are tied to their authors here, so this follows the quotes.
+    { name: "quote authors", from: c("quote-authors.ts", "quotes-checked.ts", "quotes-docs.ts"), run: () => seedQuoteAuthors(db) },
+    { name: "documents", from: c("quotes-docs.ts"), alone: [self], run: () => documents(db) },
+    { name: "exams", from: [...c("exams.ts"), "src/lib/grading/criteria.ts"], alone: [self], run: () => exams(db, id) },
+    { name: "question packs", from: ["content/packs", "src/lib/packs/schema.ts", "src/lib/packs/write.ts"], alone: [self], run: () => packs(db, id) },
+    { name: "courses", from: c("courses.ts"), alone: [self], run: () => courses(db, id) },
+    { name: "hsc-ict", from: ["src/lib/ict/course-rows.ts"], alone: c("kit-courses.ts"), run: () => syncIctCourse(db, id) },
+    { name: "hsc-english-2nd", from: ["src/lib/eng2/course-rows.ts"], alone: c("kit-courses.ts"), run: () => syncEnglishCourse(db, id) },
+  ];
 }
 
 /** Question packs in content/packs (any depth); each is imported once (lib/packs). A broken pack is reported, not fatal. */
@@ -316,6 +330,8 @@ async function packs(db: DB, ownerId: string | null) {
   walk(root);
   let added = 0;
   let failed = 0;
+  // Asked once for all packs, not once for each.
+  const notes = new Set((await db.selectDistinct({ note: s.questionSources.note }).from(s.questionSources).where(like(s.questionSources.note, "pack:%"))).map((r) => r.note));
   for (const f of files) {
     const read = readPack(JSON.parse(readFileSync(f, "utf8")));
     if ("errors" in read) {
@@ -323,6 +339,7 @@ async function packs(db: DB, ownerId: string | null) {
       console.warn(`  pack ${f}: ${read.errors.join("; ")}`);
       continue;
     }
+    if (notes.has(packNote(read.pack.slug, read.pack.version))) continue;
     try {
       const res = await importPack(db, read.pack, read.rows, ownerId);
       if (res.status === "imported") added++;
@@ -332,4 +349,5 @@ async function packs(db: DB, ownerId: string | null) {
     }
   }
   console.log(`✓ question packs: ${added} new (${files.length} in content/packs${failed ? `, ${failed} skipped` : ""})`);
+  return !failed;
 }

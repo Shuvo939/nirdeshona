@@ -56,6 +56,13 @@ export const contentChanges = pgTable(
   (t) => [primaryKey({ columns: [t.kind, t.ref] })],
 );
 
+/** The parts of the starter content already in this database, by the hash of their files (scripts/content/ledger.ts). */
+export const contentSeeds = pgTable("content_seeds", {
+  part: text().primaryKey(),
+  hash: text().notNull(),
+  at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 /** How each connector is doing, for the admin's page. */
 export const contentSync = pgTable("content_sync", {
   kind: text().primaryKey(),

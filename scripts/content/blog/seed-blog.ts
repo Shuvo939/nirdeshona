@@ -2,7 +2,7 @@
  * Blog batch (December 2026): 30 posts, each written in Bangla and English by hand.
  * Idempotent by (locale, slug): existing rows are never changed, so editors' later edits are safe.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "../../../src/lib/db/schema";
@@ -35,14 +35,17 @@ export async function seedBlogBatch(db: DB, authorId: string | null) {
   const all = blogBatch();
   const now = Date.now();
   let added = 0;
+  let whole = true;
+  const cats = new Map(
+    (await db.select({ slug: s.categories.slug, sectionId: s.sections.id, categoryId: s.categories.id }).from(s.categories).innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId)).where(eq(s.sections.slug, "blog"))).map((c) => [c.slug, { sectionId: c.sectionId, categoryId: c.categoryId }]),
+  );
+  const have = new Set((await db.select({ locale: s.articles.locale, slug: s.articles.slug, postId: s.articles.postId }).from(s.articles).where(inArray(s.articles.slug, all.map((p) => p.slug)))).filter((a) => a.postId).map((a) => `${a.locale}/${a.slug}`));
   for (const [i, p] of all.entries()) {
-    const [cat] = await db
-      .select({ sectionId: s.sections.id, categoryId: s.categories.id })
-      .from(s.categories)
-      .innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId))
-      .where(and(eq(s.sections.slug, "blog"), eq(s.categories.slug, p.category)));
+    if (have.has(`bn/${p.slug}`) && have.has(`en/${p.slug}`)) continue;
+    const cat = cats.get(p.category);
     if (!cat) {
       console.warn(`  skip blog post ${p.slug}: no category blog/${p.category}`);
+      whole = false;
       continue;
     }
     // Newest last: one post roughly every 20 hours over the past few weeks.
@@ -97,4 +100,5 @@ export async function seedBlogBatch(db: DB, authorId: string | null) {
     added += en.length;
   }
   console.log(`✓ blog batch: ${added} new rows (${all.length} posts × 2 languages)`);
+  return whole;
 }

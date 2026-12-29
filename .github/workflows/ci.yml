@@ -32,6 +32,10 @@ jobs:
         run: npx eslint src e2e playwright.config.ts
       - name: Unit tests
         run: npm test
+      # The deploy of the same code needs no second look (scripts/ci/checked.mjs).
+      - name: Mark this code as checked
+        id: checked
+        run: node scripts/ci/checked.mjs mark
       # Schema and committed migrations agree; docs index is up to date.
       - name: Migrations match the schema
         run: |
@@ -41,6 +45,12 @@ jobs:
         run: |
           npm run docs
           git diff --exit-code src/lib/docs/pages.generated.ts src/lib/docs/team.generated.ts public/_docs/bodies.json || { echo "::error::Run npm run docs and commit the generated docs files"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.checked.outputs.name }}
+          path: checked.txt
+          retention-days: 7
+          overwrite: true
 
   e2e:
     runs-on: ubuntu-latest
@@ -65,6 +75,8 @@ jobs:
       INTERNAL_SECRET: ci-e2e-internal-secret
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       NEXT_TELEMETRY_DISABLED: "1"
+      # The type check runs in the job beside this one; without its pass nothing is merged.
+      CODE_CHECKED: "1"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
