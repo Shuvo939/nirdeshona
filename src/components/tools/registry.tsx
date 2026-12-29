@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
+import { cvText } from "@/lib/i18n/cv-studio";
 import type { Dict } from "@/lib/i18n/dict";
 import type { ToolSlug } from "@/lib/tools/slugs";
 
@@ -9,7 +10,7 @@ import { AmountWords } from "./amount-words";
 import { BanglaDate } from "./bangla-date";
 import { BoardGpa } from "./board-gpa";
 import { CgpaCalculator } from "./cgpa";
-import { CvMaker } from "./cv-maker";
+import { CvStudio } from "./cv/cv-studio";
 import { ImageToPdf } from "./image-to-pdf";
 import { LandConverter } from "./land-converter";
 import { LetterMaker } from "./letter-maker";
@@ -29,7 +30,7 @@ const RENDER: Record<ToolSlug, Render> = {
   "stopwatch-timer": (l, t) => <Stopwatches locale={l} t={t} />,
   "typing-practice": (l, t) => <TypingPractice locale={l} t={t} />,
   "photo-resizer": (l, t, start) => <PhotoResizer locale={l} t={t} start={start} key={start} />,
-  "cv-maker": (l, t) => <CvMaker locale={l} t={t} />,
+  "cv-maker": (l, _, start) => <CvStudio kind={start === "biodata" || start === "letter" ? start : "cv"} locale={l} T={cvText(l)} key={start ?? "cv"} />,
   "letter-maker": (l, t) => <LetterMaker locale={l} t={t} />,
   "age-calculator": (l, t) => <AgeCalculator locale={l} t={t} />,
   "taka-in-words": (l, t) => <AmountWords locale={l} t={t} />,

@@ -14,6 +14,8 @@ export type FileKind = "image" | "pdf";
 
 export const TASK_IDS = [
   "cv/make",
+  "cv/biodata",
+  "cv/cover-letter",
   "photo/resize",
   "photo/passport",
   "photo/signature",
@@ -36,7 +38,9 @@ export type TaskId = (typeof TASK_IDS)[number];
 export type Task = { id: TaskId; studio: StudioSlug; slug: string; tool: ToolSlug; /** Which of the tool's settings it opens with. */ start?: string; takes?: FileKind; words: string };
 
 const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
-  "cv/make": { tool: "cv-maker", words: "সিভি জীবনবৃত্তান্ত বায়োডাটা রেজুমে রিজিউম চাকরি বিয়ে cv resume biodata curriculum vitae job chakri jibonbrittanto" },
+  "cv/make": { tool: "cv-maker", words: "সিভি জীবনবৃত্তান্ত বায়োডাটা রেজুমে রিজিউম চাকরি cv resume biodata curriculum vitae job chakri jibonbrittanto template ats word" },
+  "cv/biodata": { tool: "cv-maker", start: "biodata", words: "বিয়ের বায়োডাটা বিবাহ পাত্র পাত্রী ঘটক বিয়ে marriage biodata wedding matrimonial biye biyer patro patri" },
+  "cv/cover-letter": { tool: "cv-maker", start: "letter", words: "কভার লেটার চাকরির আবেদনপত্র cover letter job application chakrir abedon motivation" },
   "photo/resize": { tool: "photo-resizer", takes: "image", words: "ছবি ফটো মাপ সাইজ রিসাইজ ছোট KB কেবি কমানো কম্প্রেস টেলিটক photo picture image size resize compress reduce kilobyte chobi choto komano teletalk pixel" },
   "photo/passport": { tool: "photo-resizer", start: "passport", takes: "image", words: "পাসপোর্ট সাইজ ছবি ফটো passport size photo chobi 45x57" },
   "photo/signature": { tool: "photo-resizer", start: "jobSign", takes: "image", words: "স্বাক্ষর সই সিগনেচার ৩০০x৮০ signature sign shakkhor soi teletalk 300x80" },

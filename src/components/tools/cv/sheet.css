@@ -1,0 +1,114 @@
+/*
+ * The paper of the CV Studio (sheet.tsx). Measured, shown and printed with the same rules, in mm and em, so the
+ * page on the screen is the page on paper. --c: the template's colour, --gap: the space between parts (1 = usual).
+ * Fonts are open (OFL): see public/fonts.
+ */
+@font-face { font-family: "CV Tiro"; font-display: swap; src: url("/fonts/quote-tiro-bengali.woff2") format("woff2"); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: "CV Tiro"; font-display: swap; src: url("/fonts/quote-tiro-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2010-2027, U+2030-2033; }
+@font-face { font-family: "CV Serif"; font-display: swap; font-weight: 400 700; src: url("/fonts/quote-serif-bengali.woff2") format("woff2"); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: "CV Serif"; font-display: swap; font-weight: 400 700; src: url("/fonts/quote-serif-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2010-2027, U+2030-2033; }
+@font-face { font-family: "CV Baloo"; font-display: swap; font-weight: 400 700; src: url("/fonts/quote-baloo-bengali.woff2") format("woff2"); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: "CV Baloo"; font-display: swap; font-weight: 400 700; src: url("/fonts/quote-baloo-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2010-2027, U+2030-2033; }
+
+.cvx { box-sizing: border-box; color: #18181b; background: #fff; line-height: 1.5; text-align: left; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow-wrap: anywhere; font-weight: 400; letter-spacing: 0; }
+.cvx *, .cvx *::before, .cvx *::after { box-sizing: border-box; }
+.cvx :is(h1, h2, p, ul, dl, dd, dt) { margin: 0; padding: 0; font-family: inherit; color: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; font-weight: inherit; }
+.cvx b { font-weight: 700; }
+.cvx-page { position: relative; width: 210mm; height: 296.9mm; overflow: hidden; display: flex; flex-direction: column; }
+.cvx-cols { display: flex; flex: 1; min-height: 0; padding: 0 var(--side); gap: 7mm; }
+.cvx-main { flex: 1; min-width: 0; }
+.cvx-side { width: 58mm; flex: none; }
+.cvx[data-side="right"] .cvx-side { order: 2; }
+/* A tinted column down the whole page behind the narrow part. */
+.cvx-page:is([data-side="left"], [data-side="right"])::before { content: ""; position: absolute; top: 0; bottom: 0; width: calc(58mm + var(--side) + 3.5mm); background: color-mix(in srgb, var(--c) 7%, #fff); }
+.cvx-page[data-side="left"]::before { left: 0; }
+.cvx-page[data-side="right"]::before { right: 0; }
+.cvx-page > * { position: relative; }
+.cvx-foot { position: absolute !important; bottom: 5mm; left: var(--side); right: var(--side); display: flex; justify-content: space-between; font-size: 0.8em; color: #71717a; }
+/* The corners of a drawn border are taken: only the number, in the middle. */
+.cvx-edge ~ .cvx-foot { justify-content: center; bottom: 10mm; }
+.cvx-edge ~ .cvx-foot span:first-child { display: none; }
+
+/* ---- the person */
+.cvx-head { display: flex; align-items: center; gap: 6mm; margin: 0 var(--side) 1.1em; }
+.cvx-who { flex: 1; min-width: 0; }
+.cvx h1 { font-size: 2.3em; line-height: 1.25; font-weight: 700; color: var(--c); }
+.cvx-headline { font-size: 1.15em !important; color: #3f3f46 !important; }
+.cvx-contact { display: flex; flex-wrap: wrap; gap: 0 1.4em; margin-top: 0.35em !important; color: #3f3f46 !important; font-size: 0.95em !important; }
+.cvx-photo { width: 25mm; height: 30mm; object-fit: cover; flex: none; border-radius: 1mm; display: block; }
+.cvx-kind { font-weight: 700 !important; color: var(--c) !important; font-size: 1.15em !important; }
+.cvx[data-head="line"] .cvx-head { border-bottom: 0.7mm solid var(--c); padding-bottom: 0.9em; }
+.cvx[data-head="center"] .cvx-head { text-align: center; border-bottom: 0.3mm solid var(--c); padding-bottom: 0.9em; }
+.cvx[data-head="center"] .cvx-contact { justify-content: center; }
+/* Centred names stay in the middle of the page with a photo beside them. */
+.cvx[data-head="center"] .cvx-head:has(.cvx-photo)::before { content: ""; width: 25mm; flex: none; }
+.cvx[data-head="band"] .cvx-head { margin: 0 0 1.4em; padding: 9mm var(--side) 8mm; background: var(--c); }
+.cvx[data-head="band"] .cvx-head :is(h1, p) { color: #fff !important; }
+.cvx[data-head="band"] .cvx-photo { border: 0.8mm solid #fff; }
+.cvx[data-head="split"] .cvx-head { align-items: flex-end; border-left: 1.6mm solid var(--c); padding-left: 4mm; }
+
+/* ---- headings */
+.cvx h2 { font-size: 1.12em; font-weight: 700; color: var(--c); line-height: 1.35; }
+.cvx[data-mark="rule"] h2 { border-bottom: 0.3mm solid color-mix(in srgb, var(--c) 45%, #fff); padding-bottom: 0.15em; }
+.cvx[data-mark="bar"] h2 { border-left: 1.1mm solid var(--c); padding-left: 0.55em; }
+.cvx[data-mark="box"] h2 { background: #ececee; color: #18181b; padding: 0.15em 0.6em; border-left: 1mm solid var(--c); }
+.cvx[data-mark="caps"] h2 { font-size: 1.04em; letter-spacing: 0.09em; text-transform: uppercase; border-bottom: 0.3mm solid #d4d4d8; padding-bottom: 0.15em; }
+/* Letters of Bangla are joined: spacing them out would break the line over them. */
+.cvx[data-mark="caps"]:lang(bn) h2 { letter-spacing: 0; }
+.cvx[data-mark="dot"] h2 { display: flex; align-items: center; gap: 0.6em; }
+.cvx[data-mark="dot"] h2::after { content: ""; flex: 1; height: 0.3mm; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #fff), transparent); }
+.cvx[data-mark="dot"] h2::before { content: ""; width: 0.5em; height: 0.5em; transform: rotate(45deg); background: var(--c); flex: none; }
+.cvx[data-mark="ribbon"] h2 { display: inline-block; background: var(--c); color: #fff; padding: 0.12em 0.9em 0.12em 0.7em; border-radius: 0 1em 1em 0; }
+
+/* ---- blocks: the space is above each one, so a page can drop it at its top */
+.cvx-b { display: block; }
+.cvx-b[data-up="part"] { padding-top: calc(1.15em * var(--gap)); }
+.cvx-b[data-up="entry"] { padding-top: calc(0.6em * var(--gap)); }
+.cvx-b[data-up="near"] { padding-top: calc(0.4em * var(--gap)); }
+.cvx-b[data-up="line"] { padding-top: calc(0.15em * var(--gap)); }
+.cvx-b[data-first] { padding-top: 0; }
+.cvx-row { display: flex; justify-content: space-between; gap: 1em; }
+.cvx-row > span { color: #52525b; white-space: nowrap; }
+.cvx-side .cvx-row { flex-direction: column; gap: 0; }
+.cvx-under { color: #3f3f46 !important; }
+.cvx-point { position: relative; padding-left: 1em !important; }
+.cvx-point::before { content: ""; position: absolute; left: 0.2em; top: 0.62em; width: 0.32em; height: 0.32em; border-radius: 50%; background: var(--c); }
+.cvx-chips { display: flex; flex-wrap: wrap; gap: 0.35em; }
+.cvx-chips span { border: 0.25mm solid color-mix(in srgb, var(--c) 45%, #fff); background: #fff; border-radius: 1em; padding: 0 0.7em; }
+.cvx-fact { display: grid; grid-template-columns: 11.5em 1fr; gap: 0.8em; }
+.cvx-fact dt { color: #52525b; }
+.cvx-side .cvx-fact { display: block; }
+.cvx-side .cvx-fact dt { font-size: 0.88em; }
+.cvx-tr { display: grid; grid-template-columns: 1.35fr 1.5fr 0.6fr 1fr; border: 0.25mm solid #a1a1aa; border-top: 0; }
+.cvx-tr > * { padding: 0.25em 0.55em; border-left: 0.25mm solid #a1a1aa; min-width: 0; }
+.cvx-tr > :first-child { border-left: 0; }
+.cvx-tr[data-top] { background: #f4f4f5; font-weight: 700; border-top: 0.25mm solid #a1a1aa; }
+.cvx .cvx-sign { display: flex; flex-direction: column; align-items: flex-end; padding-top: 12mm; }
+.cvx .cvx-sign span { width: 45mm; border-top: 0.3mm solid #18181b; text-align: center; padding-top: 0.2em; }
+.cvx-letter p { white-space: pre-wrap; }
+
+/* ---- drawn borders (marriage biodata) */
+.cvx-edge { position: absolute !important; inset: 6mm; pointer-events: none; color: var(--c); }
+.cvx-edge svg { position: absolute; width: 24mm; height: 24mm; }
+.cvx-edge svg:nth-of-type(2) { right: 0; transform: scaleX(-1); }
+.cvx-edge svg:nth-of-type(3) { bottom: 0; transform: scaleY(-1); }
+.cvx-edge svg:nth-of-type(4) { right: 0; bottom: 0; transform: scale(-1); }
+.cvx-edge[data-border="double"] { border: 1.1mm double var(--c); }
+.cvx-edge[data-border="corner"] { border: 0.3mm solid var(--c); }
+.cvx-edge[data-border="leaf"] { border: 0.3mm solid color-mix(in srgb, var(--c) 50%, #fff); border-radius: 4mm; }
+
+/* ---- on the screen only */
+.cvx-live [data-part] { cursor: pointer; }
+@media (hover: hover) { .cvx-live [data-part]:hover { background: color-mix(in srgb, var(--pager) 9%, transparent); outline: 1mm solid color-mix(in srgb, var(--pager) 9%, transparent); } }
+.cvx-live [data-part][data-now] { background: color-mix(in srgb, var(--pager) 12%, transparent); outline: 1mm solid color-mix(in srgb, var(--pager) 12%, transparent); }
+.cvx-live .cvx-head[data-part]:is(:hover, [data-now]) { outline-offset: -1mm; }
+.cvx[data-head="band"] .cvx-head[data-part]:is(:hover, [data-now]) { background: var(--c); }
+
+@media print {
+  #nd-print-root .cvx-page { break-after: page; break-inside: avoid; }
+  #nd-print-root .cvx-page:last-child { break-after: auto; }
+}
+/* Phones: the studio's own bar takes the place of the site's. */
+@media (max-width: 1023.98px) {
+  body:has([data-studio-bar]) [data-tabbar], body:has([data-studio-bar]) [data-disha-button] { display: none; }
+}

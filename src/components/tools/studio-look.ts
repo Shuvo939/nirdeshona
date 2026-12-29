@@ -1,4 +1,4 @@
-import { Banknote, Cake, CalcIcon, CalendarDays, CvStudioIcon, DailyIcon, FileImage, FileUser, GraduationCap, IdCard, ImageDown, Keyboard, LandPlot, LettersStudioIcon, MailOpen, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
+import { Banknote, Cake, CalcIcon, CalendarDays, CvStudioIcon, DailyIcon, FileImage, FileUser, GraduationCap, Heart, IdCard, ImageDown, Keyboard, LandPlot, LettersStudioIcon, Mail, MailOpen, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
 import type { StudioSlug, TaskId } from "@/lib/tools/studios";
 
 /** Each studio's own quiet colour and drawing. Client-safe: no tool code. */
@@ -15,6 +15,8 @@ export const STUDIO_LOOK: Record<StudioSlug, { icon: LucideIcon; tint: string }>
 
 export const TASK_ICON: Record<TaskId, LucideIcon> = {
   "cv/make": FileUser,
+  "cv/biodata": Heart,
+  "cv/cover-letter": Mail,
   "photo/resize": ImageDown,
   "photo/passport": IdCard,
   "photo/signature": PenLine,
