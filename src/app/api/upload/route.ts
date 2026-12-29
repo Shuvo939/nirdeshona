@@ -38,7 +38,10 @@ export async function POST(req: Request) {
   // Ad images and videos: owners only (they run the ads). Video goes nowhere else.
   const adImage = folder === "ads" && roleAtLeast(user.role, "super_admin") && (file.type.startsWith("image/") || file.type.startsWith("video/"));
   if (file.type.startsWith("video/") && !adImage) return json({ error: "bad_type" }, 400);
-  if (!isAvatar && !blogWriter && !adImage && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
+  // Fonts for quote pictures: admins, that one folder, and nothing else in it.
+  const font = folder === "quote-fonts" && kind === "public" && roleAtLeast(user.role, "admin") && file.type.startsWith("font/");
+  if (file.type.startsWith("font/") && !font) return json({ error: "bad_type" }, 400);
+  if (!isAvatar && !blogWriter && !adImage && !font && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
     return json({ error: "forbidden" }, 403);
   // Writers upload images only (no PDFs or documents).
   if (blogWriter && !roleAtLeast(user.role, "editor") && !file.type.startsWith("image/")) return json({ error: "bad_type" }, 400);

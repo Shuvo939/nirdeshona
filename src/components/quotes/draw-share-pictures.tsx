@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { keepSharePictures } from "@/app/actions/quotes";
 import type { MissingPicture } from "@/lib/quotes/share-picture";
+import { firstDesign } from "@/lib/quotes/studio/rules";
 
-import { PICTURE_COLORS, quotePicture, type PictureColor } from "./quote-image";
+import { designBlob } from "./studio/draw";
 
 const NOTE = { bn: "প্রচলিত, উৎস নিশ্চিত নয়", en: "Widely repeated, source not certain" };
 
@@ -19,11 +20,10 @@ export function DrawSharePictures({ items, show }: { items: MissingPicture[]; sh
     started.current = true;
     void (async () => {
       const kept: { id: string; key: string; mark: string }[] = [];
-      const colors = Object.keys(PICTURE_COLORS) as PictureColor[];
       for (const q of items) {
-        // The same quote always gets the same colour; neighbours in a feed differ.
-        const color = colors[parseInt(q.id.slice(0, 4), 16) % colors.length];
-        const blob = await quotePicture({ ...q, note: q.unsure ? NOTE[q.locale === "en" ? "en" : "bn"] : null }, { design: "grid", size: "wide", color, font: "hind" }, "image/jpeg").catch(() => null);
+        // The look made for its topic: the same quote always gets the same one, neighbours in a feed differ.
+        const look = firstDesign(q.topic, parseInt(q.id.slice(0, 4), 16), {}, "wide");
+        const blob = await designBlob({ ...q, note: q.unsure ? NOTE[q.locale === "en" ? "en" : "bn"] : null }, look, "image/jpeg").catch(() => null);
         if (!blob) break;
         const form = new FormData();
         form.set("file", new File([blob], "quote.jpg", { type: "image/jpeg" }));

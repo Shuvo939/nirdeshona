@@ -26,6 +26,9 @@ export const ALLOWED_TYPES: Record<string, { maxBytes: number; ext: string; imag
   "application/pdf": { maxBytes: 25 * 1024 * 1024, ext: "pdf", image: false },
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { maxBytes: 25 * 1024 * 1024, ext: "docx", image: false },
   "application/msword": { maxBytes: 25 * 1024 * 1024, ext: "doc", image: false },
+  // Fonts: only for quote pictures (the upload route allows them in "quote-fonts", admins only).
+  "font/woff2": { maxBytes: 2 * 1024 * 1024, ext: "woff2", image: false },
+  "font/ttf": { maxBytes: 2 * 1024 * 1024, ext: "ttf", image: false },
   // Video: only for ads (the upload route allows it in the "ads" folder, owners only).
   "video/mp4": { maxBytes: 30 * 1024 * 1024, ext: "mp4", image: false },
   "video/webm": { maxBytes: 30 * 1024 * 1024, ext: "webm", image: false },
@@ -64,6 +67,10 @@ export function sniffMatches(mime: string, head: Uint8Array): boolean {
       return starts(0x50, 0x4b, 0x03, 0x04);
     case "application/msword":
       return starts(0xd0, 0xcf, 0x11, 0xe0);
+    case "font/woff2":
+      return starts(0x77, 0x4f, 0x46, 0x32);
+    case "font/ttf":
+      return starts(0x00, 0x01, 0x00, 0x00) || starts(0x4f, 0x54, 0x54, 0x4f);
     case "video/mp4":
       return head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70;
     case "video/webm":

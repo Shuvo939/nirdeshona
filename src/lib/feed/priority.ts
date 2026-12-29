@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { feedPriority, feedUses } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { forget, memo } from "@/lib/memo";
+import { isLook } from "@/lib/quotes/studio/catalog";
 
 import { clamp, moved, tally, USE_KEPT_DAYS, type Use, type UseKind } from "./priority-rules";
 
@@ -43,6 +44,8 @@ export async function recordUses(p: Person, uses: UseIn[]): Promise<number> {
   const ids = [...new Set(uses.map((u) => u.item))];
   if (!ids.length) return 0;
   const known = new Set((await db.select({ id: feedPriority.itemId }).from(feedPriority).where(inArray(feedPriority.itemId, ids))).map((r) => r.id));
+  // Looks of quote pictures are counted too, for the admin; they have no priority of their own.
+  for (const id of ids) if (isLook(id)) known.add(id);
   const who = await whoOn([...known], p);
   const rows = new Map<string, typeof feedUses.$inferInsert>();
   for (const u of uses) {

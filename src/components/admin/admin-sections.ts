@@ -1,4 +1,5 @@
 import {
+  ImagePlus,
   Activity,
   Bot,
   BellRing,
@@ -128,8 +129,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/quotes/authors", label: "Authors", icon: UserRoundSearch, need: "editor", keywords: "quotes writers photo লেখক" },
       { href: "/quotes/daily", label: "Quote of the day", icon: CalendarHeart, need: "editor", keywords: "quotes plan আজকের বাণী" },
       { href: "/quotes/tags", label: "Tags", icon: FolderTree, need: "editor", keywords: "quotes hidden search" },
-      { href: "/quotes/import", label: "Import", icon: FileText, need: "editor", keywords: "quotes csv file" },
-      { href: "/quotes/repeats", label: "Repeats", icon: Copy, need: "editor", keywords: "quotes duplicates same" },
+      { href: "/quotes/fonts", label: "Picture studio", icon: ImagePlus, need: "editor", keywords: "quotes fonts templates backgrounds licence used ছবি ফন্ট" },
+      { href: "/quotes/import", label: "Import & repeats", icon: FileText, need: "editor", keywords: "quotes csv file repeats duplicates same", also: ["/quotes/repeats"] },
       { href: "/quotes/numbers", label: "Numbers & order", icon: ChartNoAxesColumn, need: "editor", keywords: "quotes statistics likes shares priority rising falling unused" },
     ],
   },
