@@ -9,6 +9,7 @@ import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, Download, Eye, 
 import { PdfDocument } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
+import { takeFiles } from "@/lib/browser/draft";
 import { useHistory } from "@/lib/browser/history";
 import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
@@ -25,9 +26,9 @@ import { cn } from "@/lib/utils";
 import { AiHelp, AskProvider, type Ask } from "./ai-help";
 import { DesignPanel } from "./design";
 import { docName, FilesSheet, versionName } from "./files";
-import { fill, iconBtn, softBtn } from "./parts";
+import { fill, iconBtn, softBtn } from "../base/parts";
 import { Fit, usePages } from "./sheet";
-import { WritePanel } from "./write";
+import { photoUrl, WritePanel } from "./write";
 
 const PATH = { cv: taskPath("cv/make"), biodata: taskPath("cv/biodata"), letter: taskPath("cv/cover-letter") } as const;
 /** The preview's page size is the page's: no margins of the printer's own. */
@@ -202,6 +203,13 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
       gone = true;
     };
   }, [kind, locale, known, me]);
+  // A photo made in the Photo Studio comes along.
+  const setRef = useRef(work.set);
+  useEffect(() => {
+    if (!loaded || kind === "letter") return;
+    const [photo] = takeFiles("image/");
+    if (photo) photoUrl(photo).then((u) => setRef.current((d) => ({ ...d, person: { ...d.person, photo: u } })), () => {});
+  }, [loaded, kind]);
   useEffect(() => {
     if (!loaded || last.current.saved === doc) return;
     setStatus("saving");

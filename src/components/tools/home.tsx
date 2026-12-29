@@ -22,7 +22,7 @@ import { STUDIO_LOOK, TASK_ICON } from "./studio-look";
 export type HomeTask = Findable & { id: TaskId; studio: StudioSlug; label: string; href: string; takes?: FileKind };
 export type HomeStudio = { slug: StudioSlug; name: string; text: string; href: string };
 
-const kindOf = (f: File): FileKind | null => (f.type.startsWith("image/") ? "image" : f.type === "application/pdf" || /\.pdf$/i.test(f.name) ? "pdf" : null);
+const kindOf = (f: File): FileKind | null => (f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name) ? "image" : f.type === "application/pdf" || /\.pdf$/i.test(f.name) ? "pdf" : null);
 const h2 = "mb-2.5 flex items-center gap-2 text-lg font-bold";
 
 /** The tools' home: say or drop what you have, then what is under way, one's own tools, the studios and what most people use. */

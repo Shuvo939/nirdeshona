@@ -10,7 +10,7 @@ import { COLORS, templateOf, templatesFor } from "@/lib/tools/cv/templates";
 import { sample } from "@/lib/tools/cv/words";
 import { cn } from "@/lib/utils";
 
-import { fill } from "./parts";
+import { fill } from "../base/parts";
 import { FirstPage, Fit, FONT } from "./sheet";
 import type { Change } from "./write";
 

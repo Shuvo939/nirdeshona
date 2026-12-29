@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import type { Lang } from "@/lib/tools/cv/model";
 
-import { Area, Field, Input, softBtn } from "./parts";
+import { Area, Field, Input, softBtn } from "../base/parts";
 
 /** What is asked of the AI, and where the words go when the person takes them. */
 export type Ask = { job: "polish"; about: string; headline: string; text: string; lang: Lang; apply: (text: string) => void } | { job: "letter"; cv: string; post: string; company: string; lang: Lang; apply: (text: string) => void };

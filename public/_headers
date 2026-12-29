@@ -31,3 +31,7 @@
 /vendor/ocr/*
   ! Cache-Control
   Cache-Control: public, max-age=2592000
+# The Photo Studio (scripts/photo/build.mjs): 28 MB of model and runtime, wanted again and again, renewed in the background.
+/vendor/photo/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

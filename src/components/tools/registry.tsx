@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { cvText } from "@/lib/i18n/cv-studio";
 import type { Dict } from "@/lib/i18n/dict";
+import { photoText } from "@/lib/i18n/photo-studio";
 import type { ToolSlug } from "@/lib/tools/slugs";
 
 import { AgeCalculator } from "./age-calculator";
@@ -15,7 +16,8 @@ import { ImageToPdf } from "./image-to-pdf";
 import { LandConverter } from "./land-converter";
 import { LetterMaker } from "./letter-maker";
 import { PercentCalculator } from "./percent-calculator";
-import { PhotoResizer } from "./photo-resizer";
+import { ManyPhotos } from "./photo/many-photos";
+import { PhotoStudio } from "./photo/photo-studio";
 import { QrGenerator } from "./qr-generator";
 import { Stopwatches } from "./stopwatch";
 import { TypingPractice } from "./typing";
@@ -29,7 +31,12 @@ const RENDER: Record<ToolSlug, Render> = {
   "word-counter": (l, t) => <WordCounter locale={l} t={t} />,
   "stopwatch-timer": (l, t) => <Stopwatches locale={l} t={t} />,
   "typing-practice": (l, t) => <TypingPractice locale={l} t={t} />,
-  "photo-resizer": (l, t, start) => <PhotoResizer locale={l} t={t} start={start} key={start} />,
+  "photo-resizer": (l, _, start) =>
+    start === "many" || start === "convert" ? (
+      <ManyPhotos start={start} locale={l} T={photoText(l)} key={start} />
+    ) : (
+      <PhotoStudio job={start === "passport" || start === "signature" || start === "background" ? start : "resize"} locale={l} T={photoText(l)} key={start ?? "resize"} />
+    ),
   "cv-maker": (l, _, start) => <CvStudio kind={start === "biodata" || start === "letter" ? start : "cv"} locale={l} T={cvText(l)} key={start ?? "cv"} />,
   "letter-maker": (l, t) => <LetterMaker locale={l} t={t} />,
   "age-calculator": (l, t) => <AgeCalculator locale={l} t={t} />,

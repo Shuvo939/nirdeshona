@@ -46,3 +46,18 @@ export function Area({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaEle
 }
 
 export const fill = (s: string, values: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
+
+/** One of a few, side by side. */
+export const chip = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border px-3.5 text-sm font-medium transition hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background lg:min-h-9";
+
+export function Slider({ label, value, range, step = 1, rest = 0, shown, onChange, reset }: { label: string; value: number; range: readonly [number, number]; step?: number; /** Where it stands when nothing is changed. */ rest?: number; shown: string; onChange: (n: number) => void; reset: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 flex min-h-8 items-center gap-2 text-sm font-semibold">
+        {label} <span className="font-normal tabular-nums text-muted-foreground">{shown}</span>
+        {value !== rest && <button type="button" onClick={() => onChange(rest)} className="ml-auto h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground">{reset}</button>}
+      </span>
+      <input type="range" min={range[0]} max={range[1]} step={step} value={value} aria-valuetext={shown} onChange={(e) => onChange(+e.target.value)} className="h-8 w-full accent-foreground" />
+    </label>
+  );
+}

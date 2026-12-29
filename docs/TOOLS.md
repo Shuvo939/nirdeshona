@@ -8,8 +8,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 0 | The CV example no longer wipes the person's own writing (`cv-sample`, #446) | live |
 | 1 | Structure and home (`tools-home`): `/tools/<studio>/<task>`, the shared header, own sidebar, a home that takes a sentence or a file, 301s, saved work and favourites carried over | live (#464); a studio not rebuilt yet opens the old tool |
 | 2a | CV Studio (`cv-studio`): CV, marriage biodata, cover letter; 12 + 3 + 3 templates, live A4 pages, PDF, Word, versions, advice | live (#465) |
-| 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | built, `cv-account` |
-| 3 | Photo Studio | to do |
+| 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | live (#466) |
+| 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | built, `photo-studio` |
 | 4 | PDF Studio | to do |
 | 5 | Letters, then the application pack | to do |
 | 6 | Results | to do |
@@ -37,7 +37,7 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 ## Decisions and why
 
 **Phase 1** (`lib/tools/studios.ts` is the one list: studios, tasks, words people type, old addresses)
-- A task is listed only once it works. So Photo now has size, passport and signature, not yet background or many at once. A new task is one line in `studios.ts` and its words in `lib/i18n/studios.ts`; menu, search, sitemap and home follow.
+- A task is listed only once it works. A new task is one line in `studios.ts` and its words in `lib/i18n/studios.ts`; menu, search, sitemap and home follow.
 - A studio with one task opens straight on it: a page with a single card would be a needless stop.
 - The header of a computer shows four studios (CV, Photo, PDF, Letters: the job application), because eight names don't fit; the sidebar has all eight, a phone's row too.
 - Search (`lib/tools/find.ts`) works on the device: words as written, by sound (one consonant skeleton for Bangla and Banglish), one slip forgiven. No AI, no server. The site's own search uses the same finder.
@@ -73,6 +73,34 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 | AI help | yes, 4 credits; numbers and Latin names the person did not write are stopped | yes | paid | not checked |
 
 **Where we are behind:** number of templates, one-tap PDF, reading an existing CV file. The table comes from their pages and reviews; we did not make accounts there and try them.
+
+**Phase 3: Photo Studio** (`lib/tools/photo/` the sums, `lib/browser/photo-desk.ts` the canvas, `components/tools/photo/` the screen, `scripts/photo/` the worker and models)
+- One screen for four jobs (size, passport, signature, background); they differ in what they open with. Many photos and changing the format share a second screen. The photo stays open when one goes from job to job, and for a day on the device.
+- **The frame stands still, the photo moves behind it** (`view.ts`): drag, pinch, wheel, arrow keys. So the file always has exactly the size chosen. With "Only make it smaller in KB" the frame itself is cut by its handles.
+- **KB:** the best quality that fits is searched for by making the file (`bestUnder`). 1 KB counts as 1000 bytes, so a file passes a form that counts either way. Where a form asks for a least weight, the file is padded in a comment block.
+- **Background on the device:** MODNet (Apache 2.0) with ONNX Runtime (MIT), in a worker, one thread, about 16 MB over the network the first time and only when asked for. The 8-bit model cut holes in clothes and 384 px broke hair, so it is the 16-bit one at 512. Pieces standing free of the person are dropped (`onlyPeople`); what touches the person (a flag at the elbow) is for the brush.
+- **Face:** a small detector (MIT) finds the box, the preset says how big and how high the head should stand. It only moves and scales the whole photo. Nothing here changes a face or the colour of skin.
+- **Sizes with a source** (`presets.ts`): the office's own page and the day it was read are shown under the choice. Passport 40×50 mm and stamp 20×25 mm have no office behind them and say "usual size".
+- **HEIC:** libheif (LGPL) as its own unchanged file with its licence beside it, loaded only for such a photo.
+- The print sheet leaves 4 mm at the edge and 2 mm between photos, so 4R holds four of 40×50 mm, not the six of a borderless lab print.
+- A photo is worked on at no more than 3600 pixels on its long side, so a cheap phone does not run out of memory.
+- `npm install` is needed after pulling: `onnxruntime-web` and `libheif-js` are new and `scripts/photo/build.mjs` runs before dev and build.
+
+| | Nirdeshona | [remove.bg](https://remove.bg/pricing), free | [iLoveIMG](https://iloveimg.com/pricing), free | [cutout.pro passport](https://www.cutout.pro/learn/?p=2565), free |
+|---|---|---|---|---|
+| Background removed at full size | yes, up to 3600 px | no: 0.25 megapixel, more costs credits | yes, few at a time | not clear |
+| Quality on hard hair, many kinds of things | people only, good | **best, any object** | reviews differ | not checked |
+| Exact KB | yes | no mention found | no mention found | no mention found |
+| Bangladeshi job, signature and visa sizes with source | yes | no mention found | no mention found | not checked |
+| Print sheet | A4, 4R, 3R; PDF and JPG, free | no mention found | no mention found | 4×6, may need credits |
+| Signature cleaned | yes | not its job | not its job | not checked |
+| Many at once | 50 | not free | 30 (its table isn't clearly labelled) | not checked |
+| HEIC | yes | not checked | a review says yes | not checked |
+| Photo stays on the device | yes | no | no | not checked |
+
+**Where we are behind:** backgrounds of things that aren't people, a background that touches the person, many backgrounds at once, enlarging a small photo. From their pages and reviews, not from trying them.
+
+**Checked:** six public-domain portraits (hijab, long hair, suit); a real HEIC photo; a 20-megapixel, 6.9 MB photo enlarged from a smaller one (a real 10 MB phone photo is still to be tried); at a quarter of this PC's speed that photo opened in 6 s and its background was gone after 17 s; saved files opened again and measured; the sheet's PDF drawn and looked at. **Not checked:** a real cheap phone, an iPhone, Safari, paper out of a real printer, a screen reader.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.
