@@ -27,7 +27,7 @@ type BlockKind =
   /** The points to remember, as a checklist card. */
   | { t: "keys"; title?: string; items: string[] }
   /** A formula or rule in a box, with what each part means. */
-  | { t: "formula"; title: string; expr: string; parts?: [string, string][]; md?: string }
+  | { t: "formula"; /** Words, not maths: a long one breaks into lines instead of sliding. */ wrap?: boolean; title: string; expr: string; parts?: [string, string][]; md?: string }
   /** A process as connected steps (left to right on computers, top to bottom on phones). */
   | { t: "flow"; title?: string; steps: { title: string; md?: string }[]; /** Under each step: what happens there, in plain words. */ why?: string[] }
   /** The same idea seen several ways, one tab each. */

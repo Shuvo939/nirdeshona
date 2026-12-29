@@ -22,8 +22,8 @@ continues from the first step that is not done.
 | 8b | Every AI tool inside Disha (new request, 28 Dec) | done |
 | 8a+ | Exams page: tab card, sorts of paper, load on scroll (new request, 28 Dec) | done |
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | done, live (#445) |
-| 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) live (#471); part 2 (registry) live (#472); part 3 (answers on the CDN, found in the browser) live (#473); 4b (store filled beforehand) live (#474): after the first 200 Shuvo decides; 5 in `disha-5` |
-| 8g | Course "HSC English 2nd Paper" (`docs/ENGLISH2.md`) | to do, next: phases 0–4, module 5 shown first |
+| 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) live (#471); part 2 (registry) live (#472); part 3 (answers on the CDN, found in the browser) live (#473); 4b (store filled beforehand) live (#474): after the first 200 Shuvo decides; 5 live (#475, with #476) |
+| 8g | Course "HSC English 2nd Paper" (`docs/ENGLISH2.md`) | phase 0 live (#477); module 5 made, waits for Shuvo's yes |
 | 9 | One's own AI | to do |
 | 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |
 | 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |

@@ -1,0 +1,32 @@
+"use client";
+
+import { AppList, AppRow } from "@/components/course-kit/app-list";
+import { useCourseMe } from "@/components/course-kit/me";
+import type { SetRow } from "@/lib/eng2/sets";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+
+const LEVEL = { bn: ["", "সহজ", "মাঝারি", "বোর্ড মান"], en: ["", "Easy", "Medium", "Board level"] };
+
+/** The sets of one question, each with the learner's best result. */
+export function SetList({ rows, base, locale, each }: { rows: SetRow[]; base: string; locale: Locale; each: number }) {
+  const { me } = useCourseMe();
+  return (
+    <AppList cols ordered>
+      {rows.map((s) => {
+        const got = me?.lessons[s.key];
+        const full = got && got.best === got.total;
+        return (
+          <AppRow
+            key={s.slug}
+            href={`${base}/tests/${s.slug}`}
+            lead={<span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums", full ? "bg-success text-background" : "bg-muted")}>{locale === "bn" ? s.no : Number(s.slug.slice(-2))}</span>}
+            title={<span lang="en">{s.title}</span>}
+            sub={LEVEL[locale][s.level]}
+            trail={got ? <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold tabular-nums text-success">{formatNumber(got.best * each, locale)}/{formatNumber(got.total * each, locale)}</span> : null}
+          />
+        );
+      })}
+    </AppList>
+  );
+}

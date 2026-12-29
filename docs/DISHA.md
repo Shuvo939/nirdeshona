@@ -10,7 +10,7 @@ Update this table after every part.
 | 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | live (#472) |
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | live (#473); searches of guests still ask the server |
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
-| 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | built, `disha-5`: 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
+| 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
 | 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | to do |
 | 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | to do |

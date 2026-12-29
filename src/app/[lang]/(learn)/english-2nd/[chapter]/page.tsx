@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { KitUnit } from "@/components/course-kit/pages/unit";
+import { SetList } from "@/components/eng2/set-list";
 import { unitBySlug, writtenUnits } from "@/lib/course-kit/content";
 import { kitMeta } from "@/lib/course-kit/meta";
 import { ENG2 } from "@/lib/eng2/kit";
+import { itemOfModule, setRows } from "@/lib/eng2/sets";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
+import { href } from "@/lib/utils";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
@@ -21,5 +24,6 @@ export default async function ModulePage({ params }: PageProps<"/[lang]/english-
   const { lang, chapter } = await params;
   const c = unitBySlug(ENG2, chapter);
   if (!isLocale(lang) || !c?.lessons.length) notFound();
-  return <KitUnit course={ENG2} unit={c} lang={lang} />;
+  const item = itemOfModule(c.n);
+  return <KitUnit course={ENG2} unit={c} lang={lang} tests={item ? <SetList rows={setRows(item)} base={href(lang, ENG2.kit.path)} locale={lang} each={item.each} /> : undefined} />;
 }

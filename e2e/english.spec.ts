@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+
+import { authFile } from "./global-setup";
+
+/* HSC English 2nd Paper: a module's lesson, the verb lab, and a set that is marked on the server. */
+test("a set is marked by rules, and its answers are not in the page", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/verbs-01");
+  const html = await page.content();
+  expect(html).toContain("Rahima");
+  expect(html).not.toContain("has been keeping");
+  const gaps = page.locator("form input");
+  await expect(gaps).toHaveCount(10);
+  const write = ["gets", "washing", "prepare", "to start", "ride", "broke", "reached", "is", "has kept", "wastes"];
+  // Typed only once React is listening (the counter follows).
+  await expect(async () => {
+    await gaps.first().fill("");
+    await gaps.first().fill(write[0]);
+    await expect(page.getByText("১/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  for (const [i, w] of write.entries()) await gaps.nth(i).fill(w);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৪.৫/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("যে নিয়মগুলো আবার দেখবে")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Simple past/ })).toHaveAttribute("href", /past-and-past-perfect/);
+  await page.getByRole("button", { name: "আবার দাও" }).click();
+  await expect(gaps).toHaveCount(10);
+});
+
+test("the verb lab works out a passive and says when there is none", async ({ page }) => {
+  await page.goto("/bn/english-2nd/lab/verb");
+  await page.getByRole("button", { name: "It", exact: true }).click();
+  await page.getByRole("button", { name: "Simple past", exact: true }).click();
+  await page.getByRole("button", { name: "Passive", exact: true }).click();
+  await expect(page.getByText("It was written yesterday.").first()).toBeVisible();
+  await page.getByRole("button", { name: "go", exact: true }).click();
+  await expect(page.getByText(/তাই passive হয় না/)).toBeVisible();
+});
+
+test("a wrong answer in a lesson gives its rule", async ({ page }) => {
+  await page.goto("/bn/english-2nd/right-form-of-verbs/base-form");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Base form");
+  const input = page.locator("input[style]").first();
+  const check = page.getByRole("button", { name: "যাচাই করো" }).first();
+  await expect(async () => {
+    await input.fill("left");
+    await expect(check).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await check.click();
+  await expect(page.getByText(/এটি perfect নয়/)).toBeVisible();
+});
+
+test.describe("a signed-in learner", () => {
+  test.use({ storageState: authFile("student") });
+  test("keeps the result of a set, shown in the list; the browser cannot save one itself", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/bn/english-2nd/tests/verbs-02");
+    const gaps = page.locator("form input");
+    await expect(async () => {
+      await gaps.first().fill("");
+      await gaps.first().fill("runs");
+      await expect(page.getByText("১/১০")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    await gaps.nth(1).fill("has been");
+    await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+    await expect(page.getByText("ফল তোমার অগ্রগতিতে রাখা হয়েছে")).toBeVisible({ timeout: 45_000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: "e2e/shots/eng2-result-360.png", fullPage: true });
+    const forged = await page.evaluate(() => fetch("/api/course/eng2/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson: "set5/verbs-03", score: 10, total: 10 }) }).then((r) => r.status));
+    expect(forged).toBe(404);
+    await page.goto("/bn/english-2nd/tests");
+    await expect(page.getByRole("link", { name: /A Tea Stall/ })).toContainText("/৫");
+  });
+});

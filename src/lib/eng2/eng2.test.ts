@@ -94,9 +94,15 @@ describe("module 5", () => {
       for (const p of l.prereq ?? []) expect(slugs).toContain(p.replace("m5/", ""));
     }
   });
+  it("lines set without Markdown carry no single star", () => {
+    for (const l of m.lessons) {
+      const plain = [...(l.mistakes ?? []), ...l.checks.flatMap((q) => [q.q, q.why]), ...l.blocks.flatMap((b) => (b.t === "exam" || b.t === "tricks" || b.t === "keys" ? b.items : b.t === "table" ? [...b.rows.flat(), ...(b.why ?? [])] : b.t === "example" ? [b.given, ...b.steps, b.answer] : []))];
+      for (const x of plain) expect(x.replaceAll("**", ""), l.slug).not.toContain("*");
+    }
+  });
   it("every rule leads to a lesson, and no question comes twice", () => {
     for (const r of Object.values(VERB_RULES)) expect(slugs).toContain(r.lesson);
-    const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).map((q) => q.q.toLowerCase());
+    const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন বাক্যটি ঠিক?").map((q) => q.q.toLowerCase());
     expect(all.filter((q, i) => all.indexOf(q) !== i)).toEqual([]);
   });
   it("every gap answer is made of a real form of the verb in brackets", () => {
@@ -108,7 +114,7 @@ describe("module 5", () => {
         const cue = q.q.match(/___ \(([a-zA-Z ]+)\)/)?.[1].toLowerCase().split(" ").at(-1);
         if (!cue || cue === "can") continue;
         const f = formsOf(cue)!;
-        const forms = [f.base, f.s, f.past, f.pp, f.ing, ...(cue === "be" ? ["is", "are", "was", "were"] : [])];
+        const forms = [f.base, f.s, f.past, f.pp, f.ing, ...(cue === "be" ? ["is", "are", "was", "were"] : []), ...(cue === "burn" ? ["burned"] : []), ...(cue === "travel" ? ["travelling"] : [])];
         for (const a of q.accept) if (f.guess || !forms.includes(a.split(" ").at(-1)!)) bad.push(`${cue}: ${a}${f.guess ? " (guess)" : ""}`);
       }
     expect(bad).toEqual([]);

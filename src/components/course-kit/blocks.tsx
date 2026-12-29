@@ -205,7 +205,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide opacity-70">
                   <Sigma className="size-4" /> {b.title}
                 </p>
-                <p className="mt-2 nd-scroll-thin overflow-x-auto whitespace-nowrap py-1 text-xl font-semibold sm:text-2xl"><M>{b.expr}</M></p>
+                <p className={cn("mt-2 py-1 font-semibold", b.wrap ? "text-lg leading-relaxed sm:text-xl" : "nd-scroll-thin overflow-x-auto whitespace-nowrap text-xl sm:text-2xl")}><M>{b.expr}</M></p>
                 {b.parts && (
                   <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                     {b.parts.map(([k, v]) => (
@@ -216,7 +216,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     ))}
                   </dl>
                 )}
-                {b.md && <div className="mt-3 [&_*]:text-background">{md(b.md, "opacity-90")}</div>}
+                {b.md && <div className="mt-3 [&_*]:!text-background">{md(b.md, "opacity-90")}</div>}
               </div>
             );
           case "flow":

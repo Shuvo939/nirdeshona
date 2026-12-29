@@ -99,7 +99,14 @@ export function VerbLab(props: Partial<S>) {
         {f && s.mode === "tense" && (
           <>
             <Seg title="Subject" value={s.subject} onChange={(subject) => set({ subject })} options={SUBJECTS.map((x) => [x, x] as const)} />
-            <Seg title="Tense" value={s.tense} onChange={(tense) => set({ tense })} options={TENSES.map((x) => [x, T[x].name] as const)} />
+            <div>
+              <span className={label}>Tense</span>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tense">
+                {TENSES.map((x) => (
+                  <button key={x} type="button" aria-pressed={x === s.tense} onClick={() => set({ tense: x })} className={chip(x === s.tense)}>{T[x].name}</button>
+                ))}
+              </div>
+            </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
               <Seg title="বাক্যের ধরন" value={s.shape} onChange={(shape) => set({ shape })} options={[["yes", "হ্যাঁ-বোধক"], ["no", "না-বোধক"], ["ask", "প্রশ্ন"]] as const} />
               <Seg title="Voice" value={s.passive ? "p" : "a"} onChange={(x) => set({ passive: x === "p" })} options={[["a", "Active"], ["p", "Passive"]] as const} />
