@@ -118,6 +118,9 @@ test.describe("signed in", () => {
     await expect(log.locator("[data-disha-step]")).toBeVisible();
     await page.getByRole("button", { name: "থামান" }).tap();
     await expect(box(page)).toHaveValue("e2e থামানোর প্রশ্ন");
+    // Stopping is not sending.
+    await page.waitForTimeout(500);
+    await expect(log.locator("[data-disha-step]")).toHaveCount(0);
 
     await page.unroute("**/api/help/agent");
     const sent = await teacher(page, 0, true);

@@ -888,12 +888,13 @@ export function DishaChat({
                   onText={(t) => setText(voiceBase.current ? `${voiceBase.current} ${t}` : t)}
                   onError={(code) => setNote(!code ? null : code === "not-allowed" || code === "service-not-allowed" ? L.voiceDenied : code === "no-speech" ? L.voiceNoSpeech : L.voiceFailed)}
                 />
+                {/* Two buttons, not one that changes: turned into "submit" while it is being pressed, Stop would send the question again. */}
                 {busy ? (
-                  <button type="button" onClick={() => waiting.current?.abort()} aria-label={T.stop} title={T.stop} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95">
+                  <button key="stop" type="button" onClick={() => waiting.current?.abort()} aria-label={T.stop} title={T.stop} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95">
                     <Square className="size-4 fill-current" />
                   </button>
                 ) : (
-                  <button type="submit" disabled={listed || !chatId || (!text.trim() && !photo && !ctx?.code)} aria-label={L.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-30">
+                  <button key="send" type="submit" disabled={listed || !chatId || (!text.trim() && !photo && !ctx?.code)} aria-label={L.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-30">
                     <ArrowUp className="size-5" />
                   </button>
                 )}
