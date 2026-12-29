@@ -24,10 +24,16 @@ for (const kit of Object.keys(SOURCES))
 // The site's own words are in the code: if they aren't found, the search is broken and proves nothing.
 const own = [...needles({ bn: getDict("bn"), en: getDict("en") })].slice(0, 400);
 let bad = false;
+// A lab has a few short rules of its own, written in its code, that a lesson says in the same words. Counted apart, and never many.
+const written = globSync("src/**/*.{ts,tsx}").filter((f) => !/[\\/]content[\\/]|\.test\.tsx?$/.test(f));
+const labs = new Set(found(written.map((f) => readFileSync(f, "utf8")).join("\n"), texts));
+console.log(`[lessons] ${labs.size} sentences are also written in the site's own code (labs): ${[...labs].map((s) => s.slice(0, 60)).join(" | ")}`);
+if (labs.size > 20) bad = true;
 const look = (name: string, code: string) => {
-  const hits = found(code, texts);
+  const all = found(code, texts);
+  const hits = all.filter((t) => !labs.has(t));
   const control = found(code, own).length;
-  console.log(`[lessons] ${name}: ${(code.length / 1e6).toFixed(1)} M characters, ${hits.length} of ${texts.size} course texts (${files} files), ${control} of ${own.length} words of the site`);
+  console.log(`[lessons] ${name}: ${(code.length / 1e6).toFixed(1)} M characters, ${hits.length} of ${texts.size} course texts (${files} files; ${all.length - hits.length} more are the labs' own), ${control} of ${own.length} words of the site`);
   for (const h of hits.slice(0, 20)) console.log(`   ${h.slice(0, 140)}`);
   if (hits.length) bad = true;
   return control;
