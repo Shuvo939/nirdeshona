@@ -49,7 +49,7 @@ export const prefixes: Lesson = {
   minutes: 11,
   level: 1,
   prereq: ["m11/same-and-opposite"],
-  objectives: ["prefix দিয়ে antonym বানাতে পারবে", "im-, il-, ir- কখন বসে, জানবে", "prefix-এর মতো দেখতে শব্দে ঠকবে না"],
+  objectives: ["un-, in-, dis- দিয়ে adjective ও verb-এর antonym বানাতে পারবে", "im-, il-, ir- কখন বসে, জানবে", "prefix-এর মতো দেখতে শব্দে ঠকবে না"],
   blocks: [
     { t: "figure", fig: "word-blocks", caption: "সামনে ছোট একটি টুকরো, অর্থ উল্টো", props: { rows: [{ a: "un", b: "happy", to: "unhappy", bn: "অসুখী" }, { a: "in", b: "complete", to: "incomplete", bn: "অসম্পূর্ণ" }, { a: "dis", b: "obey", to: "disobey", bn: "অমান্য করা" }, { a: "im", b: "possible", to: "impossible", bn: "অসম্ভব" }] } },
     { t: "table", caption: "কোন prefix কোথায়", rows: [["Prefix", "কোথায় বসে", "উদাহরণ"], ["un-", "সবচেয়ে বেশি", "unfair, unknown, unsafe"], ["in-", "অনেক adjective", "inactive, incorrect"], ["im-", "p বা m-এর আগে", "impolite, immoral"], ["il-", "l-এর আগে", "illegal, illiterate"], ["ir-", "r-এর আগে", "irregular, irresponsible"], ["dis-", "verb ও noun-এও", "dislike, dishonest"]], why: ["চেনা, ছোট adjective।", "একটু ভারী শব্দ।", "উচ্চারণ সহজ হয়।", "in- বদলে il-।", "in- বদলে ir-।", "verb উল্টাতে dis-।"] },
