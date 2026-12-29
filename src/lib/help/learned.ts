@@ -4,7 +4,7 @@ import { and, arrayOverlaps, eq, getTableColumns, gt, inArray, isNotNull, isNull
 
 import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
-import { articles, courseLessons, dishaWorking, sathiAnswers } from "@/lib/db/schema";
+import { articles, contentIndex, courseLessons, dishaWorking, sathiAnswers } from "@/lib/db/schema";
 import { forget, memo } from "@/lib/memo";
 import { nudgeDisha } from "@/lib/registry/nudge";
 
@@ -223,13 +223,16 @@ export async function basisUpkeep(ictText: (key: string) => string | null): Prom
     )
     .returning({ id: sathiAnswers.id });
   let n = changed.length;
-  const refs = await db.execute<{ ref: string }>(sql`select distinct b ref from ${sathiAnswers}, unnest(${sathiAnswers.basis}) b where (b like 'ict:%' or b like 'lesson:%') and ${ai}`);
+  const refs = await db.execute<{ ref: string }>(sql`select distinct b ref from ${sathiAnswers}, unnest(${sathiAnswers.basis}) b where (b like 'ict:%' or b like 'lesson:%' or b like 'content:%') and ${ai}`);
   const ids = [...refs].flatMap(({ ref }) => (ref.startsWith("lesson:") ? [ref.slice(7).split("@")[0]!] : []));
   const bodies = new Map(ids.length ? (await db.select({ id: courseLessons.id, body: courseLessons.body }).from(courseLessons).where(inArray(courseLessons.id, ids))).map((l) => [l.id, l.body]) : []);
+  // Answers made beforehand from our own texts (lib/help/fill): "content:<kind>:<id>@<mark>".
+  const made = [...refs].flatMap(({ ref }) => (ref.startsWith("content:") ? [ref.split("@")[0]!.split(":")[2]!] : []));
+  const marks = new Map(made.length ? (await db.select({ kind: contentIndex.kind, ref: contentIndex.ref, hash: contentIndex.hash }).from(contentIndex).where(and(inArray(contentIndex.ref, made), eq(contentIndex.access, "all")))).map((c) => [`content:${c.kind}:${c.ref}`, c.hash.slice(0, 8)]) : []);
   for (const { ref } of refs) {
     const bare = ref.split("@")[0]!;
-    const text = bare.startsWith("ict:") ? ictText(bare.slice(4)) : (bodies.get(bare.slice(7)) ?? null);
-    const now = text === null ? null : markedRef(bare, text);
+    const text = bare.startsWith("ict:") ? ictText(bare.slice(4)) : (bare.startsWith("lesson:") ? (bodies.get(bare.slice(7)) ?? null) : null);
+    const now = marks.has(bare) ? `${bare}@${marks.get(bare)}` : text === null ? null : markedRef(bare, text);
     if (now === ref) continue;
     const rows = await db
       .update(sathiAnswers)

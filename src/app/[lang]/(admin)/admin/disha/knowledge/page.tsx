@@ -38,6 +38,9 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
             <Link href={`${base}/site`} className={btnGhost}>
               What Disha knows
             </Link>
+            <Link href={`${base}/filled`} className={btnGhost}>
+              Filled beforehand
+            </Link>
             <Link href={`${base}/similar`} className={btnGhost}>
               Similar questions
             </Link>
@@ -115,6 +118,7 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
                   {r.human ? " · to a person" : ""}
                   {r.expiresAt ? ` · until ${formatDate(r.expiresAt, "en")}` : ""} · {r.answers[0]}
                 </p>
+                {r.note && status === "pending" && <p className="text-xs text-danger">{r.note}</p>}
               </td>
               <td className="px-4 py-3 tabular-nums">{n(r.answers.length)}</td>
               <td className="px-4 py-3 tabular-nums">{n(r.uses)}</td>

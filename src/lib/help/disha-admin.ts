@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
 import { aiCalls, dishaReplies, sathiAnswers } from "@/lib/db/schema";
 
+import { groupQuestions } from "./learned";
+
 /* The admin's numbers about Disha (disha_replies: counts without who asked), and the lists behind them. */
 
 /** Where an answer came from, in the admin's words. */
@@ -64,7 +66,7 @@ export async function dishaCost(days: number, now = Date.now()): Promise<number>
   const rows = await db
     .select({ model: aiCalls.model, i: sql<number>`coalesce(sum(${aiCalls.inputTokens}), 0)::float`, o: sql<number>`coalesce(sum(${aiCalls.outputTokens}), 0)::float` })
     .from(aiCalls)
-    .where(and(gte(aiCalls.createdAt, new Date(now - days * DAY)), inArray(aiCalls.feature, ["support", "chat", "study", "tutor", "disha-check"]), eq(aiCalls.payer, "platform")))
+    .where(and(gte(aiCalls.createdAt, new Date(now - days * DAY)), inArray(aiCalls.feature, ["support", "chat", "study", "tutor", "disha-check", "disha-fill", "disha-fill-check", "disha-fill-sample"]), eq(aiCalls.payer, "platform")))
     .groupBy(aiCalls.model);
   return rows.reduce((a, r) => a + estimateCost(r.model, r.i, r.o), 0);
 }
@@ -97,6 +99,18 @@ export async function dishaStore(now = Date.now()) {
   const count = calls.reduce((a, c) => a + c.n, 0);
   // What one AI answer costs on average, times the answers that needed none.
   return { ...r!, ...checks!, saved: count ? (cost / count) * r!.given : null, top };
+}
+
+/** What only the AI teacher could answer, for credits, most asked first: worth an answer of our own. */
+export async function offeredQuestions(limit: number, now = Date.now()) {
+  const rows = await db
+    .select({ query: dishaReplies.query, locale: dishaReplies.locale, n: sql<number>`count(*)::int`, last: sql<Date>`max(${dishaReplies.createdAt})` })
+    .from(dishaReplies)
+    .where(and(gte(dishaReplies.createdAt, new Date(now - 7 * DAY)), eq(dishaReplies.source, "offer"), isNotNull(dishaReplies.query)))
+    .groupBy(dishaReplies.query, dishaReplies.locale)
+    .orderBy(desc(sql`count(*)`))
+    .limit(200);
+  return groupQuestions(rows.map((r) => ({ query: r.query!, locale: r.locale, n: r.n, last: new Date(r.last) }))).slice(0, limit);
 }
 
 const PER = 50;

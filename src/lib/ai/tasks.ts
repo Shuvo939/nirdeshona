@@ -35,6 +35,10 @@ export const TASKS = {
   chat: { label: "Disha: everyday talk and general knowledge", after: "What Disha can say without AI", chain: [G], timeoutMs: 20_000, maxInputChars: 12_000, maxOutputTokens: 2000, allowed: ["gemini", "workers-ai"], tested: true },
   study: { label: "Disha: a study answer from our own texts, free", after: "The offer to use credits", chain: [W, G], timeoutMs: 15_000, maxInputChars: 20_000, maxOutputTokens: 2000, allowed: ["workers-ai", "gemini"] },
   "disha-check": gemini("Second check of a kept Disha answer", "Only the very same question gets it", 20_000, 700),
+  "disha-fill": gemini("Disha: answers made beforehand", "The next run", 60_000, 12_000),
+  // Checked by a stronger model than the one that wrote it.
+  "disha-fill-check": { ...gemini("Disha: checking them", "They wait", 60_000, 12_000), chain: [{ provider: "gemini", model: "gemini-3.8-flash" }] },
+  "disha-fill-sample": { ...gemini("Disha: checking 20 of each batch again", "They wait", 60_000, 12_000), chain: [{ provider: "gemini", model: "gemini-4-neon" }] },
   translation: { label: "Comment translation", after: "The comment as it was written", chain: [W, G], timeoutMs: 20_000, maxInputChars: 40_000, maxOutputTokens: 6000, allowed: ["workers-ai", "gemini"], tested: true },
   moderation_text: { label: "Safety check of public writing", after: "The word rules decide", chain: [SAFE], timeoutMs: 6000, maxInputChars: 8000, maxOutputTokens: 60, allowed: ["workers-ai"] },
   moderation_image: { label: "Safety check of pictures", after: "People's reports decide", chain: [SAFE], timeoutMs: 6000, maxInputChars: 20_000_000, maxOutputTokens: 60, allowed: ["workers-ai"] },
@@ -59,7 +63,7 @@ export const isTask = (f: string | undefined): f is TaskId => !!f && Object.hasO
 
 /** Suggestions for the owner; any well-formed name is accepted after a try. */
 export const KNOWN_MODELS: Record<TaskProvider, string[]> = {
-  gemini: ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"],
+  gemini: ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-neon"],
   "workers-ai": [GPT_OSS, "@cf/openai/gpt-oss-120b", SAFETY_MODEL],
 };
 const NAME: Record<TaskProvider, RegExp> = { gemini: /^gemini-[a-z0-9.-]{3,60}$/, "workers-ai": /^@cf\/[a-z0-9-]+\/[a-z0-9.-]{3,80}$/ };

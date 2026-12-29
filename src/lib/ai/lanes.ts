@@ -7,7 +7,7 @@ export const LANES = { live: 0, front: 1, practice: 2, back: 3 } as const;
 export type Lane = keyof typeof LANES;
 
 /** Work the owner or an editor starts, that nobody is waiting for on a page. */
-export const BACK_JOBS = ["qgen", "article-translation", "disha-draft", "autopilot", "ai-test", "explain"] as const;
+export const BACK_JOBS = ["qgen", "article-translation", "disha-draft", "disha-fill", "disha-fill-check", "disha-fill-sample", "autopilot", "ai-test", "explain"] as const;
 
 export const laneOf = (feature: string | undefined): Lane => (feature === "grading" ? "live" : (BACK_JOBS as readonly string[]).includes(feature ?? "") ? "back" : "front");
 

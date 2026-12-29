@@ -1,15 +1,19 @@
 /*
  * List prices of the AI models, in one place (US$ per million tokens; thinking tokens count as output).
- * Checked 27 December 2026 on the vendors' price pages. Update the date with the numbers.
+ * Checked 29 December 2026 on the vendors' price pages. Update the date with the numbers.
  * An estimate, not the bill. Pure, so it is unit-tested.
  */
-export const PRICES_CHECKED = "2026-12-27";
+export const PRICES_CHECKED = "2026-12-29";
 
 const PRICES: { match: RegExp; inPerM: number; outPerM: number }[] = [
   { match: /gemini-2\.5-flash-lite/i, inPerM: 0.1, outPerM: 0.4 },
   { match: /gemini-3\.1-flash-lite/i, inPerM: 0.25, outPerM: 1.5 },
   // The "latest" alias may serve the newest Flash-Lite: priced as that one.
   { match: /gemini.*flash-lite/i, inPerM: 0.3, outPerM: 2.5 },
+  // Half of this until 31 December 2026.
+  { match: /gemini-(3\.8-flash|4-hydrogen|helium)/i, inPerM: 1.5, outPerM: 7.5 },
+  { match: /gemini-4-neon/i, inPerM: 3, outPerM: 15 },
+  { match: /gemini-4-carbon/i, inPerM: 4, outPerM: 20 },
   { match: /gemini.*flash/i, inPerM: 0.3, outPerM: 2.5 },
   { match: /deepseek/i, inPerM: 0.28, outPerM: 0.42 },
   { match: /gpt-oss-120b/i, inPerM: 0.15, outPerM: 0.6 },
