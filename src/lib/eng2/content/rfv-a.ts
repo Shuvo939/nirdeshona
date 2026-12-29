@@ -66,7 +66,7 @@ export const presentSignals: Lesson = {
     { t: "compare", left: { title: "Continuous হয় না", md: "know, like, love, want, need, believe, belong, own: *I **know** him now.*" }, right: { title: "Continuous হয়", md: "run, eat, write, build, grow: *I **am writing** now.*" }, why: ["এগুলো মনের বা থাকার অবস্থা। now থাকলেও simple present।", "এগুলো চোখে দেখা যায় এমন কাজ।"] },
     { t: "q", q: fill("This land ___ (belong) to my uncle now.", "belongs", "belong একটি অবস্থার verb, তাই now থাকলেও is belonging হয় না।") },
     { t: "lab", lab: "verb", props: { mode: "tense", verb: "play", subject: "He", tense: "present" }, caption: "Subject বদলাও, s আসে আর যায়" },
-    { t: "exam", items: ["অনুচ্ছেদ কোনো বিষয়ের বর্ণনা হলে (early rising, tea stall, traffic jam) প্রথম দুটি ফাঁক প্রায়ই simple present।", "একই অনুচ্ছেদে হঠাৎ now, day by day বা yesterday এলে tense বদলায়। ওই শব্দেই ফাঁদ থাকে।"] },
+    { t: "exam", items: ["অনুচ্ছেদ কোনো বিষয়ের বর্ণনা হলে (early rising, tea stall, traffic jam) প্রথম ফাঁকগুলোতে সাধারণত simple present।", "একই অনুচ্ছেদে হঠাৎ now, day by day বা yesterday এলে tense বদলায়। ওই শব্দেই ফাঁদ থাকে।"] },
     { t: "tricks", items: ["always, never দেখলে আগে simple present ভাবো।", "if / when-এর অংশে will লিখতে গেলে থামো।", "s একটিই: does থাকলে verb-এ আর s নেই।"] },
     { t: "memory", md: "**\"does s খেয়ে ফেলে\"**: does এলে verb আর s পায় না।" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["অভ্যাস ও সত্য: V1 বা V1 + s", "এখন চলছে: am / is / are + V-ing", "সামনে: will + base", "if, when, until-এর পরে will নয়, present"] },

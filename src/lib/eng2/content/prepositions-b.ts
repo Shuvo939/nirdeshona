@@ -136,7 +136,7 @@ export const nounsAndPhrases: Lesson = {
     fill("Learn the poem ___ heart.", "by", "by heart: মুখস্থ।"),
     fill("There has been a sharp rise ___ the price of onions.", "in", "rise in, fall in, increase in।"),
     fill("The doctor was ___ duty that night.", "on", "on duty: দায়িত্বে।"),
-    { kind: "match", q: "অর্থ মেলাও।", pairs: [["on purpose", "ইচ্ছা করে"], ["by chance", "হঠাৎ"], ["at risk", "ঝুঁকিতে"], ["under repair", "মেরামত চলছে"]], why: "প্রতিটি বাঁধা শব্দগুচ্ছ, আলাদা করে ভাঙা যায় না।" },
+    { kind: "match", q: "phrase-গুলোর অর্থ মেলাও।", pairs: [["on purpose", "ইচ্ছা করে"], ["by chance", "হঠাৎ"], ["at risk", "ঝুঁকিতে"], ["under repair", "মেরামত চলছে"]], why: "প্রতিটি বাঁধা শব্দগুচ্ছ, আলাদা করে ভাঙা যায় না।" },
     { kind: "tf", q: "\"despite of\" লেখা ঠিক।", a: false, why: "despite একাই যথেষ্ট। of লাগে in spite of-এ।" },
   ],
 };
@@ -182,6 +182,6 @@ export const oneWordMany: Lesson = {
     fill("The orphan was brought ___ by his grandmother.", "up", "bring up: লালন-পালন করা।"),
     fill("You should not part ___ your land for so little money.", "with", "জিনিস ছেড়ে দেওয়া: part with।"),
     { q: "\"They called ___ the strike after the talks.\" অর্থ: ধর্মঘট বাতিল করল।", options: ["for", "on", "off", "in"], a: 2, why: "call off: বাতিল করা। call for: দাবি করা।" },
-    { kind: "match", q: "অর্থ মেলাও।", pairs: [["put up with", "সহ্য করা"], ["carry on", "চালিয়ে যাওয়া"], ["give in", "হার মানা"], ["break into", "জোর করে ঢোকা"]], why: "phrasal verb-এর অর্থ আলাদা শব্দ দেখে বোঝা যায় না, পুরোটা একসাথে শেখো।" },
+    { kind: "match", q: "phrasal verb-গুলোর অর্থ মেলাও।", pairs: [["put up with", "সহ্য করা"], ["carry on", "চালিয়ে যাওয়া"], ["give in", "হার মানা"], ["break into", "জোর করে ঢোকা"]], why: "phrasal verb-এর অর্থ আলাদা শব্দ দেখে বোঝা যায় না, পুরোটা একসাথে শেখো।" },
   ],
 };
