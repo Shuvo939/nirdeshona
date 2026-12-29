@@ -17,6 +17,8 @@ export const FEED_EVENTS = [
   "comment",
   "save",
   "share",
+  "copy",
+  "picture", // made a picture of a quote
   "hide",
   "unhide",
   "more", // "show more like this"
@@ -70,6 +72,9 @@ export function weightsFor(type: FeedEvent, ms = 0): W {
       return { topic: 4, author: 3, kind: 0.8 };
     case "save":
       return { topic: 4, author: 2.5, kind: 0.6 };
+    case "picture":
+      return { topic: 5, author: 3, kind: 0.6 };
+    case "copy":
     case "share":
       return { topic: 4, author: 2, kind: 0.6 };
     case "hide":

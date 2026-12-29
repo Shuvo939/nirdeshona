@@ -130,7 +130,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/quotes/tags", label: "Tags", icon: FolderTree, need: "editor", keywords: "quotes hidden search" },
       { href: "/quotes/import", label: "Import", icon: FileText, need: "editor", keywords: "quotes csv file" },
       { href: "/quotes/repeats", label: "Repeats", icon: Copy, need: "editor", keywords: "quotes duplicates same" },
-      { href: "/quotes/numbers", label: "Numbers", icon: ChartNoAxesColumn, need: "editor", keywords: "quotes statistics likes shares" },
+      { href: "/quotes/numbers", label: "Numbers & order", icon: ChartNoAxesColumn, need: "editor", keywords: "quotes statistics likes shares priority rising falling unused" },
     ],
   },
   {

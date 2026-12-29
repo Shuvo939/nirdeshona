@@ -11,7 +11,7 @@ const Body = z.object({
   /** Quotes already on the page. */
   skip: z.array(z.uuid()).max(1500).default([]),
   /** A visitor's history as their browser keeps it; a member's comes from the database. */
-  signals: z.object({ read: weights.optional(), seen: weights.optional(), cats: weights.optional(), authors: weights.optional(), less: weights.optional() }).default({}),
+  signals: z.object({ read: weights.optional(), seen: weights.optional(), seenAt: weights.optional(), cats: weights.optional(), authors: weights.optional(), less: weights.optional() }).default({}),
 });
 
 /** The next quotes for this reader. Personal, so never cached. */

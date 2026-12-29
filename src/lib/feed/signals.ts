@@ -57,7 +57,7 @@ export function feedSignal(e: Signal, post?: Post) {
     if (e.type === "impression") feedHistory.seen(who.id);
     else if (e.type === "open" || e.type === "read") feedHistory.read(who, e.type === "read" ? 1.5 : 1);
     else if (e.type === "dwell" && (e.ms ?? 0) >= 3500) feedHistory.tune(who.cat, (e.ms ?? 0) >= 12_000 ? 1 : 0.4);
-    else if (e.type === "like" || e.type === "comment" || e.type === "save" || e.type === "share") feedHistory.engaged(who);
+    else if (e.type === "like" || e.type === "comment" || e.type === "save" || e.type === "share" || e.type === "copy" || e.type === "picture") feedHistory.engaged(who);
     else if (e.type === "more") feedHistory.tune(who.cat, 4);
   }
   if (e.type === "not_topic") feedHistory.tune(e.topic, -6);
@@ -68,7 +68,7 @@ export function feedSignal(e: Signal, post?: Post) {
   // One "dwell" per card is enough; a big batch goes at once.
   queue.push(e);
   if (queue.length >= 40) flush();
-  else if (timer === undefined) timer = window.setTimeout(flush, 4000);
+  else if (timer === undefined && e.type !== "impression") timer = window.setTimeout(flush, 4000);
 }
 
 /**
@@ -102,22 +102,28 @@ export function searchSignal(q: string) {
  * Time a card spends in view (at least half on screen, the page visible): reported as one "dwell"
  * when it leaves the screen, and any tap on a link inside it as "open". Returns a cleanup.
  */
-export function watchCard(el: HTMLElement, post: Post): () => void {
+export function watchCard(el: HTMLElement, post: Post | null, on: { shown?: () => void; stay?: (ms: number) => void } = {}): () => void {
   if (typeof IntersectionObserver === "undefined") return () => {};
   let since = 0;
   let total = 0;
+  let look: number | undefined;
   const stop = () => {
     if (since) total += performance.now() - since;
     since = 0;
   };
   const report = () => {
     stop();
-    if (total >= 3500) feedSignal({ type: "dwell", item: post.id, ms: Math.round(total) }, post);
+    window.clearTimeout(look);
+    if (total >= 3500 && post) feedSignal({ type: "dwell", item: post.id, ms: Math.round(total) }, post);
+    if (total >= 3500) on.stay?.(total);
     total = 0;
   };
   const io = new IntersectionObserver(
     ([x]) => {
-      if (x?.isIntersecting && document.visibilityState === "visible") since = performance.now();
+      if (x?.isIntersecting && document.visibilityState === "visible") {
+        since = performance.now();
+        if (on.shown) look = window.setTimeout(on.shown, 1000);
+      }
       else report();
     },
     { threshold: 0.5 },
@@ -126,7 +132,7 @@ export function watchCard(el: HTMLElement, post: Post): () => void {
   const vis = () => (document.visibilityState === "visible" ? undefined : report());
   const click = (ev: MouseEvent) => {
     const a = (ev.target as Element | null)?.closest?.("a[href]");
-    if (a && el.contains(a)) feedSignal({ type: "open", item: post.id }, post);
+    if (post && a && el.contains(a)) feedSignal({ type: "open", item: post.id }, post);
   };
   document.addEventListener("visibilitychange", vis);
   el.addEventListener("click", click);

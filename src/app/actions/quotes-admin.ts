@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { setPriority } from "@/lib/feed/priority";
 import { changeQuotes, decideSource, mergeAuthors, mergeQuotes, planDay, planImport, runImport, saveAuthor, saveTag, unplanDay, type Planned, type QuoteChange } from "@/lib/quotes/admin";
 
 /* The quotes' admin pages (/admin/quotes/*). Editors and above; every change is logged. */
@@ -111,6 +112,17 @@ export async function decideQuoteSource(_: ActionState, form: FormData): Promise
   await logActivity(me.id, keep ? "quote.source.unsure" : "quote.source.checked", { type: "quote", id });
   refresh();
   return { ok: true };
+}
+
+const Place = z.union([z.object({ start: z.number().int().min(1).max(100) }), z.object({ pin: z.enum(["top", "bottom"]).nullable() })]);
+/** Where a quote stands: another starting priority, or always first / last. */
+export async function quotePriorityAction(id: string, change: z.infer<typeof Place>): Promise<boolean> {
+  const me = await actionUser("editor");
+  const c = Place.safeParse(change);
+  if (!Id.safeParse(id).success || !c.success || !(await setPriority("quote", id, c.data))) return false;
+  await logActivity(me.id, "quote.priority", { type: "quote", id }, c.data);
+  refresh();
+  return true;
 }
 
 const Change = z.union([z.object({ to: z.enum(["published", "draft", "archived"]) }), z.object({ topic: Id.nullable() }), z.object({ bin: z.boolean() })]);

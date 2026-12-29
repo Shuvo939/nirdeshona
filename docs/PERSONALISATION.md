@@ -16,6 +16,27 @@ Shuvo's command, word for word, then "Done when" for each part and the state. A 
 | 11c | Our own adverts and Pro messages | to do |
 | 12+ | Admin page for it (with step 12) | to do |
 
+## Priority: one rule for every section
+
+`lib/feed/priority-rules.ts` (pure) and `lib/feed/priority.ts` (tables `feed_priority`, `feed_uses`). Order for one reader =
+priority (1–100) × their interest (`lib/blog/rank.ts`, field `lift`) × what the date and hour ask for (`lib/feed/season.ts`).
+A section joins by giving its items a start with reasons, naming its uses below, and adding its prefix in `priority.ts` and `/api/feed/use`.
+
+- Use is measured against the people an item was shown to and against the section's usual; one person is one voice (their strongest act);
+  it fades by half in 45 days; an item new to people gets a small lift until 20 have met it.
+- `feed_uses.who` is a keyed hash of person and item together: it counts people and can't be read as anybody's history. So quiet things (faith, politics) count too, while no reader's interests learn from them.
+- The browser sends one batch when the reader leaves the page. With `prefs.learn` off nothing is sent or stored. Sums are made once a night.
+
+| Section | Says most → least | Against it | Step |
+|---|---|---|---|
+| Quotes | picture, share, copy, save, like, stayed to read | "fewer like this", shown 3+ times without any act | live with 8d part 6 |
+| Posts | share, save, comment, reaction, read to the end | hide, "less like this", passed over | 11b |
+| Exams | finished, started, saved, tried again | opened and left at once | 11b |
+| Courses | enrolled, lesson done, opened again | opened and left at once | 11b |
+| Groups | joined and posted, joined, read | left the group, "not interested" | 11b |
+| Tools | result downloaded or copied, came back | opened and left without a result | 11b |
+| Disha's suggestions | tapped and stayed, "helpful" | "not helpful", passed over | 11b |
+
 ## The command
 
 নতুন কাজ যোগ হচ্ছে: পুরো সাইটে পার্সোনালাইজেশন। এটা আলাদা একটা লক্ষ্য, কিন্তু আগের কোনো কাজ বাদ যাবে না বা পেছাবে না।

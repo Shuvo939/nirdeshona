@@ -49,7 +49,7 @@ export default async function AuthorPage({ params }: PageProps<"/[lang]/quotes/a
   const { lang, slug } = await params;
   const { locale, a, name, bio, life } = await load(lang, slug);
   const L = getDict(locale).quotes;
-  const [first, topics] = await Promise.all([browseQuotes({ locale, sort: "latest", author: slug, limit: PAGE + 1 }), quoteTopics(locale)]);
+  const [first, topics] = await Promise.all([browseQuotes({ locale, sort: "popular", author: slug, limit: PAGE + 1 }), quoteTopics(locale)]);
   const other = locale === "en" ? a.nameBn : a.nameEn;
   return (
     <QuotesFrame locale={locale}>

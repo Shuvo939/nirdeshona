@@ -21,10 +21,10 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
   await requireRole(lang, "editor");
   const s = await searchParams;
   const q = sp(s, "q");
-  const [status, source, language, topic, sent] = [sp(s, "status"), sp(s, "source"), sp(s, "language"), sp(s, "topic"), sp(s, "sent")];
+  const [status, source, language, topic, sent, order] = [sp(s, "status"), sp(s, "source"), sp(s, "language"), sp(s, "topic"), sp(s, "sent"), sp(s, "order")];
   const page = pageOf(s);
   const [{ rows, total }, n, sections, tags, authors] = await Promise.all([
-    quoteList({ q, status, source, lang: language, topic, sent: !!sent }, page),
+    quoteList({ q, status, source, lang: language, topic, sent: !!sent, order }, page),
     quoteStatusCounts(),
     sectionsWithCategories(),
     quoteTagNames("en"),
@@ -33,7 +33,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
   const cats = sections.find((x) => x.slug === "quotes")?.categories ?? [];
   const topics = cats.map((c) => ({ id: c.id, nameEn: c.nameEn }));
   const base = `/${lang}/admin/quotes`;
-  const tab = (to: string | undefined, label: string, n: number) => ({ href: qs(base, { q, status: to, source, language, topic, sent }), label, count: n, active: (status ?? "") === (to ?? "") });
+  const tab = (to: string | undefined, label: string, n: number) => ({ href: qs(base, { q, status: to, source, language, topic, sent, order }), label, count: n, active: (status ?? "") === (to ?? "") });
   return (
     <QuoteDesk choices={{ topics, tags, authors: [...new Set(authors.map((a) => a.author))] }}>
       <AdminHeader
@@ -75,13 +75,18 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
           <option value="bn">Bangla</option>
           <option value="en">English</option>
         </FilterSelect>
+        <FilterSelect name="order" value={order} label="Order">
+          <option value="">Newest first</option>
+          <option value="best">Highest priority</option>
+          <option value="last">Lowest priority</option>
+        </FilterSelect>
         <FilterCheck name="sent" on={!!sent}>
           From members
         </FilterCheck>
       </FilterBar>
       <div>
         <QuoteList rows={rows} status={status} lang={lang} topics={topics} L={getDict("en").today} />
-        <Pager page={page} total={total} per={PER} hrefFor={(p) => qs(base, { q, status, source, language, topic, sent, page: p })} />
+        <Pager page={page} total={total} per={PER} hrefFor={(p) => qs(base, { q, status, source, language, topic, sent, order, page: p })} />
         <SharePictures show />
       </div>
     </QuoteDesk>

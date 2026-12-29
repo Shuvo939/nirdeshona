@@ -28,11 +28,14 @@ const SORTS: { key: Sort; Icon: typeof Sparkles }[] = [
   { key: "random", Icon: Dices },
 ];
 
+/** How every list but the home starts: the ones people use most. */
+const FIRST: Sort = "popular";
+
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 /**
  * The quotes list with search, topic, author and order. The server renders the first batch
- * (latest, page topic); everything after that loads from /api/quotes and the address bar follows.
+ * (the most used, page topic); everything after that loads from /api/quotes and the address bar follows.
  *
  * The home opens on "For you". The page is the same for everyone and kept, with the day's mix in it: a
  * member sees grey cards until their own list is here, a visitor reads the mix, and once this browser
@@ -52,7 +55,7 @@ export function QuotesExplorer({
   labels,
 }: {
   locale: Locale;
-  /** The home starts with the day's mix, the other lists with the newest. */
+  /** The home starts with the day's mix, the other lists with the most used. */
   home?: boolean;
   /** The seed the server mixed the first batch with. */
   seed: string;
@@ -66,7 +69,7 @@ export function QuotesExplorer({
   of?: string;
   labels: QuoteLabels;
 }) {
-  const [f, setF] = useState<Filters>({ sort: home ? "foryou" : "latest", cat: initialCat, author: null, tag: null, lang: null, q: "" });
+  const [f, setF] = useState<Filters>({ sort: home ? "foryou" : FIRST, cat: initialCat, author: null, tag: null, lang: null, q: "" });
   const fRef = useRef(f);
   const [typed, setTyped] = useState("");
   /** Phones: the search field stands where the topics were; the rest of the filters are in a sheet. */
@@ -89,14 +92,14 @@ export function QuotesExplorer({
 
   const paramsFor = useCallback(
     (next: Filters) => {
-      const p: Record<string, string> = { sort: next.sort === "foryou" ? "random" : next.sort };
+      const p: Record<string, string> = { sort: next.sort === "foryou" ? "mix" : next.sort };
       const who = of ?? next.author;
       if (next.cat) p.cat = next.cat;
       if (who) p.author = who;
       if (next.tag) p.tag = next.tag;
       if (next.lang) p.lang = next.lang;
       if (next.q) p.q = next.q;
-      if (p.sort === "random") p.seed = seed.current;
+      if (p.sort === "random" || p.sort === "mix") p.seed = seed.current;
       return p;
     },
     [of],
@@ -144,9 +147,9 @@ export function QuotesExplorer({
     (patch: Partial<Filters>, opts: { scroll?: boolean } = {}) => {
       const next = { ...fRef.current, ...patch };
       const narrowed = !!(next.cat || next.author || next.tag || next.lang || next.q);
-      // "For you" is over every quote: inside a filter the newest come first, and it is back once they are gone.
-      if (next.sort === "foryou" && narrowed) next.sort = "latest";
-      else if (home && !narrowed && !patch.sort && next.sort === "latest") next.sort = "foryou";
+      // "For you" is over every quote: inside a filter the most used come first, and it is back once they are gone.
+      if (next.sort === "foryou" && narrowed) next.sort = FIRST;
+      else if (home && !narrowed && !patch.sort && next.sort === FIRST) next.sort = "foryou";
       fRef.current = next;
       setF(next);
       if (patch.sort === "random" || next.sort === "foryou") seed.current = newSeed();
@@ -160,7 +163,7 @@ export function QuotesExplorer({
       if (next.tag) u.searchParams.set("tag", next.tag);
       if (next.lang) u.searchParams.set("lang", next.lang);
       if (next.q) u.searchParams.set("q", next.q);
-      if (next.sort !== "latest" && !start) u.searchParams.set("sort", next.sort);
+      if (next.sort !== FIRST && !start) u.searchParams.set("sort", next.sort);
       window.history.replaceState(window.history.state, "", u);
       void load(next, []);
       if (opts.scroll && top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -194,8 +197,8 @@ export function QuotesExplorer({
     const tag = s.get("tag")?.slice(0, 40) || null;
     const lang = (["bn", "en"] as const).find((x) => x === s.get("lang")) ?? null;
     const q = s.get("q")?.slice(0, 80) || "";
-    const sort = (["latest", "popular", "random"] as const).find((x) => x === s.get("sort")) ?? "latest";
-    if (home || author || tag || lang || q || sort !== "latest") {
+    const sort = (["latest", "popular", "random"] as const).find((x) => x === s.get("sort")) ?? FIRST;
+    if (home || author || tag || lang || q || sort !== FIRST) {
       queueMicrotask(() => {
         setTyped(q);
         apply({ author, tag, lang, q, sort });
@@ -233,7 +236,7 @@ export function QuotesExplorer({
 
   const sorts = SORTS.filter((x) => x.key !== "foryou" || home);
   /** Something in the sheet differs from the page as it opens. */
-  const picked = f.sort !== (home && !f.cat && !f.q ? "foryou" : "latest") || !!f.author || !!f.lang;
+  const picked = f.sort !== (home && !f.cat && !f.q ? "foryou" : FIRST) || !!f.author || !!f.lang;
   const round = "relative grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground/80 transition hover:bg-muted";
   const openFull = () => setFull({ items, at: 0, next: (have) => page(f, have) });
   const field = (
@@ -293,7 +296,7 @@ export function QuotesExplorer({
         </div>
         <Overlay open={sheet} onClose={() => setSheet(false)} side="bottom" hideFrom="lg" title={labels.filter} closeLabel={labels.close} bodyClassName="flex flex-col gap-5 p-4" footer={
           <div className="flex gap-2">
-            <button type="button" disabled={!picked} onClick={() => apply({ sort: home ? "foryou" : "latest", author: null, lang: null }, { scroll: true })} className="h-11 flex-1 rounded-full border border-border text-sm font-semibold disabled:opacity-45">
+            <button type="button" disabled={!picked} onClick={() => apply({ sort: home ? "foryou" : FIRST, author: null, lang: null }, { scroll: true })} className="h-11 flex-1 rounded-full border border-border text-sm font-semibold disabled:opacity-45">
               {labels.clear}
             </button>
             <button type="button" onClick={() => setSheet(false)} className="h-11 flex-1 rounded-full bg-primary text-sm font-semibold text-primary-foreground">

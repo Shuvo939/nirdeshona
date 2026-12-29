@@ -58,3 +58,45 @@ export const feedMemoryTrash = pgTable(
   },
   (t) => [index().on(t.clearedAt)],
 );
+
+/**
+ * How good a thing is for people here, 1–100 (lib/feed/priority.ts): a starting number with its reasons, moved
+ * every night by what readers did with it. Items are named as in the feed ("s:<quote id>").
+ */
+export const feedPriority = pgTable(
+  "feed_priority",
+  {
+    itemId: text().primaryKey(),
+    /** "quote" now; posts, exams, courses, groups and tools use the same table. */
+    section: text().notNull(),
+    start: integer().notNull(),
+    /** Why the start is what it is: rule → points. */
+    reasons: jsonb().$type<Record<string, number>>().notNull().default({}),
+    /** Staff chose the start themselves: the rules leave it alone. */
+    byStaff: boolean().notNull().default(false),
+    /** Staff: always first, or always last. */
+    pin: text().$type<"top" | "bottom">(),
+    score: real().notNull(),
+    /** People it was shown to and what they did, faded with time; what the score was moved by. */
+    people: real().notNull().default(0),
+    used: jsonb().$type<Record<string, number>>().notNull().default({}),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.section, t.score)],
+);
+
+/**
+ * One person did one kind of thing with one item, once. `who` is a keyed hash of the person AND the item, so
+ * two rows of one person can't be put together: it counts people, it is no memory of anybody.
+ */
+export const feedUses = pgTable(
+  "feed_uses",
+  {
+    itemId: text().notNull(),
+    who: text().notNull(),
+    kind: text().notNull(),
+    n: integer().notNull().default(1),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.who, t.kind] }), index().on(t.at)],
+);

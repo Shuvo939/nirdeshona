@@ -12,6 +12,7 @@ import { db } from "@/lib/db";
 import { trashItem } from "@/lib/trash";
 import { QUOTE_PAGES } from "@/components/social/nav";
 import { authorFor } from "@/lib/quotes/link";
+import { quoteStarts } from "@/lib/quotes/starts";
 import { articles, categories, documents, media, quotes, quoteTags, sections } from "@/lib/db/schema";
 import { markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
 import { refreshNextScheduled } from "@/lib/content/schedule";
@@ -374,6 +375,7 @@ export async function saveQuote(_p: ActionState, form: FormData): Promise<Action
     await db.update(quotes).set({ ...values, ...(!same && { shareImage: null }), ...(values.sourceState === "checked" && was?.state !== "checked" && { checkedAt: new Date(), checkedBy: user.id }) }).where(eq(quotes.id, id));
   }
   else [{ id }] = await db.insert(quotes).values({ ...values, ...(values.sourceState === "checked" && { checkedAt: new Date(), checkedBy: user.id }) }).returning({ id: quotes.id });
+  await quoteStarts(db, [id!]);
   await logActivity(user.id, given ? "quote.update" : "quote.create", { type: "quote", id: id! }, { author: values.author });
   refresh();
   return { ok: true, id: id! };

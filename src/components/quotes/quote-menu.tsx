@@ -65,7 +65,7 @@ export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteV
               close();
               openLogin(loginHref);
             })}
-            {item(<Copy className="size-5" />, L.copyText, () => void copy(`“${q.text}” — ${q.author}`, L.copied))}
+            {item(<Copy className="size-5" />, L.copyText, () => (quoteSignal("copy", q), void copy(`“${q.text}” — ${q.author}`, L.copied)))}
             {item(<Link2 className="size-5" />, L.copyLink, () => void copy(new URL(quoteHref(locale, q), window.location.origin).toString(), L.linkCopied))}
             {item(<ImageIcon className="size-5" />, L.picture.title, () => setView("picture"))}
             {canListen && item(speaking ? <Pause className="size-5" /> : <Volume2 className="size-5" />, speaking ? L.stop : L.listen, () => (speaking ? stop() : speak(`${q.text} ${q.author}`)))}
