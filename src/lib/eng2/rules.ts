@@ -129,5 +129,21 @@ export const PRONOUN_RULES = {
   form: { name: "I না me, he না him", why: "verb বা preposition-এর পরে object রূপ: me, him, her, us, them।", lesson: "he-him-his-himself" },
 } as const satisfies Record<string, Rule>;
 
+/** Modifiers (question 9): the kind of word the paper asks for. */
+export const MODIFIER_RULES = {
+  adj: { name: "Adjective", why: "noun কেমন, তা বলে। ly-যুক্ত adverb এখানে নয়।", lesson: "adjectives-and-nouns" },
+  noun: { name: "Noun adjective", why: "কিসের? একটি noun, একবচন, পরের noun-এর গা ঘেঁষে।", lesson: "adjectives-and-nouns" },
+  comp: { name: "Compound adjective", why: "দুই শব্দ মিলে একটি বর্ণনা, মাঝে হাইফেন: well-known, hard-working।", lesson: "adjectives-and-nouns" },
+  det: { name: "Determiner", why: "কার বা কোনটি: possessive হলে my, our, his; demonstrative হলে this, that, these, those।", lesson: "determiners" },
+  quant: { name: "Quantifier ও numeral", why: "কত? গোনা গেলে many, some, few, না গেলে much, little। numeral চাইলে সংখ্যা।", lesson: "how-many-how-much" },
+  intens: { name: "Intensifier", why: "adjective-এর জোর বাড়ায়: very, extremely, quite।", lesson: "adverbs-and-intensifiers" },
+  adverb: { name: "Adverb", why: "verb কীভাবে, কখন বা কোথায় হলো, তা বলে।", lesson: "adverbs-and-intensifiers" },
+  ing: { name: "Present participle", why: "verb + ing। noun-টি নিজে কাজটি করছে।", lesson: "participles" },
+  pp: { name: "Past participle", why: "verb-এর তৃতীয় রূপ। কাজটি noun-এর ওপর হয়েছে।", lesson: "participles" },
+  inf: { name: "Infinitive", why: "to + verb-এর মূল রূপ। কেন বা কী করার জন্য, তা বলে।", lesson: "infinitives-and-prepositions" },
+  prep: { name: "Prepositional phrase", why: "preposition + noun, noun বা verb-এর পরে।", lesson: "infinitives-and-prepositions" },
+  clause: { name: "Appositive ও clause", why: "appositive noun-এর আরেক পরিচয়, verb ছাড়া। relative clause-এ who, which বা that আর verb।", lesson: "appositives-and-clauses" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES };

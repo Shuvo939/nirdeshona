@@ -20,7 +20,7 @@ export const ENG2: KitContent = {
   open: false,
   words: ["english", "hsc", "2nd", "second", "paper", "ইংরেজি", "এইচএসসি", "২য়", "দ্বিতীয়", "পত্র"],
   // Every lab made so far: a lab without its name here has no page.
-  homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link"],
-  labCount: 8,
+  homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier"],
+  labCount: 9,
   challenges: 0,
 };
