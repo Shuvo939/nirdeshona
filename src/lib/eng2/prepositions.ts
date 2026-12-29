@@ -1,0 +1,196 @@
+/*
+ * Words with the preposition they take, each with its meaning and a sentence of our own. For the preposition
+ * lab and the lessons; browser-safe. `k`: what the word is (verb, adjective, noun).
+ */
+export type Prep = { w: string; k: "v" | "a" | "n"; p: string; bn: string; eg: string };
+const P = (rows: [string, "v" | "a" | "n", string, string, string][]): Prep[] => rows.map(([w, k, p, bn, eg]) => ({ w, k, p, bn, eg }));
+
+export const PREPS: Prep[] = P([
+  ["abide", "v", "by", "মেনে চলা", "We must abide by the rules."],
+  ["abound", "v", "in", "প্রচুর থাকা", "The river abounds in fish."],
+  ["absent", "a", "from", "অনুপস্থিত", "Mim was absent from class yesterday."],
+  ["accustomed", "a", "to", "অভ্যস্ত", "He is accustomed to hard work."],
+  ["accuse", "v", "of", "অভিযুক্ত করা", "They accused him of theft."],
+  ["addicted", "a", "to", "আসক্ত", "Some students are addicted to mobile games."],
+  ["afraid", "a", "of", "ভীত", "My sister is afraid of spiders."],
+  ["agree", "v", "with", "কারও সাথে একমত", "I agree with you."],
+  ["agree", "v", "to", "প্রস্তাবে রাজি", "He agreed to my proposal."],
+  ["angry", "a", "with", "কারও ওপর রাগ", "Mother is angry with me."],
+  ["angry", "a", "at", "কোনো ঘটনায় রাগ", "He was angry at my remark."],
+  ["apply", "v", "for", "কিছু চেয়ে আবেদন", "She applied for the job."],
+  ["apply", "v", "to", "কারও কাছে আবেদন", "Apply to the principal by Sunday."],
+  ["approve", "v", "of", "সমর্থন করা", "Father did not approve of my plan."],
+  ["arrive", "v", "at", "ছোট জায়গায় পৌঁছানো", "We arrived at the station on time."],
+  ["arrive", "v", "in", "শহর বা দেশে পৌঁছানো", "They arrived in Dhaka at night."],
+  ["ashamed", "a", "of", "লজ্জিত", "He is ashamed of his conduct."],
+  ["ask", "v", "for", "চাওয়া", "The boy asked for some water."],
+  ["aware", "a", "of", "সচেতন", "We should be aware of our duties."],
+  ["believe", "v", "in", "বিশ্বাস করা", "I believe in honesty."],
+  ["belong", "v", "to", "মালিকানায় থাকা", "This land belongs to my uncle."],
+  ["beware", "v", "of", "সাবধান থাকা", "Beware of pickpockets."],
+  ["blind", "a", "in", "চোখে অন্ধ", "The old man is blind in one eye."],
+  ["blind", "a", "to", "দোষ না দেখা", "He is blind to his son's faults."],
+  ["boast", "v", "of", "বড়াই করা", "She never boasts of her results."],
+  ["born", "a", "in", "জায়গা বা পরিবেশে জন্ম", "He was born in a village."],
+  ["born", "a", "of", "মা-বাবার ঘরে জন্ম", "She was born of poor parents."],
+  ["busy", "a", "with", "ব্যস্ত", "Father is busy with his work."],
+  ["capable", "a", "of", "সক্ষম", "She is capable of doing it alone."],
+  ["care", "v", "for", "যত্ন করা", "Who will care for the old?"],
+  ["careful", "a", "of", "যত্নবান", "Be careful of your health."],
+  ["cause", "n", "of", "কারণ", "What was the cause of the fire?"],
+  ["charge", "v", "with", "অভিযোগ আনা", "The police charged him with murder."],
+  ["compare", "v", "with", "একই ধরনের দুটির তুলনা", "Compare Dhaka with Rajshahi."],
+  ["compare", "v", "to", "ভিন্ন কিছুর সাথে উপমা", "Life is compared to a journey."],
+  ["complain", "v", "to", "কারও কাছে অভিযোগ", "They complained to the headmaster."],
+  ["complain", "v", "against", "কারও বিরুদ্ধে অভিযোগ", "They complained against the bus driver."],
+  ["comply", "v", "with", "মেনে নেওয়া", "He complied with my request."],
+  ["conscious", "a", "of", "সচেতন", "Be conscious of your rights."],
+  ["consist", "v", "of", "গঠিত হওয়া", "The book consists of ten chapters."],
+  ["contribute", "v", "to", "অবদান রাখা", "Farmers contribute to our economy."],
+  ["cope", "v", "with", "সামলানো", "He could not cope with the pressure."],
+  ["cure", "v", "of", "রোগ সারানো", "The doctor cured him of the disease."],
+  ["cure", "n", "for", "ওষুধ, প্রতিকার", "There is no cure for laziness."],
+  ["deal", "v", "with", "আচরণ করা, আলোচনা করা", "The book deals with history."],
+  ["deal", "v", "in", "ব্যবসা করা", "Mr Alam deals in rice."],
+  ["demand", "n", "for", "চাহিদা", "There is a great demand for jute bags."],
+  ["depend", "v", "on", "নির্ভর করা", "Our success depends on our effort."],
+  ["deprive", "v", "of", "বঞ্চিত করা", "Nobody should be deprived of education."],
+  ["devoid", "a", "of", "বর্জিত", "The man is devoid of kindness."],
+  ["devoted", "a", "to", "নিবেদিত", "She is devoted to her patients."],
+  ["die", "v", "of", "রোগে মারা যাওয়া", "He died of cancer."],
+  ["die", "v", "for", "আদর্শের জন্য প্রাণ দেওয়া", "They died for our language."],
+  ["differ", "v", "from", "আলাদা হওয়া", "This picture differs from that one."],
+  ["different", "a", "from", "আলাদা", "Village life is different from town life."],
+  ["disgusted", "a", "with", "বিরক্ত", "I am disgusted with this noise."],
+  ["divide", "v", "into", "ভাগ করা", "Divide the cake into eight pieces."],
+  ["eager", "a", "for", "আগ্রহী", "The boys are eager for the match."],
+  ["effect", "n", "on", "প্রভাব", "Smoking has a bad effect on health."],
+  ["escape", "v", "from", "পালিয়ে যাওয়া", "The bird escaped from the cage."],
+  ["essential", "a", "to", "অপরিহার্য", "Water is essential to life."],
+  ["excuse", "v", "for", "ক্ষমা করা", "Please excuse me for being late."],
+  ["faith", "n", "in", "আস্থা", "Have faith in yourself."],
+  ["familiar", "a", "to", "কারও কাছে পরিচিত", "Her face is familiar to me."],
+  ["familiar", "a", "with", "বিষয়ে জানাশোনা", "I am familiar with this software."],
+  ["famous", "a", "for", "বিখ্যাত", "Bogura is famous for its curd."],
+  ["feed", "v", "on", "খেয়ে বাঁচা", "Cows feed on grass."],
+  ["fill", "v", "with", "ভরা", "Fill the glass with water."],
+  ["fond", "a", "of", "অনুরাগী", "Children are fond of sweets."],
+  ["free", "a", "from", "মুক্ত", "This water is free from germs."],
+  ["full", "a", "of", "পূর্ণ", "The bag is full of books."],
+  ["good", "a", "at", "দক্ষ", "Tuli is good at drawing."],
+  ["grateful", "a", "to", "কারও কাছে কৃতজ্ঞ", "I am grateful to my teachers."],
+  ["grateful", "a", "for", "কিছুর জন্য কৃতজ্ঞ", "I am grateful for your help."],
+  ["guilty", "a", "of", "দোষী", "He was found guilty of cheating."],
+  ["harmful", "a", "to", "ক্ষতিকর", "Junk food is harmful to health."],
+  ["ignorant", "a", "of", "অজ্ঞ", "Many are ignorant of the law."],
+  ["ill", "a", "with", "অসুস্থ", "He has been ill with fever."],
+  ["indifferent", "a", "to", "উদাসীন", "Do not be indifferent to your studies."],
+  ["inferior", "a", "to", "নিকৃষ্ট", "This cloth is inferior to that."],
+  ["insist", "v", "on", "জোর করা", "She insisted on paying the bill."],
+  ["interest", "n", "in", "আগ্রহ", "He has no interest in politics."],
+  ["interested", "a", "in", "আগ্রহী", "Are you interested in music?"],
+  ["interfere", "v", "in", "নাক গলানো", "Don't interfere in my affairs."],
+  ["jealous", "a", "of", "ঈর্ষান্বিত", "He is jealous of my success."],
+  ["junior", "a", "to", "কনিষ্ঠ", "Rana is junior to me by two years."],
+  ["key", "n", "to", "চাবিকাঠি", "Hard work is the key to success."],
+  ["kind", "a", "to", "সদয়", "Be kind to animals."],
+  ["known", "a", "to", "কারও কাছে পরিচিত", "The singer is known to all."],
+  ["lack", "n", "of", "অভাব", "He failed for lack of practice."],
+  ["laugh", "v", "at", "উপহাস করা", "Never laugh at the poor."],
+  ["lead", "v", "to", "নিয়ে যাওয়া", "Bad company leads to ruin."],
+  ["limit", "n", "to", "সীমা", "There is a limit to everything."],
+  ["listen", "v", "to", "শোনা", "Listen to your teacher."],
+  ["look", "v", "at", "তাকানো", "Look at the blackboard."],
+  ["look", "v", "after", "দেখাশোনা করা", "She looks after her old father."],
+  ["look", "v", "for", "খোঁজা", "I am looking for my keys."],
+  ["look", "v", "into", "তদন্ত করা", "The police are looking into the matter."],
+  ["love", "n", "for", "ভালোবাসা", "He has a great love for his country."],
+  ["loyal", "a", "to", "অনুগত", "Dogs are loyal to their masters."],
+  ["married", "a", "to", "বিবাহিত", "She is married to a doctor."],
+  ["necessary", "a", "for", "দরকারি", "Sleep is necessary for good health."],
+  ["need", "n", "for", "প্রয়োজন", "There is a need for more schools."],
+  ["obedient", "a", "to", "বাধ্য", "Be obedient to your parents."],
+  ["object", "v", "to", "আপত্তি করা", "They objected to the new rule."],
+  ["opposite", "a", "to", "বিপরীত", "The shop is opposite to the bank."],
+  ["part", "v", "with", "কিছু ছেড়ে দেওয়া", "He would not part with his land."],
+  ["part", "v", "from", "কারও কাছ থেকে বিদায়", "She parted from her friends in tears."],
+  ["pleased", "a", "with", "সন্তুষ্ট", "The teacher was pleased with us."],
+  ["polite", "a", "to", "ভদ্র", "Be polite to everybody."],
+  ["pray", "v", "for", "প্রার্থনা করা", "We prayed for his recovery."],
+  ["prefer", "v", "to", "বেশি পছন্দ করা", "I prefer tea to coffee."],
+  ["prevent", "v", "from", "বাধা দেওয়া", "Rain prevented us from going out."],
+  ["proud", "a", "of", "গর্বিত", "We are proud of our team."],
+  ["provide", "v", "with", "সরবরাহ করা", "They provided us with food."],
+  ["quarrel", "v", "with", "ঝগড়া করা", "Do not quarrel with your brother."],
+  ["reason", "n", "for", "কারণ", "What is the reason for your delay?"],
+  ["recover", "v", "from", "সেরে ওঠা", "He has recovered from his illness."],
+  ["refer", "v", "to", "উল্লেখ করা", "He referred to an old story."],
+  ["refrain", "v", "from", "বিরত থাকা", "Refrain from telling lies."],
+  ["related", "a", "to", "সম্পর্কিত", "The two questions are related to each other."],
+  ["rely", "v", "on", "ভরসা করা", "You can rely on me."],
+  ["respect", "n", "for", "শ্রদ্ধা", "Show respect for the elderly."],
+  ["responsible", "a", "for", "দায়ী", "Who is responsible for this damage?"],
+  ["rich", "a", "in", "সমৃদ্ধ", "Our country is rich in water."],
+  ["rob", "v", "of", "ছিনিয়ে নেওয়া", "They robbed him of his money."],
+  ["satisfied", "a", "with", "সন্তুষ্ট", "I am satisfied with your answer."],
+  ["search", "v", "for", "খোঁজা", "They searched for the lost child."],
+  ["senior", "a", "to", "জ্যেষ্ঠ", "She is senior to me in service."],
+  ["short", "a", "of", "ঘাটতি", "We are short of time."],
+  ["similar", "a", "to", "একই রকম", "Your bag is similar to mine."],
+  ["smile", "v", "at", "হেসে তাকানো", "The baby smiled at me."],
+  ["solution", "n", "to", "সমাধান", "We need a solution to this problem."],
+  ["strict", "a", "with", "কঠোর", "He is strict with his students."],
+  ["succeed", "v", "in", "সফল হওয়া", "She succeeded in winning the prize."],
+  ["suffer", "v", "from", "ভোগা", "He is suffering from fever."],
+  ["suitable", "a", "for", "উপযুক্ত", "This book is suitable for children."],
+  ["superior", "a", "to", "উৎকৃষ্ট", "This rice is superior to that."],
+  ["sure", "a", "of", "নিশ্চিত", "I am sure of his success."],
+  ["surprised", "a", "at", "বিস্মিত", "I was surprised at the news."],
+  ["tired", "a", "of", "বিরক্ত, আর ভালো লাগে না", "I am tired of waiting."],
+  ["trust", "v", "in", "আস্থা রাখা", "Trust in Allah and work hard."],
+  ["used", "a", "to", "অভ্যস্ত", "I am used to getting up early."],
+  ["useful", "a", "to", "উপকারী", "This map is useful to travellers."],
+  ["wait", "v", "for", "অপেক্ষা করা", "We waited for the bus."],
+  ["weak", "a", "in", "দুর্বল", "He is weak in English."],
+  ["wish", "n", "for", "ইচ্ছা", "She has no wish for fame."],
+  ["worthy", "a", "of", "যোগ্য", "His courage is worthy of praise."],
+]);
+
+/** Words that take no preposition, though Bangla makes us want one. */
+export const NO_PREP: Record<string, string> = {
+  discuss: "We discussed the matter. (about নয়)",
+  enter: "He entered the room. (into নয়)",
+  reach: "We reached Khulna at noon. (at বা in নয়)",
+  marry: "She married a teacher. (with নয়)",
+  resemble: "He resembles his father. (to নয়)",
+  order: "I ordered tea. (for নয়)",
+  answer: "Answer my question. (to নয়)",
+  attend: "She attended the meeting. (at নয়)",
+  tell: "Tell me the truth. (to নয়)",
+  request: "He requested me to stay. (to me নয়)",
+};
+
+export type Found = { rows: Prep[]; none: string | null; /** The word asked for is not in the list; these start alike. */ near: string[] };
+/** The word itself, or a simple form of it (depends, depending, depended). */
+export function findPrep(raw: string): Found {
+  const w = raw.trim().toLowerCase();
+  if (!w) return { rows: [], none: null, near: [] };
+  const all = [...new Set([...PREPS.map((x) => x.w), ...Object.keys(NO_PREP)])];
+  const base = all.includes(w) ? w : (all.find((x) => [`${x}s`, `${x}es`, `${x}ed`, `${x}d`, `${x}ing`, `${x.replace(/e$/, "")}ing`, `${x.replace(/y$/, "i")}es`, `${x.replace(/y$/, "i")}ed`].includes(w)) ?? null);
+  if (base) return { rows: PREPS.filter((x) => x.w === base), none: NO_PREP[base] ?? null, near: [] };
+  return { rows: [], none: null, near: w.length < 2 ? [] : all.filter((x) => x.startsWith(w.slice(0, 2))).slice(0, 8) };
+}
+
+/** at, on or in before a time, by the shape of the phrase; null when it can't tell. */
+export function timePrep(raw: string): { p: "at" | "on" | "in" | "×"; why: string } | null {
+  const t = raw.trim().toLowerCase().replace(/^(at|on|in)\s+/, "");
+  if (!t) return null;
+  const day = /(sun|mon|tues|wednes|thurs|fri|satur)day/;
+  const month = /(january|february|march|april|may|june|july|august|september|october|november|december)/;
+  if (/^(last|next|this|every|yesterday|tomorrow|tonight|today)\b/.test(t)) return { p: "×", why: "last, next, this, every, today, tomorrow-এর আগে preposition বসে না।" };
+  if (day.test(t) || /\b(day|birthday|eve)$/.test(t) || (month.test(t) && /\b\d{1,2}(st|nd|rd|th)?\b(?!\d)/.test(t.replace(/\b\d{4}\b/, "")))) return { p: "on", why: "দিন বা তারিখের আগে on।" };
+  if (/^(the )?(morning|afternoon|evening)$/.test(t)) return { p: "in", why: "in the morning, in the afternoon, in the evening।" };
+  if (/^(night|noon|midnight|dawn|dusk|sunrise|sunset|present|eid)$/.test(t) || /o'?clock|\b(am|pm)\b/.test(t) || /^\d{1,2}([:.]\d{2})?$/.test(t) || /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/.test(t)) return { p: "at", why: "ঘড়ির সময় বা দিনের একটি বিন্দুর আগে at।" };
+  if (month.test(t) || /^\d{4}$/.test(t) || /^(the )?\d{4}s$/.test(t) || /(century|summer|winter|spring|autumn|season|year|month|week)$/.test(t)) return { p: "in", why: "মাস, ঋতু, বছর বা শতাব্দী বড় সময়, তার ভেতরে: in।" };
+  return null;
+}

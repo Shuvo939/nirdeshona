@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { soundOf } from "./articles";
 import { ARTICLE_SETS } from "./content/article-sets";
 import { VERB_SETS } from "./content/verb-sets";
-import { ARTICLE_RULES, RULES, VERB_RULES } from "./rules";
+import { PREP_SETS } from "./content/preposition-sets";
+import { findPrep, PREPS, timePrep } from "./prepositions";
+import { ARTICLE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
 import { markSet, normEnglish, openSet, parseSet } from "./set-text";
 import { MODULES } from "./content";
 import { formName, formsOf, verbPhrase } from "./verbs";
@@ -114,8 +116,43 @@ describe("article sets", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 5: "verbs" };
-const SHAPE: Record<number, number> = { 1: 8, 5: 10 };
+describe("preposition sets", () => {
+  it("25 sets of ten gaps, each with a known rule, a signal and only prepositions as answers", () => {
+    expect(PREP_SETS).toHaveLength(25);
+    const known = new Set("at in on by with for from to of about after before during till until up down off back out into onto over under beneath behind beside near round around across along through past against without inside among opposite as than because instead like within towards upon next".split(" "));
+    const n = new Map<string, number>();
+    for (const s of PREP_SETS) {
+      const { gaps, pieces } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(10);
+      expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@]|\{\|/);
+      gaps.forEach((g, i) => {
+        expect(Object.keys(PREP_RULES), `${s.id} ${i}`).toContain(g.rule);
+        expect(g.signal, `${s.id} ${i}`).not.toMatch(/[|#@]/);
+        for (const a of g.answers) for (const w of a.toLowerCase().split(" ")) expect([...known], `${s.id}: ${a}`).toContain(w);
+        expect(/^[A-Z]/.test(g.answers[0]), `${s.id} ${i}`).toBe(/(^|[.?!"] ?"?)\s*$/.test(pieces[i]));
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      });
+    }
+    for (const r of Object.keys(PREP_RULES)) expect(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("finds the preposition of a word and of a time", () => {
+    expect(findPrep("depends").rows.map((x) => x.p).join()).toContain("on");
+    expect(findPrep("discussed").none).toContain("about");
+    expect(findPrep("relied").rows).not.toHaveLength(0);
+    expect(findPrep("fo").near).toContain("fond");
+    const t = (x: string) => timePrep(x)?.p;
+    for (const x of ["6 o'clock", "night", "noon", "7:30", "ten"]) expect(t(x), x).toBe("at");
+    for (const x of ["Friday", "Friday morning", "16 December", "16 December 1971", "Victory Day", "my birthday"]) expect(t(x), x).toBe("on");
+    for (const x of ["1971", "July", "July 2024", "winter", "the morning", "the 19th century"]) expect(t(x), x).toBe("in");
+    expect(t("last week")).toBe("×");
+    expect(t("the sofa")).toBeUndefined();
+    // Each example shows its own preposition.
+    for (const x of PREPS) for (const p of x.p.split(/[ /,]+/).filter((w) => /^[a-z]+$/.test(w)).slice(0, 1)) expect(` ${x.eg.toLowerCase()} `, `${x.w} ${x.p}`).toMatch(new RegExp(`\\b${p}\\b`));
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 5: "verbs" };
+const SHAPE: Record<number, number> = { 1: 8, 2: 8, 5: 10 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

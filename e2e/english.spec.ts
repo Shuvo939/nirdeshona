@@ -100,3 +100,22 @@ test("articles are chosen from a list, and nothing (×) is an answer too", async
   await expect(page.getByText("৪.৫/৫")).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("link", { name: /ধ্বনি/ })).toHaveAttribute("href", /articles\/a-or-an/);
 });
+
+test("prepositions are typed, every right one counts, and the lab knows a word's own", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/prepositions-17");
+  const gaps = page.locator("form input");
+  await expect(gaps).toHaveCount(10);
+  const say = ["at", "after", "upon", "to", "for", "With", "on", "up", "back", "for"];
+  await expect(async () => {
+    await gaps.first().fill("");
+    await gaps.first().fill(say[0]);
+    await expect(page.getByText("১/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  for (const [i, x] of say.entries()) await gaps.nth(i).fill(x);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  // Only "laughed on" is wrong.
+  await expect(page.getByText("৪.৫/৫")).toBeVisible({ timeout: 45_000 });
+
+  await page.goto("/bn/english-2nd/lab/preposition");
+  await expect(page.getByText("Our success depends on our effort.")).toBeVisible();
+});

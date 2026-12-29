@@ -2,7 +2,7 @@ import type { Question } from "./questions";
 
 /* The HSC ICT course model. Lessons are written in code (content/ch*.ts) so they are reviewed in PRs. */
 
-export type LabId = "number" | "arith" | "encoding" | "gates" | "circuit" | "boolean" | "network" | "subnet" | "transfer" | "web" | "sql" | "c" | "python" | "trace" | "flowchart" | "cipher" | "dbdesign" | "verb" | "article";
+export type LabId = "number" | "arith" | "encoding" | "gates" | "circuit" | "boolean" | "network" | "subnet" | "transfer" | "web" | "sql" | "c" | "python" | "trace" | "flowchart" | "cipher" | "dbdesign" | "verb" | "article" | "preposition";
 export type CodeLang = "c" | "python" | "web" | "sql";
 
 /** `beyond`: this part is outside the syllabus (content/beyond.ts) and is marked so. */

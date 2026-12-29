@@ -6,9 +6,9 @@ Update this table after every module and every phase.
 | Phase | What | Done when | State |
 |---|---|---|---|
 | 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | **live** (#477); the pages are unlisted until publishing (phase 8) |
-| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | module 5 approved by Shuvo on 29 Dec 2026 ("মান ঠিক আছে, বাকি ১৭টি মডিউল এভাবেই বানাও"). Made: 5 (10 lessons, 165 questions), 1 (8 lessons, 135 questions). Next: 2, 3, 4, 0, 6, 7, then 8 to 17 |
-| 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | verb and article labs made (2 of 10; the preposition half of the article lab comes with module 2) |
-| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | 25 sets each of right form of verbs and articles made (2 of 12 items); no board papers yet |
+| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | module 5 approved by Shuvo on 29 Dec 2026 ("মান ঠিক আছে, বাকি ১৭টি মডিউল এভাবেই বানাও"). Made: 5 (10 lessons, 165 questions), 1 (8 lessons, 135 questions), 2 (8 lessons, more than 120 questions). Next: 3, 4, 0, 6, 7, then 8 to 17 |
+| 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | verb, article and preposition labs made (3 of 10) |
+| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | 25 sets each of right form of verbs, articles and prepositions made (3 of 12 items); no board papers yet |
 | 4 | Writing studio (40 marks) | A wrong format is caught without AI; 8 topics of each sort with three levels of model answers; Disha marks only when asked, price first | to do |
 | 5 | Personal learning | Level check, plan for 90 / 60 / 30 days, 15 minutes a day, notebook of mistakes, expected marks only with enough answers | to do |
 | 6 | Disha knows the course | Questions on a rule answered from our own texts before any AI; a hint before the answer | to do |
@@ -55,6 +55,11 @@ Articles, checked the same day: the with rivers, seas, ranges and island groups,
 school, bed, prison without an article for their own purpose ([British Council](https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar/articles-the-or-no-article),
 [VOA](https://learningenglish.voanews.com/amp/what-is-the-zero-article-/4794387.html)); by bus, meals ([EnglishClub](https://englishclub.com/grammar/determiners-zero-article.php)).
 No outside source looked up for "the poor".
+Prepositions, 29 Dec 2026: at, on, in with times ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2-grammar/prepositions-of-time-at-in-on));
+afraid of, fond of, good at ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/adjectives-prepositions), [EnglishClub](https://englishclub.com/vocabulary/adjective-preposition.php));
+prevent from, deprive of, object to, consist of, congratulate on ([University of Minnesota Crookston](https://crk.umn.edu/sites/crk.umn.edu/files/2023-03/prepositions-and-phrasal-verbs.pdf));
+be made of / from ([Oxford](https://www.oxfordlearnersdictionaries.com/us/definition/english/make_1)); die of and die from are both in use ([Grammarphobia](https://www.grammarphobia.com/blog/2011/11/death.html)).
+No outside source found by search for rich in, deal in, look after, discuss without about: to be shown to the teacher or looked up in a printed dictionary.
 Read as search extracts, not whole pages. No outside source found for "one of the … who".
 
 ## Marks of the board paper, 2027

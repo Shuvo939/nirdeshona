@@ -1,4 +1,5 @@
 import { ArticleDots, SoundRow } from "@/components/eng2/article-figures";
+import { NestedTime, PathArrows, PlaceBoxes, WordFan } from "@/components/eng2/preposition-figures";
 import { FormLadder, SentenceParts, TenseLine } from "@/components/eng2/figures";
 import type { ComponentType } from "react";
 
@@ -194,6 +195,10 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "form-ladder": FormLadder,
   "article-dots": ArticleDots,
   "sound-row": SoundRow,
+  "nested-time": NestedTime,
+  "place-boxes": PlaceBoxes,
+  "path-arrows": PathArrows,
+  "word-fan": WordFan,
 };
 
 export { FIGURE_IDS } from "./ids";

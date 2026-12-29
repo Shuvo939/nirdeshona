@@ -35,5 +35,17 @@ export const ARTICLE_RULES = {
   phrase: { name: "বাঁধা শব্দগুচ্ছ", why: "এটি একটি বাঁধা শব্দগুচ্ছ, article বদলায় না।", lesson: "set-phrases" },
 } as const satisfies Record<string, Rule>;
 
+export const PREP_RULES = {
+  time: { name: "সময়: at, on, in, since, for", why: "সময়ের বিন্দু হলে at, দিন হলে on, বড় সময় হলে in। শুরু বোঝাতে since, দৈর্ঘ্য বোঝাতে for।", lesson: "time" },
+  place: { name: "জায়গা", why: "ভেতরে হলে in, গায়ে বা উপরে হলে on, একটি বিন্দু হলে at। দুজনের মধ্যে between, দলের মধ্যে among।", lesson: "place" },
+  move: { name: "যাওয়া-আসা", why: "গন্তব্যে to, ভেতরে ঢুকলে বা রূপ বদলালে into, পার হলে across, ভেতর দিয়ে through, কোথা থেকে হলে from।", lesson: "movement-and-means" },
+  means: { name: "কে করল, কী দিয়ে", why: "মানুষ, উপায় বা যানবাহন হলে by, হাতের জিনিস বা সঙ্গী হলে with।", lesson: "movement-and-means" },
+  verb: { name: "Verb-এর জোড়া", why: "এই verb সব সময় এই preposition-টিই নেয়, জোড়া হিসেবে মনে রাখো।", lesson: "verb-preposition" },
+  adj: { name: "Adjective-এর জোড়া", why: "এই adjective সব সময় এই preposition-টিই নেয়, জোড়া হিসেবে মনে রাখো।", lesson: "adjective-preposition" },
+  noun: { name: "Noun-এর জোড়া", why: "এই noun-এর সাথে এই preposition বসে। প্রশ্ন করো: কিসের, কিসে, কিসের জন্য, কিসের ওপর?", lesson: "nouns-and-phrases" },
+  phrase: { name: "বাঁধা শব্দগুচ্ছ", why: "এটি একটি বাঁধা শব্দগুচ্ছ, পুরোটা একসাথে মনে রাখো।", lesson: "nouns-and-phrases" },
+  sense: { name: "এক শব্দ, অনেক preposition", why: "এই শব্দের সাথে একাধিক preposition বসে। পরের শব্দ আর অর্থ দেখে বাছতে হয়।", lesson: "one-word-many" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES };

@@ -3,6 +3,7 @@ import "server-only";
 import { formatNumber } from "@/lib/i18n/config";
 
 import { ARTICLE_SETS } from "./content/article-sets";
+import { PREP_SETS } from "./content/preposition-sets";
 import { VERB_SETS } from "./content/verb-sets";
 import { markSet, openSet, type SetSource } from "./set-text";
 import { formName } from "./verbs";
@@ -14,6 +15,7 @@ import { formName } from "./verbs";
 type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; sets: SetSource[] };
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
+  { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
   { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
 ];
 
