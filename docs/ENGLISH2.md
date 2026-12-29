@@ -1,0 +1,141 @@
+# HSC English 2nd Paper, the course (step 8g)
+
+Code 108. Command of 29 December 2026; the command itself is at the end, word for word.
+Update this table after every module and every phase.
+
+| Phase | What | Done when | State |
+|---|---|---|---|
+| 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | to do |
+| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | to do; **module 5 first, then wait for Shuvo's yes** |
+| 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | to do |
+| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | to do |
+| 4 | Writing studio (40 marks) | A wrong format is caught without AI; 8 topics of each sort with three levels of model answers; Disha marks only when asked, price first | to do |
+| 5 | Personal learning | Level check, plan for 90 / 60 / 30 days, 15 minutes a day, notebook of mistakes, expected marks only with enough answers | to do |
+| 6 | Disha knows the course | Questions on a rule answered from our own texts before any AI; a hint before the answer | to do |
+| 7 | Motivation and teacher | Challenges, badges, same set with a friend, notes PDF, video slot, admin page on where learners get stuck | to do |
+| 8 | Publishing | Modules 0 to 7 and the studio open, the rest "coming"; free and Pro split changeable in the admin; no claim without proof | to do |
+
+Order: starts when part 5 of Disha (8f) is live. Phases 0 to 4 in one go (after module 5 a stop for Shuvo's yes), then the earlier
+order of steps goes on, with phases 5 to 8 in between.
+
+## Rules that are easy to forget
+
+- All rules of `docs/ICT_GUIDELINES.md` hold here too.
+- The books Shuvo gave (three PDFs, on their laptop only) show what is covered, how questions look and how hard they are. Nothing is
+  copied from them, their answers are not trusted, and they never go into the repository.
+- Board and year are named only when the original paper was seen; otherwise "board style".
+- The database only gets additions; `ict_*` tables stay untouched.
+
+## The command, word for word
+
+আমার বর্তমান চলমান কার্যক্রমের সাথে এই জিনিসটাও এড করো।
+
+নতুন কোর্স: HSC English 2nd Paper (কোড ১০৮)। লক্ষ্য: দেশের সবচেয়ে সম্পূর্ণ ও কার্যকর কোর্স, যা পড়লে অন্য কোচিং বা গাইড না লাগে। তোমাকে কিছু বই দিলাম PDF হিসেবে। তুমি এগুলো ব্যবহার করে আমার কোর্সের কোয়ালিটি নিশ্চিত করবা। আর বেস্ট একটা কোর্স তৈরি করবা যা পড়লে HSC English 2nd Paper পূর্ণাঙ্গ হয়ে যাবে।
+
+== শুরু ও ক্রম ==
+- এই কমান্ড docs/ENGLISH2.md-তে রাখো, প্রতিটি পর্বের "Done when" ও অগ্রগতির টেবিলসহ। ROADMAP-এ ধাপ ৮ছ (8g) হিসেবে যোগ করো। এখন যে পর্ব চলছে সেটা শেষ হলেই এটা শুরু। পর্ব ০–৪ একটানা, তারপর আগের ক্রমের ধাপগুলো, পর্ব ৫–৮ সেগুলোর ফাঁকে। কারণ HSC ২০২৭ জুনে হওয়ার কথা। কোনো ধাপ বাদ যাবে না।
+- আগে পড়ো docs/ICT.md, docs/ICT_GUIDELINES.md, lib/ict/*, components/ict/*। ICT_GUIDELINES-এর সব নিয়ম (UI, ছবি, টেবিল, অনুশীলন, পপ-আপ) এখানেও চলবে।
+- সিলেবাস ও মানবণ্টন NCTB-র অফিসিয়াল নথি ও সর্বশেষ বোর্ড প্রশ্ন দেখে মেলাও। ওয়েবে অমিল আছে (Completing Sentences কোথাও ৫, কোথাও ১০; রচনা কোথাও ২০০–২৫০, কোথাও ২৫০–৩০০ শব্দ)। যা পেলে উৎসসহ লেখো, না মিললে আমাকে জানাও।
+- দেশের ৪–৫টা বড় কোর্স ও গাইড দেখে তুলনার তালিকা বানাও: কে কী দেয়, আমরা কোথায় ভালো হব। ধারণা নেবে, লেখা, উদাহরণ বা প্রশ্ন কপি নয়।
+
+== পর্ব ০: ভিত্তি ==
+1. ICT কোর্সের খোলস (হেডার, নিচের বার, পাঠ, টেস্ট কার্ড, খোঁজা, রিভিশন, বুকমার্ক, নোট, সেটিংস, ট্যুর, সার্টিফিকেট, প্রো নিয়ম) সাধারণ "কোর্স কিট"-এ আনো, যাতে দুই কোর্সেই চলে। কপি নয়। পরের কোর্স (বাংলা, ইংরেজি ১ম পত্র) যেন শুধু কনটেন্ট দিলেই হয়।
+2. ICT-তে যা আগে থেকেই আছে তা নতুন করে বানাবে না, কিটে এনে বাড়াবে: পরীক্ষার তারিখ দিয়ে পড়ার পরিকল্পনা, আজকের লক্ষ্য, "যা বাদ পড়েছে", "ভুলগুলো আবার", "নতুন প্রশ্ন", XP ও অর্জন, "এরপর পড়বে"।
+3. ICT কোর্সের কিছু বদলাবে না: ঠিকানা, অগ্রগতি, টেস্ট একই। ict_* টেবিলে হাত নয়, নতুন কোর্সের জন্য আলাদা সাধারণ টেবিল।
+4. নতুন কোর্সের ঠিকানা /[lang]/english-2nd, কোর্স পেজ /courses/hsc-english-2nd।
+5. নিচের বার: কোর্স হোম, ল্যাব, লেখার স্টুডিও (প্লেগ্রাউন্ডের জায়গায়), চ্যালেঞ্জ, খোঁজো, আরও।
+6. সাইটের ৪টা grammar pack এখনকার মানবণ্টনের সাথে মেলে না: ১২টা আইটেম করো, Pronoun Reference ও Synonym/Antonym যোগ, নম্বর ঠিক।
+
+== পর্ব ১: পাঠ্যক্রম ==
+১৮টা মডিউল, ১২০টার মতো পাঠ। প্রতিটি প্রশ্নের জন্য আলাদা মডিউল, যাতে ছাত্র জানে কোন পাঠে কত নম্বর:
+০. ভিত্তি: বাক্য, parts of speech, tense, clause ও phrase। দুর্বলদের জন্য, একদম শুরু থেকে
+১. Articles (৫)
+২. Prepositions (৫)
+৩. Special uses: was born, had better, as if, let alone, what if ইত্যাদি (৫)
+৪. Completing sentences (৫)
+৫. Right form of verbs (৫)
+৬. Changing sentences (৫)
+৭. Narration (৫)
+৮. Pronoun reference (৫)
+৯. Modifiers (৫)
+১০. Connectors (৫)
+১১. Synonyms ও antonyms (৫)
+১২. Punctuation (৫)
+১৩. Formal letter ও email (৮)
+১৪. Report (৮)
+১৫. Paragraph (১০)
+১৬. Composition (১৪)
+১৭. পরীক্ষার কৌশল: ৩ ঘণ্টার সময় ভাগ, কোনটা আগে, খাতায় উপস্থাপনা, শেষ মুহূর্তের রিভিশন
+
+প্রতিটি পাঠে:
+- বাংলায় সহজ ব্যাখ্যা, উদাহরণ ইংরেজিতে, বাংলাদেশের পরিচিত জীবন থেকে। প্রতিটি উদাহরণে কেন, এক লাইনে।
+- এক পাঠে এক নিয়ম, ১০–১৫ মিনিট। নিয়ম → উদাহরণ → ব্যতিক্রম → বোর্ডে যেভাবে আসে → সাধারণ ভুল → কৌশল।
+- প্রতি ২–৩টা অংশের পর একটা ছোট অনুশীলন, সব শেষে জমিয়ে নয়। ফোনে লম্বা পাঠ একটানা পড়া কঠিন।
+- নিজেদের আঁকা চিত্র: টাইমলাইন, বাক্যের গঠন, সিদ্ধান্তের গাছ। অন্তত ২টা।
+- অন্তত ১২টা অনুশীলন, সহজ থেকে বোর্ড মান। MCQ কম, লিখে বা বসিয়ে উত্তর দেওয়ার প্রশ্ন বেশি, ঠিক পরীক্ষার মতো।
+- প্রতিটি উত্তরে কোন নিয়মে হলো, আর ভুল হলে ঠিক কোথায় ভুল।
+- ১ মিনিটের সারাংশ ও মনে রাখার কৌশল।
+
+== পর্ব ২: হাতে-কলমে ল্যাব ==
+ICT-র ল্যাবের একই কাঠামোয় (bench) ১০টা:
+1. বাক্য বিশ্লেষক: বাক্যের অংশ ছুঁয়ে দেখো কোনটা কী, কেন।
+2. Tense টাইমলাইন: সময় সরালে বাক্য ও verb বদলায়।
+3. Verb ল্যাব: subject, সময় ও সংকেত-শব্দ বদলে সঠিক রূপ।
+4. Article ও preposition ল্যাব: প্রশ্নের গাছ ধরে সিদ্ধান্ত, ছবির দৃশ্যে জিনিস সরিয়ে in, on, at।
+5. Narration মেশিন: speaker, tense, person ও সময়ের শব্দ ধাপে ধাপে বদলায়।
+6. Transformation ল্যাব: voice, degree, simple-complex-compound, affirmative-negative।
+7. Modifier বিল্ডার: noun-এর আগে-পরে শব্দ বসিয়ে বাক্য গড়া।
+8. Connector ও pronoun ল্যাব: তীর টেনে কে কার সাথে যুক্ত।
+9. Punctuation ল্যাব: চিহ্ন টেনে বসানো, ভুল হলে অর্থ কীভাবে বদলায়।
+10. শব্দভাণ্ডার: synonym-antonym-এর জাল, উচ্চারণ (ডিভাইসের ভয়েস), বিরতি দিয়ে রিভিশন।
+ল্যাব চলবে AI ছাড়া, যাচাই করা বাক্য ও নিয়মে। ইউজারের নিজের লেখা বাক্যে নিশ্চিত না হলে সত্যিটা বলবে, ভুল নিয়ম দেখাবে না।
+
+== পর্ব ৩: প্রশ্নব্যাংক ও পরীক্ষা ==
+1. প্রতিটি গ্রামার আইটেমের ২৫টা পূর্ণ সেট (৫ নম্বর করে), মোট ৩০০। বোর্ডের হুবহু ধাঁচে: অনুচ্ছেদে শূন্যস্থান, বাক্স, পুনর্লিখন।
+2. ইংরেজিতে একাধিক উত্তর ঠিক হতে পারে (connector, preposition, transformation)। সব গ্রহণযোগ্য উত্তর দাও, নইলে ঠিক উত্তর লিখেও ছাত্র নম্বর হারাবে। প্রতিটি সেট আলাদাভাবে দ্বিতীয়বার সমাধান করে মেলাও।
+3. আসল বোর্ড প্রশ্ন: বোর্ড ও সাল শুধু মূল প্রশ্নপত্র দেখে নিশ্চিত হলে, ICT-র নিয়মেই। না হলে "বোর্ড-ধাঁচ"। আমাকে তালিকা দাও কোন প্রশ্নপত্রের ছবি লাগবে।
+4. ৮টা পূর্ণ মডেল টেস্ট (১০০ নম্বর, ৩ ঘণ্টা), সাথে ৩০ মিনিটের ছোট টেস্ট ও মডিউল শেষের যাচাই।
+5. পরীক্ষার পেজের ট্যাব: মডেল, বোর্ড, গ্রামার (আইটেম ধরে), লেখা। MCQ মডেল টেস্ট নয়, কারণ এই পত্রে MCQ নেই।
+6. গ্রামারের ৬০ নম্বর সাথে সাথে, AI ছাড়া। ভুলগুলো নিয়ম ধরে ভাগ করা: "Narration-এ প্রশ্নবোধক বাক্যে ৪ বার ভুল"।
+7. একই প্রশ্ন বা একটু ঘোরানো প্রশ্ন এক সেটে দুবার নয়।
+
+== পর্ব ৪: লেখার স্টুডিও (৪০ নম্বর) ==
+মুখস্থ নমুনা নয়, আমরা লিখতে শেখাব।
+1. প্রতিটি লেখার আলাদা কাঠামো: letter, email, report, paragraph (listing, cause-effect, comparison, narrative), composition। ফরম্যাট ভুল হলে ধরবে।
+2. ধাপে ধাপে: ধারণা জড়ো → সাজানো → প্রথম বাক্য → লেখা → ঘষামাজা। প্রতিটি ধাপে সাহায্য, পুরোটা লিখে দেওয়া নয়।
+3. AI ছাড়া যাচাই: শব্দ সংখ্যা, ফরম্যাট, অনুচ্ছেদ, একই শব্দ বারবার, সাধারণ বানান ও ব্যাকরণের ভুল, সময়।
+4. চাইলে দিশার নম্বর: রুব্রিক ধরে (বিষয়, গঠন, ভাষা, শুদ্ধতা), কোথায় নম্বর গেল আর কীভাবে বাড়বে। খাতায় লিখে ছবি দিয়েও। এখনকার ক্রেডিট নিয়মে, আগে জিজ্ঞেস করে। "বোর্ডের অফিসিয়াল নম্বর নয়" লেখা থাকবে।
+5. letter/email, report, paragraph ও composition, প্রতিটির ৮টা বিষয়ে মডেল উত্তর, তিন মানে: পাস, ভালো, A+। পাশে দেখানো কেন এটা A+। ছাত্র একই বিষয়ে নিজে লিখে মেলাবে।
+6. কাজে লাগা বাক্য, connector ও শব্দের ভাণ্ডার, বিষয় ধরে।
+
+== পর্ব ৫: ব্যক্তিগত শেখা ==
+পর্ব ০-তে কিটে আনা পরিকল্পনা, আজকের লক্ষ্য ও "ভুলগুলো আবার"-এর ওপরেই দাঁড়াবে, সাথে lib/feed, studyOf ও দিশার এখনকার ব্যবস্থা। নতুন সিস্টেম নয়।
+1. শুরুতে ২০ মিনিটের স্তর যাচাই, তারপর নিজস্ব পরিকল্পনা: পরীক্ষার তারিখ, দিনে কত সময়, কোথায় দুর্বল। ৯০, ৬০ ও ৩০ দিনের পথ।
+2. রোজ ১৫ মিনিট: নতুন একটা, দুর্বল একটা, পুরোনো ভুল একটা, ৫টা শব্দ।
+3. "আমার ভুলের খাতা": প্রতিটি ভুল নিয়মসহ জমা হয়, বিরতি দিয়ে আবার আসে, ঠিক হলে সরে যায়।
+4. "এখন পরীক্ষা দিলে কত পাব": আইটেম ধরে আনুমানিক, যথেষ্ট উত্তর না থাকলে দেখাবে না। সাথে সবচেয়ে কম সময়ে নম্বর বাড়ানোর পথ।
+
+== পর্ব ৬: দিশা ==
+কোর্সের সব পাঠ ও নিয়ম দিশার ভাণ্ডারে যাবে। "এই বাক্যটা passive কেন?" বা "আমার narration-টা দেখো"-তে আগে নিয়ম ও ভাণ্ডার থেকে উত্তর, AI শেষে। অনুশীলনে আটকে গেলে আগে ইঙ্গিত, পরে উত্তর।
+
+== পর্ব ৭: অনুপ্রেরণা ও শিক্ষক ==
+চ্যালেঞ্জ (৫ মিনিটে ২০টা), ব্যাজ, বন্ধুর সাথে একই সেট, পাঠভিত্তিক প্রশ্নোত্তর, ঘোষণা, সার্টিফিকেট। প্রতিটি মডিউলের ১ পাতার নোট PDF। অ্যাডমিন থেকে পাঠে ভিডিও যোগ করার ঘর, পরে ক্লাস রেকর্ড করলে বসাব। অ্যাডমিনে: কোন পাঠে ছাত্র আটকায়, কোন প্রশ্নে সবাই ভুল করে।
+
+== পর্ব ৮: প্রকাশ ==
+1. প্রথম প্রকাশ: মডিউল ০–৭ ও লেখার স্টুডিও। তারপর বাকি মডিউল একটা একটা করে। অসম্পূর্ণ মডিউল "আসছে" দেখাবে, অর্ধেক নয়।
+2. ফ্রি: ভিত্তির পুরোটা, প্রতিটি মডিউলের প্রথম ২টা পাঠ, ২টা সেট, ১টা মডেল টেস্ট। বাকিটা প্রো, অ্যাডমিন থেকে বদলানো যাবে। দাম আমি বসাব।
+3. SEO: প্রতিটি নিয়মের পাঠ গুগলে আসার মতো করে।
+4. প্রমাণ ছাড়া "দেশের সেরা" বা "নিশ্চিত A+" লিখবে না। কী কী আছে সেটাই স্পষ্ট করে দেখাও।
+
+== মানের শর্ত ==
+- প্রতিটি নিয়ম অন্তত দুটি স্বীকৃত ব্যাকরণ বই বা অভিধানে মেলানো। বোর্ডের রীতি আর আধুনিক ইংরেজিতে তফাত থাকলে দুটোই বলো, পরীক্ষায় কোনটা লিখবে সেটাও।
+- সব লেখা, উদাহরণ, অনুচ্ছেদ ও মডেল উত্তর নিজেদের। কোনো গাইড, কোচিং বা বোর্ড বই থেকে কপি নয়।
+- প্রতিটি মডিউল শেষে ৩০টা প্রশ্ন এলোমেলোভাবে নতুন চোখে সমাধান করে উত্তরের সাথে মেলাও। একটাও ভুল পেলে পুরো মডিউল আবার দেখো।
+- প্রতি মডিউলের একটা নমুনা ও সন্দেহজনক প্রশ্নের তালিকা দাও, যাতে একজন ইংরেজি শিক্ষককে দেখিয়ে নিতে পারি।
+- পাঠ স্থির পেজ, CDN থেকে। ল্যাব ও অনুশীলনের যাচাই ব্রাউজারে, AI ছাড়া। যে পরীক্ষায় নম্বর জমা হয় তার যাচাই সার্ভারে, উত্তর আগে থেকে ব্রাউজারে যাবে না। AI শুধু ছাত্র চাইলে।
+- 360, 390, 1280px, লাইট ও ডার্ক, কীবোর্ড ও স্ক্রিন রিডার। ICT কোর্সের সব টেস্ট পাস থাকতে হবে।
+
+== কাজের নিয়ম ==
+- প্রতি পর্বে ছোট ছোট PR: টেস্ট, merge, লাইভ চেক। ডাটাবেজে শুধু যোগ, কিছু মোছা নয়।
+- পর্ব ০-এর পর আগে শুধু মডিউল ৫ (Right form of verbs) পুরো তৈরি করে আমাকে দেখাও: পাঠ, ল্যাব, সেট ও যাচাই। আমি মান দেখে হ্যাঁ বললে বাকিগুলো সেই ধাঁচে।
+- প্রতি মডিউল শেষে ENGLISH2.md আপডেট করে সহজ বাংলায় জানাও কী হলো, কী বাকি, কী যাচাই হয়নি।

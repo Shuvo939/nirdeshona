@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { dishaChats } from "@/lib/db/schema";
+import { JOBS } from "@/lib/help/intent";
 import { MODES } from "@/lib/ict/tutor-rules";
 import { likePattern } from "@/lib/search/variants";
 
@@ -26,6 +27,7 @@ const Msg = z.object({
   from: z.enum(["user", "agent"]),
   text: z.string().max(12_000),
   mode: z.enum(MODES).optional(),
+  job: z.enum(JOBS).optional(),
   code: z.boolean().optional(),
   photo: z.boolean().optional(),
   cards: z.array(z.object({ title: z.string().max(300), href: link, sub: z.string().max(300).nullish() })).max(12).optional(),

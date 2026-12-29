@@ -18,7 +18,10 @@ const Body = z.object({
     .default([]),
   /** The page the reader is on, so "this lesson" means something. */
   path: z.string().max(400).optional(),
+  /** Only when they chose it themselves; otherwise it is understood here (lib/help/intent.ts). */
   mode: z.enum(MODES).optional(),
+  /** The last question was being worked through with hints. */
+  hinting: z.boolean().optional(),
   lesson: z.string().regex(/^ch[1-6]\/[a-z0-9-]{2,60}$/).optional(),
   code: z.string().max(CODE_MAX).optional(),
   codeLang: z.enum(["c", "python", "web", "sql"]).optional(),

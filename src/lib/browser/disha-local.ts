@@ -127,7 +127,7 @@ export async function openLocal(who: Who): Promise<boolean> {
 /** The start of an empty chat for a guest; null when the files aren't there. */
 export const guestStart = (path: string) => tell<ChatStart>({ do: "start", path }, 6000);
 
-export type Asked = Pick<LocalAsk, "message" | "history" | "of">;
+export type Asked = Pick<LocalAsk, "message" | "history" | "of" | "mode" | "hinting">;
 /** The answer from this device, or null: ask the server. */
 export async function askLocal(a: Asked, who: Who): Promise<(LocalReply & { ref: string }) | null> {
   const t0 = performance.now();

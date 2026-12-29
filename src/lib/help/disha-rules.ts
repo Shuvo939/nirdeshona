@@ -11,6 +11,8 @@ export function aboutHere(message: string): boolean {
 }
 
 const POINTS = /(?:^|\s)(?:এটা|এটি|এটার|ওটা|সেটা|সেটি|এর|এগুলো|এগুলোর|ওগুলো|তার|তাদের|এদের|ঐটা|আগের|উপরের|প্রথমটা|দ্বিতীয়টা|শেষেরটা|it|its|that|this|these|those|they|them|their|above|previous|eta|etar|seta|ota)(?=\s|[?।,.!]|$)/iu;
+/** On a lesson or a post, with nothing said before: "এটা বুঝিয়ে দাও" is about what is open. */
+export const pointsHere = (message: string, lang: Lang) => /^(?:আমাকে |একটু |please |explain )*(?:এটা|এটি|এইটা|এগুলো|this|eta)(?=\s|[?।]|$)/iu.test(message.normalize("NFC").trim()) && leansOn(message, lang);
 const GOES_ON = /^(?:আর|আচ্ছা|তাহলে|তারপর|কিন্তু|মানে|and|then|so|but|what about|how about|ar|tahole)(?=\s)/iu;
 /** Only makes sense after the question before it ("এর সুবিধা কী?", "কেন?", "and why is it important?"). */
 export function leansOn(message: string, lang: Lang): boolean {

@@ -19,7 +19,7 @@ test.beforeAll(async () => {
   await sql.end();
 });
 
-type Sent = { message: string; mode: string; photo?: string; pictured?: boolean; pay?: number; upTo?: number };
+type Sent = { message: string; mode?: string; hinting?: boolean; photo?: string; pictured?: boolean; pay?: number; upTo?: number };
 /** Answers instead of the AI; `wait` holds the answer back, `price` asks first (step 4 of the ladder). */
 async function teacher(page: Page, wait = 0, price = false) {
   const sent: Sent[] = [];
@@ -49,9 +49,10 @@ test.describe("signed in", () => {
   test("only a hint, then the conversation on another device, and into the Trash", async ({ page, browser }) => {
     const sent = await teacher(page);
     const log = await open(page);
-    const start = log.locator("[data-disha-start]");
-    await start.getByRole("button", { name: /অঙ্ক সমাধান/ }).tap();
-    await page.locator("[data-disha-solve]").getByRole("button", { name: "শুধু ইঙ্গিত" }).tap();
+    // Everything she can do is behind "/", found by typing on.
+    await box(page).fill("/ingit");
+    await page.locator("[data-disha-slash]").getByRole("option", { name: /শুধু ইঙ্গিত/ }).tap();
+    await expect(page.locator('[data-disha-chosen="hint"]')).toBeVisible();
     await box(page).fill(ASK);
     const kept = page.waitForResponse((r) => r.url().endsWith("/api/help/chats") && r.request().method() === "PUT");
     await page.locator("form button[type=submit]").last().tap();
@@ -64,6 +65,7 @@ test.describe("signed in", () => {
     await expect.poll(() => sent.length).toBe(2);
     await next.getByRole("button", { name: "এবার পুরো সমাধান দেখাও" }).tap();
     await expect.poll(() => sent.map((s) => s.mode)).toEqual(["hint", "hint", "solve"]);
+    expect(sent[1].hinting).toBe(true);
     await expect(next).toBeVisible();
 
     const other = await browser.newContext({ storageState: authFile("student"), viewport: { width: 1280, height: 860 } });
@@ -124,10 +126,13 @@ test.describe("signed in", () => {
     const dialog = page.getByRole("dialog", { name: "ছবি ঠিক করে নিন" });
     await dialog.getByRole("button", { name: "ঘোরান" }).tap();
     await dialog.getByRole("button", { name: "ছবিটি দিন" }).tap();
-    await page.locator("form button[type=submit]").last().tap();
+    // With a photo there are a few things to do with it, one press each.
+    const acts = page.locator("[data-disha-acts]");
+    await expect(acts.getByRole("button")).toHaveCount(4);
+    await acts.getByRole("button", { name: "সমাধান করো" }).tap();
     // The photo stays on the phone until the price is agreed to.
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toMatchObject({ pictured: true });
+    expect(sent[0]).toMatchObject({ pictured: true, mode: "solve" });
     expect(sent[0].photo).toBeUndefined();
     const offer = log.locator("[data-disha-offer]");
     await expect(offer).toContainText("৪ ক্রেডিট");
@@ -140,12 +145,36 @@ test.describe("signed in", () => {
   });
 });
 
+test("what was understood stands above the answer, and one press asks the same another way", async ({ page }) => {
+  const sent: Sent[] = [];
+  await page.route("**/api/help/agent", async (route) => {
+    const ask = route.request().postDataJSON() as Sent;
+    sent.push(ask);
+    const reply = { lang: "bn", job: ask.mode === "steps" ? "steps" : "solve", text: `উত্তর ${sent.length}`, suggestions: [], source: "ai" };
+    await route.fulfill({ contentType: "application/x-ndjson", body: `${JSON.stringify({ reply })}\n` });
+  });
+  const log = await open(page);
+  await box(page).fill(ASK);
+  await page.locator("form button[type=submit]").last().tap();
+  await expect(log).toContainText("উত্তর 1");
+  // Nothing was chosen: the words decide.
+  expect(sent[0].mode).toBeUndefined();
+  const heard = log.locator("[data-disha-heard]");
+  await expect(heard).toContainText("বুঝেছি: অঙ্ক সমাধান");
+  await heard.getByRole("button").first().tap();
+  await heard.getByRole("menuitemradio", { name: "ধাপে ধাপে" }).tap();
+  await expect(log).toContainText("উত্তর 2");
+  expect(sent[1]).toMatchObject({ message: ASK, mode: "steps" });
+  await expect(log.locator("[data-mine]")).toHaveCount(1);
+  await expect(heard).toContainText("বুঝেছি: ধাপে ধাপে");
+});
+
 test("a guest sees what Disha can do, and nothing is kept in an account", async ({ page }) => {
   const calls: string[] = [];
   page.on("request", (r) => r.url().includes("/api/help/chats") && calls.push(r.url()));
   await teacher(page);
   const log = await open(page);
-  await expect(log.locator("[data-disha-start]")).toContainText("কী করতে চান?");
+  await expect(log.locator("[data-disha-start]")).toContainText("আমি বুঝে নেব");
   await box(page).fill(ASK);
   await page.locator("form button[type=submit]").last().tap();
   await expect(log.locator(".katex").first()).toBeVisible();

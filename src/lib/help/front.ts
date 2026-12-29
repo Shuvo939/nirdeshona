@@ -7,6 +7,7 @@ import { KB } from "./kb";
 import type { LearnedHit } from "./kept-match";
 import { knowledgeAnswer } from "./knowledge";
 import { intentOf, normalize, search, terms, type Hit, type HelpDoc } from "./search";
+import { skillReply, vague } from "./skills";
 import { STUDY } from "./starters";
 import { clean, isRemark, talk } from "./talk";
 
@@ -66,6 +67,8 @@ export const L = {
     site: "সরাসরি উত্তর আমার কাছে নেই, তবে নির্দেশনায় এ বিষয়ে এগুলো আছে:",
     unsure: "এটার নিশ্চিত উত্তর এই মুহূর্তে আমার কাছে নেই — ভুল কিছু বলতে চাই না। প্রশ্নটা একটু অন্যভাবে লিখে দেখবেন? অথবা চাইলে আমাদের দলের কাছে পাঠিয়ে দিই, তাঁরা ইমেইলে জানাবেন।",
     aiNote: "",
+    which: "কোনটা নিয়ে সাহায্য লাগবে? বিষয়টা লিখুন, অথবা প্রশ্নের ছবি দিন।",
+    whichOf: ["আজ কী পড়ব?", "একটা মডেল টেস্ট দেখাও", "মানুষের সাথে কথা বলতে চাই"],
     results: "আপনার সাম্প্রতিক ফলাফল:",
     noResults: "এখনো কোনো পরীক্ষার ফল নেই। [পরীক্ষা](/bn/exams) থেকে একটি দিয়ে দেখুন!",
     plan: (name: string, until: string | null, trial: boolean) => `আপনি এখন **${name}** প্ল্যানে আছেন${trial ? " (ফ্রি ট্রায়াল)" : ""}${until ? ` — মেয়াদ **${until}** পর্যন্ত` : ""}। বিস্তারিত আর ব্যবহারের হিসাব: [আমার প্ল্যান](/bn/dashboard/plan)।`,
@@ -105,6 +108,8 @@ export const L = {
     site: "I don't have a direct answer, but Nirdeshona has these on the topic:",
     unsure: "I don't have a sure answer to that right now — and I'd rather not guess. Could you put it another way? Or I can pass it to our team and they'll reply by e-mail.",
     aiNote: "",
+    which: "What would you like help with? Type the topic, or add a photo of the question.",
+    whichOf: ["What should I study today?", "Show me a model test", "Talk to a person"],
     results: "Your recent results:",
     noResults: "No exam results yet. Try one from [Exams](/en/exams)!",
     plan: (name: string, until: string | null, trial: boolean) => `You're on the **${name}** plan${trial ? " (free trial)" : ""}${until ? ` — valid until **${until}**` : ""}. Details and usage: [My plan](/en/dashboard/plan).`,
@@ -300,6 +305,12 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
     await hands.note(1);
     return { lang, text: localiseLinks(site[lang].a, lang), suggestions: suggestionsFrom(lang, { ...kbDocs(lang).find((d) => d.id === `kb:${site.id}`)! }, []), source: "kb", sourceId: `kb:${site.id}`, why: "Its pattern fits this question" };
   }
+  // A study skill, a tool of the site, a unit or an age: offered or worked out at once.
+  const skill = skillReply(message, lang);
+  if (skill) {
+    await hands.note(1);
+    return skill;
+  }
   if (!inCourse && wantsCircular(message)) return hands.live({ kind: "circular" });
   const saying = inCourse ? null : wantedSaying(message);
   if (saying !== null) return hands.live({ kind: "saying", of: saying });
@@ -319,6 +330,7 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
   const lastAgent = [...history].reverse().find((h) => h.role === "agent")?.text ?? "";
   const said = talk(message, lang, lastAgent);
   if (said) return { lang, ...said, source: "chat" };
+  if (!lastUser && vague(message)) return { lang, text: T.which, suggestions: T.whichOf, source: "chat", why: "Nothing in it says what about" };
   // A short remark, not a question: never answered with help articles or site cards.
   const remark = isRemark(message);
   // A piece of writing is the teacher's work, whatever its topic ("বিজয় দিবস রচনা লিখে দাও").

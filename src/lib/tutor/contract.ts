@@ -34,7 +34,7 @@ export type IctCtx = { question: string; /** Language of the code on screen, whe
 const ictLangs = (question: string): Lang[] => (/[ঀ-৿]/.test(question) || !/\p{L}/u.test(question) ? ["bn"] : []);
 
 export const ICT_TUTOR_CONTRACT: Contract<{ answer: string; keep: ToKeep }, IctCtx> = {
-  id: "ict-tutor.v4",
+  id: "ict-tutor.v5",
   budget: "tutor",
   temperature: 0.3,
   maxOutputTokens: () => 2000,

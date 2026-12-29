@@ -3,14 +3,17 @@ import { followUps, freshOnly } from "./ask";
 import { fromBanglish } from "./banglish";
 import { closedFor, greetingFor, noticeFor, ruleFor, withOwn } from "./behaviour-apply";
 import { chatIntent, chatReply } from "./chat";
-import { aboutHere, leansOn } from "./disha-rules";
+import { aboutHere, leansOn, pointsHere } from "./disha-rules";
 import { frontReply, kbDocs, KIND_WORDS, L, liveText, topicWords, type AgentCard, type AgentReply, type Doc } from "./front";
+import { jobOf, modeOf, understand, type Job } from "./intent";
 import { byKeywords, hitOf, lookFor, ranked, type Found, type Kept, type LearnedHit } from "./kept-match";
 import { clean } from "./talk";
 import { formOnly, normOf, sameQuestion } from "./same";
 import type { Manifest, Shard, ShardAnswer, ShardCard } from "./shard-rules";
 import { pageKind, starters } from "./starters";
+import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { foldWord, oneSlip } from "@/lib/tools/find";
+import { keepsMode } from "@/lib/tutor/keep";
 
 /*
  * Disha in the reader's own browser (pure; run in a Web Worker, disha-worker.ts): step 1 of the ladder. The same
@@ -161,6 +164,9 @@ export type LocalAsk = {
   history: { role: "user" | "agent"; text: string }[];
   path: string;
   member: boolean;
+  /** The way of helping they chose themselves; otherwise it is understood here (intent.ts). */
+  mode?: TutorMode;
+  hinting?: boolean;
   /** The kept answer the last reply was. */
   of?: string;
   /** Their own exam runs until then (ms); undefined: not known. */
@@ -170,12 +176,11 @@ export type LocalAsk = {
   /** Groups and chapters to suggest from first, weakest first. */
   order?: string[];
 };
-export type LocalReply = Omit<AgentReply, "source"> & { source: AgentReply["source"]; error?: "exam"; closed?: boolean; /** How many results, for the list of what people look for. */ results?: number };
+export type LocalReply = Omit<AgentReply, "source"> & { job?: Job; source: AgentReply["source"]; error?: "exam"; closed?: boolean; /** How many results, for the list of what people look for. */ results?: number };
 
 const soon = (say: Manifest["say"], now: number) => say.live.some((e) => !!e.at && e.end > now && e.at < now + 7 * 86_400_000);
 
 const ASK_SERVER = new Error("server");
-const QUIZ_ME = /(?:আমাকে|amake).{0,40}(?:প্রশ্ন করো|প্রশ্ন কর|যাচাই|question koro)|\b(?:quiz me|test me|ask me (?:one|a|some|\d+) )/iu;
 
 /** Somebody in danger or very low is answered at once, whatever else is closed or not loaded yet. */
 export function careReply(message: string, lang: Lang): LocalReply | null {
@@ -198,12 +203,15 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
   const rule = ruleFor(ask.message, rules, lang);
   const mood = chatIntent(ask.message);
   if (rule && mood !== "sad" && mood !== "stress") return rule.kind === "banned" ? { lang, text: rule.text, suggestions: [], source: "chat" } : null;
-  if (QUIZ_ME.test(ask.message.normalize("NFC"))) return null;
+  // A hint, a new test, their own code or writing: the teacher's work, never an answer kept here.
+  const { job } = ask.mode ? { job: jobOf(ask.mode) } : understand({ message: ask.message, hinting: ask.hinting, history: ask.history, lang });
+  const mode = modeOf(job);
+  if (!keepsMode(mode)) return null;
   // A member whose exams we don't know yet: the server knows.
   if (ask.member && ask.examUntil === undefined) return null;
   const inExam = !!ask.examUntil && ask.examUntil > now;
   const inCourse = /^\/(bn|en)\/ict(\/|$)/.test(ask.path);
-  if ((page === "lesson" || page === "read") && aboutHere(ask.message)) return null;
+  if ((page === "lesson" || page === "read") && (aboutHere(ask.message) || (!lastUser && pointsHere(ask.message, lang)))) return null;
 
   /** Younger readers get the simple telling first, when there is one. */
   const way = (r: { a: ShardAnswer }) => (YOUNG.test(ask.level ?? "") ? (r.a.f?.simple ?? null) : null);
@@ -214,9 +222,16 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
     const said = [...ask.history].reverse().find((h) => h.role === "agent")?.text;
     const told = row?.a.f?.[form.key] ?? (form.form === "detail" && row && way(row) ? row.answers[0] : undefined);
     if (!row || !told || localiseLinks(told, lang) === said) return null;
-    return { lang, text: localiseLinks(told, lang), sources: row.sources.length ? row.sources : undefined, suggestions: followUps(row.question, told, lang), source: "learned", sourceId: `learned:${row.id}`, of: row.id };
+    return { lang, job, text: localiseLinks(told, lang), sources: row.sources.length ? row.sources : undefined, suggestions: followUps(row.question, told, lang), source: "learned", sourceId: `learned:${row.id}`, of: row.id };
   }
   const before = lastUser && leansOn(ask.message, lang) ? lastUser : undefined;
+  if (mode !== "explain") {
+    // A sum, steps, an example: only an answer kept to this very question (disha.ts asks the same way).
+    if (inExam) return { lang, text: "", suggestions: [], source: "ai", error: "exam" };
+    const hit = store.kept(ask.message, before, now, () => null).hit ?? (before ? null : store.nearly(ask.message, now, () => null));
+    if (!hit || hit.human) return null;
+    return { lang, job, text: localiseLinks(hit.text, lang), sources: hit.sources.length ? hit.sources : undefined, suggestions: freshOnly(followUps(ask.message, hit.text, lang, mode), [ask.message]), source: "learned", sourceId: `learned:${hit.id}`, of: hit.worked ? undefined : hit.id };
+  }
   const message = fromBanglish(ask.message, lang);
   let results: number | undefined;
   let r: LocalReply | null = null;
@@ -271,7 +286,7 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
   if (!r) return null;
   const near = r.of && (!r.suggestions.length || ask.member) ? store.related(r.of, ask.order ?? [], now) : [];
   const asked = [ask.message, ...ask.history.filter((h) => h.role === "user").map((h) => h.text)];
-  return { ...r, why: undefined, results, suggestions: freshOnly([...near, ...r.suggestions], asked).slice(0, 4) };
+  return { ...r, job, why: undefined, results, suggestions: freshOnly([...near, ...r.suggestions], asked).slice(0, 4) };
 }
 
 /** How an empty chat begins for a guest: what /api/help/starters says, without asking it. */
