@@ -6,6 +6,7 @@ import { frame, type Shape } from "./complete";
 import { ARTICLE_SETS } from "./content/article-sets";
 import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
+import { CONNECTOR_SETS } from "./content/connector-sets";
 import { MODIFIER_SETS } from "./content/modifier-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PHRASE_SETS } from "./content/phrase-sets";
@@ -32,6 +33,7 @@ export const SET_ITEMS: Item[] = [
   { id: "narration", module: 7, name: "Narration", each: 1, rewrite: true, sets: NARRATION_SETS },
   { id: "pronouns", module: 8, name: "Pronoun reference", each: 1, hunt: true, sets: PRONOUN_SETS },
   { id: "modifiers", module: 9, name: "Modifiers", each: 0.5, open: true, sets: MODIFIER_SETS },
+  { id: "connectors", module: 10, name: "Connectors", each: 0.5, sets: CONNECTOR_SETS },
 ];
 
 export const setSlug = (item: Item, s: SetSource) => `${item.id}-${s.id}`;

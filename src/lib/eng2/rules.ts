@@ -145,5 +145,24 @@ export const MODIFIER_RULES = {
   clause: { name: "Appositive ও clause", why: "appositive noun-এর আরেক পরিচয়, verb ছাড়া। relative clause-এ who, which বা that আর verb।", lesson: "appositives-and-clauses" },
 } as const satisfies Record<string, Rule>;
 
+/** Connectors (question 10): how what comes next stands to what came before. */
+export const CONNECTOR_RULES = {
+  add: { name: "যোগ", why: "একই দিকে আরেকটি কথা: Moreover, Besides, In addition, দুই শব্দের মাঝে and।", lesson: "adding-and-order" },
+  order: { name: "ক্রম", why: "একে একে: Firstly, Secondly, Then, Finally।", lesson: "adding-and-order" },
+  contrast: { name: "উল্টো কথা", why: "পরের কথাটি আগেরটির উল্টো দিকে: However, But, Yet। দুই পক্ষ হলে On the other hand।", lesson: "but-however-though" },
+  though: { name: "Though, Although", why: "শুরুতে উল্টো কথার clause: Though + clause, তখন but বসে না।", lesson: "but-however-though" },
+  result: { name: "ফল", why: "পরের কথাটি আগের কথার ফল: Therefore, So, As a result।", lesson: "because-so-therefore" },
+  cause: { name: "কারণ", why: "ফাঁকের পরে কারণ, তাতে subject ও verb আছে: because, as, since।", lesson: "because-so-therefore" },
+  time: { name: "সময়", why: "কখন: when, while, until, before, after, as soon as, Now।", lesson: "when-until-if-unless" },
+  cond: { name: "শর্ত", why: "হলে if, না হলে unless বা otherwise।", lesson: "when-until-if-unless" },
+  purpose: { name: "উদ্দেশ্য ও so … that", why: "যাতে পারে: so that + can / could। এতই যে: so + adjective + that।", lesson: "so-that-and-similarly" },
+  alike: { name: "একই রকম", why: "আগেরটির মতোই: Similarly, Likewise। যেন: as if।", lesson: "so-that-and-similarly" },
+  pair: { name: "জোড়া connector", why: "জোড়ার অন্য অংশ দেখো: neither … nor, both … and, not only … but also, whether … or।", lesson: "pairs-and-who-which" },
+  relative: { name: "who, which, that", why: "noun-এর পরে তাকে চেনায়: মানুষ who, জিনিস which। say, think, know-এর পরে that।", lesson: "pairs-and-who-which" },
+  example: { name: "উদাহরণ", why: "একটি নাম বা ঘটনা দিয়ে বোঝানো: For example, For instance।", lesson: "example-fact-and-last-word" },
+  fact: { name: "আসল কথা, জোর", why: "জোর দেওয়া বা ভুল ধারণা শুধরে দেওয়া: In fact, Actually, Indeed, even।", lesson: "example-fact-and-last-word" },
+  sum: { name: "শেষ কথা", why: "পুরোটার সার: In short, To sum up, In conclusion।", lesson: "example-fact-and-last-word" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES };
