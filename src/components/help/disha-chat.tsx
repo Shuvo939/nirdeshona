@@ -258,7 +258,7 @@ export function DishaChat({
   /** What was just asked with its photo or code, to go on with once they agree to the price. */
   const asking = useRef<{ id: number; photo: Photo | null; ctx: DishaAsk | null } | null>(null);
 
-  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { pay: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }) {
+  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { pay: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }, fresh = false) {
     q = q.trim();
     const how = as ?? mode;
     const on = yes ? yes.ctx : ctx;
@@ -304,7 +304,7 @@ export function DishaChat({
         return readReply(res, setStep);
       };
       // First what this device knows itself; it says so only when the server would answer the same.
-      const plain = !pic && !code && !yes && how === "explain" && (!on?.lesson || course);
+      const plain = !fresh && !pic && !code && !yes && how === "explain" && (!on?.lesson || course);
       const here = plain ? await askLocal({ message: mine.text, history: history(before), of: lastSaid?.from === "agent" ? lastSaid.of : undefined }, { userId, level, locale }).catch(() => null) : null;
       if (stop.signal.aborted) throw new Error("stopped");
       // A photo leaves this device only once the price is agreed.
@@ -367,7 +367,7 @@ export function DishaChat({
     queueMicrotask(() => {
       onAsked?.();
       closeList();
-      if (a.question && !a.draft) return void send(a.question);
+      if (a.question && !a.draft) return void send(a.question, undefined, undefined, undefined, a.fresh);
       if (a.mode) setMode(a.mode);
       setCtx(a.code || a.lesson ? a : null);
       if (a.question) setText(a.question);

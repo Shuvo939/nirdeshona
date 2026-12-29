@@ -98,8 +98,8 @@ export type Reader = Studies & {
   /** Read or asked about lately here (guests too). */ lately?: At[];
   /** The phone asks to save data. */ saver?: boolean;
 };
-/** With the worker's own code (about 110 KB) the first opening stays under 200 KB. */
-export const FIRST_BYTES = 80_000;
+/** With the worker's own code (about 140 KB) the first opening stays under 200 KB. */
+export const FIRST_BYTES = 55_000;
 const ALL_BYTES = 1_500_000;
 
 export type Wanted = { first: string[]; later: string[] };

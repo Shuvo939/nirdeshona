@@ -62,7 +62,7 @@ describe("which files a phone loads", () => {
   it("follows the page, weak chapters and what a guest read lately", () => {
     expect(load({ page: { level: "hsc", subject: "ict" } }).first).toContain("hsc/ict");
     expect(load({ lately: [{ subject: "physics" }] }).all).toContain("any/physics");
-    const big = groups(["core", "hsc/any", "hsc/physics", "hsc/ict"], 30_000);
+    const big = groups(["core", "hsc/any", "hsc/physics", "hsc/ict"], 20_000);
     expect(load({ level: "hsc", group: "science", weak: [{ level: "hsc", subject: "physics" }] }, big).first).toEqual(["core", "hsc/physics"]);
   });
   it("loads a weak chapter alone before the rest of a big subject", () => {
