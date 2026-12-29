@@ -25,6 +25,7 @@ const Web = dynamic(() => import("./labs/web-lab").then((m) => m.WebLab), { ssr:
 const Sql = dynamic(() => import("./labs/sql-lab").then((m) => m.SqlLab), { ssr: false, loading: skeleton });
 const Trace = dynamic(() => import("./labs/trace-lab").then((m) => m.TraceLab), { ssr: false, loading: skeleton });
 const Flow = dynamic(() => import("./labs/flowchart-lab").then((m) => m.FlowchartLab), { ssr: false, loading: skeleton });
+const Verb = dynamic(() => import("@/components/eng2/verb-lab").then((m) => m.VerbLab), { ssr: false, loading: skeleton });
 const Runner = dynamic(() => import("./code-runner").then((m) => m.CodeRunner), { ssr: false, loading: skeleton });
 
 export const C_STARTER = '#include <stdio.h>\n\nint main() {\n    int n;\n    printf("একটি সংখ্যা দাও: ");\n    scanf("%d", &n);\n    printf("\\nতুমি দিয়েছ %d, এর বর্গ %d\\n", n, n * n);\n    return 0;\n}\n';
@@ -74,6 +75,8 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
       return <Trace {...p} L={L} />;
     case "flowchart":
       return <Flow {...p} />;
+    case "verb":
+      return <Verb {...p} />;
     case "c":
       return <Runner locale={locale} L={L} lang="c" initial={(p.code as string) ?? C_STARTER} initialInput={(p.input as string) ?? "7"} lesson={lesson} storageKey="nd.ict.lab.c" minHeight={260} />;
     case "python":

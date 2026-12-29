@@ -1,5 +1,7 @@
 import type { Chapter } from "@/lib/ict/types";
 
+import { rightFormOfVerbs } from "./rfv";
+
 /*
  * HSC English 2nd Paper (code 108): one module for each question of the board paper, so a student always
  * knows what a lesson is worth. A module without lessons is not written yet and shows "আসছে".
@@ -32,7 +34,7 @@ const ROWS: Row[] = [
 export const MODULE_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by module number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = {};
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 5: rightFormOfVerbs };
 
 export const MODULES: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,

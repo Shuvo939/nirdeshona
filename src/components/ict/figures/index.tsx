@@ -1,3 +1,4 @@
+import { FormLadder, SentenceParts, TenseLine } from "@/components/eng2/figures";
 import type { ComponentType } from "react";
 
 import { CommThenNow, ELearning, EcommerceFlow, ExpertSystem, GvElements, IctComponents, OutsourceFreelance, RobotParts, SmartHome } from "./ch1a";
@@ -187,6 +188,9 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "key-pair": KeyPair,
   "corp-hub": CorpHub,
   "crosstab-flip": CrosstabFlip,
+  "tense-line": TenseLine,
+  "sentence-parts": SentenceParts,
+  "form-ladder": FormLadder,
 };
 
 export { FIGURE_IDS } from "./ids";
