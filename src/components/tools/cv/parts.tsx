@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { startTransition, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -19,8 +19,30 @@ export function Field({ label, hint, children, className }: { label: string; hin
     </label>
   );
 }
-export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cn(field, className)} />;
+/**
+ * The letter shows at once; the document, its advice and its pages follow when there is time, so typing keeps
+ * up on a slow phone.
+ */
+function useTyped<E extends HTMLInputElement | HTMLTextAreaElement>({ value, onChange }: { value?: InputHTMLAttributes<E>["value"]; onChange?: (e: ChangeEvent<E>) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  if (value === undefined || !onChange) return { value, onChange };
+  return {
+    value: typed ?? value,
+    onChange: (e: ChangeEvent<E>) => {
+      setTyped(e.target.value);
+      startTransition(() => {
+        onChange(e);
+        setTyped(null);
+      });
+    },
+  };
+}
+export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...p} {...useTyped(p)} className={cn(field, className)} />;
+}
 /** Grows with what is written in it. */
-export const Area = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cn(field, "field-sizing-content min-h-24 leading-relaxed", className)} />;
+export function Area({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...p} {...useTyped(p)} className={cn(field, "field-sizing-content min-h-24 leading-relaxed", className)} />;
+}
 
 export const fill = (s: string, values: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));

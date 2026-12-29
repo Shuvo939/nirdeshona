@@ -7,8 +7,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 |---|---|---|
 | 0 | The CV example no longer wipes the person's own writing (`cv-sample`, #446) | live |
 | 1 | Structure and home (`tools-home`): `/tools/<studio>/<task>`, the shared header, own sidebar, a home that takes a sentence or a file, 301s, saved work and favourites carried over | live (#464); a studio not rebuilt yet opens the old tool |
-| 2a | CV Studio (`cv-studio`): CV, marriage biodata, cover letter; 12 + 3 + 3 templates, live A4 pages, PDF, Word, versions, advice | built |
-| 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | to do |
+| 2a | CV Studio (`cv-studio`): CV, marriage biodata, cover letter; 12 + 3 + 3 templates, live A4 pages, PDF, Word, versions, advice | live (#465) |
+| 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | built, `cv-account` |
 | 3 | Photo Studio | to do |
 | 4 | PDF Studio | to do |
 | 5 | Letters, then the application pack | to do |
@@ -52,6 +52,9 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - Everything is on the device: `nd.cv.v2`, up to 20 documents. The old `nd.cv.v1` is read once, never changed or removed. The example is only looked at, never saved over anyone's own.
 - "Fit on n pages" tightens space, then letters, in small steps down to what still reads well (60% space, 90% letters).
 - The shared base begins here: `lib/browser/history.ts` (undo, redo; the picture studio uses it too), `lib/browser/zip.ts`, the phone bar `[data-studio-bar]` in the place of the site's.
+- **Phase 2b: the account.** Each file is kept in the account only when its own cloud sign is pressed and the question answered; nothing goes up by itself, a photo never does (the table is `tool_docs`, the API `/api/tools/docs`). The later copy wins, sent 2.5 s after a pause. Taking it out empties the row at once and leaves only the id, so other devices drop their copy too. On a shared phone the kept ones lie under the account's own key and go at sign-out.
+- **Phase 2b: AI** (`cv/ai.ts`, contract `cv.v1`, action `cv`, 4 credits, `/api/tools/cv-write`): better words for one text, or a draft of a letter from the CV's facts. Name, contact, family, religion and references are not sent. A number or a Latin-script name that was not in the person's text is refused by code and written again once; softer additions (praise, "responsive") are only forbidden in the prompt, so the result is shown for reading and changed nowhere until "Use this" is pressed. Tried on a small Workers AI model; not yet on Gemini, which does the work on the live site.
+- Typing stays quick on a slow phone: a field shows its letter at once and the document follows in a transition (`parts.tsx`). At a sixth of this PC's speed: live before it 200–350 ms a key; in development 2300 ms before, 120 ms after.
 - The advice (`advice.ts`) is rules, not AI, and never asks for a section the person removed.
 
 ### Compared with the best (looked up 29 Dec 2026)
@@ -67,9 +70,9 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 | Marriage biodata | yes | no mention found | no mention found | not checked |
 | Account needed | no | not checked | not checked | not checked |
 | Reads an old CV file | **no** | yes | not checked | not checked |
-| AI help | **not yet (2b)** | yes | paid | not checked |
+| AI help | yes, 4 credits; numbers and Latin names the person did not write are stopped | yes | paid | not checked |
 
-**Where we are behind:** number of templates, one-tap PDF, reading an existing CV file, AI help, the same CV on every device (2b). The table comes from their pages and reviews; we did not make accounts there and try them.
+**Where we are behind:** number of templates, one-tap PDF, reading an existing CV file. The table comes from their pages and reviews; we did not make accounts there and try them.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.

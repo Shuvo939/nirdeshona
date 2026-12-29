@@ -10,6 +10,7 @@ import { emptyItem, EXTRA, hasWords, MAX, move, newSection, usedItem, type Doc, 
 import { HEADS, PRINT } from "@/lib/tools/cv/words";
 import { cn } from "@/lib/utils";
 
+import { DraftButton, PolishButton } from "./ai-help";
 import { Area, Field, fill, iconBtn, Input, softBtn } from "./parts";
 
 export type Change = (to: (d: Doc) => Doc, tag?: string) => void;
@@ -36,7 +37,7 @@ async function photoUrl(file: File): Promise<string> {
 }
 
 /** Everything that is written, part by part, in the order it stands on the page. */
-export function WritePanel({ doc, change, open, setOpen, locale, T }: { doc: Doc; change: Change; open: string; setOpen: (part: string) => void; locale: Locale; T: CvText }) {
+export function WritePanel({ doc, change, open, setOpen, cv, locale, T }: { doc: Doc; change: Change; open: string; setOpen: (part: string) => void; /** For a letter: the facts of the person's CV. */ cv: string; locale: Locale; T: CvText }) {
   const toggle = (id: string) => setOpen(open === id ? "" : id);
   return (
     <div className="flex flex-col gap-2">
@@ -45,7 +46,7 @@ export function WritePanel({ doc, change, open, setOpen, locale, T }: { doc: Doc
       </Fold>
       {doc.kind === "letter" ? (
         <Fold id="letter" title={T.letter.title} open={open === "letter"} onToggle={() => toggle("letter")}>
-          <LetterForm doc={doc} change={change} T={T} />
+          <LetterForm doc={doc} change={change} cv={cv} T={T} />
         </Fold>
       ) : (
         <Sections doc={doc} change={change} open={open} setOpen={setOpen} locale={locale} T={T} />
@@ -110,7 +111,7 @@ function PersonForm({ doc, change, T }: { doc: Doc; change: Change; T: CvText })
   );
 }
 
-function LetterForm({ doc, change, T }: { doc: Doc; change: Change; T: CvText }) {
+function LetterForm({ doc, change, cv, T }: { doc: Doc; change: Change; cv: string; T: CvText }) {
   const L = T.letter;
   const l = doc.letter;
   const set = (k: keyof Letter, v: string) => change((d) => ({ ...d, letter: { ...d.letter, [k]: v } }), `letter.${k}`);
@@ -123,6 +124,7 @@ function LetterForm({ doc, change, T }: { doc: Doc; change: Change; T: CvText })
       <Field label={L.to} hint={L.toHint}><Area value={l.to} onChange={(e) => set("to", e.target.value)} /></Field>
       <Field label={L.subject}><Input value={l.subject} onChange={(e) => set("subject", e.target.value)} /></Field>
       <Field label={L.body} hint={L.bodyHint}><Area className="min-h-56" maxLength={MAX.text} value={l.body} onChange={(e) => set("body", e.target.value)} /></Field>
+      {l.body.trim().length < 15 ? <DraftButton T={T} cv={cv} post={doc.person.headline} company={l.to.split("\n")[1] ?? ""} lang={doc.lang} apply={(v) => set("body", v)} /> : <PolishButton T={T} about="cover letter body" headline={doc.person.headline} text={l.body} lang={doc.lang} apply={(v) => set("body", v)} />}
       <Field label={L.bye}><Input value={l.bye} onChange={(e) => set("bye", e.target.value)} /></Field>
     </>
   );
@@ -266,6 +268,7 @@ function SectionForm({ s, doc, edit, locale, T }: { s: Section; doc: Doc; edit: 
     <>
       {s.kind !== "sign" && <Field label={S.title}><Input value={s.title} placeholder={usual} onChange={(e) => edit({ title: e.target.value }, "title")} /></Field>}
       {(s.kind === "text" || s.kind === "sign") && <Area aria-label={usual || S.ownText} maxLength={MAX.text} value={s.text} placeholder={s.kind === "sign" ? PRINT[doc.lang].declare : undefined} onChange={(e) => edit({ text: e.target.value }, "text")} />}
+      {s.kind === "text" && <PolishButton T={T} about={usual || s.title || "text"} headline={doc.person.headline} text={s.text} lang={doc.lang} apply={(text) => edit({ text })} />}
       {s.kind === "sign" && <p className="text-xs text-muted-foreground">{S.declareHint}</p>}
       {s.kind === "tags" && <Field label={usual || S.ownTags} hint={S.tagsHint}><Area className="min-h-16" value={s.text} onChange={(e) => edit({ text: e.target.value }, "text")} /></Field>}
       {s.kind === "items" && (
@@ -287,6 +290,7 @@ function SectionForm({ s, doc, edit, locale, T }: { s: Section; doc: Doc; edit: 
                 </div>
               )}
               <Field label={I.details} hint={s.type === "experience" ? S.pointsHint : undefined}><Area className={s.type === "experience" ? undefined : "min-h-11"} maxLength={MAX.text} value={x.details} onChange={(e) => setItem(i, "details", e.target.value)} /></Field>
+              {s.type !== "education" && s.type !== "references" && <PolishButton T={T} about={`${usual || s.title}: ${x.title}`.slice(0, 40)} headline={doc.person.headline} text={x.details} lang={doc.lang} apply={(v) => setItem(i, "details", v)} />}
             </div>
           ))}
           <button type="button" disabled={s.items.length >= MAX.items} onClick={() => edit({ items: [...s.items, emptyItem()] })} className={softBtn}><Plus className="size-4" /> {S.addItem}</button>

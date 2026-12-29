@@ -6,7 +6,7 @@ import { advice } from "./advice";
 import { docxFiles } from "./docx";
 import { EXTRA, fromOldCv, hasWords, isBlank, move, newDoc, newSection, parseDoc, shownSections, type DocKind } from "./model";
 import { paginate, type Block } from "./pages";
-import { dropDoc, openDoc, putDoc, readShelf, SHELF_KEY } from "./store";
+import { accountShelfKey, dropDoc, keepDoc, mergeCloud, openDoc, putDoc, readShelf, SHELF_KEY, writeShelf } from "./store";
 import { TEMPLATES, templateOf, templatesFor } from "./templates";
 import { sample } from "./words";
 
@@ -58,7 +58,7 @@ describe("the CV of before the studio", () => {
 describe("the shelf", () => {
   it("opens the last one of its kind; a letter starts with who is known", () => {
     const cv = { ...sample(newDoc("cv", "en")), at: 5 };
-    let shelf = putDoc({ open: {}, docs: [] }, cv);
+    let shelf = putDoc({ open: {}, docs: [], kept: [] }, cv);
     expect(openDoc(shelf, "cv", "bn").id).toBe(cv.id);
     const letter = openDoc(shelf, "letter", "bn");
     expect(letter).toMatchObject({ kind: "letter", lang: "en", person: { name: "Rahim Uddin" } });
@@ -68,6 +68,39 @@ describe("the shelf", () => {
     expect(shelf.docs).toHaveLength(2);
     shelf = dropDoc(shelf, second.id);
     expect(openDoc(shelf, "cv", "bn").id).toBe(cv.id);
+  });
+});
+
+describe("kept in the account", () => {
+  const doc = (id: string, at: number, name = id, photo = "") => {
+    const d = newDoc("cv", "bn");
+    return { ...d, id, at, person: { ...d.person, name, photo } };
+  };
+  const shelf = { open: { cv: "aaaa" }, docs: [doc("aaaa", 5), doc("bbbb", 5)], kept: ["aaaa"] };
+  it("lies under the account's key, so another person on the phone never sees it", () => {
+    const saved = writeShelf(shelf, "u1");
+    const get = (k: string) => saved[k] ?? null;
+    expect(saved[SHELF_KEY]).not.toContain("aaaa\",\"kind");
+    expect(readShelf(get, "u1")).toMatchObject({ kept: ["aaaa"], open: { cv: "aaaa" } });
+    expect(readShelf(get, "u1").docs).toHaveLength(2);
+    expect(readShelf(get, "u2").docs.map((d) => d.id)).toEqual(["bbbb"]);
+    expect(readShelf(get).docs.map((d) => d.id)).toEqual(["bbbb"]);
+    expect(saved[accountShelfKey("u1")]).toContain("aaaa");
+  });
+  it("the later copy wins, the photo stays on the device, what is new goes up", () => {
+    const here = { ...shelf, docs: [doc("aaaa", 5, "old", "data:image/jpeg;base64,abcd"), doc("bbbb", 5)] };
+    const r = mergeCloud(here, [{ id: "aaaa", at: 9, doc: doc("aaaa", 9, "new") }, { id: "cccc", at: 3, doc: doc("cccc", 3) }]);
+    expect(r.shelf.docs.find((d) => d.id === "aaaa")!.person).toMatchObject({ name: "new", photo: "data:image/jpeg;base64,abcd" });
+    expect(r.shelf.kept).toEqual(["aaaa", "cccc"]);
+    expect(r.send).toEqual([]);
+    expect(mergeCloud(here, [{ id: "aaaa", at: 2, doc: doc("aaaa", 2) }]).send.map((d) => d.id)).toEqual(["aaaa"]);
+  });
+  it("one removed elsewhere goes, unless it was written on here since", () => {
+    expect(mergeCloud(shelf, [{ id: "aaaa", at: 9, doc: null }]).shelf.docs.map((d) => d.id)).toEqual(["bbbb"]);
+    const later = mergeCloud(shelf, [{ id: "aaaa", at: 2, doc: null }, { id: "bbbb", at: 99, doc: null }]);
+    expect(later.shelf).toMatchObject({ kept: [], docs: [{ id: "aaaa" }, { id: "bbbb" }] });
+    expect(later.send).toEqual([]);
+    expect(keepDoc(shelf, "bbbb", true).kept).toEqual(["aaaa", "bbbb"]);
   });
 });
 

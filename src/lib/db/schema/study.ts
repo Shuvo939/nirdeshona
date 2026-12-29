@@ -235,3 +235,24 @@ export const ownCards = pgTable(
   },
   (t) => [uniqueIndex().on(t.userId, t.frontHash), index().on(t.userId, t.dueAt), index().on(t.trashedAt)],
 );
+
+/**
+ * A document of the tools (a CV, a biodata, a cover letter) that its owner chose to keep in the account,
+ * one by one (lib/tools/cloud.ts). Words only: photos stay on the device. A removed one loses its words at
+ * once; the empty row (`data` null) tells the person's other devices to drop their copy.
+ */
+export const toolDocs = pgTable(
+  "tool_docs",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tool: text().notNull(), // cv
+    docId: text().notNull(), // made on the device
+    data: jsonb().$type<Record<string, unknown>>(),
+    /** When it was last changed on a device: the later one wins. */
+    editedAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.tool, t.docId] })],
+);
