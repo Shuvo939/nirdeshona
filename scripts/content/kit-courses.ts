@@ -4,7 +4,9 @@
  * price, Pro tools, cover); modules and lessons follow the code (title, minutes, order) but keep
  * their admin settings (pro, preview). A lesson removed from the code stays, so progress is kept.
  */
-import { and, eq } from "drizzle-orm";
+import { createHash } from "node:crypto";
+
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "../../src/lib/db/schema";
@@ -53,23 +55,39 @@ async function sync(db: DB, ownerId: string | null, b: Built) {
   }
   const courseId = course.id;
 
-  const mods = new Map<string, string>();
-  for (const m of b.modules) {
-    const [row] = await db
+  // Read once, write only what differs, in batches: a deploy that changes one lesson writes one row.
+  const [haveMods, haveLessons] = await Promise.all([
+    db.select({ id: s.courseModules.id, key: s.courseModules.builtinKey, title: s.courseModules.title, sort: s.courseModules.sort }).from(s.courseModules).where(and(eq(s.courseModules.courseId, courseId), isNotNull(s.courseModules.builtinKey))),
+    db
+      .select({ key: s.courseLessons.builtinKey, moduleId: s.courseLessons.moduleId, title: s.courseLessons.title, minutes: s.courseLessons.minutes, sort: s.courseLessons.sort, body: sql<string>`md5(${s.courseLessons.body})` })
+      .from(s.courseLessons)
+      .where(and(eq(s.courseLessons.courseId, courseId), isNotNull(s.courseLessons.builtinKey))),
+  ]);
+  const modNow = new Map(haveMods.map((m) => [m.key, m]));
+  const newMods = b.modules.filter((m) => modNow.get(m.builtinKey)?.title !== m.title || modNow.get(m.builtinKey)?.sort !== m.sort);
+  const mods = new Map(haveMods.map((m) => [m.key!, m.id]));
+  if (newMods.length) {
+    const rows = await db
       .insert(s.courseModules)
-      .values({ courseId, builtinKey: m.builtinKey, title: m.title, sort: m.sort })
-      .onConflictDoUpdate({ target: [s.courseModules.courseId, s.courseModules.builtinKey], set: { title: m.title, sort: m.sort } })
-      .returning({ id: s.courseModules.id });
-    mods.set(m.builtinKey, row.id);
+      .values(newMods.map((m) => ({ courseId, builtinKey: m.builtinKey, title: m.title, sort: m.sort })))
+      .onConflictDoUpdate({ target: [s.courseModules.courseId, s.courseModules.builtinKey], set: { title: sql`excluded.title`, sort: sql`excluded.sort` } })
+      .returning({ id: s.courseModules.id, key: s.courseModules.builtinKey });
+    for (const r of rows) mods.set(r.key!, r.id);
   }
-  let n = 0;
-  for (const l of b.lessons) {
-    const moduleId = mods.get(l.moduleKey)!;
+  const lessonNow = new Map(haveLessons.map((l) => [l.key, l]));
+  const changed = b.lessons
+    .map((l) => ({ courseId, moduleId: mods.get(l.moduleKey)!, builtinKey: l.builtinKey, title: l.title, kind: "text" as const, body: l.body, minutes: l.minutes, sort: l.sort }))
+    .filter((l) => {
+      const h = lessonNow.get(l.builtinKey);
+      return !h || h.moduleId !== l.moduleId || h.title !== l.title || h.minutes !== l.minutes || h.sort !== l.sort || h.body !== createHash("md5").update(l.body).digest("hex");
+    });
+  for (let i = 0; i < changed.length; i += 100)
     await db
       .insert(s.courseLessons)
-      .values({ courseId, moduleId, builtinKey: l.builtinKey, title: l.title, kind: "text", body: l.body, minutes: l.minutes, sort: l.sort })
-      .onConflictDoUpdate({ target: [s.courseLessons.courseId, s.courseLessons.builtinKey], set: { moduleId, title: l.title, body: l.body, minutes: l.minutes, sort: l.sort } });
-    n++;
-  }
-  console.log(`✓ ${b.row.slug} in step (${mods.size} modules, ${n} lessons)`);
+      .values(changed.slice(i, i + 100))
+      .onConflictDoUpdate({
+        target: [s.courseLessons.courseId, s.courseLessons.builtinKey],
+        set: { moduleId: sql`excluded.module_id`, title: sql`excluded.title`, body: sql`excluded.body`, minutes: sql`excluded.minutes`, sort: sql`excluded.sort` },
+      });
+  console.log(`✓ ${b.row.slug} in step (${b.modules.length} modules, ${b.lessons.length} lessons; ${newMods.length + changed.length} rows written)`);
 }

@@ -22,6 +22,9 @@ const embedHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The type check of `next build` (76 s) is left out only where the very same code has just passed it (CI's check job;
+  // .github/workflows/deploy.yml asks scripts/ci/checked.mjs). Everywhere else it runs.
+  typescript: { ignoreBuildErrors: process.env.CODE_CHECKED === "1" },
   poweredByHeader: false,
   // Tailwind v4 through Turbopack (no PostCSS config needed).
   turbopack: {

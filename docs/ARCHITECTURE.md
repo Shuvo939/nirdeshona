@@ -202,6 +202,15 @@ check current pricing). Rule-based grading keeps most answers free. Gemini's fre
 send no personal data (we send only question, rubric and answer text).
 
 
+## Four rules for every course (30 Dec 2026, `docs/SCALE_BUILD.md`)
+
+1. What is the same for everybody (lessons, questions, index, which lesson is Pro) comes from the private R2 bucket. Rendering a course page takes no database query.
+2. The database holds the learner's own data, money, memberships and the master copy of admin settings.
+3. Moving work from the build to the database, or back, is not a solution. Both are measured.
+4. When a fact cannot be read, Pro content never opens.
+
+Rule 1 is reached with PR 5 (English 2nd Paper, then ICT); rule 4 with PR 3.
+
 ## Scale notes (17 Dec 2026)
 
 - `/api/exams/<id>/live` is the same for every viewer, so `sharedCached` (lib/edge.ts) keeps one copy per Cloudflare

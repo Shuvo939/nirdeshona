@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import { quoteAuthors, quotes } from "@/lib/db/schema";
@@ -39,10 +39,16 @@ export async function linkQuotes(db: DB): Promise<number> {
   const loose = await db.select({ author: quotes.author, locale: sql<string>`min(${quotes.locale})` }).from(quotes).where(isNull(quotes.authorId)).groupBy(quotes.author);
   if (!loose.length) return 0;
   const index = await authorIndex(db);
-  let n = 0;
+  const ties: Record<string, string> = {};
   for (const l of loose) {
     const authorId = await authorFor(db, l.author, l.locale, index);
-    n += (await db.update(quotes).set({ authorId }).where(and(isNull(quotes.authorId), eq(quotes.author, l.author))).returning({ id: quotes.id })).length;
+    ties[l.author] = authorId;
   }
-  return n;
+  // One statement for all of them.
+  const done = await db
+    .update(quotes)
+    .set({ authorId: sql`(${JSON.stringify(ties)}::text::jsonb ->> ${quotes.author})::uuid` })
+    .where(and(isNull(quotes.authorId), inArray(quotes.author, Object.keys(ties))))
+    .returning({ id: quotes.id });
+  return done.length;
 }

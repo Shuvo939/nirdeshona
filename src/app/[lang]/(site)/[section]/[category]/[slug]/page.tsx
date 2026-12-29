@@ -25,7 +25,7 @@ import { CommunityFrame } from "@/components/social/frame";
 import { isSectionSlug } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
 import { RecordRead } from "@/components/blog/record-read";
-import { getArticle, publishedArticlePaths, getCategories, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { getArticle, getCategories, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
 import { moreByAuthor, popularPosts } from "@/lib/blog/feed";
 import { coAuthors, type PostAuthor } from "@/lib/blog/queries";
 import { BLOG_SECTION } from "@/lib/blog/rules";
@@ -46,13 +46,10 @@ import { articleLd, breadcrumbLd } from "@/lib/seo/json-ld";
 // when an editor saves). Everything about the viewer loads in the browser.
 export const revalidate = 86400;
 
-// Published articles are rendered at build time (Node, no CPU limit), so right after a deploy no reader
-// waits for — or gets a 503 from — a cold render on the Worker. New ones render on first visit.
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  // Blog posts render under the community shell (app/[lang]/(social)/blog).
-  return (await publishedArticlePaths())
-    .filter((p) => p.lang === params.lang && p.section !== "blog")
-    .map(({ section, category, slug }) => ({ section, category, slug }));
+// Made on the first visit, then kept (blog posts too): made at build time, every deploy read every article from the
+// database across the world, about 20 queries each, whether anyone opened it or not (docs/SCALE_BUILD.md, PR 2).
+export function generateStaticParams() {
+  return [];
 }
 
 async function load(lang: string, section: string, slug: string) {

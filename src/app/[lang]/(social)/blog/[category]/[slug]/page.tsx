@@ -1,11 +1,11 @@
 import ArticlePage, { generateMetadata as articleMetadata } from "@/app/[lang]/(site)/[section]/[category]/[slug]/page";
-import { publishedArticlePaths } from "@/lib/content/queries";
 
 /** A blog post: the shared article page, inside the community shell. */
 export const revalidate = 86400;
 
-export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  return (await publishedArticlePaths()).filter((p) => p.lang === params.lang && p.section === "blog").map(({ category, slug }) => ({ category, slug }));
+// Made on the first visit, then kept (see the article page).
+export function generateStaticParams() {
+  return [];
 }
 
 type Props = PageProps<"/[lang]/blog/[category]/[slug]">;
