@@ -19,7 +19,7 @@ export type Turn = { who: "me" | "ai"; text: string };
 export const CONTEXT_MAX = 2400;
 
 export const MODE_TASK: Record<TutorMode, string> = {
-  explain: "Explain the concept the student asks about in simple Bangla with one everyday example. Start from the basic idea, then the detail.",
+  explain: "Explain the concept the student asks about in simple Bangla with one everyday example. Start from the basic idea, then the detail. If their words plainly ask for something else (a sum worked out, a program, a piece of writing), do that instead.",
   code: "Explain what the student's code does, line by line where useful, and what it will print for the given input. Do not rewrite it.",
   mistake: "Find the mistake in the student's code or answer. Point to the line and explain WHY it is wrong and how to think about fixing it. Show at most the one corrected line, never the whole solution.",
   solve: "Solve the problem. Numbered steps, each with what you do and why in a few words, then the working in maths. The final answer on its own line in bold. End with one line on how to check it.",

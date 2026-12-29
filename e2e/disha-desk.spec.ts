@@ -64,6 +64,7 @@ test.describe("on a computer", () => {
   test("a PDF chosen under + opens in the PDF assistant beside the talk", async ({ page }) => {
     await fromHub(page, "coach");
     await page.locator('[data-disha-file="pdf"]').setInputFiles("public/samples/photosynthesis-en.pdf");
+    await page.locator("[data-disha-acts]").getByRole("button", { name: "পড়ে সাহায্য করো" }).click();
     await expect(desk(page, "pdf")).toBeVisible();
     await expect(desk(page, "pdf").locator(".pdf-text span").first()).toBeVisible({ timeout: 60_000 });
   });

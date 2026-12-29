@@ -25,7 +25,8 @@ import { followUps, freshOnly } from "./ask";
 import { fromBanglish } from "./banglish";
 import { frontReply, kbDocs } from "./front";
 import { claimQuestion, countUse, keptFor, keptForm, releaseQuestion, rememberAnswer, rememberForm, saidFromKept, type LearnedHit, type May } from "./learned";
-import { aboutHere, leansOn, studyQuestion } from "./disha-rules";
+import { aboutHere, leansOn, studyQuestion, pointsHere } from "./disha-rules";
+import { jobOf, modeOf, understand, type Job } from "./intent";
 import { paidFor } from "./pay-back";
 import { placeOf, type Place } from "./place";
 import { countReply } from "./replies";
@@ -48,10 +49,10 @@ import { honest, jobKey, pageText, retell, signSaid, studyWithoutCredits, type S
 export type DishaError = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
 /** Step 4 costs credits: nothing is taken until the reader agrees. `go`: they agreed already, only the photo is missing. */
 export type DishaOffer = { credits: number; left: number; /** Asked for the first time: explained. */ first: boolean; go?: boolean };
-export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer took. */ cost?: number; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
+export type DishaReply = Omit<AgentReply, "source"> & { /** What was understood. */ job?: Job; /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer took. */ cost?: number; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
 export type DishaTurn = AgentTurn & { sig?: string };
 export type DishaInput = {
-  message: string; history: DishaTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer;
+  message: string; history: DishaTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; hinting?: boolean; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer;
   /** There is a photo, sent only once they agreed to the price. */ pictured?: boolean;
   /** The price they agreed to. */ pay?: number;
   /** With it: up to this many from now on without asking. */ upTo?: number;
@@ -89,16 +90,17 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const closed = input.dry ? null : closedFor(settings, pageKind(input.path ?? ""), !!input.viewer, lang);
   if (closed) return { lang, text: closed.text, suggestions: [], source: "handoff", handoff: closed.why === "off", login: closed.why === "guest" };
   const manner = input.dry?.behaviour ?? behaviour;
+  // Chosen by them, or understood from their words, photo or code.
+  const { job } = input.mode ? { job: jobOf(input.mode) } : understand({ message: input.message, photo: !!input.photo || !!input.pictured, code: !!input.code?.trim(), hinting: input.hinting, history: input.history, lang });
+  input = { ...input, mode: modeOf(job) };
   const r = await answer(input, manner);
   if (r.source === "ai" && r.version && mannerNote(manner)) r.version += `+b${input.dry?.behaviour ? "draft" : version}`;
   if (input.dry) return r;
   const ref = countReply(r, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
   const sig = r.text && !r.offer ? await signSaid(r.text) : undefined;
   // Where the answer came from is for the admin, not for the reader's browser.
-  return { ...r, sig, sourceId: undefined, model: undefined, version: undefined, why: undefined, ref };
+  return { ...r, job, sig, sourceId: undefined, model: undefined, version: undefined, why: undefined, ref };
 }
-
-const QUIZ_ME = /(?:আমাকে|amake).{0,40}(?:প্রশ্ন করো|প্রশ্ন কর|যাচাই|question koro)|\b(?:quiz me|test me|ask me (?:one|a|some|\d+) )/iu;
 
 /** What every step needs to know about this question. */
 type Asking = { input: DishaInput; lang: Lang; place: Place; manner: string; free?: FreeTurn; may: May; /** Asked about the page on screen. */ here: boolean; /** What it follows: the question before, or the page. */ before?: string; turn?: Turn };
@@ -113,8 +115,8 @@ async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaRep
   }
   const manner = mannerNote(behaviour);
   const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
-  const here = place.kind !== "page" && aboutHere(message);
   const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text;
+  const here = place.kind !== "page" && (aboutHere(message) || (!lastAsked && pointsHere(message, lang)));
   const on = place.kind === "read" ? place.path : place.kind === "ict" ? `/ict/${place.lesson ?? ""}` : "";
   const a: Asking = {
     input, lang, place, manner, here,
@@ -129,11 +131,7 @@ async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaRep
 async function climb(a: Asking): Promise<DishaReply> {
   const { input, lang, place, here } = a;
   const { message, history, viewer, mode, dry } = input;
-  // Being asked questions is a new test every time, not an answer to keep.
-  if (!mode || mode === "explain") {
-    if (QUIZ_ME.test(message.normalize("NFC"))) return (await locked(a)) ?? teacher({ ...a, input: { ...input, mode: "test" } }, null, false);
-  }
-  // A photo, code, or something only this person can be helped with: step 4.
+  // A photo, code, a hint, a new test, or something only this person can be helped with: step 4, never a kept answer.
   if (input.photo || input.pictured || input.code?.trim() || !keepsMode(mode)) return (await locked(a)) ?? teacher(a, null, true);
   const again = await anotherWay(a);
   if (again) return again;

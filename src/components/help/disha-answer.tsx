@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { DishaFace } from "./disha-face";
 
 /** One of Disha's bubbles. A long new answer opens part by part (`inParts`). */
-export function AgentBubble({ text, locale, inParts, failed, onRetry, retry, children }: { text: string; locale: Locale; inParts?: boolean; failed?: boolean; onRetry?: () => void; retry?: string; children?: ReactNode }) {
+export function AgentBubble({ text, locale, inParts, failed, onRetry, retry, head, children }: { /** Small, above the answer. */ head?: ReactNode; text: string; locale: Locale; inParts?: boolean; failed?: boolean; onRetry?: () => void; retry?: string; children?: ReactNode }) {
   const T = dishaText(locale);
   const parts = inParts ? answerParts(text) : [text];
   const [open, setOpen] = useState(1);
@@ -26,6 +26,7 @@ export function AgentBubble({ text, locale, inParts, failed, onRetry, retry, chi
       {/* In a chat window or on a phone the width goes to the answer. */}
       <DishaFace className="hidden size-8 @xl:grid" dot={false} />
       <div className="min-w-0 max-w-[92%]">
+        {head}
         <div className={cn("rounded-3xl rounded-bl-lg px-4 py-2.5 text-[15px] leading-relaxed", failed ? "bg-danger-soft text-danger" : "bg-muted")}>
           {parts.slice(0, open).map((p, i) => (
             <div key={i} className={cn(i > 0 && "animate-menu-in mt-3 border-t border-foreground/10 pt-3")}>

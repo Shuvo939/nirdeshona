@@ -9,8 +9,8 @@ Update this table after every part.
 | 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | live (#471) |
 | 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | live (#472) |
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | live (#473); searches of guests still ask the server |
-| 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | the machine is built, `disha-4`; the first 200 are made by themselves after the release, then wait for Shuvo's yes |
-| 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | to do |
+| 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
+| 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | built, `disha-5`: 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
 | 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | to do |
 | 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | to do |
@@ -34,6 +34,7 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **Guests' free AI fell from 84 to 21 of 203:** the free AI no longer answers study questions from memory, only from our own texts.
 - This is the first time each question is asked. The second time an answer costs nothing: in the proof 50 of 50 the same words, 50 of 50 reworded once checked, no AI call and no credit.
 - **After part 2** the same messages: guest 80 without AI and 3.0 reads each, free member 92 and 3.3 reads: a sixth fewer database reads, because one index is asked instead of a dozen tables.
+- **After part 5** (free member, no AI really asked): 112 of 203 without AI (55%, was 92), credits offered 78 (was 91), free AI 13 (was 20). Guest: 102 without AI, 2.4 reads each. The phone alone answers 79 of 203 (was 60).
 - The aims of the command (70% without AI, 90% without credits) are **not reached yet**: they need parts 2 to 5 (registry, sums and units in the browser, the store filled, intents).
 - The live site on 29 Dec 2026: six counted replies in all (chat half in 279 ms, the one AI answer 3.9 s), three learned answers. Too few to say what a month costs.
 
@@ -68,6 +69,14 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **The money:** `disha.fillTo` (only the owner) says how many may be made; it is 200, so exactly one batch runs. The page shows its real cost and what 3,000 and 15,000 would cost. Reckoned before the first one: $1 to $1.50 a batch.
 - **The syllabus on the live site has chapters for ICT only**, so the topics are kept in the code, not in the syllabus tables.
 - **To 15,000:** needs more topics or rounds than are listed now.
+
+**Part 5** (`lib/help/intent.ts`, `skills.ts`, `units.ts`)
+- **Rules first, then no model of its own for this:** when the rules aren't sure, the model that answers works out what is wanted in the same call. A separate cheap call would cost a little and make every such answer slower.
+- **What was understood** stands above the answer ("Understood: ..."), one press changes it and asks again. A choice made by hand holds until it is taken away.
+- **A hint stays a hint** until the whole answer is asked for, also when the answer is kept already.
+- **Units, land, temperature, age and percentages** are worked out in code on the phone. An exchange rate is never said from memory: the link to Bangladesh Bank instead.
+- **A short question back** only when the message fits nothing ("help", "this one"), with two or three buttons.
+- **Honest number:** the 70 new messages were written after the rules; 65 were right on the first run, all 70 after the rules were mended. The second number proves little.
 
 **Part 3** (how it works: `docs/DISHA_DATA.md`, "On the CDN")
 - **The rules are the same code in both places** (`lib/help/front.ts`, `kept-match.ts`, `local.ts`): the browser answers as the server would, or leaves it to the server. `local.db.test.ts` compares the two over the test messages.

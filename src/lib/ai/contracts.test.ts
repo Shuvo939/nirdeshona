@@ -47,7 +47,7 @@ describe("contracts", () => {
       {
         "coach.v2": "a3a898a25693fd05",
         "cv.v1": "80b730465571cbaa",
-        "ict-tutor.v4": "6f142f872a63c234",
+        "ict-tutor.v5": "5fa765bd613b17e6",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",
         "quizmaker.v2": "47a75976d362d0f6",
