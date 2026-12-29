@@ -10,6 +10,7 @@ import { sendDishaWeek } from "@/lib/help/insights";
 import { byKey } from "@/lib/ict/content";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { basisUpkeep, keysUpkeep } from "@/lib/help/learned";
+import { fillRun } from "@/lib/help/fill";
 import { secondChecks } from "@/lib/help/second-check";
 import { purgeReplies } from "@/lib/help/replies";
 import { finishPurchases } from "@/lib/purchases";
@@ -55,6 +56,8 @@ export async function POST(req: Request) {
   };
   await basisUpkeep(ictText).catch((e: unknown) => console.error("[disha basis]", e));
   const dishaChecks = await secondChecks().catch((e: unknown) => String(e).slice(0, 200));
+  // Disha's store, filled beforehand (lib/help/fill).
+  const dishaFill = await fillRun().catch((e: unknown) => String(e).slice(0, 200));
   const dishaWeek = await sendDishaWeek().catch((e: unknown) => String(e).slice(0, 200));
   // What members cleared from their feed's memory: 30 days (lib/feed/learn).
   const feed = await purgeClearedMemory().catch((e: unknown) => String(e).slice(0, 200));
@@ -66,5 +69,5 @@ export async function POST(req: Request) {
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaWeek, feed, registry, seen });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen });
 }

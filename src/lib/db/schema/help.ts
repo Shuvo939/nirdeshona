@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, doublePrecision, index, integer, jsonb, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -112,7 +112,7 @@ export const sathiAnswers = pgTable(
     answers: jsonb().$type<string[]>().notNull(), // versions of the answer (Markdown), shown in turn
     kind: text().notNull().default("help"), // help (about Nirdeshona) | study (general knowledge)
     source: text().notNull().default("ai"), // ai | admin
-    status: text().notNull().default("live"), // live | hidden | pending (waits for approval)
+    status: text().notNull().default("live"), // live | hidden | pending (waits for approval) | filling (made beforehand, still being checked)
     provider: text(),
     model: text(),
     uses: integer().notNull().default(0),
@@ -146,6 +146,10 @@ export const sathiAnswers = pgTable(
     level: text(),
     subject: text(),
     chapter: text(),
+    /** Made beforehand (lib/help/fill): which topic it belongs to, "ssc/physics/গতি", or what it was written from, "content:article:<id>@<mark>". */
+    fill: text(),
+    /** Why a check held it back, for the editor. */
+    note: text(),
     trashedAt: timestamp({ withTimezone: true }),
     trashedBy: text(),
     editedBy: text().references(() => users.id, { onDelete: "set null" }),
@@ -188,6 +192,29 @@ export const dishaReplies = pgTable(
   },
   (t) => [index().on(t.createdAt), index().on(t.sourceId), index().on(t.rating, t.createdAt)],
 );
+
+export type FillStep = "write" | "check" | "sample" | "again" | "done" | "failed";
+/** One batch of answers made beforehand (lib/help/fill): written, checked, sampled, live. */
+export const dishaFills = pgTable("disha_fills", {
+  id: uuid().primaryKey().defaultRandom(),
+  n: integer().notNull().unique(),
+  step: text().$type<FillStep>().notNull().default("write"),
+  /** What was asked for: the topic's key and which round of questions on it. */
+  items: jsonb().$type<{ key: string; round: number }[]>().notNull(),
+  tries: smallint().notNull().default(0),
+  made: integer().notNull().default(0),
+  /** Went live, and went to an editor. */
+  kept: integer().notNull().default(0),
+  doubt: integer().notNull().default(0),
+  sampled: integer().notNull().default(0),
+  wrong: integer().notNull().default(0),
+  /** What it cost so far, reckoned from the tokens. */
+  usd: doublePrecision().notNull().default(0),
+  note: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  doneAt: timestamp({ withTimezone: true }),
+});
 
 export type ReportNote = { by: string; at: string; text: string };
 

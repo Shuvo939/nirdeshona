@@ -8,8 +8,8 @@ Update this table after every part.
 | 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | live (#470) |
 | 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | live (#471) |
 | 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | live (#472) |
-| 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | built, `disha-3` |
-| 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | to do |
+| 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | live (#473); searches of guests still ask the server |
+| 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | the machine is built, `disha-4`; the first 200 are made by themselves after the release, then wait for Shuvo's yes |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | to do |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
 | 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | to do |
@@ -58,6 +58,16 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **"Not here yet"** is said only to a plain question whether we have a course or exam; "I have an exam tomorrow" is not one. It counts as not found, so it joins the gap list.
 - **Prices, own results and questions of the bank are never copied:** they are read live, under their own rules.
 - **The site's search** (`/search`) still reads the tables itself. It moves to the index in a small change of its own once the index has proved itself live.
+
+**Part 4b** (`lib/help/fill.ts`, Admin → Disha → Knowledge → Filled beforehand)
+- **What:** 441 topics of SSC, HSC and job exams in 5 rounds of 5 questions (`fill-plan.ts`, about 11,000), and 5 from each of our public posts and lessons. A quarter of a batch comes from our own texts. Posts that need an expert's eye, religion, law and health are left out.
+- **Three models, three steps:** Flash-Lite writes, Gemini 3.8 Flash checks every answer in all its tellings, Gemini 4 Neon checks 20 again. One wrong among the 20 and Neon checks the whole batch. All through Batch, at half the price. No answer reaches a reader before the end.
+- **Checked in code too:** finished, sums right, numbers only from the source when there is one.
+- **Wrong or doubtful** answers wait for an editor with the reason (Knowledge → Waiting).
+- **Our text changed:** its answers are checked again against the new text, and hidden when it no longer supports them.
+- **The money:** `disha.fillTo` (only the owner) says how many may be made; it is 200, so exactly one batch runs. The page shows its real cost and what 3,000 and 15,000 would cost. Reckoned before the first one: $1 to $1.50 a batch.
+- **The syllabus on the live site has chapters for ICT only**, so the topics are kept in the code, not in the syllabus tables.
+- **To 15,000:** needs more topics or rounds than are listed now.
 
 **Part 3** (how it works: `docs/DISHA_DATA.md`, "On the CDN")
 - **The rules are the same code in both places** (`lib/help/front.ts`, `kept-match.ts`, `local.ts`): the browser answers as the server would, or leaves it to the server. `local.db.test.ts` compares the two over the test messages.

@@ -75,7 +75,7 @@ export function readBatch(raw: unknown, items: string[]): { state: State; replie
 export const openBatches = async (kind: string): Promise<BatchRow[]> => (await db.select().from(aiBatches).where(eq(aiBatches.status, "sent"))).filter((b) => b.kind === kind);
 
 /** Ask after one; its cost is logged once, when it comes in. Null = not ready. */
-export async function collectBatch(b: BatchRow, feature: string): Promise<{ replies: BatchReply[]; ok: boolean } | null> {
+export async function collectBatch(b: BatchRow, feature: string): Promise<{ replies: BatchReply[]; ok: boolean; /** What it cost, reckoned. */ usd: number } | null> {
   const res = await fetch(`${API}/${b.name}`, { headers: headers(), signal: AbortSignal.timeout(60_000) });
   const old = Date.now() - b.createdAt.getTime() > 3 * 86_400_000;
   if (!res.ok && res.status !== 404 && !old) return null;
@@ -83,6 +83,7 @@ export async function collectBatch(b: BatchRow, feature: string): Promise<{ repl
   if (r.state === "running" && !old) return null;
   const ok = r.state === "done";
   await db.update(aiBatches).set({ status: ok ? "done" : "failed", doneAt: new Date(), note: ok ? `${r.input} in, ${r.output} out` : `HTTP ${res.status}` }).where(eq(aiBatches.id, b.id));
-  if (r.input || r.output) await db.insert(aiCalls).values({ feature, payer: "platform", provider: "gemini", model: b.model, ok, latencyMs: 0, inputTokens: r.input, outputTokens: r.output, costUsd: callCost({ model: b.model, inputTokens: r.input, outputTokens: r.output }) * SHARE });
-  return { replies: r.replies, ok };
+  const usd = callCost({ model: b.model, inputTokens: r.input, outputTokens: r.output }) * SHARE;
+  if (r.input || r.output) await db.insert(aiCalls).values({ feature, payer: "platform", provider: "gemini", model: b.model, ok, latencyMs: 0, inputTokens: r.input, outputTokens: r.output, costUsd: usd });
+  return { replies: r.replies, ok, usd };
 }

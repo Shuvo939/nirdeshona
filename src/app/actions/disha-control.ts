@@ -8,10 +8,14 @@ import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { rateLimited } from "@/lib/edge";
 import { Behaviour, DishaSettings, PAGE_KINDS } from "@/lib/help/behaviour-rules";
 import { draftFrom, dropDraft, publishDraft, saveDraft, saveSettings } from "@/lib/help/config";
+import { fillRun } from "@/lib/help/fill";
 import { isSource } from "@/lib/help/disha-admin";
 import { finishRun, runOne, saveTest, startRun, trashTest, tryDisha, type Tried } from "@/lib/help/tests";
 import { publishShards } from "@/lib/help/shards";
+import { db } from "@/lib/db";
+import { siteSettings } from "@/lib/db/schema";
 import { matchAll } from "@/lib/registry";
+import { forgetSettings, SETTINGS, setting } from "@/lib/settings";
 
 /* Admin → Disha: Test (editor), Behaviour and Settings (super admin). */
 
@@ -143,6 +147,26 @@ export async function matchAgainAction(kind?: string): Promise<{ fixed: number; 
   await logActivity(me.id, "disha.match", { type: "registry", id: kind ?? "all" });
   revalidatePath("/[lang]/admin/disha/knowledge/site", "page");
   return { fixed: rows.reduce((n, r) => n + r.fixed, 0), problems: rows.filter((r) => r.problem).map((r) => r.kind) };
+}
+/** How many answers may be made beforehand (lib/help/fill): it costs money, so only the owner. */
+export async function fillToAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const { min, max } = SETTINGS["disha.fillTo"];
+  const p = z.coerce.number().int().min(min).max(max).safeParse(text(form, "to"));
+  if (!p.success) return { fieldErrors: { to: `a whole number from ${min} to ${max}` } };
+  const from = await setting("disha.fillTo");
+  await db.insert(siteSettings).values({ key: "disha.fillTo", value: p.data, updatedBy: me.id }).onConflictDoUpdate({ target: siteSettings.key, set: { value: p.data, updatedBy: me.id, updatedAt: new Date() } });
+  forgetSettings();
+  await logActivity(me.id, "disha.fill", { type: "settings", id: "disha.fillTo" }, { from, to: p.data });
+  revalidatePath("/[lang]/admin/disha/knowledge/filled", "page");
+  return { ok: true };
+}
+/** Collect what is ready and send what is next, without waiting for the 3-hourly run. */
+export async function fillNowAction(): Promise<ActionState> {
+  await actionUser("super_admin");
+  await fillRun();
+  revalidatePath("/[lang]/admin/disha/knowledge/filled", "page");
+  return { ok: true };
 }
 export async function finishRunAction(run: string): Promise<{ ok: boolean }> {
   await actionUser("editor");

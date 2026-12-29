@@ -19,6 +19,7 @@ export default async function EditSathiAnswer({ params }: PageProps<"/[lang]/adm
   return (
     <>
       <AdminHeader title="Edit Disha answer" text={`${from} · used ${formatNumber(a.uses, "en")}× · updated ${formatDate(a.updatedAt, "en")}. Saving marks it as an editor's answer.`} />
+      {a.note && a.status === "pending" && <Card className="mb-4 text-sm">The check says: {a.note}</Card>}
       <Card>
         <SathiAnswerForm base={`/${lang}/admin/disha/knowledge`} answer={a} />
       </Card>
