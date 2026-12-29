@@ -7,10 +7,11 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 
 | PR | What | Done when | State |
 |---|---|---|---|
-| 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | in work |
+| 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | **live** (#494) |
 | 1b | Manifest entries once (`manifest-size`, #492) | merged only if staging passes every page, sign-in, exams and admin; the gain is 2 MB, so the smallest doubt drops it | waits for staging, after PR 2 |
-| 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | in work |
-| 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | in work |
+| 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | **live** (#493), 939 s → 282 to 440 s |
+| 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | **live** (#495) |
+| 3b | One gate for every course (the third command, "এখন") | every page, API and action of a course says who may come in, red test when one does not; a Pro set gives no mark, answer or passage, not in HTML or RSC either; first 2 sets of each item free, the number set in admin; security tests run over the list of courses by themselves; HSC ICT's own APIs ask the same gate | in review |
 | 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
 | 5 | Lessons out of the code (english-2nd, then ICT; before PR 4) | no lesson text in the bundle (shown); a new course or lesson adds at most 0.2 MB to handler.mjs (a new lab's own code is counted apart); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | after the report on PR 2 and 3, on Shuvo's yes |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
@@ -25,7 +26,7 @@ Before (deploy run 52587781290, 29 Dec 2026, read from its log):
 | server bundle (handler.mjs) | 43.82 MB | 43.28 MB (CI build) | none ("under 20 MB" is dropped, it rested on a wrong measure); see PR 5 |
 | whole Worker | 44,045 KiB | | under 55 MiB |
 | Cloudflare's startup time | 40 ms | | |
-| code deploy | 14 min 12 s (starter content 354 s, build 307 s, deploy 59 s, Disha 36 s, tests 34 s) | | 5 min |
+| code deploy, step by step: table under PR 2 | 14 min 12 s (starter content 354 s, build 307 s, deploy 59 s, Disha 36 s, tests 34 s) | | 5 min |
 
 **PR 1 does not reach the goal (30 Dec 2026).** The 23.3 MB of manifest files were never in the bundle as such: OpenNext 1.20.19 already keeps equal
 lists once (`factorManifestValues`), so they took about 5.1 MB of the live bundle and take 2.9 MB with the shared table. CI's bundle: 43.28 MB (live: 45.47 MB,
@@ -77,9 +78,22 @@ An empty database (a staging copy, a new machine), `db:seed -- demo content`: 6,
 option, key and rubric was its own statement. Ids are made beforehand now and rows go in by the hundred, all packs in one transaction (one by one if that fails, so a
 broken pack still stops only itself). Compared row by row without ids and times: questions, exams, syllabus, posts, quotes, authors, courses and structure are the same.
 
+Deploys, in seconds (GitHub log, `total` counts from the start of the job):
+
+| Step | Before PR 2 | PR 2's own (every part went in) | #494, no content change | #495, one lesson changed |
+|---|---|---|---|---|
+| npm ci | 21 | 22 | 19 | 25 |
+| type check, unit tests | 30 | 0 | 0 | 35 (another merge came in between, so CI had not seen this very code) |
+| starter content | 406 | 35 | 5 (3 queries) | 6 (8 queries) |
+| build | 350 | 159 | 153 | 232 |
+| deploy | 51 | 47 | 43 | 48 |
+| what Disha knows | 39 | 48 | 3 | 40 |
+| smoke test | 23 | 37 | 43 | 34 |
+| **total** | **939** | **368** | **282** | **440** |
+
 ## PR 3: how it works
 
-- `lib/course-kit/access.ts` answers "open", "pro" or "unknown" (`kitLessonVerdict`, `kitToolVerdict`; for one learner `kitLessonFor`, `kitToolFor`). Unknown = the
+- `lib/course-kit/access.ts` answers "open", "pro" or "unknown" (since PR 3b `kitVerdict`, and `kitMay` for one learner). Unknown = the
   course's row, a lesson's row or the learner's plan could not be read. A course known to be free is always open, whatever else is missing, and the plan isn't even asked.
 - A page (lesson, lab, challenge, playground, tests) throws on unknown, so the copy made before stays in the cache. An address that has no copy yet shows the error page.
 - An API answers 503 `unavailable` (`closedBy`), Pro 402. `/me` answers 503 too, so the browser keeps what it knew. The Pro lesson's body: "try again in a moment" with a button.
@@ -88,6 +102,29 @@ broken pack still stops only itself). Compared row by row without ids and times:
 - A grant or plan that can't be read used to count as "free", so a paying learner was asked to buy again. Now it is "try again" (`courseTier` throws).
 - Not in this PR: a Pro tool's page still carries the tool's own code and texts in its HTML, as before; that ends with PR 5.
 - Way back: revert the PR; no database change.
+
+## PR 3b: the gate of the course kit
+
+**Everything that decides about a course lives in the kit, never in a course**: who may open what, R2 files, cache, progress, publishing. Many courses
+are coming (HSC, SSC, jobs); a course brings content and settings, no rules of its own.
+
+- **One question, one place** (`lib/course-kit/access.ts`): `kitVerdict()` / `kitMay()` with an `Ask`: a lesson, a tool, a practice set (by its place in
+  its item), a unit's check. The answer is open, pro or unknown; unknown never opens.
+- **Shut unless said otherwise** (`doors.ts`): every page, API and server action is named there as "all" or "gate". `doors.test.ts` goes through the files
+  of every course in `KITS` and is red when one isn't named. An API is made with `courseApi("sets POST", …)`; one that says "gate" and answers without
+  having asked gives a 500, not the answer.
+- **Pro parts have names** (`components/course-kit/parts.tsx`): `lesson:ch3/conversion`, `check:3`, `cq:3`, `short:3`, `set:verbs-03`, `challenge:c-gcd`.
+  `PartGate` puts a part in the page only when it is open to everyone; otherwise the page has the name only, and a Pro learner's browser asks
+  `loadProPart()` for it, which checks again (no-store).
+- **Practice sets**: `courses.free_sets` (2 at first, Admin → the course → Free practice sets) of each item are open to all, the rest go with the course's
+  tests. In a free course, and in a mixed one whose tests are free, all are open.
+- **Also closed by this PR**, found on the way: a unit's check carried questions of Pro lessons with their answers, a unit's page its written questions with
+  answers, and a challenge its tests, hints and answer, all in the HTML of a Pro course. A free learner's check now has the questions of open lessons only.
+- **Tests that run by themselves** (`security.rsc.test.ts`): for each course in `KIT_LIST`, every page is made as Next makes it and everything that would go
+  to the browser is compared with every Pro text of the course; every gated API and part is asked signed out, as a free member, as one who bought it, with an
+  empty paper, with the plan unreadable and with the database down. A new course, page, set or API is tried as soon as it exists.
+- **Not closed yet**: the board questions beside an ICT lesson are a public file (`/vendor/ict-board/*.json`), also for a Pro lesson. They are real board
+  questions that the exam section shows to everyone; in PR 5 they move to private R2 with the lesson.
 
 ## The command
 
@@ -199,3 +236,27 @@ kitLessonOpen, kitToolOpen, kitToolLocked ও ict-র একই ফাংশন 
 ৪. অ্যাডমিন আলাদা Worker কোরো না। শুধু অ্যাডমিনের chunk মোট প্রায় ৩.৬ MB, ঝামেলার তুলনায় লাভ কম। একই কোডের ৪.৪ MB নকলের পেছনেও আলাদা সময় দিও না। ICT-র নকল PR ৫-এ এমনিতেই যাবে।
 
 ৫. PR ২ ও ৩ লাইভ হলে থেমে রিপোর্ট দাও। আমি হ্যাঁ বললে PR ৪-এর আগে PR ৫ ধরো, আগে english-2nd, পরে ICT। মডিউল ১২–১৭ PR ৫-এর english-2nd অংশের পর, নতুন নিয়মে।
+
+## The third command (30 Dec 2026, after PR 2)
+
+PR ২ লগে মিলিয়ে দেখা হয়েছে, ৩৬৫ সেকেন্ড, ভালো। #494 আর #495 টেস্ট পাস হলে merge করো।
+
+সামনে অনেক কোর্স আসবে: HSC-র ইংরেজি ১ম, বাংলা ১ম ও ২য়, গ্রুপের সব বিষয়, SSC-র সব বিষয়, চাকরি ও অন্যান্য। তাই নিরাপত্তা, R2, cache, অগ্রগতি ও প্রকাশের নিয়ম কোর্সে কোর্সে নয়, শুধু কোর্স কিটে থাকবে। docs/SCALE_BUILD.md-তে লেখো।
+
+== এখন: PR ৩-এর পর, PR ৫-এর আগে একটা PR ==
+কারণ: english-2nd-এর POST /api/course/[kit]/sets-এ কোনো প্রো যাচাই নেই। কোর্স প্রো হলেও লগইন ছাড়া খালি খাতা জমা দিয়ে উত্তর পাওয়া যাবে।
+1. যাচাইটা কিটের এক জায়গায় করো, সব কোর্স সেটাই ব্যবহার করবে। কোনো কোর্সের নিজের আলাদা যাচাই নয়।
+2. শুরুতে বন্ধ: কোর্সের প্রতিটি পেজ, API ও server action ঘোষণা করবে সেটা "সবার জন্য" নাকি "প্রো যাচাই লাগে"। ঘোষণা না থাকলে টেস্ট লাল।
+3. প্রশ্নের সেট: খুলতে না পারলে নম্বর, উত্তর বা passage কিছুই যাবে না, HTML বা RSC-তেও না। তথ্য না পেলে "একটু পরে চেষ্টা করো"।
+4. প্রতিটি আইটেমের প্রথম ২টা সেট ফ্রি, সংখ্যাটা কোর্স ধরে অ্যাডমিন থেকে বদলানো যাবে। পুরো ফ্রি কোর্সে এখনকার মতোই সব খোলা।
+5. নিরাপত্তার টেস্ট সব কোর্সের তালিকা ধরে নিজে থেকে চলবে: লগইন ছাড়া, ফ্রি ও কেনা সদস্য, খালি খাতা, ডাটাবেজ বন্ধ। নতুন কোর্স তালিকায় ঢুকলেই এই টেস্টের আওতায়।
+6. ICT-র পুরোনো আলাদা API-গুলোও একই যাচাই ব্যবহার করবে। ঠিকানা, অগ্রগতি ও ict_* টেবিল বদলাবে না।
+
+== PR ৫, ৬ ও ৭-এ যোগ ==
+1. R2 ফাইলের ধরন, সূচি, অগ্রগতি ও প্রকাশের workflow যেকোনো কোর্সের জন্য একই হবে। কোডে কোনো বিষয়ের নাম ধরে শর্ত নয়, পার্থক্য থাকবে কোর্সের নিজের সেটিংসে।
+2. কিটকে এই পার্থক্যগুলো ধরতে হবে: বোর্ড পরীক্ষা বা চাকরির পরীক্ষা, MCQ, সৃজনশীল বা লিখিত, গণিত ও চিত্র, একাধিক ভাগ (যেমন ইংরেজি ১ম পত্রের "বই" ও "পরীক্ষার প্রশ্ন"), ব্যাচভেদে আলাদা সিলেবাস। এখন শুধু জায়গা রাখো, দরকার হওয়ার আগে বানিও না।
+3. প্রমাণ: একটা ছোট নকল তৃতীয় কোর্স শুধু কনটেন্ট ও সেটিংস দিয়ে চালাও। কোড বদলাতে হলে সেটা কিটের ঘাটতি, ঠিক করো। নকলটা লাইভে যাবে না।
+4. docs/COURSES.md: নতুন কোর্স বানানোর ধাপ, কী দিতে হয়, কী কিট নিজে দেয়, প্রকাশের আগে মেলানোর তালিকা। প্রতিটি নতুন কোর্স এটা পড়ে শুরু হবে।
+
+== এরপর ==
+PR ৩ ও ওপরের "এখন"-এর PR লাইভ হলে থেমে রিপোর্ট দাও, পরের দুই ডিপ্লয়ের ধাপ ধরে সময়সহ। ইংরেজি ১ম পত্র বা অন্য কোনো নতুন কোর্স PR ৭ শেষের আগে শুরু নয়।

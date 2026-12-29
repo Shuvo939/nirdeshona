@@ -14,6 +14,7 @@ import { phraseHalves, type BoxPhrase } from "@/lib/eng2/phrases";
 import { RULES } from "@/lib/eng2/rules";
 import type { SetResult } from "@/lib/eng2/sets";
 import type { OpenSet } from "@/lib/eng2/set-text";
+import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -159,7 +160,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
     const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given: hunt ? pack(picked) : given }) }).catch(() => null);
     const j = r?.ok ? ((await r.json().catch(() => null)) as (SetResult & { saved: boolean }) | null) : null;
     setBusy(false);
-    if (!j) return setErr(r?.status === 429 ? t.slow : t.net);
+    if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 503 ? ICT_PRO[locale].later : t.net);
     setRes(j);
     try {
       localStorage.removeItem(draft);

@@ -11,7 +11,8 @@ import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
 export const dynamicParams = false;
-export const revalidate = 3600;
+// As lessons: a page made just before staff changed who may open it heals by itself.
+export const revalidate = 300;
 export const generateStaticParams = () => LOCALES.flatMap((lang) => writtenUnits(ENG2).map((c) => ({ lang, chapter: c.slug })));
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/english-2nd/[chapter]">): Promise<Metadata> {

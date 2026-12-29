@@ -1,3 +1,5 @@
+import { courseApi } from "@/lib/course-kit/api";
+import { ICT } from "@/lib/ict/kit";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -7,8 +9,6 @@ import { createCustomQuiz } from "@/lib/exam/custom";
 import { startAttempt } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 import { ictBank, ictPapers } from "@/lib/ict/bank";
-import { ictToolFor } from "@/lib/ict/course";
-import { closedBy } from "@/lib/course-kit/api";
 import { ICT_TESTS, isIctTestKind } from "@/lib/ict/tests";
 
 const Body = z.union([
@@ -18,14 +18,14 @@ const Body = z.union([
 ]);
 
 /** Start an HSC ICT test (chapter, model, mistakes, unseen) from the question bank, or a ready paper; returns the attempt. */
-export async function POST(req: Request) {
+export const POST = courseApi<unknown>("test POST", async (req, _ctx, gate) => {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const user = await getSessionUser();
   if (!user) return json({ error: "unauthorized" }, 401);
   if (await rateLimited("strict", `ict-test:${user.id}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
-  const closed = closedBy(await ictToolFor(user.id, "tests"));
+  const closed = await gate.ask(ICT, user.id, { tool: "tests" });
   if (closed) return closed;
   if ("paper" in p.data) {
     const { paper } = p.data;
@@ -58,4 +58,4 @@ export async function POST(req: Request) {
   } catch (err) {
     return errorResponse(err);
   }
-}
+});

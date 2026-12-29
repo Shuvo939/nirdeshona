@@ -1,11 +1,11 @@
 import { getSessionUser, sessionCheckFailed } from "@/lib/auth/session";
 import { kitCourse, kitEnrolment, kitTier, publicCourse } from "@/lib/course-kit/access";
-import { kitOfRoute } from "@/lib/course-kit/api";
+import { courseApi, kitOfRoute } from "@/lib/course-kit/api";
 import { kitSummary } from "@/lib/course-kit/store";
 import { json } from "@/lib/http";
 
 /** The course's access settings (for everyone) and, when signed in, the learner's tier, enrolment and progress. */
-export async function GET(_req: Request, ctx: RouteContext<"/api/course/[kit]/me">) {
+export const GET = courseApi<RouteContext<"/api/course/[kit]/me">>("me GET", async (_req, ctx) => {
   const c = await kitOfRoute(ctx.params);
   if (!c) return json({ error: "not_found" }, 404);
   const [user, course] = await Promise.all([getSessionUser(), kitCourse(c).catch(() => null)]);
@@ -24,4 +24,4 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/course/[kit]/me
   const res = json(body);
   res.headers.set("cache-control", "private, no-store");
   return res;
-}
+});

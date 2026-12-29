@@ -36,6 +36,7 @@ type Course = {
   compareBdt?: number | null;
   builtin?: string | null;
   proFeatures?: string[];
+  freeSets?: number;
 };
 
 const TOOL_LABELS: Record<string, string> = {
@@ -201,6 +202,9 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
                       <input type="checkbox" name="proTools" value={k} defaultChecked={course.proFeatures?.includes(k)} /> {TOOL_LABELS[k]}
                     </label>
                   ))}
+                  <Label text="Free practice sets" hint="When its tests are Pro: this many sets of each question open to everyone. All are open in a free course." error={s?.fieldErrors?.freeSets}>
+                    <input name="freeSets" type="number" min={0} max={100} required defaultValue={course.freeSets ?? 2} className={input} />
+                  </Label>
                 </fieldset>
               )}
               <p className="text-xs text-muted-foreground">A learner opens it by buying the course or a package it is in, or when you give it to them below. How long it stays open is set in Packages &amp; courses.</p>

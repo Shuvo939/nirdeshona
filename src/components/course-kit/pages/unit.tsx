@@ -1,5 +1,5 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
-import { CqDeck, ShortQa } from "@/components/course-kit/question-bank";
+import { PartGate } from "@/components/course-kit/tool-gate";
 import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { LessonTick } from "@/components/course-kit/lesson-client";
@@ -11,6 +11,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG, pickChecks } from "@/lib/ict/chapter-check";
 import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { cn, href } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -106,8 +107,8 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                 </div>
               ),
             },
-            ...(c.cq?.length ? [{ id: "cq", label: L.app.cq, panel: <CqDeck items={c.cq} L={L} locale={lang} /> }] : []),
-            ...(c.short?.length ? [{ id: "short", label: L.app.short, panel: <ShortQa items={c.short} L={L} locale={lang} /> }] : []),
+            ...(c.cq?.length ? [{ id: "cq", label: L.app.cq, panel: <PartGate course={course} part={`cq:${c.n}`} locale={lang} title={ICT_PRO[lang].bankTitle} /> }] : []),
+            ...(c.short?.length ? [{ id: "short", label: L.app.short, panel: <PartGate course={course} part={`short:${c.n}`} locale={lang} title={ICT_PRO[lang].bankTitle} /> }] : []),
             {
               id: "assessment",
               label: L.app.test,

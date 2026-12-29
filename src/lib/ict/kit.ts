@@ -14,4 +14,5 @@ export const ICT: KitContent = { kit: KITS.ict, units: CHAPTERS, board: BOARD_CO
   homeLabs: ["number", "gates", "circuit", "boolean", "network", "web", "sql", "c", "trace", "flowchart", "python", "subnet"],
   labCount: LAB_LIST.length,
   challenges: CHALLENGES.length,
+  views: async () => (await import("@/components/ict/views")).ICT_VIEWS,
 };

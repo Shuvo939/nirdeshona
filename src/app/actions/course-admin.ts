@@ -94,6 +94,8 @@ const CourseInput = z.object({
   sequential: checkbox,
   passPercent: z.coerce.number().int().min(0).max(100),
   access: z.enum(["free", "pro", "mixed"]).default("free"),
+  // Only built-in courses have the field; another course keeps its own.
+  freeSets: z.coerce.number().int().min(0).max(100).optional(),
   priceBdt: z
     .string()
     .optional()
@@ -163,6 +165,7 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
     priceBdt: d.priceBdt,
     compareBdt: d.compareBdt,
     proFeatures,
+    ...(d.freeSets !== undefined ? { freeSets: d.freeSets } : {}),
     ...(publishedAt !== undefined ? { publishedAt } : {}),
     updatedAt: new Date(),
   };
