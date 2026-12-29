@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useAccount } from "@/components/account/account-provider";
 import { useCourseMe } from "@/components/course-kit/me";
 import { SentenceDiff } from "@/components/course-kit/sentence-diff";
-import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
+import { ArrowRight, Check, CircleCheck, CircleHelp, CircleX, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { normSentence } from "@/lib/course-kit/sentence";
 import { PronounHunt } from "@/components/eng2/pronoun-hunt";
@@ -28,11 +28,13 @@ const others = (g: SetResult["gaps"][number]) => {
 
 const T = {
   bn: {
-    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।", change: "দাগ দেওয়া বাক্যগুলো বন্ধনীর নির্দেশমতো বদলে নিচে পুরো বাক্য লেখো। অর্থ একই থাকবে। কমা, বড় হাতের অক্ষর বা short form-এ নম্বর কাটে না।", narration: "প্রতিটি কথা indirect (বা যেখানে বলা আছে, direct) speech-এ বদলে নিচে লেখো। পরীক্ষার খাতায় সব মিলিয়ে এক অনুচ্ছেদে লিখবে।", pronouns: "এই লেখায় ৫টি pronoun ভুল বা অস্পষ্ট। যেটি ভুল মনে হয় সেটিতে চাপ দাও, তারপর ঘরে ঠিক শব্দটি লেখো। আবার চাপ দিলে আগের মতো হবে।" } as Record<string, string>,
+    how: { modifiers: "প্রতিটি ফাঁকে বন্ধনীতে যে ধরনের শব্দ বা অংশ চাওয়া হয়েছে, নিজের মতো করে সেটি লেখো। একই জায়গায় অনেক উত্তর ঠিক হতে পারে।", verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।", change: "দাগ দেওয়া বাক্যগুলো বন্ধনীর নির্দেশমতো বদলে নিচে পুরো বাক্য লেখো। অর্থ একই থাকবে। কমা, বড় হাতের অক্ষর বা short form-এ নম্বর কাটে না।", narration: "প্রতিটি কথা indirect (বা যেখানে বলা আছে, direct) speech-এ বদলে নিচে লেখো। পরীক্ষার খাতায় সব মিলিয়ে এক অনুচ্ছেদে লিখবে।", pronouns: "এই লেখায় ৫টি pronoun ভুল বা অস্পষ্ট। যেটি ভুল মনে হয় সেটিতে চাপ দাও, তারপর ঘরে ঠিক শব্দটি লেখো। আবার চাপ দিলে আগের মতো হবে।" } as Record<string, string>,
     box: "বাক্স",
     sample: "নমুনা",
     other: "ঠিক উত্তর একাধিকভাবে লেখা যায়। আমাদের তালিকায় নেই কিন্তু তোমার মতে ঠিক, এমন হলে শিক্ষককে দেখাও।",
     write: "পুরো বাক্যটি লেখো",
+    kindOk: "ধরনটি ঠিক আছে, কিন্তু আমাদের তালিকায় নেই, তাই নম্বর ধরা হয়নি। বাক্যের অর্থ মানায় কি না, নমুনার সাথে মিলিয়ে দেখো।",
+    unsureN: "{n}টি উত্তর আমরা নিশ্চিত করে বলতে পারিনি, সেগুলো নম্বরে ধরা হয়নি। নিচে নিজে মিলিয়ে নাও।",
     unsure: "এর একটি শব্দ আমরা চিনি না, তাই নম্বর ধরা হয়নি। নমুনার সাথে নিজে মিলিয়ে দেখো।",
     gap: "ফাঁক {n}",
     pick: "বেছে নাও",
@@ -62,11 +64,13 @@ const T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself.", change: "Rewrite each underlined sentence as the note in brackets says, keeping its meaning. Capitals, commas and short forms do not matter here.", narration: "Change each speech into indirect speech (or direct, where asked) and write it below. In the exam you join them in one paragraph.", pronouns: "Five pronouns in this text are wrong or unclear. Touch one that you think is wrong and write what should stand there. Touch it again to put it back." } as Record<string, string>,
+    how: { modifiers: "In each gap write a word or phrase of the kind asked for in brackets. More than one answer can be right.", verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself.", change: "Rewrite each underlined sentence as the note in brackets says, keeping its meaning. Capitals, commas and short forms do not matter here.", narration: "Change each speech into indirect speech (or direct, where asked) and write it below. In the exam you join them in one paragraph.", pronouns: "Five pronouns in this text are wrong or unclear. Touch one that you think is wrong and write what should stand there. Touch it again to put it back." } as Record<string, string>,
     box: "Box",
     sample: "Samples",
     other: "There can be more than one right way. If yours is not in our list but you think it is right, show it to your teacher.",
     write: "Write the whole sentence",
+    kindOk: "It is the right kind, but it is not in our list, so it was not counted. See whether it suits the meaning, beside the samples.",
+    unsureN: "{n} of your answers we could not be sure of, so they were not counted. Compare them below.",
     unsure: "It has a word we do not know, so it was not counted. Compare it with the samples yourself.",
     gap: "Gap {n}",
     pick: "Choose",
@@ -168,8 +172,10 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
     setPicked({});
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
+  // The cue is a direction ("use an adverb …"): long, so it wraps, and it tells how long the answer is.
+  const told = item === "modifiers";
   const rule = (r: string) => RULES[item][r];
-  const weak = res ? Object.entries(res.gaps.reduce<Record<string, number>>((m, g) => (g.right ? m : { ...m, [g.rule]: (m[g.rule] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
+  const weak = res ? Object.entries(res.gaps.reduce<Record<string, number>>((m, g) => (g.right || g.unsure ? m : { ...m, [g.rule]: (m[g.rule] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition active:scale-95";
 
   return (
@@ -189,6 +195,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
               ) : null}
             </div>
           </div>
+          {res.gaps.some((g) => g.unsure) && <p className="mt-3 rounded-2xl bg-warning-soft px-3 py-2 text-sm">{t.unsureN.replace("{n}", n(res.gaps.filter((g) => g.unsure).length))}</p>}
           {weak.length > 0 && (
             <>
               <h2 className="mb-1 mt-4 font-bold">{t.weak}</h2>
@@ -234,10 +241,10 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
                 </span>
               )}
               {i < set.cues.length && !rewrite && (
-                <span className={open && res ? undefined : "whitespace-nowrap"}>
+                <span className={(open && res) || told ? undefined : "whitespace-nowrap"}>
                   <span className="text-sm text-muted-foreground">({String.fromCharCode(97 + i)})</span>
                   {res ? (
-                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", open && "box-decoration-clone", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right && !box ? res.gaps[i].given.trim() : phraseHalves(res.gaps[i].answers[0])[0]}</b>
+                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", open && "box-decoration-clone", res.gaps[i].right ? "bg-success-soft text-success" : res.gaps[i].unsure ? "bg-warning-soft" : "bg-danger-soft text-danger")}>{(res.gaps[i].right || res.gaps[i].unsure) && !box ? res.gaps[i].given.trim() : phraseHalves(res.gaps[i].answers[0])[0]}</b>
                   ) : (
                     <>
                       {choices ? (
@@ -259,9 +266,9 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
                         autoComplete="off"
                         spellCheck={false}
                         maxLength={80}
-                        className={cn(open ? "w-60 sm:w-80" : "w-28 text-center sm:w-32", "mx-1 inline-block h-9 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted")}
+                        className={cn(open && (!told || /phrase|clause|appositive/.test(set.cues[i])) ? "w-60 sm:w-80" : "w-28 text-center sm:w-32", "mx-1 inline-block h-9 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted")}
                       />}
-                      {set.cues[i] && <span className="text-muted-foreground">({set.cues[i]})</span>}
+                      {set.cues[i] && <span className={cn("text-muted-foreground", told && "text-[15px]")}>({set.cues[i]})</span>}
                     </>
                   )}
                 </span>
@@ -315,7 +322,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
           <ol className="overflow-hidden rounded-3xl bg-card shadow-soft">
             {res.gaps.map((g, i) => (
               <li key={i} className="flex gap-3 border-b border-border px-4 py-4 last:border-b-0">
-                {g.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
+                {g.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : g.unsure ? <CircleHelp className="mt-0.5 size-5 shrink-0 text-muted-foreground" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
                 <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
                   {rewrite ? (
                     <>
@@ -325,15 +332,15 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
                       {!g.right && g.given.trim() && <p className="mt-1 text-sm text-muted-foreground">{t.other}</p>}
                     </>
                   ) : <p>
-                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){(g.cue || set.cues[i]) && ` ${g.cue || set.cues[i]}:`}</span> {open && <span className="text-muted-foreground">{t.sample}: </span>}<b lang="en">{(hunt ? g.answers.slice(0, 4) : g.answers).join(` ${t.or} `)}</b>
+                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){(g.cue || set.cues[i]) && ` ${g.cue || set.cues[i]}:`}</span> {open && <span className="text-muted-foreground">{t.sample}: </span>}<b lang="en">{(hunt || told ? g.answers.slice(0, 4) : g.answers).join(` ${t.or} `)}</b>
                   </p>}
                   {(!g.right || open) && !rewrite && (
-                    <p className={g.right ? "text-success" : "text-danger"}>
+                    <p className={g.right ? "text-success" : g.unsure ? undefined : "text-danger"}>
                       {g.given.trim() ? <>{t.yours}: <span lang="en" className="font-semibold">{g.given.trim()}</span></> : hunt ? t.missed : t.none}
                     </p>
                   )}
                   {hunt && !g.right && g.given.trim() && <p className="text-sm text-muted-foreground">{t.other}</p>}
-                  {g.unsure && <p>{t.unsure}</p>}
+                  {g.unsure && <p>{told ? t.kindOk : t.unsure}</p>}
                   {!g.right && g.given.trim() && <p>{g.wrote ? (g.needed && g.needed !== g.wrote ? t.form.replace("{a}", g.wrote).replace("{b}", g.needed) : null) : item === "verbs" ? t.spell : null}</p>}
                   <p className="mt-1">
                     <span className="mr-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t.signal}: {g.signal}</span>

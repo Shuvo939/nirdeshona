@@ -7,7 +7,7 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
+import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
 import { markHunt, markSet, normEnglish, openSet, parseSet, passageOf, splitCue } from "./set-text";
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
 import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
@@ -16,6 +16,9 @@ import { CHANGE_SETS } from "./content/change-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PRONOUN_SETS } from "./content/pronoun-sets";
 import { ENG2 } from "./kit";
+import { MODIFIER_SETS } from "./content/modifier-sets";
+import { built, BUILDS } from "./builds";
+import { judgeKind, KINDS as MOD_KINDS, ofKind, type Kind } from "./modify";
 import { LINK_TEXTS, wordsOfLink } from "./links";
 import { pack, pieces } from "./pronouns";
 import { fits, KINDS, LISTENERS, narrate, SPEAKERS, TENSE_CHOICES, WORKS, type Talk } from "./narrate";
@@ -389,8 +392,50 @@ describe("pronoun reference", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9 };
+describe("modifiers", () => {
+  it("25 passages with ten gaps: every answer in the list is of the kind asked for, and no direction gives it away", () => {
+    expect(MODIFIER_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    for (const s of MODIFIER_SETS) {
+      const { gaps, pieces: text } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(10);
+      expect(text.join(""), s.id).not.toMatch(/[{}|#~]/);
+      for (const g of gaps) {
+        expect(g.cue, s.id).toMatch(/^(use|pre-modify|post-modify)/);
+        expect(MOD_KINDS as readonly string[], `${s.id} ${g.cue}`).toContain(g.frame);
+        expect(Object.keys(MODIFIER_RULES)).toContain(g.rule);
+        for (const a of g.answers) expect.soft(ofKind(g.frame as Kind, a), `${s.id} ${g.frame} ${a}`).toBe(true);
+        expect(g.answers[0].length, `${s.id} ${g.cue}`).toBeGreaterThan(0);
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      }
+      // "a" and "an" stand in the passage, so each answer has to begin with the right sound.
+      gaps.forEach((g, i) => {
+        const m = text[i].match(/\b(an?) $/i)?.[1].toLowerCase();
+        if (m) for (const x of g.answers) expect.soft(/^(?!use)[aeiou]/i.test(x) ? "an" : "a", `${s.id} ${m} ${x}`).toBe(m);
+      });
+      expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/#[a-z]+@|~/);
+      const r = markSet(s, gaps.map((g) => g.answers.at(-1)!), judgeKind);
+      expect(r.filter((g) => g.right).length, s.id).toBe(10);
+    }
+    for (const r of Object.keys(MODIFIER_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("a word of the right kind that is not in the list is never called right or wrong; another kind is wrong", () => {
+    for (const [k, a, v] of [["adj", "gorgeous", "unsure"], ["adj", "gorgeously", "no"], ["adj", "friendly", "unsure"], ["adv", "sweetly", "unsure"], ["adv", "sweet", "no"], ["poss", "these", "no"], ["dem", "my", "no"], ["ing", "ran", "no"], ["ing", "leaping over it", "unsure"], ["inf", "to helping", "no"], ["inf", "to mend it", "unsure"], ["prep", "beneath", "no"], ["prep", "under a tree", "unsure"], ["app", "who is a doctor", "no"], ["app", "a kind doctor", "unsure"], ["int", "awfully", "unsure"], ["quant", "beautiful", "no"], ["pp", "going", "no"], ["pp", "stolen", "unsure"], ["adj", "", "no"]] as const)
+      expect(judgeKind(k, a), `${k} ${a}`).toBe(v);
+  });
+  it("builder: each card has an open place in its sentence, and the full sentence reads clean", () => {
+    for (const b of BUILDS) {
+      const places = [...b.bare.matchAll(/\[([a-z])\]/g)].map((m) => m[1]);
+      expect(new Set(b.cards.map((c) => c.at))).toEqual(new Set(places));
+      expect(new Set(b.cards.map((c) => c.w)).size).toBe(b.cards.length);
+      for (const put of [[], b.cards.map((_, i) => i)]) expect(built(b, put)).toMatch(/^[A-Z][^[\]]*[^ ]\.$/);
+      expect(built(b, b.cards.map((_, i) => i))).not.toMatch(/ {2}|,,| ,/);
+    }
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

@@ -238,3 +238,25 @@ test("pronoun reference: find the wrong words, a right one that was changed is t
     await expect(page.getByText("Rina।")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 45_000 });
 });
+
+test("modifiers: right, wrong kind and not in our list are three results; the builder grows a sentence", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/modifiers-01");
+  const gap = (l: string) => page.getByLabel(new RegExp(`^ফাঁক ${l}`));
+  await expect(async () => {
+    await gap("a").fill("green");
+    await gap("b").fill("awfully");
+    await gap("c").fill("these");
+    await expect(page.getByText("৩/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("০.৫/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("১টি উত্তর আমরা নিশ্চিত করে বলতে পারিনি")).toBeVisible();
+  await expect(page.getByText("ধরনটি ঠিক আছে")).toHaveCount(1);
+
+  await page.goto("/bn/english-2nd/lab/modifier");
+  await expect(async () => {
+    await page.getByRole("button", { name: /^little/ }).click();
+    await page.getByRole("button", { name: "জায়গা a" }).click({ timeout: 1000 });
+    await expect(page.getByText("The little girl won a prize.").last()).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+});
