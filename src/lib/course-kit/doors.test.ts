@@ -40,7 +40,9 @@ describe("every entrance says who may come in", () => {
   it("server actions that touch a course's content", () => {
     for (const f of globSync("src/app/actions/*.{ts,tsx}").map(slash)) {
       const src = readFileSync(f, "utf8");
-      if (!/from "@\/(lib|components)\/(course-kit|ict|eng2)\//.test(src)) continue;
+      // Staff actions that only tell the pages of a change (renew, changed; kit is the list of courses) hand out nothing of a course.
+      const from = [...src.matchAll(/from "@\/(?:lib|components)\/((?:course-kit|ict|eng2)\/[^"]+)"/g)].map((m) => m[1]).filter((m) => !["course-kit/renew", "course-kit/changed", "course-kit/kit"].includes(m));
+      if (!from.length) continue;
       for (const [, name] of src.matchAll(/export (?:async function|const) (\w+)/g)) expect(ACTION_DOORS, `${f} ${name}: say who may use it in lib/course-kit/doors.ts`).toHaveProperty([`${f.split("/").pop()} ${name}`]);
     }
   });

@@ -1,7 +1,9 @@
 import { KITS } from "@/lib/course-kit/kit";
-import { rowKeyIn, writtenUnits } from "@/lib/course-kit/content";
+import { rowKeyIn } from "@/lib/course-kit/content";
 
-import { ENG2 } from "./kit";
+import { ENG2_UNITS } from "./source";
+
+const written = ENG2_UNITS.filter((c) => c.lessons.length);
 
 /*
  * HSC English 2nd Paper as rows of the course system, kept in step by the content seed like HSC ICT
@@ -26,12 +28,12 @@ export const eng2CourseRow = {
 
 const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
-export const eng2ModuleRows = () => writtenUnits(ENG2).map((c) => ({ builtinKey: `m${c.n}`, title: `মডিউল ${bn(c.n)}: ${c.title}`, sort: c.n }));
+export const eng2ModuleRows = () => written.map((c) => ({ builtinKey: `m${c.n}`, title: `মডিউল ${bn(c.n)}: ${c.title}`, sort: c.n }));
 
 export const eng2LessonRows = () =>
-  writtenUnits(ENG2).flatMap((c) =>
+  written.flatMap((c) =>
     c.lessons.map((l, i) => ({
-      builtinKey: rowKeyIn(ENG2.kit, c, l),
+      builtinKey: rowKeyIn(KITS.eng2, c, l),
       moduleKey: `m${c.n}`,
       title: l.title,
       minutes: l.minutes,

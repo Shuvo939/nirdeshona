@@ -8,19 +8,18 @@ import { ChapterGo } from "@/components/course-kit/home-client";
 import { Segments } from "@/components/course-kit/segments";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { checkKey, CHECK_SLUG, pickChecks } from "@/lib/ict/chapter-check";
+import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { cn, href } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-import { lessonKeyIn, writtenUnits, type KitContent } from "@/lib/course-kit/content";
+import { checkSize, lessonKeyIn, writtenUnits, type KitContent, type Unit } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
-import type { Chapter } from "@/lib/ict/types";
 
 /** One unit: introduction, objectives, its lessons in order, labs, MCQ practice, CQ practice and an assessment. */
-export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; unit: Chapter; lang: Locale; /** The unit's timed tests. */ tests?: ReactNode }) {
+export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; unit: Unit; lang: Locale; /** The unit's timed tests. */ tests?: ReactNode }) {
   const t = getDict(lang);
   const L = course.labels(lang);
   const units = writtenUnits(course);
@@ -99,7 +98,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                       href={`${base}/${c.slug}/${CHECK_SLUG}`}
                       lead={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background"><CircleCheck className="size-5" /></span>}
                       title={L.chapterCheck.title.replace("{n}", formatNumber(c.n, lang))}
-                      sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(pickChecks(c.lessons).length, lang))}
+                      sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(checkSize(c), lang))}
                       trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />}
                     />
                   </AppList>
@@ -107,15 +106,15 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                 </div>
               ),
             },
-            ...(c.cq?.length ? [{ id: "cq", label: L.app.cq, panel: <PartGate course={course} part={`cq:${c.n}`} locale={lang} title={ICT_PRO[lang].bankTitle} /> }] : []),
-            ...(c.short?.length ? [{ id: "short", label: L.app.short, panel: <PartGate course={course} part={`short:${c.n}`} locale={lang} title={ICT_PRO[lang].bankTitle} /> }] : []),
+            ...(c.cq ? [{ id: "cq", label: L.app.cq, panel: <PartGate course={course} part={`cq:${c.n}`} locale={lang} title={ICT_PRO[lang].bankTitle} /> }] : []),
+            ...(c.short ? [{ id: "short", label: L.app.short, panel: <PartGate course={course} part={`short:${c.n}`} locale={lang} title={ICT_PRO[lang].bankTitle} /> }] : []),
             {
               id: "assessment",
               label: L.app.test,
               panel: (
                 <div className="flex flex-col gap-6">
                   <AppList>
-                    <AppRow href={`${base}/${c.slug}/${CHECK_SLUG}`} lead={<RowIcon><CircleCheck /></RowIcon>} title={L.chapterCheck.whole} sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(pickChecks(c.lessons).length, lang))} trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />} />
+                    <AppRow href={`${base}/${c.slug}/${CHECK_SLUG}`} lead={<RowIcon><CircleCheck /></RowIcon>} title={L.chapterCheck.whole} sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(checkSize(c), lang))} trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />} />
                   </AppList>
                   {tests && (
                     <section>

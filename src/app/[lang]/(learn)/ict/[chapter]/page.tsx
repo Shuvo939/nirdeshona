@@ -5,6 +5,7 @@ import { ChapterTests } from "@/components/course-kit/chapter-tests";
 import { KitUnit } from "@/components/course-kit/pages/unit";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { chapterBySlug, CHAPTERS } from "@/lib/ict/content";
+import { unitBySlug } from "@/lib/course-kit/content";
 import { ICT } from "@/lib/ict/kit";
 
 export const dynamicParams = false;
@@ -24,5 +25,5 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
   if (!isLocale(lang)) notFound();
   const c = chapterBySlug(chapter);
   if (!c) notFound();
-  return <KitUnit course={ICT} unit={c} lang={lang} tests={<ChapterTests chapter={c.n} locale={lang} L={ICT.labels(lang)} />} />;
+  return <KitUnit course={ICT} unit={unitBySlug(ICT, c.slug)!} lang={lang} tests={<ChapterTests chapter={c.n} locale={lang} L={ICT.labels(lang)} />} />;
 }

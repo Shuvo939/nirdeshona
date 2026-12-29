@@ -66,6 +66,12 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
+      # The courses' texts as files (docs/COURSE_FILES.md): new files go up first and touch nothing that is live.
+      - name: Course files up
+        run: npx tsx --conditions=react-server scripts/courses/publish.ts files
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+
       # Static pages are prerendered at build time, so the build reads the database.
       - name: Build
         run: npm run cf:build
@@ -85,6 +91,12 @@ jobs:
             sleep $((try * 15))
           done
           exit 1
+
+      # Only now, with the Worker that knows them, do the new texts become live: one small file changes.
+      - name: Course files live
+        run: npx tsx --conditions=react-server scripts/courses/publish.ts live
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       - name: Worker secrets
         run: node scripts/ci/cloudflare.mjs secrets

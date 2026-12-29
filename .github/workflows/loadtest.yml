@@ -76,11 +76,19 @@ jobs:
       - name: Cloudflare staging resources
         run: node scripts/loadtest/staging.mjs cf-up
 
+      # The courses' texts, in a folder of the staging copy's own (src/lib/course-kit/files.ts): never the live files.
+      - name: Course files of the copy
+        run: npx tsx --conditions=react-server scripts/courses/publish.ts files
+        env:
+          DATABASE_URL: ${{ env.STAGING_DATABASE_URL }}
+          SITE_URL: ${{ env.STAGING_URL }}
+          COURSE_ROOT: courses-staging
+
       - name: Build and deploy staging
         # The same post-build steps as production (package.json cf:build): without lazy-handler the
         # unbundled Next.js server has no `require` and every request fails with 1101.
         run: |
-          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && npx tsx scripts/cf/compact-bundle.ts && npx tsx scripts/cf/lazy-handler.ts && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs src/lib/edge/blog-host.mjs .open-next/
+          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && npx tsx scripts/cf/compact-bundle.ts && npx tsx scripts/cf/lazy-handler.ts && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs src/lib/edge/blog-host.mjs src/lib/edge/kit-pages.mjs .open-next/
           npx opennextjs-cloudflare deploy --config wrangler.staging.jsonc
           node scripts/loadtest/staging.mjs secrets
         env:

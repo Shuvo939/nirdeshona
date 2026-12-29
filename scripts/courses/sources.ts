@@ -1,0 +1,28 @@
+import { codeCourse } from "../../src/lib/course-kit/code-course";
+import type { KitDef } from "../../src/lib/course-kit/content";
+import type { KitId } from "../../src/lib/course-kit/kit";
+import type { SetItem, SetPaper } from "../../src/lib/course-kit/sets";
+import { ENG2 } from "../../src/lib/eng2/kit";
+import { ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug } from "../../src/lib/eng2/source";
+import type { SetSource } from "../../src/lib/eng2/set-text";
+import type { Chapter } from "../../src/lib/ict/types";
+
+/*
+ * Where the texts of each course are written. This is the only list a new course has to join to get its files; what it gives is the
+ * same for every course: units with lessons and, when it has them, practice sets (each with its paper and what marking needs).
+ */
+export type Source = {
+  def: KitDef;
+  units: Chapter[];
+  items: (SetItem & { sets: { slug: string; key: string; title: string; level: 1 | 2 | 3; paper: SetPaper; answers: unknown }[] })[];
+};
+
+const eng2Set = (item: SetItem, s: SetSource) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, paper: paperOf(item, s), answers: s });
+
+export const SOURCES: Partial<Record<KitId, () => Source>> = {
+  // HSC ICT joins here in PR 5b (docs/SCALE_BUILD.md).
+  eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s) => eng2Set(item, s)) })) }),
+};
+
+/** The course as it would be if its texts were in the code: what its files are made from, and what they are compared with in tests. */
+export const written = (s: Source) => codeCourse(s.def, s.units);

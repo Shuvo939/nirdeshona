@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { CourseTopBar } from "@/components/course/course-top-bar";
 import { ProgressView } from "@/components/course/progress-view";
+import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { requireUser } from "@/lib/auth/session";
 import { completedLessonIds, getCurriculum, getCourse, getEnrollment } from "@/lib/courses";
@@ -33,11 +34,9 @@ export default async function CourseProgressPage({ params }: PageProps<"/[lang]/
   if (!enrollment) redirect(href(locale, `/courses/${course.slug}`));
   const [curriculum, done] = await Promise.all([getCurriculum(course.id), completedLessonIds(user.id, course.id)]);
   const t = getDict(locale);
-  const { headerKit } = await import("@/components/layout/header");
-  const { accountLabels } = await headerKit(locale);
   return (
     <>
-      <CourseTopBar title={course.title} fallback={href(locale, `/courses/${course.slug}`)} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels} />} />
+      <CourseTopBar title={course.title} fallback={href(locale, `/courses/${course.slug}`)} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels(locale)} />} />
       <SideShell
         label={t.courses.contents}
         sidebar={

@@ -120,6 +120,7 @@ jobs:
         run: |
           npx opennextjs-cloudflare build --skipNextBuild
           npm run cf:finish
+          npx tsx --conditions=react-server scripts/cf/no-lessons.ts
           npm run cf:size
 
       # Pictures of signed-in pages (course tests), to look at after a run.

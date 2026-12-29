@@ -41,8 +41,8 @@ const ROWS: Row[] = [
   ["exam-strategy", "পরীক্ষার কৌশল", "Exam strategy", 0, "৩ ঘণ্টা ভাগ করা, কোনটা আগে, খাতা সাজানো, শেষ মুহূর্তের রিভিশন।", ["১৫টি প্রশ্নে সময় ভাগ করতে", "সহজ নম্বর একটাও না হারাতে"]],
 ];
 
-/** Marks of each module in the board paper: 60 for grammar, 40 for writing. */
-export const MODULE_MARKS = ROWS.map((r) => r[3]);
+/** The same numbers as ../marks.ts, which the site reads. */
+export const ROW_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by module number. */
 const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration, 8: pronounReference, 9: modifiers, 10: connectors, 11: synonyms };

@@ -6,6 +6,8 @@ import { creditUpkeep } from "@/lib/credits";
 import { purgeClearedMemory } from "@/lib/feed/learn";
 import { nightlyPriorities } from "@/lib/quotes/nightly";
 import { liveConfig } from "@/lib/help/config";
+import { factsUpkeep } from "@/lib/course-kit/facts";
+import { tellPages } from "@/lib/course-kit/renew";
 import { sendDishaWeek } from "@/lib/help/insights";
 import { byKey } from "@/lib/ict/content";
 import { lessonText } from "@/lib/ict/tutor-rules";
@@ -61,6 +63,13 @@ export async function POST(req: Request) {
   const dishaWeek = await sendDishaWeek().catch((e: unknown) => String(e).slice(0, 200));
   // What members cleared from their feed's memory: 30 days (lib/feed/learn).
   const feed = await purgeClearedMemory().catch((e: unknown) => String(e).slice(0, 200));
+  // Who may open what in the courses: the pages' file against the database (lib/course-kit/facts).
+  const courses = await factsUpkeep()
+    .then(async (ids) => {
+      for (const id of ids) await tellPages(id);
+      return ids;
+    })
+    .catch((e: unknown) => String(e).slice(0, 200));
   // Content filter log: 180 days (lib/moderation).
   const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
   // AI credits a crashed worker held on to go back; a balance that doesn't match its ledger is logged.
@@ -69,5 +78,5 @@ export async function POST(req: Request) {
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses });
 }

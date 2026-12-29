@@ -6,6 +6,7 @@
 import handler from "./worker.js";
 import { onSharedHost, shareCookies, shareSetCookie } from "./shared-cookies.mjs";
 import { blogRoute } from "./blog-host.mjs";
+import { isKitPage, laterPage } from "./kit-pages.mjs";
 // @ts-ignore — provided by workerd
 import { DurableObject } from "cloudflare:workers";
 
@@ -695,17 +696,18 @@ async function edgeServe(request, env, ctx) {
   const key = new Request(keyUrl.toString(), { method: "GET" });
   const cache = caches.default;
 
+  const kitPage = isKitPage(url.pathname);
   const hit = await cache.match(key).catch(() => undefined);
-  if (hit) {
-    const age = (Date.now() - Number(hit.headers.get(STORED_AT) || 0)) / 1000;
+  const age = hit ? (Date.now() - Number(hit.headers.get(STORED_AT) || 0)) / 1000 : 0;
+  if (hit && !(kitPage && age > EDGE_TTL)) {
     const stale = age > EDGE_TTL;
     if (stale && !refreshing.has(key.url)) {
       refreshing.add(key.url);
       ctx.waitUntil(
         handler
           .fetch(new Request(request.url, { method: "GET", headers: request.headers }), env, ctx)
-          // Gone or no longer cacheable (unpublished, deleted, now sets cookies): drop the old copy.
-          .then((fresh) => store(fresh) || cache.delete(key))
+          // Gone or no longer cacheable (unpublished, deleted, now sets cookies): drop the old copy. An error says nothing about the page: keep it.
+          .then((fresh) => fresh.status >= 500 || store(fresh) || cache.delete(key))
           .catch(() => {})
           .finally(() => refreshing.delete(key.url)),
       );
@@ -735,6 +737,7 @@ async function edgeServe(request, env, ctx) {
   }
 
   const res = await handler.fetch(request, env, ctx);
+  if (kitPage && res.status >= 500) return laterPage(url.pathname);
   if (!store(res)) return res;
   const out = new Response(res.body, res);
   out.headers.set("x-edge-cache", "MISS");

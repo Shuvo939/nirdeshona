@@ -11,6 +11,7 @@ import { studioText } from "@/lib/i18n/studios";
 import { STUDIO_SLUGS, studioHref } from "@/lib/tools/studios";
 import { href } from "@/lib/utils";
 
+import { accountLabels } from "./account-labels";
 import { SiteLogo } from "./brand";
 import { StudyName } from "@/components/social/social-tabs";
 import { DesktopNav, type LevelLink, type LinkItem, type MoreGroup } from "./desktop-nav";
@@ -181,52 +182,11 @@ export async function headerKit(locale: Locale) {
     signupHref: href(locale, "/signup"),
     labels: mobileLabels,
   };
-  const accountLabels = {
-    login: t.nav.login,
-    language: t.ui.language,
-    menu: {
-      myAccount: t.shell.myAccount,
-      dashboard: t.nav.dashboard,
-      dashboardDesc: t.shell.dashboardDesc,
-      profile: t.nav.profile,
-      profileDesc: t.shell.profileDesc,
-      admin: t.nav.admin,
-      adminDesc: t.shell.adminDesc,
-      support: t.shell.support,
-      supportDesc: t.shell.supportDesc,
-      logout: t.nav.logout,
-      logoutTitle: t.shell.logoutTitle,
-      logoutText: t.shell.logoutText,
-      cancel: t.shell.cancel,
-      close: t.ui.close,
-      roles: t.shell.roles,
-      more: t.userMenu,
-      theme: { theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system },
-      language: t.ui.language,
-    },
-    messages: t.messages.title,
-    notifications: {
-      title: t.community.notifications,
-      empty: t.community.noNotifications,
-      markAll: t.community.markAllRead,
-      viewAll: t.community.viewAll,
-      all: t.community.bellAll,
-      unreadTab: t.community.bellUnread,
-      newer: t.community.bellNew,
-      earlier: t.community.bellEarlier,
-      settings: t.community.bellSettings,
-      remove: t.community.bellRemove,
-      markRead: t.community.bellMarkRead,
-      close: t.community.bellClose,
-      noUnread: t.community.bellNoUnread,
-      markAllText: t.community.bellAllText,
-    },
-  };
-  return { t, learn, levels, feed, tools, more, searchLabels, quickLinks, menuData, accountLabels };
+  return { t, learn, levels, feed, tools, more, searchLabels, quickLinks, menuData, accountLabels: accountLabels(locale) };
 }
 
 export async function Header({ locale }: { locale: Locale }) {
-  const { t, learn, levels, feed, tools, more, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
+  const { t, learn, levels, feed, tools, more, searchLabels, quickLinks, menuData } = await headerKit(locale);
   const N = t.nav;
   const X = t.navx;
 
@@ -280,7 +240,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden xl:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <HeaderAccount locale={locale} labels={accountLabels} />
+            <HeaderAccount locale={locale} labels={accountLabels(locale)} />
           </div>
         </div>
       </header>

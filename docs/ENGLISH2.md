@@ -34,13 +34,16 @@ search engines, the sitemap and the menus; its course row starts as a draft.
 
 ## How a module is made (module 5 is the pattern)
 
+- The texts are written here in git and go to the site as files (`docs/COURSE_FILES.md`): after a change `npm run courses` (dev, build and tests do it by
+  themselves). Nothing in `src` but `source.ts` and tests may import `content/*`.
+
 - Lessons: `lib/eng2/content/rfv-a.ts`, `rfv-b.ts`, put into the module in `rfv.ts` and `content/index.ts` (`WRITTEN`). Gap questions through
   `fill()` (`say.ts`): short forms are accepted by themselves. `eng2.test.ts` holds the shape: 12 questions, 2 drawings, one summary, no question twice.
 - Drawings made from data: `tense-line`, `sentence-parts`, `form-ladder` (`components/eng2/figures.tsx`), for any module.
 - Lab: `components/eng2/verb-lab.tsx` on the kit's bench; the rules are in `lib/eng2/verbs.ts`. A verb outside the lists is marked as a guess.
-- Sets: a passage with its gaps in place, `{cue|answer|also right#rule@signal}` (`content/verb-sets.ts`, server only); `sets.ts` lists the items,
+- Sets: a passage with its gaps in place, `{cue|answer|also right#rule@signal}` (`content/verb-sets.ts`); `source.ts` lists the items, `marking.ts` marks,
   `/english-2nd/tests/<item>-<nn>` shows one, `POST /api/course/eng2/sets` marks it. Results: `kit_progress`, key `set5/verbs-01`.
-- A new item of the paper: its rules in `rules.ts` (`RULES`), its sets in `content/<item>-sets.ts`, one line in `sets.ts`, its instruction in
+- A new item of the paper: its rules in `rules.ts` (`RULES`), its sets in `content/<item>-sets.ts`, one line in `source.ts`, its instruction in
   `set-runner.tsx` (`how`). `choices` makes the gaps a list to pick from (articles) instead of typed;
   `box` prints the phrases of the set above it, each used once (special uses, `phrases.ts`).
   `rewrite` asks for whole sentences: `{Old sentence. → Passive|New sentence [by him/]|also right#rule@signal}`, `[a/b/]` for free choices; compared by

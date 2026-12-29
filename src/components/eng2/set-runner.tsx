@@ -12,7 +12,7 @@ import { PronounHunt } from "@/components/eng2/pronoun-hunt";
 import { pack } from "@/lib/eng2/pronouns";
 import { phraseHalves, type BoxPhrase } from "@/lib/eng2/phrases";
 import { RULES } from "@/lib/eng2/rules";
-import type { SetResult } from "@/lib/eng2/sets";
+import type { SetResult } from "@/lib/eng2/marking";
 import type { OpenSet } from "@/lib/eng2/set-text";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { formatNumber, type Locale } from "@/lib/i18n/config";

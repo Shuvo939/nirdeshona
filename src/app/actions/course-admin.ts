@@ -9,6 +9,7 @@ import { logActivity } from "@/lib/audit";
 import { ActionError, actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { courseCapacity } from "@/lib/auth/capacity";
 import { canEditCourse, courseOfLesson, courseOfModule, NOT_YOURS } from "@/lib/auth/ownership";
+import { NOT_TOLD, tellPages } from "@/lib/course-kit/renew";
 import { db } from "@/lib/db";
 import { courseGrants, courseLessons, courseModules, courseReviews, courses, enrollments, exams, media, users } from "@/lib/db/schema";
 import { courseNewsFresh, removeNews, ringNews, saveNews, type Announcement } from "@/lib/courses/news";
@@ -173,8 +174,9 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
   if (id) await db.update(courses).set(values).where(eq(courses.id, id));
   else [{ id }] = await db.insert(courses).values({ ...values, instructorId: user.id, createdBy: user.id }).returning({ id: courses.id });
   await logActivity(user.id, d.id ? "course.update" : "course.create", { type: "course", id: id! }, { title: d.title, status: d.status });
+  const told = await tellPages(builtin);
   refresh();
-  return { ok: true, id: id! };
+  return told ? { ok: true, id: id! } : { error: NOT_TOLD };
 }
 
 export async function deleteCourse(id: string): Promise<ActionState> {
@@ -211,6 +213,8 @@ export async function saveAnnouncement(courseId: string, input: z.input<typeof N
   if (!id) return { error: "Announcement not found" };
   const rung = notify ? await ringNews(courseId, id, user.id) : 0;
   await logActivity(user.id, p.data.id ? "course.news.update" : "course.news.create", { type: "course", id: courseId }, { title: p.data.title, notified: rung });
+  // The "new" dot: tried again by itself every 3 hours.
+  await tellPages(await builtinOf(courseId), "none");
   return { ok: true, items: await courseNewsFresh(courseId), rung };
 }
 
@@ -219,6 +223,7 @@ export async function deleteAnnouncement(courseId: string, id: string): Promise<
   if (!z.uuid().safeParse(courseId).success || !z.uuid().safeParse(id).success || !(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
   if (!(await removeNews(courseId, id))) return { error: "Announcement not found" };
   await logActivity(user.id, "course.news.delete", { type: "course", id: courseId }, { announcement: id });
+  await tellPages(await builtinOf(courseId), "none");
   return { ok: true, items: await courseNewsFresh(courseId), rung: 0 };
 }
 
@@ -377,8 +382,12 @@ export async function saveLesson(_p: ActionState, form: FormData): Promise<Actio
       await db.update(courseLessons).set(flags).where(eq(courseLessons.id, builtinId.data));
       await touch(l.courseId);
       await logActivity(user.id, "course.lesson.access", { type: "course", id: l.courseId }, { lesson: l.title, ...flags });
-      refresh();
-      return { ok: true, id: builtinId.data };
+      // Only the pages that show this lesson, and the course's page with its list.
+      const told = await tellPages(await builtinOf(l.courseId), { row: l.builtinKey });
+      revalidatePath("/[lang]/courses/[slug]", "page");
+      clearShared(SHARED.content);
+      revalidatePath("/[lang]/admin/courses", "layout");
+      return told ? { ok: true, id: builtinId.data } : { error: NOT_TOLD };
     }
   }
   const parsed = LessonInput.safeParse(Object.fromEntries(form));

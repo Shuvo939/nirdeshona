@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { SetResult } from "@/lib/eng2/sets";
+import type { SetResult } from "@/lib/eng2/marking";
 import { asIn, pieces } from "@/lib/eng2/pronouns";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";

@@ -20,5 +20,6 @@ export async function loadProPart(lang: string, kit: string, name: string) {
   if (!user) return (await sessionCheckFailed()) ? "later" : null;
   const asked = await kitAsk(course, user.id, part.ask);
   if (asked.verdict !== "open") return asked.verdict === "unknown" ? "later" : null;
-  return part.view(lang, asked);
+  // Read before anything is sent: a file that can't be read is an error here, and the page says "try again".
+  return await part.view(lang, asked);
 }

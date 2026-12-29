@@ -28,8 +28,9 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
   // A Pro lesson's page carries only its start; Pro learners get the rest from the server (ProGate).
   // Facts that can't be read fail the page, so the last good copy stays and nothing Pro is opened by accident.
   const { locked, course: row } = await lockedPage(course, { lesson: key });
+  const text = await course.lesson(key);
   const lessonRowId = row.lessons.get(key)?.id ?? null;
-  const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
+  const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: text.objectives, isPartOf: { "@type": "Course", name: L.name } };
   const step = {
     prev: prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`,
     next: next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`,
@@ -66,7 +67,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
             <Target className="size-4" /> {L.lessonObjectives}
           </h2>
           <ul className="mt-2 flex flex-col gap-1 text-[15px]">
-            {l.objectives.map((o) => (
+            {text.objectives.map((o) => (
               <li key={o} className="flex gap-2">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground" /> {o}
               </li>
@@ -87,7 +88,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
           )}
         </section>
 
-        {locked ? <ProGate part={`lesson:${key}`} locale={lang} teaser={<Blocks blocks={l.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody course={course} chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
+        {locked ? <ProGate part={`lesson:${key}`} locale={lang} teaser={<Blocks blocks={text.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody course={course} chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
 
         {lessonRowId && (
           <LessonTalk

@@ -2,6 +2,7 @@ import { ArrowLeft } from "@/components/icons";
 import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, PenIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/course-kit/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
+import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { CourseNotesSheet } from "@/components/course-kit/course-notes-sheet";
@@ -62,8 +63,6 @@ export function CourseSideBar({ course, locale }: { course: KitContent; locale: 
  * page, the course name and the learner's progress, the course's sections, contents, tutor and account.
  */
 export async function CourseHeader({ course, locale }: { course: KitContent; locale: Locale }) {
-  const { headerKit } = await import("@/components/layout/header");
-  const { accountLabels } = await headerKit(locale);
   const t = getDict(locale);
   const L = course.labels(locale);
   const S = L.shell;
@@ -142,7 +141,7 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
             <TestsHeaderLink href={`${home}/tests`} label={S.tests}>
               <TestIcon className="size-[22px]" />
             </TestsHeaderLink>
-            <HeaderAccount locale={locale} labels={accountLabels} />
+            <HeaderAccount locale={locale} labels={accountLabels(locale)} />
           </div>
         </div>
         <LessonScroll base={home} />

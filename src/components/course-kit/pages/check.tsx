@@ -2,30 +2,28 @@ import { CourseColumns } from "@/components/course-kit/course-right";
 import { ArrowRight, BookOpen, ClipboardList, FileText } from "@/components/icons";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
-import { KnowledgeCheck } from "@/components/course-kit/lesson-client";
+import { UnitCheck } from "@/components/course-kit/unit-check";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
-import { checkKey, pickChecks } from "@/lib/ict/chapter-check";
 import { formatNumber } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-import { writtenUnits, type KitContent } from "@/lib/course-kit/content";
+import { writtenUnits, type KitContent, type Unit } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { lockedPage, openChecks } from "@/lib/course-kit/access";
 import { ProGate } from "@/components/course-kit/pro-gate";
-import type { Chapter } from "@/lib/ict/types";
 
 /** A unit's last step: questions from every lesson, timed tests, and the way on to the next chapter. */
-export async function KitCheck({ course, unit: c, lang, tests }: { course: KitContent; unit: Chapter; lang: Locale; tests?: ReactNode }) {
+export async function KitCheck({ course, unit: c, lang, tests }: { course: KitContent; unit: Unit; lang: Locale; tests?: ReactNode }) {
   const L = course.labels(lang);
   const units = writtenUnits(course);
   // Questions of the lessons everyone may open; with Pro lessons in the unit a Pro learner gets the whole check from the server.
   const { course: row } = await lockedPage(course, { check: c.n });
   const free = openChecks(course, row, c.n, "free");
   const locked = free.length < c.lessons.length;
-  const own = free.length ? <KnowledgeCheck checks={pickChecks(free)} lesson={checkKey(c.n, course.kit.unit)} L={L} locale={lang} /> : null;
+  const own = free.length ? <UnitCheck course={course} n={c.n} lessons={free} locale={lang} /> : null;
   const T = L.chapterCheck;
   const base = href(lang, course.kit.path);
   const num = (n: number) => formatNumber(n, lang);
@@ -60,8 +58,8 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
         <section>
           <GroupTitle>{T.written}</GroupTitle>
           <AppList>
-            {!!c.cq?.length && <AppRow href={`${base}/${c.slug}#cq`} lead={<RowIcon><FileText /></RowIcon>} title={L.bank.cqTitle} />}
-            {!!c.short?.length && <AppRow href={`${base}/${c.slug}#short`} lead={<RowIcon><ClipboardList /></RowIcon>} title={L.bank.shortTitle} />}
+            {c.cq > 0 && <AppRow href={`${base}/${c.slug}#cq`} lead={<RowIcon><FileText /></RowIcon>} title={L.bank.cqTitle} />}
+            {c.short > 0 && <AppRow href={`${base}/${c.slug}#short`} lead={<RowIcon><ClipboardList /></RowIcon>} title={L.bank.shortTitle} />}
             <AppRow href={`${base}/${c.slug}`} lead={<RowIcon><BookOpen /></RowIcon>} title={`${L.homeChapterPage}: ${L.chapter} ${num(c.n)}`} />
           </AppList>
         </section>

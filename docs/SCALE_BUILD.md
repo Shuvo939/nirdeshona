@@ -8,12 +8,13 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 | PR | What | Done when | State |
 |---|---|---|---|
 | 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | **live** (#494) |
-| 1b | Manifest entries once (`manifest-size`, #492) | merged only if staging passes every page, sign-in, exams and admin; the gain is 2 MB, so the smallest doubt drops it | waits for staging, after PR 2 |
+| 1b | Manifest entries once (`manifest-size`, #492) | put aside by the fourth command | **put aside**: the gain is about 2 MB, and its staging run (52620228880) was still in the browser check after 40 minutes when it was stopped (its copy is deleted). The branch stays; looked at again only if size becomes a problem |
 | 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | **live** (#493), 939 s → 282 to 440 s |
 | 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | **live** (#495) |
 | 3b | One gate for every course (the third command, "এখন") | every page, API and action of a course says who may come in, red test when one does not; a Pro set gives no mark, answer or passage, not in HTML or RSC either; first 2 sets of each item free, the number set in admin; security tests run over the list of courses by themselves; HSC ICT's own APIs ask the same gate | **live** (#496) |
 | 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
 | 5 | Lessons out of the code (english-2nd, then ICT; before PR 4) | no lesson text in the bundle (shown); a new course or lesson adds at most 0.2 MB to handler.mjs (a new lab's own code is counted apart); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | after the report on PR 2 and 3, on Shuvo's yes |
+| 5a | english-2nd as files (fourth command; how: `docs/COURSE_FILES.md`) | texts only in files with a hash in the name, index last, one step back; facts database → file → pages; 0 queries on every kind of page; files unreadable: old page or "a little later", never an open Pro lesson; no text in handler.mjs (shown in CI); 20 lessons and 10 sets the same before and after; times and CPU measured live | in work |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
 | 7 | Publishing content by itself | a lesson change is live in 2 minutes without a build; one step back; sitemap in parts | |
 
@@ -261,3 +262,32 @@ PR ২ লগে মিলিয়ে দেখা হয়েছে, ৩৬�
 
 == এরপর ==
 PR ৩ ও ওপরের "এখন"-এর PR লাইভ হলে থেমে রিপোর্ট দাও, পরের দুই ডিপ্লয়ের ধাপ ধরে সময়সহ। ইংরেজি ১ম পত্র বা অন্য কোনো নতুন কোর্স PR ৭ শেষের আগে শুরু নয়।
+
+## The fourth command (30 Dec 2026, after PR 3b)
+
+হ্যাঁ, PR ৫-এর english-2nd অংশ শুরু করো। লগ ও কোড মিলিয়ে দেখা হয়েছে, গেটের কাজ ভালো।
+
+== আগে ==
+PR ১-এর manifest অংশ আপাতত বাদ। staging run 52620228880 শেষ না হয়ে থাকলে থামাও, তার কপি মুছেছে কি না দেখো। branch রেখে docs/SCALE_BUILD.md-তে কারণ লেখো। আকার আবার সমস্যা হলে তখন দেখা যাবে।
+
+== PR ৫ক: english-2nd-এর পাঠ, প্রশ্ন ও সেট private R2-তে ==
+1. লেখা এখনকার মতো git-এই থাকবে। script সেখান থেকে প্রতি পাঠ ও সেটের JSON আর কোর্সের ছোট সূচি বানাবে। প্রশ্ন ও উত্তর আলাদা ফাইলে, যাতে পেজ বানাতে উত্তর কখনো পড়তে না হয়।
+2. ফাইলের নামে লেখার hash থাকবে, পুরোনো ফাইল বদলাবে না। আগে সব ফাইল উঠবে, শেষে সূচি বদলাবে। মাঝপথে থামলেও সাইট পুরোনো ঠিক লেখাই দেখাবে, আর এক ধাপে আগেরটায় ফেরা যাবে।
+3. ডিপ্লয়ের সময় পুরোনো ও নতুন দুই Worker-ই যেন ফাইল পড়তে পারে। JSON-এর ধরনে সংস্করণ নম্বর রাখো, না মিললে error, ভুল দেখানো নয়।
+4. কোন পাঠ প্রো, ফ্রি সেটের সংখ্যা, দাম ও lesson row id একটা ছোট ফাইলে। অ্যাডমিন বদলালে ডাটাবেজ → ফাইল → সেই পেজের cache বাতিল। ব্যর্থ হলে অ্যাডমিন জানবে। প্রো কনটেন্ট দেওয়ার আগে সদস্যপদ যাচাই ডাটাবেজ থেকেই।
+5. R2 পড়া না গেলে আগের ঠিক পেজ থাকবে, না থাকলে "একটু পরে চেষ্টা করো"। কখনো খোলা প্রো পাঠ নয়।
+6. পাঠ, সেট ও /en-এর পেজ প্রথম দেখায় তৈরি, তারপর cache। revalidate 300 বাদ। ভুল ঠিকানা সূচি দেখেই 404।
+7. মেনু, হোম, খোঁজা, রিভিশন, দিশা, sitemap ও অ্যাডমিন শুধু সূচি বা নিজের ছোট ফাইল পড়বে।
+8. লোকাল ও CI-তে R2 ছাড়াই একই JSON ফোল্ডার থেকে পড়বে।
+9. সবকিছু কিটে, english-2nd-এর নাম ধরে কোনো শর্ত নয়। ICT ও পরের সব কোর্স একই পথে যাবে।
+
+== প্রমাণ ==
+- handler-এ english-2nd-এর কোনো পাঠ, passage বা উত্তর নেই, খুঁজে দেখাও। handler কত MB কমল।
+- কোর্সের প্রতিটি ধরনের পেজে ডাটাবেজ query ০, টেস্টে বাঁধা।
+- ২০টা পাঠ ও ১০টা সেটের আগের ও পরের লেখা, title, canonical ও নম্বর দেওয়া মেলাও।
+- প্রথমবার খুলতে ও cache থেকে খুলতে কত সময়, আর সবচেয়ে বড় পাঠে কত CPU, লাইভে মাপো।
+- নিরাপত্তার সব টেস্ট পাস, সাথে R2 বন্ধ থাকার অবস্থা।
+- ডিপ্লয়ের সময় আগে-পরে।
+
+== তারপর ==
+লাইভ হলে থেমে রিপোর্ট দাও। আমি হ্যাঁ বললে ICT একই পথে (PR ৫খ), সাথে বোর্ড প্রশ্নের পাবলিক ফাইলগুলোও private R2-তে। মডিউল ১২–১৭ PR ৫ক-এর পর নতুন নিয়মে শুরু হতে পারে।
