@@ -95,6 +95,22 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - A chapter is named with its subject everywhere the coach and Disha name one ("ইংরেজি ২য় পত্র: Grammar").
 
 
+## Part 7, the look
+
+Moved before the English modules on Shuvo's word (29 Dec 2026).
+
+- Empty chat: a greeting, the box, at most four things to ask (`disha-start.tsx`). No cards, no price line: the price is asked for on the offer.
+- Talk: the reader's words in a light bubble at the right (copy, edit and ask again: `disha-turn.tsx`), Disha's over the whole width without a box. Tables and
+  code scroll by themselves; a formula on its own line no longer lands in a code box.
+- One row under an answer (`AnswerBar`): copy, read aloud (only where the device has a voice for the language), helpful or not, another way, more (revision,
+  report), credits taken. While working by hints the next hint stays a visible button.
+- Stop is where Send was; a button leads to the latest answer; what is being written and which chat is open are kept for the tab (`nd.sathi.*`, wiped at sign-out).
+- Computers: a taller window with "open full size"; `/messages/disha` has its own list of chats at the left, the talk in the middle, the study tool at the right.
+- An answer is still shown whole, after it was checked; words are not streamed, because a wrong fact would be on screen before the check.
+- **The page doesn't scroll behind a chat**, on any screen (`lib/browser/scroll-lock.ts`; course Notes are the exception, they are written beside a lesson). On
+  phones no layer held the page before: `html` has `overflow-x: clip`, so `overflow: hidden` on body did nothing. Every layer uses the same lock now. Going to
+  another page folds open chat windows into their bubbles.
+
 ## The command
 
 দিশাকে নতুন করে গুছিয়ে বিশ্বমানের করতে হবে। ইউজার স্বাভাবিকভাবে লিখবে, দিশা নিজে বুঝে ঠিক কাজটা করবে। পুরো প্রজেক্টের সবকিছু দিশার জানা থাকবে, নতুন কিছু যোগ হলে নিজে থেকেই জেনে যাবে, আর একবার AI দিয়ে যা শিখবে তা পরে আর AI ছাড়াই বলবে।

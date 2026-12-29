@@ -49,6 +49,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from "react-dom";
 
 import { ExercisePicker } from "@/components/admin/exercise-picker";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { holdSubmit, onFlush, pendingIn, stagePicture, uploadPending } from "@/lib/upload-pending";
 import { PhotoText } from "@/components/photo/photo-text";
@@ -548,10 +549,10 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     if (!full) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    const free = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      free();
     };
   }, [full]);
 

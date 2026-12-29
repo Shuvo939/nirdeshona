@@ -20,7 +20,7 @@ export type Desk = { tool: DeskTool; search: string; n: number };
 
 /**
  * The work place beside Disha: a study tool, whole, in the chat itself. Wide enough, the talk stays at its
- * right; otherwise it covers the talk and "back" returns to it.
+ * left; otherwise it covers the talk and "back" returns to it.
  */
 export function DishaDesk({ lang, desk, who, onOpen, onStay, onLeave, onClose, className }: { lang: Locale; desk: Desk; /** Whose data it is: another account asks again. */ who: string | null; onOpen: (tool: DeskTool, search: string) => void; /** The same tool, looking at something else. */ onStay: (search: string) => void; onLeave: (to: string) => void; onClose: () => void; className?: string }) {
   const T = dishaText(lang).desk;
@@ -65,17 +65,17 @@ export function DishaDesk({ lang, desk, who, onOpen, onStay, onLeave, onClose, c
   return (
     <section aria-label={T.names[tool]} data-disha-desk={tool} className={cn("flex min-h-0 min-w-0 flex-col bg-canvas [--tab-bar:0.5rem]", className)}>
       <header className="flex shrink-0 items-center gap-2.5 border-b border-border bg-card px-2 py-1.5 sm:px-3">
-        <button type="button" onClick={onClose} aria-label={T.back} title={T.back} className={cn(btn, "@6xl:hidden")}>
+        <button type="button" onClick={onClose} aria-label={T.back} title={T.back} className={cn(btn, "@6xl/disha:hidden")}>
           <ArrowLeft className="size-5" />
         </button>
-        <ToolIcon tool={tool} className="size-9 rounded-xl @max-6xl:hidden" />
+        <ToolIcon tool={tool} className="size-9 rounded-xl @max-6xl/disha:hidden" />
         <h2 className="min-w-0 flex-1 truncate text-base font-bold">{T.names[tool]}</h2>
         {kept && (
           <button type="button" onClick={() => setPast(true)} aria-label={T.past} title={T.past} className={btn} data-tool-history>
             <History className="size-[18px]" />
           </button>
         )}
-        <button type="button" onClick={onClose} aria-label={T.close} title={T.close} className={cn(btn, "@max-6xl:hidden")}>
+        <button type="button" onClick={onClose} aria-label={T.close} title={T.close} className={cn(btn, "@max-6xl/disha:hidden")}>
           <X className="size-[18px]" />
         </button>
       </header>

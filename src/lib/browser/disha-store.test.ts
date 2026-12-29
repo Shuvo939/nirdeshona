@@ -15,6 +15,10 @@ describe("conversations of this device and the account together", () => {
     expect(rows.map((r) => r.here)).toEqual([true, false, false, false]);
     expect(gone).toEqual([]);
   });
+  it("hides nothing while the account's list isn't there, nor what was written after it", () => {
+    expect(mergeChats([here("kept", A)], null)).toMatchObject({ gone: [], rows: [{ id: "kept", here: false }] });
+    expect(mergeChats([here("later", A, 200), here("gone", A, 50)], [], 100)).toMatchObject({ gone: ["gone"], rows: [{ id: "later" }] });
+  });
   it("drops the copy of one deleted elsewhere, never one the account never had", () => {
     const r = mergeChats([here("deleted", A), here("mine")], []);
     expect(r.gone).toEqual(["deleted"]);

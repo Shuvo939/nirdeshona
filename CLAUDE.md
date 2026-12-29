@@ -101,6 +101,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   is finished without its connector (or a line in `registry/tables.ts` saying why not), its trigger and its row in that doc; not said means nobody sees it. CI checks it.
 - One assistant, **Disha** (`lib/help/disha.ts`, once "Sathi"): knowledge first, then the AI teacher, on every page. One chat system (`ChatDock`): Disha and
   course Notes are apps in it; never build another bubble or window system.
+- Whatever covers the page holds it still with `lockScroll` / `useScrollLock` (`lib/browser/scroll-lock.ts`), never with `body.style.overflow` (does nothing on phones here).
 
 ## HSC ICT (`/ict`, docs/ICT.md)
 - Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static (ISR). Progress comes from `/api/ict/me`.

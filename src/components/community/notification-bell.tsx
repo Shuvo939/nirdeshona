@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 
 import { deleteNotifications, readAllNotifications, updateNotification } from "@/app/actions/community";
 import { useLiveEvent } from "@/components/live/live-provider";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { SelectBox, useConfirm } from "@/components/ui/confirm";
@@ -75,13 +76,13 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
     if (!open) return;
     // Phones: a full screen (like search), so the page underneath doesn't scroll.
     const phone = window.matchMedia("(max-width: 639px)").matches;
-    if (phone) document.documentElement.style.overflow = "hidden";
+    const free = phone ? lockScroll() : undefined;
     const onDown = (e: MouseEvent) => !phone && !box.current?.contains(e.target as Node) && setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.documentElement.style.overflow = "";
+      free?.();
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };

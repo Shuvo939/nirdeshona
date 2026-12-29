@@ -24,6 +24,9 @@ export type ChatRow = { id: string; title: string; subject: ChatSubject; at: str
 
 const STORE = "nd.study.disha.v1";
 const GUEST = "nd.help.chat.v1";
+/** What is being written, and the conversation on screen: per tab. */
+export const DRAFT = "nd.sathi.draft";
+export const OPEN_CHAT = "nd.sathi.open";
 const KEEP = 20;
 const BUDGET = 700_000;
 /** Told to the chat list, whose row shows the last line. */
@@ -161,17 +164,21 @@ export async function accountChat(userId: string, id: string): Promise<DishaChat
 /** To the Trash; false when the account couldn't be told, so nothing is removed. */
 export const trashAccountChat = (id: string) => fetch(`${API}?id=${id}`, { method: "DELETE" }).then((r) => r.ok).catch(() => false);
 
-/** What is on this device and in the account as one list, newest first. A kept one the account no longer has was deleted elsewhere. */
-export function mergeChats(here: DishaChat[], account: ChatRow[]): { rows: (Omit<ChatRow, "at"> & { at: number; /** On this device only. */ here: boolean; /** The account doesn't have all of it. */ waiting: boolean; fresh: boolean })[]; gone: string[] } {
+/** What is on this device and in the account as one list, newest first. A kept one the account no longer has was deleted elsewhere;
+ * without the account's list (`null`: on its way, offline), and for what was written after it was read (`since`), that can't be said. */
+export function mergeChats(here: DishaChat[], list: ChatRow[] | null, since = Infinity): { rows: (Omit<ChatRow, "at"> & { at: number; /** On this device only. */ here: boolean; /** The account doesn't have all of it. */ waiting: boolean; fresh: boolean })[]; gone: string[] } {
+  const account = list ?? [];
+  const unsaid = (c: DishaChat) => !!c.extra?.at && (!list || c.updatedAt >= since);
   const known = new Map(account.map((r) => [r.id, r]));
   const local = new Map(here.map((c) => [c.id, c]));
-  const gone = here.filter((c) => c.extra?.at && !known.has(c.id)).map((c) => c.id);
+  const gone = here.filter((c) => c.extra?.at && !known.has(c.id) && !unsaid(c)).map((c) => c.id);
   const rows = [
     ...account.map((r) => {
       const c = local.get(r.id);
       return { id: r.id, title: r.title, subject: r.subject, at: Date.parse(r.at), here: false, waiting: !!c && waits(c) && !!c.extra?.at, fresh: !!c && (c.extra?.at === r.at || !!c.extra?.dirty) };
     }),
     ...here.filter((c) => !known.has(c.id) && !c.extra?.at).map((c) => ({ id: c.id, title: c.title, subject: c.extra?.subject ?? ("other" as const), at: c.updatedAt, here: true, waiting: waits(c), fresh: true })),
+    ...here.filter((c) => !known.has(c.id) && unsaid(c)).map((c) => ({ id: c.id, title: c.title, subject: c.extra?.subject ?? ("other" as const), at: c.updatedAt, here: false, waiting: waits(c), fresh: false })),
   ];
   return { rows: rows.sort((a, b) => b.at - a.at), gone };
 }

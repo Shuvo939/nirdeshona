@@ -13,6 +13,7 @@ import { MarkdownEditor } from "@/components/admin/markdown-editor";
 import { fieldClass } from "@/components/auth/auth-form";
 import { TextHint } from "@/components/moderation/text-hint";
 import Link from "@/components/ui/link";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { flushPictures, pendingIn, withoutPending } from "@/lib/upload-pending";
 import type { ActionState } from "@/lib/auth/action";
 import type { Dict } from "@/lib/i18n/dict";
@@ -257,11 +258,7 @@ export function PostEditor({
   // The preview covers the page: keep the page behind it from scrolling.
   useEffect(() => {
     if (!preview) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    return lockScroll();
   }, [preview]);
 
   const words = body.split(/\s+/).filter(Boolean).length;

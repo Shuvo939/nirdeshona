@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 
 import { useAccount } from "@/components/account/account-provider";
 
+import { useScrollLock } from "@/lib/browser/scroll-lock";
 import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
@@ -290,9 +291,14 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     }
   };
 
-  // Moving to another page closes the list and the phone sheet (windows and bubbles stay, like Messenger).
+  // Moving to another page closes the list and the phone sheet, and folds open chats into their bubbles:
+  // an open one would hold the new page still.
+  const pageNow = useRef(pathname);
   useEffect(() => {
+    const moved = pageNow.current !== pathname;
+    pageNow.current = pathname;
     queueMicrotask(() => {
+      if (moved) setWins((w) => (w.some((x) => !x.min && !x.app) ? w.map((x) => (x.app ? x : { ...x, min: true })) : w));
       setListOpen(false);
       setSheetChat(null);
       setDepth(0);
@@ -306,15 +312,9 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     }
   }, [pathname, onPage]);
 
-  // No page scroll behind the phone sheet.
-  useEffect(() => {
-    if (!listOpen || wide) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [listOpen, wide]);
+  // The page doesn't scroll while a chat is open over it, on any screen. A page's own app (course notes) is
+  // written beside a lesson that is being read, so it doesn't hold the page.
+  useScrollLock(!onPage && !quiet && (listOpen || (wide && wins.some((w) => !w.min && !w.app))));
 
   // Previews fade after a few seconds.
   useEffect(() => {
@@ -508,7 +508,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const localChat = (id: string, sheet: boolean) =>
     id === SATHI ? (
       <div className="flex h-full min-h-0 w-full flex-col" onClickCapture={(e) => follow(SATHI, e)}>
-        <DishaChat locale={locale} labels={agent} ask={ask} onAsked={asked} onMinimize={() => minimise(SATHI)} onClose={() => (remove(SATHI), sheet && closeSheet())} />
+        <DishaChat locale={locale} labels={agent} ask={ask} onAsked={asked} onMinimize={() => minimise(SATHI)} onExpand={user && !sheet ? () => router.push(`/${locale}/messages/disha`) : undefined} onClose={() => (remove(SATHI), sheet && closeSheet())} />
       </div>
     ) : (
       <AppSlot id={id} onSlot={setSlot} />
@@ -658,7 +658,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
           {openWins.length > 0 && (
             <div className={cn("pointer-events-none fixed bottom-0 z-[45] flex flex-row-reverse items-end gap-3", heads.length ? "right-[5.75rem]" : "right-4 lg:right-6")}>
               {openWins.map((w) => (
-                <div key={w.id} role="dialog" aria-label={apps[w.id]?.name ?? w.name ?? L.title} className={cn("animate-sheet-up pointer-events-auto flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float", w.id === SATHI && desk ? cn("h-[calc(100dvh-5.25rem)] max-w-[104rem]", heads.length ? "w-[calc(100vw-6.75rem)]" : "w-[calc(100vw-2rem)] lg:w-[calc(100vw-3rem)]") : "h-[min(31rem,calc(100dvh-6rem))] w-[22rem]")}>
+                <div key={w.id} role="dialog" aria-label={apps[w.id]?.name ?? w.name ?? L.title} className={cn("animate-sheet-up pointer-events-auto flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float", w.id === SATHI && desk ? cn("h-[calc(100dvh-5.25rem)] max-w-[104rem]", heads.length ? "w-[calc(100vw-6.75rem)]" : "w-[calc(100vw-2rem)] lg:w-[calc(100vw-3rem)]") : w.id === SATHI ? "h-[min(44rem,calc(100dvh-5.25rem))] w-[27rem]" : "h-[min(31rem,calc(100dvh-6rem))] w-[22rem]")}>
                   {local(w.id) ? localChat(w.id, false) : thread(w.id, "window", {
                     onClose: () => remove(w.id),
                     actions: (

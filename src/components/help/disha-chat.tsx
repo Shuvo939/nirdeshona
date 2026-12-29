@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronRight, History, LifeBuoy, Loader2, LogIn, Megaphone, Minus, Paperclip, Send, Sparkles, SquarePen, FileText, X } from "@/components/icons";
+import { ArrowDown, ArrowUp, History, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
 import { stayHere } from "@/components/layout/nav-progress";
 import { usePathname, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -13,8 +13,9 @@ import { useConfirm } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
 import { VoiceButton } from "@/components/ui/voice-button";
 import { addText } from "@/components/photo/photo-text";
+import { accountKey } from "@/lib/account-storage";
 import { chatTitle } from "@/lib/browser/chat-store";
-import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, syncChat, syncWaiting, trashAccountChat, writeChats, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
+import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, syncChat, syncWaiting, trashAccountChat, writeChats, DRAFT, OPEN_CHAT, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
 import { askLocal, openLocal } from "@/lib/browser/disha-local";
 import type { Photo } from "@/lib/browser/photo";
 import { chatSubject } from "@/lib/help/chat-subject";
@@ -29,14 +30,15 @@ import { deskHints, TEXT_WORDS } from "@/lib/help/desk-hint";
 import { handFile, handOver } from "@/lib/browser/draft";
 import { deskOf, type DeskTool } from "@/lib/study/tools";
 
-import { AgentBubble, AnswerKeep } from "./disha-answer";
-import { AnswerSay, ChatSay } from "./answer-say";
+import { AgentBubble } from "./disha-answer";
+import { AnswerBar, ChatSay, type Way } from "./answer-say";
 import { DishaFace } from "./disha-face";
 import { DishaHeard } from "./disha-heard";
 import { DishaOffer } from "./disha-offer";
 import { DishaHistory, type HistoryRow } from "./disha-history";
 import { DishaAttach } from "./disha-photo";
 import { DishaStart } from "./disha-start";
+import { FoundCards, MyTurn } from "./disha-turn";
 import type { DishaAsk } from "./open-sathi";
 import { useChat } from "@/components/messages/chat-dock";
 import { useStarters } from "./use-starters";
@@ -75,6 +77,23 @@ async function readReply(res: Response, onStep: (s: WaitStep) => void): Promise<
 }
 
 const stamp = () => Date.now();
+/** Kept for this tab and this account only. */
+function tabGet(base: string, userId: string | null): string {
+  try {
+    return sessionStorage.getItem(accountKey(base, userId ?? "guest")) ?? "";
+  } catch {
+    return "";
+  }
+}
+function tabPut(base: string, userId: string | null, v: string) {
+  try {
+    const key = accountKey(base, userId ?? "guest");
+    if (v) sessionStorage.setItem(key, v);
+    else sessionStorage.removeItem(key);
+  } catch {
+    /* private mode */
+  }
+}
 /** The way of teaching behind what was understood; as modeOf in lib/help/intent.ts, which stays out of the page. */
 const MODE_OF: { [k in NonNullable<Reply["job"]>]?: TutorMode } = { solve: "solve", hint: "hint", quiz_me: "test", example: "example", mistake: "mistake", code: "code", steps: "steps", fix: "fix" };
 const modeAt = (m: Msg | undefined) => (m?.from === "user" ? m.mode : undefined);
@@ -111,6 +130,7 @@ export function DishaChat({
   onAsked,
   variant = "popup",
   onMinimize,
+  onExpand,
   onClose,
   className,
 }: {
@@ -122,6 +142,8 @@ export function DishaChat({
   /** "pane": the right side of the messages page (computers). */
   variant?: "popup" | "pane";
   onMinimize?: () => void;
+  /** To the full page, with the same conversation. */
+  onExpand?: () => void;
   onClose?: () => void;
   className?: string;
 }) {
@@ -235,7 +257,9 @@ export function DishaChat({
         keep(id, guest);
         clearGuest();
       } else {
-        const last = readChats(userId)[0];
+        // The one open in this tab (it goes on when the window becomes the full page), else the latest.
+        const kept = readChats(userId);
+        const last = kept.find((c) => c.id === tabGet(OPEN_CHAT, userId)) ?? kept[0];
         if (last) {
           id = last.id;
           all = last.msgs;
@@ -246,9 +270,41 @@ export function DishaChat({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- kept in this browser, known only after hydration
     setChatId(id);
     setMsgs(all);
+    setText((v) => v || tabGet(DRAFT, userId));
     void syncAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, status]);
+
+  // What is being written outlives a closed window, a reload and the way to the full page.
+  useEffect(() => {
+    if (chatId) tabPut(DRAFT, userId, text);
+  }, [text, chatId, userId]);
+  useEffect(() => {
+    if (chatId) tabPut(OPEN_CHAT, userId, chatId);
+  }, [chatId, userId]);
+
+  // Scrolled up: a button leads back down. At the end, the end stays in view when the room changes (a phone's keyboard).
+  const [away, setAway] = useState(false);
+  const atEnd = useRef(true);
+  const onScroll = () => {
+    const el = log.current;
+    if (!el) return;
+    const left = el.scrollHeight - el.scrollTop - el.clientHeight;
+    atEnd.current = left < 60;
+    setAway(left > 240);
+  };
+  useEffect(() => {
+    const el = log.current;
+    if (!el) return;
+    let h = el.clientHeight;
+    const ro = new ResizeObserver(() => {
+      const less = el.clientHeight < h;
+      h = el.clientHeight;
+      if (less && atEnd.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [list]);
 
   useEffect(() => {
     const el = log.current;
@@ -264,7 +320,7 @@ export function DishaChat({
     const el = box.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
   }, [text, list]);
 
   const history = (all: Msg[], n = 8) =>
@@ -491,13 +547,26 @@ export function DishaChat({
   const lastAsked = [...msgs].reverse().find((m) => m.from === "user");
   const lastQuestion = [...msgs].reverse().find((m) => m.from === "user")?.text ?? "";
   const fixed = place === "ictLesson" ? L.course.lessonStarters : place === "ict" ? L.course.starters : place === "read" ? L.readStarters : L.site.starters;
+  const empty = !!chatId && msgs.length === 0;
   const start = useStarters(status !== "loading" && msgs.length === 0, path, locale, userId, fixed);
   const ph = chosen ? T.ph[chosen] : W.ph;
+  const full = variant === "pane";
+  /** The newest answer, when it can be followed up; while working by hints the next hint is what follows. */
+  const follows = (m: Extract<Msg, { from: "agent" }>) => m.id === last?.id && !!(m.receipt || m.of) && !m.error && !busy;
+  const hintNow = (m: Extract<Msg, { from: "agent" }>) => follows(m) && lastAsked?.from === "user" && lastAsked.mode === "hint";
+  /** The questions this one can be put as again, on the newest answer. */
+  const ways = [
+    { label: T.after.simple, how: "explain", say: T.after.ask.simple },
+    { label: T.after.points, how: "explain", say: T.after.ask.points },
+    { label: T.after.example, how: "explain", say: T.after.ask.example },
+    { label: T.after.other, how: "explain", say: T.after.ask.other },
+    { label: T.after.quiz, how: "test", say: T.after.ask.quiz },
+  ] satisfies Way[];
   const iconBtn = "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
 
   return (
     <div
-      className={cn("@container flex h-full min-h-0 w-full bg-card", variant === "pane" && "overflow-hidden rounded-3xl shadow-soft", className)}
+      className={cn("@container/disha flex h-full min-h-0 w-full bg-card", variant === "pane" && "overflow-hidden rounded-3xl shadow-soft", className)}
       onClickCapture={(e) => {
         // A link to a study tool, in an answer or inside another tool: it opens here.
         const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
@@ -512,33 +581,39 @@ export function DishaChat({
         chat.openDesk(to.tool, to.search);
       }}
     >
-      {desk && chat && <DishaDesk lang={locale} desk={desk} who={userId} onOpen={chat.openDesk} onStay={chat.stayDesk} onLeave={chat.leave} onClose={chat.closeDesk} className="flex-1" />}
-      <div className={cn("@container flex min-h-0 flex-col", desk ? "w-[23rem] shrink-0 border-l border-border @max-6xl:hidden" : "w-full")}>
-      {/* Who you're talking to */}
-      <div className={cn("flex items-center border-b border-border", variant === "popup" ? "gap-1.5 px-1.5 py-1.5 pl-3" : "gap-2.5 px-3 py-2.5 sm:px-4")}>
-        <DishaFace className={variant === "popup" ? "size-9 max-sm:size-10" : "size-10"} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-bold leading-tight">{L.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{L.role}</p>
-        </div>
+      {full && (userId || status === "loading") && !desk && (
+        <aside className="hidden w-72 shrink-0 flex-col border-r border-border bg-muted/40 @4xl/disha:flex">
+          {userId && <DishaHistory side locale={locale} labels={L} userId={userId} now={chatId} onNew={fresh} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => void send(q)} />}
+        </aside>
+      )}
+      <div className={cn("@container flex min-h-0 flex-col", desk ? "w-[25rem] shrink-0 border-r border-border @max-6xl/disha:hidden" : "min-w-0 flex-1")}>
+      <div className={cn("flex shrink-0 items-center gap-0.5 px-1.5", full ? "min-h-14 sm:px-3" : "min-h-14 border-b border-border sm:min-h-13")}>
         {user && (
-          <button type="button" onClick={() => (list ? closeList() : openList())} aria-pressed={list} title={L.history} aria-label={L.history} className={cn(iconBtn, list && "bg-muted text-foreground")}>
-            <History className="size-4" />
+          <button type="button" onClick={() => (list ? closeList() : openList())} aria-pressed={list} title={L.history} aria-label={L.history} className={cn(iconBtn, list && "bg-muted text-foreground", full && !desk && "@4xl/disha:hidden")}>
+            <History className="size-[18px]" />
           </button>
         )}
+        <p className={cn("flex min-w-0 flex-1 items-center gap-2 text-[15px] font-bold", !user && "pl-2")}>
+          <DishaFace className="size-7" dot={false} /> <span className="truncate">{L.name}</span>
+        </p>
         {(msgs.length > 0 || list) && (
-          <button type="button" onClick={fresh} title={L.newChat} aria-label={L.newChat} className={iconBtn}>
-            <SquarePen className="size-4" />
+          <button type="button" onClick={fresh} title={L.newChat} aria-label={L.newChat} className={cn(iconBtn, full && user && !desk && "@4xl/disha:hidden")}>
+            <SquarePen className="size-[18px]" />
+          </button>
+        )}
+        {onExpand && (
+          <button type="button" onClick={onExpand} title={T.turn.expand} aria-label={T.turn.expand} className={iconBtn}>
+            <Maximize2 className="size-4" />
           </button>
         )}
         {onMinimize && (
           <button type="button" onClick={onMinimize} title={L.minimize} aria-label={L.minimize} className={iconBtn}>
-            <Minus className="size-4" />
+            <Minus className="size-[18px]" />
           </button>
         )}
         {onClose && (
           <button type="button" onClick={onClose} title={L.close} aria-label={L.close} className={iconBtn}>
-            <X className="size-4" />
+            <X className="size-[18px]" />
           </button>
         )}
       </div>
@@ -546,9 +621,10 @@ export function DishaChat({
       {list && userId ? (
         <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onBack={closeList} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => (closeList(), void send(q))} />
       ) : (
-        <>
-          <div ref={log} role="log" aria-live="polite" aria-label={L.name} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4">
-            <ul className={cn("flex flex-col gap-3", variant !== "popup" && "mx-auto max-w-3xl")}>
+        <div className={cn("flex min-h-0 flex-1 flex-col", full && empty && "justify-center pb-[8vh]", full && !chatId && "invisible")}>
+          <div className={cn("relative flex min-h-0 flex-col", !(full && empty) && "flex-1")}>
+          <div ref={log} role="log" aria-live="polite" aria-label={L.name} onScroll={onScroll} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
+            <ul className={cn("flex min-h-full flex-col gap-6", empty && !full && "justify-center", full && "mx-auto max-w-3xl")}>
               {msgs.length === 0 && start?.notice && (
                 <li className="flex items-start gap-2 rounded-2xl border border-border px-3.5 py-2.5 text-sm">
                   <Megaphone className="mt-0.5 size-4 shrink-0" />
@@ -561,22 +637,24 @@ export function DishaChat({
                   )}
                 </li>
               )}
-              {msgs.length === 0 && (
-                <AgentBubble locale={locale} text={start?.closed?.text ?? start?.hello ?? (user ? W.introUser.replace("{name}", user.name.split(" ")[0]) : W.intro)}>
-                  {start?.closed?.why === "guest" && (
-                    <Link href={`/${locale}/login?next=${encodeURIComponent(path)}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              {empty && start?.closed && (
+                <AgentBubble locale={locale} text={start.closed.text}>
+                  {start.closed.why === "guest" && (
+                    <Link href={`/${locale}/login?next=${encodeURIComponent(path)}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
                       <LogIn className="size-4" /> {L.login}
                     </Link>
                   )}
-                  {start?.closed?.why === "off" && <Handoff locale={locale} labels={L} question="" transcript={[]} signedIn={!!user} />}
+                  {start.closed.why === "off" && <Handoff locale={locale} labels={L} question="" transcript={[]} signedIn={!!user} />}
                 </AgentBubble>
               )}
-              {msgs.length === 0 && !start?.closed && !text.trim() && (
+              {empty && !start?.closed && (
                 <DishaStart
                   locale={locale}
+                  name={user?.name.split(" ")[0] ?? null}
+                  hello={start?.hello}
+                  course={course}
                   weak={start?.weak ?? []}
                   starters={start?.starters ?? null}
-                  cost={start?.cost}
                   onWeak={(q) => {
                     choose("test");
                     setText(q);
@@ -586,18 +664,14 @@ export function DishaChat({
               )}
               {msgs.map((m, at) =>
                 m.from === "user" ? (
-                  <li key={m.id} data-mine className="flex justify-end">
-                    <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-primary px-4 py-2.5 text-[15px] text-primary-foreground">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- a data: thumbnail kept on this device */}
-                      {m.pic && <img src={m.pic} alt={L.photoSent} className="mb-2 max-h-48 rounded-xl" />}
-                      {m.text && <p className="whitespace-pre-wrap break-words">{m.text}</p>}
-                      {m.code && (
-                        <p className="mt-1 flex items-center gap-1 text-xs opacity-75">
-                          <Paperclip className="size-3.5" /> {L.withCode}
-                        </p>
-                      )}
-                    </div>
-                  </li>
+                  <MyTurn
+                    key={m.id}
+                    m={m}
+                    locale={locale}
+                    labels={L}
+                    last={m.id === lastAsked?.id}
+                    onEdit={!busy && !m.pic && !m.photo && !m.code ? (q) => void send(q, msgs.slice(0, at), m.mode) : undefined}
+                  />
                 ) : (
                   <AgentBubble
                     key={m.id}
@@ -623,28 +697,14 @@ export function DishaChat({
                         <Sparkles className="size-4" /> {L.plans}
                       </Link>
                     )}
-                    {m.cards && m.cards.length > 0 && (
-                      <ul className="mt-2 flex flex-col gap-1.5">
-                        {m.cards.map((c) => (
-                          <li key={c.href + c.title}>
-                            <Link href={c.href} className="flex items-center gap-3 rounded-2xl border border-border bg-background px-3.5 py-2.5 transition hover:bg-muted">
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-semibold">{c.title}</span>
-                                {c.sub && <span className="block truncate text-xs text-muted-foreground">{c.sub}</span>}
-                              </span>
-                              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    {m.cards && m.cards.length > 0 && <FoundCards cards={m.cards} />}
                     {m.offer && m.id === last?.id && !busy && <DishaOffer locale={locale} offer={m.offer} onYes={(always) => agree(m, always)} />}
                     {m.sources && m.sources.length > 0 && (
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-muted-foreground">
+                      <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <span className="font-semibold">{L.sources}</span>
                         {m.sources.map((s) => (
-                          <Link key={s.path} href={s.path} className="underline underline-offset-2 hover:text-foreground">
-                            {s.title}
+                          <Link key={s.path} href={s.path} className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-border px-3 font-medium transition hover:bg-muted hover:text-foreground">
+                            <FileText aria-hidden className="size-3.5 shrink-0" /> <span className="truncate">{s.title}</span>
                           </Link>
                         ))}
                       </p>
@@ -654,43 +714,26 @@ export function DishaChat({
                         <LogIn className="size-4" /> {L.login}
                       </Link>
                     )}
-                    {m.id === last?.id && (m.receipt || m.of) && !m.error && !busy && (
-                      <div className="mt-2" data-disha-next>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(lastAsked?.from === "user" && lastAsked.mode === "hint"
-                            ? ([
-                                [T.hint.next, "hint"],
-                                [T.hint.lost, "hint"],
-                                [T.hint.answer, "solve"],
-                              ] as const)
-                            : ([
-                                [T.after.simple, "explain", T.after.ask.simple],
-                                [T.after.points, "explain", T.after.ask.points],
-                                [T.after.example, "explain", T.after.ask.example],
-                                [T.after.other, "explain", T.after.ask.other],
-                                [T.after.quiz, "test", T.after.ask.quiz],
-                              ] as const)
-                          ).map(([label, how, say]) => (
-                            <button key={label} type="button" onClick={() => void send(say ?? label, undefined, how)} className="min-h-11 rounded-full border border-border bg-background px-3.5 text-sm font-medium transition hover:bg-muted">
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                        {!!m.cost && <p className="mt-1 px-1 text-xs text-muted-foreground">{T.after.each.replace("{n}", formatNumber(m.cost, locale))}</p>}
+                    {hintNow(m) && (
+                      <div className="mt-3 flex flex-wrap gap-2" data-disha-next>
+                        {([[T.hint.next, "hint"], [T.hint.lost, "hint"], [T.hint.answer, "solve"]] as const).map(([label, how]) => (
+                          <button key={label} type="button" onClick={() => void send(label, undefined, how)} className={chip}>
+                            {label}
+                          </button>
+                        ))}
                       </div>
                     )}
-                    {m.ref && !m.error && (
-                      <div className="mt-1 flex flex-wrap items-center">
-                        <AnswerKeep locale={locale} question={msgs[at - 1]?.text ?? ""} answer={m.text} signedIn={!!user} />
-                      </div>
-                    )}
-                    {m.ref && !m.error && (
-                      <AnswerSay
+                    {!m.error && !m.offer && (m.ref || m.receipt || m.of) && (
+                      <AnswerBar
                         locale={locale}
+                        lang={/[\u0980-\u09ff]/.test(m.text) ? "bn" : "en"}
                         answer={{ ref: m.ref, receipt: m.receipt, text: m.text, said: m.said, reported: m.reported }}
                         question={msgs[at - 1]?.text ?? ""}
                         before={history(msgs.slice(0, Math.max(0, at - 1)), 4).map((h) => ({ ...h, text: h.text.slice(0, 1500) }))}
                         signedIn={!!user}
+                        ways={follows(m) && !hintNow(m) ? ways : undefined}
+                        onWay={(w) => void send(w.say, undefined, w.how)}
+                        cost={m.cost}
                         onSaid={(v) => said(m.id, v)}
                       />
                     )}
@@ -699,25 +742,23 @@ export function DishaChat({
                 ),
               )}
               {busy && (
-                <li className="flex items-end gap-2" aria-label={L.typing}>
-                  <DishaFace className="size-8" dot={false} />
-                  <span className="flex items-center gap-1 rounded-3xl rounded-bl-lg bg-muted px-4 py-3.5">
-                    {[0, 1, 2].map((i) => (
-                      <span key={i} className="size-2 animate-bounce rounded-full bg-muted-foreground/60 motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />
-                    ))}
-                    <span className="ml-1.5 text-sm text-muted-foreground" data-disha-step={step}>
-                      {T.steps[step]}
-                    </span>
+                <li className="flex items-center gap-3.5" aria-label={L.typing}>
+                  <DishaFace className="size-8 animate-pulse motion-reduce:animate-none" dot={false} />
+                  <span className="nd-shimmer text-[15px] font-medium" data-disha-step={step}>
+                    {T.steps[step]}
                   </span>
-                  <button type="button" onClick={() => waiting.current?.abort()} className="h-11 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
-                    {T.stop}
-                  </button>
                 </li>
               )}
             </ul>
           </div>
+          {away && (
+            <button type="button" onClick={() => log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" })} aria-label={T.turn.down} title={T.turn.down} className="animate-pop-in absolute bottom-3 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border bg-card shadow-float">
+              <ArrowDown className="size-[18px]" />
+            </button>
+          )}
+          </div>
 
-          <div className={cn("w-full shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]", variant !== "popup" && "mx-auto max-w-3xl")}>
+          <div className={cn("w-full shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]", full && "mx-auto max-w-[50rem]")}>
             {!busy && <ChatSay locale={locale} reply={last?.from === "agent" ? last.ref : undefined} questions={msgs.filter((m) => m.from === "user").length} />}
             {/* What follows on from an answer the site gave itself; the teacher's have their own buttons. */}
             {!busy && last?.from === "agent" && !last.error && !last.receipt && !last.of && !last.offer && (last.suggestions?.length ?? 0) > 0 && (
@@ -759,7 +800,7 @@ export function DishaChat({
               </div>
             )}
             <form
-              className="rounded-[1.6rem] border border-border bg-card p-1.5 focus-within:border-foreground/25"
+              className="rounded-[1.6rem] border border-border bg-card p-1.5 shadow-[0_2px_14px_rgb(0_0_0/0.06)] transition focus-within:border-foreground/30 dark:shadow-none"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!listed) void send(text);
@@ -811,9 +852,9 @@ export function DishaChat({
                 placeholder={ph}
                 aria-label={ph}
                 {...(slash !== null && { role: "combobox", "aria-expanded": true, "aria-autocomplete": "list" as const, "aria-controls": "disha-slash" })}
-                className="block max-h-36 min-h-10 w-full resize-none bg-transparent px-2.5 py-1.5 text-[15px] leading-relaxed outline-none placeholder:text-muted-foreground"
+                className="block max-h-52 min-h-11 w-full resize-none bg-transparent px-3 py-2 text-base leading-relaxed outline-none placeholder:text-muted-foreground"
               />
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <DishaAttach
                   locale={locale}
                   photos={!!user}
@@ -836,20 +877,27 @@ export function DishaChat({
                   }}
                 />
                 {!text && (
-                  <button type="button" onClick={() => (setText("/"), box.current?.focus())} aria-label={T.slash.title} title={`${T.slash.title} (/)`} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-lg font-semibold transition hover:bg-border/70">
+                  <button type="button" onClick={() => (setText("/"), box.current?.focus())} aria-label={T.slash.title} title={`${T.slash.title} (/)`} className="grid size-11 shrink-0 place-items-center rounded-full text-lg font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground">
                     /
                   </button>
                 )}
                 <VoiceButton
-                  className="ml-auto size-11 shrink-0 rounded-full bg-muted"
+                  className="ml-auto size-11 shrink-0 rounded-full"
                   label={L.voice}
                   onStart={() => (voiceBase.current = text.trim())}
                   onText={(t) => setText(voiceBase.current ? `${voiceBase.current} ${t}` : t)}
                   onError={(code) => setNote(!code ? null : code === "not-allowed" || code === "service-not-allowed" ? L.voiceDenied : code === "no-speech" ? L.voiceNoSpeech : L.voiceFailed)}
                 />
-                <button type="submit" disabled={busy || listed || !chatId || (!text.trim() && !photo && !ctx?.code)} aria-label={L.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-35">
-                  {busy ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowUp className="size-5" />}
-                </button>
+                {/* Two buttons, not one that changes: turned into "submit" while it is being pressed, Stop would send the question again. */}
+                {busy ? (
+                  <button key="stop" type="button" onClick={() => waiting.current?.abort()} aria-label={T.stop} title={T.stop} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95">
+                    <Square className="size-4 fill-current" />
+                  </button>
+                ) : (
+                  <button key="send" type="submit" disabled={listed || !chatId || (!text.trim() && !photo && !ctx?.code)} aria-label={L.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-30">
+                    <ArrowUp className="size-5" />
+                  </button>
+                )}
               </div>
             </form>
             {note && (
@@ -862,10 +910,11 @@ export function DishaChat({
               {left !== null && ` ${L.remaining.replace("{n}", formatNumber(left, locale))}`}
             </p>
           </div>
-        </>
+        </div>
       )}
       {dialog}
       </div>
+      {desk && chat && <DishaDesk lang={locale} desk={desk} who={userId} onOpen={chat.openDesk} onStay={chat.stayDesk} onLeave={chat.leave} onClose={chat.closeDesk} className="flex-1" />}
     </div>
   );
 }
