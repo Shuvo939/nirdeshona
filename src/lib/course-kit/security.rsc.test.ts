@@ -7,7 +7,7 @@ import { loadProPart } from "@/app/actions/course-part";
 import { partOf } from "@/components/course-kit/parts";
 
 import { kitContent } from "./all";
-import { allLessons, lessonKeyIn, type KitContent } from "./content";
+import { allLessons, lessonKeyIn, writtenUnits, type KitContent } from "./content";
 import { API_DOORS, PAGE_DOORS, type ApiDoor } from "./doors";
 import { KIT_LIST, type Kit } from "./kit";
 import { sentBy } from "./walk";
@@ -17,13 +17,26 @@ import { sentBy } from "./walk";
  * It goes by KIT_LIST and by the files that are there, so a new course, page, set or API is tried the moment it exists.
  */
 type Who = "guest" | "free" | "paid" | "unsure";
-const world = vi.hoisted(() => ({ kit: null as null | { id: string; course: Record<string, unknown>; lessons: Record<string, unknown>[] }, down: false, who: "guest" as string }));
+const world = vi.hoisted(() => ({ kit: null as null | { id: string; course: Record<string, unknown>; lessons: Record<string, unknown>[] }, /** The bucket with the courses' files doesn't answer. */ filesDown: false, /** The database doesn't answer. */ down: false, queries: 0, read: [] as string[], who: "guest" as string }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); }, redirect: () => { throw new Error("redirect"); }, permanentRedirect: () => { throw new Error("moved"); } }));
-vi.mock("@/lib/courses", () => ({ enroll: async () => {}, completeLesson: async () => ({ ok: false }), touchLesson: async () => {}, getEnrollment: async () => null }));
-vi.mock("@/lib/courses/news", () => ({ newestNews: async () => null }));
-vi.mock("@/lib/settings", () => ({ setting: async () => 0, settings: async () => ({}) }));
+vi.mock("@/lib/courses", () => ({ getCourse: async () => null, enroll: async () => {}, completeLesson: async () => ({ ok: false }), touchLesson: async () => {}, getEnrollment: async () => null }));
+vi.mock("@/lib/settings", () => ({ setting: async () => (world.queries++, 0), settings: async () => (world.queries++, {}) }));
+// The texts are the real files; who may open what is as the test has set it.
+vi.mock("./files", async (real) => {
+  const files = await real<typeof import("./files")>();
+  return {
+    ...files,
+    readFile: async (name: string) => {
+      if (world.filesDown) throw new Error("the bucket doesn't answer");
+      world.read.push(name);
+      const { key, ...rest } = { key: "", ...world.kit?.course };
+      void key;
+      return name.endsWith("facts.v1.json") ? JSON.stringify({ v: 1, ...rest, popup: true, newsAt: null, lessons: Object.fromEntries(world.kit!.lessons.map(({ key: k, ...l }) => [k, l])) }) : files.readFile(name);
+    },
+  };
+});
 vi.mock("@/lib/courses/access", async () => ({
   ...(await import("@/lib/courses/access-rules")),
   courseTier: async () => {
@@ -32,13 +45,14 @@ vi.mock("@/lib/courses/access", async () => ({
   },
 }));
 vi.mock("@/lib/db", () => {
-  // The course row, its lessons; anything else is empty.
-  const answer = (fields: Record<string, unknown> | undefined) => {
+  // The courses' facts and texts are files, so nothing here has them; what is the learner's own is empty.
+  const answer = () => {
+    world.queries++;
     if (world.down) throw new Error("database down");
-    return fields && "access" in fields ? [world.kit!.course] : fields && "preview" in fields ? world.kit!.lessons : [];
+    return [];
   };
-  const chain = (fields?: Record<string, unknown>): unknown => new Proxy(() => {}, { get: (_t, k) => (k === "then" ? (ok: (v: unknown) => void, no: (e: unknown) => void) => Promise.resolve().then(() => answer(fields)).then(ok, no) : () => chain(fields)), apply: () => chain(fields) });
-  return { db: { select: (f: Record<string, unknown>) => chain(f), insert: () => chain(), update: () => chain(), execute: async () => [] } };
+  const chain = (): unknown => new Proxy(() => {}, { get: (_t, k) => (k === "then" ? (ok: (v: unknown) => void, no: (e: unknown) => void) => Promise.resolve().then(() => answer()).then(ok, no) : () => chain()), apply: () => chain() });
+  return { db: { select: () => chain(), insert: () => chain(), update: () => chain(), execute: async () => [] } };
 });
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => (world.who === "guest" ? null : { id: "u", name: "U", role: "student", roles: [] }), sessionCheckFailed: async () => false, requireUser: async () => ({ id: "u" }) }));
 vi.mock("@/lib/edge", async (real) => ({ ...(await real<object>()), rateLimited: async () => false }));
@@ -60,11 +74,28 @@ const forget = () => vi.setSystemTime((clock += 61_000));
 
 const placeOf = (kit: Kit, f: string) => f.replace(/\\/g, "/").split(`(learn)${kit.path}`)[1].replace(/^\//, "").replace(/\/?page\.tsx$/, "");
 type PageFile = { default: (p: { params: Promise<object>; searchParams: Promise<object> }) => Promise<ReactNode>; generateStaticParams?: () => Record<string, string>[]; generateMetadata?: (p: { params: Promise<object> }) => Promise<unknown> };
-async function pagesOf(kit: Kit) {
+/** Every address of a page: its own list, or, for pages that are made when first opened, all there are by the course's index. */
+function addresses(k: KitContent, place: string, own: Record<string, string>[]): Record<string, string>[] {
+  const names = [...place.matchAll(/\[(\w+)\]/g)].map((m) => m[1]);
+  const listed = own.filter((p) => p.lang === "bn" && names.every((n) => n in p));
+  if (listed.length) return listed;
+  const all: Record<string, Record<string, string>[]> = {
+    "": [{}],
+    chapter: writtenUnits(k).map((u) => ({ chapter: u.slug })),
+    "chapter,lesson": allLessons(k).map((x) => ({ chapter: x.chapter.slug, lesson: x.lesson.slug })),
+    set: slugs(k).map((s) => ({ set: s.slug })),
+    lab: k.homeLabs.map((lab) => ({ lab })),
+  };
+  const found = all[names.join(",")];
+  if (!found?.length) throw new Error(`${k.kit.id}: say here which addresses ${place} has`);
+  return found.map((p) => ({ lang: "bn", ...p }));
+}
+const slugs = (k: KitContent) => k.sets?.items.flatMap((i) => i.rows) ?? [];
+async function pagesOf(kit: Kit, k: KitContent) {
   const files = globSync(`src/app/?lang?/(learn)${kit.path}/**/page.tsx`);
   const all = await Promise.all(files.map(async (f) => ({ place: placeOf(kit, f), page: (await at(f)) as PageFile })));
   // Pages without a list of addresses are made for one person, from their own things (the runner's own test, projects, progress).
-  return all.filter((x) => x.page.generateStaticParams).map((x) => ({ ...x, params: x.page.generateStaticParams!().filter((p) => p.lang === "bn") }));
+  return all.filter((x) => x.page.generateStaticParams).map((x) => ({ ...x, params: addresses(k, x.place, x.page.generateStaticParams!()) }));
 }
 type Pages = Awaited<ReturnType<typeof pagesOf>>;
 const make = async (x: Pages[number], params: object) => {
@@ -82,28 +113,29 @@ async function textsOf(k: KitContent, name: string) {
 }
 /** The name of every part that can be Pro. */
 async function partsOf(k: KitContent, pages: Pages) {
-  const sets = (await k.sets?.())?.list ?? [];
+  const sets = slugs(k);
   return {
     lessons: allLessons(k).map((x) => `lesson:${x.key}`),
     sets: sets.filter((s) => s.n > 2).map((s) => `set:${s.slug}`),
     freeSets: sets.filter((s) => s.n <= 2).map((s) => `set:${s.slug}`),
-    units: k.units.flatMap((u) => [...(u.lessons.length ? [`check:${u.n}`] : []), ...(u.cq?.length ? [`cq:${u.n}`] : []), ...(u.short?.length ? [`short:${u.n}`] : [])]),
+    units: k.units.flatMap((u) => [...(u.lessons.length ? [`check:${u.n}`] : []), ...(u.cq ? [`cq:${u.n}`] : []), ...(u.short ? [`short:${u.n}`] : [])]),
     challenges: (pages.find((p) => p.place === "challenges/[key]")?.params ?? []).map((p) => `challenge:${p.key}`),
   };
 }
 /** What anybody may see: names, aims, the first block of a lesson, a challenge's task. */
 async function open(k: KitContent, pages: Pages) {
   const out = await sentBy(k.labels("bn") as unknown as ReactNode);
-  for (const s of (await k.sets?.())?.list ?? []) {
+  for (const s of slugs(k)) {
     out.add(s.title);
     if (s.n <= 2) for (const t of await textsOf(k, `set:${s.slug}`)) out.add(t);
   }
   for (const u of k.units) {
-    await sentBy({ ...u, cq: null, short: null, lessons: null } as unknown as ReactNode, out);
+    await sentBy({ ...u, lessons: null } as unknown as ReactNode, out);
     for (const l of u.lessons) {
-      await sentBy({ ...l, blocks: null, checks: null, mistakes: null, task: null } as unknown as ReactNode, out);
+      const text = await k.lesson(lessonKeyIn(k.kit, u, l));
+      await sentBy({ ...l, objectives: text.objectives } as unknown as ReactNode, out);
       const { Blocks } = await import("@/components/course-kit/blocks");
-      await sentBy(Blocks({ blocks: l.blocks.slice(0, 1), locale: "bn", L: k.labels("bn"), lesson: lessonKeyIn(k.kit, u, l) }) as ReactNode, out);
+      await sentBy(Blocks({ blocks: text.blocks.slice(0, 1), locale: "bn", L: k.labels("bn"), lesson: lessonKeyIn(k.kit, u, l) }) as ReactNode, out);
     }
   }
   // A challenge's task is its page's description; its tests, hints and answer are not.
@@ -114,7 +146,7 @@ async function open(k: KitContent, pages: Pages) {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  Object.assign(world, { down: false, who: "guest" });
+  Object.assign(world, { down: false, filesDown: false, who: "guest", queries: 0, read: [] });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -133,7 +165,7 @@ const TRY: Partial<Record<ApiDoor, (k: KitContent) => unknown>> = {
 for (const kit of KIT_LIST)
   describe(kit.slug, async () => {
     const k = await kitContent(kit.id);
-    const pages = await pagesOf(kit);
+    const pages = await pagesOf(kit, k);
     const parts = await partsOf(k, pages);
     const locked = [...parts.lessons, ...parts.sets, ...parts.units, ...parts.challenges];
     const files = globSync(`${kit.api === "/api/ict" ? "src/app/api/ict" : "src/app/api/course/?kit?"}/**/route.ts`).map((f) => ({ f, name: f.replace(/\\/g, "/").replace(/^src\/app\/api\/(ict|course\/\[kit\])\//, "").replace(/\/route\.ts$/, "") }));
@@ -184,14 +216,57 @@ for (const kit of KIT_LIST)
       }
     });
 
-    it("the database down: a page that may hold something Pro is not made, or made without it", async () => {
-      const secret = await secrets();
+    it("the files can't be read: a page that may hold something Pro is not made", async () => {
+      set(k, "pro");
+      world.filesDown = true;
+      for (const p of pages.filter((x) => PAGE_DOORS[x.place] === "gate" && x.place !== "tests")) expect(await make(p, p.params[0]).catch((e: Error) => e), p.place).toBeInstanceOf(Error);
+    });
+
+    it("no page of the course asks the database, so its outage changes nothing", async () => {
       set(k, "pro");
       world.down = true;
-      for (const p of pages.filter((x) => PAGE_DOORS[x.place] === "gate")) {
-        const sent = await make(p, p.params[0]).catch((e: Error) => e);
-        if (!(sent instanceof Error)) expect([...sent].filter((s) => secret.has(s)), p.place).toEqual([]);
-        if (["[chapter]/[lesson]", "[chapter]/test", "tests/[set]", "challenges/[key]"].includes(p.place)) expect(sent, p.place).toBeInstanceOf(Error);
+      for (const p of pages) {
+        for (const lang of ["bn", "en"]) {
+          world.queries = 0;
+          const sent = await make(p, { ...p.params[p.params.length - 1], lang }).catch((e: Error) => { if (e.message === "moved") return new Set(["moved"]); throw e; });
+          expect(sent.size, p.place).toBeGreaterThan(0);
+          expect(world.queries, `${p.place} asks the database`).toBe(0);
+        }
+      }
+    });
+
+    it("the player around the pages (header, sidebar, bars) asks the database nothing either", async () => {
+      set(k, "pro");
+      world.down = true;
+      const [file] = globSync(`src/app/?lang?/(learn)${kit.path}/layout.tsx`);
+      const { default: Layout } = (await at(file)) as { default: (p: { children: ReactNode; params: Promise<object> }) => Promise<ReactNode> };
+      for (const lang of ["bn", "en"]) {
+        world.queries = 0;
+        expect((await sentBy(await Layout({ children: null, params: Promise.resolve({ lang }) }))).size).toBeGreaterThan(20);
+        expect(world.queries).toBe(0);
+      }
+    });
+
+    it("an address that isn't in the index is not found, without reading any text", async () => {
+      set(k, "free");
+      const n = writtenUnits(k)[0].slug;
+      for (const [place, q] of [["[chapter]", { chapter: "no-such" }], ["[chapter]/test", { chapter: "no-such" }], ["[chapter]/[lesson]", { chapter: n, lesson: "no-such" }], ["tests/[set]", { set: "verbs-99" }], ["lab/[lab]", { lab: "no-such" }]] as const) {
+        const p = pages.find((x) => x.place === place);
+        if (!p) continue;
+        world.read = [];
+        await expect(make(p, { lang: "bn", ...q }), place).rejects.toThrow("not found");
+        expect(world.read.filter((f) => /\/(lesson|checks|set|answers|bank)\//.test(f))).toEqual([]);
+      }
+    });
+
+    it.skipIf(!k.sets)("making the page of a set never opens the file with its answers", async () => {
+      const p = pages.find((x) => x.place === "tests/[set]")!;
+      for (const access of ["free", "pro"] as const) {
+        set(k, access);
+        world.read = [];
+        for (const q of p.params) await make(p, q);
+        expect(world.read.some((f) => f.includes("/set/"))).toBe(true);
+        expect(world.read.filter((f) => f.includes("/answers/"))).toEqual([]);
       }
     });
 
@@ -209,8 +284,8 @@ for (const kit of KIT_LIST)
         expect(got && got !== "later", name).toBe(true);
       }
       forget();
-      world.down = true;
-      for (const who of ["free", "paid"] as const) expect(await ask(who, locked[0])).toBe("later");
+      world.filesDown = true;
+      for (const who of ["free", "paid"] as const) expect(await ask(who, locked[0]).catch(() => "later")).toBe("later");
     });
 
     it("every API that asks the gate", async () => {
@@ -219,10 +294,10 @@ for (const kit of KIT_LIST)
       const secret = new Set((await textsOf(k, parts.lessons[0])).filter((s) => s.length > 40));
       for (const { door, call } of gated) {
         const go = async (who: Who, down = false) => {
-          Object.assign(world, { who, down });
+          Object.assign(world, { who, filesDown: down });
           forget();
           const r = await call(send(TRY[door]!(k)), ctx).catch(() => new Response(null, { status: 500 }));
-          world.down = false;
+          world.filesDown = false;
           return r;
         };
         if (door === "terms GET") {
@@ -236,14 +311,14 @@ for (const kit of KIT_LIST)
         const no = await go("free");
         expect([no.status, await no.json()], `${door} free member`).toEqual([402, { error: "pro" }]);
         expect((await go("unsure")).status, `${door} plan can't be read`).toBe(503);
-        expect((await go("paid", true)).status, `${door} database down`).toBe(503);
+        expect((await go("paid", true)).status, `${door} files down`).toBe(503);
         expect([402, 503], `${door} bought`).not.toContain((await go("paid")).status);
       }
     });
 
     const sets = callers.find((c) => c.door === "sets POST");
     it.skipIf(!k.sets || !sets)("practice sets: a Pro one gives nothing back, not even for an empty paper", async () => {
-      const { list } = await k.sets!();
+      const list = slugs(k);
       const hand = async (slug: string, given: string[] = []) => {
         const r = await sets!.call(send({ set: slug, given }), ctx);
         return { status: r.status, body: (await r.json()) as object, cache: r.headers.get("cache-control") };
@@ -263,10 +338,10 @@ for (const kit of KIT_LIST)
       const shut = list.find((s) => s.n > 2)!.slug;
       world.who = "unsure";
       expect(await hand(shut)).toMatchObject({ status: 503, body: { error: "unavailable" } });
-      Object.assign(world, { who: "guest", down: true });
+      Object.assign(world, { who: "guest", filesDown: true });
       forget();
       expect(await hand(list[0].slug)).toMatchObject({ status: 503, body: { error: "unavailable" } });
-      world.down = false;
+      world.filesDown = false;
       // A mixed course whose tests are free, and a free course: all open. The number of free ones is the course's own.
       for (const access of ["mixed", "free"] as const) {
         set(k, access);

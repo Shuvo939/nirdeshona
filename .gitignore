@@ -63,3 +63,6 @@ scripts/loadtest/report.json
 # HSC ICT runtimes (scripts/ict/build.mjs)
 /public/vendor/
 /e2e/shots/
+
+# Files of the courses, made from their texts (scripts/courses/build.ts)
+/.course-files/

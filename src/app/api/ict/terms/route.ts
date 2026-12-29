@@ -11,5 +11,5 @@ export const GET = courseApi<unknown>("terms GET", async (_req, _ctx, gate) => {
   // Unreadable facts: fail, so the last good sheet stays.
   const course = await gate.facts(ICT);
   if (!course) throw new Error("hsc-ict: no course row");
-  return json(studySheet(ICT, course));
+  return json(await studySheet(ICT, course));
 });

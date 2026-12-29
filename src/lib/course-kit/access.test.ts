@@ -4,22 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const db = vi.hoisted(() => ({ down: false, course: null as null | Record<string, unknown>, lessons: [] as Record<string, unknown>[], tier: "free" as "free" | "pro" | "down", tierAsked: 0 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/courses", () => ({}));
-vi.mock("@/lib/courses/news", () => ({ newestNews: async () => null }));
-vi.mock("@/lib/settings", () => ({ setting: async () => 1 }));
-vi.mock("@/lib/db", () => {
-  let n = 0;
-  return {
-    db: {
-      select: () => ({
-        from: () => ({
-          where: async () => {
-            if (db.down) throw new Error("database down");
-            return n++ % 2 === 0 ? (db.course ? [db.course] : (n--, [])) : db.lessons;
-          },
-        }),
-      }),
-    },
+vi.mock("@/lib/db", () => ({ db: {} }));
+// The file with the course's facts (facts.test.ts looks at how it is made).
+vi.mock("./facts", () => {
+  const read = async () => {
+    if (db.down) throw new Error("the bucket doesn't answer");
+    return db.course && { v: 1, ...db.course, popup: true, newsAt: null, lessons: Object.fromEntries(db.lessons.map(({ key, ...l }) => [key, l])) };
   };
+  return { readFacts: read, pageFacts: read };
 });
 vi.mock("@/lib/courses/access", async () => ({
   ...(await import("@/lib/courses/access-rules")),

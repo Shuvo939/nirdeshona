@@ -1,14 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { ROW_MARKS } from "@/lib/eng2/content";
 import { ENG2 } from "@/lib/eng2/kit";
-import { MODULE_MARKS } from "@/lib/eng2/content";
-import { ICT } from "@/lib/ict/kit";
+import { MODULE_MARKS } from "@/lib/eng2/marks";
 
+import { kitContent } from "./all";
 import { allLessons, lessonKeyIn, outlineOf, unitKey } from "./content";
 import { insideKit, keyOfKit, KIT_LIST, KIT_ROOTS, KITS, lessonPathOf, readKey } from "./kit";
 
+vi.mock("server-only", () => ({}));
+
 describe("course kit", () => {
-  it.each([ICT, ENG2])("$kit.id: addresses, keys and content agree", (c) => {
+  it.each(KIT_LIST)("$id: addresses, keys and content agree", async ({ id }) => {
+    const c = await kitContent(id);
     expect(c.units.map((u) => u.slug)).toEqual([...c.kit.units]);
     expect(c.units.map((u) => u.n)).toEqual(c.kit.units.map((_, i) => c.kit.first + i));
     for (const x of allLessons(c)) {
@@ -33,6 +37,7 @@ describe("course kit", () => {
   it("English: the modules carry the paper's 100 marks, 60 for grammar", () => {
     expect(MODULE_MARKS.slice(1, 13).reduce((a, b) => a + b)).toBe(60);
     expect(MODULE_MARKS.reduce((a, b) => a + b)).toBe(100);
+    expect(MODULE_MARKS).toEqual(ROW_MARKS);
   });
   it("English says module, never chapter", () => {
     const flat = (x: unknown): string[] => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(flat) : []);

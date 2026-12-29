@@ -8,7 +8,7 @@ export const GET = courseApi<RouteContext<"/api/course/[kit]/terms">>("terms GET
   if (!c) return json({ error: "not_found" }, 404);
   const course = await gate.facts(c);
   if (!course) return json({ error: "unavailable" }, 503);
-  const res = json(studySheet(c, course));
+  const res = json(await studySheet(c, course));
   res.headers.set("cache-control", "public, max-age=600, s-maxage=3600");
   return res;
 });

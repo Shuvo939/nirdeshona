@@ -4,17 +4,17 @@ import { and, eq } from "drizzle-orm";
 
 import { completeLesson, enroll, getEnrollment, touchLesson } from "@/lib/courses";
 import { courseTier, lessonOpen, toolOpen, type CourseAccess, type ProTool, type Tier } from "@/lib/courses/access";
-import { newestNews } from "@/lib/courses/news";
 import { db } from "@/lib/db";
-import { certificates, courseLessons, courses } from "@/lib/db/schema";
+import { certificates } from "@/lib/db/schema";
 import { checkChapter } from "@/lib/ict/chapter-check";
-import { setting } from "@/lib/settings";
 
 import { allLessons, rowKeyIn, type KitContent } from "./content";
+import { pageFacts, readFacts, type Facts } from "./facts";
 
 /*
- * A kit course's row (created by the content seed) and who may open what in it. The lesson
- * pages are static and the same for everyone; this decides on the server what each learner gets.
+ * A kit course's facts (as staff set them; lib/course-kit/facts.ts) and who may open what in it. The lesson
+ * pages are static and the same for everyone; this decides on the server what each learner gets. Whether a
+ * learner has bought the course always comes from the database.
  */
 
 export type KitCourse = {
@@ -35,25 +35,26 @@ export type KitCourse = {
   lessons: Map<string, { id: string; pro: boolean; preview: boolean }>;
 };
 
-const cache = new Map<string, { at: number; value: KitCourse }>();
-
-/** Read at most once a minute per Worker: access settings change rarely and only by staff. Throws when it can't be read; null = no such row. */
-export async function kitCourse(k: KitContent): Promise<KitCourse | null> {
-  const cached = cache.get(k.kit.id);
-  if (cached && Date.now() - cached.at < 60_000) return cached.value;
-  const [c] = await db
-    .select({ id: courses.id, slug: courses.slug, status: courses.status, access: courses.access, proTools: courses.proFeatures, freeSets: courses.freeSets, priceBdt: courses.priceBdt, compareBdt: courses.compareBdt, certificate: courses.certificate })
-    .from(courses)
-    .where(eq(courses.builtin, k.kit.id));
-  // Not remembered: the row may come any moment (the content seed).
-  if (!c) return null;
-  const rows = await db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview }).from(courseLessons).where(eq(courseLessons.courseId, c.id));
-  const [popup, newsAt] = await Promise.all([setting("courses.popup"), newestNews(c.id).catch(() => null)]);
+function courseFrom(k: KitContent, f: Facts | null): KitCourse | null {
+  if (!f) return null;
+  const { v: _v, lessons, ...c } = f;
   // A renamed lesson keeps its old row.
   const keyOf = new Map(allLessons(k).map((x) => [rowKeyIn(k.kit, x.chapter, x.lesson), x.key]));
-  const value: KitCourse = { ...c, popup: popup > 0, newsAt, lessons: new Map(rows.filter((r) => r.key).map((r) => [keyOf.get(r.key!) ?? r.key!, { id: r.id, pro: r.pro, preview: r.preview }])) };
-  cache.set(k.kit.id, { at: Date.now(), value });
-  return value;
+  return { ...c, lessons: new Map(Object.entries(lessons).map(([key, l]) => [keyOf.get(key) ?? key, l])) };
+}
+
+const memory = new Map<string, { at: number; facts: Facts }>();
+/**
+ * For APIs, whose answers are not kept: the course's facts, read at most once a minute per Worker (./facts.ts). Throws when they
+ * can't be read; null = no such row. Pages are kept for long, so they ask lockedPage, which looks at the file itself.
+ */
+export async function kitCourse(k: KitContent): Promise<KitCourse | null> {
+  const had = memory.get(k.kit.id);
+  if (had && Date.now() - had.at < 60_000) return courseFrom(k, had.facts);
+  const facts = await readFacts(k.kit.id);
+  // Not remembered when missing: the row may come any moment (the content seed).
+  if (facts) memory.set(k.kit.id, { at: Date.now(), facts });
+  return courseFrom(k, facts);
 }
 
 /** What the browser needs to draw locks and badges (the same for everyone). */
@@ -136,9 +137,12 @@ export async function kitAsk(k: KitContent, userId: string | null | undefined, a
 }
 export const kitMay = async (k: KitContent, userId: string | null | undefined, ask: Ask): Promise<Verdict> => (await kitAsk(k, userId, ask)).verdict;
 
+/** The facts as they are this moment, for what is made once and kept. */
+export const kitCourseNow = async (k: KitContent) => courseFrom(k, await pageFacts(k.kit.id));
+
 /** For a page made the same for everyone: is it Pro for free learners? Facts that can't be read fail the page, so its last good copy stays. */
 export async function lockedPage(k: KitContent, ask: Ask): Promise<{ locked: boolean; course: KitCourse }> {
-  const course = await kitCourse(k);
+  const course = await kitCourseNow(k);
   const v = kitVerdict(k, course, ask, "free");
   if (!course || v === "unknown") throw new Error(`${k.kit.id}: who may open ${JSON.stringify(ask)} is not known`);
   return { locked: v === "pro", course };

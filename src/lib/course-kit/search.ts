@@ -1,11 +1,11 @@
 import { searchWords, stemOf } from "@/lib/search/variants";
-import type { Block, LabId } from "@/lib/ict/types";
+import type { Block, Chapter, LabId } from "@/lib/ict/types";
 
-import type { KitContent } from "./content";
+import type { Kit } from "./kit";
 
 /*
  * A course's lessons as searchable text: titles, the terms and headings inside, and the running text.
- * Built once per isolate, on the first search (never at start-up).
+ * Made with the course's files (scripts/courses/build.ts); HSC ICT still makes its own on the first search.
  */
 export type CourseEntry = {
   id: string;
@@ -40,14 +40,13 @@ function headings(b: Block): string[] {
   return own;
 }
 
-export function lessonEntries(course: KitContent): CourseEntry[] {
-  const { id: kit, path } = course.kit;
+export function lessonEntries({ id: kit, path, unit }: Kit, units: Chapter[]): CourseEntry[] {
   const out: CourseEntry[] = [];
-  for (const c of course.units)
+  for (const c of units)
     for (const l of c.lessons) {
       const heads = [...new Set(l.blocks.flatMap(headings).map((h) => h.replace(/[*`$]/g, "").trim()).filter(Boolean))];
       out.push({
-        id: `${kit}-${course.kit.unit}${c.n}-${l.slug}`,
+        id: `${kit}-${unit}${c.n}-${l.slug}`,
         kind: "lesson",
         chapter: c.n,
         title: l.title,

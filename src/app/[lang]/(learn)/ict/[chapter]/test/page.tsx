@@ -6,6 +6,7 @@ import { KitCheck } from "@/components/course-kit/pages/check";
 import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { chapterBySlug, CHAPTERS } from "@/lib/ict/content";
+import { unitBySlug } from "@/lib/course-kit/content";
 import { ICT } from "@/lib/ict/kit";
 
 export const dynamicParams = false;
@@ -26,5 +27,5 @@ export default async function ChapterCheckPage({ params }: PageProps<"/[lang]/ic
   if (!isLocale(lang)) notFound();
   const c = chapterBySlug(chapter);
   if (!c) notFound();
-  return <KitCheck course={ICT} unit={c} lang={lang} tests={<ChapterTests chapter={c.n} locale={lang} L={ICT.labels(lang)} />} />;
+  return <KitCheck course={ICT} unit={unitBySlug(ICT, c.slug)!} lang={lang} tests={<ChapterTests chapter={c.n} locale={lang} L={ICT.labels(lang)} />} />;
 }

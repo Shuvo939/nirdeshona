@@ -1,4 +1,5 @@
 import { expand, finish, nearest, normSentence } from "@/lib/course-kit/sentence";
+import type { OpenSet } from "@/lib/course-kit/sets";
 import { normText } from "@/lib/ict/questions";
 
 import { asIn, pieces as pronouns, unpack } from "./pronouns";
@@ -11,8 +12,7 @@ import { asIn, pieces as pronouns, unpack } from "./pronouns";
  */
 export type Gap = { cue: string; answers: string[]; rule: string; signal: string; /** Open answers (completing sentences): the frames that would do, "past,to"; the answers are samples then. */ frame?: string };
 export type SetSource = { id: string; title: string; level: 1 | 2 | 3; text: string };
-/** What the browser gets: the text around the gaps and the cues, never the answers. */
-export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
+export type { OpenSet };
 /** One gap of a marked set. */
 export type Marked = { given: string; right: boolean; /** An open answer with a word we cannot judge: not counted, said openly. */ unsure?: boolean; answers: string[]; rule: string; signal: string; /** A whole sentence that is wrong: the right one most like it. */ near?: string; /** A pronoun to be found: its word and its place among the pronouns. */ cue?: string; at?: number };
 

@@ -5,6 +5,7 @@
  *
  *   node scripts/ci/cloudflare.mjs prepare   queues + Hyperdrive + D1 tag cache; writes the ids into wrangler.jsonc
  *                                            (CI workspace only) and CLOUDFLARE_ACCOUNT_ID into $GITHUB_ENV
+ *   node scripts/ci/cloudflare.mjs account   only CLOUDFLARE_ACCOUNT_ID into $GITHUB_ENV
  *   node scripts/ci/cloudflare.mjs secrets   Worker secrets (generates AUTH_SECRET / INTERNAL_SECRET once)
  *   node scripts/ci/cloudflare.mjs domains   attaches nirdeshona.com, www, admin. and blog.nirdeshona.com to the Worker
  *
@@ -182,6 +183,7 @@ async function domains(acc) {
 const cmd = process.argv[2];
 const acc = await accountId();
 if (cmd === "prepare") await prepare(acc);
+else if (cmd === "account") appendFileSync(process.env.GITHUB_ENV, `CLOUDFLARE_ACCOUNT_ID=${acc}\n`);
 else if (cmd === "secrets") await secrets(acc);
 else if (cmd === "domains") await domains(acc);
 else fail(`unknown command ${cmd}`);

@@ -1,15 +1,16 @@
 import { json } from "@/lib/http";
 
-import { kitAsk, kitCourse, type Ask, type KitCourse, type Verdict } from "./access";
+import { kitAsk, kitCourseNow, type Ask, type KitCourse, type Verdict } from "./access";
 import { kitContent } from "./all";
 import type { KitContent } from "./content";
 import { API_DOORS, type ApiDoor } from "./doors";
-import { isKitId } from "./kit";
+import { CourseFileError } from "./file-course";
+import { isKitId, KITS } from "./kit";
 
-/** The course named in /api/course/<kit>/…; HSC ICT has its own addresses (/api/ict/…). */
+/** The course named in /api/course/<kit>/… (HSC ICT has its own addresses, /api/ict/…). Throws when its files can't be read. */
 export async function kitOfRoute(params: Promise<{ kit: string }>): Promise<KitContent | null> {
   const { kit } = await params;
-  return isKitId(kit) && kit !== "ict" ? kitContent(kit) : null;
+  return isKitId(kit) && KITS[kit].api === `/api/course/${kit}` ? kitContent(kit, true) : null;
 }
 
 /** The answer when a lesson or tool isn't open: Pro (402), or its facts couldn't be read (503, try again). Null = open. */
@@ -38,13 +39,17 @@ export function courseApi<C>(door: ApiDoor, handle: (req: Request, ctx: C, gate:
       },
       async facts(k) {
         asked = true;
-        return kitCourse(k).catch(() => null);
+        return kitCourseNow(k).catch(() => null);
       },
       none() {
         asked = true;
       },
     };
-    const res = await handle(req, ctx, gate);
+    const res = await handle(req, ctx, gate).catch((err: unknown) => {
+      if (!(err instanceof CourseFileError)) throw err;
+      console.error(`[course api] ${door}:`, err.message);
+      return closedBy("unknown")!;
+    });
     if (API_DOORS[door] === "gate" && !asked && res.ok) {
       console.error(`[course api] ${door} answered without asking the gate`);
       return json({ error: "server" }, 500);

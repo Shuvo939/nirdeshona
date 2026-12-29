@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, type ActionState } from "@/lib/auth/action";
+import { KIT_LIST } from "@/lib/course-kit/kit";
+import { NOT_TOLD, tellPages } from "@/lib/course-kit/renew";
 import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
 import { forgetSettings, getSettings, SETTING_KEYS, SETTINGS } from "@/lib/settings";
@@ -38,5 +40,7 @@ export async function saveSettings(_p: ActionState, form: FormData): Promise<Act
   forgetSettings();
   await logActivity(me.id, "settings.update", { type: "settings", id: "site" }, { changes: Object.fromEntries(changed.map((c) => [c.key, [c.from, c.to]])) });
   revalidatePath("/[lang]/admin/settings", "page");
+  // The course players read this one from their own file (lib/course-kit/facts).
+  if (changed.some((c) => c.key === "courses.popup")) for (const k of KIT_LIST) if (!(await tellPages(k.id, "none"))) return { error: NOT_TOLD };
   return { ok: true };
 }

@@ -2,27 +2,27 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { KitCheck } from "@/components/course-kit/pages/check";
-import { unitBySlug, writtenUnits } from "@/lib/course-kit/content";
+import { unitBySlug } from "@/lib/course-kit/content";
+import { kitContent } from "@/lib/course-kit/all";
 import { kitMeta } from "@/lib/course-kit/meta";
-import { ENG2 } from "@/lib/eng2/kit";
-import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
+import { formatNumber, isLocale } from "@/lib/i18n/config";
 
-export const dynamicParams = false;
-// As lessons: a page made just before staff changed who may open it heals by itself.
-export const revalidate = 300;
-export const generateStaticParams = () => LOCALES.flatMap((lang) => writtenUnits(ENG2).map((c) => ({ lang, chapter: c.slug })));
+// Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that isn't in the index is a 404.
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/english-2nd/[chapter]/test">): Promise<Metadata> {
   const { lang, chapter } = await params;
-  const c = unitBySlug(ENG2, chapter);
+  const course = await kitContent("eng2");
+  const c = unitBySlug(course, chapter);
   if (!c || !isLocale(lang)) return {};
-  const T = ENG2.labels(lang).chapterCheck;
-  return kitMeta(ENG2, lang, `/${c.slug}/test`, `${T.title.replace("{n}", formatNumber(c.n, lang))}: ${c.title} — HSC English 2nd Paper`, T.text);
+  const T = course.labels(lang).chapterCheck;
+  return kitMeta(course, lang, `/${c.slug}/test`, `${T.title.replace("{n}", formatNumber(c.n, lang))}: ${c.title} — HSC English 2nd Paper`, T.text);
 }
 
 export default async function ModuleCheckPage({ params }: PageProps<"/[lang]/english-2nd/[chapter]/test">) {
   const { lang, chapter } = await params;
-  const c = unitBySlug(ENG2, chapter);
+  const course = await kitContent("eng2");
+  const c = unitBySlug(course, chapter);
   if (!isLocale(lang) || !c?.lessons.length) notFound();
-  return <KitCheck course={ENG2} unit={c} lang={lang} />;
+  return <KitCheck course={course} unit={c} lang={lang} />;
 }

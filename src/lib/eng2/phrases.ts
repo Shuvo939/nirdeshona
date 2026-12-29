@@ -1,9 +1,11 @@
+import type { BoxPhrase } from "@/lib/course-kit/sets";
+
 /*
  * The box of question 3 (special uses): the phrases a set needs, as the board paper prints them, and the
  * forms a learner can choose from. Made from the answers of the set, in alphabetical order, so it says
  * nothing about which phrase goes where.
  */
-export type BoxPhrase = { label: string; forms: string[] };
+export type { BoxPhrase };
 const PHRASES: BoxPhrase[] = [
   { label: "as if", forms: ["as if"] },
   { label: "as soon as", forms: ["as soon as"] },

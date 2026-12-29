@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { NOT_TOLD, tellPages } from "@/lib/course-kit/renew";
 import { db } from "@/lib/db";
 import { AUDIENCES, courses, packages } from "@/lib/db/schema";
 
@@ -86,11 +87,12 @@ export async function saveCoursePrice(_p: ActionState, form: FormData): Promise<
   const len = lengthOf(v.data);
   if ("error" in len) return len.error;
   const { id, access, priceBdt, compareBdt } = v.data;
-  const [row] = await db.update(courses).set({ access, priceBdt, compareBdt, ...len, updatedAt: new Date() }).where(eq(courses.id, id)).returning({ slug: courses.slug });
+  const [row] = await db.update(courses).set({ access, priceBdt, compareBdt, ...len, updatedAt: new Date() }).where(eq(courses.id, id)).returning({ slug: courses.slug, builtin: courses.builtin });
   if (!row) return { error: "not_found" };
   await logActivity(me.id, "course.price", { type: "course", id }, { access, priceBdt, days: len.accessDays, until: len.accessUntil?.toISOString() ?? null });
+  const told = await tellPages(row.builtin);
   refresh();
   revalidatePath("/[lang]/courses/[slug]", "page");
   revalidatePath("/[lang]/courses", "page");
-  return { ok: true };
+  return told ? { ok: true } : { error: NOT_TOLD };
 }

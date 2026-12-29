@@ -7,7 +7,7 @@ import { AdminAccessProvider } from "@/components/admin/admin-place";
 import type { AdminAccess } from "@/components/admin/admin-sections";
 import { AdminAccount } from "@/components/admin/admin-user-menu";
 import { SitePassClaim } from "@/components/admin/site-switch";
-import { headerKit } from "@/components/layout/header";
+import { accountLabels } from "@/components/layout/account-labels";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SideShell } from "@/components/ui/side-shell";
 import { adminWaiting } from "@/lib/admin/waiting";
@@ -33,7 +33,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const base = `/${lang}/admin`;
   // Not awaited: the numbers join the menu when they are ready.
   const waiting = adminWaiting(access);
-  const { accountLabels } = await headerKit(lang);
+  const account = accountLabels(lang);
   return (
     <>
       <a href="#main" className="sr-only z-[80] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
@@ -59,7 +59,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
               user={{ name: user.name, email: user.email, image: user.image, role: user.role }}
               lang={lang}
               access={access}
-              labels={{ messages: accountLabels.messages, notifications: accountLabels.notifications }}
+              labels={{ messages: account.messages, notifications: account.notifications }}
             />
           </div>
         </div>

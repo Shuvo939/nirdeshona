@@ -27,5 +27,5 @@ export async function PartGate({ course, part, locale, title, teaser }: { course
   const p = await partOf(course, part);
   if (!p) return null;
   const { locked, course: row } = await lockedPage(course, p.ask);
-  return locked ? <ProGate part={part} locale={locale} title={title} teaser={teaser ?? null} /> : <>{p.view(locale, { course: row, tier: "free" })}</>;
+  return locked ? <ProGate part={part} locale={locale} title={title} teaser={teaser ?? null} /> : <>{await p.view(locale, { course: row, tier: "free" })}</>;
 }

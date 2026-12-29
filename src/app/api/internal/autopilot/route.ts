@@ -1,6 +1,7 @@
 import { isInternal, json } from "@/lib/http";
 import { runAutopilot } from "@/lib/autopilot/run";
 import { publishDue } from "@/lib/content/schedule";
+import { renewTexts } from "@/lib/course-kit/renew";
 import { pruneNextCacheNow } from "@/lib/storage/next-cache";
 import { studyReminders } from "@/lib/study/remind";
 
@@ -14,5 +15,7 @@ export async function POST(req: Request) {
   const reminders = await studyReminders().catch((e: unknown) => ({ error: String(e).slice(0, 200) }));
   const nextCache = await pruneNextCacheNow().catch((e: unknown) => String(e).slice(0, 200));
   if (typeof nextCache === "string" || nextCache.removed) console.log("[next-cache]", JSON.stringify(nextCache));
-  return json({ ...(await runAutopilot("cron")), publish, reminders, nextCache });
+  // New course texts went live and nobody said so (normally the deploy does): two small R2 reads.
+  const courses = await renewTexts().catch((e: unknown) => String(e).slice(0, 200));
+  return json({ ...(await runAutopilot("cron")), publish, reminders, nextCache, courses });
 }

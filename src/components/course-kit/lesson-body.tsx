@@ -12,14 +12,15 @@ import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
 /** The body of a lesson (everything after the objectives): rendered in the page, or for a Pro learner by the server action. */
-export function LessonBody({ course, chapterSlug, lessonSlug, locale }: { course: KitContent; chapterSlug: string; lessonSlug: string; locale: Locale }) {
+export async function LessonBody({ course, chapterSlug, lessonSlug, locale }: { course: KitContent; chapterSlug: string; lessonSlug: string; locale: Locale }) {
   const f = findIn(course, chapterSlug, lessonSlug);
   if (!f) return null;
-  const { chapter: c, lesson: l } = f;
+  const { chapter: c } = f;
   const lang = locale;
   const L = course.labels(locale);
   const base = href(locale, course.kit.path);
-  const key = lessonKeyIn(course.kit, c, l);
+  const key = lessonKeyIn(course.kit, c, f.lesson);
+  const [l, checks] = await Promise.all([course.lesson(key), course.checks(key)]);
   return (
     <>
           <PracticeWatch lesson={key}>
@@ -67,7 +68,7 @@ export function LessonBody({ course, chapterSlug, lessonSlug, locale }: { course
             </section>
           )}
 
-          <LessonTests checks={l.checks} lesson={key} board={course.board[key] ?? 0} L={L} locale={lang} />
+          <LessonTests checks={checks} lesson={key} board={course.board[key] ?? 0} L={L} locale={lang} />
 
           <LessonLeft lesson={key} T={L.left} locale={lang} />
 

@@ -9,7 +9,7 @@ export const GET = courseApi<RouteContext<"/api/course/[kit]/find">>("find GET",
   if (!c) return json({ error: "not_found" }, 404);
   const u = new URL(req.url);
   const lang = u.searchParams.get("lang") ?? "bn";
-  const res = json({ hits: findInKit(c, (u.searchParams.get("q") ?? "").slice(0, 80), isLocale(lang) ? lang : "bn") });
+  const res = json({ hits: await findInKit(c, (u.searchParams.get("q") ?? "").slice(0, 80), isLocale(lang) ? lang : "bn") });
   res.headers.set("cache-control", "public, max-age=3600, s-maxage=86400");
   return res;
 });

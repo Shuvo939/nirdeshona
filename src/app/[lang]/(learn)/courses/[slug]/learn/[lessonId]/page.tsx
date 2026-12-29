@@ -31,6 +31,7 @@ import { newestNews } from "@/lib/courses/news";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { setting } from "@/lib/settings";
 import { AppMark } from "@/components/layout/brand";
+import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { videoEmbed } from "@/lib/courses/video";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
@@ -66,8 +67,6 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   if (!user && !lesson.preview) redirect(href(locale, `/login?next=${encodeURIComponent(self)}`));
 
   const t = getDict(locale);
-  const { headerKit } = await import("@/components/layout/header");
-  const { accountLabels } = await headerKit(locale);
   const [done, popup, newsAt, exam, quiz] = await Promise.all([
     user && enrollment ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set<string>()),
     setting("courses.popup").then((v) => v > 0),
@@ -163,7 +162,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
             <Megaphone className="size-5" />
           </PanelButton>
           </span>
-          <HeaderAccount locale={locale} labels={accountLabels} />
+          <HeaderAccount locale={locale} labels={accountLabels(locale)} />
         </div>
       </div>
 

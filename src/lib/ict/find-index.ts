@@ -1,6 +1,7 @@
 import { flat, lessonEntries, matchEntries, type CourseEntry } from "@/lib/course-kit/search";
 
 import { CHALLENGES } from "./challenges";
+import { CHAPTERS } from "./content";
 import { ICT } from "./kit";
 import { LAB_LIST } from "./labs";
 import type { LabId } from "./types";
@@ -9,7 +10,7 @@ import type { LabId } from "./types";
 export type IctEntry = CourseEntry;
 
 function build(): IctEntry[] {
-  const out = lessonEntries(ICT);
+  const out = lessonEntries(ICT.kit, CHAPTERS);
   for (const x of CHALLENGES) out.push({ id: `ict-ch-${x.key}`, kind: "challenge", chapter: x.chapter, title: x.title, path: `/ict/challenges/${x.key}`, heads: [], text: { title: flat(`${x.title} ${x.lang}`), heads: " ", body: flat(x.md) } });
   return out;
 }

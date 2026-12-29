@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { KitLesson } from "@/components/course-kit/pages/lesson";
+import { findIn } from "@/lib/course-kit/content";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { ALL_LESSONS, findLesson, lessonByOldSlug } from "@/lib/ict/content";
 import { ICT } from "@/lib/ict/kit";
@@ -32,5 +33,5 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
     if (moved) permanentRedirect(href(lang, `/ict/${moved.chapter.slug}/${moved.lesson.slug}`));
     notFound();
   }
-  return <KitLesson course={ICT} found={f} lang={lang} />;
+  return <KitLesson course={ICT} found={findIn(ICT, chapter, lesson)!} lang={lang} />;
 }

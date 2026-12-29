@@ -20,6 +20,7 @@ import { CoursePersonal } from "@/components/course/course-personal";
 import { FeatureGuide } from "@/components/course-kit/features";
 import { Segments } from "@/components/course-kit/segments";
 import { CourseTopBar } from "@/components/course/course-top-bar";
+import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { JsonLd } from "@/components/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
@@ -82,8 +83,6 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   if (course.status !== "published" && !staff) notFound();
 
   const t = getDict(locale);
-  const { headerKit } = await import("@/components/layout/header");
-  const { accountLabels } = await headerKit(locale);
   const kit = course.builtin && isKitId(course.builtin) ? course.builtin : null;
   const totalChecks = kit ? totalsOf(await kitContent(kit)).checks : null;
   const [curriculum, numbers, reviews, enrollment, saved, teacher, tier, newsAt] = await Promise.all([
@@ -470,7 +469,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           })}
         />
       )}
-      <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels} />} />
+      <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels(locale)} />} />
       <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} newsHash={false} />
       <SideShell
         label={t.courses.contents}

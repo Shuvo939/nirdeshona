@@ -1,0 +1,45 @@
+import type { Chapter } from "@/lib/ict/types";
+import type { SetItem, SetPaper } from "@/lib/course-kit/sets";
+
+import { MODULES } from "./content";
+import { ARTICLE_SETS } from "./content/article-sets";
+import { CHANGE_SETS } from "./content/change-sets";
+import { COMPLETE_SETS } from "./content/complete-sets";
+import { CONNECTOR_SETS } from "./content/connector-sets";
+import { MODIFIER_SETS } from "./content/modifier-sets";
+import { NARRATION_SETS } from "./content/narration-sets";
+import { PHRASE_SETS } from "./content/phrase-sets";
+import { PRONOUN_SETS } from "./content/pronoun-sets";
+import { PREP_SETS } from "./content/preposition-sets";
+import { SYNONYM_SETS } from "./content/synonym-sets";
+import { VERB_SETS } from "./content/verb-sets";
+import { boxOf } from "./phrases";
+import { openSet, parseSet, type SetSource } from "./set-text";
+
+/*
+ * The texts of HSC English 2nd Paper: what its files are made from (scripts/courses/build.ts). Never imported by the site itself:
+ * a page or an API reads the files (lib/course-kit/file-course.ts), and lib/course-kit/files.test.ts fails otherwise.
+ */
+export const ENG2_UNITS: Chapter[] = MODULES;
+
+type Item = SetItem & { sets: SetSource[] };
+export const SET_ITEMS: Item[] = [
+  { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
+  { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
+  { id: "phrases", module: 3, name: "Special uses", each: 0.5, box: true, sets: PHRASE_SETS },
+  { id: "complete", module: 4, name: "Completing sentences", each: 0.5, open: true, sets: COMPLETE_SETS },
+  { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
+  { id: "change", module: 6, name: "Changing sentences", each: 1, rewrite: true, sets: CHANGE_SETS },
+  { id: "narration", module: 7, name: "Narration", each: 1, rewrite: true, sets: NARRATION_SETS },
+  { id: "pronouns", module: 8, name: "Pronoun reference", each: 1, hunt: true, sets: PRONOUN_SETS },
+  { id: "modifiers", module: 9, name: "Modifiers", each: 0.5, open: true, sets: MODIFIER_SETS },
+  { id: "connectors", module: 10, name: "Connectors", each: 0.5, sets: CONNECTOR_SETS },
+  { id: "synonyms", module: 11, name: "Synonyms and antonyms", each: 0.5, words: true, sets: SYNONYM_SETS },
+];
+
+/** The address of a set, and where a learner's result of it is kept (kit_progress.lesson). */
+export const setSlug = (item: SetItem, s: { id: string }) => `${item.id}-${s.id}`;
+export const setKey = (item: SetItem, s: { id: string }) => `set${item.module}/${setSlug(item, s)}`;
+
+/** A set as it is printed: its passage without the answers. */
+export const paperOf = (item: SetItem, s: SetSource): SetPaper => ({ open: openSet(s, item.each, item.hunt), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });

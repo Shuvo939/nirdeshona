@@ -1,0 +1,39 @@
+name: Course texts, one step back
+
+# The texts of one course go back to what was live before the last change, in seconds and without a build (docs/COURSE_FILES.md).
+# They stay so until the texts in the repository change. Going back twice returns to the newer ones.
+# GitHub → Actions → "Course texts, one step back" → Run workflow (branch main).
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: Which course
+        type: choice
+        options: [eng2]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  back:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/ci/cloudflare.mjs account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - run: npx tsx --conditions=react-server scripts/courses/publish.ts back "$COURSE"
+        env:
+          COURSE: ${{ inputs.course }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
