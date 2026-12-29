@@ -202,13 +202,13 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
 
       <section aria-label={L.studios}>
         <h2 className={h2}>{L.studios}</h2>
-        <ul className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
           {studios.map((s) => (
             <li key={s.slug}>
               <Link href={s.href} data-studio={s.slug} className={cn("group flex h-full flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5", STUDIO_LOOK[s.slug].tint)}>
                 <StudioArt studio={s.slug} className="w-full px-3 pt-3 transition duration-300 group-hover:scale-[1.03]" />
                 <span className="flex flex-1 flex-col p-3 pt-2 sm:p-4 sm:pt-2">
-                  <span className="font-bold leading-snug text-foreground sm:text-lg">{s.name}</span>
+                  <span className="font-bold leading-snug text-foreground xl:text-lg">{s.name}</span>
                   <span className="mt-0.5 text-[13px] leading-snug text-muted-foreground sm:text-sm">{s.text}</span>
                 </span>
               </Link>

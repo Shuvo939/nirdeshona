@@ -444,7 +444,7 @@ export function ToolsSkeleton() {
         </div>
         <div>
           <Skeleton className="mb-2.5 h-6 w-28 rounded-lg" />
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">{times(8, (i) => <Skeleton key={i} className="aspect-[4/5] rounded-3xl bg-card sm:aspect-[5/4] xl:aspect-square" />)}</div>
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">{times(8, (i) => <Skeleton key={i} className="aspect-square rounded-3xl bg-card" />)}</div>
         </div>
       </Status>
     </div>
