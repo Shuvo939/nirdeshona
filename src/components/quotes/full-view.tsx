@@ -77,7 +77,8 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
   // A quote stayed on is one that spoke to them.
   useEffect(() => {
     const from = performance.now();
-    return () => quoteSignal("dwell", q, Math.round(performance.now() - from));
+    const look = window.setTimeout(() => quoteSignal("impression", q), 1000);
+    return () => (window.clearTimeout(look), quoteSignal("dwell", q, Math.round(performance.now() - from)));
   }, [q]);
   const nav = "grid size-12 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30";
   return (

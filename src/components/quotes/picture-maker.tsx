@@ -7,6 +7,7 @@ import { Check, Download, Loader2, Share2 } from "@/components/icons";
 import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+import { quoteSignal } from "./signals";
 import { downloadBlob, drawQuote, PICTURE_COLORS, PICTURE_DESIGNS, PICTURE_FONTS, PICTURE_SIZES, type PictureColor, type PictureLook, type PictureSize } from "./quote-image";
 import type { QuoteLabels, QuoteView } from "./quote-item";
 
@@ -65,6 +66,7 @@ export function PictureMaker({ q, labels: L, onClose }: { q: QuoteView; labels: 
       const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
       if (!blob) return toast(P.failed);
       const name = `nirdeshona-quote-${q.id.slice(0, 8)}-${look.size}.png`;
+      quoteSignal("picture", q);
       if (how === "share") {
         const file = new File([blob], name, { type: "image/png" });
         await navigator.share({ files: [file] }).catch(() => undefined);

@@ -34,7 +34,9 @@ describe.runIf(process.env.ITEST)("quotes for you", () => {
     await db.delete(s.users).where(inArray(s.users.id, readers));
   });
   const forReader = async (userId: string | null, signals = {}) => (await (await import("./for-you")).quotesForYou({ locale: "bn", userId, seed: "s1", skip: [], limit: 30, signals })).items;
-  const share = (items: { id: string }[], tag: string) => items.slice(0, 12).filter((q) => by[tag].includes(q.id)).length;
+  /** How many of the first twelve are about this, whoever put them in the database. */
+  const share = async (items: { id: string }[], tag: string) =>
+    (await db.select({ tags: s.quotes.tags }).from(s.quotes).where(inArray(s.quotes.id, items.slice(0, 12).map((q) => q.id)))).filter((q) => q.tags.includes(tag)).length;
 
   it("two readers see their own order, and it follows a change of heart", { timeout: 60_000 }, async () => {
     const { recordEvents } = await import("@/lib/feed/learn");
@@ -43,13 +45,13 @@ describe.runIf(process.env.ITEST)("quotes for you", () => {
     await recordEvents(bookish, like3(by.books));
     const [a, b] = [await forReader(brave), await forReader(bookish)];
     expect(a.map((q) => q.id)).not.toEqual(b.map((q) => q.id));
-    expect(share(a, "courage")).toBeGreaterThan(share(b, "courage"));
-    expect(share(b, "books")).toBeGreaterThan(share(a, "books"));
+    expect(await share(a, "courage")).toBeGreaterThan(await share(b, "courage"));
+    expect(await share(b, "books")).toBeGreaterThan(await share(a, "books"));
     // Something new is mixed in, and no author stands next to themselves.
-    expect(share(a, "courage")).toBeLessThan(12);
+    expect(await share(a, "courage")).toBeLessThan(12);
     for (const list of [a, b]) for (let i = 1; i < list.length; i++) expect(list[i].author).not.toBe(list[i - 1].author);
     await recordEvents(brave, [...by.courage.slice(3, 6).map((id) => ({ type: "less" as const, item: `s:${id}` })), ...by.books.slice(0, 6).map((id) => ({ type: "save" as const, item: `s:${id}` }))]);
-    expect(share(await forReader(brave), "books")).toBeGreaterThan(share(a, "books"));
+    expect(await share(await forReader(brave), "books")).toBeGreaterThan(await share(a, "books"));
   });
 
   it("keeps nothing about faith or politics, and nothing at all when learning is off", { timeout: 60_000 }, async () => {
@@ -66,7 +68,7 @@ describe.runIf(process.env.ITEST)("quotes for you", () => {
     const { quotesForYou, sayingsForFeed } = await import("./for-you");
     const a = await forReader(null, { cats: { "say:courage": 20 } });
     const b = await forReader(null, { cats: { "say:books": 20 } });
-    expect(share(a, "courage")).toBeGreaterThan(share(b, "courage"));
+    expect(await share(a, "courage")).toBeGreaterThan(await share(b, "courage"));
     const one = await quotesForYou({ locale: "bn", userId: null, seed: "s1", skip: [], limit: 10 });
     const two = await quotesForYou({ locale: "bn", userId: null, seed: "s1", skip: one.items.map((q) => q.id), limit: 10 });
     expect(one.more).toBe(true);

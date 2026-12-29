@@ -12,13 +12,14 @@ import { toast } from "@/components/community/toast";
 import { Archive, ArrowUpRight, CheckCircle2, EyeOff, Pencil, Plus, Trash2, TriangleAlert } from "@/components/icons";
 import { QuoteItem } from "@/components/today/work-items";
 import { useConfirm } from "@/components/ui/confirm";
-import type { QuoteChange } from "@/lib/quotes/admin";
+import type { QuoteChange, QuotePriority } from "@/lib/quotes/admin";
 import { quotePath } from "@/lib/quotes/path";
 import { cn } from "@/lib/utils";
 
+import { PriorityPill } from "./priority";
 import { StaffNote } from "./staff-note";
 
-export type ManagedQuote = EditableQuote & { no: number; topic: string | null; slug: string | null; by: string | null; note: string | null };
+export type ManagedQuote = EditableQuote & { no: number; topic: string | null; slug: string | null; by: string | null; note: string | null; prio: QuotePriority | null };
 
 /** `null`: closed; "new": an empty form; a quote: its form. */
 type Open = ManagedQuote | "new" | null;
@@ -179,6 +180,7 @@ export function QuoteList({ rows, status, lang, topics, L }: { rows: ManagedQuot
                             {r.sourceState === "checked" ? <CheckCircle2 className="size-3" /> : <TriangleAlert className="size-3" />}
                             {r.sourceState === "checked" ? "source checked" : "source not certain"}
                           </span>
+                          {r.prio && <PriorityPill id={r.id} text={r.text} p={r.prio} />}
                           <span className="rounded-full bg-muted px-2.5 py-0.5 font-medium text-muted-foreground">{r.topic ?? "No topic"}</span>
                           <span className="rounded-full bg-muted px-2.5 py-0.5 font-medium text-muted-foreground">{r.locale === "bn" ? "Bangla" : "English"}</span>
                           {r.checkedUrl && (

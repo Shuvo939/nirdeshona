@@ -8,6 +8,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as s from "../../src/lib/db/schema";
 import { authorKeys } from "../../src/lib/quotes/authors";
 import { authorIndex, linkQuotes } from "../../src/lib/quotes/link";
+import { quoteStarts } from "../../src/lib/quotes/starts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DB = PgDatabase<PgQueryResultHKT, any, any>;
@@ -224,4 +225,6 @@ export async function seedQuoteAuthors(db: DB) {
   for (const [text, tags] of Object.entries(FIRST_TAGS)) await db.update(s.quotes).set({ tags }).where(sql`${s.quotes.text} = ${text} and cardinality(${s.quotes.tags}) = 0`);
   const tied = await linkQuotes(db);
   console.log(`✓ quote authors: ${added} new, ${tied} quotes tied to their author`);
+  const starts = await quoteStarts(db);
+  if (starts) console.log(`✓ quote priorities: ${starts} starting numbers`);
 }

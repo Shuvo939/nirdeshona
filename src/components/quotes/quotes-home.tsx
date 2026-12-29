@@ -23,7 +23,7 @@ export async function QuotesHome({ locale, view, topic }: { locale: Locale; view
   // The page is rebuilt once a day; the same seed pages on through the same mix.
   const seed = `d${Math.floor(new Date().getTime() / 86_400_000)}`;
   const [first, daily, topics, authors, tags] = await Promise.all([
-    browseQuotes({ locale, sort: home ? "random" : "latest", seed, categorySlug: topic?.slug, limit: PAGE + 1 }).catch(() => []),
+    browseQuotes({ locale, sort: home ? "mix" : "popular", seed, categorySlug: topic?.slug, limit: PAGE + 1 }).catch(() => []),
     home ? dailyQuotes(locale).catch(() => []) : [],
     quoteTopics(locale),
     quoteAuthors(locale, 12).catch(() => []),

@@ -7,7 +7,7 @@ const PAGE = 12;
 
 const Query = z.object({
   locale: z.enum(["bn", "en"]),
-  sort: z.enum(["latest", "popular", "random"]).default("latest"),
+  sort: z.enum(["latest", "popular", "random", "mix"]).default("latest"),
   cat: z.string().regex(/^[a-z0-9-]{1,80}$/).optional(),
   author: z.string().trim().min(1).max(120).optional(),
   tag: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),

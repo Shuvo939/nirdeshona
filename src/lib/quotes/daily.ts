@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { categories, notificationPrefs, quoteAuthors as people, quoteDays, quotes, users } from "@/lib/db/schema";
+import { seasonOf } from "@/lib/feed/season";
 import type { Locale } from "@/lib/i18n/config";
 
 import { daysAround, dhakaToday, quoteDue } from "./days";
@@ -13,7 +14,7 @@ import { cols, plain, shown, type QuoteItem } from "./queries";
 /*
  * The quote of the day. Each day's quote is written down once (quote_days), so the archive never changes when
  * quotes are added: staff can choose a day ahead of time; a day nobody chose takes the quote that has
- * waited longest, checked sources first.
+ * waited longest: a checked source first, then the best ones, and what suits the date.
  */
 
 export type DayQuote = { day: string; quote: QuoteItem };
@@ -36,15 +37,19 @@ export async function dailyQuotes(locale: Locale): Promise<DayQuote[]> {
   let have = await readDays(locale, days);
   const missing = days.filter((d) => !have.some((x) => x.day === d));
   if (!missing.length) return have;
-  for (const day of missing)
+  for (const day of missing) {
+    const fits = Object.entries(seasonOf(Date.parse(`${day}T06:00:00Z`))).filter(([, v]) => v >= 1.5).map(([k]) => sql`${k}`);
+    const fit = fits.length ? sql`(case when q.tags && array[${sql.join(fits, sql`, `)}]::text[] then 2 else 1 end)` : sql`1`;
     // One statement per day: the next day sees this one's choice as just used.
     await db.execute(sql`
       insert into quote_days (day, locale, quote_id)
       select ${day}::date, ${locale}, q.id from quotes q
         left join lateral (select max(d.day) as used from quote_days d where d.quote_id = q.id and d.locale = ${locale}) u on true
       where q.status = 'published' and (q.locale = ${locale} or not exists (select 1 from quotes o where o.status = 'published' and o.locale = ${locale}))
-      order by u.used asc nulls first, (q.source_state = 'checked') desc, md5(q.id::text || ${day}) limit 1
+      order by u.used asc nulls first, (q.source_state = 'checked') desc,
+        coalesce((select case p.pin when 'bottom' then 0 else p.score end from feed_priority p where p.item_id = 's:' || q.id), 40) * ${fit} * (0.6 + 0.5 * ('x' || substr(md5(q.id::text || ${day}), 1, 8))::bit(32)::bigint / 4294967295.0) desc limit 1
       on conflict (day, locale) do update set quote_id = excluded.quote_id where not exists (select 1 from quotes p where p.id = quote_days.quote_id and p.status = 'published')`);
+  }
   have = await readDays(locale, days);
   return have;
 }

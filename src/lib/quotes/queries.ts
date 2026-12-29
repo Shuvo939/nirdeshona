@@ -5,11 +5,13 @@ import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { categories, quoteAuthorFollows, quoteAuthors as people, quoteLikes, quoteSaves, quotes, quoteTags, users } from "@/lib/db/schema";
 import type { Reaction } from "@/lib/community/reaction-kinds";
+import { seasonOf } from "@/lib/feed/season";
 import type { Locale } from "@/lib/i18n/config";
 import { memo } from "@/lib/memo";
 import { likePattern, searchVariants, searchWords, stemOf } from "@/lib/search/variants";
 
 import { fuzzyIds, wordKeys } from "./fuzzy";
+import { apart } from "./order";
 import { isQuoteNo, quotePath } from "./path";
 import { QUIET_SLUGS } from "./quiet";
 
@@ -19,7 +21,8 @@ import { QUIET_SLUGS } from "./quiet";
  * the page's own language first; an author is named in the page's language when that name is known.
  */
 
-export type QuoteSort = "latest" | "popular" | "random";
+/** "mix": the best ones more often, in another order each day (lib/feed/priority-rules.ts). */
+export type QuoteSort = "latest" | "popular" | "random" | "mix";
 
 export type QuoteItem = {
   /** Nothing is learned from it (lib/quotes/quiet.ts). */
@@ -45,6 +48,14 @@ export type QuoteItem = {
 const QUIET = sql.join(QUIET_SLUGS.map((s) => sql`${s}`), sql`, `);
 export const quietOf = sql<boolean>`(coalesce(${categories.slug}, '') in (${QUIET}) or ${quotes.tags} && array[${QUIET}]::text[] or coalesce(${people.quiet}, false))`;
 const likesOf = sql<number>`(select count(*)::int from quote_likes ql where ql.quote_id = ${quotes.id})`;
+
+/** The quote's priority (lib/feed/priority.ts), staff's own choice first. */
+const priorityOf = sql<number>`(select case fp.pin when 'top' then 1000 when 'bottom' then 0 else fp.score end from feed_priority fp where fp.item_id = 's:' || ${quotes.id})`;
+/** Subjects this day or hour clearly asks for, as SQL text. */
+function todays(now = Date.now()) {
+  const list = Object.entries(seasonOf(now)).filter(([, v]) => v >= 1.5).map(([k]) => sql`${k}`);
+  return list.length ? sql`(case when ${quotes.tags} && array[${sql.join(list, sql`, `)}]::text[] then 2 else 1 end)` : sql`1`;
+}
 
 const nameIn = (locale: string) => (locale === "en" ? sql<string>`coalesce(nullif(${people.nameEn}, ''), ${quotes.author})` : sql<string>`coalesce(nullif(${people.nameBn}, ''), ${quotes.author})`);
 
@@ -150,7 +161,9 @@ export async function browseQuotes(opts: {
   );
   const order =
     opts.sort === "popular"
-      ? [desc(likesOf), desc(quotes.createdAt)]
+      ? [sql`${priorityOf} desc nulls last`, desc(likesOf), desc(quotes.id)]
+      : opts.sort === "mix"
+        ? [sql`power(least(100, coalesce(${priorityOf}, 40)) / 50.0, 1.2) * ${todays()} * (0.5 + ('x' || substr(md5(${quotes.id}::text || ${opts.seed ?? "nd"}), 1, 8))::bit(32)::bigint / 4294967295.0) desc`, desc(quotes.id)]
       : opts.sort === "random"
         ? [sql`md5(${quotes.id}::text || ${opts.seed ?? "nd"})`]
         : [desc(quotes.createdAt), desc(quotes.id)];
@@ -164,7 +177,9 @@ export async function browseQuotes(opts: {
     const all = await fuzzyRows();
     return quotesByIds(opts.locale, fuzzyIds(opts.q, opts.slips === "names" ? all.map((r) => ({ id: r.id, words: r.names })) : all, Math.min(opts.limit, 12)));
   }
-  return rows.map(plain);
+  const items = rows.map(plain);
+  // The one past the page only says that there is more: it keeps its place, so paging repeats nothing.
+  return opts.sort === "mix" ? [...apart(items.slice(0, opts.limit - 1), (q) => q.author, (q) => q.categorySlug ?? undefined), ...items.slice(opts.limit - 1)] : items;
 }
 
 /** One published quote by its number, or by the id older links have. */
@@ -194,7 +209,7 @@ export async function relatedQuotes(locale: Locale, q: QuoteItem & Pick<QuoteMor
   const same = q.authorId ? eq(quotes.authorId, q.authorId) : eq(quotes.author, q.author);
   const rows = await base(locale)
     .where(and(shown, ne(quotes.id, q.id), or(same, q.categorySlug ? eq(categories.slug, q.categorySlug) : undefined)))
-    .orderBy(sql`case when ${same} then 0 else 1 end`, ownFirst(locale), desc(quotes.createdAt))
+    .orderBy(sql`case when ${same} then 0 else 1 end`, ownFirst(locale), sql`${priorityOf} desc nulls last`, desc(quotes.createdAt))
     .limit(limit);
   return rows.map(plain);
 }

@@ -3,7 +3,8 @@ import "server-only";
 import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { categories, quoteAuthors as people, quoteDays, quotes, quoteTags, sections, users } from "@/lib/db/schema";
+import { categories, feedPriority, quoteAuthors as people, quoteDays, quotes, quoteTags, sections, users } from "@/lib/db/schema";
+import { unused } from "@/lib/feed/priority-rules";
 import type { Locale } from "@/lib/i18n/config";
 import { likePattern } from "@/lib/search/variants";
 import { restoreItem, trashItem } from "@/lib/trash";
@@ -20,7 +21,13 @@ import { textKey } from "./text-key";
 export const PER = 30;
 const alive = isNull(quotes.trashedAt);
 
-export type QuoteFilter = { q?: string; status?: string; source?: string; lang?: string; /** A topic's id, or "none". */ topic?: string; sent?: boolean };
+export type QuoteFilter = { q?: string; status?: string; source?: string; lang?: string; /** A topic's id, or "none". */ topic?: string; sent?: boolean; /** "best": highest priority first; otherwise the newest. */ order?: string };
+
+/** One quote's priority with everything behind it. */
+const prio = { score: feedPriority.score, start: feedPriority.start, reasons: feedPriority.reasons, byStaff: feedPriority.byStaff, pin: feedPriority.pin, people: feedPriority.people, used: feedPriority.used };
+const onPrio = eq(feedPriority.itemId, sql`'s:' || ${quotes.id}`);
+export type QuotePriority = { score: number; start: number; reasons: Record<string, number>; byStaff: boolean; pin: "top" | "bottom" | null; people: number; used: Record<string, number> };
+
 export async function quoteList(f: QuoteFilter, page: number) {
   const like = f.q ? likePattern(f.q) : null;
   const where = and(
@@ -34,13 +41,14 @@ export async function quoteList(f: QuoteFilter, page: number) {
   );
   const [rows, [{ n }]] = await Promise.all([
     db
-      .select({ id: quotes.id, no: quotes.no, categoryId: quotes.categoryId, tags: quotes.tags, context: quotes.context, meaning: quotes.meaning, original: quotes.original, translator: quotes.translator, text: quotes.text, author: quotes.author, source: quotes.source, sourceState: quotes.sourceState, checkedUrl: quotes.checkedUrl, staffNote: quotes.staffNote, status: quotes.status, locale: quotes.locale, topic: categories.nameEn, slug: categories.slug, by: users.name, note: quotes.reviewNote, createdAt: quotes.createdAt })
+      .select({ id: quotes.id, no: quotes.no, categoryId: quotes.categoryId, tags: quotes.tags, context: quotes.context, meaning: quotes.meaning, original: quotes.original, translator: quotes.translator, text: quotes.text, author: quotes.author, source: quotes.source, sourceState: quotes.sourceState, checkedUrl: quotes.checkedUrl, staffNote: quotes.staffNote, status: quotes.status, locale: quotes.locale, topic: categories.nameEn, slug: categories.slug, by: users.name, note: quotes.reviewNote, createdAt: quotes.createdAt, prio })
       .from(quotes)
+      .leftJoin(feedPriority, onPrio)
       .leftJoin(categories, eq(categories.id, quotes.categoryId))
       .leftJoin(people, eq(people.id, quotes.authorId))
       .leftJoin(users, eq(users.id, quotes.submittedBy))
       .where(where)
-      .orderBy(desc(quotes.createdAt), desc(quotes.id))
+      .orderBy(...(f.order === "best" ? [sql`${feedPriority.score} desc nulls last`] : f.order === "last" ? [sql`${feedPriority.score} asc nulls last`] : []), desc(quotes.createdAt), desc(quotes.id))
       .limit(PER)
       .offset((page - 1) * PER),
     db.select({ n: sql<number>`count(*)::int` }).from(quotes).leftJoin(people, eq(people.id, quotes.authorId)).where(where),
@@ -265,4 +273,21 @@ export async function quoteNumbers() {
       from quote_authors a left join quote_author_follows f on f.author_id = a.id where a.merged_into is null group by a.id order by count(f.user_id) desc, 4 desc limit 10`),
   ]);
   return { all, topics, top: [...top], authors: [...authors] };
+}
+
+/** Less than this is chance, not readers. */
+const CLEAR = 5;
+export type Movement = "up" | "down" | "unused" | "fixed";
+/** Quotes readers moved most from where they started, ones nobody uses, and ones staff placed. */
+export async function quoteMovement(kind: Movement, limit = 40) {
+  const step = sql`${feedPriority.score} - ${feedPriority.start}`;
+  const rows = await db
+    .select({ id: quotes.id, no: quotes.no, text: quotes.text, author: quotes.author, slug: categories.slug, prio })
+    .from(feedPriority)
+    .innerJoin(quotes, onPrio)
+    .leftJoin(categories, eq(categories.id, quotes.categoryId))
+    .where(and(alive, eq(quotes.status, "published"), kind === "fixed" ? or(isNotNull(feedPriority.pin), eq(feedPriority.byStaff, true)) : kind === "up" ? sql`${step} >= ${CLEAR}` : kind === "down" ? sql`${step} <= ${-CLEAR}` : sql`${feedPriority.people} >= 40`))
+    .orderBy(kind === "up" ? sql`${step} desc` : kind === "down" ? sql`${step} asc` : asc(feedPriority.score))
+    .limit(kind === "unused" ? 500 : limit);
+  return kind === "unused" ? rows.filter((r) => unused(r.prio)).slice(0, limit) : rows;
 }

@@ -31,6 +31,8 @@ export type RankCandidate = {
   kind?: "article" | "post" | "question" | "quote";
   /** A question nobody has answered yet. */
   unanswered?: boolean;
+  /** What the thing itself is worth here and today (lib/feed/priority-rules.ts × season.ts); 1 = middling. */
+  lift?: number;
   /** Whom it is written for ("ssc", "hsc", "admission", "job"); none = everyone. */
   levels?: string[];
 };
@@ -40,6 +42,8 @@ export type RankSignals = {
   read?: Record<string, number>;
   /** Posts shown in the feed without being opened (id → times). */
   seen?: Record<string, number>;
+  /** When it was last shown (id → time), as a visitor's browser keeps it. */
+  seenAt?: Record<string, number>;
   /** Posts the reader hid. */
   hidden?: string[];
   /** Interest per topic and per writer (higher = more). */
@@ -210,7 +214,7 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   // A new seed on every refresh: a fresh mix like Facebook's.
   const amp = JITTER[P.variety ?? "normal"];
   const jitter = 1 - amp / 2 + amp * unit(`${seed}:${c.id}`);
-  return quality * freshness * affinity * social * novelty * jitter;
+  return quality * freshness * affinity * social * novelty * jitter * (c.lift ?? 1);
 }
 
 /** Why this post is in the reader's feed: the strongest reason that holds. */

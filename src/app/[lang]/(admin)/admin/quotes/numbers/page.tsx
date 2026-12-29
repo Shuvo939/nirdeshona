@@ -1,20 +1,41 @@
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Card, Empty, Table } from "@/components/admin/ui";
+import { QuoteMovement } from "@/components/admin/quotes/movement";
+import { AdminHeader, AdminTabs, Card, Empty, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { formatNumber } from "@/lib/i18n/config";
+import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { quotePath } from "@/lib/quotes/path";
-import { quoteNumbers } from "@/lib/quotes/admin";
+import { quoteMovement, quoteNumbers, type Movement } from "@/lib/quotes/admin";
 
 export const metadata = { title: "Quote numbers" };
 
-export default async function QuoteNumbers({ params }: PageProps<"/[lang]/admin/quotes/numbers">) {
+const SHOWS: { key: Movement; label: string; text: string; none: string }[] = [
+  { key: "up", label: "Rising", text: "Readers took these further than where they started.", none: "No quote has risen yet. The sums are made every night." },
+  { key: "down", label: "Falling", text: "Shown, but used less than others.", none: "No quote has fallen yet. The sums are made every night." },
+  { key: "unused", label: "Worth dropping", text: "Shown to 40 people or more and used by next to nobody. Archiving takes them off the site; they can come back.", none: "Nothing to drop: every quote shown to many people is used by some." },
+  { key: "fixed", label: "Placed by staff", text: "Another start, or always first or last.", none: "Staff placed no quote by hand." },
+];
+
+export default async function QuoteNumbers({ params, searchParams }: PageProps<"/[lang]/admin/quotes/numbers">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "editor");
   const base = `/${lang}/admin/quotes`;
+  const wanted = sp(await searchParams, "show");
+  const show = SHOWS.find((x) => x.key === wanted);
+  const tabs = <AdminTabs label="Numbers and order" items={[{ href: `${base}/numbers`, label: "Numbers", active: !show }, ...SHOWS.map((x) => ({ href: `${base}/numbers?show=${x.key}`, label: x.label, active: show?.key === x.key }))]} />;
+  if (show) {
+    const rows = await quoteMovement(show.key);
+    return (
+      <>
+        <AdminHeader title="Quotes: order" text={show.text} tabs={tabs} />
+        {rows.length === 0 ? <Empty>{show.none}</Empty> : <QuoteMovement key={show.key} rows={rows} lang={lang} archive={show.key === "unused" || show.key === "down"} />}
+      </>
+    );
+  }
   const { all, topics, top, authors } = await quoteNumbers();
   const n = (v: number) => formatNumber(v, "en");
   const groups: [string, [string, number, string?][]][] = [
@@ -24,7 +45,7 @@ export default async function QuoteNumbers({ params }: PageProps<"/[lang]/admin/
   ];
   return (
     <>
-      <AdminHeader title="Quote numbers" text="Totals only; nobody's own list is shown." />
+      <AdminHeader title="Quote numbers" text="Totals only; nobody's own list is shown." tabs={tabs} />
       <div className="grid gap-4 md:grid-cols-3">
         {groups.map(([title, rows]) => (
           <Card key={title}>

@@ -151,7 +151,7 @@ export async function recordEvents(userId: string, all: EventIn[]): Promise<void
   if (Math.random() < 0.02) await db.execute(sql`delete from ${feedItemState} where user_id = ${userId} and updated_at < now() - interval '180 days'`);
 }
 
-export type ItemState = { read: Record<string, number>; seen: Record<string, number>; hidden: string[]; dwell: Record<string, number> };
+export type ItemState = { read: Record<string, number>; seen: Record<string, number>; hidden: string[]; dwell: Record<string, number>; /** Met in the last week, opened or not. */ recent: string[] };
 
 /** What the feed has learned about this member: interests (faded to today) and which posts they already met. */
 export async function learned(userId: string, opts: { /** The member's own list shows it even while paused. */ usePaused?: boolean } = {}): Promise<{ profile: Profile; state: ItemState }> {
@@ -159,17 +159,18 @@ export async function learned(userId: string, opts: { /** The member's own list 
     db.execute<{ key: string; score: number }>(sql`
       select key, (score * ${FADE})::float8 as score from ${feedInterests}
       where user_id = ${userId} order by (key like 'w:%'), abs(score) desc limit 800`),
-    db.execute<{ id: string; seen: number; dwell: number; opened: boolean; hidden: boolean }>(sql`
-      select item_id as id, seen, dwell_ms as dwell, opened_at is not null as opened, hidden from ${feedItemState}
+    db.execute<{ id: string; seen: number; dwell: number; opened: boolean; hidden: boolean; recent: boolean }>(sql`
+      select item_id as id, seen, dwell_ms as dwell, opened_at is not null as opened, hidden, updated_at > now() - interval '7 days' as recent from ${feedItemState}
       where user_id = ${userId} and updated_at > now() - interval '120 days'
       order by updated_at desc limit 2000`),
   ]);
-  const state: ItemState = { read: {}, seen: {}, hidden: [], dwell: {} };
+  const state: ItemState = { read: {}, seen: {}, hidden: [], dwell: {}, recent: [] };
   for (const r of st) {
     if (r.opened) state.read[r.id] = 1;
     if (r.seen) state.seen[r.id] = r.seen;
     if (r.dwell) state.dwell[r.id] = r.dwell;
     if (r.hidden) state.hidden.push(r.id);
+    if (r.recent) state.recent.push(r.id);
   }
   const profile = toProfile(rows.map((r) => ({ key: r.key, score: Number(r.score) })));
   // Learning is paused: what was learned rests untouched, and only "never show me" still counts.

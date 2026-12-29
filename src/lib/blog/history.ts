@@ -11,7 +11,7 @@ const CAP = 300;
 
 type Store = Required<Omit<RankSignals, "words" | "level" | "me" | "following" | "groups" | "prefs" | "profile" | "peers" | "answerer">>;
 
-const empty = (): Store => ({ read: {}, seen: {}, hidden: [], cats: {}, authors: {}, less: {} });
+const empty = (): Store => ({ read: {}, seen: {}, seenAt: {}, hidden: [], cats: {}, authors: {}, less: {} });
 
 function load(): Store {
   try {
@@ -32,6 +32,7 @@ function save(s: Store) {
   try {
     s.read = trim(s.read);
     s.seen = trim(s.seen);
+    s.seenAt = trim(s.seenAt);
     s.hidden = s.hidden.slice(-CAP);
     localStorage.setItem(KEY, JSON.stringify(s));
   } catch {
@@ -91,6 +92,7 @@ export const feedHistory = {
     const s = load();
     if (s.read[id]) return;
     s.seen[id] = (s.seen[id] ?? 0) + 1;
+    s.seenAt[id] = Date.now();
     save(s);
   },
   /** Reacted, commented or saved from the feed. */
