@@ -218,7 +218,7 @@ export async function searchIn(scope: SearchScope, rawQuery: string, locale: Loc
 }
 
 /** The free tools by what someone wants to do, in Bangla, English or Banglish (`lib/tools/find.ts`). */
-function findToolHits(q: string, locale: Locale, limit: number): SearchHit[] {
+export function findToolHits(q: string, locale: Locale, limit: number): SearchHit[] {
   const [T, other] = [studioText(locale), studioText(locale === "bn" ? "en" : "bn")];
   const items = TASKS.map((t) => ({ id: t.id, name: `${T.tasks[t.id].name} ${other.tasks[t.id].name}`, text: T.tasks[t.id].text, words: t.words }));
   return findTools(q, items, limit).map(({ id }) => ({ kind: "tool" as const, id, title: T.tasks[id].title, snippet: T.tasks[id].text, path: taskPath(id), lang: locale }));

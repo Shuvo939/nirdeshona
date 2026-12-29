@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { detectLang } from "./agent-core";
-import { followUps, freshOnly, selfKind, wantsCircular, wantsThing, wantsWriting } from "./ask";
+import { asksIfThere, followUps, freshOnly, selfKind, wantsCircular, wantsThing, wantsWriting } from "./ask";
 import { fromBanglish } from "./banglish";
 import { chatReply, chatIntent } from "./chat";
 import { KB } from "./kb";
@@ -30,6 +30,8 @@ describe("what a message is after", () => {
     expect(wantsThing("এইচএসসি আইসিটি পরীক্ষা আছে?")).toBe("exam");
     expect(wantsThing("এইচএসসি আইসিটি কোর্স কোথায়?")).toBe("course");
     expect(wantsThing("পরীক্ষা কীভাবে দেব?")).toBeNull();
+    for (const q of ["পদার্থবিজ্ঞানের কোর্স আছে?", "ব্যাংক জবের মডেল টেস্ট কোথায়?", "Is there a course on IELTS?"]) expect(asksIfThere(q), q).toBe(true);
+    for (const q of ["কাল পরীক্ষা আছে", "পরীক্ষার ভয় আছে", "সামনে রসায়ন পরীক্ষা আছে", "I have an exam tomorrow"]) expect(asksIfThere(q), q).toBe(false);
   });
 
   it("answers plain questions about the site with the right article", () => {

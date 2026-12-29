@@ -255,7 +255,7 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   const course = place.kind === "ict";
   if (dry?.noAi) return viewer ? { lang, text: "(The AI teacher would write this answer.)", suggestions: [], source: "ai", model: "not asked" } : { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" };
   const photo = !!input.photo || !!input.pictured;
-  const cards = (): Promise<AgentCard[]> => (photo || !message || way ? Promise.resolve([]) : siteCards(message, lang).catch(() => []));
+  const cards = (): Promise<AgentCard[]> => (photo || !message || way ? Promise.resolve([]) : siteCards(message, lang, !!viewer).catch(() => []));
   if (!viewer) {
     const found = await cards();
     return { lang, text: `${found.length ? `${SAY[lang].foundSome} ` : ""}${LOGIN[lang]}${a.free?.over ? ` ${SAY[lang].freeOver}` : ""}`, cards: found.length ? found : undefined, login: true, suggestions: [], source: "account" };

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { clearShared, SHARED } from "@/lib/shared-cache";
 
 import { db } from "@/lib/db";
+import { nudgeDisha } from "@/lib/registry/nudge";
 import { articles } from "@/lib/db/schema";
 import { opsStore } from "@/lib/ops/store";
 
@@ -41,6 +42,7 @@ export async function publishDue(now = new Date()): Promise<{ published: number;
   if (done.length) {
     revalidatePath("/[lang]", "layout");
     clearShared(SHARED.content);
+    nudgeDisha();
   }
   return { published: done.length, next: await refreshNextScheduled() };
 }

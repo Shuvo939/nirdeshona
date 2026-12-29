@@ -86,6 +86,14 @@ jobs:
       - name: Domains
         run: node scripts/ci/cloudflare.mjs domains
 
+      # Everything on the site is compared with what Disha knows (docs/DISHA_DATA.md): a release brings content
+      # that lives in the code (tools, documentation, answers). A failure here never undoes a release.
+      - name: What Disha knows
+        continue-on-error: true
+        run: npx tsx --conditions=react-server scripts/content/match.ts
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+
       # Logged-out checks against the live site: published courses and articles must be visible.
       - name: Smoke test
         run: node scripts/ci/smoke.mjs

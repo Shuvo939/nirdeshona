@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { nudgeDisha } from "@/lib/registry/nudge";
 import { forumGroups, forumThreads, forumVotes, groupMembers, threadFollows } from "@/lib/db/schema";
 import { hasBadWords } from "@/lib/community/moderation";
 import type { Locale } from "@/lib/i18n/config";
@@ -55,6 +56,7 @@ export async function createThread(
     .returning({ id: forumThreads.id });
   await db.insert(threadFollows).values({ threadId: row.id, userId: user.id }).onConflictDoNothing();
   await db.update(forumGroups).set({ postCount: sql`${forumGroups.postCount} + 1` }).where(eq(forumGroups.id, input.groupId));
+  nudgeDisha();
   return { ok: true, id: row.id };
 }
 
@@ -67,6 +69,7 @@ export async function editThread(user: { id: string; staff: boolean }, id: strin
     .update(forumThreads)
     .set({ body: input.body.trim(), tags: input.tags === undefined ? t.tags : normalizeTags(input.tags), editedAt: new Date() })
     .where(eq(forumThreads.id, id));
+  nudgeDisha();
   return { ok: true as const };
 }
 
@@ -91,6 +94,7 @@ export async function setThreadStatus(user: { id: string; staff: boolean }, id: 
   if (t.groupId && status === "deleted" && t.status !== "deleted") {
     await db.update(forumGroups).set({ postCount: sql`greatest(${forumGroups.postCount} - 1, 0)` }).where(eq(forumGroups.id, t.groupId));
   }
+  nudgeDisha();
   return true;
 }
 

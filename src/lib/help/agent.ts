@@ -16,10 +16,11 @@ import { termText } from "@/lib/i18n/shop";
 import { onSale, shelf, termOf } from "@/lib/purchases";
 import { FEATURES, type Feature } from "@/lib/plans/features";
 import { listOpenExams } from "@/lib/content/queries";
-import { search as siteSearch } from "@/lib/search";
+import { findContent, indexReady, type Found } from "@/lib/registry/find";
+import { findToolHits, search as siteSearch } from "@/lib/search";
 
 import { answerPrompt, chatPrompt, HELP_PROMPT, readAnswer, readChat, type HelpAsk, type HelpReply } from "./ai-prompts";
-import { followUps, selfKind, wantsCircular, wantsThing, wantsWriting } from "./ask";
+import { asksIfThere, followUps, selfKind, wantsCircular, wantsThing, wantsWriting } from "./ask";
 import { fromBanglish } from "./banglish";
 import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, taka, type Lang } from "./agent-core";
 import { chatIntent, chatReply, vary } from "./chat";
@@ -337,13 +338,46 @@ function topicWords(message: string): string {
 }
 
 /** What the site has on a question, shown beside an offer or a login. */
-export const siteCards = async (message: string, lang: Lang): Promise<AgentCard[]> => relevantCards(message, await siteAnswer(message, lang)).slice(0, 3);
+export const siteCards = async (message: string, lang: Lang, member = false): Promise<AgentCard[]> => relevantCards(message, await siteAnswer(message, lang, member)).slice(0, 3);
 
-async function siteAnswer(message: string, lang: Lang): Promise<AgentCard[]> {
+/** A member's post is shown as somebody's words, never as something Nirdeshona says. */
+const cardOf = (f: Found, lang: Lang): AgentCard => ({
+  title: f.title,
+  href: `/${lang}${f.path === "/" ? "" : f.path}`,
+  sub: f.byMember ? (lang === "bn" ? "গ্রুপে একজন লিখেছেন" : "Somebody wrote in a group") : (f.sub?.slice(0, 90) ?? null),
+});
+
+const KIND_WORDS: [string[], RegExp][] = [
+  [["group"], /(?<![\u0980-\u09FF])গ্রুপ|\bgroups?\b/],
+  [["document"], /(?<![\u0980-\u09FF])(ডকুমেন্ট|ফরম|ফর্ম)|\b(documents?|forms?)\b/],
+  [["article"], /(?<![\u0980-\u09FF])(ব্লগ|পোস্ট)|\b(blog|posts?)\b/],
+  [["lesson", "ict-lab"], /(?<![\u0980-\u09FF])(লেসন|পাঠ(?![\u0980-\u09FF])|ল্যাব)|\b(lessons?|labs?)\b/],
+  [["notice", "circular"], /(?<![\u0980-\u09FF])নোটিশ|\bnotices?\b/],
+];
+
+async function siteAnswer(message: string, lang: Lang, member = false): Promise<AgentCard[]> {
   const q = topicWords(message);
-  if (q.length < 3) return [];
+  const kind = KIND_WORDS.find(([, re]) => re.test(clean(message)));
+  if (q.length < 3 && !kind) return [];
   const words = q.split(" ").sort((a, b) => b.length - a.length);
   const tries = [q, words[0]].filter((x, i, a) => x && a.indexOf(x) === i);
+  // The index of everything on the site (lib/registry); the old search only until it is filled for the first time.
+  if (await indexReady().catch(() => false)) {
+    // Tools know what people call their job ("ছবি ছোট করা"), in the code itself.
+    const tools = relevantCards(message, findToolHits(message, lang, 2).map((h) => ({ title: h.title, href: `/${lang}${h.path}`, sub: h.snippet?.slice(0, 90) ?? null })));
+    // "admission group": a word for the kind of thing narrows it down, and isn't looked for in the name.
+    if (kind) {
+      const name = q.split(" ").filter((w) => !kind[1].test(w)).join(" ");
+      const found = name ? relevantCards(message, (await findContent(name, lang, { member, kinds: kind[0] }).catch(() => [])).map((f) => cardOf(f, lang))) : [];
+      if (found.length) return found;
+    }
+    const named = kind && kind[1].exec(clean(message))?.[0];
+    for (const t of [...tries, ...(named ? [named] : [])]) {
+      const found = relevantCards(message, (await findContent(t, lang, { member }).catch(() => [])).map((f) => cardOf(f, lang)));
+      if (found.length) return [...tools, ...found.filter((f) => !tools.some((x) => x.href === f.href))].slice(0, 5);
+    }
+    return tools;
+  }
   for (const t of tries) {
     const [hits, courses] = await Promise.all([siteSearch(t, lang, 3).catch(() => []), listCourses(lang, { q: t }, 3).catch(() => [])]);
     const cards: AgentCard[] = [
@@ -370,6 +404,20 @@ async function sayingAnswer(wanted: string, lang: Lang): Promise<AgentReply> {
     suggestions,
     source: "site",
   };
+}
+
+/** "Is there a course on X?" when there is none: said plainly, with what comes closest. */
+async function notHereYet(kind: "exam" | "course", message: string, lang: Lang, member: boolean): Promise<AgentReply | null> {
+  const words = topicWords(message).split(" ").filter((w) => w.length > 2 && !/^(পরীক্ষা|মডেল|টেস্ট|কোর্স|নির্দেশনা|সাইট|exams?|tests?|model|courses?|nirdeshona|site)/.test(w));
+  if (!words.length || !(await indexReady().catch(() => false))) return null;
+  // Perhaps it goes by another name and only its text says so.
+  const there = await findContent(words.join(" "), lang, { member, kinds: [kind], limit: 4 }).catch(() => []);
+  if (there.length) return { lang, text: L[lang].site, cards: there.map((f) => cardOf(f, lang)), suggestions: [], source: "site" };
+  const near = await findContent(words.join(" "), lang, { member, any: true, limit: 4, kinds: ["course", "exam", "lesson", "article", "chapter", "ict-lab"] }).catch(() => []);
+  const bn = lang === "bn";
+  const all = kind === "course" ? `[${bn ? "সব কোর্স" : "All courses"}](/${lang}/courses)` : `[${bn ? "সব পরীক্ষা" : "All exams"}](/${lang}/exams)`;
+  const said = bn ? `এই ${kind === "course" ? "কোর্সটা" : "পরীক্ষাটা"} এখনো আসেনি। আপনি চেয়েছেন, সেটা আমাদের দলের তালিকায় লিখে রাখলাম।` : `We don't have this ${kind} yet. I've put it on our team's list of what people ask for.`;
+  return { lang, text: `${said} ${near.length ? (bn ? "কাছাকাছি যা আছে:" : "What comes closest:") : ""}\n\n${all}`, cards: near.map((f) => cardOf(f, lang)), suggestions: [], source: "site" };
 }
 
 /** An exam or course asked for by name; null when nothing of that kind matches. */
@@ -414,13 +462,14 @@ const CARD_STOP = new Set("সম্পর্কে নিয়ে বিষয
 
 /** Site cards that share a real word (not "about", "tell"…) with the question; the rest are noise. */
 function relevantCards(message: string, cards: AgentCard[]): AgentCard[] {
+  // Both sides in one spelling: ড় and য় are written in two ways.
   const words = clean(message)
     .split(" ")
-    .map((w) => w.replace(/(ের|এর|র|য়ে|তে|কে|দের|গুলো|টি|টা)$/u, ""))
+    .map((w) => w.normalize("NFC").replace(/(ের|এর|র|য়ে|তে|কে|দের|গুলো|টি|টা)$/u, ""))
     .filter((w) => w.length >= 3 && !CARD_STOP.has(w));
   if (!words.length) return [];
   return cards.filter((c) => {
-    const hay = `${c.title} ${c.sub ?? ""}`.toLowerCase();
+    const hay = `${c.title} ${c.sub ?? ""}`.normalize("NFC").toLowerCase();
     return words.some((w) => hay.includes(w));
   });
 }
@@ -529,6 +578,12 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     await note(lang, message, found.cards?.length ?? 1);
     return found;
   }
+  const missing = thing && asksIfThere(message) ? await notHereYet(thing, message, lang, !!viewer) : null;
+  if (missing) {
+    // Counted as not found: it joins the list of what people look for and we don't have.
+    await note(lang, message, missing.text === T.site ? 1 : 0);
+    return missing;
+  }
   // "আরেকটা" after a joke, riddle, fact or tip: one more of the same; "উত্তর কী?" after a riddle.
   const lastSaid = [...history].reverse().find((h) => h.role === "agent")?.text ?? "";
   const lastIntent = lastUser ? chatIntent(lastUser) : null;
@@ -617,7 +672,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
 
   // 5. The site's own content on the topic (for real questions and topics, not chat).
-  const cards = remark ? [] : relevantCards(message, await siteAnswer(message, lang));
+  const cards = remark ? [] : relevantCards(message, await siteAnswer(message, lang, !!viewer));
   if (cards.length) {
     await note(lang, message, cards.length);
     return { lang, text: T.site, cards, suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "site" };

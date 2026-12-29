@@ -22,3 +22,4 @@ export * from "./ads";
 export * from "./roles";
 export * from "./feed";
 export * from "./ict";
+export * from "./registry";

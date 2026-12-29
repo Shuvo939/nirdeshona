@@ -35,6 +35,9 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
         text="What Disha has learned. A question its knowledge doesn't cover is answered once by AI (in a few versions) and from here after that — no AI again. Correct, add or hide answers."
         action={
           <div className="flex flex-wrap gap-2">
+            <Link href={`${base}/site`} className={btnGhost}>
+              What Disha knows
+            </Link>
             <Link href={`${base}/similar`} className={btnGhost}>
               Similar questions
             </Link>

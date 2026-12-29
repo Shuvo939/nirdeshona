@@ -96,6 +96,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   contributions to others, never for one's own study.
 - Tools (`/tools/<studio>/<task>`, `docs/TOOLS.md`): eight studios listed in `lib/tools/studios.ts`, words in `lib/i18n/studios.ts`. Everything runs in the browser; files never go to the server.
   A task is listed only when it works.
+- What Disha knows (`lib/registry`, `docs/DISHA_DATA.md`): one index of all content (`content_index`), kept in step by itself. No new content, table or section
+  is finished without its connector (or a line in `registry/tables.ts` saying why not), its trigger and its row in that doc; not said means nobody sees it. CI checks it.
 - One assistant, **Disha** (`lib/help/disha.ts`, once "Sathi"): knowledge first, then the AI teacher, on every page. One chat system (`ChatDock`): Disha and
   course Notes are apps in it; never build another bubble or window system.
 

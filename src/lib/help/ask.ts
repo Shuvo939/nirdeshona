@@ -49,6 +49,15 @@ export function wantsThing(message: string): "exam" | "course" | null {
   return /(কোর্স|course)/.test(c) ? "course" : /(পরীক্ষা|মডেল টেস্ট|টেস্ট|exam|model test)/.test(c) ? "exam" : null;
 }
 
+/** A plain "is there a … course?", not "I have an exam tomorrow" or "I am afraid of exams". */
+export const asksIfThere = (message: string): boolean => {
+  const c = clean(message);
+  return (
+    !/(আজ|কাল|পরশু|সামনে|ভয়|চিন্তা|প্রস্তুতি|আমাদের|today|tomorrow|next week|afraid|nervous|prepar)/.test(c) &&
+    /((কোর্স|মডেল টেস্ট|পরীক্ষা)(টা|টি|গুলো)?( কি| কী)? (আছে|কোথায়|দেখাও|দেখান|চাই|লাগবে)|আছে (কি |কোনো )?.{0,30}(কোর্স|মডেল টেস্ট)|(is|are) there (a|an|any)\b.{0,40}(course|exam|test)|(do you have|looking for|where is).{0,40}(course|exam|test))/.test(c)
+  );
+};
+
 /* ------------------------------------------------------------------ what to ask next */
 
 const F: Record<Lang, Record<"simple" | "example" | "quiz" | "steps" | "similar" | "code" | "output" | "points" | "rule" | "diff" | "why" | "hint" | "answer" | "another", string>> = {

@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { nudgeDisha } from "@/lib/registry/nudge";
 import { released } from "@/lib/exam/released";
 import { eraseOldQuestions, eraseOldSets, eraseQuestion, eraseSet, restoreQuestion, restoreSet, trashedQuestions, trashedSets } from "@/lib/exam/saved";
 import { eraseChat, eraseOldChats, restoreChat, trashedChats } from "@/lib/help/chats";
@@ -129,6 +130,7 @@ export async function restoreMember(userId: string, kind: MemberKind, id: string
         .where(and(eq(forumThreads.id, id), eq(forumThreads.authorId, userId), eq(forumThreads.status, "deleted")))
         .returning({ groupId: forumThreads.groupId });
       if (t?.groupId) await db.update(forumGroups).set({ postCount: sql`${forumGroups.postCount} + 1` }).where(eq(forumGroups.id, t.groupId));
+      if (t) nudgeDisha();
       return !!t;
     }
     case "answer": {

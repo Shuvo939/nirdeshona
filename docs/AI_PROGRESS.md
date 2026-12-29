@@ -22,7 +22,7 @@ continues from the first step that is not done.
 | 8b | Every AI tool inside Disha (new request, 28 Dec) | done |
 | 8a+ | Exams page: tab card, sorts of paper, load on scroll (new request, 28 Dec) | done |
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | done, live (#445) |
-| 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) built, `disha-1`; next: part 2 |
+| 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) live (#471); part 2 (registry) built, `disha-2`; next: part 3 |
 | 9 | One's own AI | to do |
 | 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |
 | 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |
