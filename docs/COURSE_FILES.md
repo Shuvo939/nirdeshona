@@ -52,7 +52,7 @@ The check questions of a lesson are judged in the browser, as before, so an open
    read. A changed text renews only its own pages, and the old page stays until the new one is ready.
 7. **No page of a course asks the database.** Bound by `security.rsc.test.ts`, every kind of page.
 
-After a free lesson becomes Pro, data centres may still hold the old page for up to 3 minutes (`EDGE_TTL`).
+After a free lesson becomes Pro, a running Worker may go by what it knew for up to a minute, and data centres may hold the old page for up to 3 minutes (`EDGE_TTL`).
 
 ## One step back
 
