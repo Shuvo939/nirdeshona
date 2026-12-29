@@ -36,7 +36,7 @@ export function SathiFromQuery() {
     u.searchParams.delete("sathi");
     window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
     // Not cleared on unmount: the address is already tidy, so a second run would find nothing.
-    setTimeout(() => openSathi(v && v !== "1" ? v : undefined), 0);
+    setTimeout(() => openSathi(v && v !== "1" ? { question: v, fresh: true } : undefined), 0);
   }, []);
   return null;
 }

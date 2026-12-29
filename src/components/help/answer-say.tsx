@@ -6,6 +6,7 @@ import { Flag, Loader2, ThumbsDown, ThumbsUp, X } from "@/components/icons";
 import type { Locale } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
 import { REASONS, type Reason, type ReportStatus } from "@/lib/help/report-rules";
+import { isLocal, knownNow, rateLocal } from "@/lib/browser/disha-local";
 import { cn } from "@/lib/utils";
 
 const post = (body: object) => fetch("/api/help/disha", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -32,7 +33,11 @@ export function AnswerSay({
   const [open, setOpen] = useState(false);
   const [thanks, setThanks] = useState(false);
   const rate = (said: 1 | -1) => {
-    if (answer.said !== said) void post({ do: "rate", ref: answer.ref, helpful: said === 1 });
+    if (answer.said !== said) {
+      // One answered on this device is told with the next batch.
+      if (isLocal(answer.ref)) rateLocal(answer.ref, { rate: said === 1 });
+      else void post({ do: "rate", ref: answer.ref, helpful: said === 1 });
+    }
     onSaid({ said });
     setThanks(said === 1);
     setOpen(said === -1 && !answer.reported);
@@ -60,6 +65,7 @@ export function AnswerSay({
           before={before}
           onClose={() => setOpen(false)}
           send={async (v) => {
+            if (isLocal(answer.ref)) await knownNow();
             const r = await post({ do: "report", ref: answer.ref, receipt: answer.receipt, locale, question: question.slice(0, 2000), answer: answer.text.slice(0, 12_000), path: window.location.pathname.slice(0, 400), ...v });
             if (!r?.ok) return r?.status === 429 && ((await r.json().catch(() => null)) as { error?: string } | null)?.error === "too_many" ? T.tooMany : T.failed;
             setOpen(false);
@@ -177,7 +183,8 @@ export function ChatSay({ locale, reply, questions }: { locale: Locale; reply: s
     try {
       localStorage.setItem(ASKED, String(Date.now()));
     } catch {}
-    if (helpful !== undefined) void post({ do: "chat", ref: reply, helpful });
+    if (helpful !== undefined && reply && isLocal(reply)) rateLocal(reply, { chat: helpful });
+    else if (helpful !== undefined) void post({ do: "chat", ref: reply, helpful });
     setShow(false);
   };
   const btn = "rounded-full bg-muted px-3 py-1 font-semibold transition hover:bg-border";

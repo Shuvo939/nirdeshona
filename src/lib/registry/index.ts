@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { contentChanges, contentIndex, contentSync, sathiAnswers } from "@/lib/db/schema";
@@ -11,6 +11,7 @@ import { autoTopics } from "@/lib/feed/auto-topics";
 import { keywordsOf } from "@/lib/feed/keywords";
 import { levelCategory } from "@/lib/feed/learn-rules";
 import { topicVocab } from "@/lib/feed/topics";
+import { shardOf } from "@/lib/help/shard-rules";
 
 import { CODE_CONNECTORS } from "./code";
 import { DB_CONNECTORS } from "./connectors";
@@ -23,6 +24,7 @@ import type { Connector, Doc } from "./types";
  */
 export const CONNECTORS: Connector[] = [...DB_CONNECTORS, ...CODE_CONNECTORS];
 const BODY_MAX = 20_000;
+const SAID = new Set(["plan", "package", "credit-pack", "course", "exam"]);
 
 type Row = typeof contentIndex.$inferInsert;
 type Vocab = Awaited<ReturnType<typeof topicVocab>>;
@@ -40,7 +42,7 @@ export function rowOf(kind: string, d: Doc, vocab: Vocab): Row {
     kind, ref: d.ref, locale: d.locale, alone: !!d.alone, access: d.access, title, sub, body, path: d.path, level: d.level ?? null, subject: d.subject ?? null, chapter: d.chapter ?? null, topics, byMember: !!d.byMember, startsAt: d.startsAt ?? null, endsAt: d.endsAt ?? null,
   };
   // One spelling for every letter, so a search needs only one too.
-  return { ...row, hash: createHash("sha256").update(JSON.stringify(row)).digest("base64url").slice(0, 22) };
+  return { ...row, shard: shardOf({ ...row, core: d.core }), hash: createHash("sha256").update(JSON.stringify(row)).digest("base64url").slice(0, 22) };
 }
 
 const keyOf = (r: { ref: string; locale: string }) => `${r.ref}\u0000${r.locale}`;
@@ -58,10 +60,10 @@ async function answersFrom(kind: string, changed: string[], gone: string[]) {
 async function match(c: Connector, refs: string[] | null): Promise<{ source: number; fixed: number }> {
   const [docs, vocab] = await Promise.all([c.read(refs), topicVocab()]);
   const rows = docs.filter((d) => d.title.trim()).map((d) => rowOf(c.kind, d, vocab));
-  const old = await db.select({ ref: contentIndex.ref, locale: contentIndex.locale, hash: contentIndex.hash }).from(contentIndex).where(and(eq(contentIndex.kind, c.kind), refs ? inArray(contentIndex.ref, refs) : undefined));
-  const had = new Map(old.map((o) => [keyOf(o), o.hash]));
+  const old = await db.select({ ref: contentIndex.ref, locale: contentIndex.locale, hash: contentIndex.hash, shard: contentIndex.shard }).from(contentIndex).where(and(eq(contentIndex.kind, c.kind), refs ? inArray(contentIndex.ref, refs) : undefined));
+  const had = new Map(old.map((o) => [keyOf(o), o]));
   const now = new Set(rows.map(keyOf));
-  const write = rows.filter((r) => had.get(keyOf(r)) !== r.hash);
+  const write = rows.filter((r) => had.get(keyOf(r))?.hash !== r.hash || had.get(keyOf(r))?.shard !== r.shard);
   const gone = old.filter((o) => !now.has(keyOf(o)));
   for (const part of chunks(write, 60))
     await db
@@ -70,15 +72,20 @@ async function match(c: Connector, refs: string[] | null): Promise<{ source: num
       .onConflictDoUpdate({
         target: [contentIndex.kind, contentIndex.ref, contentIndex.locale],
         set: Object.fromEntries([
-          ...["alone", "access", "title", "sub", "body", "path", "level", "subject", "chapter", "topics", "hash"].map((k) => [k, sql.raw(`excluded.${k}`)]),
+          ...["alone", "access", "title", "sub", "body", "path", "level", "subject", "chapter", "topics", "hash", "shard"].map((k) => [k, sql.raw(`excluded.${k}`)]),
           ["byMember", sql.raw("excluded.by_member")], ["startsAt", sql.raw("excluded.starts_at")], ["endsAt", sql.raw("excluded.ends_at")], ["updatedAt", new Date()],
         ]),
       });
   for (const part of chunks(gone, 200))
     await db.delete(contentIndex).where(and(eq(contentIndex.kind, c.kind), or(...part.map((g) => and(eq(contentIndex.ref, g.ref), eq(contentIndex.locale, g.locale))))));
+  // The public files these are in, and were in, are made again (lib/help/shards.ts).
+  const files = [...new Set([...write.flatMap((r) => [r.shard ?? "", had.get(keyOf(r))?.shard ?? ""]), ...gone.map((g) => g.shard)])].filter(Boolean);
+  // The list of files says the prices and the live exams itself.
+  if (SAID.has(c.kind) && (refs || write.length || gone.length)) files.push("lists");
+  if (files.length) await db.insert(contentChanges).values(files.map((ref) => ({ kind: "shard", ref }))).onConflictDoUpdate({ target: [contentChanges.kind, contentChanges.ref], set: { n: sql`${contentChanges.n} + 1`, at: new Date() } });
   const left = new Set(rows.map((r) => r.ref));
   const goneRefs = [...new Set(gone.map((g) => g.ref))].filter((r) => !left.has(r));
-  await answersFrom(c.kind, [...new Set(write.filter((r) => had.has(keyOf(r))).map((r) => r.ref))], goneRefs);
+  await answersFrom(c.kind, [...new Set(write.filter((r) => had.has(keyOf(r)) && had.get(keyOf(r))!.hash !== r.hash).map((r) => r.ref))], goneRefs);
   return { source: left.size, fixed: write.length + gone.length };
 }
 
@@ -88,9 +95,10 @@ const note = (kind: string, v: Partial<typeof contentSync.$inferInsert>) => db.i
 /** Match what the database noted as changed. Called by the queue, and every three hours in case a message was lost. */
 export async function syncChanges(): Promise<number> {
   let done = 0;
-  const failed = new Set<string>();
+  // "shard" isn't content: those notes are for lib/help/shards.ts.
+  const failed = new Set<string>(["shard"]);
   for (let round = 0; round < 40; round++) {
-    const list = await db.select({ kind: contentChanges.kind, ref: contentChanges.ref, n: contentChanges.n }).from(contentChanges).where(failed.size ? sql`${contentChanges.kind} not in (${sql.join([...failed].map((k) => sql`${k}`), sql`, `)})` : undefined).limit(300);
+    const list = await db.select({ kind: contentChanges.kind, ref: contentChanges.ref, n: contentChanges.n }).from(contentChanges).where(notInArray(contentChanges.kind, [...failed])).limit(300);
     if (!list.length) break;
     for (const kind of new Set(list.map((r) => r.kind))) {
       const mine = list.filter((r) => r.kind === kind);
@@ -133,4 +141,11 @@ export async function matchAll(kind?: string): Promise<{ kind: string; source: n
     }
   }
   return out;
+}
+
+/** Bring the index in step, then the files the browser answers from. Only where the bucket is at hand (the Worker), or at home. */
+export async function syncAll(): Promise<{ changed: number; files: number }> {
+  const changed = await syncChanges();
+  const { publishShards } = await import("@/lib/help/shards");
+  return { changed, files: await publishShards() };
 }

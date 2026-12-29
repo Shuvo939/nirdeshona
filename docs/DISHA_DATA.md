@@ -38,7 +38,15 @@ The rest is for whoever works on the code.
 - **Tables** (`lib/db/schema/registry.ts`): `content_index` (one row a thing and language: title, line, plain text, address, who may see it, level, subject, chapter, topics, hash), `content_changes` (what waits), `content_sync` (how each kind is doing).
 - **The database notes the changes**, not the code, so a forgotten call loses nothing: at worst it waits for the 3-hourly run. `n` goes up with every change; a change made while the last one is read stays.
 - **`topics`** are the feed's own keys (`sub:physics`, `lvl:hsc`, `w:…`), so personalisation reads the same rows (the keyword table of step 11a).
-- **On the CDN:** not yet. Part 3 of step 8f writes public shards from the rows with access `all`.
+- **On the CDN:** see the part below.
+
+## On the CDN
+
+- **What:** only rows with access `all`, kept answers that everybody may have, and editors' answers. Never anything of members, Pro lessons or a person.
+- **Files:** `disha/<hash>.json` in R2, served at `/api/disha/<hash>.json` and cached for a year: another text is another name. One group a language, class, subject and chapter; a big one is cut in parts (`lib/help/shard-rules.ts`). `list-bn.json` and `list-en.json` say which files are current, with prices, coming exams and the rules an editor set.
+- **When:** `syncAll()` = the changes, then `publishShards()`: only groups marked in `content_changes` (kind `shard`) are written again. It runs in the Worker (queue, every 3 hours, "Match again"), not in the deploy.
+- **In the browser:** `lib/browser/disha-local.ts` chooses and keeps the files (Cache Storage `nd-disha`), `disha-worker.ts` searches them. Signing out deletes them.
+- **Without a bucket** (local, CI) the text is in `disha_shards.body` and the same address serves it.
 
 ## Who may see it
 
@@ -87,6 +95,7 @@ Asked live and never copied: the questions of the bank (`lib/help/bank.ts`, unde
 | `ict-lab` | ICT labs | the code | Everybody (some open with Pro) | with each release | `lib/registry/code.ts` |
 | `ict-challenge` | ICT challenges | the code | Everybody: the task, never its solution | with each release | `lib/registry/code.ts` |
 | `answer` | Common questions | the code | Everybody | with each release | `lib/registry/code.ts` |
+| `learned` | Kept answers | `sathi_answers` | Everybody, once kept and not hidden. Never a personal one | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `page` | Pages and policies | the code | Everybody | with each release | `lib/registry/code.ts` |
 
 Decided against or read another way, with the reason for each table: `lib/registry/tables.ts`. **Institutions** have no public page of their own yet, so there is nothing to link to. The **rules of the leaderboard** come in with the pages and the documentation.

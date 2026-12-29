@@ -22,6 +22,8 @@ export type Doc = {
   level?: string | null;
   subject?: string | null;
   chapter?: string | null;
+  /** Always at hand in the reader's browser (an editor's answer). */
+  core?: boolean;
   byMember?: boolean;
   startsAt?: Date | null;
   endsAt?: Date | null;

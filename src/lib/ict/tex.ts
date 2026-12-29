@@ -152,8 +152,8 @@ const clean = (s: string, end: number) => !/[A-Za-z0-9_০-৯]/.test(s[end] ?? 
 
 /** Splits plain text into words and formulas. */
 export function mathParts(text: string): MathPart[] {
-  // Anything already typeset, code and quoted characters are left alone.
-  const keep = /\$\$[^$]+\$\$|\$[^$\n]+\$|```[\s\S]*?```|`[^`\n]*`|\]\([^)\s]*\)|(?<![A-Za-z)'])'[^'\n]'|U\+[0-9A-F]{4,6}|H₂O/y;
+  // Anything already typeset, code, quoted characters and chemical formulas (CO₂, C₆H₁₂O₆) are left alone.
+  const keep = /\$\$[^$]+\$\$|\$[^$\n]+\$|```[\s\S]*?```|`[^`\n]*`|\]\([^)\s]*\)|(?<![A-Za-z)'])'[^'\n]'|U\+[0-9A-F]{4,6}|(?=[A-Za-z₀-₉]*[HO])(?=[A-Za-z]*[₀-₉])(?:(?:Na|Ca|Mg|Cl|Fe|Al|Cu|Zn|[CHONSPK])[₀-₉]*){2,}(?![A-Za-z'])|[HO]₂(?![A-Za-z'])/y;
   const out: MathPart[] = [];
   let buf = "";
   const say = () => {
@@ -169,7 +169,8 @@ export function mathParts(text: string): MathPart[] {
       continue;
     }
     const prev = text[i - 1] ?? "";
-    if (!/[A-Za-z0-9০-৯_.#&@%"/$\\-]/.test(prev) && /[\d০-৯A-Za-zπ(√.−+-]/.test(text[i])) {
+    // (After ৳ it is a price: ৳429/3 months.)
+    if (!/[A-Za-z0-9০-৯_.#&@%"/$৳\\-]/.test(prev) && /[\d০-৯A-Za-zπ(√.−+-]/.test(text[i])) {
       const h = expr(text, i);
       if (h && clean(text, h.end)) {
         const plain = text.slice(i, h.end);

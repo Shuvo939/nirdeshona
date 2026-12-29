@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gt, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gt, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { contentIndex } from "@/lib/db/schema";
@@ -44,6 +44,8 @@ export async function findContent(q: string, lang: "bn" | "en", { member = false
       .where(
         and(
           member ? inArray(contentIndex.access, ["all", "member"]) : eq(contentIndex.access, "all"),
+          // Kept answers are looked up by their own keys (lib/help/learned.ts).
+          ne(contentIndex.kind, "learned"),
           or(eq(contentIndex.locale, lang), contentIndex.alone),
           or(isNull(contentIndex.endsAt), gt(contentIndex.endsAt, new Date())),
           kinds && inArray(contentIndex.kind, kinds),

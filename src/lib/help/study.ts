@@ -203,10 +203,10 @@ async function hmac(text: string, length: number): Promise<string> {
 export const signSaid = (text: string) => hmac(text.slice(0, SAID_MAX), 9);
 /** As much of an answer as the browser sends back (disha-chat history). */
 const SAID_MAX = 3000;
-/** Nothing in this conversation could bend an answer that others will get. */
-export async function honest(history: { role: "user" | "agent"; text: string; sig?: string }[]): Promise<boolean> {
-  for (const h of history) {
-    if (h.role === "user" ? bends(h.text) : !h.sig || h.sig !== (await signSaid(h.text))) return false;
+/** Nothing in this conversation could bend an answer that others will get. `ours`: what Disha said on the reader's own device has no signature, but can be looked up. */
+export async function honest(history: { role: "user" | "agent"; text: string; sig?: string }[], ours: (question: string, said: string) => Promise<boolean> = async () => false): Promise<boolean> {
+  for (const [i, h] of history.entries()) {
+    if (h.role === "user" ? bends(h.text) : h.sig ? h.sig !== (await signSaid(h.text)) : !(await ours(history[i - 1]?.text ?? "", h.text).catch(() => false))) return false;
   }
   return true;
 }

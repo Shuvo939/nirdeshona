@@ -49,7 +49,7 @@ describe("course maths", () => {
   }, 30_000);
 
   it("leaves English apostrophes alone", () => {
-    for (const t of ["Hi! I'm Disha.", "I'll check, I've time, I'd say", "A's value"]) expect(mathMd(t)).toBe(t);
+    for (const t of ["6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂", "H₂SO₄", "৳429 / 3 months", "৳১৪৯ / মাস", "Hi! I'm Disha.", "I'll check, I've time, I'd say", "A's value"]) expect(mathMd(t)).toBe(t);
     expect(mathMd("A'B + AB'")).toContain("\\overline");
   });
 });

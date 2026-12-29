@@ -27,17 +27,19 @@ function kept(key: string): ChatStart | null {
 }
 
 /**
- * How an empty chat with Disha begins for this reader on this page (GET /api/help/starters), asked for
+ * How an empty chat with Disha begins for this reader on this page (GET /api/help/starters; for a guest from the public files), asked for
  * only while one is on screen and kept for ten minutes. Null while loading; the fixed questions if it fails.
  */
 export function useStarters(on: boolean, path: string, locale: "bn" | "en", userId: string | null, fallback: string[]): ChatStart | null {
-  const key = `nd-start:${userId ?? "guest"}:${locale}:${path}`;
+  const key = `nd.sathi.start:${userId ?? "guest"}:${locale}:${path}`;
   const [got, setGot] = useState<{ key: string; start: ChatStart | null } | null>(null);
   useEffect(() => {
     if (!on) return;
     const stop = new AbortController();
     const load = async () => {
       let start = kept(key);
+      // A guest's start is worked out on the device: it wakes no server.
+      if (!start && !userId) start = (await import("@/lib/browser/disha-local").then((m) => m.openLocal({ userId, level: null, locale }).then((ok) => (ok ? m.guestStart(path) : null))).catch(() => null)) ?? null;
       if (!start) {
         const r = await fetch(`/api/help/starters?locale=${locale}&path=${encodeURIComponent(path)}`, { signal: AbortSignal.any([stop.signal, AbortSignal.timeout(4000)]) });
         start = r.ok ? ((await r.json()) as ChatStart) : null;
@@ -48,7 +50,7 @@ export function useStarters(on: boolean, path: string, locale: "bn" | "en", user
     };
     load().catch(() => !stop.signal.aborted && setGot({ key, start: null }));
     return () => stop.abort();
-  }, [on, key, path, locale]);
+  }, [on, key, path, locale, userId]);
   if (got?.key !== key) return null;
   return got.start && (got.start.closed || got.start.starters.length) ? got.start : { ...got.start, starters: fallback };
 }

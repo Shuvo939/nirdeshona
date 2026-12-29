@@ -142,6 +142,10 @@ export const sathiAnswers = pgTable(
     sources: jsonb().$type<{ title: string; path: string }[]>().notNull().default([]),
     /** Written from something not everybody may open ("course:<id>", "ict"): only for those who may. */
     access: text(),
+    /** Slugs of the syllabus when known; else read from its words (lib/registry). */
+    level: text(),
+    subject: text(),
+    chapter: text(),
     trashedAt: timestamp({ withTimezone: true }),
     trashedBy: text(),
     editedBy: text().references(() => users.id, { onDelete: "set null" }),

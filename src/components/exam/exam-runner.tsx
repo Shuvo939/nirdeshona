@@ -16,6 +16,7 @@ import {
   Rows3,
   Square,
   WifiOff, XCircle } from "@/components/icons";
+import { useAccount } from "@/components/account/account-provider";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";
@@ -87,6 +88,11 @@ export function ExamRunner(p: Props) {
   const { t, locale } = p;
   const bn = locale === "bn";
   const deadline = new Date(p.expiresAt).getTime();
+  const me = useAccount().user?.id ?? null;
+  // Disha's own store on this device closes too, without waiting for the server's word.
+  useEffect(() => {
+    if (me) void import("@/lib/browser/disha-local").then((m) => m.examRuns(me, deadline)).catch(() => {});
+  }, [me, deadline]);
   const skew = useRef(0);
   const [now, setNow] = useState(() => new Date(p.serverNow).getTime());
 

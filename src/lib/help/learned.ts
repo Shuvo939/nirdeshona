@@ -6,15 +6,20 @@ import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
 import { articles, courseLessons, dishaWorking, sathiAnswers } from "@/lib/db/schema";
 import { forget, memo } from "@/lib/memo";
+import { nudgeDisha } from "@/lib/registry/nudge";
 
 import { numbersIn as numbersOf } from "@/lib/ai/contract";
-import { unsigned } from "@/lib/ict/tutor-rules";
 import { textHash } from "@/lib/notes/summary-rules";
 
-import { meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
+import { localiseLinks, meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
 import { liveConfig } from "./config";
-import { finished, followKey, keepable, keysOf, normOf, readRule, sameQuestion, sumKey, sumsRight, withRule } from "./same";
-import { normalize, search, type HelpDoc } from "./search";
+import { finished, followKey, keepable, keysOf, normOf, readRule, sameQuestion, sumKey, sumsRight } from "./same";
+import { normalize } from "./search";
+import { byKeywords, hitOf, lookFor, NOBODY, numbersIn, ranked, type Asked as AskedFor, type Found as FoundIn, type LearnedHit, type May, type Written } from "./kept-match";
+
+export { byKeywords, pickVersion, type LearnedHit, type May } from "./kept-match";
+export type Asked = AskedFor & { may?: May; dry?: boolean };
+type Found = FoundIn<Row>;
 
 /*
  * Disha's learned answers (table sathi_answers): what AI answered once is answered from here for ever after,
@@ -27,14 +32,12 @@ import { normalize, search, type HelpDoc } from "./search";
  */
 
 type Row = typeof sathiAnswers.$inferSelect;
-export type LearnedHit = { id: string; text: string; question: string; human: boolean; sources: { title: string; path: string }[]; /** Which way of telling it: simple, points:5 … */ form?: string; /** Worked out here from the rule kept with it. */ worked?: boolean };
 
 const KEY = "sathi:learned:";
 const notOver = () => or(isNull(sathiAnswers.expiresAt), gt(sathiAnswers.expiresAt, new Date()));
 const usable = (lang: Lang) => and(eq(sathiAnswers.locale, lang), eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), notOver());
 
 /** What an editor wrote also has words that should find it; there are few of these (kept per isolate for two minutes). */
-type Written = Pick<Row, "id" | "question" | "aliases" | "keywords" | "answers">;
 const written = (lang: Lang): Promise<Written[]> =>
   memo(`${KEY}${lang}`, 2 * 60_000, () =>
     db
@@ -44,64 +47,21 @@ const written = (lang: Lang): Promise<Written[]> =>
       .limit(2000),
   );
 
-const numbersIn = (s: string) => (s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).match(/\d+/g) ?? []).sort().join(",");
-
-/** Every meaningful word of the stored question is in the new one. */
-function coversKeyWords(message: string, stored: string): boolean {
-  const need = meaningfulTerms(stored);
-  if (!need.length) return false;
-  const have = new Set(meaningfulTerms(message).map((t) => normalize(t)));
-  return need.every((t) => have.has(normalize(t)));
-}
-
-/** An editor's answer found by its key words: only when the question itself is covered too. */
-export function byKeywords(message: string, all: Written[]): Written | null {
-  const digits = numbersIn(message);
-  const docs: (HelpDoc & { entry: Written })[] = all.filter((e) => numbersIn(e.question) === digits).map((e) => ({ id: e.id, title: e.question, body: e.answers[0] ?? "", keywords: [...e.keywords, ...e.aliases], entry: e }));
-  const top = search(message, docs, 1)[0];
-  if (!top || top.score < 5) return null;
-  return [top.doc.entry.question, ...top.doc.entry.aliases].some((q) => coversKeyWords(message, q)) ? top.doc.entry : null;
-}
-
-/** One version, chosen at random, so the same question doesn't always get the same words. */
-export function pickVersion(answers: string[], rand = Math.random()): string | null {
-  const ok = answers.map((a) => a.trim()).filter(Boolean);
-  return ok.length ? ok[Math.min(ok.length - 1, Math.floor(rand * ok.length))]! : null;
-}
-
-/** May this reader have what was written from a paid lesson? */
-export type May = (access: string) => Promise<boolean>;
-const NOBODY: May = async () => false;
-
-export type Asked = { message: string; lang: Lang; /** The question before it, for a follow-up. */ before?: string; may?: May; dry?: boolean };
-type Found = { row: Row; how: "exact" | "close" | "sum" };
-
 /** The kept answers that fit a message, read once: a correction by an editor, and the best of all. */
 export async function keptFor(a: Asked): Promise<{ fixed: LearnedHit | null; hit: LearnedHit | null }> {
-  const own = keysOf(a.message, a.lang);
-  const follow = a.before ? followKey(a.before, a.message, a.lang) : null;
-  const sum = sumKey(a.message, a.lang);
-  const exact = new Set([...(a.before ? [] : own.slice(0, 1)), ...(follow ? [follow] : [])]);
-  const near = a.before ? [] : own.slice(1);
-  const keys = [...exact, ...near, ...(sum ? [sum.key] : [])];
-  if (!keys.length) return { fixed: null, hit: null };
-  const norm = normOf(a.message, a.lang);
+  const look = lookFor(a);
+  if (!look.keys.length) return { fixed: null, hit: null };
+  const { norm, sum } = look;
   const [rows, words] = await Promise.all([
     db
       .select()
       .from(sathiAnswers)
-      .where(and(usable(a.lang), or(arrayOverlaps(sathiAnswers.keys, keys), a.before ? undefined : eq(sathiAnswers.norm, norm))))
+      .where(and(usable(a.lang), or(arrayOverlaps(sathiAnswers.keys, look.keys), a.before ? undefined : eq(sathiAnswers.norm, norm))))
       .limit(12)
       .catch(() => [] as Row[]),
     a.before ? [] : written(a.lang).catch(() => [] as Written[]),
   ]);
-  const found: Found[] = rows.flatMap((row): Found[] => {
-    if ((!a.before && row.norm === norm) || row.keys.some((k) => exact.has(k))) return [{ row, how: "exact" }];
-    if (row.checked && row.keys.some((k) => near.includes(k))) return [{ row, how: "close" }];
-    return row.checked && row.rule && sum && row.keys.includes(sum.key) ? [{ row, how: "sum" }] : [];
-  });
-  const order = { exact: 0, close: 1, sum: 2 };
-  found.sort((x, y) => Number(y.row.first) - Number(x.row.first) || order[x.how] - order[y.how] || y.row.checked - x.row.checked || y.row.uses - x.row.uses);
+  const found = ranked(rows, a, look);
   const open: Found[] = [];
   for (const f of found) if (!f.row.access || (await (a.may ?? NOBODY)(f.row.access).catch(() => false))) open.push(f);
   if (!open.length) {
@@ -113,12 +73,13 @@ export async function keptFor(a: Asked): Promise<{ fixed: LearnedHit | null; hit
   return { fixed: first ? hitOf(first, a, sum?.numbers) : null, hit: open[0] ? hitOf(open[0], a, sum?.numbers) : null };
 }
 
-function hitOf({ row, how }: Found, a: Asked, numbers?: number[]): LearnedHit | null {
-  const text = how === "sum" ? withRule(row.rule!, numbers!, a.lang) : pickVersion(row.answers);
-  if (!text && !row.human) return null;
-  return { id: row.id, text: tidy(text ?? "", a.message), question: row.question, human: row.human, sources: row.sources, ...(how === "sum" && { worked: true }) };
+/** Did Disha say this to that question from a kept answer (also told another way)? */
+export async function saidFromKept(question: string, said: string, lang: Lang): Promise<boolean> {
+  const { keys } = lookFor({ message: question, lang });
+  if (!keys.length) return false;
+  const rows = await db.select({ answers: sathiAnswers.answers, forms: sathiAnswers.forms }).from(sathiAnswers).where(and(usable(lang), isNull(sathiAnswers.access), arrayOverlaps(sathiAnswers.keys, keys))).limit(12);
+  return rows.some((r) => [...r.answers, ...Object.values(r.forms)].some((t) => localiseLinks(t, lang).slice(0, said.length) === said && said.length >= Math.min(3000, t.length)));
 }
-const tidy = (text: string, asked: string) => unsigned(text, asked).replace(/আমি সাথী/g, "আমি দিশা").replace(/\bSathi\b/g, "Disha");
 
 /** A question with a small slip of the pen, against the checked answers whose words look alike. Asked only before an AI call. */
 export async function nearlyKept(a: Asked): Promise<LearnedHit | null> {
@@ -153,6 +114,7 @@ export async function rememberForm(id: string, form: string, text: string): Prom
     .update(sathiAnswers)
     .set({ forms: sql`${sathiAnswers.forms} || ${JSON.stringify({ [form]: text })}::jsonb` })
     .where(and(eq(sathiAnswers.id, id), sql`not (${sathiAnswers.forms} ? ${form})`));
+  nudgeDisha();
 }
 
 /** Prices, plans and credits change: Disha reads them from the database each time, never from a kept answer. */
@@ -240,6 +202,7 @@ export async function rememberAnswer(v: NewAnswer): Promise<string | null> {
       setWhere: and(eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), sql`${sathiAnswers.access} is not distinct from excluded.access`),
     })
     .returning({ id: sathiAnswers.id });
+  if (row) nudgeDisha();
   return row?.id ?? null;
 }
 
@@ -307,6 +270,8 @@ export const releaseQuestion = (key: string) => db.delete(dishaWorking).where(or
 /** After an edit: this isolate reads the editors' answers again (others within two minutes). */
 export function forgetLearned() {
   forget(KEY);
+  // The browser has it too, from the public files (lib/help/shards.ts).
+  nudgeDisha();
 }
 
 /* ------------------------------------------------------------------ admin */

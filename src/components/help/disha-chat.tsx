@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { usePrefs } from "@/components/account/prefs-provider";
 import { toast } from "@/components/community/toast";
 import { useConfirm } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
@@ -14,6 +15,7 @@ import { VoiceButton } from "@/components/ui/voice-button";
 import { addText } from "@/components/photo/photo-text";
 import { chatTitle } from "@/lib/browser/chat-store";
 import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, syncChat, syncWaiting, trashAccountChat, writeChats, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
+import { askLocal, openLocal } from "@/lib/browser/disha-local";
 import type { Photo } from "@/lib/browser/photo";
 import { chatSubject } from "@/lib/help/chat-subject";
 import { formatNumber } from "@/lib/i18n/config";
@@ -108,6 +110,13 @@ export function DishaChat({
   const { user, status } = useAccount();
   const userId = user?.id ?? null;
   const path = usePathname() ?? "";
+  const { level } = usePrefs();
+  // Disha is on screen: the files she answers this reader from are loaded, and chosen anew with the page or the class.
+  useEffect(() => {
+    if (status !== "ready") return;
+    const t = setTimeout(() => void openLocal({ userId, level, locale }).catch(() => {}), 80);
+    return () => clearTimeout(t);
+  }, [status, userId, level, locale, path]);
   const [place, setPlace] = useState<ReturnType<typeof placeOf>>("site");
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
@@ -249,7 +258,7 @@ export function DishaChat({
   /** What was just asked with its photo or code, to go on with once they agree to the price. */
   const asking = useRef<{ id: number; photo: Photo | null; ctx: DishaAsk | null } | null>(null);
 
-  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { pay: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }) {
+  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { pay: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }, fresh = false) {
     q = q.trim();
     const how = as ?? mode;
     const on = yes ? yes.ctx : ctx;
@@ -294,8 +303,12 @@ export function DishaChat({
         if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
         return readReply(res, setStep);
       };
+      // First what this device knows itself; it says so only when the server would answer the same.
+      const plain = !fresh && !pic && !code && !yes && how === "explain" && (!on?.lesson || course);
+      const here = plain ? await askLocal({ message: mine.text, history: history(before), of: lastSaid?.from === "agent" ? lastSaid.of : undefined }, { userId, level, locale }).catch(() => null) : null;
+      if (stop.signal.aborted) throw new Error("stopped");
       // A photo leaves this device only once the price is agreed.
-      let r = await ask(yes?.pay);
+      let r: Reply = here ?? (await ask(yes?.pay));
       if (r.offer?.go) r = await ask(r.offer.credits);
       if (r.remaining !== undefined) setLeft(r.remaining);
       if (r.error) reply = { id: seq + 1, from: "agent", text: "", error: r.error, cards: r.cards };
@@ -354,7 +367,7 @@ export function DishaChat({
     queueMicrotask(() => {
       onAsked?.();
       closeList();
-      if (a.question && !a.draft) return void send(a.question);
+      if (a.question && !a.draft) return void send(a.question, undefined, undefined, undefined, a.fresh);
       if (a.mode) setMode(a.mode);
       setCtx(a.code || a.lesson ? a : null);
       if (a.question) setText(a.question);

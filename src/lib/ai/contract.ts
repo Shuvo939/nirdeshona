@@ -1,4 +1,4 @@
-import { banglaShare } from "@/lib/qgen/checks";
+import { banglaShare } from "./script";
 import { toAsciiDigits } from "@/lib/grading/normalize";
 
 /*

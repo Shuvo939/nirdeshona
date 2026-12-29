@@ -10,6 +10,7 @@ import { Behaviour, DishaSettings, PAGE_KINDS } from "@/lib/help/behaviour-rules
 import { draftFrom, dropDraft, publishDraft, saveDraft, saveSettings } from "@/lib/help/config";
 import { isSource } from "@/lib/help/disha-admin";
 import { finishRun, runOne, saveTest, startRun, trashTest, tryDisha, type Tried } from "@/lib/help/tests";
+import { publishShards } from "@/lib/help/shards";
 import { matchAll } from "@/lib/registry";
 
 /* Admin → Disha: Test (editor), Behaviour and Settings (super admin). */
@@ -138,6 +139,7 @@ export async function runOneAction(run: string, test: string): Promise<{ ok: boo
 export async function matchAgainAction(kind?: string): Promise<{ fixed: number; problems: string[] }> {
   const me = await actionUser("editor");
   const rows = await matchAll(kind ? z.string().max(40).parse(kind) : undefined);
+  await publishShards();
   await logActivity(me.id, "disha.match", { type: "registry", id: kind ?? "all" });
   revalidatePath("/[lang]/admin/disha/knowledge/site", "page");
   return { fixed: rows.reduce((n, r) => n + r.fixed, 0), problems: rows.filter((r) => r.problem).map((r) => r.kind) };
