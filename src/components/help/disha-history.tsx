@@ -22,6 +22,7 @@ export function DishaHistory({
   userId,
   now,
   onBack,
+  onSync,
   onOpen,
   onRemove,
   onAsk,
@@ -32,6 +33,8 @@ export function DishaHistory({
   /** The conversation on screen. */
   now: string | null;
   onBack: () => void;
+  /** Sends what waits on this device to the account. */
+  onSync: () => Promise<void>;
   onOpen: (r: HistoryRow) => Promise<"gone" | "offline" | void>;
   onRemove: (r: HistoryRow) => Promise<boolean>;
   onAsk: (q: string) => void;
@@ -48,7 +51,12 @@ export function DishaHistory({
 
   useEffect(() => {
     const stop = new AbortController();
-    void accountChats("", stop.signal).then((rows) => {
+    void (async () => {
+      // Nothing is asked for when nothing waits.
+      await onSync();
+      if (!stop.signal.aborted) setHere(readChats(userId));
+      return accountChats("", stop.signal);
+    })().then((rows) => {
       if (stop.signal.aborted) return;
       setAccount(rows);
       if (!rows) return;
@@ -75,6 +83,7 @@ export function DishaHistory({
   }, [word]);
 
   const rows = useMemo(() => mergeChats(here, account ?? []).rows, [here, account]);
+  const waiting = rows.filter((r) => r.waiting).length;
   const inside = useMemo(() => {
     const w = word.toLowerCase();
     return new Set(w ? here.filter((c) => c.msgs.some((m) => m.text.toLowerCase().includes(w))).map((c) => c.id) : []);
@@ -141,7 +150,7 @@ export function DishaHistory({
               >
                 <span className={cn("block truncate text-[15px]", r.id === now ? "font-bold" : "font-medium")}>{r.title}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {[T.subjects[r.subject], timeAgo(new Date(r.at), locale), r.here ? T.chats.here : null].filter(Boolean).join(" · ")}
+                  {[T.subjects[r.subject], timeAgo(new Date(r.at), locale), r.here ? T.chats.here : r.waiting ? T.chats.part : null].filter(Boolean).join(" · ")}
                 </span>
               </button>
               {opening === r.id ? (
@@ -165,7 +174,7 @@ export function DishaHistory({
         </ul>
       )}
       <MyReports locale={locale} onAsk={onAsk} />
-      <p className="mt-4 text-xs text-muted-foreground">{T.chats.kept}</p>
+      <p className="mt-4 text-xs text-muted-foreground">{account && waiting ? T.chats.waiting.replace("{n}", waiting.toLocaleString(locale === "bn" ? "bn-BD" : "en-GB")) : T.chats.kept}</p>
     </div>
   );
 }

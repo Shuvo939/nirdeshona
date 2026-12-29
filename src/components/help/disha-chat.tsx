@@ -13,7 +13,7 @@ import Link from "@/components/ui/link";
 import { VoiceButton } from "@/components/ui/voice-button";
 import { addText } from "@/components/photo/photo-text";
 import { chatTitle } from "@/lib/browser/chat-store";
-import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, syncChat, trashAccountChat, writeChats, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
+import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, syncChat, syncWaiting, trashAccountChat, writeChats, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
 import type { Photo } from "@/lib/browser/photo";
 import { chatSubject } from "@/lib/help/chat-subject";
 import { formatNumber } from "@/lib/i18n/config";
@@ -166,7 +166,7 @@ export function DishaChat({
       const old = readChats(userId);
       const had = old.find((c) => c.id === id);
       const subject = had?.extra?.subject && had.extra.subject !== "other" ? had.extra.subject : chatSubject(good.flatMap((m) => (m.from === "user" ? [m.text] : [])), window.location.pathname);
-      writeChats(userId, [{ id, title: chatTitle(title), updatedAt: stamp(), msgs: good, extra: { ...had?.extra, subject } }, ...old.filter((c) => c.id !== id)]);
+      writeChats(userId, [{ id, title: chatTitle(title), updatedAt: stamp(), msgs: good, extra: { ...had?.extra, subject, dirty: true } }, ...old.filter((c) => c.id !== id)]);
     },
     [userId, L.photoSent, L.name],
   );
@@ -179,6 +179,15 @@ export function DishaChat({
       setChatId(to);
     }).catch(() => {});
   };
+  /** Everything the account doesn't have yet. */
+  const syncAll = useCallback(async () => {
+    if (!userId) return;
+    await syncWaiting(userId, (from, to) => {
+      if (chatNow.current !== from) return;
+      chatNow.current = to;
+      setChatId(to);
+    });
+  }, [userId]);
   const show = (id: string, all: Msg[]) => {
     setNewest(null);
     setPicked(false);
@@ -212,6 +221,7 @@ export function DishaChat({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- kept in this browser, known only after hydration
     setChatId(id);
     setMsgs(all);
+    void syncAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, status]);
 
@@ -445,7 +455,7 @@ export function DishaChat({
       </div>
 
       {list && userId ? (
-        <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onBack={closeList} onOpen={openRow} onRemove={removeRow} onAsk={(q) => (closeList(), void send(q))} />
+        <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onBack={closeList} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => (closeList(), void send(q))} />
       ) : (
         <>
           <div ref={log} role="log" aria-live="polite" aria-label={L.name} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4">

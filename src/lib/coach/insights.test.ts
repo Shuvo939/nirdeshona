@@ -15,7 +15,7 @@ describe("coach insights", () => {
   });
   it("spots rushing: fast and mostly wrong", () => {
     const r = insights(stats({ topics: [topic({ avgSec: 12, pct: 0.4 })] }), extras());
-    expect(r[0]).toMatchObject({ kind: "rushing", topic: "পদার্থ — গতি", sec: 12 });
+    expect(r[0]).toMatchObject({ kind: "rushing", topic: "পদার্থ: গতি", sec: 12 });
   });
   it("flags guessing on true/false and the weakest other type", () => {
     const x = extras({ byType: [{ key: "true_false", answered: 20, pct: 0.55 }, { key: "fill_blank", answered: 12, pct: 0.4 }, { key: "mcq_single", answered: 30, pct: 0.8 }] });

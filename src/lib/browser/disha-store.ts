@@ -1,9 +1,9 @@
 /*
  * Conversations with Disha in this browser: signed in, the last ones per account; a guest has one, for
- * this tab. A member's are also kept in the account (/api/help/chats) once something new is asked in them,
- * so another device has them too; photos never leave this device's copy.
+ * this tab. A member's are also kept in the account (/api/help/chats), after an answer and, for those that
+ * didn't get there (offline, or older than that), when Disha is opened next; another device has them too; photos never leave this device's copy.
  */
-import type { TutorMode } from "@/lib/ict/tutor-rules";
+import { MODES, type TutorMode } from "@/lib/ict/tutor-rules";
 
 import type { ChatSubject } from "@/lib/help/chat-subject";
 
@@ -17,7 +17,7 @@ export type DishaMsg =
   | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; /** What an answer like this takes. */ cost?: number; said?: 1 | -1; reported?: boolean };
 
 /** `at`: the version the account has; without it the conversation is on this device only. */
-export type DishaChatExtra = { at?: string; subject?: ChatSubject };
+export type DishaChatExtra = { at?: string; /** Something was added that the account doesn't have yet. */ dirty?: boolean; subject?: ChatSubject };
 export type DishaChat = StoredChat<DishaMsg, DishaChatExtra>;
 export type ChatRow = { id: string; title: string; subject: ChatSubject; at: string };
 
@@ -91,6 +91,8 @@ const isUuid = (id: string) => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.
 export const newDishaId = () => crypto.randomUUID();
 export const keepableId = (id: string) => (isUuid(id) ? id : newDishaId());
 
+/** The account lacks something of this one. */
+const waits = (c: DishaChat) => (!c.extra?.at || !!c.extra.dirty) && c.msgs.some((m) => m.from === "agent" && !m.error);
 let line: Promise<unknown> = Promise.resolve();
 /**
  * Keeps this conversation in the account, one after the other. Written on another device meanwhile: this
@@ -100,8 +102,8 @@ let line: Promise<unknown> = Promise.resolve();
 export function syncChat(userId: string, id: string, onMoved: (to: string) => void): Promise<void> {
   const run = async () => {
     const c = readChats(userId).find((x) => x.id === id);
-    if (!c || !isUuid(id)) return;
-    const msgs = c.msgs.map((m) => (m.from === "user" ? { ...m, pic: undefined, photo: m.pic || m.photo ? true : undefined } : m));
+    if (!c || !isUuid(id) || !waits(c)) return;
+    const msgs = c.msgs.slice(-40).map((m) => (m.from === "user" ? { ...m, mode: m.mode && MODES.includes(m.mode) ? m.mode : undefined, pic: undefined, photo: m.pic || m.photo ? true : undefined } : m));
     const put = (as: string, base?: string) =>
       fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: as, title: c.title || "…", subject: c.extra?.subject ?? "other", msgs, base }) }).catch(() => null);
     let as = id;
@@ -112,12 +114,26 @@ export function syncChat(userId: string, id: string, onMoved: (to: string) => vo
     }
     const at = r?.ok ? ((await r.json().catch(() => null)) as { at?: string } | null)?.at : undefined;
     if (!at) return;
-    writeChats(userId, readChats(userId).map((x) => (x.id === id ? { ...x, id: as, extra: { ...x.extra, at } } : x)));
+    // Written in again while this was on its way: that part still has to go.
+    writeChats(userId, readChats(userId).map((x) => (x.id === id ? { ...x, id: as, extra: { ...x.extra, at, dirty: x.updatedAt > c.updatedAt } } : x)));
     if (as !== id) onMoved(as);
   };
   const next = line.then(run, run);
   line = next.catch(() => {});
   return next;
+}
+
+/** Sends what the account doesn't have yet. No request when nothing waits. */
+export async function syncWaiting(userId: string, onMoved: (from: string, to: string) => void): Promise<void> {
+  for (const { id } of readChats(userId).filter(waits)) {
+    // One from an older version of the site gets an id the account can keep it under.
+    const as = keepableId(id);
+    if (as !== id) {
+      writeChats(userId, readChats(userId).map((c) => (c.id === id ? { ...c, id: as } : c)));
+      onMoved(id, as);
+    }
+    await syncChat(userId, as, (to) => onMoved(as, to)).catch(() => {});
+  }
 }
 
 /** The account's list; null when it can't be had now. */
@@ -145,16 +161,16 @@ export async function accountChat(userId: string, id: string): Promise<DishaChat
 export const trashAccountChat = (id: string) => fetch(`${API}?id=${id}`, { method: "DELETE" }).then((r) => r.ok).catch(() => false);
 
 /** What is on this device and in the account as one list, newest first. A kept one the account no longer has was deleted elsewhere. */
-export function mergeChats(here: DishaChat[], account: ChatRow[]): { rows: (Omit<ChatRow, "at"> & { at: number; here: boolean; fresh: boolean })[]; gone: string[] } {
+export function mergeChats(here: DishaChat[], account: ChatRow[]): { rows: (Omit<ChatRow, "at"> & { at: number; /** On this device only. */ here: boolean; /** The account doesn't have all of it. */ waiting: boolean; fresh: boolean })[]; gone: string[] } {
   const known = new Map(account.map((r) => [r.id, r]));
   const local = new Map(here.map((c) => [c.id, c]));
   const gone = here.filter((c) => c.extra?.at && !known.has(c.id)).map((c) => c.id);
   const rows = [
     ...account.map((r) => {
       const c = local.get(r.id);
-      return { id: r.id, title: r.title, subject: r.subject, at: Date.parse(r.at), here: false, fresh: !!c && c.extra?.at === r.at };
+      return { id: r.id, title: r.title, subject: r.subject, at: Date.parse(r.at), here: false, waiting: !!c && waits(c) && !!c.extra?.at, fresh: !!c && (c.extra?.at === r.at || !!c.extra?.dirty) };
     }),
-    ...here.filter((c) => !known.has(c.id) && !c.extra?.at).map((c) => ({ id: c.id, title: c.title, subject: c.extra?.subject ?? ("other" as const), at: c.updatedAt, here: true, fresh: true })),
+    ...here.filter((c) => !known.has(c.id) && !c.extra?.at).map((c) => ({ id: c.id, title: c.title, subject: c.extra?.subject ?? ("other" as const), at: c.updatedAt, here: true, waiting: waits(c), fresh: true })),
   ];
   return { rows: rows.sort((a, b) => b.at - a.at), gone };
 }
