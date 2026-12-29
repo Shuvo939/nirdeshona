@@ -73,6 +73,8 @@ export function findTools<T extends Findable>(query: string, items: T[], max = 2
         if (best) score += best;
         else missed++;
       }
+      // "PDF থেকে ছবি" and "ছবি থেকে PDF" have the same words: the order in which they are said tells them apart.
+      if (all.length > 2 && [name, words].some((w) => ` ${w.join(" ")} `.includes(` ${all.join(" ")} `))) score += 2;
       return { item, at, score, missed };
     })
     .filter((x) => x.score > 0 && x.missed <= (qs.length > 2 ? Math.floor(qs.length / 3) : 0))

@@ -382,14 +382,14 @@ export const KB: KbEntry[] = [
   },
   {
     id: "tools",
-    keys: ["টুল", "জিপিএ", "সিজিপিএ", "সিভি", "বায়োডাটা", "ছবি ছোট", "পাসপোর্ট ছবি", "ছবির পটভূমি", "সিগনেচার", "টাইপিং", "শব্দ গণনা", "স্টপওয়াচ", "tool", "tools", "gpa", "cgpa", "cv", "resume", "biodata", "photo resize", "passport photo", "photo background", "heic", "signature", "typing", "word counter", "timer"],
+    keys: ["টুল", "জিপিএ", "সিজিপিএ", "সিভি", "বায়োডাটা", "ছবি ছোট", "পাসপোর্ট ছবি", "ছবির পটভূমি", "পিডিএফ জোড়া", "পিডিএফ ছোট", "সিগনেচার", "টাইপিং", "শব্দ গণনা", "স্টপওয়াচ", "tool", "tools", "gpa", "cgpa", "cv", "resume", "biodata", "photo resize", "passport photo", "pdf merge", "pdf compress", "photo background", "heic", "signature", "typing", "word counter", "timer"],
     bn: {
       q: "কী কী ফ্রি টুল আছে?",
-      a: "[টুলস](/tools)-এ সব ফ্রি, লগইনও লাগে না:\n\n- [জিপিএ ক্যালকুলেটর](/tools/results/gpa) · [সিজিপিএ ক্যালকুলেটর](/tools/results/cgpa)\n- [সিভি মেকার](/tools/cv/make) · [চিঠি/দরখাস্ত](/tools/letters/write)\n- [ছবির মাপ ও KB](/tools/photo/resize) · [পাসপোর্ট ছবি](/tools/photo/passport) · [পটভূমি বদলানো](/tools/photo/background) · [স্বাক্ষর](/tools/photo/signature)\n- [টাইপিং অনুশীলন](/tools/daily/typing) · [শব্দ গণনা](/tools/text/count) · [স্টপওয়াচ ও টাইমার](/tools/daily/timer)",
+      a: "[টুলস](/tools)-এ সব ফ্রি, লগইনও লাগে না:\n\n- [জিপিএ ক্যালকুলেটর](/tools/results/gpa) · [সিজিপিএ ক্যালকুলেটর](/tools/results/cgpa)\n- [সিভি মেকার](/tools/cv/make) · [চিঠি/দরখাস্ত](/tools/letters/write)\n- [ছবির মাপ ও KB](/tools/photo/resize) · [পাসপোর্ট ছবি](/tools/photo/passport) · [পটভূমি বদলানো](/tools/photo/background) · [স্বাক্ষর](/tools/photo/signature)\n- PDF: [জোড়া](/tools/pdf/join) · [ভাগ](/tools/pdf/split) · [ছোট করা](/tools/pdf/compress) · [ছবি থেকে PDF](/tools/pdf/images-to-pdf) · [পাসওয়ার্ড](/tools/pdf/lock)\n- [টাইপিং অনুশীলন](/tools/daily/typing) · [শব্দ গণনা](/tools/text/count) · [স্টপওয়াচ ও টাইমার](/tools/daily/timer)",
     },
     en: {
       q: "What free tools are there?",
-      a: "All free in [Tools](/tools), no login needed:\n\n- [GPA calculator](/tools/results/gpa) · [CGPA calculator](/tools/results/cgpa)\n- [CV maker](/tools/cv/make) · [Letter / application writer](/tools/letters/write)\n- [Photo size and KB](/tools/photo/resize) · [Passport photo](/tools/photo/passport) · [Change the background](/tools/photo/background) · [Signature](/tools/photo/signature)\n- [Typing practice](/tools/daily/typing) · [Word counter](/tools/text/count) · [Stopwatch & timer](/tools/daily/timer)",
+      a: "All free in [Tools](/tools), no login needed:\n\n- [GPA calculator](/tools/results/gpa) · [CGPA calculator](/tools/results/cgpa)\n- [CV maker](/tools/cv/make) · [Letter / application writer](/tools/letters/write)\n- [Photo size and KB](/tools/photo/resize) · [Passport photo](/tools/photo/passport) · [Change the background](/tools/photo/background) · [Signature](/tools/photo/signature)\n- PDF: [Join](/tools/pdf/join) · [Split](/tools/pdf/split) · [Make smaller](/tools/pdf/compress) · [Images to PDF](/tools/pdf/images-to-pdf) · [Password](/tools/pdf/lock)\n- [Typing practice](/tools/daily/typing) · [Word counter](/tools/text/count) · [Stopwatch & timer](/tools/daily/timer)",
     },
   },
   {

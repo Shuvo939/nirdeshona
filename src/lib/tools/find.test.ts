@@ -21,6 +21,12 @@ describe("finding a tool", () => {
     ["পাসপোর্ট সাইজের ছবি", "photo/passport"],
     ["সাক্ষর", "photo/signature"],
     ["signatre", "photo/signature"],
+    ["pdf choto", "pdf/compress"],
+    ["পিডিএফ জোড়া", "pdf/join"],
+    ["pdf merge", "pdf/join"],
+    ["pdf password", "pdf/lock"],
+    ["ছবি থেকে পিডিএফ", "pdf/images-to-pdf"],
+    ["পিডিএফ থেকে ছবি", "pdf/to-images"],
     ["সিভি", "cv/make"],
     ["biodata", "cv/biodata"],
     ["রিজুমে", "cv/make"],
@@ -60,6 +66,7 @@ describe("the studios", () => {
   });
   it("every old address leads somewhere, and old favourites are kept", () => {
     for (const s of TOOL_SLUGS) expect(TASK_IDS, s).toContain(MOVED[s]);
+    expect(MOVED["image-to-pdf"]).toBe("pdf/images-to-pdf");
     expect(MOVED["photo-resizer"]).toBe("photo/resize");
     expect([currentId("cv-maker"), currentId("calc/land"), currentId("gone"), currentId("constructor")]).toEqual(["cv/make", "calc/land", null, null]);
   });

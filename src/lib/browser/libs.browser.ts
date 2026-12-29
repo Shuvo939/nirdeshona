@@ -1,5 +1,7 @@
 /* The real loaders, used in browser builds (see libs.ts and next.config.ts). */
 export const loadJsPdf = () => import("jspdf");
+/** Joining, changing, locking and unlocking PDFs (MIT). */
+export const loadPdfLib = () => import("@cantoo/pdf-lib");
 export const loadHtmlToImage = () => import("html-to-image");
 /** KaTeX for maths in questions, with its stylesheet; loaded only when a page has a formula. */
 export const loadKatex = async () => {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { cvText } from "@/lib/i18n/cv-studio";
 import type { Dict } from "@/lib/i18n/dict";
+import { pdfText } from "@/lib/i18n/pdf-studio";
 import { photoText } from "@/lib/i18n/photo-studio";
 import type { ToolSlug } from "@/lib/tools/slugs";
 
@@ -12,9 +13,9 @@ import { BanglaDate } from "./bangla-date";
 import { BoardGpa } from "./board-gpa";
 import { CgpaCalculator } from "./cgpa";
 import { CvStudio } from "./cv/cv-studio";
-import { ImageToPdf } from "./image-to-pdf";
 import { LandConverter } from "./land-converter";
 import { LetterMaker } from "./letter-maker";
+import { PdfStudio, type PdfJob } from "./pdf/pdf-studio";
 import { PercentCalculator } from "./percent-calculator";
 import { ManyPhotos } from "./photo/many-photos";
 import { PhotoStudio } from "./photo/photo-studio";
@@ -43,7 +44,7 @@ const RENDER: Record<ToolSlug, Render> = {
   "taka-in-words": (l, t) => <AmountWords locale={l} t={t} />,
   "land-converter": (l, t) => <LandConverter locale={l} t={t} />,
   "qr-code-generator": (l, t) => <QrGenerator locale={l} t={t} />,
-  "image-to-pdf": (l, t) => <ImageToPdf locale={l} t={t} />,
+  "image-to-pdf": (l, _, start) => <PdfStudio job={(start ?? "join") as PdfJob} locale={l} T={pdfText(l)} key={start} />,
   "percentage-calculator": (l, t) => <PercentCalculator locale={l} t={t} />,
   "bangla-date": (l, t) => <BanglaDate locale={l} t={t} />,
 };

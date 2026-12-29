@@ -9,8 +9,9 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 1 | Structure and home (`tools-home`): `/tools/<studio>/<task>`, the shared header, own sidebar, a home that takes a sentence or a file, 301s, saved work and favourites carried over | live (#464); a studio not rebuilt yet opens the old tool |
 | 2a | CV Studio (`cv-studio`): CV, marriage biodata, cover letter; 12 + 3 + 3 templates, live A4 pages, PDF, Word, versions, advice | live (#465) |
 | 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | live (#466) |
-| 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | built, `photo-studio` |
-| 4 | PDF Studio | to do |
+| 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | live (#467) |
+| 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | built, `pdf-studio` |
+| 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | to do |
 | 5 | Letters, then the application pack | to do |
 | 6 | Results | to do |
 | 7 | Text Studio | to do |
@@ -101,6 +102,17 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 **Where we are behind:** backgrounds of things that aren't people, a background that touches the person, many backgrounds at once, enlarging a small photo. From their pages and reviews, not from trying them.
 
 **Checked:** six public-domain portraits (hijab, long hair, suit); a real HEIC photo; a 20-megapixel, 6.9 MB photo enlarged from a smaller one (a real 10 MB phone photo is still to be tried); at a quarter of this PC's speed that photo opened in 6 s and its background was gone after 17 s; saved files opened again and measured; the sheet's PDF drawn and looked at. **Not checked:** a real cheap phone, an iPhone, Safari, paper out of a real printer, a screen reader.
+
+**Phase 4a: PDF Studio** (`lib/tools/pdf/` the pages and sums, `lib/browser/pdf-desk.ts` the files, `components/tools/pdf/` the screen)
+- **One desk for all jobs.** Every address opens the same pages with another setting ready, so a joined file can be numbered and locked without starting over. Nothing is written before Save, so every step can be taken back.
+- One library, `@cantoo/pdf-lib` (MIT, a kept-up copy of pdf-lib with passwords), loaded in the browser only when a file is opened; pdf.js draws the pages. MuPDF was better at some things but its licence (AGPL) doesn't fit.
+- **Under a size:** only the photos inside get smaller, so words stay words. Four of the photos tell which of six steps will fit, so not all are tried. Turning whole pages into photos is a choice of its own, off at first, because their words can't be copied afterwards. Print colours (CMYK), masks and black-and-white fax pictures are left alone.
+- **Password:** AES-256, Bangla letters too. A file whose owner has forbidden changes is not opened up without a password. A locked file isn't kept on the device for later; others are, for a day, up to 60 MB together.
+- Page numbers and watermarks are drawn by the browser and put in as pictures, because PDF writers don't join Bangla letters. They can't be copied as text.
+- One whole file with its pages in place keeps its bookmarks and form fields. Joined or rearranged, those are lost.
+- The old address `/tools/image-to-pdf` goes to `/tools/pdf/images-to-pdf`.
+
+**Checked (4a):** 100 pages with 97 photos brought under 5 MB, a 24.7 MB scan brought under 2 MB (39 s at a quarter of this PC's speed, opened in 2 s), and its Bangla text still copied out rightly; a file locked with a Bangla password refused by two other readers without it; saved files opened again and counted. **Not checked:** Adobe Reader, a real cheap phone, Safari, a scan from a real scanner.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.
