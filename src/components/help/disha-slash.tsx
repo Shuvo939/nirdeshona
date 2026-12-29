@@ -73,7 +73,7 @@ export default function DishaSlash({ locale, query, box, modes, onMode, onDesk, 
 
   return (
     <div className="animate-menu-in mb-2 overflow-hidden rounded-3xl border border-border bg-card" data-disha-slash>
-      <ul ref={list} id="disha-slash" role="listbox" aria-label={T.slash.title} className="nd-scroll-thin max-h-[min(22rem,45dvh)] overflow-y-auto p-1.5">
+      <ul ref={list} id="disha-slash" role="listbox" aria-label={T.slash.title} className="nd-scroll-thin max-h-[min(22rem,45dvh)] sm:max-h-[min(15rem,30dvh)] overflow-y-auto p-1.5">
         {rows.map((r, n) => (
           <li key={r.key} role="presentation">
             {!query.trim() && rows[n - 1]?.group !== r.group && <p className="px-3 pb-1 pt-2.5 text-xs font-semibold text-muted-foreground">{T.slash.groups[r.group]}</p>}

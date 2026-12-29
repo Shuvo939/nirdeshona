@@ -87,6 +87,18 @@ function placeOf(path: string): "ictLesson" | "ict" | "read" | "site" {
   return "site";
 }
 
+/** A small round button with something to ask. */
+const chip = "min-h-11 rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
+
+/** What can be done with the photo in the box, one press each. */
+function ActChips({ acts, onPick }: { acts: Partial<Record<TutorMode, string>>; onPick: (m: TutorMode) => void }) {
+  return (Object.entries(acts) as [TutorMode, string][]).map(([m, label]) => (
+    <button key={m} type="button" onClick={() => onPick(m)} className={chip}>
+      {label}
+    </button>
+  ));
+}
+
 /**
  * Disha, the site's one assistant (POST /api/help/agent): help with the site and one's own account, a
  * study teacher with photos, code and ways of helping, or a chat. The same conversation continues in
@@ -365,6 +377,8 @@ export function DishaChat({
     void send(mine.text, msgs.slice(0, -2), mine.mode, { pay: m.offer.credits, upTo: always ? Math.max(5, m.offer.credits) : undefined, photo: had?.photo ?? null, ctx: had?.ctx ?? null });
   };
 
+  /** Sends what is written as this job (the buttons above the box). */
+  const sendAs = (m: TutorMode) => void send(text, undefined, m);
   /** The last question again, understood as they say. */
   const redo = (m: TutorMode) => {
     const mine = msgs.at(-2);
@@ -480,7 +494,6 @@ export function DishaChat({
   const start = useStarters(status !== "loading" && msgs.length === 0, path, locale, userId, fixed);
   const ph = chosen ? T.ph[chosen] : W.ph;
   const iconBtn = "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
-  const chip = "min-h-11 rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
 
   return (
     <div
@@ -728,11 +741,7 @@ export function DishaChat({
             {(acts || pdf) && (
               <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={T.acts.label} data-disha-acts>
                 {acts
-                  ? (Object.entries(acts) as [TutorMode, string][]).map(([m, label]) => (
-                      <button key={m} type="button" onClick={() => void send(text, undefined, m)} className={chip}>
-                        {label}
-                      </button>
-                    ))
+                  ? <ActChips acts={acts} onPick={sendAs} />
                   : (["talk", "compress", "split", "to-images"] as const).map((k) => (
                       <button key={k} type="button" onClick={() => withPdf(k)} className={chip}>
                         {T.acts.pdf[k]}
