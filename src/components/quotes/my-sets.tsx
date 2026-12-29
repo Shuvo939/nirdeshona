@@ -58,7 +58,7 @@ export function SetLinks({ locale, labels: L }: { locale: Locale; labels: QuoteL
   );
 }
 
-const tile = "flex min-h-20 items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-soft transition hover:border-foreground/25";
+const tile = "flex min-h-20 min-w-0 items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-soft transition hover:border-foreground/25";
 
 /** On the collections page: every folder, and a box to make one. */
 export function SetTiles({ locale, labels: L }: { locale: Locale; labels: QuoteLabels }) {
@@ -79,28 +79,28 @@ export function SetTiles({ locale, labels: L }: { locale: Locale; labels: QuoteL
   }
   return (
     <section aria-label={L.sets.mine} data-set-tiles>
-      <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:gap-3">
+      <ul className="grid grid-cols-2 gap-2 sm:gap-3">
         {sets === null
           ? Array.from({ length: 2 }, (_, i) => <li key={i} aria-hidden className={cn(tile, "animate-pulse")} />)
           : sets.map((s) => (
               <li key={s.id}>
-                <Link href={href(locale, `/quotes/collections/${s.id}`)} className={tile}>
+                <Link href={href(locale, `/quotes/collections/${s.id}`)} className={cn(tile, "h-full max-sm:flex-col max-sm:items-start")}>
                   <span className="tint-violet grid size-11 shrink-0 place-items-center rounded-xl">
                     <FolderOpen className="size-5" />
                   </span>
-                  <span className="min-w-0">
+                  <span className="w-full min-w-0">
                     <span className="block truncate font-semibold">{s.name}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      {L.count.replace("{n}", formatNumber(s.n, locale))}
+                      {(s.n === 1 ? L.countOne : L.count).replace("{n}", formatNumber(s.n, locale))}
                       {s.isPublic && <Globe className="size-3.5" aria-label={L.sets.public} />}
                     </span>
                   </span>
                 </Link>
               </li>
             ))}
-        <li>
+        <li className={cn(name !== null && "max-sm:col-span-2")}>
           {name === null ? (
-            <button type="button" onClick={() => setName("")} className={cn(tile, "w-full border-dashed shadow-none")}>
+            <button type="button" onClick={() => setName("")} className={cn(tile, "h-full w-full max-sm:flex-col max-sm:items-start")}>
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.05]">
                 <FolderPlus className="size-5" />
               </span>

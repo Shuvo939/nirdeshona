@@ -49,7 +49,7 @@ export function AuthorList({ locale, authors, labels: L }: { locale: Locale; aut
                   <AuthorFace name={a.author} photo={a.photo} />
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{a.author}</span>
-                    <span className="block text-xs text-muted-foreground">{L.count.replace("{n}", formatNumber(a.n, locale))}</span>
+                    <span className="block text-xs text-muted-foreground">{(a.n === 1 ? L.countOne : L.count).replace("{n}", formatNumber(a.n, locale))}</span>
                   </span>
                 </Link>
               </li>

@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import { dhakaToday, pickDay } from "@/lib/quotes/days";
+import { wordsClass } from "@/lib/quotes/look";
 import { href } from "@/lib/utils";
 
 import { QuoteActions } from "./quote-card";
@@ -32,7 +33,7 @@ export function DailyCard({ locale, days, title, not }: { locale: Locale; days: 
         {title}
       </Link>
       <Link href={quoteHref(locale, q)} className="mt-2 block">
-        <span lang={q.locale} className="line-clamp-6 font-display text-lg leading-relaxed">
+        <span lang={q.locale} className="line-clamp-6 font-quote text-lg leading-relaxed">
           “{q.text}”
         </span>
         <span className="mt-2 block text-sm text-white/75">{q.author}</span>
@@ -68,7 +69,6 @@ export function DailyQuote({ locale, days, labels }: { locale: Locale; days: { d
     }
   }
 
-  const long = q.text.length > 220;
   return (
     <section className="hero-pattern relative overflow-hidden rounded-3xl p-5 text-white shadow-soft sm:p-10">
       <Quote className="pointer-events-none absolute -right-4 -top-6 size-44 text-white/[0.05] sm:size-60" aria-hidden />
@@ -81,7 +81,7 @@ export function DailyQuote({ locale, days, labels }: { locale: Locale; days: { d
         </button>
       </div>
       <Link href={quoteHref(locale, q)} className="relative mt-6 block">
-        <blockquote lang={q.locale} className={long ? "whitespace-pre-line font-display text-xl leading-[1.7] sm:text-2xl sm:leading-[1.7]" : "whitespace-pre-line font-display text-2xl leading-[1.6] sm:text-[2.1rem] sm:leading-[1.55]"}>
+        <blockquote lang={q.locale} className={wordsClass(q.text, "page")}>
           “{q.text}”
         </blockquote>
       </Link>

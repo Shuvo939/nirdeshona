@@ -154,6 +154,7 @@
   --color-rx-face: var(--rx-face-text);
   --font-sans: "ND Digits", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Bold sans headings, like web.nirdeshona.com. */
+  --font-quote: "ND Quote", "Hind Siliguri", Georgia, serif;
   --font-display: "ND Digits", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Corners 30% tighter than before at every size (Dec 2026). */
   --radius-xs: 0.0875rem;
@@ -1105,8 +1106,8 @@ html[data-motion="reduce"] *::after {
   .nd-panel { margin-inline: -1rem; border-radius: 0 !important; }
   /* Feed-style pages (CommunityFrame, SideFrame: the community, the blog, the members' home): every
      card of the page runs edge to edge, like a social feed; a card inside a card, a round button and
-     anything in a sideways scroller or a row keep their shape. */
-  .feed-canvas :is(article, section, figure, details, form, div, a, header, li, nav):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky, .rounded-full, .inline-flex):not(:is(.bg-card, .hero-pattern, .overflow-x-auto, .nd-rail, [role="dialog"], .inline-flex) *) { margin-inline: -1rem; border-radius: 0 !important; }
+     anything in a sideways scroller, a row or a grid of columns keep their shape. */
+  .feed-canvas :is(article, section, figure, details, form, div, a, header, li, nav):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky, .rounded-full, .inline-flex):not(:is(.bg-card, .hero-pattern, .overflow-x-auto, .nd-rail, .grid-cols-2, .grid-cols-3, .grid-cols-4, [role="dialog"], .inline-flex) *) { margin-inline: -1rem; border-radius: 0 !important; }
   /* Every other main-site page (site, social, dashboard, help layouts): every top-level card in the
      page's px-4/px-3 column runs edge to edge too, so no page mixes full-width and inset cards.
      Cards side by side (a fixed-column grid, a row, a sideways scroller), cards inside a padded box
@@ -1403,6 +1404,24 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 .pdf-text ::selection { background: rgb(0 90 255 / 0.28); color: transparent; }
 .pdf-text br::selection { background: transparent; }
 .pdf-text .pdf-mark { background: rgb(255 208 0 / 0.42); border-radius: 2px; }
+
+/* Quotes (lib/quotes/look.ts). Their words in Tiro Bangla (OFL), preloaded by the quotes' layout. "optional": a
+   phone that has it late reads this visit in the site's font; the words never change under the eye. */
+@font-face {
+  font-family: "ND Quote"; font-display: optional; src: url("/fonts/quote-tiro-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "ND Quote"; font-display: optional; src: url("/fonts/quote-tiro-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2010-2027, U+2030-2033;
+}
+/* The calm grounds of the cards, by topic. */
+.bg-card.q-paper { background: linear-gradient(170deg, #fffdf7, #fbf3e1); border-color: #f1e6cd; }
+.bg-card.q-bloom { background: linear-gradient(170deg, #fffafa, #fbecec); border-color: #f5dfdf; }
+.bg-card.q-leaf { background: linear-gradient(170deg, #fafdfc, #e8f3f0); border-color: #d9eae5; }
+.dark .bg-card.q-paper { background: linear-gradient(170deg, #1d1a14, #17140e); border-color: #2d281d; }
+.dark .bg-card.q-bloom { background: linear-gradient(170deg, #1f1717, #181112); border-color: #302323; }
+.dark .bg-card.q-leaf { background: linear-gradient(170deg, #141c1a, #0f1614); border-color: #212e2a; }
 
 /* Something that already lies on a card (or the white page header) is outlined, never lifted: a shadow on
    white looks like a smudge. One rule for the whole site, so components keep writing `shadow-soft`.

@@ -32,7 +32,7 @@ export function SocialTabs({ locale, labels, name, space = "community" }: { loca
             href={href(locale, t.href)}
             aria-current={on ? "page" : undefined}
             title={labels[t.key]}
-            className={cn("group relative flex w-[5.5rem] items-center justify-center xl:w-28", on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+            className={cn("group relative flex w-14 items-center justify-center lg:w-[5.5rem] xl:w-28", on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
           >
             <span className={cn("flex h-11 w-full items-center justify-center gap-2 rounded-xl transition", !on && "group-hover:bg-foreground/[0.05]")}>
               <Ico className="size-[22px]" strokeWidth={on ? 2.3 : 1.9} />

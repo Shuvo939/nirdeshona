@@ -53,8 +53,11 @@ export function QuotesExplorer({
   authors,
   of,
   labels,
+  lead,
 }: {
   locale: Locale;
+  /** Stands above the list while nothing is searched or chosen: today's quote. */
+  lead?: ReactNode;
   /** The home starts with the day's mix, the other lists with the most used. */
   home?: boolean;
   /** The seed the server mixed the first batch with. */
@@ -89,6 +92,13 @@ export function QuotesExplorer({
   const [full, setFull] = useState<FullStart | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  // The chosen topic is in sight, wherever it stands in the row.
+  useEffect(() => {
+    const r = row.current;
+    const on = r?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (r && on) r.scrollTo({ left: Math.max(0, on.offsetLeft - r.offsetLeft - 56) });
+  }, [f.cat, seeking]);
 
   const paramsFor = useCallback(
     (next: Filters) => {
@@ -274,12 +284,12 @@ export function QuotesExplorer({
             </div>
           ) : (
             <>
-              <div className="no-scrollbar -ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto pl-4 pr-3 [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]">
-                <button type="button" onClick={() => apply({ cat: null }, { scroll: true })} className={chip(!f.cat)}>
+              <div ref={row} className="no-scrollbar -ml-4 flex min-w-0 flex-1 gap-2 overflow-x-auto pl-4 pr-3 [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]">
+                <button type="button" aria-pressed={!f.cat} onClick={() => apply({ cat: null }, { scroll: true })} className={chip(!f.cat)}>
                   {labels.all}
                 </button>
                 {(of ? [] : topics).map((t) => (
-                  <button key={t.slug} type="button" onClick={() => apply({ cat: f.cat === t.slug ? null : t.slug }, { scroll: true })} className={chip(f.cat === t.slug)}>
+                  <button key={t.slug} type="button" aria-pressed={f.cat === t.slug} onClick={() => apply({ cat: f.cat === t.slug ? null : t.slug }, { scroll: true })} className={chip(f.cat === t.slug)}>
                     {t.name}
                   </button>
                 ))}
@@ -335,7 +345,7 @@ export function QuotesExplorer({
         {/* Computers: the search, then the order and the language. */}
         <div className="hidden lg:block">
           <div className="relative">{field}</div>
-          <div className="mt-4 flex items-center justify-between gap-2">
+          <div className="mt-4 flex items-center gap-2">
             <div role="tablist" className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1">
               {sorts.map(({ key, Icon }) => (
                 <button
@@ -352,7 +362,7 @@ export function QuotesExplorer({
             </div>
             {/* Both languages, the page's own first; one tap keeps only one. */}
             <div role="group" aria-label={labels.language} className="inline-flex shrink-0 gap-1 rounded-full bg-foreground/[0.05] p-1"><Languages at={f.lang} onPick={(lang) => apply({ lang })} all={labels.all} className="h-9 px-3" /></div>
-            <button type="button" disabled={!items.length} onClick={openFull} aria-label={labels.full.title} title={labels.full.title} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
+            <button type="button" disabled={!items.length} onClick={openFull} aria-label={labels.full.title} title={labels.full.title} className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground transition hover:text-foreground disabled:opacity-40">
               <Maximize2 className="size-[18px]" />
             </button>
           </div>
@@ -361,7 +371,7 @@ export function QuotesExplorer({
 
 
         {filtered && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <div className={cn("my-2 flex flex-wrap items-center gap-2 text-sm lg:mt-4", !(authorName || f.tag || f.q) && "max-lg:hidden")}>
             <span className="text-muted-foreground">{labels.filteredBy}</span>
             {topicName && <Pill onClear={() => apply({ cat: null })} label={topicName} clear={labels.clear} />}
             {authorName && <Pill onClear={() => apply({ author: null })} label={authorName} clear={labels.clear} />}
@@ -372,13 +382,14 @@ export function QuotesExplorer({
 
       </div>
 
+        {lead && <div className={cn("mt-2 sm:mt-4", filtered && "hidden")}>{lead}</div>}
         {/* Quotes */}
         {!settled && (
           <div aria-hidden className="member-only mt-3 sm:mt-4" data-quotes-wait>
             <QuoteBones />
           </div>
         )}
-        <div aria-busy={busy} className={cn(!settled && "guest-only", "mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
+        <div aria-busy={busy} className={cn(!settled && "guest-only", lead ? "mt-2" : "mt-1", "flex flex-col gap-2 sm:mt-4 sm:gap-4", busy && items.length > 0 && "opacity-60 transition-opacity")}>
           {items.map((q, i) => (
             <Fragment key={q.id}>
               <QuoteCard q={q} locale={locale} labels={labels} dark={i % 7 === 3} onTopic={(c) => apply({ cat: c }, { scroll: true })} />

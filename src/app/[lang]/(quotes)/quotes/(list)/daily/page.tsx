@@ -27,7 +27,7 @@ export default async function DailyPage({ params }: PageProps<"/[lang]/quotes/da
   const [near, past] = await Promise.all([dailyQuotes(lang).catch(() => []), dayArchive(lang).catch(() => [])]);
   const days = [...near, ...past.filter((p) => !near.some((n) => n.day === p.day))].sort((a, b) => b.day.localeCompare(a.day));
   return (
-    <QuotesFrame locale={lang} title={L.daily} text={L.day.text}>
+    <QuotesFrame locale={lang} title={L.daily} text={L.day.text} big>
       <div className="flex flex-col gap-2 sm:gap-4">
         <DailyHour locale={lang} labels={L} />
         <DayList locale={lang} days={days} labels={L} />

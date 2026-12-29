@@ -8,7 +8,7 @@ import { formatNumber, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { dailyQuotes } from "@/lib/quotes/daily";
 import { authorsByDay, browseQuotes, quoteAuthors } from "@/lib/quotes/queries";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 import { QuoteStateProvider } from "./quote-state";
 import { AuthorFace } from "./author-face";
@@ -35,7 +35,7 @@ const card = "rounded-2xl border border-border bg-card p-4 shadow-soft";
  * Every quotes page inside the community's frame: topics under the menu at the left; today's quote,
  * popular quotes and authors at the right. `big`: today's quote already stands in the middle.
  */
-export async function QuotesFrame({ locale, title, text, big, children }: { locale: Locale; title?: string; text?: string | null; big?: boolean; children: ReactNode }) {
+export async function QuotesFrame({ locale, title, text, big, slim, children }: { locale: Locale; title?: string; text?: string | null; big?: boolean; /** Phones: the tabs and chips already say where this is, so the first quote takes the place of the title. */ slim?: boolean; children: ReactNode }) {
   const t = getDict(locale);
   const L = t.quotes;
   const { reactionsTitle, all, noReactions, loadError, close, staff, reactions, chooseReaction } = t.community;
@@ -113,7 +113,7 @@ export async function QuotesFrame({ locale, title, text, big, children }: { loca
     <CommunityFrame locale={locale} space="quotes" left={left} right={right}>
       <QuoteStateProvider loginHref={href(locale, "/login")} names={names}>
         {title && (
-          <header className={`mb-2 sm:mb-4 ${card} sm:p-5`}>
+          <header className={cn("mb-2 sm:mb-4 sm:p-5", card, slim && "max-lg:sr-only")}>
             <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
             {text && <p className="mt-1 text-sm text-muted-foreground">{text}</p>}
           </header>

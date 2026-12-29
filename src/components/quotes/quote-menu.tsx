@@ -1,20 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
-import { toast } from "@/components/community/toast";
-import { Copy, Flag, FolderPlus, Link2, Maximize2, MoreHorizontal, Pause, SquarePen, ThumbsDown, Volume2 } from "@/components/icons";
+import { Flag, FolderPlus, Maximize2, MoreHorizontal, Pause, ThumbsDown, Volume2 } from "@/components/icons";
 import { openReport } from "@/components/report/report-dialog";
 import { Overlay } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/i18n/config";
-import { QUOTE_FOR_POST, quoteMarkdown } from "@/lib/quotes/embed";
 
-import { quoteHref, type QuoteLabels, type QuoteView } from "./quote-item";
+import type { QuoteLabels, QuoteView } from "./quote-item";
 import { useQuoteState } from "./quote-state";
+import { sheetRow } from "./share-sheet";
 import { SetPicker } from "./set-picker";
 import { quoteLess, quoteSignal } from "./signals";
 import { useListen } from "./use-listen";
@@ -23,7 +21,6 @@ import { useListen } from "./use-listen";
 export const QuoteStudio = dynamic(() => import("./studio/studio").then((m) => m.QuoteStudio), { ssr: false });
 const FullView = dynamic(() => import("./full-view").then((m) => m.FullView), { ssr: false });
 
-const row = "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition hover:bg-foreground/[0.05]";
 
 /** Everything else that can be done with a quote, behind one button. */
 export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteView; locale: Locale; labels: QuoteLabels; className: string; /** Already on the full screen. */ full?: boolean }) {
@@ -31,21 +28,11 @@ export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteV
   const { save, loginHref, setFewer } = useQuoteState();
   const [view, setView] = useState<null | "menu" | "sets" | "full">(null);
   const { can: canListen, speaking, speak, stop } = useListen(q.locale);
-  const router = useRouter();
   const close = () => setView(null);
   const guest = status === "ready" && !user;
 
-  async function copy(text: string, done: string) {
-    close();
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(done);
-    } catch {
-      /* clipboard blocked */
-    }
-  }
   const item = (icon: ReactNode, label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick} className={row}>
+    <button type="button" onClick={onClick} className={sheetRow}>
       {icon} {label}
     </button>
   );
@@ -65,16 +52,9 @@ export function QuoteMenu({ q, locale, labels: L, className, full }: { q: QuoteV
               close();
               openLogin(loginHref);
             })}
-            {item(<Copy className="size-5" />, L.copyText, () => (quoteSignal("copy", q), void copy(`“${q.text}” — ${q.author}`, L.copied)))}
-            {item(<Link2 className="size-5" />, L.copyLink, () => void copy(new URL(quoteHref(locale, q), window.location.origin).toString(), L.linkCopied))}
             {canListen && item(speaking ? <Pause className="size-5" /> : <Volume2 className="size-5" />, speaking ? L.stop : L.listen, () => (speaking ? stop() : speak(`${q.text} ${q.author}`)))}
             {!full && item(<Maximize2 className="size-5" />, L.full.title, () => setView("full"))}
-            {item(<SquarePen className="size-5" />, L.embed.write, () => {
-              close();
-              if (guest) return openLogin(loginHref);
-              sessionStorage.setItem(QUOTE_FOR_POST, quoteMarkdown(locale, q));
-              router.push(`/${locale}/community?post=1`);
-            })}
+            <hr className="my-1.5 border-border" />
             {!q.quiet && !full && item(<ThumbsDown className="size-5" />, L.less, () => {
               close();
               quoteLess(q, true);

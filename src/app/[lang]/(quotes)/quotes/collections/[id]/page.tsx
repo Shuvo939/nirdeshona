@@ -35,7 +35,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   if (!isLocale(lang) || !s) notFound();
   const t = getDict(lang);
   const L = t.quotes;
-  const count = L.count.replace("{n}", formatNumber(s.n, lang));
+  const count = (s.n === 1 ? L.countOne : L.count).replace("{n}", formatNumber(s.n, lang));
   const to = (p: number) => href(lang, `/quotes/collections/${s.id}${p > 1 ? `?page=${p}` : ""}`);
   return (
     <QuotesFrame locale={lang}>

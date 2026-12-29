@@ -70,7 +70,7 @@ export default async function AuthorPage({ params }: PageProps<"/[lang]/quotes/a
           {bio && <p className="mt-3 leading-relaxed">{bio}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <FollowAuthor slug={a.slug} locale={locale} followers={a.followers} labels={L} />
-            <span className="text-sm text-muted-foreground">{L.count.replace("{n}", formatNumber(a.quotes, locale))}</span>
+            <span className="text-sm text-muted-foreground">{(a.quotes === 1 ? L.countOne : L.count).replace("{n}", formatNumber(a.quotes, locale))}</span>
           </div>
           {a.photoUrl && a.photoCredit && <p className="mt-3 text-xs text-muted-foreground">{L.photo}: {a.photoCredit}</p>}
         </header>

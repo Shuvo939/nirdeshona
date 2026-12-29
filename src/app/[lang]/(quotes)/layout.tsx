@@ -1,3 +1,5 @@
+import { preload } from "react-dom";
+
 import { SiteTabBar } from "@/components/layout/header";
 import { TopStrip } from "@/components/layout/top-strip";
 import { SocialHeader } from "@/components/social/social-header";
@@ -7,6 +9,8 @@ import { isLocale } from "@/lib/i18n/config";
 export default async function QuotesLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
+  // The Latin file also holds the spaces and commas of the Bangla ones.
+  for (const f of locale === "bn" ? ["bengali", "latin"] : ["latin"]) preload(`/fonts/quote-tiro-${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <>
       <TopStrip locale={locale} />

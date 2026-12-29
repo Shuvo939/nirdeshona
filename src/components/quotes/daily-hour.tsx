@@ -47,9 +47,9 @@ export function DailyHour({ locale, labels: L }: { locale: Locale; labels: Quote
         <Bell className="size-5 text-muted-foreground" aria-hidden /> {L.day.ask}
       </h2>
       <p className="mt-0.5 text-sm text-muted-foreground">{L.day.askText}</p>
-      <div role="group" aria-label={L.day.ask} className="mt-3 flex flex-wrap gap-2">
+      <div role="group" aria-label={L.day.ask} className="mt-3 flex flex-wrap gap-1.5 min-[400px]:gap-2 sm:gap-1.5">
         {[null, ...QUOTE_HOURS].map((h) => (
-          <button key={h ?? "off"} type="button" aria-pressed={hour === h} onClick={() => void pick(h)} className={cn("h-10 rounded-full px-4 text-sm font-semibold transition", hour === h ? "bg-foreground text-background" : "bg-foreground/[0.05] hover:bg-foreground/10")}>
+          <button key={h ?? "off"} type="button" aria-pressed={hour === h} onClick={() => void pick(h)} className={cn("h-11 rounded-full px-4 text-sm sm:h-10 sm:px-3 font-semibold transition", hour === h ? "bg-foreground text-background" : "bg-foreground/[0.05] hover:bg-foreground/10")}>
             {h === null ? L.day.never : name(h)}
           </button>
         ))}

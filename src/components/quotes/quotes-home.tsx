@@ -6,8 +6,6 @@ import { getDict } from "@/lib/i18n/dict";
 import { dailyQuotes } from "@/lib/quotes/daily";
 import { browseQuotes, quoteAuthors, quoteTagNames } from "@/lib/quotes/queries";
 
-import { cn } from "@/lib/utils";
-
 import { QuotesFrame, quoteTopics } from "./quotes-frame";
 
 const PAGE = 12;
@@ -30,16 +28,14 @@ export async function QuotesHome({ locale, view, topic }: { locale: Locale; view
     quoteTagNames(locale).catch(() => []),
   ]);
   return (
-    <QuotesFrame locale={locale} big={daily.length > 0} title={topic?.name ?? (home ? undefined : L.allQuotes)} text={topic ? topic.text : L.space.tagline}>
+    <QuotesFrame locale={locale} big={daily.length > 0} slim title={topic?.name ?? (home ? undefined : L.allQuotes)} text={topic ? topic.text : L.space.tagline}>
       {home && <h1 className="sr-only">{L.space.name}</h1>}
       {first.length === 0 && !daily.length ? (
         <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />
       ) : (
-        // On phones the dark card starts right under the tabs.
-        <div className={cn("flex flex-col gap-2 sm:gap-4", daily.length > 0 && "max-sm:-mt-2")}>
-          {daily.length > 0 && <DailyQuote locale={locale} days={daily} labels={L} />}
-          <QuotesExplorer locale={locale} home={home} seed={seed} initial={first.slice(0, PAGE)} initialMore={first.length > PAGE} initialCat={topic?.slug ?? null} topics={topics} authors={authors} tags={tags} labels={L} />
-        </div>
+        <>
+          <QuotesExplorer lead={daily.length > 0 && <DailyQuote locale={locale} days={daily} labels={L} />} locale={locale} home={home} seed={seed} initial={first.slice(0, PAGE)} initialMore={first.length > PAGE} initialCat={topic?.slug ?? null} topics={topics} authors={authors} tags={tags} labels={L} />
+        </>
       )}
     </QuotesFrame>
   );

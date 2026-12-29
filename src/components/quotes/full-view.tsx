@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, Loader2, Pause, Volume2, X } from "@/components
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/i18n/config";
+import { wordsClass } from "@/lib/quotes/look";
 import { cn } from "@/lib/utils";
 
 import { QuoteActions } from "./quote-card";
@@ -99,7 +100,7 @@ export function FullView({ start, locale, labels: L, onClose }: { start: FullSta
             {/* Only the neighbours are drawn: a long session stays light. */}
             {Math.abs(i - at) < 3 && (
               <figure className="no-scrollbar max-h-full w-full max-w-3xl overflow-y-auto">
-                <blockquote lang={x.locale} className={cn("whitespace-pre-line font-display", x.text.length > 260 ? "text-xl leading-[1.75] sm:text-3xl sm:leading-[1.65]" : x.text.length > 110 ? "text-2xl leading-[1.65] sm:text-4xl sm:leading-[1.55]" : "text-3xl leading-[1.5] sm:text-5xl sm:leading-[1.45]")}>
+                <blockquote lang={x.locale} className={wordsClass(x.text, "full")}>
                   {x.text}
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
