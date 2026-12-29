@@ -8,7 +8,8 @@ import { chapterBySlug, CHAPTERS } from "@/lib/ict/content";
 import { ICT } from "@/lib/ict/kit";
 
 export const dynamicParams = false;
-export const revalidate = 3600;
+// As lessons: a page made just before staff changed who may open it heals by itself.
+export const revalidate = 300;
 export const generateStaticParams = () => LOCALES.flatMap((lang) => CHAPTERS.map((c) => ({ lang, chapter: c.slug })));
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapter]">): Promise<Metadata> {

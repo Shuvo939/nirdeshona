@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 
 import type { Kit } from "./kit";
+import type { KitSets, KitViews } from "./sets";
 
 /*
  * A course of the kit with its lessons. For the server only: it carries every lesson's text.
@@ -26,6 +27,10 @@ export type KitContent = {
   homeLabs: LabId[];
   labCount: number;
   challenges: number;
+  /** Practice sets, when the course has them. */
+  sets?: () => Promise<KitSets>;
+  /** How its own Pro parts are shown (components/course-kit/parts.tsx). */
+  views?: () => Promise<KitViews>;
 };
 
 export type Outline = { n: number; slug: string; title: string; /** Not written yet: shown as "coming". */ soon?: boolean; lessons: { slug: string; title: string; minutes: number; key: string; parts: LessonPart[] }[] }[];

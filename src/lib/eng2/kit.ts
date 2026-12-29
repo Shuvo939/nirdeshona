@@ -23,4 +23,6 @@ export const ENG2: KitContent = {
   homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab"],
   labCount: 11,
   challenges: 0,
+  sets: async () => (await import("./sets")).ENG2_SETS,
+  views: async () => (await import("@/components/eng2/views")).ENG2_VIEWS,
 };

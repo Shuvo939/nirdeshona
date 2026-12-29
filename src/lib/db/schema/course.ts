@@ -53,6 +53,8 @@ export const courses = pgTable(
     builtin: text().unique(),
     /** Built-in courses: which of its tools are Pro ("labs", "challenges", "playground", "tests", "tutor"). */
     proFeatures: jsonb().$type<string[]>().notNull().default([]),
+    /** Built-in courses with practice sets: how many of each item are free when its tests are Pro (lib/course-kit/access.ts). */
+    freeSets: smallint().notNull().default(2),
     publishedAt: timestamp({ withTimezone: true }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

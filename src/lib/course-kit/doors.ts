@@ -1,0 +1,51 @@
+/*
+ * Every entrance of every course of the kit, and who may come in. Shut unless said otherwise: a page, API or server action
+ * that isn't named here fails the tests (doors.test.ts), and an API that names itself "gate" but answers without asking the
+ * gate answers 500 (lib/course-kit/api.ts). New courses use the same rows; a course's page of a new kind needs one.
+ *
+ *   "all"   the same for everybody, or only the learner's own things: nothing Pro is in it, ever
+ *   "gate"  has something that can be Pro: asks lib/course-kit/access.ts, and what is shut isn't in the HTML or RSC either
+ */
+export type Door = "all" | "gate";
+
+/** Pages, by their place under the course's address. */
+export const PAGE_DOORS: Record<string, Door> = {
+  "": "all", // the course home: names of units and labs
+  "[chapter]": "gate", // written questions with their answers
+  "[chapter]/[lesson]": "gate",
+  "[chapter]/test": "gate", // questions from the unit's lessons
+  challenges: "all", // names and one line each
+  "challenges/[key]": "gate",
+  code: "gate",
+  "code/[id]": "gate",
+  lab: "all", // names of the labs
+  "lab/[lab]": "gate",
+  progress: "all", // the learner's own
+  studio: "all", // still being made
+  tests: "gate",
+  "tests/[set]": "gate",
+  "tests/[attemptId]": "all", // the learner's own paper; starting one is what is asked about (test POST)
+};
+
+/** APIs: /api/course/<kit>/… and HSC ICT's own older addresses (/api/ict/…), by the part after the course. */
+export const API_DOORS = {
+  "find GET": "all", // names and headings of lessons
+  "me GET": "all", // the learner's own, and which parts are Pro
+  "prefs POST": "all", // the learner's own settings
+  "progress POST": "gate",
+  "sets POST": "gate",
+  "terms GET": "gate",
+  "test POST": "gate",
+  "challenge POST": "gate",
+  "projects GET": "all", // the learner's own projects stay theirs when Pro ends
+  "projects POST": "gate",
+  "projects/[id] GET": "all",
+  "projects/[id] PATCH": "gate",
+  "projects/[id] DELETE": "all",
+} as const satisfies Record<string, Door>;
+export type ApiDoor = keyof typeof API_DOORS;
+
+/** Server actions made for the course pages, by file and name. */
+export const ACTION_DOORS: Record<string, Door> = {
+  "course-part.tsx loadProPart": "gate",
+};

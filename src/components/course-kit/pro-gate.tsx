@@ -3,7 +3,7 @@
 import { Lock, Sparkles } from "@/components/icons";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { loadProLesson } from "@/app/actions/ict-lesson";
+import { loadProPart } from "@/app/actions/course-part";
 import { useAccount } from "@/components/account/account-provider";
 import { useKit } from "@/components/course-kit/kit-context";
 import { useCourseMe } from "@/components/course-kit/me";
@@ -13,8 +13,9 @@ import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO, proText } from "@/lib/i18n/ict-pro";
 import { href } from "@/lib/utils";
 
-/** A Pro lesson: the start is shown to everyone; a Pro learner gets the rest from the server. */
-export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Locale; teaser: ReactNode }) {
+/** A Pro part of the course by its name (parts.tsx): the teaser is shown to everyone; a Pro learner gets the part from the server. */
+export function ProGate({ part, locale, teaser, title }: { part: string; locale: Locale; teaser: ReactNode; title?: string }) {
+  const kit = useKit().id;
   const { me, loading, failed, refresh } = useCourseMe();
   const { user } = useAccount();
   const [body, setBody] = useState<ReactNode>(null);
@@ -22,10 +23,10 @@ export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Lo
   const pro = me?.tier === "pro";
   const ask = useCallback(() => {
     setState("asked");
-    loadProLesson(locale, lesson)
+    loadProPart(locale, kit, part)
       .then((r) => (r === "later" ? setState("later") : r ? setBody(r) : setState("closed")))
       .catch(() => setState("later"));
-  }, [locale, lesson]);
+  }, [locale, kit, part]);
   useEffect(() => {
     if (pro && state === "no") queueMicrotask(ask);
   }, [pro, state, ask]);
@@ -37,9 +38,9 @@ export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Lo
       {(pro && state === "later") || (!me && !loading && failed && user) ? (
         <TryLater locale={locale} onRetry={pro ? ask : () => void refresh()} />
       ) : (pro && state !== "closed") || loading ? (
-        <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{L.loading}</p>
+        <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{part.startsWith("lesson:") ? L.loading : L.loadingTool}</p>
       ) : (
-        <ProWall locale={locale} title={L.lessonTitle} />
+        <ProWall locale={locale} title={title ?? L.lessonTitle} />
       )}
     </>
   );

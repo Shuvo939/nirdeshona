@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ADD COLUMN "free_sets" smallint DEFAULT 2 NOT NULL;

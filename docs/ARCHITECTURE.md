@@ -210,6 +210,7 @@ send no personal data (we send only question, rubric and answer text).
 4. When a fact cannot be read, Pro content never opens.
 
 Rule 1 is reached with PR 5 (English 2nd Paper, then ICT); rule 4 with PR 3.
+5. These rules live in the course kit only (`lib/course-kit`), never in one course: who may open what (`access.ts`, `doors.ts`), files, cache, progress, publishing. A course brings content and settings. No condition in code on a subject's name.
 
 ## Scale notes (17 Dec 2026)
 

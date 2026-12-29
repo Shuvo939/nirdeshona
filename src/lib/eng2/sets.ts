@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { KitSets } from "@/lib/course-kit/sets";
 import { formatNumber } from "@/lib/i18n/config";
 
 import { frame, type Shape } from "./complete";
@@ -56,7 +57,7 @@ export function findSet(slug: string) {
 }
 
 /** The rows of an item's list: slim, no answers. */
-export const setRows = (item: Item) => item.sets.map((s, i) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, no: formatNumber(i + 1, "bn") }));
+export const setRows = (item: Item) => item.sets.map((s, i) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, n: i + 1, no: formatNumber(i + 1, "bn") }));
 export type SetRow = ReturnType<typeof setRows>[number];
 
 /** Marks a set, with the name of the form the learner wrote and of the form that was needed. */
@@ -70,3 +71,6 @@ export function markOf(slug: string, given: string[]) {
   return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each, strays: hunt?.strays ?? [] };
 }
 export type SetResult = Omit<NonNullable<ReturnType<typeof markOf>>, "key">;
+
+/** For the kit: which sets there are, and how one is marked. */
+export const ENG2_SETS: KitSets = { list: SET_ITEMS.flatMap((i) => i.sets.map((s, at) => ({ slug: setSlug(i, s), title: s.title, item: i.id, n: at + 1 }))), mark: markOf };

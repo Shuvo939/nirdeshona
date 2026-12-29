@@ -4,7 +4,8 @@ import { getArticle } from "@/lib/content/queries";
 import { myNotes } from "@/lib/courses";
 import { plainText } from "@/lib/docs/plain-text";
 import { findLesson, lessonByOldSlug, lessonKey } from "@/lib/ict/content";
-import { ictLessonFor } from "@/lib/ict/course";
+import { kitMay } from "@/lib/course-kit/access";
+import { ICT } from "@/lib/ict/kit";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -31,7 +32,7 @@ export async function siteText(link: string): Promise<Material | null> {
   }
   if (path[1] === "ict" && path.length === 4) {
     const f = findLesson(path[2], path[3]) ?? lessonByOldSlug(path[2], path[3]);
-    if (!f || (await ictLessonFor(null, lessonKey(f.chapter, f.lesson))) !== "open") return null;
+    if (!f || (await kitMay(ICT, null, { lesson: lessonKey(f.chapter, f.lesson) })) !== "open") return null;
     return { title: f.lesson.title, text: lessonText(f.lesson.blocks).slice(0, MATERIAL_MAX) };
   }
   return null;

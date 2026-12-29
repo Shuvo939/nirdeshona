@@ -10,7 +10,7 @@ import type { Outline } from "./course-shell-client";
 import { useKit } from "./kit-context";
 
 /** The course's access settings, the same for everyone (publicCourse in lib/ict/course). */
-export type IctAccess = { id: string; slug: string; access: "free" | "pro" | "mixed"; proTools: string[]; proLessons: string[]; previewLessons: string[]; priceBdt: number | null; compareBdt: number | null; popup: boolean; newsAt: string | null };
+export type IctAccess = { id: string; slug: string; access: "free" | "pro" | "mixed"; proTools: string[]; /** Free practice sets of each item when the tests are Pro. */ freeSets: number; proLessons: string[]; previewLessons: string[]; priceBdt: number | null; compareBdt: number | null; popup: boolean; newsAt: string | null };
 type Me = (IctSummary & { user: { id: string; name: string }; tier: "free" | "pro"; enrolled: boolean; completed: boolean; serial: string | null }) | null;
 type RecordResult = { ok: boolean; pro?: boolean; serial?: string | null; courseDone?: boolean };
 type Ctx = {
@@ -30,6 +30,8 @@ type Ctx = {
   lessonLocked: (key: string) => boolean;
   /** Is this tool ("labs", "challenges", "playground", "tests", "tutor") locked for the learner? */
   toolLocked: (tool: string) => boolean;
+  /** Is the practice set at this place in its item (from 1) locked for the learner? */
+  setLocked: (n: number) => boolean;
 };
 
 const IctContext = createContext<Ctx>({
@@ -44,6 +46,7 @@ const IctContext = createContext<Ctx>({
   did: () => {},
   lessonLocked: () => false,
   toolLocked: () => false,
+  setLocked: () => false,
 });
 
 /**
@@ -108,7 +111,8 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
   const pro = me?.tier === "pro";
   const lessonLocked = useCallback((key: string) => !!course && !pro && course.proLessons.includes(key), [course, pro]);
   const toolLocked = useCallback((tool: string) => !!course && !pro && course.proTools.includes(tool), [course, pro]);
-  return <IctContext.Provider value={{ me, course, loading, failed, refresh, record, recordFull, outline, did, lessonLocked, toolLocked }}>{children}</IctContext.Provider>;
+  const setLocked = useCallback((n: number) => toolLocked("tests") && n > (course?.freeSets ?? 0), [toolLocked, course]);
+  return <IctContext.Provider value={{ me, course, loading, failed, refresh, record, recordFull, outline, did, lessonLocked, toolLocked, setLocked }}>{children}</IctContext.Provider>;
 }
 
 export const useCourseMe = () => useContext(IctContext);

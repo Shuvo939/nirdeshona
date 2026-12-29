@@ -1,5 +1,5 @@
-import { ictToolFor } from "@/lib/ict/course";
-import { closedBy } from "@/lib/course-kit/api";
+import { courseApi } from "@/lib/course-kit/api";
+import { ICT } from "@/lib/ict/kit";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -13,14 +13,14 @@ const Body = z.object({ key: z.string().regex(/^[a-z0-9-]{3,60}$/), code: z.stri
  * A challenge passed in the browser. The tests ran on the student's device, so this is a
  * practice record (shown on their dashboard), never an exam mark.
  */
-export async function POST(req: Request) {
+export const POST = courseApi<unknown>("challenge POST", async (req, _ctx, gate) => {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   if (await rateLimited("strict", `ict-challenge:${user.id}`)) return tooMany();
-  const closed = closedBy(await ictToolFor(user.id, "challenges"));
+  const closed = await gate.ask(ICT, user.id, { tool: "challenges" });
   if (closed) return closed;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
   return (await passChallenge(user.id, p.data.key, p.data.code)) ? json({ ok: true }) : json({ error: "not_found" }, 404);
-}
+});

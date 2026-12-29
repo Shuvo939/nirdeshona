@@ -9,7 +9,8 @@ import { sathiAnswers } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { byKey, lessonKey, findLesson } from "@/lib/ict/content";
 import { ictCourse, ictTier } from "@/lib/ict/course";
-import { lessonIsPro } from "@/lib/courses/access-rules";
+import { kitVerdict } from "@/lib/course-kit/access";
+import { ICT } from "@/lib/ict/kit";
 import { lessonFor } from "@/lib/ict/lesson-find";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { findPassages, type TutorSource } from "@/lib/tutor";
@@ -49,10 +50,10 @@ async function ictText(key: string, viewer: string | null, tier?: "pro"): Promis
   const found = byKey(key);
   if (!found) return { access: null };
   const c = await ictCourse().catch(() => null);
-  const row = c?.lessons.get(key);
+  const open = kitVerdict(ICT, c, { lesson: key }, "free");
   // Not known whether it is Pro: treated as closed.
-  if (!c || (!row && c.access !== "free")) return { access: null, locked: true };
-  const pro = !!row && lessonIsPro(c.access, row);
+  if (!c || open === "unknown") return { access: null, locked: true };
+  const pro = open === "pro";
   if (pro && (tier ?? (await ictTier(viewer, c).catch(() => "free"))) !== "pro") return { access: null, locked: true };
   return { here: { title: found.lesson.title, path: `/bn/ict/${found.chapter.slug}/${found.lesson.slug}`, text: lessonText(found.lesson.blocks), ref: markedRef(`ict:${key}`, lessonText(found.lesson.blocks)) }, access: pro ? `course:${c.id}` : null };
 }
