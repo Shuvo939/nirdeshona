@@ -11,7 +11,7 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 | 1b | Manifest entries once (`manifest-size`, #492) | merged only if staging passes every page, sign-in, exams and admin; the gain is 2 MB, so the smallest doubt drops it | waits for staging, after PR 2 |
 | 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | **live** (#493), 939 s → 282 to 440 s |
 | 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | **live** (#495) |
-| 3b | One gate for every course (the third command, "এখন") | every page, API and action of a course says who may come in, red test when one does not; a Pro set gives no mark, answer or passage, not in HTML or RSC either; first 2 sets of each item free, the number set in admin; security tests run over the list of courses by themselves; HSC ICT's own APIs ask the same gate | in review |
+| 3b | One gate for every course (the third command, "এখন") | every page, API and action of a course says who may come in, red test when one does not; a Pro set gives no mark, answer or passage, not in HTML or RSC either; first 2 sets of each item free, the number set in admin; security tests run over the list of courses by themselves; HSC ICT's own APIs ask the same gate | **live** (#496) |
 | 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
 | 5 | Lessons out of the code (english-2nd, then ICT; before PR 4) | no lesson text in the bundle (shown); a new course or lesson adds at most 0.2 MB to handler.mjs (a new lab's own code is counted apart); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | after the report on PR 2 and 3, on Shuvo's yes |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
@@ -80,16 +80,16 @@ broken pack still stops only itself). Compared row by row without ids and times:
 
 Deploys, in seconds (GitHub log, `total` counts from the start of the job):
 
-| Step | Before PR 2 | PR 2's own (every part went in) | #494, no content change | #495, one lesson changed |
-|---|---|---|---|---|
-| npm ci | 21 | 22 | 19 | 25 |
-| type check, unit tests | 30 | 0 | 0 | 35 (another merge came in between, so CI had not seen this very code) |
-| starter content | 406 | 35 | 5 (3 queries) | 6 (8 queries) |
-| build | 350 | 159 | 153 | 232 |
-| deploy | 51 | 47 | 43 | 48 |
-| what Disha knows | 39 | 48 | 3 | 40 |
-| smoke test | 23 | 37 | 43 | 34 |
-| **total** | **939** | **368** | **282** | **440** |
+| Step | Before PR 2 | PR 2's own (every part went in) | #494, no content change | #495, one lesson changed | #496 (3b), one course's rows changed |
+|---|---|---|---|---|---|
+| npm ci | 21 | 22 | 19 | 25 | 20 |
+| type check, unit tests | 30 | 0 | 0 | 35 (another merge came in between, so CI had not seen this very code) | 0 |
+| starter content | 406 | 35 | 5 (3 queries) | 6 (8 queries) | 6 (7 queries) |
+| build | 350 | 159 | 153 | 232 | 152 |
+| deploy | 51 | 47 | 43 | 48 | 49 |
+| what Disha knows | 39 | 48 | 3 | 40 | 46 |
+| smoke test | 23 | 37 | 43 | 34 | 38 |
+| **total** | **939** | **368** | **282** | **440** | **328** |
 
 ## PR 3: how it works
 
@@ -123,6 +123,7 @@ are coming (HSC, SSC, jobs); a course brings content and settings, no rules of i
 - **Tests that run by themselves** (`security.rsc.test.ts`): for each course in `KIT_LIST`, every page is made as Next makes it and everything that would go
   to the browser is compared with every Pro text of the course; every gated API and part is asked signed out, as a free member, as one who bought it, with an
   empty paper, with the plan unreadable and with the database down. A new course, page, set or API is tried as soon as it exists.
+- **Its price in code**: handler.mjs 45.47 → 46.02 MB (the parts are drawn by a server action too, so lesson text is in one more chunk). PR 5 takes the text out.
 - **Not closed yet**: the board questions beside an ICT lesson are a public file (`/vendor/ict-board/*.json`), also for a Pro lesson. They are real board
   questions that the exam section shows to everyone; in PR 5 they move to private R2 with the lesson.
 
