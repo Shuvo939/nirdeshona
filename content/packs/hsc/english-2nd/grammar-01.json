@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-01",
- "version": 2,
+ "version": 3,
  "title": "HSC English 2nd Paper — Grammar Test 1",
- "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks) in the pattern of the present board paper: articles, prepositions, special uses of words and phrases, completing sentences, right form of verbs, changing sentences, narration, pronoun reference, modifiers, connectors, synonyms and antonyms, and punctuation (5 marks each). Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -29,18 +29,17 @@
   },
   {
    "type": "cloze",
-   "mode": "drag",
-   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\n{Patriotism is a noble virtue} that inspires people to love their country. A true patriot {is ready to sacrifice} everything for the motherland. In 1971 the people of Bangladesh {fought bravely against} the Pakistani army. About three million people {laid down their lives} for our freedom. {As a result of their sacrifice}, we got an independent country. {It is our sacred duty} to remember them. We should {work sincerely for} the development of the country. A patriot never {does anything that harms} the nation. {If we all love our country}, Bangladesh will become a developed nation {in the near future}.",
+   "mode": "box",
    "extra": [
-    "in spite of being poor",
-    "who sells fish",
-    "as soon as possible"
+    "look like",
+    "in case"
    ],
+   "q": "Complete the sentences with suitable words or phrases from the box. There are more than you need. (0.5 × 10 = 5)\n\n[[box]]\n\n(a) My grandfather {was born} in a small village in Barishal.\n\n(b) It is going to rain. You {had better} take an umbrella.\n\n(c) Rafi's school is far away, so he {has to} get up at five every day.\n\n(d) I {would rather} walk than travel in that overcrowded bus.\n\n(e) He cannot ride a bicycle, {let alone} drive a car.\n\n(f) {What if} the last bus has already left?\n\n(g) She behaves {as if} she knew everything.\n\n(h) {As soon as} the bell rang, the students left the room.\n\n(i) {There} are sixty students in our class.\n\n(j) {It} is not easy to learn a language in a month.",
    "each": 0.5
   },
   {
    "type": "passage",
-   "q": "Complete the following sentences. (1 × 10 = 10)",
+   "q": "Complete the following sentences. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -50,7 +49,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -61,7 +60,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -72,7 +71,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -83,7 +82,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -94,7 +93,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
     },
     {
@@ -105,7 +104,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "f"
     },
     {
@@ -116,7 +115,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "g"
     },
     {
@@ -127,7 +126,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "h"
     },
     {
@@ -138,7 +137,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "i"
     },
     {
@@ -149,26 +148,15 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "j"
     }
    ]
   },
   {
    "type": "cloze",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nBangladesh {is} (be) a developing country. Most of her people {live} (live) in villages. They {depend|are dependent} (depend) on agriculture. In the past, farmers {used} (use) to cultivate land with ploughs and bullocks. Now modern machines {have replaced|are replacing} (replace) the old tools. As a result, production {has increased|is increasing|increased} (increase) a lot. However, the population {is growing|grows} (grow) fast. If we {do} (do) not control it, we will {face} (face) a food crisis. It is time everyone {thought|should think} (think) about it.",
-   "each": 1
-  },
-  {
-   "type": "written",
-   "q": "Change the following into indirect speech. (5)\n\n\"Where are you going?\" said the teacher to Karim. \"I am going to the library, sir,\" replied Karim. \"Will you bring a book for me?\" said the teacher. \"Yes, sir, I will,\" Karim said.",
-   "model": "The teacher asked Karim where he was going. Karim respectfully replied that he was going to the library. The teacher asked him if he would bring a book for him. Karim replied respectfully in the affirmative and said that he would.",
-   "points": [
-    "correct reporting verbs",
-    "correct change of tense and person",
-    "correct linkers for questions and requests"
-   ],
-   "marks": 5
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (0.5 × 10 = 5)\n\nBangladesh {is} (be) a developing country. Most of her people {live} (live) in villages. They {depend|are dependent} (depend) on agriculture. In the past, farmers {used} (use) to cultivate land with ploughs and bullocks. Now modern machines {have replaced|are replacing} (replace) the old tools. As a result, production {has increased|is increasing|increased} (increase) a lot. However, the population {is growing|grows} (grow) fast. If we {do} (do) not control it, we will {face} (face) a food crisis. It is time everyone {thought|should think} (think) about it.",
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -234,8 +222,106 @@
    ]
   },
   {
+   "type": "written",
+   "q": "Change the following into indirect speech. (5)\n\n\"Where are you going?\" said the teacher to Karim. \"I am going to the library, sir,\" replied Karim. \"Will you bring a book for me?\" said the teacher. \"Yes, sir, I will,\" Karim said.",
+   "model": "The teacher asked Karim where he was going. Karim respectfully replied that he was going to the library. The teacher asked him if he would bring a book for him. Karim replied respectfully in the affirmative and said that he would.",
+   "points": [
+    "correct reporting verbs",
+    "correct change of tense and person",
+    "correct linkers for questions and requests"
+   ],
+   "marks": 5
+  },
+  {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
+   "q": "It is not clear what the pronoun in bold refers to. Rewrite each sentence so that it is clear. The bracket, where there is one, tells you what is meant. (1 × 5 = 5)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Rana told Sumon that **his** bicycle was missing. *(the bicycle is Sumon's)*",
+     "answer": [
+      "Rana told Sumon that Sumon's bicycle was missing",
+      "Rana said to Sumon, \"Your bicycle is missing.\""
+     ],
+     "model": "Rana told Sumon that Sumon's bicycle was missing.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "The books are on the shelves **which** are torn. *(the books are torn)*",
+     "answer": [
+      "The books which are torn are on the shelves",
+      "The books that are torn are on the shelves"
+     ],
+     "model": "The books which are torn are on the shelves.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Mita met her aunt when **she** was coming from the market. *(the aunt was coming)*",
+     "answer": [
+      "Mita met her aunt when her aunt was coming from the market",
+      "When her aunt was coming from the market, Mita met her"
+     ],
+     "model": "Mita met her aunt when her aunt was coming from the market.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "**They** say that smoking causes cancer. *(say who)*",
+     "answer": [
+      "Doctors say that smoking causes cancer",
+      "Scientists say that smoking causes cancer",
+      "Experts say that smoking causes cancer"
+     ],
+     "model": "Doctors say that smoking causes cancer.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "The students helped the farmers because **they** were in trouble. *(the farmers)*",
+     "answer": [
+      "The students helped the farmers because the farmers were in trouble",
+      "As the farmers were in trouble, the students helped them"
+     ],
+     "model": "The students helped the farmers because the farmers were in trouble.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Use modifiers as directed in the blanks. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -250,7 +336,7 @@
       "use an article and a noun",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -265,7 +351,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -281,7 +367,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -297,7 +383,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -313,8 +399,88 @@
       "use an adverb",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "[[1]] tired body needs rest at night. *(use a determiner)*",
+     "answer": [
+      "A",
+      "Every",
+      "The"
+     ],
+     "model": "A",
+     "points": [
+      "use a determiner",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "A person [[1]] should go to bed early. *(use a relative clause)*",
+     "answer": [
+      "who is tired",
+      "who works hard",
+      "who wants to be healthy"
+     ],
+     "model": "who is tired",
+     "points": [
+      "use a relative clause",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "We should not eat food [[1]]. *(use a participle phrase)*",
+     "answer": [
+      "sold in the open",
+      "kept uncovered",
+      "sold on the footpath"
+     ],
+     "model": "sold in the open",
+     "points": [
+      "use a participle phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "We should walk every morning [[1]]. *(use an infinitive phrase)*",
+     "answer": [
+      "to keep fit",
+      "to stay healthy",
+      "to keep our body fit"
+     ],
+     "model": "to keep fit",
+     "points": [
+      "use an infinitive phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "Those who break these rules suffer [[1]]. *(use an adverb)*",
+     "answer": [
+      "badly",
+      "greatly",
+      "terribly"
+     ],
+     "model": "badly",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "j"
     }
    ]
   },
@@ -322,6 +488,171 @@
    "type": "cloze",
    "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nBangladesh is a small country, {but} it has a large population {and} limited resources. {However|Nevertheless}, it is making progress. Its garment industry earns a lot of foreign currency. {Moreover|Besides|In addition}, remittance helps the economy. {On the other hand|However|But}, corruption is a big problem. {Therefore|So|Thus|Hence}, we must fight against it. {If} we work together, we will prosper. {Unless} we change our attitude, we cannot develop. {In fact|Indeed}, the future depends on the young. {Finally|Lastly|In conclusion}, we must love our country.",
    "each": 0.5
+  },
+  {
+   "type": "passage",
+   "q": "Read the text and write the synonym or antonym of each word as directed, as it is used in the text. (0.5 × 10 = 5)\n\nOur village stands on the bank of a **calm** river. Most of the people here are **poor**, but they are **honest** and hard-working. They start their work **early** in the morning. In the rainy season moving from one place to another is **difficult**, yet the children never miss school because they know the **value** of education. The villagers **respect** their teachers. Beside the market there is an **ancient** mosque, and behind it lies a **beautiful** garden. Whoever visits our village will always **remember** it.",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "calm (synonym)",
+     "answer": [
+      "quiet",
+      "peaceful",
+      "still",
+      "tranquil",
+      "serene"
+     ],
+     "model": "quiet",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "poor (antonym)",
+     "answer": [
+      "rich",
+      "wealthy",
+      "affluent",
+      "well-off"
+     ],
+     "model": "rich",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "honest (antonym)",
+     "answer": [
+      "dishonest"
+     ],
+     "model": "dishonest",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "early (antonym)",
+     "answer": [
+      "late"
+     ],
+     "model": "late",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "difficult (synonym)",
+     "answer": [
+      "hard",
+      "tough",
+      "challenging"
+     ],
+     "model": "hard",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "value (synonym)",
+     "answer": [
+      "importance",
+      "worth",
+      "significance"
+     ],
+     "model": "importance",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "respect (synonym)",
+     "answer": [
+      "honour",
+      "honor",
+      "revere",
+      "admire"
+     ],
+     "model": "honour",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "ancient (antonym)",
+     "answer": [
+      "modern",
+      "new",
+      "recent"
+     ],
+     "model": "modern",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "beautiful (synonym)",
+     "answer": [
+      "lovely",
+      "attractive",
+      "charming",
+      "pretty"
+     ],
+     "model": "lovely",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "remember (antonym)",
+     "answer": [
+      "forget"
+     ],
+     "model": "forget",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
   },
   {
    "type": "written",

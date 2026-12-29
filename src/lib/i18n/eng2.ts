@@ -1,0 +1,113 @@
+import { ictBn, type IctLabels } from "./ict";
+import { proText } from "./ict-pro";
+
+/*
+ * What the HSC English 2nd Paper course calls differently from the kit's own words (lib/i18n/ict.ts):
+ * a "chapter" is a module, the playground is the writing studio, and the tests follow the English paper.
+ */
+type Deep<T> = { [K in keyof T]?: T[K] extends readonly unknown[] ? T[K] : T[K] extends object ? Deep<T[K]> : T[K] extends string ? string : T[K] };
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+function over<T>(base: T, changes: Deep<T>): T {
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(changes)) out[k] = isObj(v) && isObj(out[k]) ? over(out[k], v) : v;
+  return out as T;
+}
+
+const bn: Deep<IctLabels> = {
+  title: "HSC English 2nd",
+  menuDesc: "প্রতিটি প্রশ্নের আলাদা মডিউল, ব্যাকরণ ল্যাব আর লেখার স্টুডিও",
+  name: "HSC English 2nd Paper",
+  tagline: "নিয়ম বোঝো, ল্যাবে চালিয়ে দেখো, বোর্ড-ধাঁচে অনুশীলন করো।",
+  text: "বোর্ড প্রশ্নের প্রতিটি অংশের জন্য আলাদা মডিউল: বাংলায় ব্যাখ্যা, ইংরেজিতে উদাহরণ, নিজে করে দেখার ল্যাব আর উত্তরের সাথে কারণ।",
+  enNote: "The rules are explained in Bangla; every example and exercise is in English.",
+  app: {
+    size: "{c}টি মডিউল, {l}টি পাঠ, {b}টি ল্যাব আর {q}টি প্রশ্ন",
+    boardByChapter: "মডিউল ধরে",
+    cqChapter: "মডিউল ধরে",
+  },
+  homeChapterPage: "মডিউলের পাতা",
+  chapters: "মডিউলসমূহ",
+  chapter: "মডিউল",
+  chapterShort: "মডিউল",
+  labs: "ব্যাকরণ ল্যাব",
+  labsText: "বাক্য বিশ্লেষণ, tense-এর সময়রেখা, verb-এর রূপ, নিজের হাতে বদলে দেখো।",
+  playground: "লেখার স্টুডিও",
+  playgroundText: "চিঠি, ইমেইল, প্রতিবেদন, অনুচ্ছেদ আর রচনা ধাপে ধাপে লেখো।",
+  challenges: "চ্যালেঞ্জ",
+  challengesText: "৫ মিনিটে ২০টি প্রশ্ন, দেখো কত দ্রুত ঠিক করতে পারো।",
+  practice: "মডিউলভিত্তিক পরীক্ষা",
+  practiceText: "বোর্ড-ধাঁচের সেট, উত্তরের সাথে নিয়ম ও কারণ।",
+  practiceBtn: "এই মডিউলের সেট",
+  boardBtn: "বোর্ড প্রশ্ন অনুশীলন",
+  tutorText: "নিয়ম, বাক্য বা লেখা, যেখানে আটকে যাও, জিজ্ঞেস করো। উত্তর না দিয়ে শেখায়।",
+  objectives: "এই মডিউল শেষে তুমি পারবে",
+  backToChapter: "মডিউলে ফিরে যাও",
+  testsPage: {
+    text: "পুরো ১০০ নম্বরের মডেল টেস্ট, ব্যাকরণের সেট আর লেখার পরীক্ষা।",
+    modelText: "ব্যাকরণ ৬০ আর লেখা ৪০, মোট ১০০ নম্বর, ৩ ঘণ্টা।",
+    chapterTitle: "মডিউলভিত্তিক সেট",
+    chapterTest: "মডিউল টেস্ট",
+  },
+  left: {
+    chapterCheck: "মডিউল যাচাই দাওনি",
+    chapterCheckText: "মডিউলের সব পাঠ মিলিয়ে ছোট পরীক্ষা",
+    nChecks: "{n}টি মডিউল যাচাই বাকি",
+  },
+  tools: {
+    searchHint: "পাঠ, নিয়ম বা ল্যাব",
+    searchIdeas: ["since", "had better", "passive", "gerund", "as if", "lest"],
+    terms: "নিয়ম ও সংজ্ঞা",
+    chapter: "মডিউল",
+    chapterN: "মডিউল {n}",
+    studyTabs: { formula: "গঠন" },
+    set: {
+      revisionText: "শুধু নিয়ম, গঠন, ছক, মূল কথা ও টিপস",
+      fullText: "ব্যাখ্যা, ছবি, ল্যাব ও অনুশীলনসহ সব",
+      boardText: "পাঠের শেষে বোর্ড প্রশ্ন দেখাও",
+    },
+    revisionOn: "রিভিশন মোড চালু: শুধু নিয়ম, গঠন, ছক আর মূল কথা দেখছ।",
+  },
+  shell: { code: "স্টুডিও", footer: "এইচএসসি ইংরেজি ২য় পত্র, নির্দেশনা কোর্স" },
+  pro: { text: proText("eng2", "bn") },
+  chapterCheck: {
+    title: "মডিউল {n} যাচাই",
+    text: "প্রতিটি পাঠ থেকে বাছাই করা প্রশ্ন। উত্তর দিলেই ব্যাখ্যা দেখবে, ৬০% ঠিক হলে মডিউলটা পাকা।",
+    nextTitle: "এরপর মডিউল {n}",
+    startNext: "মডিউল {n} শুরু করো",
+    lastTitle: "সব মডিউল শেষ",
+    whole: "পুরো মডিউল যাচাই",
+  },
+  assess: "মডিউল মূল্যায়ন",
+  assessText: "এই মডিউলের সব পাঠের যাচাই প্রশ্ন একসঙ্গে।",
+  examText: "মোট ১০০ নম্বর, ৩ ঘণ্টা: ব্যাকরণ ৬০ (১২টি প্রশ্ন, প্রতিটি ৫) আর লেখা ৪০ (চিঠি বা ইমেইল ৮, প্রতিবেদন ৮, অনুচ্ছেদ ১০, রচনা ১৪)।",
+};
+
+const en: Deep<IctLabels> = {
+  title: "HSC English 2nd",
+  menuDesc: "A module for every question, grammar labs and a writing studio",
+  name: "HSC English 2nd Paper",
+  tagline: "Learn the rule, try it in the lab, practise it as the board asks it.",
+  text: "One module for every question of the board paper: rules explained in Bangla, examples in English, labs to try and a reason with every answer.",
+  enNote: "The rules are explained in Bangla; every example and exercise is in English.",
+  app: { size: "{c} modules, {l} lessons, {b} labs and {q} questions" },
+  chapters: "Modules",
+  chapter: "Module",
+  chapterShort: "Module",
+  homeChapterPage: "Module page",
+  labs: "Grammar labs",
+  playground: "Writing studio",
+  playgroundText: "Letters, e-mails, reports, paragraphs and compositions, step by step.",
+  challenges: "Challenges",
+  challengesText: "20 questions in 5 minutes.",
+  objectives: "After this module you can",
+  tools: { chapter: "Module", chapterN: "Module {n}", searchHint: "A lesson, rule or lab", searchIdeas: ["since", "had better", "passive", "gerund", "as if", "lest"] },
+  shell: { code: "Studio", footer: "HSC English 2nd Paper, a Nirdeshona course" },
+  pro: { text: proText("eng2", "en") },
+  chapterCheck: { title: "Module {n} check", nextTitle: "Next: module {n}", startNext: "Start module {n}", lastTitle: "Every module done", whole: "Check the whole module" },
+  assess: "Module assessment",
+  examText: "100 marks in 3 hours: grammar 60 (12 questions of 5) and writing 40 (letter or e-mail 8, report 8, paragraph 10, composition 14).",
+};
+
+/** The labels of the course, from the kit's labels in the same language. */
+export const eng2Labels = (kit: typeof ictBn, lang: "bn" | "en"): IctLabels => over(kit, lang === "bn" ? bn : en);

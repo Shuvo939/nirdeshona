@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 
 import { FigFrame } from "./frame";
 

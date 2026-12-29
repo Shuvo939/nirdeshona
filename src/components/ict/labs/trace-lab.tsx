@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { CodeEditor } from "../code-editor";
 import { traceC, type TraceStep } from "../runner";
-import { Bench, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "./bench";
+import { Bench, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "@/components/course-kit/bench";
 
 type S = { preset: string; code: string; input: string; stops: number[] };
 const of = (k: string): Partial<S> => ({ preset: k, code: TRACE_PRESETS[k].code, input: TRACE_PRESETS[k].input ?? "", stops: [] });

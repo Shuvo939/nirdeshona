@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { cn } from "@/lib/utils";
 
 /** A figure's card: the drawing, its caption and an optional legend under it. */

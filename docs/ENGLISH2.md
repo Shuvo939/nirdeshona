@@ -5,7 +5,7 @@ Update this table after every module and every phase.
 
 | Phase | What | Done when | State |
 |---|---|---|---|
-| 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | to do |
+| 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | **built** (branch `eng2-kit`); the pages are live but unlisted until module 5 is approved |
 | 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | to do; **module 5 first, then wait for Shuvo's yes** |
 | 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | to do |
 | 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | to do |
@@ -18,10 +18,68 @@ Update this table after every module and every phase.
 Order: starts when part 5 of Disha (8f) is live. Phases 0 to 4 in one go (after module 5 a stop for Shuvo's yes), then the earlier
 order of steps goes on, with phases 5 to 8 in between.
 
+## The course kit (phase 0)
+
+`lib/course-kit` and `components/course-kit` hold everything the ICT player had: header, bars, lessons, checks, popups, search, revision,
+bookmarks, notes, settings, tour, planner, daily goal, "what you skipped", points, Pro rules. A course is:
+
+1. a row in `KITS` (`lib/course-kit/kit.ts`): address, course slug, API, unit prefix of its keys, unit addresses;
+2. a `KitContent` (`lib/<course>/kit.ts`): units with lessons (the blocks of `lib/ict/types.ts`), words, labs on the home;
+3. labels that differ (`lib/i18n/eng2.ts` over `lib/i18n/ict.ts`) and features (`lib/i18n/kit-features.ts`);
+4. thin route files (`(learn)/english-2nd`), a course row (`scripts/content/kit-courses.ts`).
+
+ICT keeps its own tables, API (`/api/ict/*`) and addresses. Other courses use `kit_progress`, `kit_activity`, `kit_passes`, `kit_prefs`
+(migration 0117) through `/api/course/<kit>/*`. A unit without lessons shows "আসছে" and has no link. `open: false` keeps the course out of
+search engines, the sitemap and the menus; its course row starts as a draft.
+
+## Marks of the board paper, 2027
+
+100 marks, 3 hours.
+
+| Grammar (60) | Marks | Writing (40) | Marks |
+|---|---|---|---|
+| 1 Articles | 0.5 × 10 | 13 Formal letter / e-mail | 8 |
+| 2 Prepositions | 0.5 × 10 | 14 Report (newspaper) | 8 |
+| 3 Special uses (was born, have to / has to, would rather, had better, let alone, what if, as if, as soon as, what's … like, what does … look like, introductory there / it) | 0.5 × 10 | 15 Paragraph (listing, narration, comparison and contrast, cause and effect) | 10 |
+| 4 Completing sentences | 0.5 × 10 | 16 Composition (200 to 250 words) | 14 |
+| 5 Right form of verbs | 0.5 × 10 | | |
+| 6 Changing sentences | 1 × 5 | | |
+| 7 Narration | 5 | | |
+| 8 Pronoun reference | 1 × 5 | | |
+| 9 Modifiers | 0.5 × 10 | | |
+| 10 Sentence connectors | 0.5 × 10 | | |
+| 11 Synonyms and antonyms | 0.5 × 10 | | |
+| 12 Punctuation | 0.5 × 10 | | |
+
+**Where this comes from.** Four sources agree: the Udvash parallel text for HSC 2027 (May 2025), Panjeree's model questions for HSC 2027
+(July 2025, "NCTB sample"), [Prothom Alo](https://www.prothomalo.com/education/examination/mkbxyqbcxd) and
+[babarenglish.com](https://www.babarenglish.com). The full syllabus is back since HSC 2026
+([teachers.gov.bd](https://www.teachers.gov.bd/blog/details/850510)).
+
+**Not confirmed.** NCTB's own paper with the marks for 2027 could not be opened online. The one official text found is the revised syllabus
+of [HSC 2023](https://www.jessoreboard.gov.bd/uploads/syllabus_hsc_2023/04.%20English%202nd%20Paper%202023.pdf) (Jashore Board): its list of
+topics fits the 18 modules, but its marks were for that year only (completing sentences 10, no articles, no report), which explains why
+websites disagree. Free writing: 200 to 250 words here; some sites say 250 to 300. An English teacher should confirm both.
+
+## Others, and where we can be better
+
+From their own public pages (December 2026) and the books at hand. "Not found" means no public page said it, not that they lack it.
+
+| Who | What they give | What we add |
+|---|---|---|
+| [10 Minute School, HSC 27 English batch](https://10minuteschool.com/en/product/hsc-27-english-online-batch/) | two live classes a week for both papers, recordings, slides, daily / weekly / monthly exams, weekly Q&A | a module for every question of the paper; the rule behind every wrong answer; practice at any hour without waiting for a class |
+| [10 Minute School, grammar foundation](https://10minuteschool.com/en/product/hsc-grammar-foundation-course/) | recorded grammar classes with a slide each | labs where a learner's own sentence is tried; written exercises, not only watching |
+| Shikho, ACS, Bondi Pathshala | not found: no public page on English 2nd Paper came up | (compare again before publishing) |
+| Udvash parallel text (book) | short rules, many board questions by year, answers | why each answer is right, all other right answers accepted, timed sets marked at once |
+| Panjeree model questions (book) | full model papers with solutions, board papers | mistakes grouped by rule and brought back later |
+| Advanced Learner's type grammar (book) | the widest list of rules and exercises | only what the paper asks, in its order, 10 to 15 minutes a lesson |
+
+What they have and we don't: live teachers and years of recorded video. Phase 7 leaves room for video in every lesson.
+
 ## Rules that are easy to forget
 
 - All rules of `docs/ICT_GUIDELINES.md` hold here too.
-- The books Shuvo gave (three PDFs, on their laptop only) show what is covered, how questions look and how hard they are. Nothing is
+- The books Shuvo gave (five PDFs, on their laptop only) show what is covered, how questions look and how hard they are. Nothing is
   copied from them, their answers are not trusted, and they never go into the repository.
 - Board and year are named only when the original paper was seen; otherwise "board style".
 - The database only gets additions; `ict_*` tables stay untouched.

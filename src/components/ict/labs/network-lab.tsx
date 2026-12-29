@@ -7,7 +7,7 @@ import { MathTex } from "@/components/content/math";
 import { build, linkLoad, linksNeeded, reachablePairs, resilience, route, TOPOLOGIES, TOPOLOGY_INFO, type Topology } from "@/lib/ict/net";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, Seg, Slider, Tile, useBench, type Experiment } from "./bench";
+import { Bench, label, Seg, Slider, Tile, useBench, type Experiment } from "@/components/course-kit/bench";
 import { chip } from "./shared";
 
 const W = 560;

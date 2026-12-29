@@ -6,7 +6,7 @@ import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
 import type { LabId } from "@/lib/ict/types";
 
-import { BenchPlace } from "./labs/bench";
+import { BenchPlace } from "@/components/course-kit/bench";
 
 /* Each lab is its own chunk, loaded when it is on the page. */
 const skeleton = () => <div className="h-72 animate-pulse rounded-3xl bg-card shadow-soft" />;

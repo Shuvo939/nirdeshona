@@ -40,6 +40,8 @@ export const ictBn = {
   continue: "যেখানে থেমেছিলে",
   chapters: "অধ্যায়সমূহ",
   chapter: "অধ্যায়",
+  /** A unit that is not written yet. */
+  soon: "আসছে",
   lessons: "পাঠ",
   lessonsN: "{n}টি পাঠ",
   minutesN: "{n} মিনিট",
@@ -567,6 +569,7 @@ export const ictEn: typeof ictBn = {
   continue: "Continue",
   chapters: "Chapters",
   chapter: "Chapter",
+  soon: "Coming soon",
   lessons: "Lessons",
   lessonsN: "{n} lessons",
   minutesN: "{n} min",

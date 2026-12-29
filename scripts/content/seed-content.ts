@@ -24,7 +24,7 @@ import { seedQuoteAuthors } from "./quote-authors";
 import { noQuotesYet, reviewFirstQuotes, seedQuoteBatches } from "./quotes-checked";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { seedBlogBatch } from "./blog/seed-blog";
-import { syncIctCourse } from "./ict-course";
+import { syncEnglishCourse, syncIctCourse } from "./kit-courses";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -293,6 +293,7 @@ export async function seedContent(db: DB) {
   await packs(db, owner?.id ?? null);
   await courses(db, owner?.id ?? null);
   await syncIctCourse(db, owner?.id ?? null);
+  await syncEnglishCourse(db, owner?.id ?? null);
 }
 
 /** Question packs in content/packs (any depth); each is imported once (lib/packs). A broken pack is reported, not fatal. */

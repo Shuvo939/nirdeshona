@@ -1,0 +1,23 @@
+import { getSessionUser, sessionCheckFailed } from "@/lib/auth/session";
+import { kitCourse, kitEnrolment, kitTier, publicCourse } from "@/lib/course-kit/access";
+import { kitOfRoute } from "@/lib/course-kit/api";
+import { kitSummary } from "@/lib/course-kit/store";
+import { json } from "@/lib/http";
+
+/** The course's access settings (for everyone) and, when signed in, the learner's tier, enrolment and progress. */
+export async function GET(_req: Request, ctx: RouteContext<"/api/course/[kit]/me">) {
+  const c = await kitOfRoute(ctx.params);
+  if (!c) return json({ error: "not_found" }, 404);
+  const [user, course] = await Promise.all([getSessionUser(), kitCourse(c).catch(() => null)]);
+  const pub = publicCourse(course);
+  // A broken check is not "signed out": the page keeps what it has instead of asking a member to log in.
+  if (!user && (await sessionCheckFailed())) return json({ error: "unavailable" }, 503);
+  let body: unknown = { user: null, course: pub };
+  if (user) {
+    const [summary, tier, place] = await Promise.all([kitSummary(c, user.id), kitTier(user.id, course), kitEnrolment(user.id, course)]);
+    body = { user: { id: user.id, name: user.name }, course: pub, tier, ...place, ...summary };
+  }
+  const res = json(body);
+  res.headers.set("cache-control", "private, no-store");
+  return res;
+}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ThreadLabels } from "@/components/community/comment-thread";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
-import { lessonPathOf } from "@/lib/ict/lesson-path";
+import { isKitId, lessonPathOf } from "@/lib/course-kit/kit";
 
 import { CoursePanels, type PanelCourse } from "./panels";
 
@@ -20,7 +20,7 @@ export function PlayerPanels({ course, builtin, locale, community, notes, hashSc
       community={community}
       notes={notes}
       homeHref={home}
-      lessonHref={(l) => (builtin === "ict" ? `/${locale}${lessonPathOf(l.key)}` : `${home}/learn/${l.id}`)}
+      lessonHref={(l) => (builtin && isKitId(builtin) ? `/${locale}${lessonPathOf(l.key)}` : `${home}/learn/${l.id}`)}
       onEnrolled={() => router.refresh()}
       hashScope={hashScope}
       newsHash={newsHash}

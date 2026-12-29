@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-03",
- "version": 2,
+ "version": 3,
  "title": "HSC English 2nd Paper — Grammar Test 3",
- "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks) in the pattern of the present board paper: articles, prepositions, special uses of words and phrases, completing sentences, right form of verbs, changing sentences, narration, pronoun reference, modifiers, connectors, synonyms and antonyms, and punctuation (5 marks each). Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -29,18 +29,17 @@
   },
   {
    "type": "cloze",
-   "mode": "drag",
-   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nThe Language Movement of 1952 {is a glorious chapter} in our history. The Pakistani rulers {wanted to impose Urdu} as the only state language. The students of Dhaka University {protested against this decision}. On 21 February 1952, they {brought out a procession} {in spite of Section 144}. The police {opened fire on them}. Salam, Barkat, Rafiq and Jabbar {were among those killed}. {Thanks to their sacrifice}, Bangla got the status of a state language. Now {the whole world observes} the day as International Mother Language Day {to honour the martyrs}.",
+   "mode": "box",
    "extra": [
-    "as soon as the rain stopped",
-    "who was very rich",
-    "would have been happy"
+    "look like",
+    "as soon as"
    ],
+   "q": "Complete the sentences with suitable words or phrases from the box. There are more than you need. (0.5 × 10 = 5)\n\n[[box]]\n\n(a) We missed the bus, so we {had to} walk home.\n\n(b) What is the weather {like} in Sylhet in June?\n\n(c) {It} is five kilometres from here to the station.\n\n(d) {There} is no shortcut to success.\n\n(e) The old man can hardly stand, {let alone} climb the stairs.\n\n(f) The road is slippery today. You {had better} drive slowly.\n\n(g) She {would rather} read a novel than watch television.\n\n(h) They looked at me {as if} I had done something wrong.\n\n(i) {What if} the internet stops working during the meeting?\n\n(j) My twin cousins {were born} on the same day.",
    "each": 0.5
   },
   {
    "type": "passage",
-   "q": "Complete the following sentences. (1 × 10 = 10)",
+   "q": "Complete the following sentences. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -50,7 +49,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -61,7 +60,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -72,7 +71,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -83,7 +82,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -94,7 +93,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
     },
     {
@@ -105,7 +104,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "f"
     },
     {
@@ -116,7 +115,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "g"
     },
     {
@@ -127,7 +126,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "h"
     },
     {
@@ -138,7 +137,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "i"
     },
     {
@@ -149,26 +148,15 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "j"
     }
    ]
   },
   {
    "type": "cloze",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nThe Liberation War {began} (begin) on 26 March 1971. The Pakistani army {attacked} (attack) the unarmed people of Dhaka on the night of 25 March. People of all classes {joined} (join) the war. After nine months of fighting, Bangladesh {became} (become) independent on 16 December. We will never {forget} (forget) the sacrifice of the martyrs. We {are} (be) proud of the freedom fighters. Every year we {observe} (observe) Victory Day with due respect. The new generation {should know|must know|should learn} (know) the true history. If they {know} (know) it, they will love the country more. The spirit of 1971 {is} (be) our inspiration.",
-   "each": 1
-  },
-  {
-   "type": "written",
-   "q": "Change the following into indirect speech. (5)\n\n\"Let us go for a walk,\" said Nila to her friend. \"It's a good idea, but it may rain,\" replied her friend. \"Don't worry. I have an umbrella,\" said Nila.",
-   "model": "Nila proposed to her friend that they should go for a walk. Her friend replied that it was a good idea but it might rain. Nila told her not to worry and said that she had an umbrella.",
-   "points": [
-    "correct reporting verbs",
-    "correct change of tense and person",
-    "correct linkers for questions and requests"
-   ],
-   "marks": 5
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (0.5 × 10 = 5)\n\nThe Liberation War {began} (begin) on 26 March 1971. The Pakistani army {attacked} (attack) the unarmed people of Dhaka on the night of 25 March. People of all classes {joined} (join) the war. After nine months of fighting, Bangladesh {became} (become) independent on 16 December. We will never {forget} (forget) the sacrifice of the martyrs. We {are} (be) proud of the freedom fighters. Every year we {observe} (observe) Victory Day with due respect. The new generation {should know|must know|should learn} (know) the true history. If they {know} (know) it, they will love the country more. The spirit of 1971 {is} (be) our inspiration.",
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -233,8 +221,104 @@
    ]
   },
   {
+   "type": "written",
+   "q": "Change the following into indirect speech. (5)\n\n\"Let us go for a walk,\" said Nila to her friend. \"It's a good idea, but it may rain,\" replied her friend. \"Don't worry. I have an umbrella,\" said Nila.",
+   "model": "Nila proposed to her friend that they should go for a walk. Her friend replied that it was a good idea but it might rain. Nila told her not to worry and said that she had an umbrella.",
+   "points": [
+    "correct reporting verbs",
+    "correct change of tense and person",
+    "correct linkers for questions and requests"
+   ],
+   "marks": 5
+  },
+  {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
+   "q": "It is not clear what the pronoun in bold refers to. Rewrite each sentence so that it is clear. The bracket, where there is one, tells you what is meant. (1 × 5 = 5)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Nadia asked Rima if she could borrow **her** pen. *(Rima's pen)*",
+     "answer": [
+      "Nadia asked Rima if she could borrow Rima's pen"
+     ],
+     "model": "Nadia asked Rima if she could borrow Rima's pen.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "The teachers met the guardians, and **they** praised the school. *(the guardians)*",
+     "answer": [
+      "The teachers met the guardians, and the guardians praised the school"
+     ],
+     "model": "The teachers met the guardians, and the guardians praised the school.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Take the cake out of the box and throw **it** away. *(the box)*",
+     "answer": [
+      "Take the cake out of the box and throw the box away",
+      "Take the cake out of the box and throw away the box"
+     ],
+     "model": "Take the cake out of the box and throw the box away.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Habib failed the test, **which** upset his parents.",
+     "answer": [
+      "Habib's failure in the test upset his parents",
+      "Habib failed the test, and his failure upset his parents"
+     ],
+     "model": "Habib's failure in the test upset his parents.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "In Cox's Bazar **they** sell dried fish. *(say who)*",
+     "answer": [
+      "In Cox's Bazar shopkeepers sell dried fish",
+      "In Cox's Bazar the shopkeepers sell dried fish",
+      "Shopkeepers in Cox's Bazar sell dried fish"
+     ],
+     "model": "In Cox's Bazar shopkeepers sell dried fish.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Use modifiers as directed in the blanks. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -249,7 +333,7 @@
       "use an adverb",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -265,7 +349,7 @@
       "use a pronoun",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -281,7 +365,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -297,7 +381,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -313,8 +397,87 @@
       "use an article and a superlative or adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "[[1]], a student can finish his syllabus in time. *(use a present participle phrase)*",
+     "answer": [
+      "Following a routine",
+      "Studying regularly",
+      "Making a routine"
+     ],
+     "model": "Following a routine",
+     "points": [
+      "use a present participle phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "A routine is a plan [[1]]. *(use an infinitive phrase)*",
+     "answer": [
+      "to divide our time",
+      "to use time well",
+      "to follow every day"
+     ],
+     "model": "to divide our time",
+     "points": [
+      "use an infinitive phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "Students [[1]] do well in the examination. *(use a relative clause)*",
+     "answer": [
+      "who use their time properly",
+      "who study regularly",
+      "who work hard"
+     ],
+     "model": "who use their time properly",
+     "points": [
+      "use a relative clause",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "We should not put off [[1]] work. *(use a possessive)*",
+     "answer": [
+      "our",
+      "today's"
+     ],
+     "model": "our",
+     "points": [
+      "use a possessive",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "An idle man repents [[1]]. *(use an adverb)*",
+     "answer": [
+      "later",
+      "afterwards",
+      "bitterly"
+     ],
+     "model": "later",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "j"
     }
    ]
   },
@@ -322,6 +485,174 @@
    "type": "cloze",
    "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nSmoking is a bad habit. {Yet|Still|But} many people smoke. They know it is harmful, {but} they cannot give it up {because|as|since} they are addicted. {In fact|Indeed}, smoking causes cancer. {Moreover|Besides|Furthermore}, it pollutes the air. {Therefore|So|Hence}, smoking in public places is banned. {However|But}, the law is not always followed. {If} people are aware, they will stop smoking. {Unless} the law is enforced, nothing will change. {In conclusion|To conclude|In short}, we should say no to smoking.",
    "each": 0.5
+  },
+  {
+   "type": "passage",
+   "q": "Read the text and write the synonym or antonym of each word as directed, as it is used in the text. (0.5 × 10 = 5)\n\nThe Sundarbans is a **huge** forest in the south of Bangladesh. It is the home of many **wild** animals. The forest **protects** the coastal people from storms. But some **greedy** people cut down its trees **secretly**. As a result, many animals are in **danger**, and their number may **decrease** further. We must take **immediate** steps to save the forest. If we are **careless**, this **precious** gift of nature will be lost.",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "huge (synonym)",
+     "answer": [
+      "vast",
+      "enormous",
+      "large",
+      "immense",
+      "gigantic",
+      "big"
+     ],
+     "model": "vast",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "wild (antonym)",
+     "answer": [
+      "tame",
+      "domestic",
+      "domesticated"
+     ],
+     "model": "tame",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "protects (synonym)",
+     "answer": [
+      "saves",
+      "guards",
+      "shields",
+      "defends"
+     ],
+     "model": "saves",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "greedy (antonym)",
+     "answer": [
+      "generous",
+      "unselfish",
+      "contented",
+      "selfless"
+     ],
+     "model": "generous",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "secretly (antonym)",
+     "answer": [
+      "openly",
+      "publicly"
+     ],
+     "model": "openly",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "danger (antonym)",
+     "answer": [
+      "safety",
+      "security"
+     ],
+     "model": "safety",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "decrease (antonym)",
+     "answer": [
+      "increase",
+      "grow",
+      "rise"
+     ],
+     "model": "increase",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "immediate (synonym)",
+     "answer": [
+      "prompt",
+      "instant",
+      "quick",
+      "urgent"
+     ],
+     "model": "prompt",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "careless (antonym)",
+     "answer": [
+      "careful",
+      "cautious"
+     ],
+     "model": "careful",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "precious (synonym)",
+     "answer": [
+      "valuable",
+      "priceless"
+     ],
+     "model": "valuable",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
   },
   {
    "type": "written",

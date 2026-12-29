@@ -1,13 +1,13 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { CourseColumns } from "@/components/course-kit/course-right";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { ToolGate } from "@/components/ict/pro-gate";
-import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
-import { Segments } from "@/components/ict/segments";
-import { StartTest } from "@/components/ict/start-test";
+import { ToolGate } from "@/components/course-kit/pro-gate";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
+import { Segments } from "@/components/course-kit/segments";
+import { StartTest } from "@/components/course-kit/start-test";
 import { PageHero } from "@/components/ui/page-hero";
 import { ictBank, ictPapers, type IctPaper } from "@/lib/ict/bank";
 import { CHAPTERS } from "@/lib/ict/content";
@@ -15,6 +15,7 @@ import { formatNumber, isLocale, LOCALES, type Locale } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dict";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { href } from "@/lib/utils";
+import { ICT } from "@/lib/ict/kit";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 export const revalidate = 3600;
@@ -40,7 +41,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
     <AppRow lead={<RowIcon>{icon}</RowIcon>} title={title} sub={text} wrap trail={<StartTest kind={kind} locale={lang} L={T} className="bg-success-soft text-success" />} />
   );
   return (
-    <IctColumns locale={lang}>
+    <CourseColumns course={ICT} locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} crumbs={[{ label: L.title, href: href(lang, "/ict") }, { label: T.title }]} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <ToolGate tool="tests" locale={lang}>
@@ -192,7 +193,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
           />
         </ToolGate>
       </div>
-    </IctColumns>
+    </CourseColumns>
   );
 }
 

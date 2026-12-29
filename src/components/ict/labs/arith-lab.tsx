@@ -1,11 +1,11 @@
 "use client";
 
 import { MathTex } from "@/components/content/math";
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { addColumns, binarySubtract, complements, signedValue } from "@/lib/ict/number";
 import { cn } from "@/lib/utils";
 
-import { Bench, BitRow, flip, label, PlayerBar, Seg, Tile, useBench, usePlayer, type Experiment, type Reading } from "./bench";
+import { Bench, BitRow, flip, label, PlayerBar, Seg, Tile, useBench, usePlayer, type Experiment, type Reading } from "@/components/course-kit/bench";
 
 type S = { a: string; b: string; bits: 4 | 8 | 16; op: "add" | "sub" | "comp"; signed: boolean };
 

@@ -3,6 +3,8 @@ import { ArrowRight, BookOpen, ChartNoAxesColumn, ChevronRight, CircleCheck, Clo
 import { PanelButton } from "@/components/course/panels";
 import Link from "@/components/ui/link";
 import { learnerStats, type Curriculum } from "@/lib/courses";
+import { isKitId, readKey } from "@/lib/course-kit/kit";
+import { kitSummaryOf } from "@/lib/course-kit/progress";
 import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
 import type { courses, enrollments } from "@/lib/db/schema";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -84,7 +86,7 @@ export async function CoursePersonal({
 
   const [s, ict] = await Promise.all([
     learnerStats(userId, course.id, curriculum),
-    course.builtin === "ict" ? import("@/lib/ict/progress").then((m) => m.ictSummary(userId)).catch(() => null) : null,
+    course.builtin && isKitId(course.builtin) ? kitSummaryOf(course.builtin, userId).catch(() => null) : null,
   ]);
   const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 0;
   const finished = !!enrollment.completedAt || (s.total > 0 && s.done.size === s.total);
@@ -95,7 +97,7 @@ export async function CoursePersonal({
   const title = finished ? M.welcomeDone : s.done.size === 0 && !last ? M.welcomeNew : M.welcomeBack;
   const text = finished ? M.doneText : s.done.size === 0 && !last ? M.startText : M.goingText;
   const resumeHref = last ? link(last) : (startHref ?? (lessons[0] ? link(lessons[0]) : null));
-  const ictLink = (key: string) => href(locale, builtinLessonPath("ict", key) ?? "/ict");
+  const ictLink = (key: string) => href(locale, builtinLessonPath(course.builtin, key) ?? builtinHome(course.builtin) ?? "/");
 
   const stats = [
     { icon: CircleCheck, value: `${n(s.done.size)}/${n(s.total)}`, label: M.lessonsDone },
@@ -103,8 +105,8 @@ export async function CoursePersonal({
     ict ? { icon: Flame, value: n(ict.streak), label: M.streak } : { icon: Trophy, value: `${n(passed)}/${n(quiz.length)}`, label: M.quizzesPassed },
     { icon: NotebookPen, value: n(s.notes), label: M.notes },
   ];
-  // HSC ICT: the chapter of the last lesson (chapter 1 before any), and the course's own home.
-  const at = Number(last?.builtinKey?.match(/^ch([1-6])\//)?.[1] ?? 1);
+  // A built-in course: the chapter of the last lesson (the first before any), and the course's own home.
+  const at = readKey(last?.builtinKey)?.n ?? ict?.chapters.find((ch) => ch.lessons)?.n;
   const chapterNow = ict ? ict.chapters.find((ch) => ch.n === at) : null;
   const startHome = builtinHome(course.builtin);
   const r = 26;
@@ -147,7 +149,7 @@ export async function CoursePersonal({
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {chapterNow && (
             <li className="sm:col-span-2">
-              <Link href={href(locale, `/ict/${chapterNow.slug}`)} className={QUICK}>
+              <Link href={href(locale, `${startHome}/${chapterNow.slug}`)} className={QUICK}>
                 <Layers className="size-5 shrink-0" /> <span className="truncate">{M.chapterN.replace("{n}", n(chapterNow.n))}</span>
               </Link>
             </li>
@@ -232,16 +234,16 @@ export async function CoursePersonal({
           )}
         </div>
 
-        {/* HSC ICT: every chapter. */}
+        {/* A built-in course: every chapter. */}
         {ict && (
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">{M.chapters}</p>
             <ul className="grid gap-2 sm:grid-cols-2">
-              {ict.chapters.map((ch) => {
+              {ict.chapters.filter((ch) => ch.lessons).map((ch) => {
                 const p = ch.lessons ? Math.round((ch.done / ch.lessons) * 100) : 0;
                 return (
                   <li key={ch.n}>
-                   <Link href={href(locale, `/ict/${ch.slug}`)} className="block h-full rounded-2xl bg-muted/60 p-3 transition hover:bg-muted active:scale-[0.99]">
+                   <Link href={href(locale, `${startHome}/${ch.slug}`)} className="block h-full rounded-2xl bg-muted/60 p-3 transition hover:bg-muted active:scale-[0.99]">
                     <p className="flex items-center justify-between gap-2 text-sm">
                       <span className="min-w-0 flex-1 truncate font-semibold">
                         {n(ch.n)}. {ch.title}

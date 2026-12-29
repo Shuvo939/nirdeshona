@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ipBits, parseIp, sameNetwork, splitSubnet, subnet, transferSeconds } from "@/lib/ict/net";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, PlayerBar, Seg, Slider, Tile, useBench, usePlayer, type Experiment } from "./bench";
+import { Bench, label, PlayerBar, Seg, Slider, Tile, useBench, usePlayer, type Experiment } from "@/components/course-kit/bench";
 import { chip, chipRow, field } from "./shared";
 
 /* ---------- IP addresses ---------- */

@@ -1,17 +1,18 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { CourseColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import { Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
-import { AppList, AppRow } from "@/components/ict/app-list";
-import { ChallengeTick } from "@/components/ict/home-client";
-import { Segments } from "@/components/ict/segments";
+import { AppList, AppRow } from "@/components/course-kit/app-list";
+import { ChallengeTick } from "@/components/course-kit/home-client";
+import { Segments } from "@/components/course-kit/segments";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHALLENGES } from "@/lib/ict/challenges";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
+import { ICT } from "@/lib/ict/kit";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -31,7 +32,7 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
   const L = t.ict;
   const base = href(lang, "/ict");
   return (
-    <IctColumns locale={lang}>
+    <CourseColumns course={ICT} locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={L.challenges} text={L.challengesText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: L.challenges }]} aside={<IconArt><Trophy className="size-[38%]" /></IconArt>} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <Segments
@@ -57,6 +58,6 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
           }))}
         />
       </div>
-    </IctColumns>
+    </CourseColumns>
   );
 }

@@ -1,3 +1,5 @@
+import { KIT_ROOTS } from "@/lib/course-kit/kit";
+
 import type { Lang } from "./agent-core";
 
 /*
@@ -30,7 +32,7 @@ export type PageKind = "lesson" | "course" | "read" | "result" | "exams" | "cour
 /** What kind of page an address is (the locale first, as the browser has it). */
 export function pageKind(path: string): PageKind {
   const [, a = "", b = "", c = "", d = ""] = path.split(/[?#]/)[0].split("/").filter(Boolean);
-  if (a === "ict") return b && c && !["lab", "code", "challenges", "tests", "progress"].includes(b) ? "lesson" : "course";
+  if (a === "ict" || a === "english-2nd") return b && c && !KIT_ROOTS.includes(b) ? "lesson" : "course";
   if (a === "courses") return c === "learn" && d ? "lesson" : "courses";
   if (a === "exams") return b === "attempt" ? "result" : "exams";
   if (a === "pricing") return "pricing";

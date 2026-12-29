@@ -1,8 +1,8 @@
-import { ToolGate } from "@/components/ict/pro-gate";
+import { ToolGate } from "@/components/course-kit/pro-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { IctMarkdown } from "@/components/ict/maths";
+import { IctMarkdown } from "@/components/course-kit/maths";
 import { ChallengeRunner } from "@/components/ict/challenge-runner";
 import { PageHero } from "@/components/ui/page-hero";
 import { challengeByKey, CHALLENGES } from "@/lib/ict/challenges";

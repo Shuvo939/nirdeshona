@@ -6,10 +6,12 @@
 export const CHECK_SLUG = "test";
 export const CHECK_MAX = 30;
 
-export const checkKey = (chapter: number) => `ch${chapter}/${CHECK_SLUG}`;
+export const checkKey = (chapter: number, unit = "ch") => `${unit}${chapter}/${CHECK_SLUG}`;
+/** The check that belongs to a chapter, from one of its lessons' keys. */
+export const checkBeside = (lessonKey: string) => `${lessonKey.split("/")[0]}/${CHECK_SLUG}`;
 /** The chapter number of a check's key, else null (a lesson). */
 export const checkChapter = (key: string): number | null => {
-  const m = key.match(/^ch([1-6])\/test$/);
+  const m = key.match(/^[a-z]+(\d{1,2})\/test$/);
   return m ? Number(m[1]) : null;
 };
 
@@ -36,6 +38,6 @@ export function pickChecks<Q extends { beyond?: boolean }>(all: { extra?: boolea
 export function checkDue(chapters: { n: number; keys: string[] }[], next: string | null, done: (key: string) => boolean, tried: (key: string) => boolean): number | null {
   const at = next ? chapters.findIndex((c) => c.keys.includes(next)) : chapters.length;
   const prev = chapters[at - 1];
-  if (!prev || !prev.keys.length || !prev.keys.every(done) || tried(checkKey(prev.n))) return null;
+  if (!prev || !prev.keys.length || !prev.keys.every(done) || tried(prev.keys[0].includes("/") ? checkBeside(prev.keys[0]) : checkKey(prev.n))) return null;
   return chapters[at]?.keys.some(done) ? null : prev.n;
 }

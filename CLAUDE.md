@@ -57,7 +57,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
   Laptop pages with a sidebar use `SideShell` (`ui/side-shell.tsx`): full-height sidebar at the left edge, nothing under it, and a `SideFooter`
   kind under the content column only; never put a full-width footer or a floating sidebar card there. A page with a right-hand column too uses `SideRight` (same file): full height on both sides, footer under the middle only.
-  Course pages: the course's sections and lessons at the left, page parts, progress and tools at the right (ICT: `IctColumns`, others: `CurriculumList` + `PanelTiles`); header buttons the right column repeats go in `[data-course-dup]`.
+  Course pages: the course's sections and lessons at the left, page parts, progress and tools at the right (ICT: `CourseColumns`, others: `CurriculumList` + `PanelTiles`); header buttons the right column repeats go in `[data-course-dup]`.
   Bottom bars (site, course, lesson, exam): equal square-cornered cells, 3.75rem + safe area; the open or pressed one is shaded edge to edge (the lesson bar keeps its rounded green prev / next).
   Every header is `h-(--header-h)` (globals.css: 4rem, laptops 3.5rem) and what sticks under it uses the same variable. Laptop menu and phone menu show the same four areas from `headerKit`: Learn & exams, Community, Tools, More (documents, quotes, notices, help, about us); a new public page goes into one of them.
   Page numbers: only `Pagination` (`ui/pagination.tsx`, admin `Pager`), Shuvo's sample: equal rounded boxes, every page while they fit (6 on phones, 10 above), then the first and last two and the open one, in blue (`--pager`). Lists give `pages` (`lib/db/paged.ts`: select `total: totalRows`, return `paged(rows, page, per)`), never only "is there more".
@@ -103,9 +103,10 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 
 ## HSC ICT (`/ict`, docs/ICT.md)
 - Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static (ISR). Progress comes from `/api/ict/me`.
-  It is a real course (`hsc-ict`, `scripts/content/ict-course.ts`): enrolment, lesson_progress and certificates go through `lib/courses`.
+  It is a real course (`hsc-ict`, `scripts/content/kit-courses.ts`): enrolment, lesson_progress and certificates go through `lib/courses`.
   A Pro lesson's static page carries only its start; Pro learners get the body from `actions/ict-lesson.tsx`. Pro tools are checked in the APIs.
-  The course player is `(learn)/ict` with its own header (`components/ict/course-shell.tsx`) and the `.course-ui` card style.
+  The course player is `(learn)/ict` with its own header (`components/course-kit/course-shell.tsx`) and the `.course-ui` card style.
+- The player itself is the **course kit** (`lib/course-kit`, `components/course-kit`), shared with HSC English 2nd Paper (`/english-2nd`, `lib/eng2`, docs/ENGLISH2.md): never copy it for a new course; content, a `KITS` row and thin routes are enough. `ict_*` tables are ICT's only; other courses use `kit_*`.
 - Student code runs only in the browser: Web Workers in `public/vendor/ict` (C via JSCPP, Python via Pyodide, SQL via sql.js) and a sandboxed iframe for HTML — built by `scripts/ict/build.mjs` in `prebuild`, git-ignored. Never run student code on the server or against the main database.
 - UI strings live in `src/lib/i18n/ict.ts` (spread into dict.ts as `ict`). Verify every new C example/challenge runs in the C worker.
 

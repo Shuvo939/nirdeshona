@@ -4,12 +4,12 @@ import { Check, Minus, Plus, Shuffle, X } from "@/components/icons";
 import { useMemo, useState } from "react";
 
 import { MathTex } from "@/components/content/math";
-import { M } from "@/components/ict/maths-text";
+import { M } from "@/components/course-kit/maths-text";
 import { BASE_NAME, BASES, convert, isValid, type Base } from "@/lib/ict/number";
 import { basedTex } from "@/lib/ict/tex";
 import { cn } from "@/lib/utils";
 
-import { Bench, BitRow, flip, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "./bench";
+import { Bench, BitRow, flip, label, PlayerBar, Seg, useBench, usePlayer, type Experiment } from "@/components/course-kit/bench";
 import { chip, field, useLabUse } from "./shared";
 
 type S = { value: string; from: Base; to: Base; width: 8 | 16 };

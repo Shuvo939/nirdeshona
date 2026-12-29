@@ -1,4 +1,4 @@
-import { IctColumns } from "@/components/ict/course-right";
+import { CourseColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import {
   Binary,
@@ -24,13 +24,14 @@ import {
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
-import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
+import { ICT } from "@/lib/ict/kit";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -78,7 +79,7 @@ export default async function LabsPage({
   const L = t.ict;
   const base = href(lang, "/ict");
   return (
-    <IctColumns locale={lang}>
+    <CourseColumns course={ICT} locale={lang}>
       <PageHero
         compact
         className="max-sm:mt-0"
@@ -112,6 +113,6 @@ export default async function LabsPage({
           ),
         )}
       </div>
-    </IctColumns>
+    </CourseColumns>
   );
 }

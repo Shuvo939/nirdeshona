@@ -17,8 +17,8 @@ import { NewsList } from "@/components/course/panel-news";
 import { NewsTabDot } from "@/components/course/panels";
 import { CourseReviews } from "@/components/course/reviews";
 import { CoursePersonal } from "@/components/course/course-personal";
-import { FeatureGuide } from "@/components/ict/features";
-import { Segments } from "@/components/ict/segments";
+import { FeatureGuide } from "@/components/course-kit/features";
+import { Segments } from "@/components/course-kit/segments";
 import { CourseTopBar } from "@/components/course/course-top-bar";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -35,7 +35,9 @@ import { courseTier, hasPro, lessonIsPro, lessonOpen } from "@/lib/courses/acces
 import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
 import { newestNews } from "@/lib/courses/news";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
-import { lessonPathOf } from "@/lib/ict/lesson-path";
+import { kitContent } from "@/lib/course-kit/all";
+import { totalsOf } from "@/lib/course-kit/content";
+import { isKitId, lessonPathOf } from "@/lib/course-kit/kit";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -82,7 +84,8 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const t = getDict(locale);
   const { headerKit } = await import("@/components/layout/header");
   const { accountLabels } = await headerKit(locale);
-  const totalChecks = course.builtin === "ict" ? (await import("@/lib/ict/content")).totals.checks : null;
+  const kit = course.builtin && isKitId(course.builtin) ? course.builtin : null;
+  const totalChecks = kit ? totalsOf(await kitContent(kit)).checks : null;
   const [curriculum, numbers, reviews, enrollment, saved, teacher, tier, newsAt] = await Promise.all([
     getCurriculum(course.id),
     courseNumbers(course.id),
@@ -211,7 +214,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const T = t.courses.tabs;
   const personal = user && <CoursePersonal locale={locale} t={t} name={user.name} userId={user.id} course={course} curriculum={curriculum} enrollment={enrollment} startHref={startHref} />;
   // A built-in course's module is a chapter with a page and a check of its own.
-  const chapterOf = (m: (typeof curriculum)[number]) => (course.builtin === "ict" ? lessonPathOf(m.lessons[0]?.builtinKey ?? null).split("/").slice(0, 3).join("/") : null);
+  const chapterOf = (m: (typeof curriculum)[number]) => (kit ? lessonPathOf(m.lessons[0]?.builtinKey ?? null).split("/").slice(0, 3).join("/") : null);
   const openModule = Math.max(0, curriculum.findIndex((m) => m.lessons.some((l) => l.id === enrollment?.lastLessonId)));
   const about = {
     id: "about",
@@ -442,7 +445,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
       />
     ),
   };
-  const features = course.builtin === "ict" ? [{ id: "features", label: T.features, panel: <FeatureGuide locale={locale} /> }] : [];
+  const features = kit ? [{ id: "features", label: T.features, panel: <FeatureGuide kit={kit} locale={locale} /> }] : [];
   // Read from the cache when the tab is first opened.
   const news = { id: "news", label: T.news, badge: <NewsTabDot courseId={course.id} newsAt={newsAt} />, lazy: true, panel: <NewsList courseId={course.id} locale={locale} /> };
 
