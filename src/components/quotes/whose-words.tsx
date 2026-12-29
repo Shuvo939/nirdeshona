@@ -7,6 +7,7 @@ import { EmptyArt } from "@/components/illustrations/art";
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { makeQuiz, type PoolQuote, type QuizQuestion } from "@/lib/quotes/quiz";
+import { wordsClass } from "@/lib/quotes/look";
 import { cn } from "@/lib/utils";
 
 import { quoteHref, quotesHref, type QuoteLabels } from "./quote-item";
@@ -106,7 +107,7 @@ export function WhoseWords({ locale, labels: L }: { locale: Locale; labels: Quot
         <span className="text-sm font-semibold tabular-nums text-muted-foreground">{Q.of.replace("{n}", n(at + 1)).replace("{of}", n(quiz.length))}</span>
       </div>
       <Quote className="mt-6 size-9 text-accent/80" aria-hidden />
-      <p lang={quote.locale} className="mt-3 min-h-20 whitespace-pre-line font-display text-xl leading-[1.7] sm:min-h-28 sm:text-2xl sm:leading-[1.65]">{quote.text}</p>
+      <p lang={quote.locale} className={cn("mt-3 min-h-20 sm:min-h-28", wordsClass(quote.text, "card"))}>{quote.text}</p>
       <div role="group" aria-label={Q.title} className="mt-6 grid gap-2.5 sm:grid-cols-2">
         {choices.map((c) => {
           const is = c === quote.author;

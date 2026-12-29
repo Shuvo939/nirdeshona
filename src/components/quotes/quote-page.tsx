@@ -13,6 +13,7 @@ import Link from "@/components/ui/link";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { dailyQuotes } from "@/lib/quotes/daily";
+import { groundOf, wordsClass } from "@/lib/quotes/look";
 import { isQuoteId, isQuoteNo } from "@/lib/quotes/path";
 import { getQuote, relatedQuotes } from "@/lib/quotes/queries";
 import { quotationLd } from "@/lib/seo/json-ld";
@@ -74,12 +75,12 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
             </>
           )}
         </nav>
-        <figure className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-10">
+        <figure className={`rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-10 q-${groundOf(q.categorySlug)}`}>
           <h1 className="sr-only">
             {L.space.name}: {q.author}
           </h1>
           <Quote className="size-10 text-accent/80" aria-hidden />
-          <blockquote lang={q.locale} className={q.text.length > 220 ? "mt-4 whitespace-pre-line font-display text-xl leading-[1.75] sm:text-2xl sm:leading-[1.75]" : "mt-4 whitespace-pre-line font-display text-2xl leading-[1.6] sm:text-[2rem] sm:leading-[1.55]"}>
+          <blockquote lang={q.locale} className={`mt-4 ${wordsClass(q.text, "page")}`}>
             {q.text}
           </blockquote>
           <figcaption className="mt-6 flex items-center gap-3">

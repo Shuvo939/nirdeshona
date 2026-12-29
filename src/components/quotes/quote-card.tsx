@@ -3,9 +3,9 @@
 import { Bookmark, ImagePlus, Quote, Share2 } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
-import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
+import { groundOf, wordsClass } from "@/lib/quotes/look";
 import { cn } from "@/lib/utils";
 
 import { authorHref, categoryName, quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
@@ -13,38 +13,20 @@ import { QuoteMenu, QuoteStudio } from "./quote-menu";
 import { QuoteReact } from "./quote-react";
 import { useQuoteState } from "./quote-state";
 import { quoteLess, quoteSignal, watchQuote } from "./signals";
-import { SourceLine } from "./source-line";
+import { ShareSheet } from "./share-sheet";
+import { SourceLine, SourceMark } from "./source-line";
 
 type Tone = "light" | "dark";
 
-/** React, save, share and the rest: the same row under every quote. */
+/** Like, save, picture, share and the rest: the same row under every quote. */
 export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; wide?: boolean; full?: boolean }) {
   const { saved, save } = useQuoteState();
   const isSaved = saved.has(q.id);
-  const [studio, setStudio] = useState(false);
+  const [open, setOpen] = useState<null | "studio" | "share">(null);
   const btn = cn(
     "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium transition",
     tone === "dark" ? "text-white/75 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
   );
-  async function share() {
-    quoteSignal("share", q);
-    const url = new URL(quoteHref(locale, q), window.location.origin).toString();
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: `“${q.text}” — ${q.author}`, url });
-      } catch {
-        /* closed */
-      }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      toast(labels.linkCopied);
-    } catch {
-      /* clipboard blocked */
-    }
-  }
-
   return (
     <div className="-ml-2.5 flex items-center gap-0.5">
       <QuoteReact q={q} locale={locale} className={btn} word={wide} />
@@ -55,22 +37,23 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
         <Bookmark className={cn("size-5", isSaved && "fill-current")} />
         {wide && <span className="max-sm:sr-only">{isSaved ? labels.saved : labels.save}</span>}
       </button>
-      <button type="button" onClick={() => setStudio(true)} aria-haspopup="dialog" aria-label={labels.picture.title} title={labels.picture.title} className={btn}>
+      <button type="button" onClick={() => setOpen("studio")} aria-haspopup="dialog" aria-label={labels.picture.title} title={labels.picture.title} className={btn}>
         <ImagePlus className="size-5" />
         {wide && <span className="max-sm:sr-only">{labels.picture.title}</span>}
       </button>
-      <button type="button" onClick={() => void share()} aria-label={labels.share} title={labels.share} className={btn}>
+      <button type="button" onClick={() => setOpen("share")} aria-haspopup="dialog" aria-label={labels.share} title={labels.share} className={btn}>
         <Share2 className="size-5" />
         {wide && <span className="max-sm:sr-only">{labels.share}</span>}
       </button>
       <QuoteMenu q={q} locale={locale} labels={labels} className={cn(btn, "ml-auto")} full={full} />
-      {studio && <QuoteStudio q={q} locale={locale} labels={labels} onClose={() => setStudio(false)} />}
+      {open === "share" && <ShareSheet q={q} locale={locale} labels={labels} onPicture={() => setOpen("studio")} onClose={() => setOpen(null)} />}
+      {open === "studio" && <QuoteStudio q={q} locale={locale} labels={labels} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
 /**
- * One quote in a list or slider. Every seventh card is set dark for rhythm. The author opens their page.
+ * One quote in a list or slider: its topic decides the ground, every seventh card is dark. The author opens their page.
  */
 export function QuoteCard({
   q,
@@ -112,7 +95,7 @@ export function QuoteCard({
       ref={card}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-3xl p-5 pb-3 sm:p-6 sm:pb-3",
-        dark ? "hero-pattern text-white shadow-soft" : "border border-border bg-card shadow-soft",
+        dark ? "hero-pattern text-white shadow-soft" : `border border-border bg-card shadow-soft q-${groundOf(q.categorySlug)}`,
         className,
       )}
     >
@@ -131,7 +114,7 @@ export function QuoteCard({
         )}
       </div>
       <Link href={quoteHref(locale, q)} className="mt-3 block flex-1">
-        <blockquote lang={q.locale} className={cn("whitespace-pre-line font-display text-[1.15rem] leading-[1.75] sm:text-[1.35rem] sm:leading-[1.75]", clamp && "line-clamp-5")}>
+        <blockquote lang={q.locale} className={cn(wordsClass(q.text, "card"), clamp && "line-clamp-5")}>
           {q.text}
         </blockquote>
       </Link>
@@ -141,7 +124,8 @@ export function QuoteCard({
           <Link href={authorHref(locale, q)} className="font-semibold hover:underline">
             {q.author}
           </Link>
-          <SourceLine q={q} labels={labels} dark={dark} />
+          <SourceMark q={q} labels={labels} dark={dark} />
+          <SourceLine q={q} labels={labels} dark={dark} bare />
         </span>
       </figcaption>
       <div className={cn("mt-3 border-t pt-1.5", dark ? "border-white/10" : "border-border")}>

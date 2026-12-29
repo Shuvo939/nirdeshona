@@ -47,7 +47,9 @@ test.describe("quotes, signed in", () => {
 test("the language filter keeps one language, and an unverified source says so", async ({ page }) => {
   await page.goto(`/bn/quotes/all?q=${encodeURIComponent(UNSURE_QUOTE)}`);
   const feed = page.locator(main).locator("[data-quotes-feed]");
-  await expect(feed.getByText("প্রচলিত, উৎস নিশ্চিত নয়").first()).toBeVisible();
+  // On a card a small mark, which says it in words when tapped.
+  await feed.getByRole("button", { name: "প্রচলিত, উৎস নিশ্চিত নয়" }).first().click();
+  await expect(page.getByText("মূল উৎস এখনো মিলিয়ে দেখা হয়নি").last()).toBeVisible();
   await page.goto("/bn/quotes/all");
   await page.locator(main).getByRole("button", { name: "English", exact: true }).click();
   await expect(page).toHaveURL(/lang=en/);
@@ -271,8 +273,8 @@ test.describe("a quote in a post", () => {
   test.use({ storageState: authFile("student") });
   test("waits in the post box, and another can be found from there", async ({ page }) => {
     await page.goto("/bn/quotes/all");
-    await page.locator("[data-quotes-feed]").getByRole("button", { name: "আরও", exact: true }).first().click();
-    await page.locator("[data-quote-menu]").getByRole("button", { name: "পোস্টে লিখুন" }).click();
+    await page.locator("[data-quotes-feed]").getByRole("button", { name: "শেয়ার", exact: true }).first().click();
+    await page.locator("[data-quote-share]").getByRole("button", { name: "পোস্টে লিখুন" }).click();
     const box = page.getByRole("dialog");
     await expect(box.locator('blockquote a[href*="/quotes/"]')).toHaveCount(1);
     await box.getByRole("button", { name: "বাণী যোগ করুন" }).click();
@@ -307,6 +309,18 @@ test.describe("quotes for you", () => {
     await feed.getByRole("button", { name: "ফিরিয়ে আনুন" }).click();
     await expect(feed.getByText("এমন বাণী কম আসবে")).toHaveCount(0);
   });
+});
+
+test("a quote is copied as a caption, and its mark says how sure the source is", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/bn/quotes/all");
+  const card = page.locator(main).locator("[data-quotes-feed] figure").first();
+  const words = (await card.locator("blockquote").innerText()).trim();
+  await card.getByRole("button", { name: "শেয়ার", exact: true }).click();
+  await page.locator("[data-quote-share]").getByRole("button", { name: "ক্যাপশন হিসেবে কপি করুন" }).click();
+  await expect.poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, "")).toContain(`${words}\n\n— `);
+  await card.locator("[data-source-mark]").click();
+  await expect(page.getByText(/মিলিয়ে দেখা|নিশ্চিত/).last()).toBeVisible();
 });
 
 test("a slip in the spelling still finds the author", async ({ page }) => {
