@@ -9,6 +9,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/course/[kit]/me
   const c = await kitOfRoute(ctx.params);
   if (!c) return json({ error: "not_found" }, 404);
   const [user, course] = await Promise.all([getSessionUser(), kitCourse(c).catch(() => null)]);
+  // Without the course's facts nothing can be said about what is open: the page keeps what it has.
+  if (!course) return json({ error: "unavailable" }, 503);
   const pub = publicCourse(course);
   // A broken check is not "signed out": the page keeps what it has instead of asking a member to log in.
   if (!user && (await sessionCheckFailed())) return json({ error: "unavailable" }, 503);

@@ -32,9 +32,9 @@ export type KitCourse = {
   lessons: Map<string, { id: string; pro: boolean; preview: boolean }>;
 };
 
-const cache = new Map<string, { at: number; value: KitCourse | null }>();
+const cache = new Map<string, { at: number; value: KitCourse }>();
 
-/** Read at most once a minute per Worker: access settings change rarely and only by staff. */
+/** Read at most once a minute per Worker: access settings change rarely and only by staff. Throws when it can't be read; null = no such row. */
 export async function kitCourse(k: KitContent): Promise<KitCourse | null> {
   const cached = cache.get(k.kit.id);
   if (cached && Date.now() - cached.at < 60_000) return cached.value;
@@ -42,14 +42,13 @@ export async function kitCourse(k: KitContent): Promise<KitCourse | null> {
     .select({ id: courses.id, slug: courses.slug, status: courses.status, access: courses.access, proTools: courses.proFeatures, priceBdt: courses.priceBdt, compareBdt: courses.compareBdt, certificate: courses.certificate })
     .from(courses)
     .where(eq(courses.builtin, k.kit.id));
-  let value: KitCourse | null = null;
-  if (c) {
-    const rows = await db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview }).from(courseLessons).where(eq(courseLessons.courseId, c.id));
-    const [popup, newsAt] = await Promise.all([setting("courses.popup"), newestNews(c.id).catch(() => null)]);
-    // A renamed lesson keeps its old row.
-    const keyOf = new Map(allLessons(k).map((x) => [rowKeyIn(k.kit, x.chapter, x.lesson), x.key]));
-    value = { ...c, popup: popup > 0, newsAt, lessons: new Map(rows.filter((r) => r.key).map((r) => [keyOf.get(r.key!) ?? r.key!, { id: r.id, pro: r.pro, preview: r.preview }])) };
-  }
+  // Not remembered: the row may come any moment (the content seed).
+  if (!c) return null;
+  const rows = await db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview }).from(courseLessons).where(eq(courseLessons.courseId, c.id));
+  const [popup, newsAt] = await Promise.all([setting("courses.popup"), newestNews(c.id).catch(() => null)]);
+  // A renamed lesson keeps its old row.
+  const keyOf = new Map(allLessons(k).map((x) => [rowKeyIn(k.kit, x.chapter, x.lesson), x.key]));
+  const value: KitCourse = { ...c, popup: popup > 0, newsAt, lessons: new Map(rows.filter((r) => r.key).map((r) => [keyOf.get(r.key!) ?? r.key!, { id: r.id, pro: r.pro, preview: r.preview }])) };
   cache.set(k.kit.id, { at: Date.now(), value });
   return value;
 }
@@ -71,14 +70,41 @@ export async function kitTier(userId: string | null | undefined, c: KitCourse | 
   return courseTier(userId, c.id);
 }
 
-export function kitLessonOpen(c: KitCourse | null, key: string, tier: Tier): boolean {
-  if (!c) return true;
+/**
+ * May it be opened? "unknown" = the course's facts are missing (couldn't be read, no row yet): nothing Pro may go out then, and
+ * nobody is told to buy either; pages fail (the last good one stays), APIs say "try again" (closedBy). A course known to be free is never closed.
+ */
+export type Verdict = "open" | "pro" | "unknown";
+
+export function kitLessonVerdict(c: KitCourse | null, key: string, tier: Tier): Verdict {
+  if (!c) return "unknown";
+  if (c.access === "free" || tier === "pro") return "open";
   const l = c.lessons.get(key);
-  return l ? lessonOpen(c.access, l, tier) : true;
+  return !l ? "unknown" : lessonOpen(c.access, l, tier) ? "open" : "pro";
 }
 
-export function kitToolOpen(c: KitCourse | null, tool: ProTool, tier: Tier): boolean {
-  return !c ? true : toolOpen(c.access, c.proTools, tool, tier);
+export function kitToolVerdict(c: KitCourse | null, tool: ProTool, tier: Tier): Verdict {
+  return !c ? "unknown" : toolOpen(c.access, c.proTools, tool, tier) ? "open" : "pro";
+}
+
+/** The same for one learner: reads the course and their tier; a failed read is "unknown". */
+export async function kitLessonFor(k: KitContent, userId: string | null | undefined, key: string): Promise<Verdict> {
+  return verdictFor(k, userId, (c, tier) => kitLessonVerdict(c, key, tier));
+}
+export async function kitToolFor(k: KitContent, userId: string | null | undefined, tool: ProTool): Promise<Verdict> {
+  return verdictFor(k, userId, (c, tier) => kitToolVerdict(c, tool, tier));
+}
+async function verdictFor(k: KitContent, userId: string | null | undefined, ask: (c: KitCourse, tier: Tier) => Verdict): Promise<Verdict> {
+  try {
+    const c = await kitCourse(k);
+    if (!c) return "unknown";
+    const free = ask(c, "free");
+    // Open to everyone: no need to know who asks.
+    return free === "open" || !userId ? free : ask(c, await kitTier(userId, c));
+  } catch (err) {
+    console.error(`[course ${k.kit.id}] access unknown:`, err instanceof Error ? err.message : err);
+    return "unknown";
+  }
 }
 
 /** The learner's place in the course: enrolled?, certificate serial. */
@@ -99,13 +125,6 @@ export async function kitCompleteLesson(k: KitContent, userId: string, key: stri
   await enroll(userId, c.id);
   const r = await completeLesson(userId, l.id);
   return r.ok ? { courseDone: r.courseDone, serial: r.serial } : null;
-}
-
-/** True when this tool is Pro in the course and the learner hasn't got Pro. */
-export async function kitToolLocked(k: KitContent, userId: string, tool: ProTool): Promise<boolean> {
-  const c = await kitCourse(k).catch(() => null);
-  if (!c || c.access === "free") return false;
-  return !kitToolOpen(c, tool, await kitTier(userId, c));
 }
 
 /** Remember the lesson the learner opened (only for enrolled learners; enrolling is their choice). */

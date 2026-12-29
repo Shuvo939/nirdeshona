@@ -7,7 +7,7 @@ import { courseTier } from "@/lib/courses/access";
 import { rateLimited } from "@/lib/edge";
 import { inLiveExam } from "@/lib/exam/in-live";
 import { byKey } from "@/lib/ict/content";
-import { ictToolLocked } from "@/lib/ict/course";
+import { ictToolFor } from "@/lib/ict/course";
 import { lessonFor } from "@/lib/ict/lesson-find";
 import { askIctTutor } from "@/lib/ict/tutor";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
@@ -268,7 +268,8 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
     return { lang, text: `${found.length ? `${SAY[lang].foundSome} ` : ""}${LOGIN[lang]}${a.free?.over ? ` ${SAY[lang].freeOver}` : ""}`, cards: found.length ? found : undefined, login: true, suggestions: [], source: "account" };
   }
   if (!dry && (await rateLimited("strict", `tutor:${viewer.id}`))) return failed(lang, "slow");
-  if (course && dry?.plan !== "pro" && (await ictToolLocked(viewer.id, "tutor"))) return failed(lang, "pro");
+  const open = course && dry?.plan !== "pro" ? await ictToolFor(viewer.id, "tutor") : "open";
+  if (open !== "open") return failed(lang, open === "pro" ? "pro" : "unavailable");
 
   const key = await jobKey([lang, input.mode, message, input.code, input.output, a.before, way?.form, way && history[1]?.text], input.photo);
   const price = (await creditPriceList()).tutor;

@@ -1,4 +1,5 @@
-import { ictToolLocked } from "@/lib/ict/course";
+import { ictToolFor } from "@/lib/ict/course";
+import { closedBy } from "@/lib/course-kit/api";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -17,7 +18,8 @@ export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   if (await rateLimited("strict", `ict-challenge:${user.id}`)) return tooMany();
-  if (await ictToolLocked(user.id, "challenges")) return json({ error: "pro" }, 402);
+  const closed = closedBy(await ictToolFor(user.id, "challenges"));
+  if (closed) return closed;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
   return (await passChallenge(user.id, p.data.key, p.data.code)) ? json({ ok: true }) : json({ error: "not_found" }, 404);

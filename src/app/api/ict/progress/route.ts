@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
-import { ictCourse, ictLessonOpen, ictTier, ictTouchLesson } from "@/lib/ict/course";
+import { closedBy } from "@/lib/course-kit/api";
+import { ictLessonFor, ictTouchLesson } from "@/lib/ict/course";
 import { ACTIVITY_KINDS, bumpActivity, recordLesson, recordPart } from "@/lib/ict/progress";
 import { PARTS } from "@/lib/ict/left";
 
@@ -32,8 +33,8 @@ export async function POST(req: Request) {
     await bumpActivity(user.id, p.data.activity);
     return json({ ok: true });
   }
-  const course = await ictCourse().catch(() => null);
-  if (!ictLessonOpen(course, p.data.lesson, await ictTier(user.id, course))) return json({ error: "pro" }, 402);
+  const closed = closedBy(await ictLessonFor(user.id, p.data.lesson));
+  if (closed) return closed;
   if ("part" in p.data) return (await recordPart(user.id, p.data.lesson, p.data.part)) ? json({ ok: true }) : json({ error: "not_found" }, 404);
   const r = await recordLesson(user.id, p.data.lesson, p.data);
   return r ? json({ ok: true, course: r.course }) : json({ error: "not_found" }, 404);

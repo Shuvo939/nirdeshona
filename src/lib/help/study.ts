@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { sathiAnswers } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { byKey, lessonKey, findLesson } from "@/lib/ict/content";
-import { ictCourse, ictLessonOpen, ictTier } from "@/lib/ict/course";
+import { ictCourse, ictTier } from "@/lib/ict/course";
 import { lessonIsPro } from "@/lib/courses/access-rules";
 import { lessonFor } from "@/lib/ict/lesson-find";
 import { lessonText } from "@/lib/ict/tutor-rules";
@@ -50,9 +50,11 @@ async function ictText(key: string, viewer: string | null, tier?: "pro"): Promis
   if (!found) return { access: null };
   const c = await ictCourse().catch(() => null);
   const row = c?.lessons.get(key);
-  const pro = !!c && !!row && lessonIsPro(c.access, row);
-  if (pro && !ictLessonOpen(c, key, tier ?? (await ictTier(viewer, c)))) return { access: null, locked: true };
-  return { here: { title: found.lesson.title, path: `/bn/ict/${found.chapter.slug}/${found.lesson.slug}`, text: lessonText(found.lesson.blocks), ref: markedRef(`ict:${key}`, lessonText(found.lesson.blocks)) }, access: pro ? `course:${c!.id}` : null };
+  // Not known whether it is Pro: treated as closed.
+  if (!c || (!row && c.access !== "free")) return { access: null, locked: true };
+  const pro = !!row && lessonIsPro(c.access, row);
+  if (pro && (tier ?? (await ictTier(viewer, c).catch(() => "free"))) !== "pro") return { access: null, locked: true };
+  return { here: { title: found.lesson.title, path: `/bn/ict/${found.chapter.slug}/${found.lesson.slug}`, text: lessonText(found.lesson.blocks), ref: markedRef(`ict:${key}`, lessonText(found.lesson.blocks)) }, access: pro ? `course:${c.id}` : null };
 }
 
 /** Is there enough in these texts to answer from? The words asked about must be there, not just one common one. */

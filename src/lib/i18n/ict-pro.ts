@@ -9,6 +9,9 @@ export const ICT_PRO = {
     seeCourse: "কোর্সের বিস্তারিত",
     login: "লগইন করো",
     loading: "পাঠ খুলছে…",
+    loadingTool: "খুলছে…",
+    later: "এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করো।",
+    retry: "আবার চেষ্টা করো",
   },
   en: {
     badge: "Pro",
@@ -19,6 +22,9 @@ export const ICT_PRO = {
     seeCourse: "Course details",
     login: "Sign in",
     loading: "Opening the lesson…",
+    loadingTool: "Opening…",
+    later: "This can't be opened right now. Please try again in a moment.",
+    retry: "Try again",
   },
 } as const;
 

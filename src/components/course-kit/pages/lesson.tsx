@@ -15,7 +15,7 @@ import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 import { byKeyIn, lessonKeyIn, rowKeyIn, type Found, type KitContent } from "@/lib/course-kit/content";
-import { kitCourse, kitLessonOpen } from "@/lib/course-kit/access";
+import { kitCourse, kitLessonVerdict } from "@/lib/course-kit/access";
 import type { Locale } from "@/lib/i18n/config";
 
 /** One lesson: objectives, the three-level explanation, labs and runnable code inside it, common mistakes, a task and a knowledge check. */
@@ -26,9 +26,12 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
   const base = href(lang, course.kit.path);
   const key = lessonKeyIn(course.kit, c, l);
   // A Pro lesson's page carries only its start; Pro learners get the rest from the server (ProGate).
-  const row = await kitCourse(course).catch(() => null);
-  const locked = !kitLessonOpen(row, key, "free");
-  const lessonRowId = row?.lessons.get(key)?.id ?? null;
+  // Facts that can't be read fail the page, so the last good copy stays and nothing Pro is opened by accident.
+  const row = await kitCourse(course);
+  const open = kitLessonVerdict(row, key, "free");
+  if (!row || open === "unknown") throw new Error(`${course.kit.id}: who may open ${key} is not known`);
+  const locked = open === "pro";
+  const lessonRowId = row.lessons.get(key)?.id ?? null;
   const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
   const step = {
     prev: prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`,
@@ -89,7 +92,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
 
         {locked ? <ProGate lesson={key} locale={lang} teaser={<Blocks blocks={l.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody course={course} chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
 
-        {lessonRowId && row && (
+        {lessonRowId && (
           <LessonTalk
             title={l.title}
             preview={row.lessons.get(key)?.preview ?? false}

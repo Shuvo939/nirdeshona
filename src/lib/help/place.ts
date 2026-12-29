@@ -49,7 +49,7 @@ async function lessonPlace(slug: string, id: string, locale: Lang, userId: strin
   // The same rule as the lesson page: a free preview, or an enrolled learner whose tier opens it.
   if (!lesson.preview) {
     if (!userId || !(await getEnrollment(userId, course.id))) return PAGE;
-    if (!lessonOpen(course.access, lesson, await courseTier(userId, course.id))) return PAGE;
+    if (!lessonOpen(course.access, lesson, await courseTier(userId, course.id).catch(() => "free"))) return PAGE;
   }
   return { kind: "read", what: "lesson", title: lesson.title, path: `/${locale}/courses/${slug}/learn/${id}`, text: lesson.body ?? "", ref: markedRef(`lesson:${id}`, lesson.body ?? ""), ...(!lesson.preview && lessonIsPro(course.access, lesson) && { access: `course:${course.id}` }) };
 }

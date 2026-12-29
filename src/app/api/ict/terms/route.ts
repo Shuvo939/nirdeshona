@@ -8,6 +8,8 @@ export const revalidate = 3600;
 
 /** Every term, formula and summary of the course for the revision popup: static, read once when it is opened. Pro lessons are left out. */
 export async function GET() {
-  const course = await ictCourse().catch(() => null);
+  // Unreadable facts: fail, so the last good sheet stays.
+  const course = await ictCourse();
+  if (!course) throw new Error("hsc-ict: no course row");
   return json(studySheet(ICT, course));
 }

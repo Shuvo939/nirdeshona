@@ -1,4 +1,5 @@
-import { ToolGate } from "@/components/course-kit/pro-gate";
+import { ToolGate } from "@/components/course-kit/tool-gate";
+import { ICT } from "@/lib/ict/kit";
 import type { Metadata } from "next";
 import { ArrowRight } from "@/components/icons";
 import { notFound } from "next/navigation";
@@ -43,7 +44,7 @@ export default async function LabPage({ params }: PageProps<"/[lang]/ict/lab/[la
         actions={<TutorButton label={L.tutor} className="h-9 bg-muted px-3 text-foreground" />}
       />
       <div className="mx-auto w-full flex max-w-6xl flex-col gap-6 px-4 pb-12 pt-2">
-        <ToolGate tool="labs" locale={lang}>
+        <ToolGate course={ICT} tool="labs" locale={lang}>
           <Lab id={lab} locale={lang} L={L} />
         </ToolGate>
         <section className="rounded-3xl bg-card p-4 shadow-soft">

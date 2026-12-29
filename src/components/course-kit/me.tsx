@@ -17,6 +17,8 @@ type Ctx = {
   me: Me;
   course: IctAccess | null;
   loading: boolean;
+  /** The last try to read it failed (what was there before stays). */
+  failed: boolean;
   refresh: () => Promise<void>;
   record: (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => Promise<boolean>;
   recordFull: (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => Promise<RecordResult>;
@@ -34,6 +36,7 @@ const IctContext = createContext<Ctx>({
   me: null,
   course: null,
   loading: false,
+  failed: false,
   refresh: async () => {},
   record: async () => false,
   recordFull: async () => ({ ok: false }),
@@ -53,6 +56,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
   const [me, setMe] = useState<Me>(null);
   const [course, setCourse] = useState<IctAccess | null>(null);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const refresh = useCallback(async () => {
     queueMicrotask(() => setLoading(true));
     const r = await fetch(`${kit.api}/me`, { cache: "no-store" }).catch(() => null);
@@ -62,6 +66,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
       setMe(j.user ? (j as Me) : null);
       setCourse(j.course ?? null);
     }
+    setFailed(!r?.ok || !j);
     setLoading(false);
   }, [kit]);
   const uid = user?.id;
@@ -103,7 +108,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
   const pro = me?.tier === "pro";
   const lessonLocked = useCallback((key: string) => !!course && !pro && course.proLessons.includes(key), [course, pro]);
   const toolLocked = useCallback((tool: string) => !!course && !pro && course.proTools.includes(tool), [course, pro]);
-  return <IctContext.Provider value={{ me, course, loading, refresh, record, recordFull, outline, did, lessonLocked, toolLocked }}>{children}</IctContext.Provider>;
+  return <IctContext.Provider value={{ me, course, loading, failed, refresh, record, recordFull, outline, did, lessonLocked, toolLocked }}>{children}</IctContext.Provider>;
 }
 
 export const useCourseMe = () => useContext(IctContext);
