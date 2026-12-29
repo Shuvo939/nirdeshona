@@ -62,14 +62,16 @@ export function hashOf(files: string[]): string {
   return h.digest("base64url").slice(0, 27);
 }
 
-/** Runs the parts whose files changed. `all` runs every part. Returns the names that ran. */
-export async function runParts(db: DB, parts: Part[], all = false): Promise<string[]> {
+/** Runs the parts whose files changed. `all` runs every part; `asked` counts the queries so far (for the log). Returns the names that ran. */
+export async function runParts(db: DB, parts: Part[], all = false, asked = () => 0): Promise<string[]> {
   const had = new Map((await db.select().from(s.contentSeeds)).map((r) => [r.part, r.hash]));
   const ran: string[] = [];
   for (const p of parts) {
     const hash = hashOf(filesOf(p.from, p.alone));
     if (!all && had.get(p.name) === hash) continue;
+    const [before, from] = [asked(), Date.now()];
     const whole = await p.run();
+    console.log(`  ${p.name}: ${((Date.now() - from) / 1000).toFixed(1)} s, ${asked() - before} queries`);
     ran.push(p.name);
     if (whole !== false) await db.insert(s.contentSeeds).values({ part: p.name, hash }).onConflictDoUpdate({ target: s.contentSeeds.part, set: { hash, at: sql`now()` } });
   }

@@ -2,7 +2,7 @@
  * Idempotent editorial content: rows are matched by slug (articles, documents, exams) or text (quotes)
  * and existing rows are never changed, so editors' later edits are safe.
  */
-import { and, asc, eq, inArray, like, sql } from "drizzle-orm";
+import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "../../src/lib/db/schema";
@@ -23,7 +23,7 @@ import { EXERCISES } from "./exercises";
 import { seedQuoteAuthors } from "./quote-authors";
 import { noQuotesYet, reviewFirstQuotes, seedQuoteBatches } from "./quotes-checked";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
-import { seedBlogBatch } from "./blog/seed-blog";
+import { addArticles, seedBlogBatch } from "./blog/seed-blog";
 import { syncEnglishCourse, syncIctCourse } from "./kit-courses";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -32,7 +32,7 @@ import type { Part } from "./ledger";
 
 import { splitMarks } from "../../src/lib/grading/criteria";
 import { readPack } from "../../src/lib/packs/schema";
-import { importPack, packNote } from "../../src/lib/packs/write";
+import { importPacks, inPieces, levelPlaces, newBatch, writeBatch, type QuestionBatch } from "../../src/lib/packs/write";
 
 type DB = PostgresJsDatabase<typeof s>;
 
@@ -65,58 +65,56 @@ async function catId(db: DB, section: string, category: string): Promise<Place |
 async function articles(db: DB, authorId: string | null) {
   const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH, ...PRACTICE, ...MORE];
   const have = new Set((await db.select({ locale: s.articles.locale, slug: s.articles.slug }).from(s.articles)).map((a) => `${a.locale}/${a.slug}`));
-  let added = 0;
   let whole = true;
+  const rows: (typeof s.articles.$inferInsert & { id: string })[] = [];
   for (const [i, a] of all.entries()) {
-    if (have.has(`${a.locale ?? "bn"}/${a.slug}`)) continue;
+    const locale = a.locale ?? "bn";
+    if (have.has(`${locale}/${a.slug}`)) continue;
     const ids = await catId(db, a.section, a.category);
     if (!ids) {
       console.warn(`  skip article ${a.slug}: no category ${a.section}/${a.category}`);
       whole = false;
       continue;
     }
+    have.add(`${locale}/${a.slug}`);
     const review = REVIEW_SECTIONS.has(a.section);
-    const res = await db
-      .insert(s.articles)
-      .values({
-        ...ids,
-        locale: a.locale ?? "bn",
-        slug: a.slug,
-        title: a.title,
-        excerpt: a.excerpt,
-        body: a.body,
-        authorId,
-        status: review ? "review" : "published",
-        // Spread publish dates over the past weeks so lists have a natural order.
-        publishedAt: review ? null : new Date(Date.now() - (all.length - i) * 26 * 3600_000),
-        readingMinutes: readingMinutes(a.body),
-        seoDescription: a.excerpt,
-      })
-      .onConflictDoNothing()
-      .returning({ id: s.articles.id });
-    added += res.length;
     // A new article is its own post (bilingual model); English twins are linked below.
-    for (const { id } of res) {
-      await db.insert(s.posts).values({ id, originalLocale: a.locale ?? "bn" }).onConflictDoNothing();
-      await db.update(s.articles).set({ postId: id }).where(eq(s.articles.id, id));
-    }
+    const id = crypto.randomUUID();
+    rows.push({
+      ...ids,
+      id,
+      postId: id,
+      locale,
+      slug: a.slug,
+      title: a.title,
+      excerpt: a.excerpt,
+      body: a.body,
+      authorId,
+      status: review ? "review" : "published",
+      // Spread publish dates over the past weeks so lists have a natural order.
+      publishedAt: review ? null : new Date(Date.now() - (all.length - i) * 26 * 3600_000),
+      readingMinutes: readingMinutes(a.body),
+      seoDescription: a.excerpt,
+    });
   }
+  await addArticles(db, rows);
   // Link English versions to their Bangla originals (same slug).
   await db.execute(sql`
     update articles en set translation_of = bn.id
     from articles bn
     where en.locale = 'en' and bn.locale = 'bn' and en.slug = bn.slug and en.translation_of is null`);
-  console.log(`✓ articles: ${added} new (health/legal wait in review)`);
+  console.log(`✓ articles: ${rows.length} new (health/legal wait in review)`);
   return whole;
 }
 
 async function quotes(db: DB) {
   let added = 0;
   // Only into an empty table: a quote staff corrected or removed must not come back.
-  if (await noQuotesYet(db)) for (const q of QUOTES) {
-    const ids = await catId(db, "quotes", q.category);
-    await db.insert(s.quotes).values({ categoryId: ids?.categoryId ?? null, locale: q.locale, text: q.text, author: q.author, source: q.source ?? null, status: "published" });
-    added++;
+  if (await noQuotesYet(db)) {
+    const rows: (typeof s.quotes.$inferInsert)[] = [];
+    for (const q of QUOTES) rows.push({ categoryId: (await catId(db, "quotes", q.category))?.categoryId ?? null, locale: q.locale, text: q.text, author: q.author, source: q.source ?? null, status: "published" });
+    await inPieces(rows, (x) => db.insert(s.quotes).values(x));
+    added = rows.length;
   }
   console.log(`✓ quotes: ${added} new`);
   await seedQuoteBatches(db);
@@ -133,136 +131,106 @@ async function documents(db: DB) {
   console.log(`✓ documents: ${added.length} new`);
 }
 
-async function addQuestion(db: DB, q: SeedQuestion, base: { levelId: string; subjectId: string; language: "bn" | "en"; negative: number }) {
-  const common = { levelId: base.levelId, subjectId: base.subjectId, language: base.language, status: "active" as const, difficulty: "medium" as const };
+function addQuestion(to: QuestionBatch, q: SeedQuestion, base: { levelId: string; subjectId: string; language: "bn" | "en"; negative: number }) {
+  const questionId = crypto.randomUUID();
+  const common = { id: questionId, levelId: base.levelId, subjectId: base.subjectId, language: base.language, status: "active" as const, difficulty: "medium" as const };
   if (q.t === "sa") {
-    const [row] = await db.insert(s.questions).values({ ...common, type: "written", evaluation: "ai", stem: q.q, marks: q.marks }).returning({ id: s.questions.id });
-    await db.insert(s.rubrics).values({
-      questionId: row.id,
-      modelAnswer: q.model,
-      keyPoints: q.points,
-      criteria: splitMarks(q.marks, q.points, base.language),
-    });
-    return row.id;
+    to.questions.push({ ...common, type: "written", evaluation: "ai", stem: q.q, marks: q.marks });
+    to.rubrics.push({ questionId, modelAnswer: q.model, keyPoints: q.points, criteria: splitMarks(q.marks, q.points, base.language) });
+    return questionId;
   }
   const type = q.t === "mcq" ? "mcq_single" : q.t === "tf" ? "true_false" : q.t === "fb" ? "fill_blank" : "numeric";
-  const [row] = await db
-    .insert(s.questions)
-    .values({ ...common, type, evaluation: "rule", stem: q.q, marks: 1, negativeMarks: q.t === "mcq" || q.t === "tf" ? base.negative : 0, explanation: q.e ?? null })
-    .returning({ id: s.questions.id });
-  if (q.t === "mcq") await db.insert(s.questionOptions).values(q.o.map((text, i) => ({ questionId: row.id, text, isCorrect: i === q.a, sort: i })));
-  if (q.t === "tf")
-    await db.insert(s.questionOptions).values([
-      { questionId: row.id, text: "true", isCorrect: q.a, sort: 0 },
-      { questionId: row.id, text: "false", isCorrect: !q.a, sort: 1 },
-    ]);
-  if (q.t === "fb") await db.insert(s.answerKeys).values({ questionId: row.id, accepted: q.a });
-  if (q.t === "num") await db.insert(s.answerKeys).values({ questionId: row.id, numericValue: q.a, tolerance: 0 });
-  return row.id;
+  to.questions.push({ ...common, type, evaluation: "rule", stem: q.q, marks: 1, negativeMarks: q.t === "mcq" || q.t === "tf" ? base.negative : 0, explanation: q.e ?? null });
+  if (q.t === "mcq") to.options.push(...q.o.map((text, i) => ({ questionId, text, isCorrect: i === q.a, sort: i })));
+  if (q.t === "tf") to.options.push({ questionId, text: "true", isCorrect: q.a, sort: 0 }, { questionId, text: "false", isCorrect: !q.a, sort: 1 });
+  if (q.t === "fb") to.keys.push({ questionId, accepted: q.a });
+  if (q.t === "num") to.keys.push({ questionId, numericValue: q.a, tolerance: 0 });
+  return questionId;
 }
 
 async function exams(db: DB, createdBy: string | null) {
-  let added = 0;
   let whole = true;
   const have = new Set((await db.select({ slug: s.exams.slug }).from(s.exams).where(inArray(s.exams.slug, EXAMS.map((e) => e.slug)))).map((e) => e.slug));
-  for (const e of EXAMS) {
-    if (have.has(e.slug)) continue;
-    const [lvl] = await db.select().from(s.levels).where(eq(s.levels.slug, e.level));
-    const [sub] = lvl ? await db.select().from(s.subjects).where(and(eq(s.subjects.levelId, lvl.id), eq(s.subjects.slug, e.subject))) : [];
-    if (!lvl || !sub) {
+  const fresh = EXAMS.filter((e) => !have.has(e.slug));
+  const places = fresh.length ? await levelPlaces(db) : new Map();
+  const batch = newBatch();
+  const rows: (typeof s.exams.$inferInsert)[] = [];
+  const links: (typeof s.examQuestions.$inferInsert)[] = [];
+  for (const e of fresh) {
+    const at = places.get(`${e.level}/${e.subject}`);
+    if (!at?.subjectId) {
       console.warn(`  skip exam ${e.slug}: no ${e.level}/${e.subject}`);
       whole = false;
       continue;
     }
-    await db.transaction(async (tx) => {
-      const ids: string[] = [];
-      for (const q of e.questions) ids.push(await addQuestion(tx as unknown as DB, q, { levelId: lvl.id, subjectId: sub.id, language: e.locale, negative: e.negative ?? 0 }));
-      const [exam] = await tx
-        .insert(s.exams)
-        .values({
-          slug: e.slug,
-          title: e.title,
-          description: e.description,
-          locale: e.locale,
-          mode: "practice",
-          status: "open",
-          levelId: lvl.id,
-          subjectId: sub.id,
-          durationMinutes: e.minutes,
-          shuffleQuestions: true,
-          shuffleOptions: true,
-          createdBy,
-        })
-        .returning({ id: s.exams.id });
-      await tx.insert(s.examQuestions).values(ids.map((questionId, sort) => ({ examId: exam.id, questionId, sort })));
-    });
-    added++;
+    const id = crypto.randomUUID();
+    const { levelId, subjectId } = at;
+    links.push(...e.questions.map((q, sort) => ({ examId: id, questionId: addQuestion(batch, q, { levelId, subjectId, language: e.locale, negative: e.negative ?? 0 }), sort })));
+    rows.push({ id, slug: e.slug, title: e.title, description: e.description, locale: e.locale, mode: "practice", status: "open", levelId, subjectId, durationMinutes: e.minutes, shuffleQuestions: true, shuffleOptions: true, createdBy });
   }
-  console.log(`✓ exams: ${added} new (${EXAMS.length} in the library)`);
+  if (rows.length)
+    await db.transaction(async (tx) => {
+      await writeBatch(tx, batch);
+      await tx.insert(s.exams).values(rows);
+      await inPieces(links, (x) => tx.insert(s.examQuestions).values(x), 1000);
+    });
+  console.log(`✓ exams: ${rows.length} new (${EXAMS.length} in the library)`);
   return whole;
 }
 
 async function courses(db: DB, ownerId: string | null) {
-  let added = 0;
   const have = new Set((await db.select({ slug: s.courses.slug }).from(s.courses).where(inArray(s.courses.slug, COURSES.map((c) => c.slug)))).map((c) => c.slug));
-  for (const c of COURSES) {
-    if (have.has(c.slug)) continue;
-    const [lvl] = c.level ? await db.select().from(s.levels).where(eq(s.levels.slug, c.level)) : [];
-    const [sub] = lvl && c.subject ? await db.select().from(s.subjects).where(and(eq(s.subjects.levelId, lvl.id), eq(s.subjects.slug, c.subject))) : [];
+  const fresh = COURSES.filter((c) => !have.has(c.slug));
+  const added = { courses: [] as (typeof s.courses.$inferInsert)[], modules: [] as (typeof s.courseModules.$inferInsert)[], lessons: [] as (typeof s.courseLessons.$inferInsert)[] };
+  if (fresh.length) {
+    const places = await levelPlaces(db);
     // Quiz lessons need their exam; a missing one is skipped with a warning.
-    const examIds = new Map<string, string>();
-    for (const l of c.modules.flatMap((m) => m.lessons)) {
-      if (l.kind !== "quiz") continue;
-      const [e] = await db.select({ id: s.exams.id }).from(s.exams).where(eq(s.exams.slug, l.exam));
-      if (e) examIds.set(l.exam, e.id);
-      else console.warn(`  course ${c.slug}: no exam ${l.exam}, quiz lesson skipped`);
-    }
-    await db.transaction(async (tx) => {
-      const [course] = await tx
-        .insert(s.courses)
-        .values({
-          slug: c.slug,
-          locale: c.locale,
-          title: c.title,
-          subtitle: c.subtitle,
-          description: c.description,
-          levelId: lvl?.id ?? null,
-          subjectId: sub?.id ?? null,
-          difficulty: c.difficulty,
-          category: c.category ?? "basic",
-          status: "published",
-          instructorId: ownerId,
-          instructorName: c.locale === "bn" ? "নির্দেশনা টিম" : "Nirdeshona team",
-          outcomes: c.outcomes,
-          requirements: c.requirements,
-          featured: c.featured ?? false,
-          passPercent: c.passPercent ?? 60,
-          publishedAt: new Date(Date.now() - (COURSES.length - added) * 48 * 3600_000),
-          createdBy: ownerId,
-        })
-        .returning({ id: s.courses.id });
+    const quizzes = fresh.flatMap((c) => c.modules.flatMap((m) => m.lessons.flatMap((l) => (l.kind === "quiz" ? [l.exam] : []))));
+    const examIds = new Map(quizzes.length ? (await db.select({ id: s.exams.id, slug: s.exams.slug }).from(s.exams).where(inArray(s.exams.slug, quizzes))).map((e) => [e.slug, e.id]) : []);
+    for (const [n, c] of fresh.entries()) {
+      const courseId = crypto.randomUUID();
+      const at = c.level ? (places.get(`${c.level}/${c.subject}`) ?? places.get(c.level)) : null;
+      added.courses.push({
+        id: courseId,
+        slug: c.slug,
+        locale: c.locale,
+        title: c.title,
+        subtitle: c.subtitle,
+        description: c.description,
+        levelId: at?.levelId ?? null,
+        subjectId: at?.subjectId ?? null,
+        difficulty: c.difficulty,
+        category: c.category ?? "basic",
+        status: "published",
+        instructorId: ownerId,
+        instructorName: c.locale === "bn" ? "নির্দেশনা টিম" : "Nirdeshona team",
+        outcomes: c.outcomes,
+        requirements: c.requirements,
+        featured: c.featured ?? false,
+        passPercent: c.passPercent ?? 60,
+        publishedAt: new Date(Date.now() - (COURSES.length - n) * 48 * 3600_000),
+        createdBy: ownerId,
+      });
       let sort = 0;
       for (const [mi, m] of c.modules.entries()) {
-        const [mod] = await tx.insert(s.courseModules).values({ courseId: course.id, title: m.title, sort: mi }).returning({ id: s.courseModules.id });
+        const moduleId = crypto.randomUUID();
+        added.modules.push({ id: moduleId, courseId, title: m.title, sort: mi });
         for (const l of m.lessons) {
-          if (l.kind === "quiz" && !examIds.has(l.exam)) continue;
-          await tx.insert(s.courseLessons).values({
-            courseId: course.id,
-            moduleId: mod.id,
-            title: l.title,
-            kind: l.kind,
-            body: l.body ?? "",
-            examId: l.kind === "quiz" ? examIds.get(l.exam)! : null,
-            minutes: l.minutes,
-            preview: l.preview ?? false,
-            sort: sort++,
-          });
+          if (l.kind === "quiz" && !examIds.has(l.exam)) {
+            console.warn(`  course ${c.slug}: no exam ${l.exam}, quiz lesson skipped`);
+            continue;
+          }
+          added.lessons.push({ courseId, moduleId, title: l.title, kind: l.kind, body: l.body ?? "", examId: l.kind === "quiz" ? examIds.get(l.exam)! : null, minutes: l.minutes, preview: l.preview ?? false, sort: sort++ });
         }
       }
+    }
+    await db.transaction(async (tx) => {
+      await tx.insert(s.courses).values(added.courses);
+      await tx.insert(s.courseModules).values(added.modules);
+      await inPieces(added.lessons, (x) => tx.insert(s.courseLessons).values(x));
     });
-    added++;
   }
-  console.log(`✓ courses: ${added} new (${COURSES.length} in the library)`);
+  console.log(`✓ courses: ${added.courses.length} new (${COURSES.length} in the library)`);
 }
 
 async function exercises(db: DB, ownerId: string | null) {
@@ -328,26 +296,19 @@ async function packs(db: DB, ownerId: string | null) {
     }
   };
   walk(root);
-  let added = 0;
   let failed = 0;
-  // Asked once for all packs, not once for each.
-  const notes = new Set((await db.selectDistinct({ note: s.questionSources.note }).from(s.questionSources).where(like(s.questionSources.note, "pack:%"))).map((r) => r.note));
+  const all: Parameters<typeof importPacks>[1] = [];
   for (const f of files) {
     const read = readPack(JSON.parse(readFileSync(f, "utf8")));
     if ("errors" in read) {
       failed++;
       console.warn(`  pack ${f}: ${read.errors.join("; ")}`);
-      continue;
-    }
-    if (notes.has(packNote(read.pack.slug, read.pack.version))) continue;
-    try {
-      const res = await importPack(db, read.pack, read.rows, ownerId);
-      if (res.status === "imported") added++;
-    } catch (e) {
-      failed++;
-      console.warn(`  pack ${read.pack.slug}: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    } else all.push(read);
   }
+  const added = await importPacks(db, all, ownerId, (slug, e) => {
+    failed++;
+    console.warn(`  pack ${slug}: ${e instanceof Error ? e.message : String(e)}`);
+  });
   console.log(`✓ question packs: ${added} new (${files.length} in content/packs${failed ? `, ${failed} skipped` : ""})`);
   return !failed;
 }

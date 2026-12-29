@@ -6,6 +6,7 @@ import { and, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import * as s from "../../src/lib/db/schema";
+import { inPieces } from "../../src/lib/packs/write";
 import { authorKeys } from "../../src/lib/quotes/authors";
 import { authorIndex, linkQuotes } from "../../src/lib/quotes/link";
 import { quoteStarts } from "../../src/lib/quotes/starts";
@@ -211,20 +212,25 @@ export async function seedQuoteAuthors(db: DB) {
   const known = await authorIndex(db);
   // Only these still wait for the facts: the team has not written anything about them.
   const bare = new Set((await db.select({ id: s.quoteAuthors.id }).from(s.quoteAuthors).where(and(isNull(s.quoteAuthors.bioBn), isNull(s.quoteAuthors.bioEn)))).map((a) => a.id));
-  let added = 0;
+  const fresh: (typeof s.quoteAuthors.$inferInsert)[] = [];
   for (const a of AUTHORS) {
     const names = { nameBn: a.bn, nameEn: a.en, aliases: a.also ?? [] };
     const facts = { ...names, bioBn: a.bioBn, bioEn: a.bioEn, bornYear: a.born?.[0] ?? null, bornDay: a.born?.[1] ?? null, diedYear: a.died?.[0] ?? null, diedDay: a.died?.[1] ?? null, ...(a.quiet && { quiet: true }) };
     const id = authorKeys(names).map((k) => known.get(k)).find(Boolean);
     if (!id) {
-      const done = await db.insert(s.quoteAuthors).values({ slug: a.slug, ...facts }).onConflictDoNothing().returning({ id: s.quoteAuthors.id });
-      added += done.length;
-      for (const k of authorKeys(names)) if (done[0]) known.set(k, done[0].id);
+      const made = crypto.randomUUID();
+      fresh.push({ id: made, slug: a.slug, ...facts });
+      for (const k of authorKeys(names)) known.set(k, made);
       // An author made from a quote's name alone gets the rest; anything the team wrote stays.
     } else if (bare.has(id)) await db.update(s.quoteAuthors).set(facts).where(sql`${s.quoteAuthors.id} = ${id} and ${s.quoteAuthors.bioBn} is null and ${s.quoteAuthors.bioEn} is null`);
   }
+  let added = 0;
+  await inPieces(fresh, async (x) => (added += (await db.insert(s.quoteAuthors).values(x).onConflictDoNothing().returning({ id: s.quoteAuthors.id })).length));
   await db.insert(s.quoteTags).values(TAGS.map(([slug, nameBn, nameEn]) => ({ slug, nameBn, nameEn }))).onConflictDoNothing();
-  for (const [text, tags] of Object.entries(FIRST_TAGS)) await db.update(s.quotes).set({ tags }).where(sql`${s.quotes.text} = ${text} and cardinality(${s.quotes.tags}) = 0`);
+  await db.execute(sql`
+    update quotes q set tags = array(select jsonb_array_elements_text(t.value))
+    from jsonb_each(${JSON.stringify(FIRST_TAGS)}::text::jsonb) t
+    where q.text = t.key and cardinality(q.tags) = 0`)
   const tied = await linkQuotes(db);
   console.log(`✓ quote authors: ${added} new, ${tied} quotes tied to their author`);
   const starts = await quoteStarts(db);

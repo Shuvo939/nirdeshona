@@ -55,30 +55,18 @@ const CHILD_LEVELS = {
 const SUBJECTS = [["bangla", "বাংলা", "Bangla"], ["english", "ইংরেজি", "English"], ["math", "গণিত", "Mathematics"], ["science", "বিজ্ঞান", "Science"], ["bgs", "বাংলাদেশ ও বিশ্বপরিচয়", "Bangladesh & Global Studies"], ["gk", "সাধারণ জ্ঞান", "General knowledge"], ["ict", "তথ্য ও যোগাযোগ প্রযুক্তি", "ICT"]] as const;
 
 async function base() {
-  for (const sec of SECTIONS) {
-    await db.insert(s.sections).values({ slug: sec.slug, kind: sec.kind, nameBn: sec.nameBn, nameEn: sec.nameEn, taglineBn: sec.taglineBn, taglineEn: sec.taglineEn, icon: sec.icon, sort: sec.sort, requiresExpertReview: sec.review }).onConflictDoNothing();
-    const [row] = await db.select().from(s.sections).where(eq(s.sections.slug, sec.slug));
+  await db.insert(s.sections).values(SECTIONS.map((sec) => ({ slug: sec.slug, kind: sec.kind, nameBn: sec.nameBn, nameEn: sec.nameEn, taglineBn: sec.taglineBn, taglineEn: sec.taglineEn, icon: sec.icon, sort: sec.sort, requiresExpertReview: sec.review }))).onConflictDoNothing();
+  const sections = new Map((await db.select({ id: s.sections.id, slug: s.sections.slug, isActive: s.sections.isActive }).from(s.sections)).map((r) => [r.slug, r]));
+  const cats = SECTIONS.flatMap((sec) => {
+    const row = sections.get(sec.slug)!;
     // A section already merged into the blog keeps its row (for redirects) but gets no categories again.
-    if (!row.isActive) continue;
-    let i = 0;
-    for (const [slug, bn, en] of sec.cats) {
-      await db.insert(s.categories).values({ sectionId: row.id, slug, nameBn: bn, nameEn: en, sort: i++ }).onConflictDoNothing();
-    }
-  }
-  let i = 0;
-  for (const [slug, bn, en] of LEVELS) {
-    await db.insert(s.levels).values({ slug, nameBn: bn, nameEn: en, sort: i++ }).onConflictDoNothing();
-    const [lvl] = await db.select().from(s.levels).where(eq(s.levels.slug, slug));
-    let j = 0;
-    for (const [sslug, sbn, sen] of SUBJECTS) {
-      await db.insert(s.subjects).values({ levelId: lvl.id, slug: sslug, nameBn: sbn, nameEn: sen, sort: j++ }).onConflictDoNothing();
-    }
-  }
-  for (const [parent, kids] of Object.entries(CHILD_LEVELS)) {
-    const [p] = await db.select().from(s.levels).where(eq(s.levels.slug, parent));
-    let k = 0;
-    for (const [slug, bn, en] of kids) await db.insert(s.levels).values({ slug, nameBn: bn, nameEn: en, parentId: p.id, sort: k++ }).onConflictDoNothing();
-  }
+    return row.isActive ? sec.cats.map(([slug, nameBn, nameEn], sort) => ({ sectionId: row.id, slug, nameBn, nameEn, sort })) : [];
+  });
+  if (cats.length) await db.insert(s.categories).values(cats).onConflictDoNothing();
+  await db.insert(s.levels).values(LEVELS.map(([slug, nameBn, nameEn], sort) => ({ slug, nameBn, nameEn, sort }))).onConflictDoNothing();
+  const levels = new Map((await db.select({ id: s.levels.id, slug: s.levels.slug }).from(s.levels)).map((l) => [l.slug, l.id]));
+  await db.insert(s.subjects).values(LEVELS.flatMap(([level]) => SUBJECTS.map(([slug, nameBn, nameEn], sort) => ({ levelId: levels.get(level)!, slug, nameBn, nameEn, sort })))).onConflictDoNothing();
+  await db.insert(s.levels).values(Object.entries(CHILD_LEVELS).flatMap(([parent, kids]) => kids.map(([slug, nameBn, nameEn], sort) => ({ slug, nameBn, nameEn, parentId: levels.get(parent)!, sort })))).onConflictDoNothing();
   console.log("✓ base structure");
 }
 
@@ -262,7 +250,7 @@ async function main() {
   };
   if (!content || demo) await structure();
   if (demo) await demoContent();
-  if (content) await runParts(db, [...(demo ? [] : [{ name: "structure", from: [], alone: ["scripts/seed.ts"], run: structure }]), ...(await contentParts(db))], process.argv.includes("all"));
+  if (content) await runParts(db, [...(demo ? [] : [{ name: "structure", from: [], alone: ["scripts/seed.ts"], run: structure }]), ...(await contentParts(db))], process.argv.includes("all"), () => asked);
 }
 
 main()
