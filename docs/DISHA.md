@@ -7,8 +7,8 @@ Update this table after every part.
 |---|---|---|---|
 | 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | live (#470) |
 | 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | live (#471) |
-| 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | built, `disha-2` |
-| 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | to do |
+| 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | live (#472) |
+| 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | built, `disha-3` |
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | to do |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | to do |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
@@ -58,6 +58,17 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **"Not here yet"** is said only to a plain question whether we have a course or exam; "I have an exam tomorrow" is not one. It counts as not found, so it joins the gap list.
 - **Prices, own results and questions of the bank are never copied:** they are read live, under their own rules.
 - **The site's search** (`/search`) still reads the tables itself. It moves to the index in a small change of its own once the index has proved itself live.
+
+**Part 3** (how it works: `docs/DISHA_DATA.md`, "On the CDN")
+- **The rules are the same code in both places** (`lib/help/front.ts`, `kept-match.ts`, `local.ts`): the browser answers as the server would, or leaves it to the server. `local.db.test.ts` compares the two over the test messages.
+- **What a browser never answers:** one's own results, plan or credits, photos, code, follow-ups it can't place, circulars, anything that needs AI. Those go to the server as before.
+- **Which files** is worked out on the device from the class, subjects, weak chapters, running course, coming exam, recent questions and the open page. The server only sees that a public file is fetched, never why.
+- **First load:** the worker (about 140 KB gzip) and at most 55 KB of files; the rest when idle, with data saver only what the question needs.
+- **Prices and coming exams** are in the list, which is published again when they change; an open browser reads the list at most every five minutes.
+- **A corrected answer** opened from its notification is asked from the server (`fresh`), so nobody sees the old one.
+- **During an exam** the browser store is closed as well; whether one is running is asked again every five minutes.
+- **Measured:** of the 203 test messages a guest's phone answers 60 by itself, all the same as the server's; the server answers 20 more without AI. **Left for part 5:** those 20 still reach the database, mostly searches (quotes, circulars, groups, "is there a post on ..."). So "guests never wake Neon" holds for general knowledge, talk, prices and coming exams, not yet for these.
+- **Counts and ratings** go in batches to `/api/help/seen`, wait in the Durable Object and reach the database with the 3-hourly run.
 
 **Part 0**
 - The introduction came from the prompt itself ("if asked … say exactly that"), which the model took as something to always say. The prompt now says when not to, and the answer is also cleaned in code (`unsigned` in `lib/ict/tutor-rules.ts`), kept answers too.

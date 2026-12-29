@@ -152,7 +152,7 @@ export async function askLocal(a: Asked, who: Who): Promise<(LocalReply & { ref:
 
 /* ---------------------------------------------------------------- told in batches */
 
-let queue: SeenItem[] = [];
+const queue: SeenItem[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 const given = new Set<string>();
 /** Was this answer given here, so that the server doesn't know it yet? */
