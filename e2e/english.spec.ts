@@ -155,3 +155,23 @@ test("completing sentences: own words are checked by their frame, samples shown,
   await expect(page.getByText("আমরা চিনি না")).toHaveCount(1);
   await expect(page.getByText("became punctual")).toBeVisible();
 });
+
+test("foundation labs: a word's job, naming the jobs oneself, and a time phrase's tense or an open 'can't say'", async ({ page }) => {
+  await page.goto("/bn/english-2nd/lab/sentence");
+  await expect(async () => {
+    await page.getByRole("button", { name: "শব্দের কাজ" }).click();
+    await expect(page.getByRole("button", { name: "নিজে চেনো" })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "নিজে চেনো" }).click();
+  await page.getByRole("group", { name: "শব্দের কাজ" }).getByRole("button", { name: "Verb", exact: true }).click();
+  await expect(page.getByText("তুমি বলেছ Verb।")).toBeVisible();
+
+  await page.goto("/bn/english-2nd/lab/tense");
+  await expect(async () => {
+    await page.getByRole("button", { name: "সময়ের শব্দ" }).click();
+    await page.getByLabel("সময়ের শব্দটি ইংরেজিতে লেখো").fill("three weeks ago", { timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await expect(page.getByText("Simple past", { exact: true })).toBeVisible();
+  await page.getByLabel("সময়ের শব্দটি ইংরেজিতে লেখো").fill("blorp");
+  await expect(page.getByText("আন্দাজ করছি না")).toBeVisible();
+});

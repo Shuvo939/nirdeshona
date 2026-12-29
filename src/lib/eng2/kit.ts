@@ -19,7 +19,8 @@ export const ENG2: KitContent = {
   // Not announced yet: no links from the site, no search engines (docs/ENGLISH2.md, phase 8).
   open: false,
   words: ["english", "hsc", "2nd", "second", "paper", "ইংরেজি", "এইচএসসি", "২য়", "দ্বিতীয়", "পত্র"],
-  homeLabs: ["article", "preposition", "verb"],
-  labCount: 3,
+  // Every lab made so far: a lab without its name here has no page.
+  homeLabs: ["sentence", "tense", "article", "preposition", "verb"],
+  labCount: 5,
   challenges: 0,
 };

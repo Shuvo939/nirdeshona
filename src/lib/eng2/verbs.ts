@@ -39,7 +39,7 @@ export const SUBJECTS = ["I", "You", "He", "She", "It", "We", "They"] as const;
 export type Subject = (typeof SUBJECTS)[number];
 const third = (s: Subject) => s === "He" || s === "She" || s === "It";
 
-export const TENSES = ["present", "present-cont", "present-perf", "present-perf-cont", "past", "past-cont", "past-perf", "past-perf-cont", "future", "future-cont", "future-perf"] as const;
+export const TENSES = ["present", "present-cont", "present-perf", "present-perf-cont", "past", "past-cont", "past-perf", "past-perf-cont", "future", "future-cont", "future-perf", "future-perf-cont"] as const;
 export type Tense = (typeof TENSES)[number];
 export type Shape = "yes" | "no" | "ask";
 
@@ -76,6 +76,8 @@ export function verbPhrase({ verb, subject, tense, passive, shape }: { verb: str
         return ["will", "be", f.ing];
       case "future-perf":
         return passive ? ["will", "have", "been", f.pp] : ["will", "have", f.pp];
+      case "future-perf-cont":
+        return ["will", "have", "been", f.ing];
     }
   })();
   const [first, ...rest] = words;
