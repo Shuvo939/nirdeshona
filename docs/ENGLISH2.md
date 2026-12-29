@@ -5,10 +5,10 @@ Update this table after every module and every phase.
 
 | Phase | What | Done when | State |
 |---|---|---|---|
-| 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | **built** (branch `eng2-kit`); the pages are live but unlisted until module 5 is approved |
-| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | to do; **module 5 first, then wait for Shuvo's yes** |
-| 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | to do |
-| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | to do |
+| 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | **live** (#477); the pages are unlisted until module 5 is approved |
+| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | **module 5 (right form of verbs) made: 10 lessons, 165 questions. Waiting for Shuvo's yes**; the other 17 to do |
+| 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | verb lab made (1 of 10) |
+| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | 25 sets of right form of verbs made (1 of 12 items); no board papers yet |
 | 4 | Writing studio (40 marks) | A wrong format is caught without AI; 8 topics of each sort with three levels of model answers; Disha marks only when asked, price first | to do |
 | 5 | Personal learning | Level check, plan for 90 / 60 / 30 days, 15 minutes a day, notebook of mistakes, expected marks only with enough answers | to do |
 | 6 | Disha knows the course | Questions on a rule answered from our own texts before any AI; a hint before the answer | to do |
@@ -31,6 +31,22 @@ bookmarks, notes, settings, tour, planner, daily goal, "what you skipped", point
 ICT keeps its own tables, API (`/api/ict/*`) and addresses. Other courses use `kit_progress`, `kit_activity`, `kit_passes`, `kit_prefs`
 (migration 0117) through `/api/course/<kit>/*`. A unit without lessons shows "আসছে" and has no link. `open: false` keeps the course out of
 search engines, the sitemap and the menus; its course row starts as a draft.
+
+## How a module is made (module 5 is the pattern)
+
+- Lessons: `lib/eng2/content/rfv-a.ts`, `rfv-b.ts`, put into the module in `rfv.ts` and `content/index.ts` (`WRITTEN`). Gap questions through
+  `fill()` (`say.ts`): short forms are accepted by themselves. `eng2.test.ts` holds the shape: 12 questions, 2 drawings, one summary, no question twice.
+- Drawings made from data: `tense-line`, `sentence-parts`, `form-ladder` (`components/eng2/figures.tsx`), for any module.
+- Lab: `components/eng2/verb-lab.tsx` on the kit's bench; the rules are in `lib/eng2/verbs.ts`. A verb outside the lists is marked as a guess.
+- Sets: a passage with its gaps in place, `{cue|answer|also right#rule@signal}` (`content/verb-sets.ts`, server only); `sets.ts` lists the items,
+  `/english-2nd/tests/<item>-<nn>` shows one, `POST /api/course/eng2/sets` marks it. Results: `kit_progress`, key `set5/verbs-01`.
+- For the teacher: `docs/english2/module-05.md` (sample and what is doubtful).
+
+Rules checked outside our own books on 29 Dec 2026: it is (high) time + past ([englishgrammar.org](https://www.englishgrammar.org/high-time)),
+unreal past after wish and as if ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/c1/unreal-time)),
+lest + base form or should ([Grammarphobia](https://www.grammarphobia.com/blog/2011/02/lest-wise.html), [Garner](https://lawprose.org/garners-usage-tip-of-the-day-lest-2/)),
+as well as / neither … nor / a number of ([University of Wisconsin](https://writing.wisc.edu/handbook/subjectverb/), [Hunter College](https://www.hunter.cuny.edu/rwc/repository/files/grammar-and-mechanics/subject-verb-agreement-new.pdf)).
+Read as search extracts, not whole pages. No outside source found for "one of the … who".
 
 ## Marks of the board paper, 2027
 

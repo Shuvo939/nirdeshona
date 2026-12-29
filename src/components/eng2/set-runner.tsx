@@ -1,0 +1,247 @@
+"use client";
+
+import { Fragment, useEffect, useRef, useState } from "react";
+
+import { useAccount } from "@/components/account/account-provider";
+import { useCourseMe } from "@/components/course-kit/me";
+import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
+import Link from "@/components/ui/link";
+import { VERB_RULES, type VerbRule } from "@/lib/eng2/rules";
+import type { SetResult } from "@/lib/eng2/sets";
+import type { OpenSet } from "@/lib/eng2/set-text";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+
+const T = {
+  bn: {
+    how: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।",
+    gap: "ফাঁক {n}, verb: {v}",
+    filled: "{n}/{t} লেখা হয়েছে",
+    check: "উত্তর মেলাও",
+    empty: "অন্তত একটি ফাঁক লেখো",
+    net: "মেলানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করো, লেখা মুছে যায়নি।",
+    slow: "একটু বেশি দ্রুত হচ্ছে। এক মিনিট পরে আবার চেষ্টা করো, লেখা মুছে যায়নি।",
+    got: "পেয়েছ",
+    saved: "ফল তোমার অগ্রগতিতে রাখা হয়েছে",
+    login: "লগইন করলে ফল রাখা যায়",
+    weak: "যে নিয়মগুলো আবার দেখবে",
+    times: "{n}টি ভুল",
+    each: "প্রতিটি উত্তর কেন",
+    yours: "তুমি লিখেছ",
+    none: "কিছু লেখোনি",
+    right: "ঠিক উত্তর",
+    or: "বা",
+    signal: "সংকেত",
+    form: "তুমি লিখেছ {a}, দরকার ছিল {b}।",
+    spell: "রূপটি এই verb-এর নয়, বানান দেখো।",
+    lesson: "পাঠ খোলো",
+    again: "আবার দাও",
+    next: "পরের সেট",
+    full: "সব ঠিক, দারুণ!",
+  },
+  en: {
+    how: "Write the verb in brackets in its right form. Add was, has or to where it is needed.",
+    gap: "Gap {n}, verb: {v}",
+    filled: "{n}/{t} filled in",
+    check: "Check answers",
+    empty: "Fill in at least one gap",
+    net: "Could not check. Look at your connection and try again; your answers are still here.",
+    slow: "That was a little fast. Try again in a minute; your answers are still here.",
+    got: "You got",
+    saved: "Saved in your progress",
+    login: "Log in to keep your results",
+    weak: "Rules to look at again",
+    times: "{n} wrong",
+    each: "Why each answer",
+    yours: "You wrote",
+    none: "Left empty",
+    right: "Right answer",
+    or: "or",
+    signal: "Signal",
+    form: "You wrote {a}; {b} was needed.",
+    spell: "That is not a form of this verb. Check the spelling.",
+    lesson: "Open the lesson",
+    again: "Try again",
+    next: "Next set",
+    full: "All right, well done!",
+  },
+};
+
+/**
+ * One full set, written into the passage itself like an exam script. It is marked on the server
+ * (/api/course/eng2/sets); every gap then shows its rule, its signal word and the lesson to go back to.
+ */
+export function SetRunner({ set, base, lessons, next, locale }: { set: OpenSet & { slug: string }; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
+  const t = T[locale];
+  const { user, status } = useAccount();
+  const { refresh } = useCourseMe();
+  const draft = `eng2-set-${set.slug}`;
+  const [given, setGiven] = useState<string[]>(() => set.cues.map(() => ""));
+  const [res, setRes] = useState<(SetResult & { saved: boolean }) | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const n = (x: number) => formatNumber(x, locale);
+
+  // What was written stays when the page is left by accident.
+  useEffect(() => {
+    try {
+      const had = JSON.parse(localStorage.getItem(draft) ?? "null") as unknown;
+      if (Array.isArray(had) && had.length === set.cues.length && had.every((x) => typeof x === "string")) queueMicrotask(() => setGiven(had as string[]));
+    } catch {}
+  }, [draft, set.cues.length]);
+  const write = (i: number, v: string) => {
+    const g = given.map((x, j) => (j === i ? v : x));
+    setGiven(g);
+    setErr(null);
+    try {
+      localStorage.setItem(draft, JSON.stringify(g));
+    } catch {}
+  };
+  const filled = given.filter((x) => x.trim()).length;
+  const check = async () => {
+    if (busy) return;
+    if (!filled) return setErr(t.empty);
+    setBusy(true);
+    setErr(null);
+    const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given }) }).catch(() => null);
+    const j = r?.ok ? ((await r.json().catch(() => null)) as (SetResult & { saved: boolean }) | null) : null;
+    setBusy(false);
+    if (!j) return setErr(r?.status === 429 ? t.slow : t.net);
+    setRes(j);
+    try {
+      localStorage.removeItem(draft);
+    } catch {}
+    if (j.saved) void refresh();
+    requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+  const again = () => {
+    setRes(null);
+    setGiven(set.cues.map(() => ""));
+    requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+  const rule = (r: string) => VERB_RULES[r as VerbRule];
+  const weak = res ? Object.entries(res.gaps.reduce<Record<string, number>>((m, g) => (g.right ? m : { ...m, [g.rule]: (m[g.rule] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
+  const btn = "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition active:scale-95";
+
+  return (
+    <div ref={top} className="flex scroll-mt-20 flex-col gap-5">
+      {res && (
+        <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5" role="status">
+          <div className="flex items-center gap-4">
+            <p className={cn("grid size-20 shrink-0 place-items-center rounded-full text-xl font-bold tabular-nums", res.right / res.total >= 0.6 ? "bg-success-soft text-success" : "bg-warning-soft")}>
+              {n(res.score)}/{n(res.marks)}
+            </p>
+            <div className="min-w-0">
+              <p className="text-lg font-bold">{res.right === res.total ? t.full : `${t.got} ${n(res.score)}`}</p>
+              {res.saved ? (
+                <p className="text-sm text-muted-foreground">{t.saved}</p>
+              ) : status === "ready" && !user ? (
+                <Link href={`/${locale}/login?next=${encodeURIComponent(`${base}/tests/${set.slug}`)}`} className="text-sm font-semibold underline underline-offset-4">{t.login}</Link>
+              ) : null}
+            </div>
+          </div>
+          {weak.length > 0 && (
+            <>
+              <h2 className="mb-1 mt-4 font-bold">{t.weak}</h2>
+              <ul>
+                {weak.map(([r, k]) => (
+                  <li key={r} className="border-t border-border first:border-t-0">
+                    <Link href={`${lessons}/${rule(r).lesson}`} className="flex min-h-12 items-center gap-3 rounded-xl px-1 py-2 hover:bg-muted/50">
+                      <span className="min-w-0 flex-1 font-semibold">{rule(r).name}</span>
+                      <span className="shrink-0 text-sm text-danger">{t.times.replace("{n}", n(k))}</span>
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      <form
+        className="rounded-3xl bg-card p-4 shadow-soft sm:p-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!res) void check();
+        }}
+      >
+        {!res && <p className="mb-3 text-sm text-muted-foreground">{t.how}</p>}
+        <p lang="en" className="text-[17px] leading-[2.6]">
+          {set.pieces.map((piece, i) => (
+            <Fragment key={i}>
+              {piece}
+              {i < set.cues.length && (
+                <span className="whitespace-nowrap">
+                  <span className="text-sm text-muted-foreground">({String.fromCharCode(97 + i)})</span>
+                  {res ? (
+                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right ? res.gaps[i].given.trim() : res.gaps[i].answers[0]}</b>
+                  ) : (
+                    <>
+                      <input
+                        value={given[i]}
+                        onChange={(e) => write(i, e.target.value)}
+                        aria-label={t.gap.replace("{n}", String.fromCharCode(97 + i)).replace("{v}", set.cues[i])}
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        autoComplete="off"
+                        spellCheck={false}
+                        maxLength={60}
+                        className="mx-1 inline-block h-9 w-28 sm:w-32 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted"
+                      />
+                      <span className="text-muted-foreground">({set.cues[i]})</span>
+                    </>
+                  )}
+                </span>
+              )}
+            </Fragment>
+          ))}
+        </p>
+        {err && <p className="mt-3 rounded-2xl bg-danger-soft px-3 py-2 text-sm" role="alert">{err}</p>}
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          {res ? (
+            <>
+              <button type="button" onClick={again} className={cn(btn, "bg-muted")}><RotateCcw className="size-4" /> {t.again}</button>
+              {next && <Link href={`${base}/tests/${next}`} className={cn(btn, "bg-go text-white")}>{t.next} <ArrowRight className="size-4" /></Link>}
+            </>
+          ) : (
+            <>
+              <button type="submit" disabled={busy} className={cn(btn, "bg-go text-white disabled:opacity-60")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} {t.check}</button>
+              <span className="text-sm tabular-nums text-muted-foreground">{t.filled.replace("{n}", n(filled)).replace("{t}", n(set.cues.length))}</span>
+            </>
+          )}
+        </div>
+      </form>
+
+      {res && (
+        <section>
+          <h2 className="mb-2 text-lg font-bold">{t.each}</h2>
+          <ol className="overflow-hidden rounded-3xl bg-card shadow-soft">
+            {res.gaps.map((g, i) => (
+              <li key={i} className="flex gap-3 border-b border-border px-4 py-4 last:border-b-0">
+                {g.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
+                <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
+                  <p>
+                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}) {set.cues[i]}:</span> <b lang="en">{g.answers.join(` ${t.or} `)}</b>
+                  </p>
+                  {!g.right && (
+                    <p className="text-danger">
+                      {g.given.trim() ? <>{t.yours}: <span lang="en" className="font-semibold">{g.given.trim()}</span></> : t.none}
+                    </p>
+                  )}
+                  {!g.right && g.given.trim() && <p>{g.wrote ? (g.needed && g.needed !== g.wrote ? t.form.replace("{a}", g.wrote).replace("{b}", g.needed) : null) : t.spell}</p>}
+                  <p className="mt-1">
+                    <span className="mr-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t.signal}: {g.signal}</span>
+                    {rule(g.rule).why}{" "}
+                    {!g.right && <Link href={`${lessons}/${rule(g.rule).lesson}`} className="whitespace-nowrap font-semibold underline underline-offset-4">{t.lesson}</Link>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  );
+}

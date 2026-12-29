@@ -1,0 +1,44 @@
+import "server-only";
+
+import { formatNumber } from "@/lib/i18n/config";
+
+import { VERB_SETS } from "./content/verb-sets";
+import { markSet, openSet, type SetSource } from "./set-text";
+import { formName } from "./verbs";
+
+/*
+ * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
+ * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
+ */
+type Item = { id: string; module: number; name: string; each: number; sets: SetSource[] };
+export const SET_ITEMS: Item[] = [{ id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS }];
+
+export const setSlug = (item: Item, s: SetSource) => `${item.id}-${s.id}`;
+/** Where a learner's result of a set is kept (kit_progress.lesson). */
+export const setKey = (item: Item, s: SetSource) => `set${item.module}/${setSlug(item, s)}`;
+export const itemOfModule = (n: number) => SET_ITEMS.find((x) => x.module === n) ?? null;
+export const setSlugs = () => SET_ITEMS.flatMap((i) => i.sets.map((s) => setSlug(i, s)));
+
+export function findSet(slug: string) {
+  for (const item of SET_ITEMS) {
+    const at = item.sets.findIndex((s) => setSlug(item, s) === slug);
+    if (at < 0) continue;
+    const next = item.sets[at + 1];
+    return { item, set: item.sets[at], n: at + 1, key: setKey(item, item.sets[at]), open: openSet(item.sets[at], item.each), next: next ? setSlug(item, next) : null };
+  }
+  return null;
+}
+
+/** The rows of an item's list: slim, no answers. */
+export const setRows = (item: Item) => item.sets.map((s, i) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, no: formatNumber(i + 1, "bn") }));
+export type SetRow = ReturnType<typeof setRows>[number];
+
+/** Marks a set, with the name of the form the learner wrote and of the form that was needed. */
+export function markOf(slug: string, given: string[]) {
+  const f = findSet(slug);
+  if (!f) return null;
+  const gaps = markSet(f.set, given).map((g, i) => ({ ...g, wrote: g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: formName(g.answers[0], f.open.cues[i]) }));
+  const right = gaps.filter((g) => g.right).length;
+  return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each };
+}
+export type SetResult = Omit<NonNullable<ReturnType<typeof markOf>>, "key">;

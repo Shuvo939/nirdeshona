@@ -19,7 +19,7 @@ export const ENG2: KitContent = {
   // Not announced yet: no links from the site, no search engines (docs/ENGLISH2.md, phase 8).
   open: false,
   words: ["english", "hsc", "2nd", "second", "paper", "ইংরেজি", "এইচএসসি", "২য়", "দ্বিতীয়", "পত্র"],
-  homeLabs: [],
-  labCount: 0,
+  homeLabs: ["verb"],
+  labCount: 1,
   challenges: 0,
 };

@@ -35,8 +35,8 @@ export function knownKey(c: KitContent, key: string): boolean {
 }
 
 /** Saves a finished lesson or the result of a check (a lesson's, or a unit's "m5/test"). */
-export async function recordKitLesson(c: KitContent, userId: string, key: string, input: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) {
-  if (!knownKey(c, key)) return null;
+export async function recordKitLesson(c: KitContent, userId: string, key: string, input: { done?: boolean; score?: number; total?: number; answers?: unknown[] }, /** A practice set marked on the server ("set5/verbs-01"): not a lesson, so the browser cannot save one itself. */ set = false) {
+  if (!set && !knownKey(c, key)) return null;
   const total = Math.max(0, Math.min(50, input.total ?? 0));
   const score = Math.max(0, Math.min(total, input.score ?? 0));
   const scored = input.score !== undefined && total > 0;
