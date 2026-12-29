@@ -102,13 +102,14 @@ export async function QuotePage({ lang, category, id }: { lang: string; category
               {[
                 { k: L.meaning, v: q.meaning },
                 { k: L.context, v: q.context },
-                { k: L.original, v: q.original },
+                // Most originals are shown in a well-known English translation.
+                { k: /^[^\u0600-\u09ff]+$/.test(q.original ?? "") ? L.inEnglish : L.original, v: q.original },
               ].map(
                 (x) =>
                   x.v && (
                     <div key={x.k}>
                       <dt lang={locale} className="text-xs font-semibold text-muted-foreground">{x.k}</dt>
-                      <dd className="mt-0.5 whitespace-pre-line">{x.v}</dd>
+                      <dd dir="auto" className="mt-0.5 whitespace-pre-line">{x.v}</dd>
                     </div>
                   ),
               )}
