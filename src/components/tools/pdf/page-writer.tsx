@@ -58,8 +58,8 @@ export function PageWriter({ desk, sources, open, onOpen, onItems, onAllPages, o
     onItems(page.id, (all) => [...all, i]);
     setChosen(i.id);
   };
-  const say = (text: string, pick = false) => {
-    put(wordsItem(text, COLOURS.black, 0.026, { ...wordsItem(" ", "", 0.026), y: 0.15 + (items.length % 9) * 0.08 }));
+  const say = (text: string, pick = false, em = 0.026) => {
+    put(wordsItem(text, COLOURS.black, em, { ...wordsItem(" ", "", em), y: 0.15 + (items.length % 9) * 0.08 }));
     if (pick) window.setTimeout(() => words.current?.select(), 60);
   };
   const today = () => {
@@ -164,7 +164,7 @@ export function PageWriter({ desk, sources, open, onOpen, onItems, onAllPages, o
                 <button type="button" data-put="text" onClick={() => say(P.sample, true)} className={tool}><TextCursorInput className="size-5" /> {P.text}</button>
                 <button type="button" data-put="sign" onClick={() => (mine ? put({ ...mine, id: pageId() }) : setSigning(true))} className={tool}><PenLine className="size-5" /> {P.sign}</button>
                 <button type="button" data-put="date" onClick={() => say(today())} className={tool}><CalendarDays className="size-5" /> {P.date}</button>
-                <button type="button" data-put="tick" onClick={() => say("✓")} className={tool}><Check className="size-5" /> {P.tick}</button>
+                <button type="button" data-put="tick" onClick={() => say("✓", false, 0.05)} className={tool}><Check className="size-5" /> {P.tick}</button>
                 <button type="button" data-put="picture" onClick={() => pick.current?.click()} className={tool}><ImagePlus className="size-5" /> {P.picture}</button>
               </div>
             )}
