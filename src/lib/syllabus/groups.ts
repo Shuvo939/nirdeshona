@@ -39,8 +39,8 @@ export function subjectForGroup(subjectSlug: string | null | undefined, group: s
   if (!subjectSlug || !group || !(GROUPS as readonly string[]).includes(group)) return true;
   if (levelSlug && !GROUP_LEVELS.test(levelSlug)) return true;
   if (has(subjectSlug, COMMON)) return true;
-  // SSC: business and humanities students also take General Science.
-  if (group !== "science" && subjectSlug === "science" && levelSlug && /^(ssc|class-9|class-10)/.test(levelSlug)) return true;
+  // SSC: business and humanities students also take General Science, and everybody General Mathematics.
+  if (group !== "science" && ["science", "math"].includes(subjectSlug.replace(/\d+$/, "")) && levelSlug && /^(ssc|class-9|class-10)/.test(levelSlug)) return true;
   return has(subjectSlug, BY_GROUP[group as Group]);
 }
 

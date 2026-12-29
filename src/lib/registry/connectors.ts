@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+
 import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
@@ -7,8 +9,10 @@ import { dhakaToday } from "@/lib/circulars/rules";
 import { lessonIsPro } from "@/lib/courses/access-rules";
 import { db } from "@/lib/db";
 import {
-  articles, categories, chapters, circulars, courseLessons, courseModules, courses, creditPacks, documents, exams, forumGroups, forumThreads, helpArticles, levels, notices, openings, packages, plans, questions, quoteAuthors, quotes, sections, specialDays, subjects, surveys,
+  articles, categories, chapters, circulars, courseLessons, courseModules, courses, creditPacks, documents, exams, forumGroups, forumThreads, helpArticles, levels, notices, openings, packages, plans, questions, quoteAuthors, quotes, sathiAnswers, sections, specialDays, subjects, surveys,
 } from "@/lib/db/schema";
+import { autoTopics } from "@/lib/feed/auto-topics";
+import { topicVocab } from "@/lib/feed/topics";
 import { byKey } from "@/lib/ict/content";
 import { ictLessonPath, lessonKeyOfRow } from "@/lib/ict/course-rows";
 import { lessonText } from "@/lib/ict/tutor-rules";
@@ -267,4 +271,23 @@ const creditPack: Connector = {
   read: async (refs) => (await db.select().from(creditPacks).where(and(eq(creditPacks.active, true), only(creditPacks.id, refs)))).flatMap((p) => both((bn) => ({ ref: p.id, access: "all", title: bn ? p.nameBn : p.nameEn, sub: `${p.credits} ${bn ? "ক্রেডিট" : "credits"} · ${taka(p.priceBdt, bn)}`, path: "/pricing" }))),
 };
 
-export const DB_CONNECTORS: Connector[] = [article, category, exam, course, lesson, chapter, document, quote, quoteAuthor, group, post, circular, notice, survey, opening, help, specialDay, plan, pack, creditPack];
+/** What Disha keeps from earlier answers. Found by its own keys, not by this row; here so that a change reaches the public files. */
+const learned: Connector = {
+  kind: "learned", label: "Kept answers", tables: ["sathi_answers"], who: "Everybody, while in use. Written from a paid lesson: only by its own rule, never here",
+  read: async (refs) => {
+    const [rows, vocab] = await Promise.all([db.select().from(sathiAnswers).where(and(eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), isNull(sathiAnswers.access), only(sathiAnswers.id, refs))), topicVocab()]);
+    return rows.map((r) => {
+      const about = autoTopics(`${r.question} ${r.answers[0] ?? ""}`.slice(0, 1500), vocab, r.question);
+      const first = (key: string) => about.find((t) => t.startsWith(key))?.slice(key.length) ?? null;
+      return {
+        ref: r.id, locale: lang(r.locale), alone: true, access: "all" as const, title: r.question, path: "/", core: r.source === "admin", endsAt: r.expiresAt,
+        // Only the mark of it: the words themselves stay where they are.
+        body: createHash("sha256").update(JSON.stringify([r.answers, r.forms, r.rule, r.sources, r.keys, r.keywords, r.aliases, r.checked, r.first, r.human])).digest("hex"),
+        level: r.level ?? (r.basis.some((b) => b.startsWith("ict:")) ? "hsc" : null), subject: r.subject ?? (r.basis.some((b) => b.startsWith("ict:")) ? "ict" : r.kind === "study" ? first("sub:") : null),
+        chapter: r.chapter ?? /^ict:([^/@]+)/.exec(r.basis.find((b) => b.startsWith("ict:")) ?? "")?.[1],
+      };
+    });
+  },
+};
+
+export const DB_CONNECTORS: Connector[] = [article, category, exam, course, lesson, chapter, document, quote, quoteAuthor, group, post, circular, notice, survey, opening, help, specialDay, plan, pack, creditPack, learned];

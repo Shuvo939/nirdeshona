@@ -23,6 +23,12 @@ export const liveConfig = (): Promise<LiveConfig> =>
     return { behaviour: b ? readBehaviour(b.data) : DEFAULT_BEHAVIOUR, version: b?.version ?? null, settings: readSettings(rows.find((r) => r.kind === "settings")?.data) };
   }).catch(() => ({ behaviour: DEFAULT_BEHAVIOUR, version: null, settings: DEFAULT_SETTINGS }));
 
+/** Read anew here, and in the list the browser reads (lib/help/shards.ts). */
+async function told() {
+  forget(KEY);
+  await (await import("./shards")).publishLists().catch((e: unknown) => console.error("[disha] lists", e));
+}
+
 const next = (kind: "behaviour" | "settings") => sql<number>`(select coalesce(max(c.version), 0) + 1 from disha_config c where c.kind = ${kind})`;
 
 export async function draftBehaviour() {
@@ -73,7 +79,7 @@ export async function publishDraft(by: string): Promise<number | null> {
       .where(and(eq(dishaConfig.kind, "behaviour"), eq(dishaConfig.status, "live")));
     await tx.update(dishaConfig).set({ status: "live", by, publishedAt: new Date() }).where(eq(dishaConfig.id, draft.id));
   });
-  forget(KEY);
+  await told();
   return draft.version;
 }
 
@@ -101,7 +107,7 @@ export async function saveSettings(data: DishaSettings, by: string): Promise<voi
       .where(and(eq(dishaConfig.kind, "settings"), eq(dishaConfig.status, "live")));
     await tx.insert(dishaConfig).values({ kind: "settings", status: "live", version: next("settings"), data, by, publishedAt: new Date() });
   });
-  forget(KEY);
+  await told();
 }
 
 export async function configHistory(kind: "behaviour" | "settings", limit = 20) {

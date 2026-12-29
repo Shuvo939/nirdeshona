@@ -24,7 +24,7 @@ import { fromBanglish } from "./banglish";
 import { detectLang, isFollowUp, localiseLinks, meaningfulTerms, taka, type Lang } from "./agent-core";
 import { clean, keepTalking } from "./talk";
 import { publishedHelp } from "./index";
-import { frontReply, kbDocs, KIND_WORDS, L, relevantCards, topicWords, type AgentCard, type AgentReply, type AgentTurn, type Doc, type LiveAsk } from "./front";
+import { frontReply, liveText, kbDocs, KIND_WORDS, L, relevantCards, topicWords, type AgentCard, type AgentReply, type AgentTurn, type Doc, type LiveAsk } from "./front";
 import { countUse, keptFor, pickVersion, rememberAnswer, type May } from "./learned";
 import { normalize } from "./search";
 import { circularAnswer, factsOf, selfAnswer } from "./self";
@@ -119,7 +119,7 @@ async function accountAnswer(kind: "results" | "plan" | "courses" | "certs", lan
 
 /* -------------------------------------------------------------- live data */
 
-async function pricesAnswer(lang: Lang): Promise<AgentReply> {
+export async function pricesAnswer(lang: Lang): Promise<AgentReply> {
   const T = L[lang];
   const [all, shop] = await Promise.all([listPlans(true), shelf().catch(() => ({ courses: [], packages: [] }))]);
   const plans = all.filter((p) => p.priceBdt > 0);
@@ -138,7 +138,7 @@ async function pricesAnswer(lang: Lang): Promise<AgentReply> {
 }
 
 /** Free beside Pro, from the plans' own limits (Admin → Plans), so it is always what is true today. */
-async function compareAnswer(lang: Lang): Promise<AgentReply> {
+export async function compareAnswer(lang: Lang): Promise<AgentReply> {
   const bn = lang === "bn";
   const plans = await listPlans(true);
   const pro = plans.find((p) => p.priceBdt > 0);
@@ -154,22 +154,17 @@ async function compareAnswer(lang: Lang): Promise<AgentReply> {
   return { lang, text, suggestions: bn ? ["প্রো প্ল্যানের দাম কত?", "ফ্রি ট্রায়াল কীভাবে কাজ করে?", "প্রো কিনব কীভাবে?"] : ["How much is Pro?", "How does the free trial work?", "How do I buy Pro?"], source: "data" };
 }
 
-async function liveAnswer(lang: Lang): Promise<AgentReply> {
-  const T = L[lang];
-  const rows = await db
-    .select({ slug: exams.slug, title: exams.title, startsAt: exams.startsAt })
+/** Live exams open or to come. */
+export const comingExams = () =>
+  db
+    .select({ slug: exams.slug, title: exams.title, startsAt: exams.startsAt, endsAt: exams.endsAt })
     .from(exams)
     .where(and(eq(exams.mode, "live"), inArray(exams.status, ["scheduled", "open"]), eq(exams.custom, false), isNull(exams.joinCode), gt(exams.endsAt, new Date())))
     .orderBy(asc(exams.startsAt))
     .limit(5);
-  if (!rows.length) return { lang, text: T.noLive, suggestions: [lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"], source: "data" };
-  return {
-    lang,
-    text: T.live,
-    cards: rows.map((r) => ({ title: r.title, href: `/${lang}/exams/${r.slug}`, sub: r.startsAt ? r.startsAt.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" }) : null })),
-    suggestions: [lang === "bn" ? "বিসিএস নিয়মের পরীক্ষা কী?" : "What are BCS-rule exams?", lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"],
-    source: "data",
-  };
+
+async function liveAnswer(lang: Lang): Promise<AgentReply> {
+  return liveText(lang, await comingExams());
 }
 
 /* -------------------------------------------------------------- site content */

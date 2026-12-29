@@ -23,6 +23,7 @@ export class ViewBuffer extends DurableObject {
       "create table if not exists hits (day text not null, type text not null, id text not null, visitor text not null, primary key (day, type, id, visitor))",
     );
     this.sql.exec("create table if not exists pending (type text not null, id text not null, n integer not null, primary key (type, id))");
+    this.sql.exec("create table if not exists notes (id integer primary key autoincrement, v text not null)");
   }
 
   /** true = a new view (first from this visitor today). */
@@ -50,6 +51,24 @@ export class ViewBuffer extends DurableObject {
     for (const r of rows) {
       this.sql.exec("insert into pending (type, id, n) values (?, ?, ?) on conflict (type, id) do update set n = n + excluded.n", r.type, r.id, r.n);
     }
+  }
+
+  /** What Disha said in readers' browsers (src/lib/help/seen.ts): kept as it came, until the 3-hourly run writes it. */
+  keepNotes(list) {
+    // A flood is dropped here instead of filling the database later.
+    if (this.sql.exec("select count(*) as n from notes").one().n > 50_000) return false;
+    for (const v of list) this.sql.exec("insert into notes (v) values (?)", v);
+    return true;
+  }
+
+  /** The oldest of them, and up to which one: forgotten only when they are written (dropNotes). */
+  readNotes(limit) {
+    const rows = this.sql.exec("select id, v from notes order by id limit ?", limit).toArray();
+    return { upTo: rows.length ? rows[rows.length - 1].id : 0, list: rows.map((r) => r.v) };
+  }
+
+  dropNotes(upTo) {
+    this.sql.exec("delete from notes where id <= ?", upTo);
   }
 
   /** Visitors older than the given day are no longer needed for the once-a-day rule. */
@@ -1055,12 +1074,37 @@ async function vitals(request, env) {
   return none;
 }
 
+/*
+ * The public files Disha answers from in the reader's browser (src/lib/help/shards.ts): from Cloudflare's cache,
+ * else from the bucket. Neither Next.js nor the database runs. A file's name changes with its content; the list
+ * of files (list-bn.json) is at most a minute old. null: no such bucket or file here, Next.js answers.
+ */
+const DISHA_FILE = /^\/api\/disha\/((?:list-(?:bn|en)|[A-Za-z0-9_-]{22})\.json)$/;
+async function dishaFile(request, env, ctx, name) {
+  if (request.method !== "GET" || !env.MEDIA_BUCKET || typeof caches === "undefined") return null;
+  const key = new Request(new URL(`/api/disha/${name}`, request.url).toString(), { method: "GET" });
+  const hit = await caches.default.match(key).catch(() => undefined);
+  if (hit) return hit;
+  const obj = await env.MEDIA_BUCKET.get(`disha/${name}`).catch(() => null);
+  if (!obj) return null;
+  const res = new Response(await obj.text(), {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": name.startsWith("list-") ? "public, max-age=60" : "public, max-age=604800, immutable", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" },
+  });
+  ctx.waitUntil(caches.default.put(key, res.clone()).catch(() => {}));
+  return res;
+}
+
 async function edgeFetchSite(request, env, ctx) {
   if (junkVisit(request)) return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain", "cache-control": "public, max-age=3600" } });
   const gate = await siteGate(env, request);
   if (gate !== "open") return closedResponse(request, gate);
   if (request.url.includes("/api/vitals") && new URL(request.url).pathname === "/api/vitals") return vitals(request, env);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
+  if (request.url.includes("/api/disha/")) {
+    const file = DISHA_FILE.exec(new URL(request.url).pathname);
+    const res = file && (await dishaFile(request, env, ctx, file[1]));
+    if (res) return res;
+  }
   const started = Date.now();
   const res = await edgeServe(request, env, ctx);
   record(env, request, res, Date.now() - started);

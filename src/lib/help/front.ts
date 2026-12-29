@@ -219,6 +219,19 @@ export function relevantCards(message: string, cards: AgentCard[]): AgentCard[] 
   });
 }
 
+/** The live exams to come, said in words; from the database or from the public files. */
+export function liveText(lang: Lang, rows: { slug: string; title: string; startsAt: Date | null }[]): AgentReply {
+  const T = L[lang];
+  if (!rows.length) return { lang, text: T.noLive, suggestions: [lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"], source: "data" };
+  return {
+    lang,
+    text: T.live,
+    cards: rows.map((r) => ({ title: r.title, href: `/${lang}/exams/${r.slug}`, sub: r.startsAt ? r.startsAt.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" }) : null })),
+    suggestions: [lang === "bn" ? "বিসিএস নিয়মের পরীক্ষা কী?" : "What are BCS-rule exams?", lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"],
+    source: "data",
+  };
+}
+
 export type AskFront = {
   /** The message in its language's own letters (fromBanglish). */
   message: string;

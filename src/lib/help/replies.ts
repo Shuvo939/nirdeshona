@@ -54,7 +54,7 @@ export function countReply(r: Answer, about: { question: string; path?: string; 
 }
 
 /** Tells two voters apart without saying who they are. */
-async function voter(who: string): Promise<string> {
+export async function voter(who: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(`disha:${env("AUTH_SECRET") ?? "nd"}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(who)))].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -73,11 +73,11 @@ async function learnedOf(r: typeof dishaReplies.$inferSelect) {
 }
 
 /** One tap: helpful or not. A changed mind replaces the first answer. False when there is no such reply. */
-export async function rateReply(id: string, helpful: boolean, who: string): Promise<boolean> {
+export async function rateReply(id: string, helpful: boolean, who: string | { by: string }): Promise<boolean> {
   const [old] = await db.select().from(dishaReplies).where(eq(dishaReplies.id, id));
   if (!old) return false;
   const rating = helpful ? 1 : -1;
-  const by = await voter(who);
+  const by = typeof who === "string" ? await voter(who) : who.by;
   // Only the person who rated first may change it.
   const done = await db
     .update(dishaReplies)

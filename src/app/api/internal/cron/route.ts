@@ -20,6 +20,7 @@ import { sendDailyQuotes } from "@/lib/quotes/daily";
 import { purgeOldEvents } from "@/lib/moderation";
 import { purgeExpiredTrash } from "@/lib/trash";
 import { runCircularReminders } from "@/lib/circulars";
+import { flushSeen } from "@/lib/help/seen";
 import { registryUpkeep } from "@/lib/registry/nightly";
 
 // Every 3 hours (wrangler.jsonc triggers; each run wakes the Neon compute, so it stays rare): auto-submit expired attempts, re-queue stuck grading.
@@ -42,6 +43,8 @@ export async function POST(req: Request) {
   const trash = await purgeExpiredTrash().catch((e: unknown) => String(e).slice(0, 200));
   // What Disha knows of the site, kept in step (lib/registry).
   const registry = await registryUpkeep().catch((e: unknown) => String(e).slice(0, 200));
+  // What Disha answered in readers' browsers since the last run (lib/help/seen).
+  const seen = await flushSeen().catch((e: unknown) => String(e).slice(0, 200));
   // What was asked of Disha and settled reports: 180 days unless Admin → Disha settings says otherwise (lib/help/replies). Then the owner's weekly summary (Friday 09:00 Dhaka run).
   const disha = await purgeReplies((await liveConfig()).settings.keepDays).catch((e: unknown) => String(e).slice(0, 200));
   // Answers asked for again are checked a second time, in a batch at half the price (lib/help/second-check).
@@ -63,5 +66,5 @@ export async function POST(req: Request) {
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaWeek, feed, registry });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaWeek, feed, registry, seen });
 }

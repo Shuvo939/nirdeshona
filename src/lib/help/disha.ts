@@ -22,7 +22,9 @@ import { chatIntent, chatReply } from "./chat";
 import { chatSubject } from "./chat-subject";
 import { liveConfig } from "./config";
 import { followUps, freshOnly } from "./ask";
-import { claimQuestion, countUse, keptFor, keptForm, releaseQuestion, rememberAnswer, rememberForm, type LearnedHit, type May } from "./learned";
+import { fromBanglish } from "./banglish";
+import { frontReply, kbDocs } from "./front";
+import { claimQuestion, countUse, keptFor, keptForm, releaseQuestion, rememberAnswer, rememberForm, saidFromKept, type LearnedHit, type May } from "./learned";
 import { aboutHere, leansOn, studyQuestion } from "./disha-rules";
 import { paidFor } from "./pay-back";
 import { placeOf, type Place } from "./place";
@@ -178,7 +180,14 @@ async function study(a: Asking): Promise<DishaReply> {
 
 /** May what AI answers here be kept for others? */
 async function keeps({ input, before }: Asking): Promise<boolean> {
-  return !input.dry && !input.temp && keepsMode(input.mode) && (!!before || !input.message || keepable(input.message, "x".repeat(40))) && (await honest(input.history));
+  return !input.dry && !input.temp && keepsMode(input.mode) && (!!before || !input.message || keepable(input.message, "x".repeat(40))) && (await honest(input.history, ours));
+}
+/** The answer the reader's own device gave (local.ts): the same rules here say the same, or a kept answer does. */
+async function ours(question: string, said: string): Promise<boolean> {
+  const lang = detectLang(question, "bn");
+  const no = () => Promise.reject(new Error("not from the rules"));
+  const front = await frontReply({ message: fromBanglish(question, lang), lang, history: [], member: true, inCourse: false }, { kept: async () => ({ fixed: null, hit: null }), first: async () => [], docs: async () => kbDocs(lang), live: no, thing: async () => null, locked: async () => null, used: () => {}, note: async () => {} }).catch(() => null);
+  return (!!front && "source" in front && front.text.slice(0, 3000) === said) || saidFromKept(question, said, lang);
 }
 
 /** Many people asking the same new thing at one moment: one asks the AI, the others wait for that answer. */

@@ -6,13 +6,16 @@ import { notify } from "@/lib/community/notify";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 
-import { matchAll, syncChanges } from "./index";
+import { publishShards } from "@/lib/help/shards";
+
+import { matchAll, syncAll } from "./index";
 
 /** Every three hours what a lost message left behind; at the 03:07 Dhaka run everything is compared, and the owner hears of what couldn't be put right. */
 export async function registryUpkeep(now = new Date()) {
-  const synced = await syncChanges();
+  const synced = await syncAll();
   if (new Date(now.getTime() + 6 * 3_600_000).getUTCHours() !== 3) return { synced };
   const all = await matchAll();
+  await publishShards();
   const bad = all.filter((r) => r.problem);
   if (bad.length) {
     const owners = await db.select({ id: users.id }).from(users).where(sql`${users.role} = 'super_admin'`);

@@ -34,11 +34,13 @@ export const contentIndex = pgTable(
     startsAt: timestamp({ withTimezone: true }),
     /** No longer worth showing after this. */
     endsAt: timestamp({ withTimezone: true }),
-    /** Of everything above: nothing is written when it is the same. */
+    /** The group of files it goes into for the reader's browser ("bn/hsc/physics", lib/help/shard-rules.ts); empty when it isn't given there. */
+    shard: text().notNull().default(""),
+    /** Of everything above but the shard: nothing is written when it is the same. */
     hash: text().notNull(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.kind, t.ref, t.locale] }), index().on(t.level, t.subject), index().using("gin", t.topics)],
+  (t) => [primaryKey({ columns: [t.kind, t.ref, t.locale] }), index().on(t.level, t.subject), index().on(t.shard), index().using("gin", t.topics)],
 );
 
 /** What changed and waits to be matched. Written by the database itself (triggers, migration 0114), so no code can forget it. */
@@ -66,3 +68,25 @@ export const contentSync = pgTable("content_sync", {
   matchedAt: timestamp({ withTimezone: true }),
   changedAt: timestamp({ withTimezone: true }),
 });
+
+/**
+ * The public files Disha answers from in the reader's browser, one row a file (lib/help/shards.ts). The files are
+ * in the media bucket under disha/<hash>.json; without a bucket (a computer at home) their text is kept here.
+ */
+export const dishaShards = pgTable(
+  "disha_shards",
+  {
+    /** Of the file's text, and its name: what changed has a new one. */
+    hash: text().primaryKey(),
+    /** "bn/hsc/physics" */
+    grp: text().notNull(),
+    /** Slug or id of the chapter when the group is split by chapter. */
+    chapter: text(),
+    /** Things in it, and its size compressed. */
+    n: integer().notNull(),
+    bytes: integer().notNull(),
+    body: text(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.grp)],
+);

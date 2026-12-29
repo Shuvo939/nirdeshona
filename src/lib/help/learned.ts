@@ -6,11 +6,12 @@ import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
 import { articles, courseLessons, dishaWorking, sathiAnswers } from "@/lib/db/schema";
 import { forget, memo } from "@/lib/memo";
+import { nudgeDisha } from "@/lib/registry/nudge";
 
 import { numbersIn as numbersOf } from "@/lib/ai/contract";
 import { textHash } from "@/lib/notes/summary-rules";
 
-import { meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
+import { localiseLinks, meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
 import { liveConfig } from "./config";
 import { finished, followKey, keepable, keysOf, normOf, readRule, sameQuestion, sumKey, sumsRight } from "./same";
 import { normalize } from "./search";
@@ -72,6 +73,14 @@ export async function keptFor(a: Asked): Promise<{ fixed: LearnedHit | null; hit
   return { fixed: first ? hitOf(first, a, sum?.numbers) : null, hit: open[0] ? hitOf(open[0], a, sum?.numbers) : null };
 }
 
+/** Did Disha say this to that question from a kept answer (also told another way)? */
+export async function saidFromKept(question: string, said: string, lang: Lang): Promise<boolean> {
+  const { keys } = lookFor({ message: question, lang });
+  if (!keys.length) return false;
+  const rows = await db.select({ answers: sathiAnswers.answers, forms: sathiAnswers.forms }).from(sathiAnswers).where(and(usable(lang), isNull(sathiAnswers.access), arrayOverlaps(sathiAnswers.keys, keys))).limit(12);
+  return rows.some((r) => [...r.answers, ...Object.values(r.forms)].some((t) => localiseLinks(t, lang).slice(0, said.length) === said && said.length >= Math.min(3000, t.length)));
+}
+
 /** A question with a small slip of the pen, against the checked answers whose words look alike. Asked only before an AI call. */
 export async function nearlyKept(a: Asked): Promise<LearnedHit | null> {
   const norm = normOf(a.message, a.lang);
@@ -105,6 +114,7 @@ export async function rememberForm(id: string, form: string, text: string): Prom
     .update(sathiAnswers)
     .set({ forms: sql`${sathiAnswers.forms} || ${JSON.stringify({ [form]: text })}::jsonb` })
     .where(and(eq(sathiAnswers.id, id), sql`not (${sathiAnswers.forms} ? ${form})`));
+  nudgeDisha();
 }
 
 /** Prices, plans and credits change: Disha reads them from the database each time, never from a kept answer. */
@@ -192,6 +202,7 @@ export async function rememberAnswer(v: NewAnswer): Promise<string | null> {
       setWhere: and(eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), sql`${sathiAnswers.access} is not distinct from excluded.access`),
     })
     .returning({ id: sathiAnswers.id });
+  if (row) nudgeDisha();
   return row?.id ?? null;
 }
 
@@ -259,6 +270,8 @@ export const releaseQuestion = (key: string) => db.delete(dishaWorking).where(or
 /** After an edit: this isolate reads the editors' answers again (others within two minutes). */
 export function forgetLearned() {
   forget(KEY);
+  // The browser has it too, from the public files (lib/help/shards.ts).
+  nudgeDisha();
 }
 
 /* ------------------------------------------------------------------ admin */

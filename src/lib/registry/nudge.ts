@@ -24,7 +24,7 @@ export function nudgeDisha(): void {
   if (queue) return void queue.send({ sync: true }, { delaySeconds: 30 }).catch(failed);
   try {
     // Without a queue (a computer at home): right after this reply.
-    after(async () => void (await (await import("./index")).syncChanges().catch(failed)));
+    after(async () => void (await (await import("./index")).syncAll().catch(failed)));
   } catch {
     // Outside a request (scripts, tests): the caller matches when it wants to.
   }
