@@ -1,4 +1,5 @@
 import { ArticleDots, SoundRow } from "@/components/eng2/article-figures";
+import { DegreeBars, VoiceSwap } from "@/components/eng2/change-figures";
 import { ChoiceScale, LetSteps, LookInside } from "@/components/eng2/phrase-figures";
 import { NestedTime, PathArrows, PlaceBoxes, WordFan } from "@/components/eng2/preposition-figures";
 import { FormLadder, SentenceParts, TenseLine } from "@/components/eng2/figures";
@@ -203,6 +204,8 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "choice-scale": ChoiceScale,
   "let-steps": LetSteps,
   "look-inside": LookInside,
+  "voice-swap": VoiceSwap,
+  "degree-bars": DegreeBars,
 };
 
 export { FIGURE_IDS } from "./ids";

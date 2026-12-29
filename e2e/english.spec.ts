@@ -175,3 +175,20 @@ test("foundation labs: a word's job, naming the jobs oneself, and a time phrase'
   await page.getByLabel("সময়ের শব্দটি ইংরেজিতে লেখো").fill("blorp");
   await expect(page.getByText("আন্দাজ করছি না")).toBeVisible();
 });
+
+test("changing sentences: whole sentences, every right wording counts, the wrong word stands out", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/change-01");
+  const boxes = page.locator("form textarea");
+  await expect(boxes).toHaveCount(5);
+  // Wrong: (a) a wrong form; (e) left empty. No capitals, no full stops, one short form.
+  const say = ["it was builded by the villagers in 1965", "It is older than all other schools in the area.", "who doesn't respect our headmaster", "He is old but works all day"];
+  await expect(async () => {
+    await boxes.first().fill("");
+    await boxes.first().fill(say[0]);
+    await expect(page.getByText("১/৫")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  for (const [i, x] of say.entries()) await boxes.nth(i).fill(x);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৩/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("builded", { exact: true })).toHaveClass(/line-through/);
+});

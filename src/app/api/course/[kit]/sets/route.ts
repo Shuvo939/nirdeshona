@@ -7,7 +7,7 @@ import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { markOf } from "@/lib/eng2/sets";
 import { json, sameOrigin } from "@/lib/http";
 
-const Body = z.object({ set: z.string().regex(/^[a-z]{2,20}-\d{2}$/), given: z.array(z.string().max(80)).max(20) });
+const Body = z.object({ set: z.string().regex(/^[a-z]{2,20}-\d{2}$/), given: z.array(z.string().max(240)).max(20) });
 
 /** Marks a practice set by its rules (no AI). A signed-in learner's result is kept; a guest only sees it. */
 export async function POST(req: Request, ctx: RouteContext<"/api/course/[kit]/sets">) {

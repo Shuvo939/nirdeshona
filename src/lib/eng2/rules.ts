@@ -82,5 +82,23 @@ export const COMPLETE_RULES = {
   phrase: { name: "by, without + V-ing", why: "preposition-এর পরে পুরো বাক্য বসে না। noun বা V-ing বসে।", lesson: "clause-or-phrase" },
 } as const satisfies Record<string, Rule>;
 
+/** Changing sentences (question 6): what each instruction asks for. */
+export const CHANGE_RULES = {
+  passive: { name: "Active থেকে passive", why: "object সামনে, be আগের tense-এ, তারপর V3, শেষে by + কর্তা।", lesson: "active-to-passive" },
+  active: { name: "Passive থেকে active", why: "by-এর পরের জন সামনে আসে, be বাদ যায়, verb সেই tense-এই থাকে।", lesson: "active-to-passive" },
+  special: { name: "প্রশ্ন ও আদেশের passive", why: "প্রশ্নে be, have বা will সামনে; আদেশে Let + object + be + V3; Please থাকলে You are requested to।", lesson: "passive-special" },
+  negative: { name: "Affirmative থেকে negative", why: "অর্থ একই রেখে না আনতে হয়: only-তে none but বা nothing but, must-এ cannot but, না হলে not + উল্টো শব্দ।", lesson: "affirmative-negative" },
+  affirmative: { name: "Negative থেকে affirmative", why: "not বাদ দিয়ে শব্দটি উল্টে দাও, যাতে অর্থ একই থাকে।", lesson: "affirmative-negative" },
+  ask: { name: "Assertive থেকে interrogative", why: "হ্যাঁ-বোধক কথার প্রশ্নে not আসে, না-বোধক কথার প্রশ্নে not চলে যায়।", lesson: "question-statement" },
+  tell: { name: "Interrogative থেকে assertive", why: "প্রশ্নটির জানা উত্তরটিই লেখো: Who does not মানে Everybody, Who can মানে Nobody can।", lesson: "question-statement" },
+  exclaim: { name: "Exclamatory", why: "very + adjective হলে How, a very + adjective + noun হলে What a, শেষে subject + verb।", lesson: "exclamatory-imperative" },
+  plain: { name: "Exclamatory বা আদেশ থেকে assertive", why: "How বা What a-র জায়গায় very; If বা Would that-এর জায়গায় I wish; আদেশে You should।", lesson: "exclamatory-imperative" },
+  degree: { name: "একাই সেরা: তিন degree", why: "the -est, -er than any other + একবচন, No other … so … as। দুজন হলে জায়গা বদলে not so … as।", lesson: "three-degrees" },
+  few: { name: "one of the, very few, as … as", why: "সেরাদের একজন হলে one of the, than most other, Very few; তিনটির পরেই বহুবচন। সমান হলে as … as আর not … -er than।", lesson: "very-few-and-as" },
+  simple: { name: "Simple করা", why: "ছোট clause-টিকে phrase করো: V-ing, in spite of, without, because of, too … to, to + base।", lesson: "simple-complex" },
+  complex: { name: "Complex করা", why: "phrase বা সমান অংশটিকে As, When, Though, If, who দিয়ে subject আর verb-সহ clause করো।", lesson: "simple-complex" },
+  compound: { name: "Compound করা", why: "দুটি সমান clause: যোগে and, উল্টোয় but, না করলে or, কারণে and so।", lesson: "compound-sentences" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES };

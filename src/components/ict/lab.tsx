@@ -27,6 +27,7 @@ const Trace = dynamic(() => import("./labs/trace-lab").then((m) => m.TraceLab), 
 const Flow = dynamic(() => import("./labs/flowchart-lab").then((m) => m.FlowchartLab), { ssr: false, loading: skeleton });
 const Article = dynamic(() => import("@/components/eng2/article-lab").then((m) => m.ArticleLab), { ssr: false, loading: skeleton });
 const Preposition = dynamic(() => import("@/components/eng2/preposition-lab").then((m) => m.PrepositionLab), { ssr: false, loading: skeleton });
+const Change = dynamic(() => import("@/components/eng2/change-lab").then((m) => m.ChangeLab), { ssr: false, loading: skeleton });
 const Sentence = dynamic(() => import("@/components/eng2/sentence-lab").then((m) => m.SentenceLab), { ssr: false, loading: skeleton });
 const Tense = dynamic(() => import("@/components/eng2/tense-lab").then((m) => m.TenseLab), { ssr: false, loading: skeleton });
 const Verb = dynamic(() => import("@/components/eng2/verb-lab").then((m) => m.VerbLab), { ssr: false, loading: skeleton });
@@ -83,6 +84,8 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
       return <Article {...p} />;
     case "preposition":
       return <Preposition {...p} />;
+    case "change":
+      return <Change {...p} />;
     case "sentence":
       return <Sentence {...p} />;
     case "tense":
