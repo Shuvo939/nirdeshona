@@ -47,5 +47,21 @@ export const PREP_RULES = {
   sense: { name: "এক শব্দ, অনেক preposition", why: "এই শব্দের সাথে একাধিক preposition বসে। পরের শব্দ আর অর্থ দেখে বাছতে হয়।", lesson: "one-word-many" },
 } as const satisfies Record<string, Rule>;
 
+/** Special uses of words and phrases (question 3): what each phrase needs before and after it. */
+export const PHRASE_RULES = {
+  born: { name: "was / were born", why: "জন্মের কথা, পরে স্থান বা সময়। জন্ম অতীতের ঘটনা, তাই was বা were।", lesson: "was-born" },
+  must: { name: "have to / has to", why: "বাধ্যতা বা দরকার, পরে verb-এর base form। do, does, did, will-এর পরে সব সময় have to।", lesson: "have-to" },
+  rather: { name: "would rather", why: "দুটির মধ্যে একটি বেশি পছন্দ: would rather + base form … than + base form।", lesson: "would-rather-had-better" },
+  better: { name: "had better", why: "এখনকার জন্য জোরালো পরামর্শ: had better + base form। না মানলে ক্ষতি, তাই পরে প্রায়ই or আসে।", lesson: "would-rather-had-better" },
+  alone: { name: "let alone", why: "আগে না-বোধক, সহজ কাজ; পরে আরও কঠিনটি। অর্থ \"দূরের কথা\"।", lesson: "let-alone" },
+  whatif: { name: "what if", why: "\"যদি এমন হয়, তাহলে কী হবে?\" প্রশ্নের শুরুতে বসে, পরে subject + verb।", lesson: "as-soon-as-what-if" },
+  soon: { name: "as soon as", why: "একটি কাজ হতেই আরেকটি: as soon as + subject + verb, তারপর আসল বাক্য।", lesson: "as-soon-as-what-if" },
+  asif: { name: "as if / as though", why: "আসলে নয়, কিন্তু মনে হয় যেন: পরে subject + were বা past form।", lesson: "as-if" },
+  like: { name: "what's … like", why: "\"কেমন?\" স্বভাব, স্বাদ, আবহাওয়া বা অভিজ্ঞতা জানতে চাওয়া হয়েছে।", lesson: "what-like" },
+  look: { name: "what does … look like", why: "\"দেখতে কেমন?\" উত্তরে চেহারা, রং বা আকার আছে।", lesson: "what-like" },
+  there: { name: "Introductory there", why: "কোথাও কিছু আছে বা ছিল, এই নতুন খবর: there + be + noun।", lesson: "there-and-it" },
+  it: { name: "it", why: "সময়, দূরত্ব, আবহাওয়া, আগে বলা জিনিস, বা it is … to / that গঠন।", lesson: "there-and-it" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES };

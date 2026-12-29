@@ -6,6 +6,7 @@ import { useAccount } from "@/components/account/account-provider";
 import { useCourseMe } from "@/components/course-kit/me";
 import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { phraseHalves, type BoxPhrase } from "@/lib/eng2/phrases";
 import { RULES } from "@/lib/eng2/rules";
 import type { SetResult } from "@/lib/eng2/sets";
 import type { OpenSet } from "@/lib/eng2/set-text";
@@ -14,7 +15,8 @@ import { cn } from "@/lib/utils";
 
 const T = {
   bn: {
-    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।" } as Record<string, string>,
+    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।" } as Record<string, string>,
+    box: "বাক্স",
     gap: "ফাঁক {n}",
     pick: "বেছে নাও",
     filled: "{n}/{t} লেখা হয়েছে",
@@ -41,7 +43,8 @@ const T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it." } as Record<string, string>,
+    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself." } as Record<string, string>,
+    box: "Box",
     gap: "Gap {n}",
     pick: "Choose",
     filled: "{n}/{t} filled in",
@@ -73,7 +76,7 @@ const T = {
  * One full set, written into the passage itself like an exam script. It is marked on the server
  * (/api/course/eng2/sets); every gap then shows its rule, its signal word and the lesson to go back to.
  */
-export function SetRunner({ set, item, choices, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
+export function SetRunner({ set, item, choices: fixed, box, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
   const t = T[locale];
   const { user, status } = useAccount();
   const { refresh } = useCourseMe();
@@ -100,6 +103,7 @@ export function SetRunner({ set, item, choices, base, lessons, next, locale }: {
       localStorage.setItem(draft, JSON.stringify(g));
     } catch {}
   };
+  const choices = fixed ?? box?.flatMap((b) => b.forms);
   const filled = given.filter((x) => x.trim()).length;
   const check = async () => {
     if (busy) return;
@@ -170,15 +174,23 @@ export function SetRunner({ set, item, choices, base, lessons, next, locale }: {
         }}
       >
         {!res && <p className="mb-3 text-sm text-muted-foreground">{t.how[item]}</p>}
-        <p lang="en" className="text-[17px] leading-[2.6]">
+        {box && !res && (
+          <ul aria-label={t.box} lang="en" className="mb-3 flex flex-wrap gap-1.5 rounded-2xl border border-border p-2.5">
+            {box.map((b) => {
+              const used = b.forms.some((f) => given.includes(f));
+              return <li key={b.label} className={cn("rounded-full bg-muted px-3 py-1 text-sm font-semibold", used && "text-muted-foreground line-through")}>{b.label}</li>;
+            })}
+          </ul>
+        )}
+        <p lang="en" className={cn("text-[17px] leading-[2.6]", box && "whitespace-pre-line")}>
           {set.pieces.map((piece, i) => (
             <Fragment key={i}>
-              {piece}
+              {res && i > 0 ? piece.replace("___", phraseHalves(res.gaps[i - 1].answers[0])[1] || "___") : piece}
               {i < set.cues.length && (
                 <span className="whitespace-nowrap">
                   <span className="text-sm text-muted-foreground">({String.fromCharCode(97 + i)})</span>
                   {res ? (
-                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right ? res.gaps[i].given.trim() : res.gaps[i].answers[0]}</b>
+                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right && !box ? res.gaps[i].given.trim() : phraseHalves(res.gaps[i].answers[0])[0]}</b>
                   ) : (
                     <>
                       {choices ? (
@@ -186,7 +198,7 @@ export function SetRunner({ set, item, choices, base, lessons, next, locale }: {
                           value={given[i]}
                           onChange={(e) => write(i, e.target.value)}
                           aria-label={t.gap.replace("{n}", String.fromCharCode(97 + i))}
-                          className={cn("mx-1 inline-block h-9 w-[4.5rem] rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted", !given[i] && "text-muted-foreground")}
+                          className={cn("mx-1 inline-block h-9 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted", box ? "w-44" : "w-[4.5rem]", !given[i] && "text-muted-foreground")}
                         >
                           <option value="" aria-label={t.pick}>___</option>
                           {choices.map((c) => <option key={c} value={c}>{c}</option>)}

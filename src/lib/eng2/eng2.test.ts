@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { soundOf } from "./articles";
 import { ARTICLE_SETS } from "./content/article-sets";
 import { VERB_SETS } from "./content/verb-sets";
+import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
+import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
+import { ARTICLE_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
 import { markSet, normEnglish, openSet, parseSet } from "./set-text";
 import { MODULES } from "./content";
 import { formName, formsOf, verbPhrase } from "./verbs";
@@ -151,8 +153,38 @@ describe("preposition sets", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 5: "verbs" };
-const SHAPE: Record<number, number> = { 1: 8, 2: 8, 5: 10 };
+describe("phrase sets", () => {
+  it("25 sets of ten gaps: every phrase of the box fits one gap, and nothing of the answers goes along", () => {
+    expect(PHRASE_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    for (const s of PHRASE_SETS) {
+      const { gaps, pieces } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(10);
+      expect(new Set(gaps.map((g) => g.rule)).size, s.id).toBe(10);
+      const box = boxOf(gaps.map((g) => g.answers[0]));
+      expect(box, s.id).toHaveLength(10);
+      expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@…]|\{\|/);
+      gaps.forEach((g, i) => {
+        expect(Object.keys(PHRASE_RULES), `${s.id} ${i}`).toContain(g.rule);
+        expect(box.flatMap((b) => b.forms), `${s.id} ${i}`).toContain(g.answers[0].toLowerCase());
+        // A phrase in two halves has its second blank in the text.
+        expect(pieces[i + 1].includes("___"), `${s.id} ${i}`).toBe(g.answers[0].includes("…"));
+        expect(/^[A-Z]/.test(g.answers[0]), `${s.id} ${i}`).toBe(/(^|[.?!"] ?"?)\s*$/.test(pieces[i]));
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      });
+      // Choosing from the box, whatever its case, gets full marks.
+      expect(markSet(s, gaps.map((g) => g.answers[0].toLowerCase())).every((x) => x.right), s.id).toBe(true);
+    }
+    for (const r of Object.keys(PHRASE_RULES)) expect(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("splits a phrase in two halves", () => {
+    expect(phraseHalves("What does … look like")).toEqual(["What does", "look like"]);
+    expect(phraseHalves("let alone")).toEqual(["let alone", ""]);
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 5: "verbs" };
+const SHAPE: Record<number, number> = { 1: 8, 2: 8, 3: 9, 5: 10 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);
