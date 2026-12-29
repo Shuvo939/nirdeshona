@@ -28,6 +28,7 @@ const Flow = dynamic(() => import("./labs/flowchart-lab").then((m) => m.Flowchar
 const Article = dynamic(() => import("@/components/eng2/article-lab").then((m) => m.ArticleLab), { ssr: false, loading: skeleton });
 const Preposition = dynamic(() => import("@/components/eng2/preposition-lab").then((m) => m.PrepositionLab), { ssr: false, loading: skeleton });
 const Change = dynamic(() => import("@/components/eng2/change-lab").then((m) => m.ChangeLab), { ssr: false, loading: skeleton });
+const Vocab = dynamic(() => import("@/components/eng2/vocab-lab").then((m) => m.VocabLab), { ssr: false, loading: skeleton });
 const Connector = dynamic(() => import("@/components/eng2/connector-lab").then((m) => m.ConnectorLab), { ssr: false, loading: skeleton });
 const Modifier = dynamic(() => import("@/components/eng2/modifier-lab").then((m) => m.ModifierLab), { ssr: false, loading: skeleton });
 const Link = dynamic(() => import("@/components/eng2/link-lab").then((m) => m.LinkLab), { ssr: false, loading: skeleton });
@@ -90,6 +91,8 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
       return <Preposition {...p} />;
     case "change":
       return <Change {...p} />;
+    case "vocab":
+      return <Vocab {...p} />;
     case "connector":
       return <Connector {...p} />;
     case "modifier":

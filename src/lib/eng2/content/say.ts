@@ -1,6 +1,8 @@
 import { expand, finish } from "@/lib/course-kit/sentence";
 import type { FillQ } from "@/lib/ict/questions";
 
+import { wordOf } from "../vocab";
+
 /** "does not go" may be written "doesn't go": every accepted answer gets its short form too. */
 const shorten = (s: string) =>
   s
@@ -23,3 +25,12 @@ export function fill(q: string, right: string, why: string, hint?: string): Fill
 export function turn(given: string, ask: string, right: string, why: string, hint?: string): FillQ {
   return { kind: "fill", sentence: true, q: `${given} **(${ask})** ___`, accept: right.split("|").flatMap(expand).map((x) => finish(x, given, ask)), why, ...(hint ? { hint } : {}) };
 }
+
+/** "Write a synonym (antonym) of this word", marked by the course's store of words (../vocab.ts); the first letter is the hint. */
+const askWord = (side: "same" | "opposite") => (w: string, why: string): FillQ => {
+  const x = wordOf(w);
+  if (!x?.[side].length) throw new Error(`no ${side} for ${w}`);
+  return { kind: "fill", q: `**${w}** শব্দের ${side === "same" ? "synonym" : "antonym"}: ___ (${x[side][0][0]}…)`, accept: x[side], why: `${x.bn}। ${why}` };
+};
+export const same = askWord("same");
+export const opposite = askWord("opposite");

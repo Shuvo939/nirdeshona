@@ -164,5 +164,14 @@ export const CONNECTOR_RULES = {
   sum: { name: "শেষ কথা", why: "পুরোটার সার: In short, To sum up, In conclusion।", lesson: "example-fact-and-last-word" },
 } as const satisfies Record<string, Rule>;
 
+/** Synonyms and antonyms (question 11): what sort of word it is decides the lesson. */
+export const SYNONYM_RULES = {
+  prefix: { name: "Prefix ও suffix দিয়ে উল্টো", why: "সামনে un-, in-, im-, dis- জুড়ে বা শেষে -ful বদলে -less দিয়েও উল্টো হয়।", lesson: "un-in-dis" },
+  person: { name: "মানুষের স্বভাব", why: "মানুষের গুণ বা মনের অবস্থার adjective, উত্তরও adjective।", lesson: "words-for-people" },
+  thing: { name: "আকার, মান ও সময়", why: "জিনিস, জায়গা বা ঘটনার বর্ণনা। উত্তরের জাত একই থাকবে।", lesson: "words-for-things" },
+  verb: { name: "Verb", why: "verb-এর বদলে verb, রূপও একই।", lesson: "verbs-in-pairs" },
+  noun: { name: "Noun", why: "noun-এর বদলে noun।", lesson: "nouns-in-pairs" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES, synonyms: SYNONYM_RULES };

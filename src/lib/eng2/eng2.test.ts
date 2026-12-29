@@ -7,7 +7,7 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, CONNECTOR_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
+import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, CONNECTOR_RULES, SYNONYM_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
 import { markHunt, markSet, normEnglish, openSet, parseSet, passageOf, splitCue } from "./set-text";
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
 import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
@@ -16,6 +16,8 @@ import { CHANGE_SETS } from "./content/change-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PRONOUN_SETS } from "./content/pronoun-sets";
 import { ENG2 } from "./kit";
+import { SYNONYM_SETS } from "./content/synonym-sets";
+import { BOX_DAYS, dueWords, judgeWord, KIND_NAMES, nextCard, WORDS, wordOf } from "./vocab";
 import { CONNECTOR_SETS } from "./content/connector-sets";
 import { joined, JOINERS, LINKS, PAIRS, suits } from "./joins";
 import { MODIFIER_SETS } from "./content/modifier-sets";
@@ -469,8 +471,51 @@ describe("connectors", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers", 10: "connectors" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9 };
+describe("synonyms and antonyms", () => {
+  it("the store: each word once, no word on both sides, and the two sides agree wherever both words are in it", () => {
+    expect(new Set(WORDS.map((x) => x.w)).size).toBe(WORDS.length);
+    for (const x of WORDS) {
+      expect(KIND_NAMES[x.kind], x.w).toBeTruthy();
+      expect(x.bn, x.w).toMatch(/[ঀ-৿]/);
+      expect(x.same.length, x.w).toBeGreaterThan(0);
+      expect(x.same.filter((y) => x.opposite.includes(y) || y === x.w), x.w).toEqual([]);
+      for (const y of x.same) expect.soft(wordOf(y)?.opposite.includes(x.w) ?? false, `${x.w} same ${y}`).toBe(false);
+      for (const y of x.opposite) expect.soft(wordOf(y)?.same.includes(x.w) ?? false, `${x.w} opposite ${y}`).toBe(false);
+    }
+  });
+  it("25 passages with ten marked words; the page says which word and what is asked, no more", () => {
+    expect(SYNONYM_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    for (const s of SYNONYM_SETS) {
+      const { gaps } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(10);
+      for (const g of gaps) {
+        expect(g.cue, s.id).toMatch(/^[A-Za-z-]+ \((synonym|antonym)\)$/);
+        expect(Object.keys(SYNONYM_RULES)).toContain(g.rule);
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      }
+      expect(markSet(s, gaps.map((g) => g.answers.at(-1)!), judgeWord).filter((g) => g.right), s.id).toHaveLength(10);
+      for (const g of gaps) for (const a of g.answers) expect(judgeWord(g.frame!, a), `${s.id} ${g.cue} ${a}`).toBe("ok");
+      expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/#[a-z]+@|:same|:opposite/);
+    }
+    for (const r of Object.keys(SYNONYM_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("marks: either way round is right, the other side is wrong, an unknown word is said to be unknown", () => {
+    for (const [ask, a, v] of [["brave:same", "Bold", "ok"], ["brave:same", "timid", "no"], ["brave:opposite", "timid", "ok"], ["brave:same", "brave", "no"], ["brave:same", "gallant", "unsure"], ["help:same", "to assist", "ok"], ["old:same", "ancient", "ok"], ["brave:same", " ", "no"], ["old:opposite:new", "new", "no"], ["old:opposite:new", "young", "ok"]] as const) expect(judgeWord(ask, a), `${ask} ${a}`).toBe(v);
+  });
+  it("revision: a known word comes back later each time, a forgotten one starts again, due words come first", () => {
+    let c = nextCard(undefined, true, 0);
+    expect(c.box).toBe(1);
+    for (let i = 0; i < 9; i++) c = nextCard(c, true, 0);
+    expect(c.box).toBe(BOX_DAYS.length - 1);
+    expect(nextCard(c, false, 5)).toEqual({ box: 0, due: 5 });
+    const w = WORDS[30].w;
+    expect(dueWords({ [w]: { box: 1, due: 1 }, [WORDS[0].w]: { box: 1, due: 99 } }, 2)).toEqual([w, ...WORDS.slice(1, 10).map((x) => x.w)]);
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers", 10: "connectors", 11: "synonyms" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9, 11: 9 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);
