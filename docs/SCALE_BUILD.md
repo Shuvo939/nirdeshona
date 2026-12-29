@@ -26,6 +26,27 @@ Before (deploy run 52587781290, 29 Dec 2026, read from its log):
 | Cloudflare's startup time | 40 ms | | |
 | code deploy | 14 min 12 s (starter content 354 s, build 307 s, deploy 59 s, Disha 36 s, tests 34 s) | | 5 min |
 
+**PR 1 does not reach the goal (30 Dec 2026).** The 23.3 MB of manifest files were never in the bundle as such: OpenNext 1.20.19 already keeps equal
+lists once (`factorManifestValues`), so they took about 5.1 MB of the live bundle and take 2.9 MB with the shared table. CI's bundle: 43.28 MB (live: 45.47 MB,
+deploy 52608150192, which is other code, so the gain itself is about 2.2 MB). As the command says for this case: stopped, told Shuvo, PR 5 comes earlier if they agree.
+Where the live bundle's 44.7 M characters are (read from Cloudflare):
+
+| Part | M characters |
+|---|---|
+| our pages (2,906 ssr chunks) | 20.4 |
+| our API routes (811 chunks) | 9.2 |
+| manifests | 5.1 |
+| code before the first module | 2.7 |
+| the rest (OpenNext, packages) | 2.8 |
+| route entries | 2.5 |
+| Next.js | 2.1 |
+
+In it: the ICT lessons twice (1.29 each), and at least 4.4 of modules that are there more than once, letter for letter. So lessons out of the code (PR 5) helps, but
+does not bring it under 20 MB by itself either.
+
+State of the branches: `manifest-size` (PR #492: 381 browser tests passed, red only at the size check, whose budget was a placeholder), `deploy-time` (PR 2, committed,
+not pushed), `pro-safe` (PR 3, code done, type check clean, tests and try-out still to do; on top of `deploy-time`).
+
 ## PR 1: how it works
 
 - `src/lib/build/rsc-manifests.ts`: Next.js lists for every page every client component it may show; the same entries came back in every list. The table
