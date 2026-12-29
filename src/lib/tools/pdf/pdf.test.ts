@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanName, copyPages, dropPages, emptyDesk, movePages, numberText, onPaper, paperFor, readRanges, splitPages, turnPages, uprightMatrix, type Page } from "./model";
+import { cleanName, copyPages, dropPages, emptyDesk, leaning, movePages, numberText, onAll, onPaper, paperFor, readRanges, splitPages, turnPages, uprightMatrix, type Item, type Page } from "./model";
 import { firstStep, toRgba, unfilter } from "./shrink";
 
 const pages: Page[] = Array.from({ length: 6 }, (_, i) => ({ id: "abcdef"[i], src: "s", n: i, turn: 0, w: 595, h: 842 }));
@@ -98,5 +98,30 @@ describe("making it lighter", () => {
     expect(unfilter(Uint8Array.from(packed), w, h, 3)).toEqual(px);
     expect(unfilter(Uint8Array.from(packed.slice(1)), w, h, 3)).toBeNull();
     expect([...toRgba(Uint8Array.from([7, 9]), 2, 1, 1)!]).toEqual([7, 7, 7, 255, 9, 9, 9, 255]);
+  });
+});
+
+describe("what is put on a page", () => {
+  const item: Item = { id: "i", data: "data:x", ratio: 0.5, x: 0.2, y: 0.1, size: 0.3, rot: 0 };
+  const one = [{ ...pages[0], items: [item] }];
+  it("goes round with the page and comes back to its place", () => {
+    const [p] = turnPages(one, set("a"), 90);
+    expect(p.items![0]).toMatchObject({ x: 0.9, y: 0.2, rot: 90 });
+    const [back] = turnPages([p], set("a"), 270);
+    expect(back.items![0].x).toBeCloseTo(0.2);
+    expect(back.items![0].y).toBeCloseTo(0.1);
+    expect(back.items![0].rot).toBe(0);
+  });
+  it("goes on every page once", () => {
+    const all = onAll([...one, ...pages.slice(1)], item);
+    expect(all.map((p) => p.items?.length)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(onAll(all, item).map((p) => p.items?.length)).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+  it("keeps its middle whichever way it leans", () => {
+    expect(leaning(50, 50, 20, 10, 0)).toEqual({ x: 40, y: 45 });
+    // A quarter turn with the clock: it starts at the upper left.
+    const q = leaning(50, 50, 20, 10, -90);
+    expect(q.x).toBeCloseTo(45);
+    expect(q.y).toBeCloseTo(60);
   });
 });

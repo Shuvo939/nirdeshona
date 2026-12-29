@@ -2,7 +2,7 @@
 
 import { useState, type Ref } from "react";
 
-import { ArrowDownUp, Eye, EyeOff, FilePlus, RotateCw } from "@/components/icons";
+import { ArrowDownUp, Camera, Eye, EyeOff, FilePlus, PenLine, RotateCw } from "@/components/icons";
 import type { Locale } from "@/lib/i18n/config";
 import type { PdfText } from "@/lib/i18n/pdf-studio";
 import { splitPages, type Desk, type Numbers, type Source, type Spot, type Stamp } from "@/lib/tools/pdf/model";
@@ -38,7 +38,7 @@ function Tick({ on, onChange, label, text, id }: { on: boolean; onChange: (v: bo
   );
 }
 
-export function PagesPanel({ desk, sources, onDesk, onTurnAll, onBlank, locale, T }: { desk: Desk; sources: Map<string, Source>; onDesk: (to: Partial<Desk>) => void; onTurnAll: () => void; onBlank: () => void; locale: Locale; T: PdfText }) {
+export function PagesPanel({ desk, sources, onDesk, onTurnAll, onBlank, onScan, locale, T }: { desk: Desk; sources: Map<string, Source>; onDesk: (to: Partial<Desk>) => void; onTurnAll: () => void; onBlank: () => void; onScan: () => void; locale: Locale; T: PdfText }) {
   const P = T.pages;
   const n = (v: number) => new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(v);
   const photos = desk.pages.some((p) => sources.get(p.src)?.kind === "image");
@@ -51,6 +51,7 @@ export function PagesPanel({ desk, sources, onDesk, onTurnAll, onBlank, locale, 
           <button type="button" onClick={onTurnAll} className={chip}><RotateCw className="size-4" /> {P.turnAll}</button>
           <button type="button" onClick={() => onDesk({ pages: [...desk.pages].reverse() })} className={chip}><ArrowDownUp className="size-4" /> {P.back}</button>
           <button type="button" onClick={onBlank} className={chip}><FilePlus className="size-4" /> {P.addBlank}</button>
+          <button type="button" onClick={onScan} className={chip}><Camera className="size-4" /> {T.scan.add}</button>
         </div>
       </section>
       {photos && (
@@ -75,14 +76,18 @@ export function PagesPanel({ desk, sources, onDesk, onTurnAll, onBlank, locale, 
   );
 }
 
-export function WritePanel({ desk, onNumbers, onStamp, locale, T }: { desk: Desk; onNumbers: (to: Partial<Numbers>, tag?: string) => void; onStamp: (to: Partial<Stamp>, tag?: string) => void; locale: Locale; T: PdfText }) {
+export function WritePanel({ desk, onWrite, onNumbers, onStamp, locale, T }: { desk: Desk; onWrite: () => void; onNumbers: (to: Partial<Numbers>, tag?: string) => void; onStamp: (to: Partial<Stamp>, tag?: string) => void; locale: Locale; T: PdfText }) {
   const { numbers: v, stamp: s } = desk;
   const [N, S] = [T.numbers, T.stamp];
   const n = (x: number) => new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(x);
   const d = (x: string) => (v.digits === "bn" ? x.replace(/\d/g, (c) => "০১২৩৪৫৬৭৮৯"[+c]) : x);
   return (
     <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-3">
+      <button type="button" data-write onClick={onWrite} className="flex items-center gap-3 rounded-2xl border border-border p-3 text-left transition hover:bg-muted">
+        <PenLine className="size-6 shrink-0" />
+        <span className="text-sm font-semibold">{T.put.title}<span className="block text-xs font-normal leading-relaxed text-muted-foreground">{T.put.lead}</span></span>
+      </button>
+      <section className="flex flex-col gap-3 border-t border-border pt-4">
         <Tick id="numbers" on={v.on} onChange={(on) => onNumbers({ on })} label={N.on} />
         {v.on && (
           <>

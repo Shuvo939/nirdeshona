@@ -7,12 +7,11 @@ import { toast } from "@/components/community/toast";
 import { Camera, Check, CircleAlert, Crop, Download, FileText, IdCard, ImageDown, ImageUp, Images, Loader2, Maximize, Palette, PenLine, Printer, Redo2, RotateCw, ScanFace, SplitSquareHorizontal, Sun, Undo2, ZoomIn, ZoomOut } from "@/components/icons";
 import { handFiles, takeFiles } from "@/lib/browser/draft";
 import { useHistory } from "@/lib/browser/history";
-import { blank, cutPerson, drawView, findFace, forgetPhoto, isPhoto, keepPhoto, keptPhoto, levelsOf, makeFile, openPhoto, PHOTO_TYPES, type Kept, type Look, type Made, type Photo } from "@/lib/browser/photo-desk";
+import { blank, cutPerson, drawView, findFace, forgetPhoto, inkCanvas, isPhoto, keepPhoto, keptPhoto, levelsOf, makeFile, openPhoto, PHOTO_TYPES, type Kept, type Look, type Made, type Photo } from "@/lib/browser/photo-desk";
 import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
 import type { PhotoText } from "@/lib/i18n/photo-studio";
 import type { Box } from "@/lib/tools/photo/face";
-import { inkBox, inkOnly } from "@/lib/tools/photo/ink";
 import { KB } from "@/lib/tools/photo/kb";
 import { presetOf } from "@/lib/tools/photo/presets";
 import { clampView, coverView, headNow, wholeView } from "@/lib/tools/photo/view";
@@ -38,22 +37,6 @@ type Saved = { job: Job; choice: Choice };
 /** The photo goes along when another photo tool is opened. */
 let atHand: Photo | null = null;
 const LAST = "photo";
-
-/** A phone photo of a signature is plenty at this size. */
-const INK_SIDE = 1800;
-function inkCanvas(src: HTMLCanvasElement, ink: Choice["ink"], strength: number): HTMLCanvasElement | null {
-  const k = Math.min(1, INK_SIDE / Math.max(src.width, src.height));
-  const [c, g] = blank(src.width * k, src.height * k);
-  g.drawImage(src, 0, 0, c.width, c.height);
-  const img = g.getImageData(0, 0, c.width, c.height);
-  inkOnly(img.data, c.width, c.height, ink, strength);
-  const b = inkBox(img.data, c.width, c.height);
-  if (!b) return null;
-  g.putImageData(img, 0, 0);
-  const [out, o] = blank(b.w, b.h);
-  o.drawImage(c, -b.x, -b.y);
-  return out;
-}
 
 /** The brush on top of the cut: rubbed out, or brought back from the photo itself. */
 function mend(cut: HTMLCanvasElement, photo: HTMLCanvasElement, strokes: Choice["strokes"]): HTMLCanvasElement {

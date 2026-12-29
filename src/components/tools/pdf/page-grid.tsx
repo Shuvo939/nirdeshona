@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 
 import { Check, Loader2 } from "@/components/icons";
 import { thumb } from "@/lib/browser/pdf-desk";
 import type { Locale } from "@/lib/i18n/config";
 import type { PdfText } from "@/lib/i18n/pdf-studio";
-import { numberText, onPaper, paperFor, type Desk, type Page, type Source } from "@/lib/tools/pdf/model";
+import { numberText, onPaper, paperFor, type Desk, type Item, type Page, type Source } from "@/lib/tools/pdf/model";
 import { cn } from "@/lib/utils";
 
 import { fill } from "../base/parts";
 
 /** The sheet as the reader sees it, and where the page's own picture lies on it before turning. */
-function shape(p: Page, desk: Desk, image: boolean) {
+export function shape(p: Page, desk: Desk, image: boolean) {
   const side = p.turn % 180 !== 0;
   if (!image) return { w: side ? p.h : p.w, h: side ? p.w : p.h, at: null };
   const s = paperFor(desk.paper, side ? p.h : p.w, side ? p.w : p.h);
@@ -48,6 +48,23 @@ function Picture({ page, desk, image, place }: { page: Page; desk: Desk; image: 
   const s = shape(page, desk, image);
   // The sheet fits a box three wide and four high.
   const k = Math.min(3 / s.w, 4 / s.h);
+  return (
+    <span ref={box} className="relative grid aspect-3/4 w-full place-items-center">
+      <Sheet page={page} desk={desk} image={image} place={place} url={url} wait={!!page.src && !bad} style={{ width: `${((s.w * k) / 3) * 100}%` }}>
+        {page.items?.map((v) => (
+          // eslint-disable-next-line @next/next/no-img-element -- made on this device
+          <img key={v.id} src={v.data} alt="" draggable={false} className="absolute max-w-none" style={itemPlace(v, s)} />
+        ))}
+      </Sheet>
+    </span>
+  );
+}
+
+export const itemPlace = (v: Item, s: { w: number; h: number }) => ({ left: `${v.x * 100}%`, top: `${v.y * 100}%`, width: `${((v.size * Math.min(s.w, s.h)) / s.w) * 100}%`, aspectRatio: `1 / ${v.ratio}`, transform: `translate(-50%, -50%) rotate(${v.rot}deg)` });
+
+/** One page as it will be: its picture, watermark and number, and what is laid on it. */
+export function Sheet({ page, desk, image, place, url, wait, style, children }: { page: Page; desk: Desk; image: boolean; place: number; url: string | null; wait: boolean; style: React.CSSProperties; children?: ReactNode }) {
+  const s = shape(page, desk, image);
   const at = s.at ?? { x: 0, y: 0, w: s.w, h: s.h };
   const side = page.turn % 180 !== 0;
   const text = numberText(desk.numbers, place, desk.pages.length);
@@ -57,8 +74,7 @@ function Picture({ page, desk, image, place }: { page: Page; desk: Desk; image: 
   const spots = stamp.many ? [[0.25, 0.2], [0.75, 0.35], [0.25, 0.5], [0.75, 0.65], [0.25, 0.8]] : [[0.5, 0.5]];
   const angle = stamp.slant ? (stamp.many ? -30 : (-Math.atan2(s.h, s.w) * 180) / Math.PI) : 0;
   return (
-    <span ref={box} className="relative grid aspect-3/4 w-full place-items-center">
-      <span className="relative block overflow-hidden bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_4px_rgb(0_0_0/0.14)]" style={{ width: `${((s.w * k) / 3) * 100}%`, aspectRatio: `${s.w} / ${s.h}` }}>
+      <span className="relative block overflow-hidden bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_4px_rgb(0_0_0/0.14)]" style={{ ...style, aspectRatio: `${s.w} / ${s.h}` }}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- drawn on this device
           <img
@@ -68,7 +84,7 @@ function Picture({ page, desk, image, place }: { page: Page; desk: Desk; image: 
             className="absolute max-w-none select-none"
             style={{ width: `${((side ? at.h : at.w) / s.w) * 100}%`, height: `${((side ? at.w : at.h) / s.h) * 100}%`, left: `${((at.x + at.w / 2) / s.w) * 100}%`, top: `${((at.y + at.h / 2) / s.h) * 100}%`, transform: `translate(-50%, -50%) rotate(${page.turn}deg)` }}
           />
-        ) : page.src && !bad ? (
+        ) : wait ? (
           <Loader2 className="absolute inset-0 m-auto size-5 animate-spin text-neutral-400" />
         ) : null}
         {(text || mark) && (
@@ -77,8 +93,8 @@ function Picture({ page, desk, image, place }: { page: Page; desk: Desk; image: 
             {text && <text x={numbers.at[1] === "l" ? 28 : numbers.at[1] === "r" ? s.w - 28 : s.w / 2} y={numbers.at[0] === "t" ? 36 : s.h - 24} textAnchor={numbers.at[1] === "l" ? "start" : numbers.at[1] === "r" ? "end" : "middle"} fontSize={Math.max(numbers.size, s.w / 26)} fontWeight="600" fill="#111">{text}</text>}
           </svg>
         )}
+        {children}
       </span>
-    </span>
   );
 }
 

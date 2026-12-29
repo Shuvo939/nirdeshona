@@ -3,7 +3,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import { loadPdfJs, loadPdfLib } from "@/lib/browser/libs";
 import { blank, isPhoto, openPhoto } from "@/lib/browser/photo-desk";
-import { numberText, onPaper, pageId, paperFor, uprightMatrix, type Desk, type Page, type Source } from "@/lib/tools/pdf/model";
+import { leaning, numberText, onPaper, pageId, paperFor, uprightMatrix, type Desk, type Item, type Page, type Source } from "@/lib/tools/pdf/model";
 import { firstStep, STEPS, toRgba, unfilter, type Step } from "@/lib/tools/pdf/shrink";
 
 /*
@@ -130,6 +130,16 @@ async function draw(doc: PDFDocumentProxy, n: number, side: number): Promise<HTM
   return canvas;
 }
 
+/** One page large, for writing on. */
+export async function pagePicture(src: string, n: number, side = 1500): Promise<string> {
+  const o = opened.get(src);
+  if (!o) throw new Error("gone");
+  if (o.kind === "image") return URL.createObjectURL(new Blob([o.bytes.slice()], { type: "image/jpeg" }));
+  const c = await draw(o.doc!, n + 1, side);
+  const blob = await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("encode"))), "image/jpeg", 0.88));
+  return URL.createObjectURL(blob);
+}
+
 /* ---- the new file */
 export type Go = { /** How far, 0 to 1. */ step?: (part: number) => void; /** False once the person has stopped it. */ on?: () => boolean };
 const check = (go: Go) => {
@@ -138,19 +148,21 @@ const check = (go: Go) => {
 /** A breath, so the page can draw how far it is. */
 const breath = () => new Promise((ok) => setTimeout(ok, 0));
 
-/** Words as a picture: a browser joins Bangla letters rightly, a PDF writer doesn't. Its height is `size` points. */
-function words(text: string, size: number, colour: string): { data: string; w: number; h: number } {
+/** Words as a picture: a browser joins Bangla letters rightly, a PDF writer doesn't. `w` and `h` for letters of `size`. */
+export function words(text: string, size: number, colour: string): { data: string; w: number; h: number } {
   const scale = Math.max(3, Math.min(8, 900 / size));
   const font = `600 ${size * scale}px ${getComputedStyle(document.body).fontFamily}`;
+  const lines = text.split("\n");
+  const line = size * scale * 1.45;
   const [, m] = blank(1, 1);
   m.font = font;
-  const wide = m.measureText(text).width + size * scale * 0.2;
-  const [c, g] = blank(Math.min(6000, wide), size * scale * 1.7);
+  const wide = Math.max(...lines.map((l) => m.measureText(l).width)) + size * scale * 0.2;
+  const [c, g] = blank(Math.min(6000, wide), line * (lines.length - 1) + size * scale * 1.7);
   g.font = font;
   g.fillStyle = colour;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillText(text, c.width / 2, c.height / 2, c.width);
+  lines.forEach((l, i) => g.fillText(l, c.width / 2, c.height / 2 + (i - (lines.length - 1) / 2) * line, c.width));
   return { data: c.toDataURL("image/png"), w: c.width / scale, h: c.height / scale };
 }
 
@@ -235,16 +247,25 @@ export async function buildPdf(desk: Desk, pages: Page[], go: Go = {}): Promise<
   const mark = stamp.on && stamp.text.trim() ? words(stamp.text.trim(), 60, stamp.colour) : null;
   const markPic = mark && (await out.embedPng(mark.data));
   const digits = new Map<string, { pic: PDFImage; w: number; h: number }>();
+  const put = new Map<string, PDFImage>();
   for (const [i, page] of made.entries()) {
     check(go);
+    const items = pages[i].items ?? [];
+    for (const { data } of items) if (!put.has(data)) put.set(data, data.startsWith("data:image/png") ? await out.embedPng(data) : await out.embedJpg(data));
+    if (items.length)
+      upright(lib, page, (W, H) => {
+        for (const v of items) {
+          const width = v.size * Math.min(W, H);
+          const height = width * v.ratio;
+          page.drawImage(put.get(v.data)!, { ...leaning(v.x * W, (1 - v.y) * H, width, height, -v.rot), width, height, rotate: degrees(-v.rot) });
+        }
+      });
     if (mark && markPic)
       upright(lib, page, (W, H) => {
         const width = (W * stamp.size) / 100 / (stamp.many ? 2.4 : 1);
         const height = (width / mark.w) * mark.h;
         const angle = stamp.slant ? (stamp.many ? 30 : (Math.atan2(H, W) * 180) / Math.PI) : 0;
-        const t = (angle * Math.PI) / 180;
-        const put = (x: number, y: number) =>
-          page.drawImage(markPic, { x: x - (width / 2) * Math.cos(t) + (height / 2) * Math.sin(t), y: y - (width / 2) * Math.sin(t) - (height / 2) * Math.cos(t), width, height, rotate: degrees(angle), opacity: stamp.ink / 100 });
+        const put = (x: number, y: number) => page.drawImage(markPic, { ...leaning(x, y, width, height, angle), width, height, rotate: degrees(angle), opacity: stamp.ink / 100 });
         if (!stamp.many) return put(W / 2, H / 2);
         const step = Math.max(width * 1.15, 90);
         for (let y = step / 2, row = 0; y < H + step / 2; y += step * 0.8, row++) for (let x = row % 2 ? 0 : step / 2; x < W + step / 2; x += step) put(x, y);
@@ -449,3 +470,11 @@ export async function pagesAsImages(bytes: Uint8Array, type: "jpg" | "png", dpi:
   }
   return out;
 }
+
+/* ---- what is put on a page */
+/** Words as an item; what it was before keeps its place. */
+export function wordsItem(say: string, colour: string, em: number, was?: Item): Item {
+  const w = words(say || " ", 24, colour);
+  return { id: pageId(), x: 0.5, y: 0.4, rot: 0, ...was, data: w.data, ratio: w.h / w.w, size: (em * w.w) / 24, text: { say, colour, em } };
+}
+export const pictureItem = (c: HTMLCanvasElement, size: number, png = true): Item => ({ id: pageId(), x: 0.5, y: 0.5, rot: 0, data: c.toDataURL(png ? "image/png" : "image/jpeg", 0.88), ratio: c.height / c.width, size });
