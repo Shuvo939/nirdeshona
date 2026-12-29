@@ -25,7 +25,7 @@ test("a photo given on the home is already in the tool that opens", async ({ pag
   await expect(page.locator("[data-tools-file]")).toContainText("me.png");
   await page.locator("[data-tools-file]").getByRole("button", { name: /পাসপোর্ট সাইজ/ }).click();
   await expect(page).toHaveURL(/\/tools\/photo\/passport$/);
-  await expect(page.locator("[data-task] img").first()).toBeVisible();
+  await expect(page.locator("[data-stage]")).toBeVisible();
   await expect(page.getByRole("button", { name: /ডাউনলোড|নামান/ }).or(page.getByRole("link", { name: /ডাউনলোড|নামান/ })).first()).toBeVisible();
 });
 

@@ -1,4 +1,4 @@
-import { Banknote, Cake, CalcIcon, CalendarDays, CvStudioIcon, DailyIcon, FileImage, FileUser, GraduationCap, Heart, IdCard, ImageDown, Keyboard, LandPlot, LettersStudioIcon, Mail, MailOpen, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
+import { ArrowLeftRight, Banknote, Cake, CalcIcon, CalendarDays, CvStudioIcon, DailyIcon, FileImage, FileUser, GraduationCap, Heart, IdCard, ImageDown, Images, Keyboard, LandPlot, LettersStudioIcon, Mail, MailOpen, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
 import type { StudioSlug, TaskId } from "@/lib/tools/studios";
 
 /** Each studio's own quiet colour and drawing. Client-safe: no tool code. */
@@ -20,6 +20,9 @@ export const TASK_ICON: Record<TaskId, LucideIcon> = {
   "photo/resize": ImageDown,
   "photo/passport": IdCard,
   "photo/signature": PenLine,
+  "photo/background": Palette,
+  "photo/many": Images,
+  "photo/convert": ArrowLeftRight,
   "pdf/images-to-pdf": FileImage,
   "letters/write": MailOpen,
   "results/gpa": Calculator,

@@ -17,6 +17,8 @@ export function forgetAccountStorage(): void {
   try {
     // The person's own PDFs (lib/browser/pdf-shelf).
     globalThis.indexedDB?.deleteDatabase("nd-pdf");
+    // The photo last worked on (lib/browser/photo-desk).
+    globalThis.indexedDB?.deleteDatabase("nd-photo");
   } catch {
     /* private mode */
   }

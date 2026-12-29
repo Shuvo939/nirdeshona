@@ -9,7 +9,7 @@ import type { CvText } from "@/lib/i18n/cv-studio";
 import type { Doc, DocKind } from "@/lib/tools/cv/model";
 import { cn } from "@/lib/utils";
 
-import { fill, iconBtn, Input } from "./parts";
+import { fill, iconBtn, Input } from "../base/parts";
 
 export const docName = (d: Doc, T: CvText) => d.title.trim() || d.person.name.trim() || T.docs.untitled;
 const ICON: Record<DocKind, typeof FileText> = { cv: FileUser, biodata: Heart, letter: Mail };

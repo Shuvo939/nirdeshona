@@ -11,12 +11,12 @@ import { HEADS, PRINT } from "@/lib/tools/cv/words";
 import { cn } from "@/lib/utils";
 
 import { DraftButton, PolishButton } from "./ai-help";
-import { Area, Field, fill, iconBtn, Input, softBtn } from "./parts";
+import { Area, Field, fill, iconBtn, Input, softBtn } from "../base/parts";
 
 export type Change = (to: (d: Doc) => Doc, tag?: string) => void;
 
 /** Shrinks a chosen photo to a small 5:6 JPEG that fits in the browser's storage and prints sharp at 25 × 30 mm. */
-async function photoUrl(file: File): Promise<string> {
+export async function photoUrl(file: File): Promise<string> {
   const img = await createImageBitmap(file);
   const [W, H] = [360, 432];
   const c = document.createElement("canvas");
