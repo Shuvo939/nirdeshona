@@ -6,6 +6,8 @@ import { z } from "zod";
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { setPriority } from "@/lib/feed/priority";
+import { keepFontTest, saveFont, switchFont } from "@/lib/quotes/studio/fonts";
+import type { FontTest } from "@/lib/quotes/studio/font-test";
 import { changeQuotes, decideSource, mergeAuthors, mergeQuotes, planDay, planImport, runImport, saveAuthor, saveTag, unplanDay, type Planned, type QuoteChange } from "@/lib/quotes/admin";
 
 /* The quotes' admin pages (/admin/quotes/*). Editors and above; every change is logged. */
@@ -55,6 +57,39 @@ export async function saveQuoteTag(_: ActionState, form: FormData): Promise<Acti
   await logActivity(me.id, "quote.tag.save", undefined, { slug: p.data.slug });
   refresh();
   return { ok: true };
+}
+
+const Font = z.object({
+  id: z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9-]{1,30}$/, "Small English letters, digits and -"),
+  nameBn: z.string().trim().min(1, "Needed").max(60), nameEn: z.string().trim().min(1, "Needed").max(60),
+  kind: z.enum(["poster", "hand", "script", "book", "modern", "old"]),
+  fileKey: z.string().regex(/^quote-fonts\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(woff2|ttf)$/, "Upload the font file"),
+  maker: z.string().trim().min(2, "Who made it").max(120),
+  licence: z.string().trim().min(2, "Which licence").max(120),
+  proof: z.string().trim().max(500).regex(/^https?:\/\/\S+$/i, "A web address where the licence can be read"),
+  line: z.coerce.number().int().min(110).max(220), scale: z.coerce.number().int().min(60).max(140),
+});
+/** A new font for quote pictures. It waits, switched off, for its test. */
+export async function saveQuoteFont(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("admin");
+  const p = Font.safeParse(Object.fromEntries(form));
+  if (!p.success) return { fieldErrors: fieldErrors(p.error.issues) };
+  await saveFont({ ...p.data, id: `x-${p.data.id}` });
+  await logActivity(me.id, "quote.font.save", undefined, { id: p.data.id, licence: p.data.licence });
+  return { ok: true };
+}
+const Found = z.array(z.string().max(12)).max(400);
+export async function testQuoteFont(id: string, fileKey: string, test: FontTest): Promise<{ ok: boolean }> {
+  await actionUser("admin");
+  const p = z.object({ missing: Found, loose: Found, alike: Found }).safeParse(test);
+  return { ok: p.success && (await keepFontTest(id, fileKey, p.data)) };
+}
+/** On only after a clean test. */
+export async function switchQuoteFont(id: string, on: boolean): Promise<{ ok: boolean }> {
+  const me = await actionUser("admin");
+  const ok = await switchFont(id, on);
+  if (ok) await logActivity(me.id, on ? "quote.font.on" : "quote.font.off", undefined, { id });
+  return { ok };
 }
 
 const MAX_CSV = 1_000_000;

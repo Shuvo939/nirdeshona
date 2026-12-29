@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { media, quotes } from "@/lib/db/schema";
+import { categories, media, quotes } from "@/lib/db/schema";
 
 /*
  * The 1200 × 630 picture a link to a quote shows (quotes.share_image). Drawn by a staff member's browser;
@@ -11,13 +11,14 @@ import { media, quotes } from "@/lib/db/schema";
  */
 const mark = sql<string>`md5(concat_ws('|', ${quotes.text}, ${quotes.author}, ${quotes.source}, ${quotes.sourceState}))`;
 
-export type MissingPicture = { id: string; text: string; author: string; source: string | null; locale: string; unsure: boolean; mark: string };
+export type MissingPicture = { id: string; text: string; author: string; source: string | null; locale: string; unsure: boolean; /** Its topic, which decides the look. */ topic: string | null; mark: string };
 
 /** At most 25 at a time: the next visit goes on. */
 export async function missingPictures(limit = 25): Promise<MissingPicture[]> {
   const rows = await db
-    .select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, locale: quotes.locale, state: quotes.sourceState, mark })
+    .select({ id: quotes.id, text: quotes.text, author: quotes.author, source: quotes.source, locale: quotes.locale, state: quotes.sourceState, topic: categories.slug, mark })
     .from(quotes)
+    .leftJoin(categories, eq(categories.id, quotes.categoryId))
     .where(and(eq(quotes.status, "published"), isNull(quotes.trashedAt), isNull(quotes.shareImage)))
     .orderBy(desc(quotes.createdAt))
     .limit(limit);

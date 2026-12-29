@@ -1,7 +1,7 @@
 "use client";
 
-import { Bookmark, Quote, Share2 } from "@/components/icons";
-import { useEffect, useRef } from "react";
+import { Bookmark, ImagePlus, Quote, Share2 } from "@/components/icons";
+import { useEffect, useRef, useState } from "react";
 
 import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { authorHref, categoryName, quoteHref, quotesHref, type QuoteLabels, type QuoteView } from "./quote-item";
-import { QuoteMenu } from "./quote-menu";
+import { QuoteMenu, QuoteStudio } from "./quote-menu";
 import { QuoteReact } from "./quote-react";
 import { useQuoteState } from "./quote-state";
 import { quoteLess, quoteSignal, watchQuote } from "./signals";
@@ -21,6 +21,7 @@ type Tone = "light" | "dark";
 export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: { q: QuoteView; locale: Locale; labels: QuoteLabels; tone?: Tone; wide?: boolean; full?: boolean }) {
   const { saved, save } = useQuoteState();
   const isSaved = saved.has(q.id);
+  const [studio, setStudio] = useState(false);
   const btn = cn(
     "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium transition",
     tone === "dark" ? "text-white/75 hover:bg-white/10 hover:text-white" : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
@@ -54,11 +55,16 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
         <Bookmark className={cn("size-5", isSaved && "fill-current")} />
         {wide && <span className="max-sm:sr-only">{isSaved ? labels.saved : labels.save}</span>}
       </button>
+      <button type="button" onClick={() => setStudio(true)} aria-haspopup="dialog" aria-label={labels.picture.title} title={labels.picture.title} className={btn}>
+        <ImagePlus className="size-5" />
+        {wide && <span className="max-sm:sr-only">{labels.picture.title}</span>}
+      </button>
       <button type="button" onClick={() => void share()} aria-label={labels.share} title={labels.share} className={btn}>
         <Share2 className="size-5" />
         {wide && <span className="max-sm:sr-only">{labels.share}</span>}
       </button>
       <QuoteMenu q={q} locale={locale} labels={labels} className={cn(btn, "ml-auto")} full={full} />
+      {studio && <QuoteStudio q={q} locale={locale} labels={labels} onClose={() => setStudio(false)} />}
     </div>
   );
 }

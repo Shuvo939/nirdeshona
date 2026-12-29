@@ -28,7 +28,9 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.82):
 }
 
 export async function uploadFile(file: File, folder: string, opts: { maxSide?: number; bucket?: "public" | "private" } = {}): Promise<Uploaded> {
-  const { file: f, width, height } = await compressImage(file, opts.maxSide);
+  // Browsers don't name the type of a font file.
+  const font = /\.(woff2|ttf|otf)$/i.exec(file.name)?.[1].toLowerCase();
+  const { file: f, width, height } = await compressImage(font ? new File([file], file.name, { type: font === "woff2" ? "font/woff2" : "font/ttf" }) : file, opts.maxSide);
   const form = new FormData();
   form.set("file", f);
   form.set("folder", folder);

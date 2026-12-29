@@ -10,7 +10,7 @@ import { USE_KINDS } from "@/lib/feed/priority-rules";
 import { sameOrigin } from "@/lib/http";
 
 const Body = z.object({
-  uses: z.array(z.object({ item: z.string().regex(/^s:[0-9a-f-]{36}$/), kind: z.enum(USE_KINDS), n: z.number().int().min(1).max(20).optional() })).min(1).max(80),
+  uses: z.array(z.object({ item: z.string().regex(/^(s:[0-9a-f-]{36}|l:[tfb]:[a-z0-9-]{2,40})$/), kind: z.enum(USE_KINDS), n: z.number().int().min(1).max(20).optional() })).min(1).max(80),
 });
 
 /** What was shown and used, for the priorities (lib/feed/use.ts). Anybody's, and kept without saying whose. */

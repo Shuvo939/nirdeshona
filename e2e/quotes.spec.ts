@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { authFile, UNSURE_QUOTE } from "./global-setup";
 
@@ -156,19 +158,85 @@ test.describe("a reader's own part", () => {
   });
 });
 
-test("a picture is made from a quote: design and size change it, and it is saved", async ({ page }) => {
-  await page.goto("/bn/quotes/all");
-  await page.locator("[data-quotes-feed]").getByRole("button", { name: "আরও", exact: true }).first().click();
-  await page.locator("[data-quote-menu]").getByRole("button", { name: "ছবি বানান" }).click();
-  const picture = page.locator("canvas[data-quote-picture][data-ready]");
-  await expect(picture).toHaveJSProperty("height", 1350);
-  await page.getByRole("button", { name: "স্টোরি" }).click();
-  await expect(picture).toHaveJSProperty("height", 1920);
-  await page.getByRole("button", { name: "নকশি কাঁথা" }).click();
-  await page.getByRole("button", { name: "হাতের লেখা" }).click();
-  const file = page.waitForEvent("download");
-  await page.getByRole("button", { name: "ছবি নামান" }).click();
-  expect((await file).suggestedFilename()).toMatch(/^nirdeshona-quote-.*-story\.png$/);
+test.describe("the picture studio", () => {
+  const open = async (page: Page) => {
+    await page.goto("/bn/quotes/all");
+    await page.locator("[data-quotes-feed]").getByRole("button", { name: "ছবি বানান" }).first().click();
+    const box = page.getByRole("dialog", { name: "ছবি বানান" });
+    await expect(box.locator("canvas[data-quote-picture][data-ready=post]")).toBeVisible();
+    return box;
+  };
+  const tab = (box: Locator, name: string) => box.getByRole("tab", { name }).click();
+
+  test("one tap saves the ready design; size, font and ornament change it, and undo goes back", async ({ page }) => {
+    const box = await open(page);
+    const save = async () => {
+      const file = page.waitForEvent("download");
+      await box.getByRole("button", { name: "ছবি নামান" }).click();
+      const f = await file;
+      return { name: f.suggestedFilename(), bytes: await readFile(await f.path()) };
+    };
+    const ready = await save();
+    expect(ready.name).toBe("nirdeshona-quote-post.png");
+    expect([ready.bytes.readUInt32BE(16), ready.bytes.readUInt32BE(20)]).toEqual([1080, 1350]);
+    await tab(box, "ফন্ট");
+    await box.getByRole("button", { name: "গালাদা" }).click();
+    await expect(box.getByRole("button", { name: "গালাদা" })).toHaveAttribute("aria-pressed", "true");
+    await box.getByRole("button", { name: "আগের ধাপ" }).click();
+    await expect(box.getByRole("button", { name: "গালাদা" })).toHaveAttribute("aria-pressed", "false");
+    await box.getByRole("button", { name: "পরের ধাপ" }).click();
+    await expect(box.getByRole("button", { name: "গালাদা" })).toHaveAttribute("aria-pressed", "true");
+    await tab(box, "মাপ");
+    await box.getByRole("button", { name: "স্টোরি" }).click();
+    await expect(box.locator("canvas[data-quote-picture][data-ready=story]")).toBeVisible();
+    const story = await save();
+    expect([story.bytes.readUInt32BE(16), story.bytes.readUInt32BE(20)]).toEqual([1080, 1920]);
+    await box.getByRole("button", { name: "A4 প্রিন্ট" }).click();
+    await expect(box.locator("canvas[data-quote-picture][data-ready=a4]")).toBeVisible();
+    const pdf = await save();
+    expect(pdf.name).toBe("nirdeshona-quote-a4.pdf");
+    expect(pdf.bytes.subarray(0, 8).toString()).toBe("%PDF-1.4");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test("words are moved by dragging, own words carry nobody's name, an own photo stays in the browser", async ({ page }) => {
+    const sent: string[] = [];
+    page.on("request", (r) => r.method() === "POST" && sent.push(r.url()));
+    const box = await open(page);
+    const view = box.locator("[data-studio-preview]");
+    const at = (await view.boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height * 0.75, { steps: 4 });
+    await page.mouse.up();
+    await tab(box, "লেখা");
+    await box.getByRole("button", { name: "মাঝখানে আনুন" }).click();
+    await expect(box.getByRole("button", { name: "মাঝখানে আনুন" })).toHaveCount(0);
+    // One drag is one step.
+    await box.getByRole("button", { name: "আগের ধাপ" }).click();
+    await box.getByRole("button", { name: "আগের ধাপ" }).click();
+    await expect(box.getByRole("button", { name: "আগের ধাপ" })).toBeDisabled();
+    await box.getByRole("button", { name: "নিজের লেখা" }).click();
+    await box.getByRole("button", { name: "নিজের কথা লিখুন" }).click();
+    await box.getByRole("textbox").fill("আজকের দিনটা সুন্দর");
+    await expect(view).toHaveAttribute("aria-label", /আজকের দিনটা সুন্দর — নিজের কথা$/);
+    await tab(box, "পটভূমি");
+    await box.locator("[data-own-photo]").setInputFiles("public/quotes/bg/rose-small.webp");
+    await expect(box.getByRole("button", { name: "নিজের ছবি" })).toHaveAttribute("aria-pressed", "true");
+    await expect(box.getByText("ছবিটা আপনার ফোনেই থাকে")).toBeVisible();
+    expect(sent.filter((u) => /upload|media/.test(u))).toEqual([]);
+  });
+
+  test("a style is kept for the next quote and removed only after asking", async ({ page }) => {
+    let box = await open(page);
+    await box.getByRole("button", { name: "স্টাইল রাখুন" }).click();
+    await page.keyboard.press("Escape");
+    box = await open(page);
+    await box.getByRole("button", { name: "আমার স্টাইল ১" }).click();
+    await box.getByRole("button", { name: "স্টাইলটা সরান" }).click();
+    await page.getByRole("dialog", { name: "এই স্টাইলটা সরাবেন?" }).or(page.getByRole("dialog").last()).last().getByRole("button", { name: "সরান", exact: true }).click();
+    await expect(box.getByRole("button", { name: "আমার স্টাইল ১" })).toHaveCount(0);
+  });
 });
 
 test("the full screen goes from quote to quote with the arrow keys and closes with Escape", async ({ page }) => {

@@ -4,7 +4,7 @@ import {
   check,
   date,
   index,
-  integer,
+  integer, jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -431,6 +431,26 @@ export const quoteTags = pgTable("quote_tags", {
   slug: text().primaryKey(),
   nameBn: text().notNull(),
   nameEn: text().notNull(),
+});
+
+/** Fonts for quote pictures added in the admin, beside those in code (lib/quotes/studio/catalog.ts). */
+export const quoteFonts = pgTable("quote_fonts", {
+  id: text().primaryKey(),
+  nameBn: text().notNull(),
+  nameEn: text().notNull(),
+  kind: text().$type<"poster" | "hand" | "script" | "book" | "modern" | "old">().notNull(),
+  fileKey: text().notNull(),
+  maker: text().notNull(),
+  licence: text().notNull(),
+  /** Where the licence can be read, or the permission. */
+  proof: text().notNull(),
+  /** Percent: line height and size on the body. */
+  line: integer().notNull().default(145),
+  scale: integer().notNull().default(100),
+  /** What the test in the admin's browser found; a font is on only after a clean one. */
+  test: jsonb().$type<{ missing: string[]; loose: string[]; alike: string[] }>(),
+  isOn: boolean().notNull().default(false),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
 /** /quotes — বাণী, উক্তি, কবিতার পঙক্তি. */
