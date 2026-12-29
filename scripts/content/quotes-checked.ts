@@ -14,7 +14,11 @@ import batch1 from "./quotes/batch-1.json";
 import batch2 from "./quotes/batch-2.json";
 import batch3 from "./quotes/batch-3.json";
 import batch4 from "./quotes/batch-4.json";
+import batch5 from "./quotes/batch-5.json";
+import batch6 from "./quotes/batch-6.json";
+import batch7 from "./quotes/batch-7.json";
 import drafts1 from "./quotes/drafts-1.json";
+import drafts2 from "./quotes/drafts-2.json";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DB = PgDatabase<PgQueryResultHKT, any, any>;
@@ -38,7 +42,7 @@ export type BatchQuote = {
   context?: string;
   meaning?: string;
 };
-export const BATCHES: Record<string, BatchQuote[]> = { "batch 1": batch1, "batch 2": batch2, "batch 3": batch3, "batch 4": batch4, "drafts 1": drafts1 };
+export const BATCHES: Record<string, BatchQuote[]> = { "batch 1": batch1, "batch 2": batch2, "batch 3": batch3, "batch 4": batch4, "drafts 1": drafts1, "batch 5": batch5, "batch 6": batch6, "batch 7": batch7, "drafts 2": drafts2 };
 
 const CHECKED_ON = new Date("2026-12-28T00:00:00Z");
 
