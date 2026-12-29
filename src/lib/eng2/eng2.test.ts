@@ -7,14 +7,17 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
-import { markSet, normEnglish, openSet, parseSet, splitCue } from "./set-text";
+import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
+import { markHunt, markSet, normEnglish, openSet, parseSet, passageOf, splitCue } from "./set-text";
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
 import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
 import { MODULES } from "./content";
 import { CHANGE_SETS } from "./content/change-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
+import { PRONOUN_SETS } from "./content/pronoun-sets";
 import { ENG2 } from "./kit";
+import { LINK_TEXTS, wordsOfLink } from "./links";
+import { pack, pieces } from "./pronouns";
 import { fits, KINDS, LISTENERS, narrate, SPEAKERS, TENSE_CHOICES, WORKS, type Talk } from "./narrate";
 import { JOBS, runs, SENTENCES, wordsOf } from "./sentences";
 import { tenseOf } from "./times";
@@ -331,8 +334,63 @@ describe("narration", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11 };
+describe("pronoun reference", () => {
+  it("25 passages with five wrong pronouns, each of which can be touched and is a word of its own", () => {
+    expect(PRONOUN_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    for (const s of PRONOUN_SETS) {
+      const { gaps } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(5);
+      // Finding all five and writing the last answer each allows gives full marks: every place is counted right.
+      const at = markHunt(s, []).gaps.map((g) => g.at!);
+      const words = pieces(passageOf(s)).filter((x) => x.n !== undefined);
+      gaps.forEach((g, i) => {
+        expect(words[at[i]].text, `${s.id} ${g.cue}`).toBe(g.cue);
+        expect(Object.keys(PRONOUN_RULES)).toContain(g.rule);
+        expect(g.answers.map((x) => x.toLowerCase()), `${s.id} ${g.cue}`).not.toContain(g.cue.toLowerCase());
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      });
+      const r = markHunt(s, pack(Object.fromEntries(at.map((x, i) => [x, gaps[i].answers.at(-1)!]))));
+      expect(r.gaps.every((g) => g.right), s.id).toBe(true);
+      expect(r.strays).toEqual([]);
+      // Enough right ones around them, so touching everything does not work.
+      expect(words.length, s.id).toBeGreaterThanOrEqual(9);
+      // The page says nothing: no marks in the text, no places.
+      const open = openSet(s, 1, true);
+      expect(open.pieces).toEqual([passageOf(s)]);
+      expect(JSON.stringify(open)).not.toMatch(/[#@|{}]{2}|#[a-z]+@/);
+      expect(open.cues.join("")).toBe("");
+    }
+    for (const r of Object.keys(PRONOUN_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("tells a right word that was changed, takes five at most, and keeps the capital", () => {
+    const s = PRONOUN_SETS.find((x) => x.title === "Trees")!;
+    const w = pieces(passageOf(s)).filter((x) => x.n !== undefined);
+    const it1 = w.find((x) => x.text === "It")!.n!;
+    const r = markHunt(s, [`${it1}=they`, "0=your"]);
+    expect(r.gaps[0]).toMatchObject({ right: true, given: "they" });
+    expect(r.gaps[0].answers[0]).toBe("They");
+    expect(r.strays).toEqual([{ at: 0, word: "our", given: "your" }]);
+    expect(markHunt(s, w.map((x) => `${x.n}=they`)).strays.length + markHunt(s, w.map((x) => `${x.n}=they`)).gaps.filter((g) => g.given).length).toBe(5);
+  });
+  it("link lab: each pronoun goes to a noun of its text or to nobody, and says why", () => {
+    for (const t of LINK_TEXTS) {
+      const w = wordsOfLink(t);
+      const nouns = w.flatMap((x) => x.noun ?? []);
+      const pros = w.filter((x) => x.to);
+      expect(pros.length, t.text).toBeGreaterThan(0);
+      expect(w.map((x) => x.text).join("")).not.toMatch(/[{}[\]~=]/);
+      for (const p of pros) {
+        expect(p.why).toBeTruthy();
+        if (p.to === "?") expect(t.fix, t.text).toBeTruthy();
+        else expect(nouns, t.text).toContain(p.to);
+      }
+    }
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

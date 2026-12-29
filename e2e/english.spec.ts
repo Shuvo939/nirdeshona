@@ -211,3 +211,30 @@ test("narration: a dialogue in indirect speech, and the machine", async ({ page 
   await page.goto("/bn/english-2nd/lab/narration");
   await expect(page.getByText(/told|asked|requested/).first()).toBeVisible({ timeout: 45_000 });
 });
+
+test("pronoun reference: find the wrong words, a right one that was changed is told; the link lab draws", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/pronouns-01");
+  const form = page.locator("form");
+  const swap = async (word: string, now: string) => {
+    const b = form.getByRole("button", { name: word, exact: true }).first();
+    const field = form.getByLabel(`এর জায়গায় ${word}`, { exact: true });
+    await expect(async () => {
+      if (!(await field.count())) await b.click();
+      await field.fill(now, { timeout: 1000 });
+    }).toPass({ timeout: 45_000 });
+  };
+  // Two right, one wrong ("his" for girls), one that was right already.
+  await swap("he", "they");
+  await swap("which", "who");
+  await swap("their", "his");
+  await swap("Our", "My");
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("২/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("এগুলো ঠিকই ছিল")).toBeVisible();
+
+  await page.goto("/bn/english-2nd/lab/link");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Rina", exact: true }).click();
+    await expect(page.getByText("Rina।")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+});

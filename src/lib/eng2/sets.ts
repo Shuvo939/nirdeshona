@@ -8,17 +8,18 @@ import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PHRASE_SETS } from "./content/phrase-sets";
+import { PRONOUN_SETS } from "./content/pronoun-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { VERB_SETS } from "./content/verb-sets";
 import { boxOf } from "./phrases";
-import { markSet, openSet, parseSet, type SetSource } from "./set-text";
+import { markHunt, markSet, openSet, parseSet, type SetSource } from "./set-text";
 import { formName } from "./verbs";
 
 /*
  * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
  * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
  */
-type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; /** Whole sentences to rewrite as asked. */ rewrite?: true; sets: SetSource[] };
+type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; /** Whole sentences to rewrite as asked. */ rewrite?: true; /** Wrong pronouns to find in the passage and put right. */ hunt?: true; sets: SetSource[] };
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
@@ -27,6 +28,7 @@ export const SET_ITEMS: Item[] = [
   { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
   { id: "change", module: 6, name: "Changing sentences", each: 1, rewrite: true, sets: CHANGE_SETS },
   { id: "narration", module: 7, name: "Narration", each: 1, rewrite: true, sets: NARRATION_SETS },
+  { id: "pronouns", module: 8, name: "Pronoun reference", each: 1, hunt: true, sets: PRONOUN_SETS },
 ];
 
 export const setSlug = (item: Item, s: SetSource) => `${item.id}-${s.id}`;
@@ -40,7 +42,7 @@ export function findSet(slug: string) {
     const at = item.sets.findIndex((s) => setSlug(item, s) === slug);
     if (at < 0) continue;
     const next = item.sets[at + 1];
-    return { item, set: item.sets[at], n: at + 1, key: setKey(item, item.sets[at]), open: openSet(item.sets[at], item.each), box: item.box ? boxOf(parseSet(item.sets[at].text).gaps.map((g) => g.answers[0])) : null, next: next ? setSlug(item, next) : null };
+    return { item, set: item.sets[at], n: at + 1, key: setKey(item, item.sets[at]), open: openSet(item.sets[at], item.each, item.hunt), box: item.box ? boxOf(parseSet(item.sets[at].text).gaps.map((g) => g.answers[0])) : null, next: next ? setSlug(item, next) : null };
   }
   return null;
 }
@@ -54,8 +56,9 @@ export function markOf(slug: string, given: string[]) {
   const f = findSet(slug);
   if (!f) return null;
   const verbs = f.item.id === "verbs";
-  const gaps = markSet(f.set, given, (x, a) => frame(x.split(",") as Shape[], a)).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
+  const hunt = f.item.hunt ? markHunt(f.set, given) : null;
+  const gaps = (hunt?.gaps ?? markSet(f.set, given, (x, a) => frame(x.split(",") as Shape[], a))).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
   const right = gaps.filter((g) => g.right).length;
-  return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each };
+  return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each, strays: hunt?.strays ?? [] };
 }
 export type SetResult = Omit<NonNullable<ReturnType<typeof markOf>>, "key">;

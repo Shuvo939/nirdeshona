@@ -16,7 +16,7 @@ export const generateStaticParams = () => LOCALES.flatMap((lang) => setSlugs().m
 export async function generateMetadata({ params }: PageProps<"/[lang]/english-2nd/tests/[set]">): Promise<Metadata> {
   const { lang, set } = await params;
   const f = findSet(set);
-  return f ? kitMeta(ENG2, lang, `/tests/${set}`, `${f.set.title}: ${f.item.name}, set ${f.n} — HSC English 2nd Paper`, `${f.item.name}, ${f.open.cues.length} gaps, ${f.open.marks} marks`) : {};
+  return f ? kitMeta(ENG2, lang, `/tests/${set}`, `${f.set.title}: ${f.item.name}, set ${f.n} — HSC English 2nd Paper`, `${f.item.name}, ${f.open.cues.length} answers, ${f.open.marks} marks`) : {};
 }
 
 /** One full practice set. The page holds the passage only; the answers come from the server after it is handed in. */
@@ -38,7 +38,7 @@ export default async function SetPage({ params }: PageProps<"/[lang]/english-2nd
           text={bn ? `${f.item.name}, সেট ${n(f.n)}। বোর্ড-ধাঁচ, ${n(f.open.marks)} নম্বর, ১০ মিনিটে শেষ করার চেষ্টা করো।` : `${f.item.name}, set ${n(f.n)}. In the board's style, ${n(f.open.marks)} marks; try to finish in 10 minutes.`}
           crumbs={[{ label: L.title, href: base }, { label: L.testsPage.title, href: `${base}/tests` }, { label: f.item.name }]}
         />
-        <SetRunner key={set} item={f.item.id} choices={f.item.choices} box={f.box ?? undefined} open={f.item.open} rewrite={f.item.rewrite} set={{ ...f.open, slug: set }} base={base} lessons={`${base}/${ENG2.units[f.item.module].slug}`} next={f.next} locale={lang} />
+        <SetRunner key={set} item={f.item.id} choices={f.item.choices} box={f.box ?? undefined} open={f.item.open} rewrite={f.item.rewrite} hunt={f.item.hunt} set={{ ...f.open, slug: set }} base={base} lessons={`${base}/${ENG2.units[f.item.module].slug}`} next={f.next} locale={lang} />
       </div>
     </CourseColumns>
   );
