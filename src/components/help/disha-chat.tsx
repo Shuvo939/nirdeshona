@@ -30,6 +30,7 @@ import { deskOf, type DeskTool } from "@/lib/study/tools";
 import { AgentBubble, AnswerKeep } from "./disha-answer";
 import { AnswerSay, ChatSay } from "./answer-say";
 import { DishaFace } from "./disha-face";
+import { DishaOffer } from "./disha-offer";
 import { DishaHistory, type HistoryRow } from "./disha-history";
 import { DishaAttach } from "./disha-photo";
 import { DishaStart } from "./disha-start";
@@ -41,7 +42,7 @@ import { useStarters } from "./use-starters";
 const DishaDesk = dynamic(() => import("./disha-desk").then((m) => m.DishaDesk), { ssr: false });
 
 type A = Dict["help"]["agent"];
-type Reply = { lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string };
+type Reply = { lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
 type Msg = DishaMsg;
 type ErrorKey = DishaErrorKey;
 /** What the server says it is doing (lib/ai/run). */
@@ -69,9 +70,6 @@ async function readReply(res: Response, onStep: (s: WaitStep) => void): Promise<
 }
 
 const stamp = () => Date.now();
-
-/** A short, natural pause before Disha's reply appears: longer answers take a little longer to "type". */
-const typingDelay = (text: string, started: number) => Math.max(0, Math.min(1600, 450 + text.length * 4) - (Date.now() - started));
 
 /** What is on screen, for the greeting and the first suggestions (the server reads the address itself). */
 function placeOf(path: string): "ictLesson" | "ict" | "read" | "site" {
@@ -228,8 +226,9 @@ export function DishaChat({
   useEffect(() => {
     const el = log.current;
     if (!el || list) return;
-    // A long answer is read from its beginning, under its question.
-    const q = newest !== null && msgs.at(-1)?.id === newest ? [...el.querySelectorAll<HTMLElement>("[data-mine]")].at(-1) : null;
+    // A long answer is read from its beginning, under its question; an offer ends with its button, which must show.
+    const end = msgs.at(-1);
+    const q = newest !== null && !(end?.from === "agent" && end.offer) && msgs.at(-1)?.id === newest ? [...el.querySelectorAll<HTMLElement>("[data-mine]")].at(-1) : null;
     if (q) el.scrollTo({ top: q.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12, behavior: "smooth" });
     else el.scrollTo({ top: msgs.length ? el.scrollHeight : 0, behavior: msgs.length > 2 ? "auto" : "smooth" });
   }, [msgs, busy, list, newest]);
@@ -243,15 +242,20 @@ export function DishaChat({
 
   const history = (all: Msg[], n = 8) =>
     all
-      .filter((m) => !(m.from === "agent" && m.error))
+      .filter((m) => !(m.from === "agent" && (m.error || m.offer)))
       .slice(-n)
-      .map((m) => ({ role: m.from, text: `${m.from === "user" && m.pic ? "[photo] " : ""}${m.text}`.slice(0, 3000) }));
+      .map((m) => ({ ...(m.from === "agent" && m.sig && { sig: m.sig }), role: m.from, text: `${m.from === "user" && m.pic ? "[photo] " : ""}${m.text}`.slice(0, 3000) }));
 
-  async function send(q: string, base?: Msg[], as?: TutorMode) {
+  /** What was just asked with its photo or code, to go on with once they agree to the price. */
+  const asking = useRef<{ id: number; photo: Photo | null; ctx: DishaAsk | null } | null>(null);
+
+  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { pay: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }) {
     q = q.trim();
     const how = as ?? mode;
-    const code = ctx?.code;
-    if (busy || !chatId || (!q && !code && !photo)) return;
+    const on = yes ? yes.ctx : ctx;
+    const code = on?.code;
+    const pic = yes ? yes.photo : photo;
+    if (busy || !chatId || (!q && !code && !pic)) return;
     // One from an older version of the site gets an id the account can keep it under.
     const id = userId ? keepableId(chatId) : chatId;
     if (id !== chatId) {
@@ -261,7 +265,6 @@ export function DishaChat({
     }
     const before = base ?? msgs;
     const seq = Math.max(0, ...before.map((m) => m.id)) + 1;
-    const pic = photo;
     const mine: Msg = { id: seq, from: "user", text: q.slice(0, QUESTION_MAX), ...(how !== "explain" && { mode: how }), ...(code && { code: true }), ...(pic && { pic: pic.thumb }) };
     const sent = [...before, mine];
     setMsgs(sent);
@@ -273,25 +276,30 @@ export function DishaChat({
     setMode(how === "hint" ? "hint" : "explain");
     setPicked(false);
     setCtx((c) => (c?.lesson ? { lesson: c.lesson } : null));
+    asking.current = { id: seq, photo: pic, ctx: on };
     setBusy(true);
     setStep("send");
     const stop = new AbortController();
     waiting.current = stop;
-    const t0 = stamp();
     let reply: Msg;
     try {
-      const res = await fetch("/api/help/agent", {
+      const lastSaid = [...before].reverse().find((m) => m.from === "agent" && !m.offer && !m.error);
+      const ask = async (pay?: number) => {
+        const res = await fetch("/api/help/agent", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/x-ndjson" },
         signal: stop.signal,
-        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, lesson: ctx?.lesson, code, codeLang: code ? ctx?.lang : undefined, output: code ? ctx?.output?.slice(0, 4000) : undefined, photo: pic?.data }),
-      });
-      if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
-      const r = await readReply(res, setStep);
-      if (r.error) throw new Error(r.error);
-      await new Promise((ok) => setTimeout(ok, typingDelay(r.text, t0)));
+        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
+        });
+        if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
+        return readReply(res, setStep);
+      };
+      // A photo leaves this device only once the price is agreed.
+      let r = await ask(yes?.pay);
+      if (r.offer?.go) r = await ask(r.offer.credits);
       if (r.remaining !== undefined) setLeft(r.remaining);
-      reply = { id: seq + 1, from: "agent", text: r.text, cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, cost: r.cost, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && { ref: r.ref, receipt: r.receipt }) };
+      if (r.error) reply = { id: seq + 1, from: "agent", text: "", error: r.error, cards: r.cards };
+      else reply = { id: seq + 1, from: "agent", ...(r.of && { of: r.of }), ...(r.sig && { sig: r.sig }), ...(r.offer && { offer: { credits: r.offer.credits, left: r.offer.left, first: r.offer.first } }), text: r.text, cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, cost: r.cost, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && !r.offer && { ref: r.ref, receipt: r.receipt }) };
     } catch (e) {
       if (stop.signal.aborted) {
         // They stopped it: the question goes back into the box.
@@ -320,6 +328,21 @@ export function DishaChat({
     if (!(reply.from === "agent" && reply.error)) sync(id);
     if (window.matchMedia("(min-width: 768px)").matches) box.current?.focus();
   }
+
+  /** They agreed: the same question goes on, with what came with it. */
+  const agree = (m: Extract<Msg, { from: "agent" }>, always: boolean) => {
+    const mine = msgs.at(-2);
+    if (!m.offer || mine?.from !== "user") return;
+    const had = asking.current?.id === mine.id ? asking.current : null;
+    // After a reload the photo or code is no longer here.
+    if (!had && (mine.pic || mine.code)) {
+      setText(mine.text);
+      setMode(mine.mode ?? "explain");
+      setNote(T.offer.again);
+      return;
+    }
+    void send(mine.text, msgs.slice(0, -2), mine.mode ?? "explain", { pay: m.offer.credits, upTo: always ? Math.max(5, m.offer.credits) : undefined, photo: had?.photo ?? null, ctx: had?.ctx ?? null });
+  };
 
   // A question or code handed over by a button on the page, once this chat is ready.
   const asked = useRef(0);
@@ -521,9 +544,14 @@ export function DishaChat({
                     inParts={m.id === newest}
                     text={m.error ? L.errors[m.error] : m.text}
                     failed={!!m.error}
-                    onRetry={m.error && !["quota", "exam", "pro"].includes(m.error) && m.id === last?.id ? () => void send(lastQuestion, msgs.slice(0, -2), [...msgs].reverse().flatMap((x) => (x.from === "user" ? [x.mode ?? "explain"] : []))[0]) : undefined}
+                    onRetry={m.error && !["quota", "limit", "exam", "pro"].includes(m.error) && m.id === last?.id ? () => void send(lastQuestion, msgs.slice(0, -2), [...msgs].reverse().flatMap((x) => (x.from === "user" ? [x.mode ?? "explain"] : []))[0]) : undefined}
                     retry={L.retry}
                   >
+                    {m.error === "limit" && (
+                      <Link href={`/${locale}/account?tab=usage`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-sm font-semibold">
+                        {T.offer.settings}
+                      </Link>
+                    )}
                     {(m.error === "pro" || m.error === "quota") && (
                       <Link href={m.error === "pro" ? `/${locale}/courses/hsc-ict` : `/${locale}/pricing?back=${encodeURIComponent(window.location.pathname)}#packs`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                         <Sparkles className="size-4" /> {L.plans}
@@ -544,6 +572,7 @@ export function DishaChat({
                         ))}
                       </ul>
                     )}
+                    {m.offer && m.id === last?.id && !busy && <DishaOffer locale={locale} offer={m.offer} onYes={(always) => agree(m, always)} />}
                     {m.sources && m.sources.length > 0 && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-muted-foreground">
                         <span className="font-semibold">{L.sources}</span>
@@ -559,7 +588,7 @@ export function DishaChat({
                         <LogIn className="size-4" /> {L.login}
                       </Link>
                     )}
-                    {m.id === last?.id && m.receipt && !m.error && !busy && (
+                    {m.id === last?.id && (m.receipt || m.of) && !m.error && !busy && (
                       <div className="mt-2" data-disha-next>
                         <div className="flex flex-wrap gap-1.5">
                           {(lastAsked?.from === "user" && lastAsked.mode === "hint"
@@ -570,8 +599,10 @@ export function DishaChat({
                               ] as const)
                             : ([
                                 [T.after.simple, "explain", T.after.ask.simple],
-                                [T.after.example, "example", T.after.ask.example],
-                                [T.after.quiz, "explain", T.after.ask.quiz],
+                                [T.after.points, "explain", T.after.ask.points],
+                                [T.after.example, "explain", T.after.ask.example],
+                                [T.after.other, "explain", T.after.ask.other],
+                                [T.after.quiz, "test", T.after.ask.quiz],
                               ] as const)
                           ).map(([label, how, say]) => (
                             <button key={label} type="button" onClick={() => void send(say ?? label, undefined, how)} className="min-h-11 rounded-full border border-border bg-background px-3.5 text-sm font-medium transition hover:bg-muted">
@@ -623,7 +654,7 @@ export function DishaChat({
           <div className={cn("w-full shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]", variant !== "popup" && "mx-auto max-w-3xl")}>
             {!busy && <ChatSay locale={locale} reply={last?.from === "agent" ? last.ref : undefined} questions={msgs.filter((m) => m.from === "user").length} />}
             {/* What follows on from an answer the site gave itself; the teacher's have their own buttons. */}
-            {!busy && last?.from === "agent" && !last.error && !last.receipt && (last.suggestions?.length ?? 0) > 0 && (
+            {!busy && last?.from === "agent" && !last.error && !last.receipt && !last.of && !last.offer && (last.suggestions?.length ?? 0) > 0 && (
               <div className="flex gap-2 overflow-x-auto pb-2.5 [scrollbar-width:none]">
                 {last.suggestions!.map((s) => (
                   <button key={s} type="button" onClick={() => void send(s)} className={cn(chip, "shrink-0")}>

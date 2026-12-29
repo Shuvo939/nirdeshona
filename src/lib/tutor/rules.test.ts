@@ -49,7 +49,7 @@ describe("prompts", () => {
 
 describe("parseReply", () => {
   it("reads fenced JSON and keeps valid source numbers", () => {
-    expect(parseReply('```json\n{"answer":"Hi there","sources":[1,2,9,2,"x"]}\n```', 2)).toEqual({ answer: "Hi there", sources: [1, 2] });
+    expect(parseReply('```json\n{"answer":"Hi there","sources":[1,2,9,2,"x"],"question":"What is hi?","asks":["hi meaning",5]}\n```', 2)).toEqual({ answer: "Hi there", sources: [1, 2], keep: { question: "What is hi?", asks: ["hi meaning"], rule: "", changes: false } });
   });
   it("rejects broken or empty replies", () => {
     expect(parseReply("not json", 1)).toBeNull();

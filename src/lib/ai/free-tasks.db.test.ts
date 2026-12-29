@@ -104,11 +104,10 @@ describe.runIf(process.env.ITEST)("free AI jobs (local Postgres, AI mocked)", ()
     expect(run).not.toHaveBeenCalled();
   });
 
-  it("over the day's answers Disha says so and offers people", async () => {
+  it("what none of our texts cover asks no free AI: a guest is offered a sign-in", async () => {
     const { dishaReply } = await import("@/lib/help/disha");
     const r = await dishaReply({ message: "zorbly quxward flimmer nable vortish", history: [], uiLocale: "en", viewer: null, path: "/en", person: { guest: `g:${TAG}` } });
-    expect(r).toMatchObject({ source: "fallback", handoff: true });
-    expect(r.text).toContain("used up");
+    expect(r).toMatchObject({ source: "account", login: true });
     expect(run).not.toHaveBeenCalled();
   });
 });

@@ -19,13 +19,17 @@ test.beforeAll(async () => {
   await sql.end();
 });
 
-type Sent = { message: string; mode: string; photo?: string };
-/** Answers instead of the AI; `wait` holds the answer back. */
-async function teacher(page: Page, wait = 0) {
+type Sent = { message: string; mode: string; photo?: string; pictured?: boolean; pay?: number; upTo?: number };
+/** Answers instead of the AI; `wait` holds the answer back, `price` asks first (step 4 of the ladder). */
+async function teacher(page: Page, wait = 0, price = false) {
   const sent: Sent[] = [];
   await page.route("**/api/help/agent", async (route) => {
     sent.push(route.request().postDataJSON() as Sent);
     if (wait) await new Promise((ok) => setTimeout(ok, wait));
+    if (price && sent.at(-1)!.pay === undefined) {
+      const offer = { lang: "bn", text: "এর তৈরি উত্তর আমার কাছে এখনো নেই।", suggestions: [], source: "offer", offer: { credits: 4, left: 100, first: true } };
+      return route.fulfill({ contentType: "application/x-ndjson", body: `${JSON.stringify({ reply: offer })}\n` });
+    }
     const reply = { lang: "bn", text: "সুদের সূত্রটা মনে করো: $I = \\frac{Prn}{100}$", suggestions: [], source: "ai", cost: 4, remaining: 50, ref: "e2ec0000-0000-4000-8000-0000000000d1", receipt: "run:e2e" };
     await route.fulfill({ contentType: "application/x-ndjson", body: `${JSON.stringify({ step: "write" })}\n${JSON.stringify({ reply })}\n` }).catch(() => {});
   });
@@ -114,15 +118,25 @@ test.describe("signed in", () => {
     await expect(box(page)).toHaveValue("e2e থামানোর প্রশ্ন");
 
     await page.unroute("**/api/help/agent");
-    const sent = await teacher(page);
+    const sent = await teacher(page, 0, true);
     const png = await page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 400 } });
     await page.locator('[data-disha-file="gallery"]').setInputFiles({ name: "q.png", mimeType: "image/png", buffer: png });
     const dialog = page.getByRole("dialog", { name: "ছবি ঠিক করে নিন" });
     await dialog.getByRole("button", { name: "ঘোরান" }).tap();
     await dialog.getByRole("button", { name: "ছবিটি দিন" }).tap();
     await page.locator("form button[type=submit]").last().tap();
+    // The photo stays on the phone until the price is agreed to.
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0].photo).toMatch(/^\/9j\//);
+    expect(sent[0]).toMatchObject({ pictured: true });
+    expect(sent[0].photo).toBeUndefined();
+    const offer = log.locator("[data-disha-offer]");
+    await expect(offer).toContainText("৪ ক্রেডিট");
+    await offer.getByRole("checkbox").check();
+    await offer.getByRole("button").tap();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1].photo).toMatch(/^\/9j\//);
+    expect(sent[1]).toMatchObject({ pay: 4, upTo: 5 });
+    await expect(offer).toHaveCount(0);
   });
 });
 

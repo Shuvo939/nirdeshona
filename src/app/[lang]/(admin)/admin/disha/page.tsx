@@ -4,7 +4,7 @@ import { AdminHeader, AdminTabs, Card } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { qs, sp } from "@/lib/admin/params";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
-import { dishaCost, dishaOverview, RANGES, SOURCES, type SourceKey } from "@/lib/help/disha-admin";
+import { dishaCost, dishaOverview, dishaStore, RANGES, SOURCES, type SourceKey } from "@/lib/help/disha-admin";
 import { learnedCounts, unansweredQuestions } from "@/lib/help/learned";
 import { reportCounts } from "@/lib/help/reports";
 import { isLocale } from "@/lib/i18n/config";
@@ -22,7 +22,7 @@ export default async function DishaOverview({ params, searchParams }: PageProps<
   const s = await searchParams;
   const days = RANGES.find((d) => d === Number(sp(s, "days"))) ?? 7;
   const owner = roleAtLeast(me.role, "super_admin");
-  const [{ current: c, before: b }, reports, learned, open, cost] = await Promise.all([dishaOverview(days), reportCounts(), learnedCounts(), unansweredQuestions(5), owner ? dishaCost(days) : null]);
+  const [{ current: c, before: b }, reports, learned, open, cost, store] = await Promise.all([dishaOverview(days), reportCounts(), learnedCounts(), unansweredQuestions(5), owner ? dishaCost(days) : null, dishaStore()]);
   const base = `/${lang}/admin/disha`;
   const list = (f: Record<string, string>) => qs(`${base}/questions`, { days: String(days), ...f });
   const happy = pct(c.up, c.rated);
@@ -110,6 +110,21 @@ export default async function DishaOverview({ params, searchParams }: PageProps<
           <p className="mt-2 text-sm text-muted-foreground">
             {n(learned.live)} learned answers in use, {n(learned.hidden)} hidden, {n(learned.pending)} waiting for approval.
           </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            In 30 days {n(store.given)} answers came from here and {n(store.asked)} from AI.{owner && store.saved !== null && ` About $${store.saved.toFixed(2)} of AI cost saved.`} Checked a second time: {n(store.checked)}, waiting for it: {n(store.waiting)}, found wrong: {n(store.failed)}.
+          </p>
+          {store.top.length > 0 && (
+            <ul className="mt-2 divide-y divide-border text-sm">
+              {store.top.map((t) => (
+                <li key={t.id}>
+                  <Link href={`${base}/knowledge/${t.id}`} className="flex items-center gap-3 py-2 hover:underline">
+                    <span className="min-w-0 flex-1 truncate">{t.question}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">used {n(t.uses)} times</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-3 text-sm">
             <Link href={`${base}/knowledge`} className="font-semibold underline">
               Open knowledge

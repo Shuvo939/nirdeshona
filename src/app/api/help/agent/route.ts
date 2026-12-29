@@ -13,7 +13,7 @@ const Body = z.object({
   message: z.string().trim().max(QUESTION_MAX).default(""),
   locale: z.enum(["bn", "en"]),
   history: z
-    .array(z.object({ role: z.enum(["user", "agent"]), text: z.string().max(6000) }))
+    .array(z.object({ role: z.enum(["user", "agent"]), text: z.string().max(6000), sig: z.string().max(40).optional() }))
     .max(12)
     .default([]),
   /** The page the reader is on, so "this lesson" means something. */
@@ -24,6 +24,14 @@ const Body = z.object({
   codeLang: z.enum(["c", "python", "web", "sql"]).optional(),
   output: z.string().max(4000).optional(),
   // A JPEG made by the browser (lib/browser/photo); read once by the AI, never stored.
+  /** There is a photo; it follows once the price is agreed. */
+  pictured: z.boolean().optional(),
+  /** The price they agreed to, and up to how much needs no asking from now on. */
+  pay: z.number().int().min(0).max(1000).optional(),
+  upTo: z.number().int().min(0).max(100).optional(),
+  /** The kept answer the last reply was. */
+  of: z.uuid().optional(),
+  temp: z.boolean().optional(),
   photo: z.string().max(PHOTO_MAX).regex(/^\/9j\/[A-Za-z0-9+/]+=*$/).optional(),
 });
 
@@ -37,7 +45,7 @@ export async function POST(req: Request) {
   const user = await getSessionUser();
   if (await rateLimited("normal", `helpagent:${user?.id ?? ipOf(req)}`)) return json({ error: "slow_down" }, 429);
   const p = Body.safeParse(await req.json().catch(() => null));
-  if (!p.success || (!p.data.message && !p.data.code && !p.data.photo)) return json({ error: "invalid" }, 400);
+  if (!p.success || (!p.data.message && !p.data.code && !p.data.photo && !p.data.pictured)) return json({ error: "invalid" }, 400);
   const { locale, photo, ...rest } = p.data;
   const person = await personOf(user?.id ?? null, req);
   const ask = (onStep?: (step: RunStep) => void, stopped?: AbortSignal) => dishaReply({ ...rest, person, onStep, stopped, uiLocale: locale, viewer: user ? { id: user.id, name: user.name } : null, photo: photo ? Uint8Array.from(atob(photo), (c) => c.charCodeAt(0)).buffer : undefined });

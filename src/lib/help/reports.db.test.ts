@@ -101,7 +101,7 @@ describe.runIf(process.env.ITEST)("ratings and reports on Disha (local Postgres)
 
   it("an AI answer two people found unhelpful is hidden and reported; one person twice is not enough", async () => {
     const q = `meaning of ${tag} plant word`;
-    await l.rememberAnswer({ lang: "en", question: q, answers: ["A bad answer."], kind: "study" });
+    await l.rememberAnswer({ lang: "en", question: q, answers: ["A bad answer that helps nobody."], kind: "study" });
     const row = (await l.learnedFor("en", q))!;
     const one = await given(q, "ai");
     await replies.rateReply(one, false, "p1");

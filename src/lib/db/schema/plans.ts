@@ -178,6 +178,18 @@ export const creditLedger = pgTable(
   (t) => [uniqueIndex("credit_ledger_seq_idx").on(t.userId, t.seq), index("credit_ledger_when_idx").on(t.userId, t.createdAt)],
 );
 
+/** How a person wants credits to be spent: up to how many without being asked, and their own ceilings. No row = always ask. */
+export const creditChoices = pgTable("credit_choices", {
+  userId: text()
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** One answer may take this many without a question; 0 = always ask. */
+  upTo: integer().notNull().default(0),
+  perDay: integer(),
+  perMonth: integer(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Credits sold on their own, with or without a plan. Sold ones are never deleted, only switched off. */
 export const creditPacks = pgTable("credit_packs", {
   id: uuid().primaryKey().defaultRandom(),

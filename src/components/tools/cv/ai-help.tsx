@@ -70,7 +70,7 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
       if (got.ok && got.text) {
         setText(got.text);
         if (got.remaining != null) setCredits((c) => c && { ...c, left: got.remaining! });
-      } else setError(got.error === "exam" ? A.exam : got.error === "quota" ? A.quota : got.error === "rate_limited" ? A.wait : A.failed);
+      } else setError(got.error === "exam" ? A.exam : got.error === "quota" ? A.quota : got.error === "limit" ? A.limit : got.error === "rate_limited" ? A.wait : A.failed);
     } catch {
       setError(A.failed);
     }

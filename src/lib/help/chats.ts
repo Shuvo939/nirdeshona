@@ -38,6 +38,9 @@ const Msg = z.object({
   cost: z.number().int().min(0).max(1000).optional(),
   said: z.union([z.literal(1), z.literal(-1)]).optional(),
   reported: z.boolean().optional(),
+  of: z.uuid().optional(),
+  sig: z.string().max(40).optional(),
+  offer: z.object({ credits: z.number().int().min(0).max(1000), left: z.number().int().min(0), first: z.boolean() }).optional(),
 });
 export const ChatInput = z.object({ id: z.uuid(), title: z.string().trim().min(1).max(80), subject: z.enum(CHAT_SUBJECTS), msgs: z.array(Msg).min(1).max(40), base: z.iso.datetime().nullish() });
 export type ChatInput = z.output<typeof ChatInput>;

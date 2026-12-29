@@ -126,14 +126,36 @@ export const sathiAnswers = pgTable(
     human: boolean().notNull().default(false),
     /** Not used after this (a date, an offer). */
     expiresAt: timestamp({ withTimezone: true }),
+    /** What the question and its other wordings are found by (lib/help/same). */
+    keys: text().array().notNull().default([]),
+    /** 1 = checked a second time, or written by a person: close questions may use it. 0 = only the very same question. */
+    checked: smallint().notNull().default(0),
+    /** The second check: want (asked again), sent (in a batch), failed, unsure. */
+    checking: text().$type<"want" | "sent" | "failed" | "unsure">(),
+    /** The same answer told another way: simple, points:5, example … */
+    forms: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /** How to work out the same sum with other numbers. */
+    rule: jsonb().$type<{ formula: string; unit: string; how: string }>(),
+    /** What it was written from ("article:<id>", "question:<id>"): changed, the answer is checked again. */
+    basis: text().array().notNull().default([]),
+    /** Where to read more. */
+    sources: jsonb().$type<{ title: string; path: string }[]>().notNull().default([]),
+    /** Written from something not everybody may open ("course:<id>", "ict"): only for those who may. */
+    access: text(),
     trashedAt: timestamp({ withTimezone: true }),
     trashedBy: text(),
     editedBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex().on(t.locale, t.norm), index().on(t.status, t.updatedAt)],
+  (t) => [uniqueIndex().on(t.locale, t.norm), index().on(t.status, t.updatedAt), index("sathi_answers_keys_idx").using("gin", t.keys), index("sathi_answers_checking_idx").on(t.updatedAt).where(sql`checking = 'want'`)],
 );
+
+/** A new question being answered by AI right now, so that people asking it at the same moment wait for one answer. */
+export const dishaWorking = pgTable("disha_working", {
+  key: text().primaryKey(),
+  until: timestamp({ withTimezone: true }).notNull(),
+});
 
 /**
  * One row per answer Disha gave, without who asked: where the answer came from, how long it took and

@@ -21,7 +21,7 @@ import { enough, parseFeedback, systemPrompt, totalMarks, userPrompt, type Feedb
  */
 
 export type WritingRequest = { question: string; parts: Part[]; level: string | null; bankId?: string | null; parentId?: string | null; lang: WritingLang };
-export type WritingResult = { ok: true; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "busy" | "unavailable" | "rejected" };
+export type WritingResult = { ok: true; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" };
 
 export async function checkWriting(userId: string, req: WritingRequest): Promise<WritingResult> {
   let input: WritingInput = { question: req.question, parts: req.parts, level: req.level };

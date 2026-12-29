@@ -27,6 +27,11 @@ export const priceList = (rows: { action: string; credits: number }[]): Prices =
   Object.fromEntries(ACTION_KEYS.map((k) => [k, rows.find((r) => r.action === k)?.credits ?? ACTIONS[k].credits])) as Prices;
 
 const DHAKA_MS = 6 * 3600_000;
+/** When today, or this month, began in Dhaka. */
+export function dhakaStart(of: "day" | "month", now: Date): Date {
+  const d = new Date(now.getTime() + DHAKA_MS);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), of === "day" ? d.getUTCDate() : 1) - DHAKA_MS);
+}
 const DAY = 86_400_000;
 
 /** The same clock time `n` months after `start` in Dhaka; the 29th–31st fall back to a short month's last day. */

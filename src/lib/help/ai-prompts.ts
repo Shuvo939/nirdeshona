@@ -1,7 +1,10 @@
 import { numbersIn, textProblems, wordCount } from "@/lib/ai/contract";
 import { banglaShare } from "@/lib/qgen/checks";
 
+import { KEEP_JSON, keepAsk, readKeep, type ToKeep } from "@/lib/tutor/keep";
+
 import { stripPersonal, type Lang } from "./agent-core";
+import { finished, sumsRight, type Form } from "./same";
 
 /*
  * What Disha's free help part asks an AI model, and the checks its reply must pass before anyone sees
@@ -72,6 +75,97 @@ export function chatPrompt(message: string, lang: Lang, history: Turn[], manner?
     maxOutputTokens: 1600,
     temperature: 0.7,
   };
+}
+
+/* ------------------------------------------------------- a study answer from given texts, free */
+
+/** Changes with `studyPrompt` and `retellPrompt`. */
+export const STUDY_PROMPT = "disha-study.v1";
+type Source = { title: string; text: string };
+
+const sourcesText = (sources: Source[]) => sources.slice(0, 4).map((s, i) => `[${i + 1}] ${s.title}\n${s.text.slice(0, 2600)}`).join("\n\n");
+
+/** The small model gets things wrong from memory (step 7's test): it may only put the given texts in order. */
+export function studyPrompt(message: string, lang: Lang, sources: Source[], before?: { question: string; answer: string }, manner?: string): HelpAsk {
+  return {
+    system: [
+      "You are Disha, the teacher of Nirdeshona, a Bangladeshi learning site. You answer a study question from the TEXTS below and from nothing else.",
+      `Answer in ${lang === "bn" ? "natural, simple Bangla (English terms in brackets where students know them)" : "clear, simple English"}, 60 to 180 words of Markdown: the direct answer first, then short points under **bold** labels.`,
+      manner ?? "",
+      'First decide "found": true only when the TEXTS themselves answer exactly what was asked. A text on the same subject that leaves the question open means false. A sum to solve, an example to invent or a piece to write means false. When false, reply exactly {"found": false, "answer": "", "sources": [], "question": "", "asks": [], "rule": "", "changes": false}.',
+      "Say only what the TEXTS say: no fact, number, date or name of your own. No links, no greeting, no introducing yourself.",
+      keepAsk("explain"),
+      RULES,
+      `Reply only as JSON: {"found": boolean, "answer": string, "sources": number[], ${KEEP_JSON}}.`,
+      before ? `JUST BEFORE THIS the student asked: ${strip(before.question)}\nand was told: ${stripPersonal(before.answer).slice(0, 500)}` : "",
+      `TEXTS:\n${sourcesText(sources)}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    user: strip(message),
+    maxOutputTokens: 1600,
+    temperature: 0.2,
+  };
+}
+
+const TELL: Partial<Record<Form, (n: string | undefined) => string>> = {
+  simple: () => "Tell it again more simply, as to a younger student: everyday words, short sentences.",
+  points: (n) => `Tell it again as ${n ? `exactly ${n}` : "3 to 6"} numbered points, one short sentence each.`,
+  short: () => "Tell it again in at most three sentences.",
+};
+/** Can the free model tell the answer this way? More detail or a new example would have to be made up. */
+export const canRetell = (form: Form) => form in TELL;
+
+/** The same answer another way, from the answer itself. */
+export function retellPrompt(question: string, answer: string, form: Form, n: string | undefined, lang: Lang): HelpAsk {
+  return {
+    system: [
+      "You are Disha, the teacher of Nirdeshona. Below are a question and its ANSWER, already checked.",
+      `${TELL[form]!(n)} In ${lang === "bn" ? "natural, simple Bangla" : "clear, simple English"}, as Markdown.`,
+      "Keep the facts exactly: add none, change none, no number that isn't in the ANSWER. No greeting and no links.",
+      'Reply only as JSON: {"answer": string}.',
+      `QUESTION: ${strip(question)}\nANSWER:\n${stripPersonal(answer).slice(0, 3500)}`,
+    ].join("\n"),
+    user: TELL[form]!(n),
+    maxOutputTokens: 1400,
+    temperature: 0.3,
+  };
+}
+
+export type StudyReply = { ok: true; found: false } | { ok: true; found: true; answer: string; sources: number[]; keep: ToKeep } | { ok: false; why: string };
+
+function studyProblem(text: string, lang: Lang, given: string): string | null {
+  const p = textProblems(text, [lang]);
+  if (p.length) return p[0].code;
+  const share = banglaShare(text);
+  if (share !== null && (lang === "bn" ? share < 0.1 : share > 0.7)) return "language";
+  if (linksIn(text).length) return "a link";
+  if (!finished(text)) return "cut off";
+  if (!sumsRight(text)) return "a sum is wrong";
+  const known = numbersIn(given);
+  const counts = numbersIn([...text.matchAll(/^\s*([\d০-৯]+)[.)।]/gm)].map((m) => m[1]).join(" "));
+  if ([...numbersIn(text)].some((n) => !known.has(n) && !counts.has(n) && (!small(n) || MONEY.test(aroundNumber(text, n))))) return "a number that isn't in the texts";
+  return null;
+}
+
+/** Checks an answer from texts. The answer must also be about the words asked. */
+export function readStudy(raw: string, lang: Lang, sources: Source[], question: string): StudyReply {
+  const v = jsonIn(raw);
+  if (!v) return { ok: false, why: "not JSON" };
+  if (v.found === false) return { ok: true, found: false };
+  const answer = typeof v.answer === "string" ? v.answer.trim() : "";
+  if (answer.length < 20) return { ok: false, why: "empty" };
+  const why = studyProblem(answer, lang, `${sourcesText(sources)}\n${question}`);
+  if (why) return { ok: false, why };
+  const cited = Array.isArray(v.sources) ? [...new Set(v.sources.filter((n): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= sources.length))] : [];
+  return { ok: true, found: true, answer: answer.slice(0, 4000), sources: cited, keep: readKeep(v) };
+}
+export function readRetold(raw: string, lang: Lang, answer: string): StudyReply {
+  const v = jsonIn(raw);
+  const text = typeof v?.answer === "string" ? v.answer.trim() : "";
+  if (text.length < 15) return { ok: false, why: "empty" };
+  const why = studyProblem(text, lang, answer);
+  return why ? { ok: false, why } : { ok: true, found: true, answer: text.slice(0, 4000), sources: [], keep: readKeep({}) };
 }
 
 /** The first JSON object in a reply (models sometimes wrap it in a code fence or a sentence). */

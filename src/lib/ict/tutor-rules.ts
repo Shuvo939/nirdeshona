@@ -3,6 +3,7 @@
  * student is on), and reading the reply. No network — tested in tutor-rules.test.ts.
  */
 import { stripPersonal } from "@/lib/help/agent-core";
+import { KEEP_JSON, keepAsk, NOTHING, readKeep, type ToKeep } from "@/lib/tutor/keep";
 
 export const MODES = ["explain", "solve", "hint", "test", "example", "mistake", "code", "steps", "fix"] as const;
 export type TutorMode = (typeof MODES)[number];
@@ -75,7 +76,8 @@ export function systemPrompt(mode: TutorMode, lesson: { title: string; text: str
     "This is practice help, not board marking: never present a mark or grade as official.",
     `Task: ${MODE_TASK[mode]}`,
     lesson ? `The student is on the lesson "${lesson.title}". Lesson text (ground your answer in it):\n"""${lesson.text.slice(0, CONTEXT_MAX)}"""` : "",
-    'Return JSON only: {"answer": "<markdown>"}',
+    keepAsk(mode),
+    `Return JSON only: {"answer": "<markdown>", ${KEEP_JSON}}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -93,14 +95,14 @@ export function userPrompt(input: { question: string; code?: string; lang?: stri
   return parts.join("\n\n");
 }
 
-export function parseAnswer(text: string): string | null {
+export function parseAnswer(text: string): { answer: string; keep: ToKeep } | null {
   try {
     const raw = JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, "").trim()) as { answer?: unknown };
     const a = typeof raw.answer === "string" ? raw.answer.trim() : "";
-    return a.length >= 2 ? a.slice(0, 5000) : null;
+    return a.length >= 2 ? { answer: a.slice(0, 5000), keep: readKeep(raw as Record<string, unknown>) } : null;
   } catch {
     const t = text.trim();
-    return t.length > 20 && !t.startsWith("{") ? t.slice(0, 5000) : null;
+    return t.length > 20 && !t.startsWith("{") ? { answer: t.slice(0, 5000), keep: NOTHING } : null;
   }
 }
 

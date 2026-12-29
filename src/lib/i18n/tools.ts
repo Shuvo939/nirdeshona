@@ -135,7 +135,7 @@ const bn = {
     errors: {
       too_short: "উত্তরটি বেশি ছোট। আরেকটু লিখে আবার যাচাই করুন।",
       gone: "এই প্রশ্নটি এখন পাওয়া যাচ্ছে না। অন্য একটি বাছুন।",
-      quota: "যথেষ্ট ক্রেডিট নেই। আপনার লেখা থেকে যাবে, ক্রেডিট এলে যাচাই করতে পারবেন।",
+      limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "যথেষ্ট ক্রেডিট নেই। আপনার লেখা থেকে যাবে, ক্রেডিট এলে যাচাই করতে পারবেন।",
       exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে যাচাই করতে পারবেন, লেখা থেকে যাবে।",
       busy: "এই মুহূর্তে খুব ব্যস্ত। এক মিনিট পরে আবার চাপুন, লেখা থেকে যাবে।",
       unavailable: "যাচাই করা গেল না, ক্রেডিট কাটা হয়নি। একটু পরে আবার চাপুন।",
@@ -218,7 +218,7 @@ const bn = {
     errors: {
       too_short: "লেখাটা আরেকটু বড় দিন, অন্তত ৪০ শব্দ।",
       exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে কুইজ বানাতে পারবেন, লেখা থেকে যাবে।",
-      quota: "যথেষ্ট ক্রেডিট নেই। আপনার লেখা থেকে যাবে।",
+      limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "যথেষ্ট ক্রেডিট নেই। আপনার লেখা থেকে যাবে।",
       busy: "এই মুহূর্তে খুব ব্যস্ত। এক মিনিট পরে আবার চাপুন, লেখা থেকে যাবে।",
       empty: "এই লেখা থেকে যথেষ্ট ভালো প্রশ্ন হলো না, ক্রেডিট কাটা হয়নি। আরেকটু বড় বা তথ্যভরা অংশ দিন, অথবা অন্য ধরন বাছুন।",
       unavailable: "কুইজ বানানো গেল না, ক্রেডিট কাটা হয়নি। একটু পরে আবার চাপুন।",
@@ -299,7 +299,7 @@ const bn = {
       tooBig: "ফাইলটি ৩০ MB-এর বেশি।",
       broken: "PDF খোলা গেল না। ফাইলটি নষ্ট হতে পারে, অন্য কপি দিয়ে দেখুন।",
       locked: "PDF-টিতে পাসওয়ার্ড দেওয়া। পাসওয়ার্ড ছাড়া কপি খুলুন।",
-      quota: "যথেষ্ট ক্রেডিট নেই। PDF আর কথাগুলো থেকে যাবে।",
+      limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "যথেষ্ট ক্রেডিট নেই। PDF আর কথাগুলো থেকে যাবে।",
       exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার খুলবে।",
       busy: "এই মুহূর্তে খুব ব্যস্ত। এক মিনিট পরে আবার চাপুন।",
       empty: "এই লেখা থেকে কিছু বের করা গেল না, ক্রেডিট কাটা হয়নি। অন্য পৃষ্ঠা বেছে দেখুন।",
@@ -505,7 +505,7 @@ const en: ToolStrings = {
     errors: {
       too_short: "The answer is too short. Write a little more and check again.",
       gone: "This question isn't available now. Choose another one.",
-      quota: "Not enough credits. Your writing stays here until you have some.",
+      limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "Not enough credits. Your writing stays here until you have some.",
       exam: "You have an exam running. You can check this when it ends; your writing stays.",
       busy: "Very busy right now. Press again in a minute; your writing stays.",
       unavailable: "It couldn't be checked and no credits were used. Press again in a while.",
@@ -588,7 +588,7 @@ const en: ToolStrings = {
     errors: {
       too_short: "Give a little more text, at least 40 words.",
       exam: "You have an exam running. You can make a quiz when it ends; your text stays.",
-      quota: "Not enough credits. Your text stays here.",
+      limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "Not enough credits. Your text stays here.",
       busy: "Very busy right now. Press again in a minute; your text stays.",
       empty: "This text didn't give enough good questions, and no credits were used. Give a longer or richer passage, or another kind.",
       unavailable: "The quiz couldn't be made and no credits were used. Press again in a while.",
@@ -669,7 +669,7 @@ const en: ToolStrings = {
       tooBig: "The file is over 30 MB.",
       broken: "The PDF couldn't be opened. The file may be damaged; try another copy.",
       locked: "This PDF has a password. Open a copy without one.",
-      quota: "Not enough credits. The PDF and the conversation stay.",
+      limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "Not enough credits. The PDF and the conversation stay.",
       exam: "You have an exam running. This opens again when it ends.",
       busy: "It's very busy right now. Press again in a minute.",
       empty: "Nothing could be made from this text, and no credits were used. Try other pages.",

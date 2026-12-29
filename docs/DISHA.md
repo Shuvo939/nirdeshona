@@ -5,8 +5,8 @@ Update this table after every part.
 
 | Part | What | Done when | State |
 |---|---|---|---|
-| 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | built, `disha-0` |
-| 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | to do |
+| 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | live (#470) |
+| 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | built, `disha-1` |
 | 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | to do |
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | to do |
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | to do |
@@ -20,9 +20,34 @@ Order: 0, then 1 together with 4a, 2, 3, 4b (first 3,000), 5 to 9. More batches 
 
 ## Measured at the start
 
-To do in part 1, before anything changes.
+The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no AI really asked (`measure.db.test.ts`; `MEASURE=out.json ITEST=1`), before and after part 1:
+
+| | Guest before | Guest after | Free member before | Free member after |
+|---|---|---|---|---|
+| Answered without AI | 96 (47%) | 79 (39%) | 109 (54%) | 91 (45%) |
+| Free AI | 84 | 21 | 3 | 21 |
+| Credits offered (guest: sign-in) | 23 | 103 | 91 | 91 |
+| Database reads a message | 2.3 | 3.6 | 2.6 | 3.9 |
+| Time on the server, half / nine of ten | 95 / 162 ms | 126 / 190 ms | 93 / 114 ms | 104 / 183 ms |
+
+- **"Without AI" went down on purpose.** Before, a sum with its numbers, "why" and "the difference" were answered with a definition that did not answer them (a cell of the body for an electrochemical cell, a formula for "5 kg and 20 N"). A wrong answer is worse than an offer. Two of the lost ones were learned answers left in the test data.
+- **Guests' free AI fell from 84 to 21 of 203:** the free AI no longer answers study questions from memory, only from our own texts.
+- This is the first time each question is asked. The second time an answer costs nothing: in the proof 50 of 50 the same words, 50 of 50 reworded once checked, no AI call and no credit.
+- The aims of the command (70% without AI, 90% without credits) are **not reached yet**: they need parts 2 to 5 (registry, sums and units in the browser, the store filled, intents).
+- The live site on 29 Dec 2026: six counted replies in all (chat half in 279 ms, the one AI answer 3.9 s), three learned answers. Too few to say what a month costs.
 
 ## Decisions
+
+**Part 1 and 4a**
+- **The steps** are in `lib/help/disha.ts` (`climb`): kept answers, the site and general knowledge (`agent.ts`), our question bank (`bank.ts`), the free AI with our own texts (`study.ts`), the AI teacher for credits. The first step, in the browser, comes with parts 2 and 3; sums, percentages and units belong there too.
+- **When is it the same question** (`lib/help/same.ts`, no AI): the words that matter, their endings and spelling evened out, Bangla, English and Banglish, in any order. What is asked (what, why, types, difference …), "not", every number, unit and sign must agree. With two numbers the order of the words counts as well ("bought for 80, sold for 100").
+- **Trust in two stages:** a new answer goes only to the very same question. Asked a second time, it goes for a second check by another AI call at half price (Batch, `ai/batch.ts`, `second-check.ts`); after that also to the same question in other words. A sum keeps its rule and is worked out in code for other numbers.
+- **A question in the bank** is matched in code, not by likeness in the database: likeness alone once took "HTML table lesson" for a question on headings.
+- **Asked first, always:** the button carries the price, a photo stays on the phone until it is pressed, a higher price is asked again. "Don't ask up to 5", and a limit a day and a month: Settings → Usage. Marking written exam answers is outside these limits, so that no exam stays half marked.
+- **Wrong answers:** two different people say so, or the check finds it: hidden, and everyone who paid gets the credits back with a notice (`pay-back.ts`).
+- **Conversations are signed** (`signSaid`): a follow-up is kept only when Disha really said what stands before it, so nobody can plant an answer for others.
+- **Not kept:** about oneself, health, law, feelings, money troubles, hints, tests, marking, code, temporary chats, questions of an exam still to come. Who asked is stored nowhere.
+- **Free AI a day (a proposal, not changed):** guest 10, member 20, Pro 60, instead of 15, 40 and 100. Reckoned, not measured: an answer from our own texts is about 4,000 tokens in and 600 out, at most $0.003 with Gemini Flash-Lite, so a member who uses all 20 every day costs at most about $1.7 a month. Admin → Settings → Free AI use.
 
 **Part 0**
 - The introduction came from the prompt itself ("if asked … say exactly that"), which the model took as something to always say. The prompt now says when not to, and the answer is also cleaned in code (`unsigned` in `lib/ict/tutor-rules.ts`), kept answers too.

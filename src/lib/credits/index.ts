@@ -1,14 +1,14 @@
 import "server-only";
 
-import { and, asc, desc, eq, getTableColumns, gt, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gt, gte, lt, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
-import { creditCharges, creditGrants, creditLedger, creditPrices, plans } from "@/lib/db/schema";
+import { creditCharges, creditChoices, creditGrants, creditLedger, creditPrices, plans } from "@/lib/db/schema";
 import { notify } from "@/lib/community/notify";
 import { activePlan } from "@/lib/plans";
 
-import { allowanceOf, priceList, type Action, type Allowance, type Prices } from "./rules";
+import { allowanceOf, dhakaStart, priceList, type Action, type Allowance, type Prices } from "./rules";
 
 export * from "./rules";
 
@@ -141,7 +141,8 @@ async function change<T>(userId: string, work: (tx: Tx, s: { grants: Grant[]; cu
 }
 
 export type Charge = { id: string; userId: string; amount: number; remaining: number };
-export type ChargeResult = { ok: true; charge: Charge; repeat: boolean } | { ok: false; remaining: number; price: number };
+/** `limit`: the person's own ceiling for the day or month is reached (credit_choices). */
+export type ChargeResult = { ok: true; charge: Charge; repeat: boolean } | { ok: false; remaining: number; price: number; limit?: "day" | "month" };
 
 /**
  * Take credits before the work. `key` names the job: asked for again (a retry, a queue delivering
@@ -158,6 +159,19 @@ export async function takeCredits(userId: string, a: { action: Action; key: stri
     if (old && old.status !== "released") return { ok: true as const, repeat: true, charge: { id: old.id, userId, amount: old.amount, remaining: had }, alert: 0 };
     const amount = a.atMost ? Math.min(price, had) : price;
     if (had < amount || (a.atMost && had < 1)) return { ok: false as const, remaining: had, price };
+    // Their own ceilings, read inside the person's lock so requests at the same moment can't slip past. Exam answers are always marked.
+    if (a.action !== "grade") {
+      const [mine] = await tx.select().from(creditChoices).where(eq(creditChoices.userId, userId));
+      for (const limit of ["day", "month"] as const) {
+        const most = limit === "day" ? mine?.perDay : mine?.perMonth;
+        if (most == null) continue;
+        const [{ n }] = await tx
+          .select({ n: sql<number>`coalesce(-sum(${creditLedger.delta}), 0)::int` })
+          .from(creditLedger)
+          .where(and(eq(creditLedger.userId, userId), sql`${creditLedger.kind} in ('use', 'refund')`, gte(creditLedger.createdAt, dhakaStart(limit, now))));
+        if (n + amount > most) return { ok: false as const, remaining: had, price, limit };
+      }
+    }
     const parts: { grant: string; n: number }[] = [];
     let left = amount;
     for (const g of pay) {
@@ -184,6 +198,40 @@ export async function takeCredits(userId: string, a: { action: Action; key: stri
   if (!done.ok) return done;
   if (done.alert) await tell(userId, done.alert, done.charge.remaining).catch((err) => console.warn("[credits] notice", err instanceof Error ? err.message : err));
   return { ok: true, charge: done.charge, repeat: done.repeat };
+}
+
+/* ------------------------------------------------------- how a person wants to spend */
+
+export type CreditChoice = { /** Up to this many without asking; 0 = always ask. */ upTo: number; perDay: number | null; perMonth: number | null };
+/** null = never chosen: they are asked, with the explanation. */
+export async function creditChoice(userId: string): Promise<CreditChoice | null> {
+  const [row] = await db.select({ upTo: creditChoices.upTo, perDay: creditChoices.perDay, perMonth: creditChoices.perMonth }).from(creditChoices).where(eq(creditChoices.userId, userId));
+  return row ?? null;
+}
+export async function chooseCredits(userId: string, v: Partial<CreditChoice>): Promise<void> {
+  const row = { ...v, updatedAt: new Date() };
+  await db.insert(creditChoices).values({ userId, ...row }).onConflictDoUpdate({ target: creditChoices.userId, set: row });
+}
+
+/** Was this job paid for before (and the credits not given back)? */
+export async function paidBefore(userId: string, key: string): Promise<boolean> {
+  const [row] = await db.select({ status: creditCharges.status }).from(creditCharges).where(and(eq(creditCharges.userId, userId), eq(creditCharges.key, `run:${key}`)));
+  return !!row && row.status !== "released";
+}
+
+/** Note on a charge what it paid for (a keyed hash, see lib/help/pay-back), so everyone who paid for a wrong answer gets it back. */
+export async function markCharge(userId: string, key: string, ref: string): Promise<void> {
+  await db.execute(sql`update credit_ledger l set ref = ${ref} from credit_charges c where c.user_id = ${userId} and c.key = ${key} and l.charge_id = c.id and l.kind = 'use'`);
+}
+/** Give back every charge with this note. Returns who got how much. */
+export async function returnAll(ref: string): Promise<{ userId: string; credits: number }[]> {
+  const rows = await db.select({ userId: creditCharges.userId, key: creditCharges.key }).from(creditLedger).innerJoin(creditCharges, eq(creditCharges.id, creditLedger.chargeId)).where(and(eq(creditLedger.ref, ref), eq(creditLedger.kind, "use"), eq(creditCharges.status, "done")));
+  const out: { userId: string; credits: number }[] = [];
+  for (const r of rows) {
+    const credits = await returnPart(r.userId, r.key, Number.MAX_SAFE_INTEGER).catch(() => 0);
+    if (credits) out.push({ userId: r.userId, credits });
+  }
+  return out;
 }
 
 /** The work succeeded: the credits stay spent. */

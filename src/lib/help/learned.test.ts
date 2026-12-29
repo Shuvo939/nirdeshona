@@ -1,14 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const rows = [
-  { id: "1", question: "পরীক্ষার সময় বাড়ানো যায়?", answers: ["না, সময় সার্ভার ঠিক করে।", "সময় বাড়ানো যায় না — সার্ভারের ঘড়ি ঠিক করে।"], keywords: ["extra time"], aliases: [], first: false, human: false, kind: "help" },
-  { id: "2", question: "What is photosynthesis?", answers: ["Plants make food from light.", "It's how plants turn sunlight into food."], keywords: [], aliases: [], first: false, human: false, kind: "study" },
-];
-const chain = { from: () => chain, where: () => Promise.resolve(rows), set: () => chain };
-vi.mock("@/lib/db", () => ({ db: { select: () => chain, update: () => ({ set: () => ({ where: () => Promise.resolve() }) }) } }));
+vi.mock("@/lib/db", () => ({ db: {} }));
 
-const { learnedAnswer, pickVersion } = await import("./learned");
+const { byKeywords, fit, pickVersion } = await import("./learned");
 
 describe("learned answers", () => {
   it("rotates versions", () => {
@@ -16,16 +11,19 @@ describe("learned answers", () => {
     expect(pickVersion(["a", "b", "c"], 0.99)).toBe("c");
     expect(pickVersion(["  ", ""])).toBeNull();
   });
-
-  it("answers the same question, and a close one, without AI", async () => {
-    const same = await learnedAnswer("What is photosynthesis?", "en");
-    expect(same?.id).toBe("2");
-    expect(rows[1]!.answers).toContain(same!.text);
-    const close = await learnedAnswer("photosynthesis meaning", "en");
-    expect(close?.id).toBe("2");
+  it("an editor's key words find an answer only when the question is covered too", () => {
+    const all = [{ id: "1", question: "পরীক্ষার সময় বাড়ানো যায়?", answers: ["না।"], keywords: ["extra time"], aliases: ["can I get extra time in an exam"] }];
+    expect(byKeywords("can I get extra time in the exam please", all)?.id).toBe("1");
+    expect(byKeywords("how do I bake bread at home", all)).toBeNull();
   });
-
-  it("leaves unrelated questions to the next step", async () => {
-    expect(await learnedAnswer("How do I bake bread at home?", "en")).toBeNull();
+  const ok = { lang: "bn" as const, question: "অভিস্রবণ কাকে বলে?", answers: ["অর্ধভেদ্য পর্দা দিয়ে দ্রাবকের কম ঘন থেকে বেশি ঘন দ্রবণে যাওয়াকে অভিস্রবণ বলে।"], kind: "study" as const };
+  it("keeps only what is right and good for everybody", () => {
+    expect(fit(ok)).toBeNull();
+    expect(fit({ ...ok, question: "আমার ফলাফল কেমন হলো?" })).toBe("not for everybody");
+    expect(fit({ ...ok, question: "জ্বর হলে কোন ওষুধ খাব?" })).toBe("not for everybody");
+    expect(fit({ ...ok, answers: ["অর্ধভেদ্য পর্দা দিয়ে দ্রাবক যখন কম ঘন দ্রবণ থেকে"] })).toBe("not finished");
+    expect(fit({ ...ok, answers: ["হিসাব করে পাই ১২ × ৮ = ৮৬, এটাই উত্তর।"] })).toBe("a sum is wrong");
+    expect(fit({ ...ok, answers: ["এটি ১৭৪৮ সালে প্রথম দেখা যায়, দ্রাবক পর্দা পার হয়।"], from: "অভিস্রবণে দ্রাবক পর্দা পার হয়।" })).toBe("a number from nowhere");
+    expect(fit({ ...ok, kind: "help", question: "প্রো প্ল্যানের দাম কত?" })).toBe("changes often");
   });
 });

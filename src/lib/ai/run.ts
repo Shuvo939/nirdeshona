@@ -20,7 +20,8 @@ import { mendTex } from "./tex";
  * translation, question making, autopilot) never comes here: it calls lib/ai directly.
  */
 
-export type RunError = "exam" | "quota" | "busy" | "photo" | "unavailable" | "invalid" | "rejected";
+/** "limit": the person's own ceiling on spending. */
+export type RunError = "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "invalid" | "rejected";
 export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform"; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
 
 /** Where a job is, for the person waiting: gathering what to work from, writing, checking, writing it again. */
@@ -34,6 +35,10 @@ export async function runForUser<T, C>(job: {
   action: Action;
   /** Where the result is kept, for the person's history ("course:<id>"). */
   ref?: string;
+  /** The same job asked for again: what was paid once is not paid twice. Left out: every call is a new job. */
+  key?: string;
+  /** The job was paid for before: may it run once more? (It still costs the site.) */
+  again?: () => Promise<boolean>;
   photo?: ArrayBuffer;
   /** Built only when the call will really be made (retrieval and the like happen here). */
   request: () => Prompt | Promise<Prompt>;
@@ -53,12 +58,14 @@ export async function runForUser<T, C>(job: {
   if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
   if (job.photo && !fileReaderConfigured()) return { ok: false, error: "photo" };
   const inExam = !job.trial && (await inLiveExam(job.userId));
-  const receipt = `run:${crypto.randomUUID()}`;
+  const receipt = `run:${job.key ?? crypto.randomUUID()}`;
   const use = job.trial ? { ok: true as const, charge: null } : inExam ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
   // Connecting one's own AI comes later (docs/ROADMAP.md, Step 18): nobody has one ready yet.
   const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: false });
   if (payer === "exam") return { ok: false, error: "exam" };
-  if (!use?.ok) return { ok: false, error: "quota" };
+  if (!use?.ok) return { ok: false, error: use?.limit ? "limit" : "quota" };
+  const repeat = "repeat" in use && use.repeat;
+  if (repeat && job.again && !(await job.again())) return { ok: false, error: "quota" };
   const { charge } = use;
 
   let done = false;
@@ -119,10 +126,10 @@ export async function runForUser<T, C>(job: {
     await job.save?.(value);
     done = true;
     // If this fails the upkeep job gives the credits back; the person still has the answer.
-    if (charge) await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
+    if (charge && !repeat) await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
     return { ok: true, value, remaining: charge?.remaining ?? null, source: "platform", model: r.model, receipt };
   } finally {
-    if (!done && charge) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
+    if (!done && charge && !repeat) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
   }
 }
 

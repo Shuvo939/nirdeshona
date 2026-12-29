@@ -20,7 +20,7 @@ import { MIN_WORDS, notesText, noteWords, parseSummary, summaryPrompt, textHash,
 
 export type SummaryResult =
   | ({ ok: true; cached: boolean; remaining: number | null; createdAt: string } & Summary)
-  | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "busy" | "unavailable" | "rejected" };
+  | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" };
 
 /** Saved summaries of this person (for showing them without asking again). */
 export async function mySummaries(userId: string) {

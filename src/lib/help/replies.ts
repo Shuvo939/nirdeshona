@@ -105,7 +105,8 @@ async function hideIfUnhelpful(a: typeof sathiAnswers.$inferSelect) {
   if (n < HIDE_AFTER) return;
   const hidden = await db
     .update(sathiAnswers)
-    .set({ status: "hidden", updatedAt: new Date() })
+    // Two people said so: out of use until it has been checked.
+    .set({ status: "hidden", checking: "want", updatedAt: new Date() })
     .where(and(eq(sathiAnswers.id, a.id), eq(sathiAnswers.status, "live")))
     .returning({ id: sathiAnswers.id });
   if (!hidden.length) return;

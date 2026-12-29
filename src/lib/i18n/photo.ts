@@ -52,7 +52,7 @@ const bn = {
   errors: {
     device: "এই ব্রাউজারে পড়া গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন, না হলে AI দিয়ে পড়ান।",
     exam: "আপনার একটি পরীক্ষা চলছে, শেষ হলে AI খুলবে।",
-    quota: "যথেষ্ট ক্রেডিট নেই।",
+    limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "যথেষ্ট ক্রেডিট নেই।",
     busy: "এই মুহূর্তে খুব ব্যস্ত। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
     photo: "ছবি পড়া গেল না। আরেকটু ছোট বা পরিষ্কার ছবি দিন।",
     empty: "ছবিতে পড়ার মতো লেখা পাওয়া গেল না। ক্রেডিট কাটা হয়নি।",
@@ -111,7 +111,7 @@ const en: typeof bn = {
   errors: {
     device: "This browser couldn't read it. Check your internet and try again, or read it with AI.",
     exam: "You have an exam running. AI opens again when it ends.",
-    quota: "Not enough credits.",
+    limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "Not enough credits.",
     busy: "Very busy right now. Try again in a while.",
     photo: "The photo couldn't be read. Try a smaller or clearer one.",
     empty: "No readable text was found. No credits were used.",

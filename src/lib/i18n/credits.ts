@@ -4,6 +4,11 @@ import type { Locale } from "./config";
 const bn = {
   title: "AI ক্রেডিট",
   tab: "ব্যবহার",
+  spend: {
+    title: "ক্রেডিট খরচের নিয়ম", note: "দিশার জানা উত্তর, সাইটের সাহায্য আর হিসাব সবসময় ফ্রি। নতুন করে ভাবতে হলেই ক্রেডিট লাগে।",
+    upTo: "দিশা কখন জিজ্ঞেস করবে?", ask: "প্রতিবার জিজ্ঞেস করবে", upToN: "{n} ক্রেডিট পর্যন্ত নয়", perDay: "দিনে সর্বোচ্চ কত ক্রেডিট?", perMonth: "মাসে সর্বোচ্চ কত ক্রেডিট?", none: "সীমা নেই",
+    exams: "পরীক্ষার লিখিত উত্তর দেখার ক্রেডিট এই সীমায় ধরা হয় না, যাতে খাতা অর্ধেক দেখা না থাকে।", saved: "সেভ হয়েছে", failed: "সেভ হয়নি। আবার চেষ্টা করুন।",
+  },
   cost: "{n} ক্রেডিট লাগবে",
   costShort: "{n} ক্রেডিট",
   left: "{n} বাকি",
@@ -59,6 +64,11 @@ const bn = {
 const en: typeof bn = {
   title: "AI credits",
   tab: "Usage",
+  spend: {
+    title: "How credits are spent", note: "What Disha already knows, help with the site and sums are always free. Only new thinking takes credits.",
+    upTo: "When should Disha ask first?", ask: "Every time", upToN: "Not up to {n} credits", perDay: "At most how many a day?", perMonth: "At most how many a month?", none: "No limit",
+    exams: "Marking written exam answers is not counted here, so that an exam is never left half marked.", saved: "Saved", failed: "Not saved. Please try again.",
+  },
   cost: "Uses {n} credits",
   costShort: "{n} credits",
   left: "{n} left",
