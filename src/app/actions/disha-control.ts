@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -9,6 +10,7 @@ import { Behaviour, DishaSettings, PAGE_KINDS } from "@/lib/help/behaviour-rules
 import { draftFrom, dropDraft, publishDraft, saveDraft, saveSettings } from "@/lib/help/config";
 import { isSource } from "@/lib/help/disha-admin";
 import { finishRun, runOne, saveTest, startRun, trashTest, tryDisha, type Tried } from "@/lib/help/tests";
+import { matchAll } from "@/lib/registry";
 
 /* Admin → Disha: Test (editor), Behaviour and Settings (super admin). */
 
@@ -131,6 +133,14 @@ export async function runOneAction(run: string, test: string): Promise<{ ok: boo
   await actionUser("editor");
   if (!z.uuid().safeParse(run).success || !z.uuid().safeParse(test).success) return { ok: null };
   return { ok: (await runOne(run, test))?.ok ?? null };
+}
+/** Compare one kind of content (or all) with what Disha knows, now. */
+export async function matchAgainAction(kind?: string): Promise<{ fixed: number; problems: string[] }> {
+  const me = await actionUser("editor");
+  const rows = await matchAll(kind ? z.string().max(40).parse(kind) : undefined);
+  await logActivity(me.id, "disha.match", { type: "registry", id: kind ?? "all" });
+  revalidatePath("/[lang]/admin/disha/knowledge/site", "page");
+  return { fixed: rows.reduce((n, r) => n + r.fixed, 0), problems: rows.filter((r) => r.problem).map((r) => r.kind) };
 }
 export async function finishRunAction(run: string): Promise<{ ok: boolean }> {
   await actionUser("editor");

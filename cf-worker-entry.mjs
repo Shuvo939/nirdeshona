@@ -1102,6 +1102,13 @@ export default {
       }
       return;
     }
+    // Content changed: however many messages, one matching run (lib/registry).
+    if (kind === "disha") {
+      const res = await internal(env, ctx, "/api/internal/disha", {}).catch((err) => console.log(`${batch.queue}: ${err}`));
+      if (res?.ok) batch.ackAll();
+      else batch.retryAll({ delaySeconds: 60 });
+      return;
+    }
     // Each message is handled on its own so one failure only retries that message.
     const path =
       kind === "grading" ? "/api/internal/grade" : kind === "email" ? "/api/internal/email" : kind === "translate" ? "/api/internal/translate" : kind === "qgen" ? "/api/internal/qgen" : null;

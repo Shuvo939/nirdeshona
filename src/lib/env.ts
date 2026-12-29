@@ -46,6 +46,7 @@ export type Bindings = {
   EMAIL_QUEUE?: Queue;
   TRANSLATE_QUEUE?: Queue;
   QGEN_QUEUE?: Queue;
+  DISHA_QUEUE?: Queue;
   MEDIA_BUCKET?: R2Bucket;
   PRIVATE_BUCKET?: R2Bucket;
   NEXT_INC_CACHE_R2_BUCKET?: R2Bucket;

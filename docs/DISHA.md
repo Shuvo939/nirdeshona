@@ -6,8 +6,8 @@ Update this table after every part.
 | Part | What | Done when | State |
 |---|---|---|---|
 | 0 | Small fixes now: no signature line, honest sync text, weak chapters with their subject | Asked anything, an answer ends without the introduction; a signed-in chat is found on another device; a chapter is named with its subject | live (#470) |
-| 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | built, `disha-1` |
-| 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | to do |
+| 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | live (#471) |
+| 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | built, `disha-2` |
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | to do |
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | to do |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | to do |
@@ -33,6 +33,7 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **"Without AI" went down on purpose.** Before, a sum with its numbers, "why" and "the difference" were answered with a definition that did not answer them (a cell of the body for an electrochemical cell, a formula for "5 kg and 20 N"). A wrong answer is worse than an offer. Two of the lost ones were learned answers left in the test data.
 - **Guests' free AI fell from 84 to 21 of 203:** the free AI no longer answers study questions from memory, only from our own texts.
 - This is the first time each question is asked. The second time an answer costs nothing: in the proof 50 of 50 the same words, 50 of 50 reworded once checked, no AI call and no credit.
+- **After part 2** the same messages: guest 80 without AI and 3.0 reads each, free member 92 and 3.3 reads: a sixth fewer database reads, because one index is asked instead of a dozen tables.
 - The aims of the command (70% without AI, 90% without credits) are **not reached yet**: they need parts 2 to 5 (registry, sums and units in the browser, the store filled, intents).
 - The live site on 29 Dec 2026: six counted replies in all (chat half in 279 ms, the one AI answer 3.9 s), three learned answers. Too few to say what a month costs.
 
@@ -48,6 +49,15 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **Conversations are signed** (`signSaid`): a follow-up is kept only when Disha really said what stands before it, so nobody can plant an answer for others.
 - **Not kept:** about oneself, health, law, feelings, money troubles, hints, tests, marking, code, temporary chats, questions of an exam still to come. Who asked is stored nowhere.
 - **Free AI a day (a proposal, not changed):** guest 10, member 20, Pro 60, instead of 15, 40 and 100. Reckoned, not measured: an answer from our own texts is about 4,000 tokens in and 600 out, at most $0.003 with Gemini Flash-Lite, so a member who uses all 20 every day costs at most about $1.7 a month. Admin → Settings → Free AI use.
+
+**Part 2** (how it works: `docs/DISHA_DATA.md`)
+- **The database notes changes itself** (triggers), not each action in the code: there are over a hundred places that change content, and a forgotten one would mean an old answer.
+- **One row a thing, not one a keyword:** the words, subject and level sit in `topics` with the feed's own keys, so step 11a needs no second table.
+- **Known in one to two minutes:** the message waits 30 seconds and up to 30 more for others, so a hundred edits are one run on a database that is awake anyway.
+- **Names first, then the words inside:** a card whose title fits beats one that mentions the word somewhere; the long texts are only read when no title fits.
+- **"Not here yet"** is said only to a plain question whether we have a course or exam; "I have an exam tomorrow" is not one. It counts as not found, so it joins the gap list.
+- **Prices, own results and questions of the bank are never copied:** they are read live, under their own rules.
+- **The site's search** (`/search`) still reads the tables itself. It moves to the index in a small change of its own once the index has proved itself live.
 
 **Part 0**
 - The introduction came from the prompt itself ("if asked … say exactly that"), which the model took as something to always say. The prompt now says when not to, and the answer is also cleaned in code (`unsigned` in `lib/ict/tutor-rules.ts`), kept answers too.
