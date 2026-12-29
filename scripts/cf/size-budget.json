@@ -1,0 +1,12 @@
+{
+  "handler": 45468928,
+  "total": 46992415,
+  "parts": {
+    "our pages (ssr chunks)": 23100000,
+    "our API routes (server chunks)": 11370000,
+    "manifests in Next.js": 5070000,
+    "route entries": 2510000,
+    "Next.js": 2090000,
+    "the rest": 1330000
+  }
+}
