@@ -43,7 +43,12 @@
   // with the dynamic import OpenNext already uses, so it is compiled on the first request an
   // isolate serves instead of during Cloudflare's startup check (limit ~1 s; it measured 388–961 ms).
   "find_additional_modules": true,
-  "rules": [{ "type": "ESModule", "globs": ["**/server-functions/default/handler.mjs"] }],
+  // Wrangler's own rule for .wasm would also pick up the files under .open-next/assets (photo, Python and SQL
+  // engines, 24 MB that only browsers load) and upload them inside the Worker, over its 64 MB limit.
+  "rules": [
+    { "type": "ESModule", "globs": ["**/server-functions/default/handler.mjs"] },
+    { "type": "CompiledWasm", "globs": ["**/server-functions/**/*.wasm"], "fallthrough": false }
+  ],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
   // Site switch (cf-worker-entry.mjs → siteOpen): key "state" closes the site before launch to save
   // database time. Changed by .github/workflows/site.yml or the Cloudflare dashboard; missing = open.
