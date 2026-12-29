@@ -7,7 +7,7 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 
 | PR | What | Done when | State |
 |---|---|---|---|
-| 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | next, its own PR |
+| 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | in work |
 | 1b | Manifest entries once (`manifest-size`, #492) | merged only if staging passes every page, sign-in, exams and admin; the gain is 2 MB, so the smallest doubt drops it | waits for staging, after PR 2 |
 | 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | in work |
 | 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | |
@@ -45,18 +45,13 @@ Where the live bundle's 44.7 M characters are (read from Cloudflare):
 In it: the ICT lessons twice (1.29 each), and at least 4.4 of modules that are there more than once, letter for letter. So lessons out of the code (PR 5) helps, but
 does not bring it under 20 MB by itself either.
 
-## PR 1: how it works
+## PR 1a: the size guard
 
-- `src/lib/build/rsc-manifests.ts`: Next.js lists for every page every client component it may show; the same entries came back in every list. The table
-  keeps each entry, each list of files and each file name once; a page is a row of numbers. The reader puts a page together when it is first asked for.
-- Next.js freezes these objects itself on Node (`load-manifest.external.js`, `deepFreeze`), so it never changes them; ours are frozen too, so shared entries are safe.
-- `scripts/cf/share-manifests.ts pack` runs between `next build` and OpenNext's bundling (`open-next.config.ts`, `buildCommand`): not after it, because then the old
-  objects would have to be cut out of finished code. It writes only when all pages match; otherwise a warning, and Next.js's own files go in.
-  `attach` puts the table into the finished bundle and compares all pages once more; a mismatch there stops the deploy, so the live site stays as it was.
-- `.next/server` keeps the originals: `next start` and the browser tests of CI do not depend on this.
-- `scripts/cf/size.ts` + `size-budget.json`: the guard. After a wanted growth: `npm run cf:build && npm run cf:size -- --write`, with the reason in the PR.
-- Staging: GitHub → Actions → "Load test (staging)" → what = `site`: own Neon branch (tables only), Worker, queues and buckets; the browser tests of CI run against it.
-- Way back: take `buildCommand` out of `open-next.config.ts`; `attach` then does nothing.
+- `scripts/cf/size.ts` + `src/lib/build/worker-size.ts`, in CI after the browser tests: makes the Worker from the build already there and weighs it.
+- Red when `handler.mjs` is over its budget (`scripts/cf/size-budget.json`) by more than 10%, or the whole Worker reaches 55 MiB; it lists every part with its change.
+- The budget is the live Worker of 30 Dec 2026: 45.47 MB of 46.99 MB (deploy 52608150192). After a wanted change, up or down: `npm run cf:build && npm run cf:size -- --write`,
+  with the reason in the PR.
+- Way back: remove the CI step.
 
 ## PR 2: how it works
 
