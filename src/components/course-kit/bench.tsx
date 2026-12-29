@@ -7,7 +7,7 @@ import { M } from "@/components/course-kit/maths-text";
 import { useConfirm } from "@/components/ui/confirm";
 import { cn } from "@/lib/utils";
 
-import { chip, chipRow, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, LabFrame, useLabUse } from "@/components/ict/labs/shared";
 
 /*
  * The bench every lab stands on. A lab keeps everything the learner can change in one plain object;

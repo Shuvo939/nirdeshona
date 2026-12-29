@@ -5,22 +5,25 @@ import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { StudySheet, Term } from "@/lib/ict/study-sheet";
+import type { KitId } from "@/lib/course-kit/kit";
+import { useKit } from "../kit-context";
 
 export type ToolProps = { locale: Locale; T: IctLabels["tools"]; close: string; onClose: () => void };
 
-let once: Promise<StudySheet | null> | null = null;
+const once: Partial<Record<KitId, Promise<StudySheet | null>>> = {};
 /** Every term, formula and summary of the course: one static file, fetched the first time a popup needs it. */
 export function useStudySheet(): StudySheet | null {
+  const kit = useKit();
   const [v, setV] = useState<StudySheet | null>(null);
   useEffect(() => {
-    once ??= fetch("/api/ict/terms")
+    const got = (once[kit.id] ??= fetch(`${kit.api}/terms`)
       .then((r) => (r.ok ? (r.json() as Promise<StudySheet>) : null))
-      .catch(() => null);
-    void once.then((x) => {
-      if (!x) once = null;
+      .catch(() => null));
+    void got.then((x) => {
+      if (!x) delete once[kit.id];
       setV(x);
     });
-  }, []);
+  }, [kit]);
   return v;
 }
 

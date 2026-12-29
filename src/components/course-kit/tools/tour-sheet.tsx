@@ -9,12 +9,14 @@ import { useCourseTalk } from "@/components/course-kit/talk";
 import { openSathi } from "@/components/help/open-sathi";
 import { Overlay } from "@/components/ui/sheet";
 import { formatNumber } from "@/lib/i18n/config";
-import { ICT_FEATURES, type FeatureId } from "@/lib/i18n/ict-features";
+import type { FeatureId } from "@/lib/i18n/ict-features";
+import { featuresOf } from "@/lib/i18n/kit-features";
 import { cn } from "@/lib/utils";
 
 import { CONTENTS_EVENT } from "../course-shell-client";
 import { openTool, type ToolId } from "../course-tools";
 import type { ToolProps } from "./shared";
+import { useKit } from "../kit-context";
 
 /** Features that are a page of the course; the rest are popups, or live inside lessons (no button). */
 const PAGE: Partial<Record<FeatureId, string>> = { tests: "/tests", labs: "/lab", code: "/code", challenges: "/challenges", progress: "/progress", written: "/ict-world-bangladesh#cq", board: "/tests#board" };
@@ -22,7 +24,8 @@ const TOOL: Partial<Record<FeatureId, ToolId>> = { marks: "marks", search: "sear
 
 /** The course's feature tour: one feature at a time (swipe, keys or buttons), each with a button that opens it. */
 export default function TourSheet({ locale, close, onClose }: ToolProps) {
-  const F = ICT_FEATURES[locale];
+  const kit = useKit();
+  const F = featuresOf(kit.id, locale);
   const [at, setAt] = useState(0);
   const router = useRouter();
   const talk = useCourseTalk();
@@ -33,7 +36,7 @@ export default function TourSheet({ locale, close, onClose }: ToolProps) {
   const go = (d: number) => setAt((x) => Math.min(F.items.length - 1, Math.max(0, x + d)));
 
   const run: (() => void) | null = PAGE[f.id]
-    ? () => router.push(`/${locale}/ict${PAGE[f.id]}`)
+    ? () => router.push(`/${locale}${kit.path}${f.id === "code" && kit.id !== "ict" ? "/studio" : PAGE[f.id]}`)
     : TOOL[f.id]
       ? () => openTool(TOOL[f.id]!)
       : f.id === "contents"

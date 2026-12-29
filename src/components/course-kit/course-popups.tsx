@@ -10,12 +10,13 @@ import type { Dict } from "@/lib/i18n/dict";
 import { LessonExtras } from "./lesson-extras";
 import { useCourseMe } from "./me";
 import { useCourseTalk } from "./talk";
+import { useKit } from "./kit-context";
 
-/** HSC ICT's course popups, with the course's live progress. */
-export function IctPopups({ locale, community, notes }: { locale: Locale; community: ThreadLabels; notes: Dict["notes"] }) {
+/** The course's popups, with the course's live progress. */
+export function CoursePopups({ locale, community, notes }: { locale: Locale; community: ThreadLabels; notes: Dict["notes"] }) {
   const { me, course, refresh } = useCourseMe();
   const { user } = useAccount();
-  const home = `/${locale}/ict`;
+  const home = `/${locale}${useKit().path}`;
   return (
     <CoursePanels
       course={course && { id: course.id, slug: course.slug, enrolled: !!me?.enrolled, staff: !!user?.teacher || !!user?.staff }}

@@ -21,3 +21,10 @@ export const ICT_PRO = {
     loading: "Opening the lesson…",
   },
 } as const;
+
+const OTHER = {
+  bn: "কোর্সটি কিনলে সব পাঠ, ল্যাব, লেখার স্টুডিও, চ্যালেঞ্জ, পরীক্ষা আর দিশা AI খুলে যাবে। একবার কিনলেই হবে।",
+  en: "Buying the course opens every lesson, lab, the writing studio, challenges, tests and Disha AI. Pay once.",
+};
+/** What buying the course opens. */
+export const proText = (kit: "ict" | "eng2", locale: "bn" | "en"): string => (kit === "ict" ? ICT_PRO[locale].text : OTHER[locale]);

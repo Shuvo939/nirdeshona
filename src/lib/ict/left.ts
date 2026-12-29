@@ -2,7 +2,7 @@
  * What a learner has skipped in the course: parts of a finished lesson that were never tried, lessons jumped
  * over inside a chapter, and a chapter's check left out. Pure rules, safe for the browser (no lesson text here).
  */
-import { checkKey } from "./chapter-check";
+import { checkBeside } from "./chapter-check";
 import type { Block } from "./types";
 
 /** Things to do inside a lesson, besides its own check. Kept in ict_progress.parts once tried. */
@@ -46,7 +46,7 @@ export function findLeft(outline: LeftChapter<LeftLesson>[], state: Record<strin
         const parts = partsLeft(l, s, hidden);
         return parts.length ? [{ ...base, jumped: false, parts }] : [];
       });
-      return { n: c.n, slug: c.slug, title: c.title, items, check: open.length > 0 && last === open.length - 1 && !state[checkKey(c.n)]?.tries };
+      return { n: c.n, slug: c.slug, title: c.title, items, check: open.length > 0 && last === open.length - 1 && !state[checkBeside(open[0].key)]?.tries };
     })
     .filter((c) => c.items.length || c.check);
 }

@@ -7,13 +7,15 @@ import { cn } from "@/lib/utils";
 
 import { AppList, AppRow, GroupTitle } from "./app-list";
 import { useCourseMe } from "./me";
+import { useKit } from "./kit-context";
 
 /** The signed-in student's own part of the course home: the week, lessons to read again, badges. (Progress and "next" are in the page's first card.) */
 export function IctDashboard({ L, locale }: { L: IctLabels; locale: Locale }) {
+  const kit = useKit();
   const { me } = useCourseMe();
   if (!me) return null;
   const n = (x: number) => formatNumber(x, locale);
-  const base = `/${locale}/ict`;
+  const base = `/${locale}${kit.path}`;
   const max = Math.max(1, ...me.week.map((d) => d.count));
   return (
     <section className="grid gap-6 lg:grid-cols-2 lg:items-start" aria-label={L.progress}>

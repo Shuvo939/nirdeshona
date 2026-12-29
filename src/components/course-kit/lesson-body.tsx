@@ -7,21 +7,19 @@ import { LessonTests } from "@/components/course-kit/lesson-tests";
 import { M } from "@/components/course-kit/maths-text";
 import { TutorButton } from "./tutor-button";
 import Link from "@/components/ui/link";
-import { findLesson, lessonKey } from "@/lib/ict/content";
-import { BOARD_COUNT } from "@/lib/ict/content/board";
+import { findIn, lessonKeyIn, type KitContent } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
-import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-/** The body of an ICT lesson (everything after the objectives): rendered in the page, or for a Pro learner by the server action. */
-export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: string; lessonSlug: string; locale: Locale }) {
-  const f = findLesson(chapterSlug, lessonSlug);
+/** The body of a lesson (everything after the objectives): rendered in the page, or for a Pro learner by the server action. */
+export function LessonBody({ course, chapterSlug, lessonSlug, locale }: { course: KitContent; chapterSlug: string; lessonSlug: string; locale: Locale }) {
+  const f = findIn(course, chapterSlug, lessonSlug);
   if (!f) return null;
   const { chapter: c, lesson: l } = f;
   const lang = locale;
-  const L = getDict(locale).ict;
-  const base = href(locale, "/ict");
-  const key = lessonKey(c, l);
+  const L = course.labels(locale);
+  const base = href(locale, course.kit.path);
+  const key = lessonKeyIn(course.kit, c, l);
   return (
     <>
           <PracticeWatch lesson={key}>
@@ -69,7 +67,7 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
             </section>
           )}
 
-          <LessonTests checks={l.checks} lesson={key} board={BOARD_COUNT[key] ?? 0} L={L} locale={lang} />
+          <LessonTests checks={l.checks} lesson={key} board={course.board[key] ?? 0} L={L} locale={lang} />
 
           <LessonLeft lesson={key} T={L.left} locale={lang} />
 

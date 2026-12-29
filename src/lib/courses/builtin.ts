@@ -1,3 +1,4 @@
+import { isKitId, keyOfKit, KITS, lessonPathOf } from "@/lib/course-kit/kit";
 import { ictLessonPath } from "@/lib/ict/course-rows";
 
 /*
@@ -9,7 +10,8 @@ import { ictLessonPath } from "@/lib/ict/course-rows";
 export function builtinLessonPath(builtin: string | null | undefined, builtinKey: string | null | undefined): string | null {
   if (!builtin || !builtinKey) return null;
   if (builtin === "ict") return ictLessonPath(builtinKey);
-  return null;
+  // Other courses of the kit: the row's key is the lesson's address.
+  return isKitId(builtin) && keyOfKit(KITS[builtin], builtinKey) ? lessonPathOf(builtinKey) : null;
 }
 
 export { builtinHome } from "./builtin-home";

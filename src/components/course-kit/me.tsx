@@ -7,6 +7,7 @@ import type { LessonPart } from "@/lib/ict/left";
 import type { IctSummary } from "@/lib/ict/progress";
 
 import type { Outline } from "./course-shell-client";
+import { useKit } from "./kit-context";
 
 /** The course's access settings, the same for everyone (publicCourse in lib/ict/course). */
 export type IctAccess = { id: string; slug: string; access: "free" | "pro" | "mixed"; proTools: string[]; proLessons: string[]; previewLessons: string[]; priceBdt: number | null; compareBdt: number | null; popup: boolean; newsAt: string | null };
@@ -43,17 +44,18 @@ const IctContext = createContext<Ctx>({
 });
 
 /**
- * The student's HSC ICT progress for the course pages, fetched once per visit from /api/ict/me
+ * The student's progress for the course pages, fetched once per visit from the course's own API
  * (the pages themselves are the same static HTML for everyone).
  */
 export function CourseMeProvider({ outline, children }: { outline: Outline; children: ReactNode }) {
+  const kit = useKit();
   const { status, user } = useAccount();
   const [me, setMe] = useState<Me>(null);
   const [course, setCourse] = useState<IctAccess | null>(null);
   const [loading, setLoading] = useState(false);
   const refresh = useCallback(async () => {
     queueMicrotask(() => setLoading(true));
-    const r = await fetch("/api/ict/me", { cache: "no-store" }).catch(() => null);
+    const r = await fetch(`${kit.api}/me`, { cache: "no-store" }).catch(() => null);
     const j = (await r?.json().catch(() => null)) as (Me & { course?: IctAccess | null }) | { user: null; course?: IctAccess | null } | null;
     // No answer: what is on the page stays.
     if (r?.ok && j) {
@@ -61,7 +63,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
       setCourse(j.course ?? null);
     }
     setLoading(false);
-  }, []);
+  }, [kit]);
   const uid = user?.id;
   useEffect(() => {
     if (status !== "ready") return;
@@ -70,12 +72,12 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
   const recordFull = useCallback(
     async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }): Promise<RecordResult> => {
       if (!user) return { ok: false };
-      const r = await fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, ...body }) }).catch(() => null);
+      const r = await fetch(`${kit.api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, ...body }) }).catch(() => null);
       const j = (await r?.json().catch(() => null)) as { course?: { serial: string | null; courseDone: boolean } | null; error?: string } | null;
       if (r?.ok) void refresh();
       return { ok: !!r?.ok, pro: j?.error === "pro", serial: j?.course?.serial ?? null, courseDone: j?.course?.courseDone ?? false };
     },
-    [user, refresh],
+    [user, refresh, kit],
   );
   const record = useCallback(async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => (await recordFull(lesson, body)).ok, [recordFull]);
   const now = useRef(me);
@@ -90,9 +92,9 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
       const next = { ...m, lessons: { ...m.lessons, [lesson]: { ...was, parts: [...(was.parts ?? []), part] } } };
       now.current = next;
       setMe(next);
-      void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, part }), keepalive: true }).catch(() => {});
+      void fetch(`${kit.api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, part }), keepalive: true }).catch(() => {});
     },
-    [outline],
+    [outline, kit],
   );
   useEffect(() => {
     now.current = me;

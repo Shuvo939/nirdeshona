@@ -2,8 +2,10 @@
 
 import { LessonBody } from "@/components/course-kit/lesson-body";
 import { getSessionUser } from "@/lib/auth/session";
-import { byKey } from "@/lib/ict/content";
-import { ictCourse, ictLessonOpen, ictTier } from "@/lib/ict/course";
+import { kitCourse, kitLessonOpen, kitTier } from "@/lib/course-kit/access";
+import { kitContent } from "@/lib/course-kit/all";
+import { byKeyIn } from "@/lib/course-kit/content";
+import { readKey } from "@/lib/course-kit/kit";
 import { isLocale } from "@/lib/i18n/config";
 
 /**
@@ -12,11 +14,14 @@ import { isLocale } from "@/lib/i18n/config";
  */
 export async function loadProLesson(lang: string, key: string) {
   if (!isLocale(lang) || typeof key !== "string") return null;
-  const found = byKey(key);
+  const at = readKey(key);
+  if (!at) return null;
+  const content = await kitContent(at.kit.id);
+  const found = byKeyIn(content, key);
   if (!found) return null;
   const user = await getSessionUser().catch(() => null);
   if (!user) return null;
-  const course = await ictCourse().catch(() => null);
-  if (!ictLessonOpen(course, key, await ictTier(user.id, course))) return null;
-  return <LessonBody chapterSlug={found.chapter.slug} lessonSlug={found.lesson.slug} locale={lang} />;
+  const course = await kitCourse(content).catch(() => null);
+  if (!kitLessonOpen(course, key, await kitTier(user.id, course))) return null;
+  return <LessonBody course={content} chapterSlug={found.chapter.slug} lessonSlug={found.lesson.slug} locale={lang} />;
 }

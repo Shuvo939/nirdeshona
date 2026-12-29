@@ -7,6 +7,8 @@
  * sent to the server.
  */
 
+import { insideKit, KIT_LIST, KITS } from "@/lib/course-kit/kit";
+
 export type RunResult = { ok: boolean; out: string; error?: string; ms: number; timedOut?: boolean };
 export type TraceStep = { line: number; vars: { name: string; type: string; value: string }[]; out: string };
 
@@ -116,5 +118,6 @@ export class SqlSession {
 export function noteActivity(activity: "lab" | "run") {
   if (activity === "run") window.dispatchEvent(new Event("nd:ict-run"));
   if (!document.documentElement.dataset.account || document.documentElement.dataset.account !== "in") return;
-  void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ activity }), keepalive: true }).catch(() => {});
+  const api = KIT_LIST.find((k) => insideKit(k, window.location.pathname))?.api ?? KITS.ict.api;
+  void fetch(`${api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ activity }), keepalive: true }).catch(() => {});
 }

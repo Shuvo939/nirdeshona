@@ -86,7 +86,7 @@ export type Cq = { stem: string; parts: [string, string, string, string]; answer
 export type ShortQ = { q: string; a: string; level: 1 | 2 };
 
 export type Chapter = {
-  n: 1 | 2 | 3 | 4 | 5 | 6;
+  n: number;
   slug: string;
   title: string;
   en: string;

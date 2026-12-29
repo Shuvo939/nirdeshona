@@ -2,7 +2,9 @@ import type { ComponentType } from "react";
 
 import { Award, BadgeCheck, Bookmark, BookOpen, Bot, CalendarClock, ClipboardCheck, Code2, FileText, FlaskConical, Layers, List, ListChecks, MapPin, Megaphone, MessageCircleQuestion, NotebookPen, Progress, Search, SlidersHorizontal, Trophy } from "@/components/icons";
 import type { Locale } from "@/lib/i18n/config";
-import { FEATURE_GROUPS, ICT_FEATURES, type FeatureId } from "@/lib/i18n/ict-features";
+import type { KitId } from "@/lib/course-kit/kit";
+import { FEATURE_GROUPS, type FeatureId } from "@/lib/i18n/ict-features";
+import { featuresOf } from "@/lib/i18n/kit-features";
 import { cn } from "@/lib/utils";
 
 export const FEATURE_ICON: Record<FeatureId, ComponentType<{ className?: string }>> = {
@@ -37,8 +39,8 @@ export function FeatureShot({ id, alt, className, eager }: { id: FeatureId; alt:
 }
 
 /** The course page's "features" tab: every feature by group, the main ones with their screen. */
-export function FeatureGuide({ locale }: { locale: Locale }) {
-  const F = ICT_FEATURES[locale];
+export function FeatureGuide({ kit, locale }: { kit: KitId; locale: Locale }) {
+  const F = featuresOf(kit, locale);
   return (
     <div className="flex flex-col gap-9">
       <header>

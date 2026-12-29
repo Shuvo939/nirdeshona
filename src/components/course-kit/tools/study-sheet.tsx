@@ -12,11 +12,14 @@ import type { SheetPart, StudySheet as Sheet, Term } from "@/lib/ict/study-sheet
 import { cn } from "@/lib/utils";
 
 import { termMatches, useStudySheet, type ToolProps } from "./shared";
+import { insideKit } from "@/lib/course-kit/kit";
+import { useKit } from "../kit-context";
 
+/** Every unit together. */
+const ALL = -1;
 const TABS = ["terms", "cards", "formula", "summary"] as const;
 type Tab = (typeof TABS)[number];
-const KNOWN = "nd.ict.known";
-const readKnown = (): string[] => {
+const readKnown = (KNOWN: string): string[] => {
   try {
     return JSON.parse(localStorage.getItem(KNOWN) ?? "[]") as string[];
   } catch {
@@ -26,8 +29,10 @@ const readKnown = (): string[] => {
 
 /** Quick revision over any page: all terms, flashcards, formulas, and each lesson's key points, tricks and memory aids, by chapter. */
 export default function StudySheet({ locale, T, close, onClose }: ToolProps) {
+  const kit = useKit();
   const sheet = useStudySheet();
-  const here = Number(/\/ict\/[^/]+/.exec(location.pathname) ? (Object.values(sheet?.lessons ?? {}).find((l) => location.pathname.includes(l.path.split("/")[2]))?.c ?? 0) : 0);
+  const unit = insideKit(kit, location.pathname)?.[0];
+  const here = Object.values(sheet?.lessons ?? {}).find((l) => l.path.split("/")[2] === unit)?.c ?? ALL;
   const [picked, setPicked] = useState<number | null>(null);
   const ch = picked ?? here;
   const [tab, setTab] = useState<Tab>("terms");
@@ -43,9 +48,9 @@ export default function StudySheet({ locale, T, close, onClose }: ToolProps) {
           ))}
         </div>
         <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto" role="group" aria-label={T.chapter}>
-          {[0, 1, 2, 3, 4, 5, 6].map((c) => (
+          {[ALL, ...kit.units.map((_, i) => i + kit.first)].map((c) => (
             <button key={c} type="button" aria-pressed={ch === c} onClick={() => setPicked(c)} className={cn("h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold", ch === c ? "bg-foreground text-background" : "bg-card")}>
-              {c ? T.chapterN.replace("{n}", n(c)) : T.all}
+              {c !== ALL ? T.chapterN.replace("{n}", n(c)) : T.all}
             </button>
           ))}
         </div>
@@ -62,7 +67,7 @@ export default function StudySheet({ locale, T, close, onClose }: ToolProps) {
     </Overlay>
   );
 }
-const inChapter = <X extends { k: string }>(sheet: Sheet, list: X[], ch: number) => (ch ? list.filter((x) => sheet.lessons[x.k]?.c === ch) : list);
+const inChapter = <X extends { k: string }>(sheet: Sheet, list: X[], ch: number) => (ch !== ALL ? list.filter((x) => sheet.lessons[x.k]?.c === ch) : list);
 
 function LessonLink({ sheet, k, locale, onClose }: { sheet: Sheet; k: string; locale: string; onClose: () => void }) {
   const l = sheet.lessons[k];
@@ -109,10 +114,11 @@ function Terms({ sheet, ch, T, locale, onClose }: { sheet: Sheet; ch: number; T:
 
 /** One term at a time: think, turn the card, say whether it was known. The known ones rest until "start again". */
 function Cards({ terms, T, n }: { terms: Term[]; T: ToolProps["T"]; n: (x: number) => string }) {
-  const [known, setKnown] = useState<string[]>(readKnown);
+  const KNOWN = `${useKit().store}.known`;
+  const [known, setKnown] = useState<string[]>(() => readKnown(KNOWN));
   const [turned, setTurned] = useState(false);
   const [queue, setQueue] = useState<string[]>(() => {
-    const k = new Set(readKnown());
+    const k = new Set(readKnown(KNOWN));
     return terms.filter((t) => !k.has(t.t)).map((t) => t.t);
   });
   const by = useMemo(() => new Map(terms.map((t) => [t.t, t])), [terms]);

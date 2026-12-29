@@ -103,7 +103,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 
 ## HSC ICT (`/ict`, docs/ICT.md)
 - Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static (ISR). Progress comes from `/api/ict/me`.
-  It is a real course (`hsc-ict`, `scripts/content/ict-course.ts`): enrolment, lesson_progress and certificates go through `lib/courses`.
+  It is a real course (`hsc-ict`, `scripts/content/kit-courses.ts`): enrolment, lesson_progress and certificates go through `lib/courses`.
   A Pro lesson's static page carries only its start; Pro learners get the body from `actions/ict-lesson.tsx`. Pro tools are checked in the APIs.
   The course player is `(learn)/ict` with its own header (`components/ict/course-shell.tsx`) and the `.course-ui` card style.
 - Student code runs only in the browser: Web Workers in `public/vendor/ict` (C via JSCPP, Python via Pyodide, SQL via sql.js) and a sandboxed iframe for HTML — built by `scripts/ict/build.mjs` in `prebuild`, git-ignored. Never run student code on the server or against the main database.

@@ -16,9 +16,11 @@ import { MARK_TAGS, type MarkTag } from "@/lib/ict/prefs";
 import { cn } from "@/lib/utils";
 
 import type { ToolProps } from "./shared";
+import { useKit } from "../kit-context";
 
 /** Bookmarked lessons, by chapter, filtered by tag. Each row has its own menu (tag, remove); a long press or right click starts picking several. Removing always asks in a popup. */
 export default function MarksSheet({ locale, T, close, onClose, outline }: ToolProps & { outline: Outline }) {
+  const kit = useKit();
   const { marks, mark, unmark } = useCoursePrefs();
   const sel = useSelection();
   const [confirm, dialog] = useConfirm(locale);
@@ -71,7 +73,7 @@ export default function MarksSheet({ locale, T, close, onClose, outline }: ToolP
                   <MarkRow
                     key={l.key}
                     title={l.title}
-                    href={`/${locale}/ict/${c.slug}/${l.slug}`}
+                    href={`/${locale}${kit.path}/${c.slug}/${l.slug}`}
                     tag={marks[l.key].tag}
                     done={!!me?.lessons[l.key]?.done}
                     T={T}

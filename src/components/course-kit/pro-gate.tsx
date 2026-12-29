@@ -5,10 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { loadProLesson } from "@/app/actions/ict-lesson";
 import { useAccount } from "@/components/account/account-provider";
+import { useKit } from "@/components/course-kit/kit-context";
 import { useCourseMe } from "@/components/course-kit/me";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
-import { ICT_PRO } from "@/lib/i18n/ict-pro";
+import { ICT_PRO, proText } from "@/lib/i18n/ict-pro";
 import { href } from "@/lib/utils";
 
 /** A Pro lesson: the start is shown to everyone; a Pro learner gets the rest from the server. */
@@ -41,9 +42,10 @@ export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Lo
 /** The lock card shown in place of Pro content or a Pro tool. */
 export function ProWall({ locale, title, compact }: { locale: Locale; title?: string; compact?: boolean }) {
   const L = ICT_PRO[locale];
+  const kit = useKit();
   const { course } = useCourseMe();
   const { user, status } = useAccount();
-  const courseHref = href(locale, `/courses/${course?.slug ?? "hsc-ict"}`);
+  const courseHref = href(locale, `/courses/${course?.slug ?? kit.slug}`);
   return (
     <section className={`relative overflow-hidden rounded-3xl bg-foreground text-background ${compact ? "p-4" : "p-6 sm:p-8"}`}>
       <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-background/10 blur-2xl" aria-hidden />
@@ -51,7 +53,7 @@ export function ProWall({ locale, title, compact }: { locale: Locale; title?: st
         <Lock className="size-3.5" /> {L.badge}
       </p>
       <h2 className="mt-3 font-display text-xl font-bold">{title ?? L.toolTitle}</h2>
-      <p className="mt-1 max-w-prose text-[15px] opacity-85">{L.text}</p>
+      <p className="mt-1 max-w-prose text-[15px] opacity-85">{proText(kit.id, locale)}</p>
       {course?.priceBdt ? (
         <p className="mt-3 flex items-baseline gap-2">
           <b className="text-2xl tabular-nums">৳{course.priceBdt.toLocaleString(locale === "bn" ? "bn-BD" : "en-US")}</b>
@@ -60,7 +62,7 @@ export function ProWall({ locale, title, compact }: { locale: Locale; title?: st
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         {user || status === "loading" ? (
-          <Link href={href(locale, `/pricing?course=${encodeURIComponent(course?.slug ?? "hsc-ict")}`)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-5 text-sm font-semibold text-foreground">
+          <Link href={href(locale, `/pricing?course=${encodeURIComponent(course?.slug ?? kit.slug)}`)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-5 text-sm font-semibold text-foreground">
             <Sparkles className="size-4" /> {L.cta}
           </Link>
         ) : (

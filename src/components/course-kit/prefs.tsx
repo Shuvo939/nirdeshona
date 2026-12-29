@@ -6,8 +6,8 @@ import { useAccount } from "@/components/account/account-provider";
 import { DEFAULTS, MAX_MARKS, type IctPrefs, type IctSettings, type MarkTag } from "@/lib/ict/prefs";
 
 import { useCourseMe } from "./me";
+import { useKit } from "./kit-context";
 
-const KEY = "nd.ict.prefs";
 type Stored = IctPrefs & { uid: string | null };
 type Ctx = IctPrefs & {
   set: (patch: Partial<IctSettings>) => void;
@@ -20,7 +20,7 @@ const EMPTY: IctPrefs = { settings: DEFAULTS, marks: {} };
 const PrefsContext = createContext<Ctx>({ ...EMPTY, set: () => {}, mark: () => {}, unmark: () => {} });
 export const useCoursePrefs = () => useContext(PrefsContext);
 
-function readLocal(): Stored | null {
+function readLocal(KEY: string): Stored | null {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Stored | null;
     return v && typeof v === "object" ? { uid: v.uid ?? null, settings: { ...DEFAULTS, ...v.settings }, marks: v.marks ?? {} } : null;
@@ -28,7 +28,7 @@ function readLocal(): Stored | null {
     return null;
   }
 }
-function writeLocal(v: Stored) {
+function writeLocal(KEY: string, v: Stored) {
   try {
     localStorage.setItem(KEY, JSON.stringify(v));
   } catch {
@@ -37,11 +37,13 @@ function writeLocal(v: Stored) {
 }
 
 /**
- * The learner's course settings and bookmarks: this browser's copy at once, then the account's (from /api/ict/me).
+ * The learner's course settings and bookmarks: this browser's copy at once, then the account's (from the course's API).
  * What a guest set is taken into the account at the first sign-in. The look is applied as data-ict-* on <html>.
  */
 export function CoursePrefsProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAccount();
+  const kit = useKit();
+  const KEY = `${kit.store}.prefs`;
   const { me } = useCourseMe();
   const [prefs, setPrefs] = useState<IctPrefs>(EMPTY);
   const now = useRef<IctPrefs>(EMPTY);
@@ -56,22 +58,22 @@ export function CoursePrefsProvider({ children }: { children: ReactNode }) {
   const send = useCallback(() => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
-      void fetch("/api/ict/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(now.current), keepalive: true }).catch(() => null);
+      void fetch(`${kit.api}/prefs`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(now.current), keepalive: true }).catch(() => null);
     }, 700);
-  }, []);
+  }, [kit]);
 
   useEffect(() => {
-    const v = readLocal();
+    const v = readLocal(KEY);
     if (v) queueMicrotask(() => !touched.current && show({ settings: v.settings, marks: v.marks }));
-  }, [show]);
+  }, [show, KEY]);
 
   const uid = me?.user.id ?? null;
   useEffect(() => {
     if (status !== "ready") return;
     if (!user) {
       // Someone signed out here: their choices stay with their account.
-      if (readLocal()?.uid) {
-        writeLocal({ ...EMPTY, uid: null });
+      if (readLocal(KEY)?.uid) {
+        writeLocal(KEY, { ...EMPTY, uid: null });
         queueMicrotask(() => show(EMPTY));
       }
       joined.current = null;
@@ -79,7 +81,7 @@ export function CoursePrefsProvider({ children }: { children: ReactNode }) {
     }
     if (!uid || joined.current === uid) return;
     joined.current = uid;
-    const local = readLocal();
+    const local = readLocal(KEY);
     const guest = local && !local.uid ? local : null;
     const server = me?.prefs ?? null;
     const early = touched.current ? now.current : null;
@@ -87,22 +89,22 @@ export function CoursePrefsProvider({ children }: { children: ReactNode }) {
       settings: early?.settings ?? server?.settings ?? guest?.settings ?? DEFAULTS,
       marks: { ...(guest?.marks ?? {}), ...(server?.marks ?? {}), ...(early?.marks ?? {}) },
     };
-    writeLocal({ ...next, uid });
+    writeLocal(KEY, { ...next, uid });
     queueMicrotask(() => show(next));
     if (early || (guest && (Object.keys(guest.marks).length > 0 || !server))) {
       now.current = next;
       send();
     }
-  }, [status, user, uid, me, show, send]);
+  }, [status, user, uid, me, show, send, KEY]);
 
   const change = useCallback(
     (p: IctPrefs) => {
       touched.current = true;
       show(p);
-      writeLocal({ ...p, uid: joined.current });
+      writeLocal(KEY, { ...p, uid: joined.current });
       if (joined.current) send();
     },
-    [show, send],
+    [show, send, KEY],
   );
   const set = useCallback((patch: Partial<IctSettings>) => change({ ...now.current, settings: { ...now.current.settings, ...patch } }), [change]);
   const mark = useCallback(

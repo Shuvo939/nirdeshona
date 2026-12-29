@@ -17,6 +17,7 @@ export {
   MessageCircleQuestion as QaIcon,
   Megaphone as NewsIcon,
   NotebookPen as NotesIcon,
+  PenLine as PenIcon,
   Progress as ProgressIcon,
   Map as TourIcon,
   Star as ReviewIcon,

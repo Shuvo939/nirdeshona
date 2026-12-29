@@ -8,14 +8,16 @@ import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { isRight, type Answer, type Question } from "@/lib/ict/questions";
+import { readKey } from "@/lib/course-kit/kit";
 import { cn } from "@/lib/utils";
 
 import { useAutoNext } from "./blocks-client";
 import { useCourseMe } from "./me";
 import { QuestionCard } from "./question";
+import { useKit } from "./kit-context";
 
 type Saved = { answers: (Answer | null)[]; at: string };
-const LOCAL = (lesson: string) => `nd.ict.check.${lesson}`;
+const LOCAL = (lesson: string) => `${readKey(lesson)?.kit.store ?? "nd.ict"}.check.${lesson}`;
 function readLocal(lesson: string, n: number): Saved | null {
   try {
     const v = JSON.parse(localStorage.getItem(LOCAL(lesson)) ?? "null") as Saved | null;
@@ -38,6 +40,7 @@ function writeLocal(lesson: string, v: Saved | null) {
  */
 export function KnowledgeCheck({ checks, lesson, L, locale, bare }: { checks: Question[]; lesson?: string; L: IctLabels; locale: string; /** Inside a card that already has the title (LessonTests). */ bare?: boolean }) {
   const num = (n: number) => formatNumber(n, locale as Locale);
+  const kit = useKit();
   const { me, record, loading } = useCourseMe();
   const { status, user } = useAccount();
   const Q = L.qs;
@@ -213,7 +216,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale, bare }: { checks: Qu
         </div>
       )}
       {status === "ready" && !user && lesson && (
-        <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict`)}`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline">
+        <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}${kit.path}`)}`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline">
           <LogIn className="size-4" /> {L.loginToSave}
         </Link>
       )}

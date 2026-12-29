@@ -1,9 +1,11 @@
-import { IctCourseHeader, IctSide, ictOutline } from "@/components/course-kit/course-shell";
+import { CourseHeader, CourseSideBar } from "@/components/course-kit/course-shell";
 import { VisitMark } from "@/components/feed/visit-mark";
+import { KitProvider } from "@/components/course-kit/kit-context";
 import { CourseMeProvider } from "@/components/course-kit/me";
 import { CoursePrefsProvider } from "@/components/course-kit/prefs";
 import { SideShell } from "@/components/ui/side-shell";
-import { getDict } from "@/lib/i18n/dict";
+import { outlineOf } from "@/lib/course-kit/content";
+import { ICT } from "@/lib/ict/kit";
 import { isLocale } from "@/lib/i18n/config";
 
 /**
@@ -14,16 +16,18 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
   return (
-    <CourseMeProvider outline={ictOutline()}>
+    <KitProvider id="ict">
+    <CourseMeProvider outline={outlineOf(ICT)}>
       <CoursePrefsProvider>
       <VisitMark topics={["sub:ict", "lvl:hsc"]} />
-      <IctCourseHeader locale={locale} />
-      <SideShell sidebar={<IctSide locale={locale} />} label={getDict(locale).ict.shell.contentsTitle}>
+      <CourseHeader course={ICT} locale={locale} />
+      <SideShell sidebar={<CourseSideBar course={ICT} locale={locale} />} label={ICT.labels(locale).shell.contentsTitle}>
         <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0 [&>*]:w-full">
           {children}
         </main>
       </SideShell>
       </CoursePrefsProvider>
     </CourseMeProvider>
+    </KitProvider>
   );
 }

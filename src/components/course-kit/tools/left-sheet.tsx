@@ -8,11 +8,13 @@ import { Overlay } from "@/components/ui/sheet";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
+import { useKit } from "../kit-context";
 
 /** Everything the learner skipped, by chapter: lessons jumped over, parts of finished lessons and chapter checks, each a link to the exact place. */
 export default function LeftSheet({ locale, T, close, onClose }: { locale: Locale; T: IctLabels["left"]; close: string; onClose: () => void }) {
+  const kit = useKit();
   const { groups, count } = useLeft();
-  const base = `/${locale}/ict`;
+  const base = `/${locale}${kit.path}`;
   const chip = "inline-flex h-9 items-center gap-0.5 rounded-full bg-muted pl-3.5 pr-2 text-[13px] font-semibold transition hover:bg-muted/70 active:scale-95";
   return (
     <Overlay open onClose={onClose} side="full" title={T.title} closeLabel={close} bodyClassName="course-ui bg-[var(--canvas)]">

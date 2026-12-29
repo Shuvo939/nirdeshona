@@ -2,7 +2,7 @@ import { CHAPTERS, lessonKey, rowKey } from "./content";
 
 /*
  * HSC ICT as rows of the course system: the course, one module per chapter, one lesson per lesson.
- * The content seed (scripts/content/ict-course.ts) keeps the database in step with this on every
+ * The content seed (scripts/content/kit-courses.ts) keeps the database in step with this on every
  * deploy, so enrolment, progress, reviews and certificates work exactly as for any other course.
  */
 

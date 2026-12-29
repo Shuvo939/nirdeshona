@@ -11,6 +11,7 @@ import { openTool } from "./course-tools";
 import { useCourseMe } from "./me";
 import { useCourseTalk } from "./talk";
 import { openSathi } from "@/components/help/open-sathi";
+import { useKit } from "./kit-context";
 
 /**
  * Previous / next for a lesson: plain buttons under the lesson on computers; on phones a bar fixed
@@ -18,14 +19,15 @@ import { openSathi } from "@/components/help/open-sathi";
  * a chapter's lessons, its check, then the next chapter's lessons.
  */
 export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None on a chapter's page and check. */ lesson?: string; /** Only the phones' bar, no buttons on computers. */ phoneOnly?: boolean; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string; search: string } }) {
+  const kit = useKit();
   const { me } = useCourseMe();
   const enrolled = !!me?.enrolled;
   const talk = useCourseTalk();
   // The course page's "continue" opens the last lesson the learner looked at.
   useEffect(() => {
     if (!enrolled || !lesson) return;
-    void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
-  }, [enrolled, lesson]);
+    void fetch(`${kit.api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
+  }, [enrolled, lesson, kit]);
   // The middle three look like the course's tab bar: icon over its name, and the whole cell shaded while pressed.
   const cell = "group flex h-[calc(3.75rem+env(safe-area-inset-bottom))] min-w-0 flex-1 items-center justify-center pb-[env(safe-area-inset-bottom)] transition active:bg-muted";
   const pill = "flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold text-muted-foreground group-active:font-bold group-active:text-foreground";

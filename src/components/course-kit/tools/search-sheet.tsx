@@ -9,11 +9,13 @@ import { Overlay } from "@/components/ui/sheet";
 import { formatNumber } from "@/lib/i18n/config";
 
 import { termMatches, useStudySheet, type ToolProps } from "./shared";
+import { useKit } from "../kit-context";
 
 type Hit = { id: string; kind: "lesson" | "lab" | "challenge"; chapter: number; title: string; head: string | null; path: string };
 
 /** Search the whole course: a term's definition right away, then lessons, labs and challenges. */
 export default function SearchSheet({ locale, T, close, onClose }: ToolProps) {
+  const kit = useKit();
   const [q, setQ] = useState("");
   const [res, setRes] = useState<{ q: string; hits: Hit[] } | null>(null);
   const sheet = useStudySheet();
@@ -22,7 +24,7 @@ export default function SearchSheet({ locale, T, close, onClose }: ToolProps) {
     if (query.length < 2) return;
     const stop = new AbortController();
     const t = window.setTimeout(() => {
-      void fetch(`/api/ict/find?lang=${locale}&q=${encodeURIComponent(query)}`, { signal: stop.signal })
+      void fetch(`${kit.api}/find?lang=${locale}&q=${encodeURIComponent(query)}`, { signal: stop.signal })
         .then((r) => (r.ok ? r.json() : { hits: [] }))
         .then((j: { hits: Hit[] }) => setRes({ q: query, hits: j.hits }))
         .catch(() => null);
@@ -31,7 +33,7 @@ export default function SearchSheet({ locale, T, close, onClose }: ToolProps) {
       window.clearTimeout(t);
       stop.abort();
     };
-  }, [query, locale]);
+  }, [query, locale, kit]);
   const typing = query.length >= 2;
   const hits = typing ? (res?.hits ?? []) : [];
   const terms = typing && sheet ? termMatches(sheet.terms, query).slice(0, 4) : [];

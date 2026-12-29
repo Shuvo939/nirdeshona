@@ -23,3 +23,4 @@ export * from "./roles";
 export * from "./feed";
 export * from "./ict";
 export * from "./registry";
+export * from "./course-kit";

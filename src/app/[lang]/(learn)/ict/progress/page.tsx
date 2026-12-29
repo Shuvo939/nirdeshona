@@ -1,4 +1,4 @@
-import { IctColumns } from "@/components/course-kit/course-right";
+import { CourseColumns } from "@/components/course-kit/course-right";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -9,6 +9,7 @@ import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
+import { ICT } from "@/lib/ict/kit";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -25,5 +26,5 @@ export default async function IctProgressPage({ params }: PageProps<"/[lang]/ict
   if (!enrollment) redirect(href(locale, `/courses/${ICT_COURSE_SLUG}`));
   const t = getDict(locale);
   const L = t.ict;
-  return <IctColumns locale={locale}><ProgressView locale={locale} userId={user.id} course={row.course} enrollment={enrollment} crumbs={[{ label: L.title, href: href(locale, "/ict") }, { label: t.courses.myProgress }]} /></IctColumns>;
+  return <CourseColumns course={ICT} locale={locale}><ProgressView locale={locale} userId={user.id} course={row.course} enrollment={enrollment} crumbs={[{ label: L.title, href: href(locale, "/ict") }, { label: t.courses.myProgress }]} /></CourseColumns>;
 }

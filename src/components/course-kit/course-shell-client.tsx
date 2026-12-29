@@ -22,11 +22,13 @@ import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { Overlay } from "@/components/ui/sheet";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
-import type { LessonPart } from "@/lib/ict/left";
+import type { Outline } from "@/lib/course-kit/content";
+import { insideKit, KIT_ROOTS } from "@/lib/course-kit/kit";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
+import { useKit } from "./kit-context";
 
-export type Outline = { n: number; slug: string; title: string; lessons: { slug: string; title: string; minutes: number; key: string; parts: LessonPart[] }[] }[];
+export type { Outline };
 type NavItem = { href: string; label: string; exact?: boolean };
 
 export const CONTENTS_EVENT = "nd:ict-contents";
@@ -70,6 +72,7 @@ type ContentsProps = { outline: Outline; locale: Locale; labels: IctLabels["shel
 
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. In the drawer, and (`side`) in the sidebar of computers. */
 function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, side, onPick = () => {} }: ContentsProps & { side?: boolean; onPick?: () => void }) {
+  const kit = useKit();
   const [q, setQ] = useState("");
   const path = usePathname();
   const { me, lessonLocked } = useCourseMe();
@@ -77,9 +80,9 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
   const skipped = useLeft();
   const leftOf = useMemo(() => new Map(skipped.groups.flatMap((g) => g.items.map((x) => [x.key, x] as const))), [skipped]);
   const done = useMemo(() => new Set(Object.entries(me?.lessons ?? {}).filter(([, l]) => l.done).map(([k]) => k)), [me]);
-  const current = outline.flatMap((c) => c.lessons.map((l) => ({ c, l }))).find(({ c, l }) => path.endsWith(`/ict/${c.slug}/${l.slug}`));
+  const current = outline.flatMap((c) => c.lessons.map((l) => ({ c, l }))).find(({ c, l }) => path === `${base}/${c.slug}/${l.slug}`);
   // The chapter on screen: one of its lessons, its own page or its check.
-  const here = outline.find((c) => path.endsWith(`/ict/${c.slug}`) || path.includes(`/ict/${c.slug}/`))?.n ?? null;
+  const here = outline.find((c) => path === `${base}/${c.slug}` || path.startsWith(`${base}/${c.slug}/`))?.n ?? null;
   // Long lists: only the chapter being read starts open (the first one elsewhere); the others are one tap away.
   const [picked, setPicked] = useState<Record<number, boolean>>({});
   const query = q.trim().toLowerCase();
@@ -133,7 +136,7 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
               </button>
               {!isShut && (
                 <ul className="pb-2">
-                  {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-5 shrink-0" />} label={C.page} on={path.endsWith(`/ict/${c.slug}`)} onOpen={onPick} />}
+                  {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-5 shrink-0" />} label={C.page} on={path === `${base}/${c.slug}`} onOpen={onPick} />}
                   {c.lessons.map((l, i) => {
                     const on = current?.l.key === l.key;
                     const isDone = done.has(l.key);
@@ -163,9 +166,9 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
                   {!query && (
                     <ChapterRow
                       href={`${base}/${c.slug}/${CHECK_SLUG}`}
-                      icon={<CircleCheck className={cn("size-5 shrink-0", done.has(checkKey(c.n)) && "text-success")} />}
+                      icon={<CircleCheck className={cn("size-5 shrink-0", done.has(checkKey(c.n, kit.unit)) && "text-success")} />}
                       label={C.check.replace("{n}", formatNumber(c.n, locale))}
-                      on={path.endsWith(`/ict/${c.slug}/${CHECK_SLUG}`)}
+                      on={path === `${base}/${c.slug}/${CHECK_SLUG}`}
                       onOpen={onPick}
                     />
                   )}
@@ -204,9 +207,10 @@ export function CourseContents({ title, ...list }: ContentsProps & { title: stri
 /** Computers: the left sidebar of every course page. The course's sections as tiles, then its chapters and lessons. */
 export function CourseSide({ items, icons, ...list }: ContentsProps & { items: NavItem[]; icons: ReactNode[] }) {
   const path = usePathname();
+  const title = list.labels.contentsTitle;
   return (
     <>
-      <nav className="grid shrink-0 grid-cols-3 gap-1" aria-label="HSC ICT">
+      <nav className="grid shrink-0 grid-cols-3 gap-1" aria-label={title}>
         {items.map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
@@ -222,19 +226,20 @@ export function CourseSide({ items, icons, ...list }: ContentsProps & { items: N
   );
 }
 
-const TOOL_ROOTS = ["lab", "code", "challenges", "tests"];
+const TOOL_ROOTS = KIT_ROOTS;
 /** A chapter's page, its lessons and its check have the lesson bar at the bottom (LessonBar), not the tab bar. */
-const hasLessonBar = (seg: string[]) => (seg.length === 1 || seg.length === 2) && !TOOL_ROOTS.includes(seg[0]) && seg[0] !== "progress";
+const hasLessonBar = (seg: string[]) => (seg.length === 1 || seg.length === 2) && !TOOL_ROOTS.includes(seg[0]);
 
 /** Phones: the course's own bottom bar (home, labs, playground, challenges, search, more); chapters and lessons show their own bar instead. */
-export function CourseTabBar({ items, icons, search, more }: { items: NavItem[]; icons: ReactNode[]; search: { label: string; icon: ReactNode }; more: { label: string; icon: ReactNode } }) {
+export function CourseTabBar({ label, items, icons, search, more }: { /** The course's name. */ label: string; items: NavItem[]; icons: ReactNode[]; search: { label: string; icon: ReactNode }; more: { label: string; icon: ReactNode } }) {
+  const kit = useKit();
   const path = usePathname();
   const { course } = useCourseMe();
   const newsDot = useNewsDot(course?.id, course?.newsAt);
-  const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
+  const rest = insideKit(kit, path) ?? [];
   if (hasLessonBar(rest)) return null;
   return (
-    <nav data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
+    <nav data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md sm:hidden print:hidden" aria-label={label}>
       <ul className="grid grid-cols-6">
         {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
@@ -292,6 +297,7 @@ export type MoreItem = { href?: string; event?: "contents" | "tutor" | "chat" | 
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base, locale }: { locale: Locale; items: MoreItem[]; title: string; close: string; base: string }) {
+  const kit = useKit();
   const [open, setOpen] = useState(false);
   const { me, course } = useCourseMe();
   const talk = useCourseTalk();
@@ -306,9 +312,9 @@ export function CourseMore({ items, title, close, base, locale }: { locale: Loca
   }, []);
   const path = usePathname();
   // Chapters and lessons have their own bottom bar.
-  const seg = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
+  const seg = insideKit(kit, path) ?? [];
   const onLessonPage = hasLessonBar(seg);
-  const resolve = (h: string) => h.replace("{course}", course?.slug ?? "hsc-ict").replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
+  const resolve = (h: string) => h.replace("{course}", course?.slug ?? kit.slug).replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
   return (
     <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
       <ul className="grid grid-cols-4 gap-1.5 p-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -372,8 +378,9 @@ export function MoreButton({ label, className, children }: { label: string; clas
 
 /** Computers: the Q&A popup, on every course page (phones: the lesson's bottom bar and the "more" sheet). */
 export function QaHeaderButton({ label }: { label: string }) {
+  const kit = useKit();
   const path = usePathname();
-  const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
+  const rest = insideKit(kit, path) ?? [];
   const talk = useCourseTalk();
   if (talk.old && !(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
