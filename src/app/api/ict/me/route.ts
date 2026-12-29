@@ -9,6 +9,8 @@ import { json } from "@/lib/http";
  */
 export async function GET() {
   const [user, course] = await Promise.all([getSessionUser(), ictCourse().catch(() => null)]);
+  // Without the course's facts nothing can be said about what is open: the page keeps what it has.
+  if (!course) return json({ error: "unavailable" }, 503);
   const pub = publicCourse(course);
   // A broken check is not "signed out": the page keeps what it has instead of asking a member to log in.
   if (!user && (await sessionCheckFailed())) return json({ error: "unavailable" }, 503);
@@ -17,7 +19,9 @@ export async function GET() {
     res.headers.set("cache-control", "private, no-store");
     return res;
   }
-  const [summary, tier, place] = await Promise.all([ictSummary(user.id), ictTier(user.id, course), ictEnrolment(user.id, course)]);
+  const [summary, tier, place] = await Promise.all([ictSummary(user.id), ictTier(user.id, course).catch(() => (course.access === "free" ? "free" : null)), ictEnrolment(user.id, course)]);
+  // Bought or not isn't known: not "free".
+  if (!tier) return json({ error: "unavailable" }, 503);
   const res = json({ user: { id: user.id, name: user.name }, course: pub, tier, ...place, ...summary });
   res.headers.set("cache-control", "private, no-store");
   return res;

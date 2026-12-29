@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { ToolGate } from "@/components/course-kit/pro-gate";
+import { ToolGate } from "@/components/course-kit/tool-gate";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { Segments } from "@/components/course-kit/segments";
 import { StartTest } from "@/components/course-kit/start-test";
@@ -44,7 +44,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
     <CourseColumns course={ICT} locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} crumbs={[{ label: L.title, href: href(lang, "/ict") }, { label: T.title }]} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
-        <ToolGate tool="tests" locale={lang}>
+        <ToolGate course={ICT} tool="tests" locale={lang}>
           <Segments
             label={T.title}
             items={[

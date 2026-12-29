@@ -1,4 +1,5 @@
-import { ToolGate } from "@/components/course-kit/pro-gate";
+import { ToolGate } from "@/components/course-kit/tool-gate";
+import { ICT } from "@/lib/ict/kit";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -31,7 +32,7 @@ export default async function ChallengePage({ params }: PageProps<"/[lang]/ict/c
         <IctMarkdown className="prose-nd mt-2 max-w-none">{c.md}</IctMarkdown>
       </PageHero>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-2">
-        <ToolGate tool="challenges" locale={lang}>
+        <ToolGate course={ICT} tool="challenges" locale={lang}>
           <ChallengeRunner c={c} L={L} locale={lang} />
         </ToolGate>
       </div>

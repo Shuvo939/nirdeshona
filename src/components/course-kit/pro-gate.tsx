@@ -1,41 +1,60 @@
 "use client";
 
 import { Lock, Sparkles } from "@/components/icons";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { loadProLesson } from "@/app/actions/ict-lesson";
 import { useAccount } from "@/components/account/account-provider";
 import { useKit } from "@/components/course-kit/kit-context";
 import { useCourseMe } from "@/components/course-kit/me";
 import Link from "@/components/ui/link";
+import type { ProTool } from "@/lib/courses/access-rules";
 import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO, proText } from "@/lib/i18n/ict-pro";
 import { href } from "@/lib/utils";
 
 /** A Pro lesson: the start is shown to everyone; a Pro learner gets the rest from the server. */
 export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Locale; teaser: ReactNode }) {
-  const { me, loading } = useCourseMe();
+  const { me, loading, failed, refresh } = useCourseMe();
+  const { user } = useAccount();
   const [body, setBody] = useState<ReactNode>(null);
-  const [asked, setAsked] = useState(false);
+  const [state, setState] = useState<"no" | "asked" | "later" | "closed">("no");
   const pro = me?.tier === "pro";
-  useEffect(() => {
-    if (!pro || asked) return;
-    queueMicrotask(() => setAsked(true));
+  const ask = useCallback(() => {
+    setState("asked");
     loadProLesson(locale, lesson)
-      .then((r) => setBody(r))
-      .catch(() => setBody(null));
-  }, [pro, asked, locale, lesson]);
+      .then((r) => (r === "later" ? setState("later") : r ? setBody(r) : setState("closed")))
+      .catch(() => setState("later"));
+  }, [locale, lesson]);
+  useEffect(() => {
+    if (pro && state === "no") queueMicrotask(ask);
+  }, [pro, state, ask]);
   const L = ICT_PRO[locale];
   if (body) return <>{body}</>;
   return (
     <>
       {teaser}
-      {pro || loading ? (
+      {(pro && state === "later") || (!me && !loading && failed && user) ? (
+        <TryLater locale={locale} onRetry={pro ? ask : () => void refresh()} />
+      ) : (pro && state !== "closed") || loading ? (
         <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{L.loading}</p>
       ) : (
         <ProWall locale={locale} title={L.lessonTitle} />
       )}
     </>
+  );
+}
+
+/** It isn't known just now whether this may be opened: not opened, and nobody is told to buy. */
+function TryLater({ locale, onRetry }: { locale: Locale; onRetry: () => void }) {
+  const L = ICT_PRO[locale];
+  return (
+    <section role="status" className="rounded-3xl bg-card p-6 text-center shadow-soft">
+      <p className="text-[15px]">{L.later}</p>
+      <button type="button" onClick={onRetry} className="mt-3 inline-flex h-10 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background">
+        {L.retry}
+      </button>
+    </section>
   );
 }
 
@@ -78,9 +97,10 @@ export function ProWall({ locale, title, compact }: { locale: Locale; title?: st
   );
 }
 
-/** A Pro tool of the course (labs, challenges, playground, tests, tutor): locked for free learners when staff make it Pro. */
-export function ToolGate({ tool, locale, children }: { tool: "labs" | "challenges" | "playground" | "tests" | "tutor"; locale: Locale; children: ReactNode }) {
-  const { toolLocked } = useCourseMe();
-  if (!toolLocked(tool)) return <>{children}</>;
-  return <ProWall locale={locale} />;
+/** The browser's half of ToolGate (tool-gate.tsx). `pro`: Pro for free learners, as the page was made; the learner's own answer comes from /me. */
+export function ToolDoor({ tool, pro, locale, children }: { tool: ProTool; pro: boolean; locale: Locale; children: ReactNode }) {
+  const { course, failed, refresh, toolLocked } = useCourseMe();
+  if (course ? !toolLocked(tool) : !pro) return <>{children}</>;
+  if (course) return <ProWall locale={locale} />;
+  return failed ? <TryLater locale={locale} onRetry={() => void refresh()} /> : <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-soft">{ICT_PRO[locale].loadingTool}</p>;
 }

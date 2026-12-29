@@ -10,7 +10,7 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 | 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | in work |
 | 1b | Manifest entries once (`manifest-size`, #492) | merged only if staging passes every page, sign-in, exams and admin; the gain is 2 MB, so the smallest doubt drops it | waits for staging, after PR 2 |
 | 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | in work |
-| 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | |
+| 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | in work |
 | 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
 | 5 | Lessons out of the code (english-2nd, then ICT; before PR 4) | no lesson text in the bundle (shown); a new course or lesson adds at most 0.2 MB to handler.mjs (a new lab's own code is counted apart); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | after the report on PR 2 and 3, on Shuvo's yes |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
@@ -73,9 +73,21 @@ does not bring it under 20 MB by itself either.
 |---|---|---|---|
 | starter content | about 1,500 (estimate of the command) | 809 | 3 |
 
-An empty database (a staging copy, a new machine), `db:seed -- demo content`: 6,036 queries before, now under 200. Question packs alone were 4,431: every question,
+An empty database (a staging copy, a new machine), `db:seed -- demo content`: 6,036 queries before, 230 now; at 230 ms a round trip (GitHub to our Neon) that is 1 min 57 s. Question packs alone were 4,431: every question,
 option, key and rubric was its own statement. Ids are made beforehand now and rows go in by the hundred, all packs in one transaction (one by one if that fails, so a
 broken pack still stops only itself). Compared row by row without ids and times: questions, exams, syllabus, posts, quotes, authors, courses and structure are the same.
+
+## PR 3: how it works
+
+- `lib/course-kit/access.ts` answers "open", "pro" or "unknown" (`kitLessonVerdict`, `kitToolVerdict`; for one learner `kitLessonFor`, `kitToolFor`). Unknown = the
+  course's row, a lesson's row or the learner's plan could not be read. A course known to be free is always open, whatever else is missing, and the plan isn't even asked.
+- A page (lesson, lab, challenge, playground, tests) throws on unknown, so the copy made before stays in the cache. An address that has no copy yet shows the error page.
+- An API answers 503 `unavailable` (`closedBy`), Pro 402. `/me` answers 503 too, so the browser keeps what it knew. The Pro lesson's body: "try again in a moment" with a button.
+- Tools (`ToolGate`): the page itself knows whether the tool is Pro. Free: open even when `/me` fails. Pro: shut until `/me` has said yes.
+- Disha: a lesson that may be Pro is read as closed; the tutor says it can't answer now.
+- A grant or plan that can't be read used to count as "free", so a paying learner was asked to buy again. Now it is "try again" (`courseTier` throws).
+- Not in this PR: a Pro tool's page still carries the tool's own code and texts in its HTML, as before; that ends with PR 5.
+- Way back: revert the PR; no database change.
 
 ## The command
 

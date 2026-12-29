@@ -1,4 +1,5 @@
-import { ToolGate } from "@/components/course-kit/pro-gate";
+import { ToolGate } from "@/components/course-kit/tool-gate";
+import { ICT } from "@/lib/ict/kit";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -25,7 +26,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/ict/cod
     <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-4">
       <Crumbs items={[{ label: L.title, href: href(lang, "/ict") }, { label: L.playground, href: href(lang, "/ict/code") }, { label: p.title }]} className="mb-3 max-sm:hidden" />
       <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
-        <ToolGate tool="playground" locale={lang}>
+        <ToolGate course={ICT} tool="playground" locale={lang}>
           <Workspace locale={lang} L={L} project={{ id: p.id, title: p.title, kind: p.kind as CodeLang, files: p.files }} />
         </ToolGate>
       </div>

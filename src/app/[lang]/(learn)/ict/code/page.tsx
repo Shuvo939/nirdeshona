@@ -1,4 +1,5 @@
-import { ToolGate } from "@/components/course-kit/pro-gate";
+import { ToolGate } from "@/components/course-kit/tool-gate";
+import { ICT } from "@/lib/ict/kit";
 import type { Metadata } from "next";
 import { Code2 } from "@/components/icons";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">
     <>
       <PageHero compact className="max-sm:mt-0" title={L.playground} text={L.playgroundText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: href(lang, "/ict") }, { label: L.playground }]} aside={<IconArt><Code2 className="size-[38%]" /></IconArt>} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2">
-        <ToolGate tool="playground" locale={lang}>
+        <ToolGate course={ICT} tool="playground" locale={lang}>
           <ProjectsHome locale={lang} L={L} />
         </ToolGate>
       </div>

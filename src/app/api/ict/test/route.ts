@@ -7,7 +7,8 @@ import { createCustomQuiz } from "@/lib/exam/custom";
 import { startAttempt } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 import { ictBank, ictPapers } from "@/lib/ict/bank";
-import { ictToolLocked } from "@/lib/ict/course";
+import { ictToolFor } from "@/lib/ict/course";
+import { closedBy } from "@/lib/course-kit/api";
 import { ICT_TESTS, isIctTestKind } from "@/lib/ict/tests";
 
 const Body = z.union([
@@ -24,7 +25,8 @@ export async function POST(req: Request) {
   if (await rateLimited("strict", `ict-test:${user.id}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
-  if (await ictToolLocked(user.id, "tests")) return json({ error: "pro" }, 402);
+  const closed = closedBy(await ictToolFor(user.id, "tests"));
+  if (closed) return closed;
   if ("paper" in p.data) {
     const { paper } = p.data;
     if (!(await ictPapers()).some((x) => x.id === paper)) return json({ error: "invalid" }, 400);

@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { kitCourse, kitLessonOpen, kitTier, kitTouchLesson } from "@/lib/course-kit/access";
-import { kitOfRoute } from "@/lib/course-kit/api";
+import { kitLessonFor, kitTouchLesson } from "@/lib/course-kit/access";
+import { closedBy, kitOfRoute } from "@/lib/course-kit/api";
 import { bumpKit, recordKitLesson, recordKitPart } from "@/lib/course-kit/store";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
@@ -35,8 +35,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/course/[kit]/pr
     await bumpKit(c, user.id, p.data.activity);
     return json({ ok: true });
   }
-  const course = await kitCourse(c).catch(() => null);
-  if (!kitLessonOpen(course, p.data.lesson, await kitTier(user.id, course))) return json({ error: "pro" }, 402);
+  const closed = closedBy(await kitLessonFor(c, user.id, p.data.lesson));
+  if (closed) return closed;
   if ("part" in p.data) return (await recordKitPart(c, user.id, p.data.lesson, p.data.part)) ? json({ ok: true }) : json({ error: "not_found" }, 404);
   const r = await recordKitLesson(c, user.id, p.data.lesson, p.data);
   return r ? json({ ok: true, course: r.course }) : json({ error: "not_found" }, 404);
