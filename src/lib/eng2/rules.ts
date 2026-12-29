@@ -63,5 +63,24 @@ export const PHRASE_RULES = {
   it: { name: "it", why: "সময়, দূরত্ব, আবহাওয়া, আগে বলা জিনিস, বা it is … to / that গঠন।", lesson: "there-and-it" },
 } as const satisfies Record<string, Rule>;
 
+/** Completing sentences (question 4): what the first half asks of the rest. */
+export const COMPLETE_RULES = {
+  ifone: { name: "If, unless: বাস্তব শর্ত", why: "If বা unless-এর অংশে present, আসল বাক্যে will, can বা may + base form।", lesson: "three-ifs" },
+  iftwo: { name: "If + past: কল্পনা", why: "এখনকার অবাস্তব কথা: if-এর অংশে past বা were, অন্য অংশে would + base form।", lesson: "three-ifs" },
+  ifthree: { name: "If + had: যা আর হবে না", why: "অতীতের হারানো সুযোগ: if-এর অংশে had + V3, অন্য অংশে would have + V3।", lesson: "three-ifs" },
+  unreal: { name: "It is time, wish, as if", why: "যা এখনো হয়নি বা সত্যি নয়, তাই verb এক ধাপ অতীতে: past form বা were; আগের ঘটনা হলে had + V3।", lesson: "time-wish-as-if" },
+  sooner: { name: "No sooner … than, as soon as", why: "দুটি কাজ পরপর। No sooner had … than বা Hardly had … when-এর পরে simple past।", lesson: "two-actions" },
+  time: { name: "when, while, before, since, until", why: "দুই কাজের সময় মেলাও: past-এর সাথে past, before-এর পরে V-ing বা পুরো clause।", lesson: "two-actions" },
+  purpose: { name: "so that, to: উদ্দেশ্য", why: "কেন কাজটি করা: so that + subject + can / could / may / might, বা to + base form।", lesson: "purpose-and-lest" },
+  lest: { name: "lest", why: "পাছে এমন না হয়: lest + subject + should + base form। lest নিজেই না-বোধক, তাই not বসে না।", lesson: "purpose-and-lest" },
+  result: { name: "so … that: ফল", why: "এত বেশি যে এই ফল হলো: that-এর পরে পুরো clause, একই সময়ের tense-এ।", lesson: "so-that-too-to" },
+  tooto: { name: "too … to", why: "এত বেশি যে করা যায় না: too + adjective + to + base form। not লাগে না।", lesson: "so-that-too-to" },
+  reason: { name: "because, as, because of", why: "because বা as-এর পরে subject + verb, because of-এর পরে noun বা V-ing।", lesson: "reason-and-contrast" },
+  contrast: { name: "though, in spite of", why: "though-এর বাক্যে উল্টো ফল আসে, but বসে না। in spite of-এর পরে noun বা V-ing।", lesson: "reason-and-contrast" },
+  relative: { name: "who, which, that, where", why: "আগের noun-টির পরিচয় দেওয়া: who, which, that-এর পরেই verb, where-এর পরে subject + verb।", lesson: "who-what-where" },
+  noun: { name: "what, how, that-এর clause", why: "verb-এর পরে what, how, where বা that এলে সোজা ক্রমে subject + verb, বা how / what + to + base form।", lesson: "who-what-where" },
+  phrase: { name: "by, without + V-ing", why: "preposition-এর পরে পুরো বাক্য বসে না। noun বা V-ing বসে।", lesson: "clause-or-phrase" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES };

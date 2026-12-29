@@ -2,14 +2,14 @@ import { normText } from "@/lib/ict/questions";
 
 /*
  * Practice sets of the English course as text: a passage with its gaps written in place,
- * {cue|answer|also right#rule@signal}; no cue where the paper gives none ({|the#unique@sun}). The signal is the word in the passage that gives the answer away.
+ * {cue|answer|also right#rule@signal} (signal~frame where the answer is the learner's own, ./complete.ts); no cue where the paper gives none ({|the#unique@sun}). The signal is the word in the passage that gives the answer away.
  */
-export type Gap = { cue: string; answers: string[]; rule: string; signal: string };
+export type Gap = { cue: string; answers: string[]; rule: string; signal: string; /** Open answers (completing sentences): the frames that would do, "past,to"; the answers are samples then. */ frame?: string };
 export type SetSource = { id: string; title: string; level: 1 | 2 | 3; text: string };
 /** What the browser gets: the text around the gaps and the cues, never the answers. */
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
 /** One gap of a marked set. */
-export type Marked = { given: string; right: boolean; answers: string[]; rule: string; signal: string };
+export type Marked = { given: string; right: boolean; /** An open answer with a word we cannot judge: not counted, said openly. */ unsure?: boolean; answers: string[]; rule: string; signal: string };
 
 const GAP = /\{([^}]+)\}/g;
 
@@ -23,7 +23,8 @@ export function parseSet(text: string): { pieces: string[]; gaps: Gap[] } {
     const [, body, rule, signal] = m[1].match(/^([^#]+)#([a-z]+)@(.+)$/) ?? [];
     if (!body) throw new Error(`bad gap: ${m[0]}`);
     const [cue, ...answers] = body.split("|");
-    gaps.push({ cue, answers, rule, signal });
+    const [clue, frame] = signal.split("~");
+    gaps.push({ cue, answers, rule, signal: clue, ...(frame ? { frame } : {}) });
   }
   pieces.push(text.slice(at));
   return { pieces, gaps };
@@ -38,9 +39,14 @@ const SHORT: [RegExp, string][] = [[/\bcan't\b/g, "cannot"], [/\bwon't\b/g, "wil
 /** Short and full forms are the same answer: "doesn't go" = "does not go". */
 export const normEnglish = (s: string) => SHORT.reduce((t, [a, b]) => t.replace(a, b), normText(s.replace(/[‘’`]/g, "'"))).replace(/\s+/g, " ").trim();
 
-export function markSet(s: SetSource, given: string[]): Marked[] {
+/** `judge` decides open answers by their frame (./complete.ts); the others must be one of the answers. */
+export function markSet(s: SetSource, given: string[], judge?: (frame: string, answer: string) => "ok" | "no" | "unsure"): Marked[] {
   return parseSet(s.text).gaps.map((g, i) => {
     const a = (given[i] ?? "").slice(0, 80);
+    if (g.frame && judge) {
+      const v = g.answers.some((x) => normEnglish(x) === normEnglish(a)) ? "ok" : judge(g.frame, a);
+      return { given: a, right: v === "ok", unsure: v === "unsure", answers: g.answers, rule: g.rule, signal: g.signal };
+    }
     return { given: a, right: a.trim() !== "" && g.answers.some((x) => normEnglish(x) === normEnglish(a)), answers: g.answers, rule: g.rule, signal: g.signal };
   });
 }

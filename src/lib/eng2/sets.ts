@@ -2,7 +2,9 @@ import "server-only";
 
 import { formatNumber } from "@/lib/i18n/config";
 
+import { frame, type Shape } from "./complete";
 import { ARTICLE_SETS } from "./content/article-sets";
+import { COMPLETE_SETS } from "./content/complete-sets";
 import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { VERB_SETS } from "./content/verb-sets";
@@ -14,11 +16,12 @@ import { formName } from "./verbs";
  * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
  * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
  */
-type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; sets: SetSource[] };
+type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; sets: SetSource[] };
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
   { id: "phrases", module: 3, name: "Special uses", each: 0.5, box: true, sets: PHRASE_SETS },
+  { id: "complete", module: 4, name: "Completing sentences", each: 0.5, open: true, sets: COMPLETE_SETS },
   { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
 ];
 
@@ -47,7 +50,7 @@ export function markOf(slug: string, given: string[]) {
   const f = findSet(slug);
   if (!f) return null;
   const verbs = f.item.id === "verbs";
-  const gaps = markSet(f.set, given).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
+  const gaps = markSet(f.set, given, (x, a) => frame(x.split(",") as Shape[], a)).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
   const right = gaps.filter((g) => g.right).length;
   return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each };
 }

@@ -15,8 +15,10 @@ import { cn } from "@/lib/utils";
 
 const T = {
   bn: {
-    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।" } as Record<string, string>,
+    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।" } as Record<string, string>,
     box: "বাক্স",
+    sample: "নমুনা",
+    unsure: "এর একটি শব্দ আমরা চিনি না, তাই নম্বর ধরা হয়নি। নমুনার সাথে নিজে মিলিয়ে দেখো।",
     gap: "ফাঁক {n}",
     pick: "বেছে নাও",
     filled: "{n}/{t} লেখা হয়েছে",
@@ -43,8 +45,10 @@ const T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself." } as Record<string, string>,
+    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself." } as Record<string, string>,
     box: "Box",
+    sample: "Samples",
+    unsure: "It has a word we do not know, so it was not counted. Compare it with the samples yourself.",
     gap: "Gap {n}",
     pick: "Choose",
     filled: "{n}/{t} filled in",
@@ -76,7 +80,7 @@ const T = {
  * One full set, written into the passage itself like an exam script. It is marked on the server
  * (/api/course/eng2/sets); every gap then shows its rule, its signal word and the lesson to go back to.
  */
-export function SetRunner({ set, item, choices: fixed, box, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
+export function SetRunner({ set, item, choices: fixed, box, open, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; /** Answers in the learner's own words: samples instead of one right answer. */ open?: boolean; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
   const t = T[locale];
   const { user, status } = useAccount();
   const { refresh } = useCourseMe();
@@ -182,15 +186,15 @@ export function SetRunner({ set, item, choices: fixed, box, base, lessons, next,
             })}
           </ul>
         )}
-        <p lang="en" className={cn("text-[17px] leading-[2.6]", box && "whitespace-pre-line")}>
+        <p lang="en" className={cn("text-[17px] leading-[2.6]", (box || open) && "whitespace-pre-line")}>
           {set.pieces.map((piece, i) => (
             <Fragment key={i}>
               {res && i > 0 ? piece.replace("___", phraseHalves(res.gaps[i - 1].answers[0])[1] || "___") : piece}
               {i < set.cues.length && (
-                <span className="whitespace-nowrap">
+                <span className={open && res ? undefined : "whitespace-nowrap"}>
                   <span className="text-sm text-muted-foreground">({String.fromCharCode(97 + i)})</span>
                   {res ? (
-                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right && !box ? res.gaps[i].given.trim() : phraseHalves(res.gaps[i].answers[0])[0]}</b>
+                    <b className={cn("ml-1 mr-0.5 rounded-lg px-2 py-1", open && "box-decoration-clone", res.gaps[i].right ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{res.gaps[i].right && !box ? res.gaps[i].given.trim() : phraseHalves(res.gaps[i].answers[0])[0]}</b>
                   ) : (
                     <>
                       {choices ? (
@@ -211,8 +215,8 @@ export function SetRunner({ set, item, choices: fixed, box, base, lessons, next,
                         autoCorrect="off"
                         autoComplete="off"
                         spellCheck={false}
-                        maxLength={60}
-                        className="mx-1 inline-block h-9 w-28 sm:w-32 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted"
+                        maxLength={80}
+                        className={cn(open ? "w-60 sm:w-80" : "w-28 text-center sm:w-32", "mx-1 inline-block h-9 rounded-t-lg border-0 border-b-2 border-foreground/40 bg-muted/60 px-2 align-baseline font-semibold text-primary outline-none transition focus:border-foreground focus:bg-muted")}
                       />}
                       {set.cues[i] && <span className="text-muted-foreground">({set.cues[i]})</span>}
                     </>
@@ -247,13 +251,14 @@ export function SetRunner({ set, item, choices: fixed, box, base, lessons, next,
                 {g.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
                 <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
                   <p>
-                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){set.cues[i] && ` ${set.cues[i]}:`}</span> <b lang="en">{g.answers.join(` ${t.or} `)}</b>
+                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){set.cues[i] && ` ${set.cues[i]}:`}</span> {open && <span className="text-muted-foreground">{t.sample}: </span>}<b lang="en">{g.answers.join(` ${t.or} `)}</b>
                   </p>
-                  {!g.right && (
-                    <p className="text-danger">
+                  {(!g.right || open) && (
+                    <p className={g.right ? "text-success" : "text-danger"}>
                       {g.given.trim() ? <>{t.yours}: <span lang="en" className="font-semibold">{g.given.trim()}</span></> : t.none}
                     </p>
                   )}
+                  {g.unsure && <p>{t.unsure}</p>}
                   {!g.right && g.given.trim() && <p>{g.wrote ? (g.needed && g.needed !== g.wrote ? t.form.replace("{a}", g.wrote).replace("{b}", g.needed) : null) : item === "verbs" ? t.spell : null}</p>}
                   <p className="mt-1">
                     <span className="mr-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t.signal}: {g.signal}</span>

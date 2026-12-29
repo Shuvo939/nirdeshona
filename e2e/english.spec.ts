@@ -137,3 +137,21 @@ test("special uses: phrases from the box, crossed out when used, and the second 
   await expect(page.getByText("৪/৫")).toBeVisible({ timeout: 45_000 });
   await expect(page.getByText(/she look like\?/)).toBeVisible();
 });
+
+test("completing sentences: own words are checked by their frame, samples shown, unknown words said openly", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/complete-01");
+  const gaps = page.locator("form input");
+  await expect(gaps).toHaveCount(10);
+  // Own words, not the samples. Wrong: (c) not after lest, (g) a clause after by. (e) has a word nobody knows.
+  const say = ["woke up earlier", "can get a seat", "should not be late", "will shine in life", "will flabber", "could not listen", "he plays games", "never study", "were like you", "does not try"];
+  await expect(async () => {
+    await gaps.first().fill("");
+    await gaps.first().fill(say[0]);
+    await expect(page.getByText("১/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  for (const [i, x] of say.entries()) await gaps.nth(i).fill(x);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৩.৫/৫")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("আমরা চিনি না")).toHaveCount(1);
+  await expect(page.getByText("became punctual")).toBeVisible();
+});
