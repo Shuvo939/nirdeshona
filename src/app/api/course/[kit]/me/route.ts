@@ -16,7 +16,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/course/[kit]/me
   if (!user && (await sessionCheckFailed())) return json({ error: "unavailable" }, 503);
   let body: unknown = { user: null, course: pub };
   if (user) {
-    const [summary, tier, place] = await Promise.all([kitSummary(c, user.id), kitTier(user.id, course), kitEnrolment(user.id, course)]);
+    const [summary, tier, place] = await Promise.all([kitSummary(c, user.id), kitTier(user.id, course).catch(() => (course.access === "free" ? "free" : null)), kitEnrolment(user.id, course)]);
+    // Bought or not isn't known: not "free".
+    if (!tier) return json({ error: "unavailable" }, 503);
     body = { user: { id: user.id, name: user.name }, course: pub, tier, ...place, ...summary };
   }
   const res = json(body);
