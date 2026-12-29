@@ -6,9 +6,9 @@ Update this table after every module and every phase.
 | Phase | What | Done when | State |
 |---|---|---|---|
 | 0 | Course kit taken out of the ICT course, tables of its own, the address `/english-2nd`, bottom bar, syllabus and marks checked, 12 grammar packs | Both courses run on the same kit; every ICT test passes and no ICT address, progress or `ict_*` table changed; a third course would need content only; the split of marks stands here with its sources | **live** (#477); the pages are unlisted until publishing (phase 8) |
-| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | module 5 approved by Shuvo on 29 Dec 2026 ("মান ঠিক আছে, বাকি ১৭টি মডিউল এভাবেই বানাও"). Made: 5 (10 lessons, 165 questions), 1 (8 lessons, 135 questions), 2 (8 lessons, more than 120 questions), 3 (9 lessons, more than 125 questions). Next: 4, 0, 6, 7, then 8 to 17 |
+| 1 | 18 modules (0 to 17), about 120 lessons | Every lesson has the full shape (rule, examples with the reason, exceptions, as in the board, mistakes, a trick, 2 drawings, 12 exercises, summary); 30 questions a module solved afresh without one wrong | module 5 approved by Shuvo on 29 Dec 2026 ("মান ঠিক আছে, বাকি ১৭টি মডিউল এভাবেই বানাও"). Made: 5 (10 lessons, 165 questions), 1 (8 lessons, 135 questions), 2 (8 lessons, more than 120 questions), 3 (9 lessons, more than 125 questions), 4 (8 lessons, more than 115 questions). Next: 0, 6, 7, then 8 to 17 |
 | 2 | Ten labs | Each works on a 360 px phone, by keyboard and without AI, and says so when it isn't sure about a learner's own sentence | verb, article and preposition labs made (3 of 10) |
-| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | 25 sets each of right form of verbs, articles, prepositions and special uses made (4 of 12 items); no board papers yet |
+| 3 | Question bank: 25 sets for each of 12 items (300), 8 model tests, short tests | Every set solved a second time on its own and all right answers accepted; the 60 grammar marks come at once, without AI; answers never reach the browser before handing in | 25 sets each of right form of verbs, articles, prepositions, special uses and completing sentences made (5 of 12 items); no board papers yet |
 | 4 | Writing studio (40 marks) | A wrong format is caught without AI; 8 topics of each sort with three levels of model answers; Disha marks only when asked, price first | to do |
 | 5 | Personal learning | Level check, plan for 90 / 60 / 30 days, 15 minutes a day, notebook of mistakes, expected marks only with enough answers | to do |
 | 6 | Disha knows the course | Questions on a rule answered from our own texts before any AI; a hint before the answer | to do |
@@ -42,7 +42,9 @@ search engines, the sitemap and the menus; its course row starts as a draft.
   `/english-2nd/tests/<item>-<nn>` shows one, `POST /api/course/eng2/sets` marks it. Results: `kit_progress`, key `set5/verbs-01`.
 - A new item of the paper: its rules in `rules.ts` (`RULES`), its sets in `content/<item>-sets.ts`, one line in `sets.ts`, its instruction in
   `set-runner.tsx` (`how`). `choices` makes the gaps a list to pick from (articles) instead of typed;
-  `box` prints the phrases of the set above it, each used once (special uses, `phrases.ts`). After a gap that starts a sentence the next
+  `box` prints the phrases of the set above it, each used once (special uses, `phrases.ts`).
+  `open` takes answers in the learner's own words (completing sentences): `{|sample|sample#rule@signal~frame}`, the frame checked by `complete.ts`
+  (ok / no / unsure, unsure is said and not counted), the samples shown beside. After a gap that starts a sentence the next
   word stays small, or it gives a "×" away.
 - Second solving: print the sets without answers, answer them, compare by script; add every other right answer found.
 - For the teacher: `docs/english2/module-NN.md` (sample and what is doubtful).
@@ -66,6 +68,9 @@ let alone after a negative, the harder thing second ([Grammarphobia, quoting Lon
 as if with past or present ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/c1/unreal-time)); what if ([Merriam-Webster](https://www.merriam-webster.com/dictionary/what-if), [Dictionary.com](https://www.dictionary.com/browse/what-if));
 no will after as soon as ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/verbs-time-clauses-if-clauses)); there and it ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/it-there-dummy-subjects), [Lund University](https://www.awelu.lu.se/language/selective-mini-grammar/pronouns/dummy-pronouns/));
 like and look like ([Ellii](https://ellii.com/blog/look-like-vs-like)). have to and was born were not looked up.
+Completing sentences, 29 Dec 2026: no sooner … than, hardly … when ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/c1/inversion-after-negative-adverbials), [Grammaring](https://grammaring.com/node/280));
+so that + modal and so … that ([PolyU](https://elc.polyu.edu.hk/CILL/eap/2004/u2/purposereasonresultclauses.aspx)); in spite of, despite, although ([British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/contrasting-ideas-although-despite-others));
+high time, wish, as if, lest: above. No outside source found for too … to, such … that, enough to, whose.
 Read as search extracts, not whole pages. No outside source found for "one of the … who".
 
 ## Marks of the board paper, 2027

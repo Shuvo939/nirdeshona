@@ -12,7 +12,7 @@ Update this table after every part.
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
-| 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | first half in this PR (`disha-look`): see "Part 7" below; left: pin and rename a conversation, a screen reader and a real phone never tried |
+| 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | **live** (#481, 29 Dec): new look, page held still while Disha or a chat is open. Left: pin and rename a conversation (with part 8), a real screen reader and phone |
 | 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | to do |
 | 9 | Learning from chats, personal Disha | Only signals, all of them seen and deletable; forbidden kinds never stored | to do |
 

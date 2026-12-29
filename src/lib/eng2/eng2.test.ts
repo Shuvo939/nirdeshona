@@ -183,8 +183,8 @@ describe("phrase sets", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 5: "verbs" };
-const SHAPE: Record<number, number> = { 1: 8, 2: 8, 3: 9, 5: 10 };
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs" };
+const SHAPE: Record<number, number> = { 1: 8, 2: 8, 3: 9, 4: 8, 5: 10 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

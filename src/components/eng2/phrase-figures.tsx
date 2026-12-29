@@ -3,7 +3,7 @@ import { FigFrame } from "@/components/ict/figures/frame";
 /* Drawings for the special uses: a scale of two choices, a ladder of "let alone", and looks against nature. */
 
 /** would rather A than B: the side that is liked more is the heavier one. */
-export function ChoiceScale({ more, less, caption }: { more: string; less: string; caption?: string }) {
+export function ChoiceScale({ more, less, tags = ["would rather", "than"], caption }: { more: string; less: string; tags?: [string, string]; caption?: string }) {
   return (
     <FigFrame caption={caption}>
       <div className="mx-auto max-w-md">
@@ -16,8 +16,8 @@ export function ChoiceScale({ more, less, caption }: { more: string; less: strin
           <path d="M212 56h76a38 20 0 0 1-76 0z" className="fill-muted-foreground/40" />
         </svg>
         <div className="grid grid-cols-2 gap-2 text-center">
-          <p className="rounded-2xl border border-success bg-success-soft px-2 py-2"><b className="block text-sm">would rather</b><span lang="en">{more}</span></p>
-          <p className="rounded-2xl border border-border bg-card px-2 py-2"><b className="block text-sm">than</b><span lang="en">{less}</span></p>
+          <p className="rounded-2xl border border-success bg-success-soft px-2 py-2"><b className="block text-sm" lang="en">{tags[0]}</b><span lang="en">{more}</span></p>
+          <p className="rounded-2xl border border-border bg-card px-2 py-2"><b className="block text-sm" lang="en">{tags[1]}</b><span lang="en">{less}</span></p>
         </div>
       </div>
     </FigFrame>
