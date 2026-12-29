@@ -16,7 +16,7 @@ import { formName } from "./verbs";
  * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
  * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
  */
-type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; sets: SetSource[] };
+type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; /** Whole sentences to rewrite as asked. */ rewrite?: true; sets: SetSource[] };
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },

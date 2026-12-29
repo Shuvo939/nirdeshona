@@ -1,15 +1,17 @@
+import { expand, nearest, normSentence } from "@/lib/course-kit/sentence";
 import { normText } from "@/lib/ict/questions";
 
 /*
  * Practice sets of the English course as text: a passage with its gaps written in place,
  * {cue|answer|also right#rule@signal} (signal~frame where the answer is the learner's own, ./complete.ts); no cue where the paper gives none ({|the#unique@sun}). The signal is the word in the passage that gives the answer away.
+ * A sentence to rewrite: {The old sentence. → Passive|New sentence [by him/]|also right#rule@signal}, with [a/b/] for free choices.
  */
 export type Gap = { cue: string; answers: string[]; rule: string; signal: string; /** Open answers (completing sentences): the frames that would do, "past,to"; the answers are samples then. */ frame?: string };
 export type SetSource = { id: string; title: string; level: 1 | 2 | 3; text: string };
 /** What the browser gets: the text around the gaps and the cues, never the answers. */
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
 /** One gap of a marked set. */
-export type Marked = { given: string; right: boolean; /** An open answer with a word we cannot judge: not counted, said openly. */ unsure?: boolean; answers: string[]; rule: string; signal: string };
+export type Marked = { given: string; right: boolean; /** An open answer with a word we cannot judge: not counted, said openly. */ unsure?: boolean; answers: string[]; rule: string; signal: string; /** A whole sentence that is wrong: the right one most like it. */ near?: string };
 
 const GAP = /\{([^}]+)\}/g;
 
@@ -39,10 +41,19 @@ const SHORT: [RegExp, string][] = [[/\bcan't\b/g, "cannot"], [/\bwon't\b/g, "wil
 /** Short and full forms are the same answer: "doesn't go" = "does not go". */
 export const normEnglish = (s: string) => SHORT.reduce((t, [a, b]) => t.replace(a, b), normText(s.replace(/[‘’`]/g, "'"))).replace(/\s+/g, " ").trim();
 
+const ARROW = " → ";
+export const isRewrite = (g: Gap) => g.cue.includes(ARROW);
+export const splitCue = (cue: string) => cue.split(ARROW) as [sentence: string, ask: string];
+
 /** `judge` decides open answers by their frame (./complete.ts); the others must be one of the answers. */
 export function markSet(s: SetSource, given: string[], judge?: (frame: string, answer: string) => "ok" | "no" | "unsure"): Marked[] {
   return parseSet(s.text).gaps.map((g, i) => {
-    const a = (given[i] ?? "").slice(0, 80);
+    const a = (given[i] ?? "").slice(0, isRewrite(g) ? 240 : 80);
+    if (isRewrite(g)) {
+      const all = g.answers.flatMap(expand);
+      const right = all.some((x) => normSentence(x) === normSentence(a));
+      return { given: a, right, answers: g.answers.map((x) => expand(x)[0]), rule: g.rule, signal: g.signal, ...(right || !a.trim() ? {} : { near: nearest(a, all) }) };
+    }
     if (g.frame && judge) {
       const v = g.answers.some((x) => normEnglish(x) === normEnglish(a)) ? "ok" : judge(g.frame, a);
       return { given: a, right: v === "ok", unsure: v === "unsure", answers: g.answers, rule: g.rule, signal: g.signal };

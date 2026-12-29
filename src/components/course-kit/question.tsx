@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { M } from "./maths-text";
 import { useCoursePrefs } from "./prefs";
+import { SentenceDiff } from "./sentence-diff";
 
 const LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 type Q = IctLabels["qs"];
@@ -45,6 +46,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
     setRound((x) => x + 1);
   };
   // Fill-in and number answers are typed into the sentence itself, like a gap on an exam paper.
+  const whole = q.kind === "fill" && !!q.sentence;
   const inlineBlank = kind === "fill" || kind === "number";
   const [before, after] = (() => {
     if (!inlineBlank) return ["", ""];
@@ -67,7 +69,29 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
             {Q.kinds[kind]}
             {q.beyond && <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 normal-case tracking-normal text-foreground">{Q.beyond}</span>}
           </p>
-          {inlineBlank ? (
+          {whole ? (
+            <>
+              <p className="whitespace-pre-line font-semibold leading-relaxed"><M>{before.trimEnd()}</M></p>
+              <textarea
+                rows={2}
+                lang="en"
+                value={answer?.kind === "fill" ? answer.text : ""}
+                disabled={done}
+                onChange={(e) => setAnswer({ kind: "fill", text: e.target.value.replace(/\n/g, " ") })}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  if (ready && !done) check();
+                }}
+                aria-label={Q.typeHere}
+                placeholder={Q.typeHere}
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className={cn("mt-2 block w-full resize-none rounded-2xl border bg-card px-3 py-2 font-semibold leading-relaxed outline-none transition", done ? (result ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "border-border focus:border-foreground/40")}
+              />
+            </>
+          ) : inlineBlank ? (
             <p className="whitespace-pre-line font-semibold leading-[2.2]">
               <M>{before}</M>
               <input
@@ -107,7 +131,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
           <p className={cn("flex items-center gap-1.5 font-bold", result ? "text-success" : "text-danger")}>
             {result ? <CircleCheck className={cn("size-5", POP)} /> : <CircleX className={cn("size-5", POP)} />} {result ? Q.right : Q.notQuite}
           </p>
-          {!result && (
+          {!result && whole && answer?.kind === "fill" && q.kind === "fill" ? <SentenceDiff given={answer.text} answers={q.accept} yours={Q.yours} right={Q.answerIs} /> : !result && (
             <p className="mt-1">
               <b>{Q.answerIs}:</b> <span className="whitespace-pre-line"><M>{rightAnswerText(q)}</M></span>
             </p>

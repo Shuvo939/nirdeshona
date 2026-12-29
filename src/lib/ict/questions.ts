@@ -4,11 +4,13 @@
  * graded tests go through the exam engine on the server.
  */
 
+import { normSentence } from "@/lib/course-kit/sentence";
+
 export type McqQ = { kind?: "mcq"; q: string; options: string[]; a: number; why: string; hint?: string };
 export type MultiQ = { kind: "multi"; q: string; options: string[]; a: number[]; why: string; hint?: string };
 export type TfQ = { kind: "tf"; q: string; a: boolean; why: string; hint?: string };
 /** `q` marks the gap with ___; any of `accept` is right (case, spaces and Bangla digits don't matter). */
-export type FillQ = { kind: "fill"; q: string; accept: string[]; why: string; hint?: string };
+export type FillQ = { kind: "fill"; q: string; accept: string[]; why: string; hint?: string; /** A whole sentence: a wide field, compared without commas, end marks and short forms (course-kit/sentence.ts). */ sentence?: true };
 /** A number answer, e.g. a conversion; `base` lets "0b1010", "1010₂" and "(1010)2" all count. */
 export type NumberQ = { kind: "number"; q: string; a: string; base?: 2 | 8 | 10 | 16; why: string; hint?: string };
 /** Put in order: `items` are written in the right order and shown shuffled. */
@@ -87,7 +89,7 @@ export function isRight(q: Question, a: Answer): boolean {
     case "tf":
       return a.kind === "tf" && a.value === (q as TfQ).a;
     case "fill":
-      return a.kind === "fill" && (q as FillQ).accept.some((x) => normText(x) === normText(a.text));
+      return a.kind === "fill" && ((q as FillQ).sentence ? (q as FillQ).accept.some((x) => normSentence(x) === normSentence(a.text)) : (q as FillQ).accept.some((x) => normText(x) === normText(a.text)));
     case "number": {
       const n = q as NumberQ;
       return a.kind === "number" && normNumber(a.text, n.base) === normNumber(n.a, n.base);

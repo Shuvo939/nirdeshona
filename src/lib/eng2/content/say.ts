@@ -1,3 +1,4 @@
+import { expand } from "@/lib/course-kit/sentence";
 import type { FillQ } from "@/lib/ict/questions";
 
 /** "does not go" may be written "doesn't go": every accepted answer gets its short form too. */
@@ -16,4 +17,9 @@ export function art(q: string, right: "a" | "an" | "the" | "×", why: string, hi
 export function fill(q: string, right: string, why: string, hint?: string): FillQ {
   const all = right.split("|");
   return { kind: "fill", q, accept: [...new Set([...all, ...all.map(shorten)])], why, ...(hint ? { hint } : {}) };
+}
+
+/** A sentence to write anew: `right` lists every right sentence, "He [cannot/can not/] go|…" (course-kit/sentence.ts). */
+export function turn(given: string, ask: string, right: string, why: string, hint?: string): FillQ {
+  return { kind: "fill", sentence: true, q: `${given} **(${ask})** ___`, accept: right.split("|").flatMap(expand), why, ...(hint ? { hint } : {}) };
 }
