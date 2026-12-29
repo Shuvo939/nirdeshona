@@ -1,0 +1,416 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+
+import { toast } from "@/components/community/toast";
+import { Check, ChevronDown, CircleAlert, Download, Eye, FileDown, FileText, FolderOpen, Lightbulb, Loader2, Palette, Pencil, Redo2, Sparkles, Undo2 } from "@/components/icons";
+import { PdfDocument } from "@/components/pdf/pdf";
+import { confirmNow } from "@/components/ui/confirm";
+import { Overlay } from "@/components/ui/sheet";
+import { useHistory } from "@/lib/browser/history";
+import { saveFile } from "@/lib/browser/zip";
+import type { Locale } from "@/lib/i18n/config";
+import type { CvText } from "@/lib/i18n/cv-studio";
+import { advice } from "@/lib/tools/cv/advice";
+import { fileName, isBlank, MAX, newDoc, uid, type Doc, type DocKind, type Lang } from "@/lib/tools/cv/model";
+import { TIGHTER } from "@/lib/tools/cv/pages";
+import { dropDoc, openDoc, putDoc, readShelf, SHELF_KEY, type Shelf } from "@/lib/tools/cv/store";
+import { sample } from "@/lib/tools/cv/words";
+import { taskPath } from "@/lib/tools/studios";
+import { cn } from "@/lib/utils";
+
+import { DesignPanel } from "./design";
+import { docName, FilesSheet, versionName } from "./files";
+import { fill, iconBtn, softBtn } from "./parts";
+import { Fit, usePages } from "./sheet";
+import { WritePanel } from "./write";
+
+const PATH = { cv: taskPath("cv/make"), biodata: taskPath("cv/biodata"), letter: taskPath("cv/cover-letter") } as const;
+/** The preview's page size is the page's: no margins of the printer's own. */
+const PAGE_CSS = "@media print{@page{size:A4;margin:0}}";
+
+/** A letter starts with today's date and the usual words round it. */
+function fresh(kind: DocKind, lang: Lang, base = newDoc(kind, lang)): Doc {
+  if (kind !== "letter") return base;
+  const bn = base.lang === "bn";
+  const date = new Intl.DateTimeFormat(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  return { ...base, letter: { ...base.letter, date, hello: bn ? "জনাব," : "Dear Sir or Madam,", bye: bn ? "বিনীত," : "Yours faithfully," } };
+}
+
+/** What the server draws, before this device's own work is read: nothing random, so both sides agree. */
+function placeholder(kind: DocKind, lang: Lang): Doc {
+  const d = newDoc(kind, lang);
+  return { ...d, id: "", sections: d.sections.map((s, i) => ({ ...s, id: `s${i}` })) };
+}
+
+/**
+ * CVs, marriage biodata and cover letters. Computers: the page in the middle, writing and design at the right.
+ * Phones: one of them at a time, chosen in the bar at the bottom. Kept on this device as it is typed.
+ */
+export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T: CvText }) {
+  const router = useRouter();
+  const work = useHistory<Doc>(() => placeholder(kind, locale));
+  const doc = work.now;
+  const shelf = useRef<Shelf>({ open: {}, docs: [] });
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [status, setStatus] = useState<"" | "saving" | "saved" | "failed">("");
+  /** The example is only looked at: the person's own document waits, untouched. */
+  const [example, setExample] = useState<Doc | null>(null);
+  const [view, setView] = useState<"write" | "design" | "page">("write");
+  const [part, setPart] = useState("person");
+  const [sheet, setSheet] = useState<"" | "files" | "save">("");
+  const [printing, setPrinting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const paper = useRef<HTMLDivElement>(null);
+
+  const shown = example ?? doc;
+  const pages = usePages(shown);
+  const blank = isBlank(doc);
+
+  /* ---- keeping */
+  const write = (next: Shelf) => {
+    shelf.current = next;
+    setDocs(next.docs);
+    try {
+      localStorage.setItem(SHELF_KEY, JSON.stringify(next));
+      setStatus("saved");
+      return true;
+    } catch {
+      setStatus("failed");
+      return false;
+    }
+  };
+  const keep = (d: Doc) => {
+    // An untouched page is not worth a place on the shelf.
+    if (isBlank(d) && !shelf.current.docs.some((x) => x.id === d.id)) return;
+    write(putDoc(shelf.current, { ...d, at: Date.now() }));
+  };
+  const last = useRef<{ doc: Doc; saved: Doc | null }>({ doc, saved: null });
+  const flush = () => {
+    if (last.current.doc === last.current.saved) return;
+    last.current.saved = last.current.doc;
+    keep(last.current.doc);
+  };
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+    last.current.doc = doc;
+  });
+
+  const openRef = useRef(work.open);
+  useEffect(() => {
+    let gone = false;
+    queueMicrotask(() => {
+      if (gone) return;
+      shelf.current = readShelf((k) => {
+        try {
+          return localStorage.getItem(k);
+        } catch {
+          return null;
+        }
+      });
+      setDocs(shelf.current.docs);
+      const d = openDoc(shelf.current, kind, locale);
+      const first = shelf.current.docs.includes(d) ? d : fresh(kind, locale, d);
+      last.current = { doc: first, saved: first };
+      openRef.current(first);
+      if (kind === "letter" && first.person.name) setPart("letter");
+      setLoaded(true);
+    });
+    return () => {
+      gone = true;
+    };
+  }, [kind, locale]);
+  useEffect(() => {
+    if (!loaded || last.current.saved === doc) return;
+    setStatus("saving");
+    const id = window.setTimeout(() => flushRef.current(), 400);
+    return () => window.clearTimeout(id);
+  }, [doc, loaded]);
+  useEffect(() => {
+    const now = () => flushRef.current();
+    window.addEventListener("pagehide", now);
+    return () => {
+      window.removeEventListener("pagehide", now);
+      now();
+    };
+  }, []);
+
+  /* ---- files */
+  const show = (d: Doc) => {
+    flush();
+    setExample(null);
+    last.current = { doc: d, saved: d };
+    write(shelf.current.docs.some((x) => x.id === d.id) ? { ...shelf.current, open: { ...shelf.current.open, [d.kind]: d.id } } : shelf.current);
+    setSheet("");
+    if (d.kind !== kind) return router.push(`/${locale}${PATH[d.kind]}`);
+    work.open(d);
+    setPart("person");
+    setView("write");
+  };
+  const room = () => {
+    if (shelf.current.docs.length < MAX.docs) return true;
+    toast(T.docs.full);
+    return false;
+  };
+  const start = (k: DocKind) => {
+    if (!room()) return;
+    flush();
+    const known = k === "letter" ? openDoc({ docs: shelf.current.docs, open: {} }, "letter", locale) : null;
+    const d = known && !shelf.current.docs.includes(known) ? fresh(k, locale, known) : fresh(k, locale);
+    // Of another kind: it opens on that kind's own page, so it has to be on the shelf first.
+    if (k !== kind) write(putDoc(shelf.current, { ...d, at: Date.now() }));
+    show(d);
+  };
+  const copy = (d: Doc) => {
+    if (!room()) return;
+    flush();
+    const from = shelf.current.docs.find((x) => x.id === d.id) ?? d;
+    const next = { ...from, id: uid(), title: versionName(from, shelf.current.docs, T, locale), at: Date.now() };
+    write(putDoc(shelf.current, next));
+    show(next);
+  };
+  const rename = (d: Doc, title: string) => {
+    if (d.id === doc.id) work.set((x) => ({ ...x, title }));
+    else write({ ...shelf.current, docs: shelf.current.docs.map((x) => (x.id === d.id ? { ...x, title } : x)) });
+  };
+  const remove = async (d: Doc) => {
+    if (!(await confirmNow({ title: fill(T.docs.removeAsk, { name: docName(d, T) }), text: T.docs.removeText, mode: "forever", confirmLabel: T.docs.remove }, locale))) return;
+    // What is still waiting to be saved must not bring it back.
+    if (d.id === doc.id) last.current.saved = last.current.doc;
+    write(dropDoc(shelf.current, d.id));
+    if (d.id !== doc.id) return;
+    const next = openDoc(shelf.current, kind, locale);
+    const first = shelf.current.docs.includes(next) ? next : fresh(kind, locale, next);
+    last.current = { doc: first, saved: first };
+    work.open(first);
+  };
+
+  /* ---- one page less: a step tighter at a time, until it fits or there is nowhere to go */
+  const [fitting, setFitting] = useState<{ step: number; goal: number; look: Doc["look"] } | null>(null);
+  useEffect(() => {
+    if (!fitting || !pages.settled) return;
+    const there = fitting.step >= 0 && pages.count <= fitting.goal;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- each step waits for the page to be measured
+    if (there) return setFitting(null);
+    const from = fitting.step + 1;
+    if (from >= TIGHTER.length) {
+      work.set((d) => ({ ...d, look: fitting.look }), "fit");
+      setFitting(null);
+      return void toast(T.fitNo);
+    }
+    work.set((d) => ({ ...d, look: { ...d.look, gap: Math.min(d.look.gap, TIGHTER[from].gap), size: Math.min(d.look.size, TIGHTER[from].size) } }), "fit");
+    setFitting({ ...fitting, step: from });
+  }, [fitting, pages.settled, pages.count, work, T.fitNo]);
+
+  /* ---- saving to a file */
+  const ready = () => {
+    if (!isBlank(shown)) return true;
+    toast(T.save.blank);
+    return false;
+  };
+  const pdf = () => {
+    if (!ready()) return;
+    setSheet("");
+    setPrinting(true);
+  };
+  const word = async () => {
+    if (!ready() || busy) return;
+    setBusy(true);
+    try {
+      const { docx, DOCX_TYPE } = await import("@/lib/tools/cv/docx");
+      saveFile(docx(shown), `${fileName(shown)}.docx`, DOCX_TYPE);
+      setSheet("");
+    } catch {
+      toast(T.save.wordFail);
+    }
+    setBusy(false);
+  };
+
+  /* ---- keys: undo, redo, save as PDF */
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('[role="dialog"]')) return;
+      const k = e.key.toLowerCase();
+      const act = k === "z" ? (e.shiftKey ? work.redo : work.undo) : k === "y" ? work.redo : k === "p" ? pdf : k === "s" ? flush : null;
+      if (!act || (example && k !== "p")) return;
+      e.preventDefault();
+      act();
+    };
+  });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+
+  /* ---- from the page to its form */
+  const go = (to: string) => {
+    setPart(to);
+    setView("write");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-form="${to}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" })));
+  };
+  const press = (e: MouseEvent) => {
+    if (example) return;
+    const to = (e.target as HTMLElement).closest<HTMLElement>("[data-part]")?.dataset.part;
+    if (to) go(to);
+  };
+
+  const { tips, percent } = advice(shown, pages.count);
+  const num = (n: number) => new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(n);
+  const change: typeof work.set = (to, tag) => work.set(to, tag);
+  const useSample = () => {
+    work.set((d) => sample({ ...d, sections: newDoc(kind, d.lang).sections }));
+    setExample(null);
+  };
+  const langLabel = kind === "letter" ? T.bar.langLetter : kind === "biodata" ? T.bar.langBiodata : T.bar.lang;
+  const saved =
+    status === "failed" ? <span role="alert" className="flex items-center gap-1 text-danger"><CircleAlert className="size-3.5" /> {T.bar.failed}</span> : status ? <span className="flex items-center gap-1">{status === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-success" />} {status === "saving" ? T.bar.saving : T.bar.saved}</span> : null;
+
+  return (
+    <div data-cv-studio data-ready={loaded || undefined}>
+      {pages.ruler}
+      {printing && (
+        <PdfDocument filename={fileName(shown)} onDone={() => setPrinting(false)}>
+          <style>{PAGE_CSS}</style>
+          {pages.draw()}
+        </PdfDocument>
+      )}
+
+      {/* The file open now, and what can be done with it */}
+      <div className="mb-3 flex items-center gap-1 rounded-2xl bg-card p-1.5 shadow-soft lg:mb-4">
+        <button type="button" onClick={() => setSheet("files")} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 text-left hover:bg-muted lg:flex-none lg:max-w-[45%]">
+          <FolderOpen className="size-5 shrink-0 text-muted-foreground" />
+          <span className="min-w-0">
+            <span className="flex items-center gap-1 text-sm font-semibold"><span className="truncate">{docName(doc, T)}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></span>
+            <span className="block truncate text-xs text-muted-foreground">{saved}</span>
+          </span>
+        </button>
+        <span className="hidden flex-1 lg:block" />
+        <button type="button" className={iconBtn} disabled={!work.canUndo || !!example} onClick={work.undo} aria-label={T.bar.undo} title={`${T.bar.undo} (Ctrl+Z)`}><Undo2 className="size-5" /></button>
+        <button type="button" className={iconBtn} disabled={!work.canRedo || !!example} onClick={work.redo} aria-label={T.bar.redo} title={`${T.bar.redo} (Ctrl+Y)`}><Redo2 className="size-5" /></button>
+        {!example && <button type="button" className={cn(softBtn, "border-0 px-3 max-lg:hidden")} onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))}><Sparkles className="size-4" /> {T.bar.sample}</button>}
+        <button type="button" className={cn(softBtn, "max-lg:hidden")} disabled={busy} onClick={() => void word()}><FileText className="size-4" /> {T.bar.word}</button>
+        <button type="button" className="hidden h-10 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 lg:inline-flex" disabled={printing} onClick={pdf}>
+          {printing ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />} {T.bar.pdf}
+        </button>
+      </div>
+
+      {example && (
+        <div role="status" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-card p-3 pl-4 shadow-soft lg:mb-4" data-cv-sample>
+          <p className="w-full text-sm sm:w-auto sm:flex-1"><b className="font-semibold">{T.sample.on}</b> {!blank && T.sample.safe}</p>
+          {blank && <button type="button" onClick={useSample} className={softBtn}>{T.sample.use}</button>}
+          <button type="button" onClick={() => setExample(null)} className="h-11 rounded-xl bg-foreground px-4 text-sm font-semibold text-background lg:h-10">{T.sample.back}</button>
+        </div>
+      )}
+
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        {/* The page */}
+        <div className={cn("min-w-0", view === "write" && "max-lg:hidden", view === "design" && "max-lg:sticky max-lg:top-(--header-h) max-lg:z-20 max-lg:-mx-4 max-lg:mb-4 max-lg:bg-(--canvas) max-lg:px-4 max-lg:pb-3 max-lg:pt-1")}>
+          <section aria-label={T.preview} ref={paper} onClick={press} className={cn("relative mx-auto", view === "design" && "max-lg:max-h-[34dvh] max-lg:w-[72%] max-lg:overflow-hidden max-lg:rounded-xl max-lg:border max-lg:border-border")} data-cv-pages={pages.count}>
+            {blank && !example && loaded && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6 text-center text-zinc-500">
+                <p className="max-w-64 text-sm leading-relaxed">{T.empty}</p>
+                <button type="button" onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><Sparkles className="size-4" /> {T.bar.sample}</button>
+              </div>
+            )}
+            <Fit>
+              <div className="flex flex-col gap-[6mm] [&>article]:rounded-[1.5mm] [&>article]:shadow-[0_1px_6px_rgb(0_0_0/0.14)]">{pages.draw(!example, view === "write" && !example ? part : undefined)}</div>
+            </Fit>
+          </section>
+          <p className={cn("mt-2 text-center text-xs text-muted-foreground", view === "design" && "max-lg:hidden")}>{fill(T.pages, { n: num(pages.count) }).replace(/\(s\)/, pages.count === 1 ? "" : "s")}
+            {pages.count > 1 && !example && <button type="button" disabled={!!fitting} onClick={() => setFitting({ step: -1, goal: pages.count - 1, look: doc.look })} className="ml-2 min-h-11 rounded-full px-3 font-semibold text-foreground underline-offset-4 hover:underline lg:min-h-8">{fill(T.fit, { n: num(pages.count - 1) })}</button>}
+          </p>
+        </div>
+
+        {/* Writing and design */}
+        <div inert={!!example || undefined} className={cn("min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft", example && "opacity-50", view === "page" && "max-lg:hidden")}>
+          <div role="tablist" className="hidden shrink-0 gap-1 border-b border-border p-2 lg:flex">
+            {(["write", "design"] as const).map((v) => (
+              <button key={v} type="button" role="tab" aria-selected={v === "write" ? view !== "design" : view === "design"} onClick={() => setView(v)} className="h-9 flex-1 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted aria-selected:bg-foreground aria-selected:text-background">{T.tabs[v]}</button>
+            ))}
+          </div>
+          <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-3">
+            {view === "design" ? (
+              <DesignPanel doc={doc} change={change} locale={locale} T={T} />
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="mr-auto text-sm font-medium text-muted-foreground lg:text-xs">{langLabel}</span>
+                  <span className="flex rounded-xl border border-border bg-card p-0.5">
+                    {(["bn", "en"] as Lang[]).map((l) => (
+                      <button key={l} type="button" aria-pressed={doc.lang === l} onClick={() => change((d) => ({ ...d, lang: l }))} className="h-10 rounded-[0.6rem] px-3.5 text-sm font-semibold text-muted-foreground transition aria-pressed:bg-foreground aria-pressed:text-background lg:h-8">{l === "bn" ? "বাংলা" : "English"}</button>
+                    ))}
+                  </span>
+                </div>
+                {blank && !example && loaded && (
+                  <button type="button" onClick={() => (setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections })), setView("page"))} className={cn(softBtn, "bg-card lg:hidden")}><Sparkles className="size-4" /> {T.bar.sample}</button>
+                )}
+                {!blank && <Advice percent={percent} tips={tips} onGo={go} T={T} num={num} />}
+                <WritePanel doc={example ?? doc} change={change} open={part} setOpen={setPart} locale={locale} T={T} />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Phones: the studio's own bar, in the place of the site's */}
+      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
+      <nav data-studio-bar aria-label={T.preview} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+        {([["write", Pencil], ["design", Palette], ["page", Eye]] as const).map(([v, Icon]) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => (setView(v), window.scrollTo({ top: 0 }))} className="flex h-15 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground aria-pressed:bg-foreground/[0.07] aria-pressed:text-foreground">
+            <Icon className="size-5" /> {T.tabs[v]}
+          </button>
+        ))}
+        <button type="button" onClick={() => setSheet("save")} className="flex h-15 flex-col items-center justify-center gap-0.5 bg-primary text-xs font-semibold text-primary-foreground">
+          <Download className="size-5" /> {T.tabs.save}
+        </button>
+      </nav>
+
+      <Overlay open={sheet === "save"} onClose={() => setSheet("")} side="bottom" title={T.save.title} closeLabel={T.bar.close}>
+        <div className="flex flex-col gap-2 p-4">
+          <SaveRow icon={FileDown} name={T.bar.pdf} text={T.save.pdfText} onClick={pdf} />
+          <SaveRow icon={FileText} name={T.bar.word} text={T.save.wordText} onClick={() => void word()} busy={busy} />
+        </div>
+      </Overlay>
+      <FilesSheet open={sheet === "files"} onClose={() => setSheet("")} docs={docs} now={doc.id} onOpen={show} onNew={start} onCopy={copy} onRename={rename} onRemove={(d) => void remove(d)} locale={locale} T={T} />
+    </div>
+  );
+}
+
+function SaveRow({ icon: Icon, name, text, onClick, busy }: { icon: typeof FileDown; name: string; text: string; onClick: () => void; busy?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={busy} className="flex items-center gap-3 rounded-2xl border border-border p-4 text-left hover:bg-muted disabled:opacity-60">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted">{busy ? <Loader2 className="size-5 animate-spin" /> : <Icon className="size-5" />}</span>
+      <span><span className="block font-semibold">{name}</span><span className="block text-sm leading-snug text-muted-foreground">{text}</span></span>
+    </button>
+  );
+}
+
+/** How far it has come, and what would make it better; each piece of advice opens its place. */
+function Advice({ percent, tips, onGo, T, num }: { percent: number; tips: { id: keyof CvText["advice"]["tips"]; part: string }[]; onGo: (part: string) => void; T: CvText; num: (n: number) => string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="rounded-2xl border border-border bg-card" data-cv-advice={percent}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left">
+        <Lightbulb className={cn("size-5 shrink-0", percent === 100 ? "text-success" : "text-amber-500")} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{fill(T.advice.title, { n: num(percent) })}</span>
+          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full transition-[width]", percent === 100 ? "bg-success" : "bg-amber-500")} style={{ width: `${percent}%` }} /></span>
+        </span>
+        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ul className="border-t border-border p-1.5">
+          {tips.map((t) => (
+            <li key={t.id}><button type="button" onClick={() => onGo(t.part)} className="min-h-11 w-full rounded-xl px-3 text-left text-sm hover:bg-muted lg:min-h-9">{T.advice.tips[t.id]}</button></li>
+          ))}
+          {!tips.length && <li className="px-3 py-2 text-sm text-muted-foreground">{T.advice.done}</li>}
+        </ul>
+      )}
+    </section>
+  );
+}

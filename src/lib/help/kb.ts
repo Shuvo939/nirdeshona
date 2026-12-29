@@ -630,8 +630,8 @@ export const KB: KbEntry[] = [
     id: "cv-tool",
     ask: /(সিভি|বায়োডাটা|জীবনবৃত্তান্ত|রেজুমে|\bcv\b|resume|biodata).{0,16}(বানা|তৈরি|লিখব|make|create|build)|(make|create|build|write) (a |my )?(cv|resume|biodata)/,
     keys: ["সিভি বানাব", "make cv"],
-    bn: { q: "সিভি বানাব কীভাবে?", a: "[সিভি মেকারে](/tools/cv/make) ফর্ম পূরণ করুন, পাশে সঙ্গে সঙ্গে A4 সিভি দেখাবে; শেষে PDF নামিয়ে নিন। বাংলা আর ইংরেজি দুটোই হয়, তথ্য আপনার ফোনেই থাকে।\n\nভালো সিভিতে থাকে: যোগাযোগ, ২-৩ লাইনের পরিচিতি, শিক্ষা (নতুনটা আগে), অভিজ্ঞতা, দক্ষতা। এক-দুই পৃষ্ঠাই যথেষ্ট।" },
-    en: { q: "How do I make a CV?", a: "Fill in the form in the [CV maker](/tools/cv/make) and watch the A4 page beside it; download the PDF at the end. It works in Bangla and English, and your details stay on your device.\n\nA good CV has contacts, a 2-3 line profile, education (latest first), experience and skills, in one or two pages." },
+    bn: { q: "সিভি বানাব কীভাবে?", a: "[সিভি স্টুডিওতে](/tools/cv/make) ফর্ম পূরণ করুন, পাশে সঙ্গে সঙ্গে A4 সিভি দেখাবে; শেষে PDF বা Word নামিয়ে নিন। ১২টা টেমপ্লেট আছে, বদলালে লেখা একই থাকে। বাংলা আর ইংরেজি দুটোই হয়, তথ্য আপনার ফোনেই থাকে। আলাদা করে আছে [বিয়ের বায়োডাটা](/tools/cv/biodata) আর [কভার লেটার](/tools/cv/cover-letter)।\n\nভালো সিভিতে থাকে: যোগাযোগ, ২-৩ লাইনের পরিচিতি, শিক্ষা (নতুনটা আগে), অভিজ্ঞতা, দক্ষতা। এক-দুই পৃষ্ঠাই যথেষ্ট।" },
+    en: { q: "How do I make a CV?", a: "Fill in the form in the [CV Studio](/tools/cv/make) and watch the A4 page beside it; save a PDF or Word file at the end. There are twelve templates, and changing one never changes your words. It works in Bangla and English, and your details stay on your device. There is also a [marriage biodata](/tools/cv/biodata) and a [cover letter](/tools/cv/cover-letter).\n\nA good CV has contacts, a 2-3 line profile, education (latest first), experience and skills, in one or two pages." },
     next: ["tools", "documents"],
   },
   {

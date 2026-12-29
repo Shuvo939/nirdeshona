@@ -6,8 +6,9 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | Phase | Work | State |
 |---|---|---|
 | 0 | The CV example no longer wipes the person's own writing (`cv-sample`, #446) | live |
-| 1 | Structure and home (`tools-home`): `/tools/<studio>/<task>`, the shared header, own sidebar, a home that takes a sentence or a file, 301s, saved work and favourites carried over | built; the old tools still do the work inside the new shell |
-| 2 | CV Studio | to do |
+| 1 | Structure and home (`tools-home`): `/tools/<studio>/<task>`, the shared header, own sidebar, a home that takes a sentence or a file, 301s, saved work and favourites carried over | live (#464); a studio not rebuilt yet opens the old tool |
+| 2a | CV Studio (`cv-studio`): CV, marriage biodata, cover letter; 12 + 3 + 3 templates, live A4 pages, PDF, Word, versions, advice | built |
+| 2b | CV Studio: keep in the account with consent, AI help with the words (credits) | to do |
 | 3 | Photo Studio | to do |
 | 4 | PDF Studio | to do |
 | 5 | Letters, then the application pack | to do |
@@ -42,7 +43,36 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - Search (`lib/tools/find.ts`) works on the device: words as written, by sound (one consonant skeleton for Bangla and Banglish), one slip forgiven. No AI, no server. The site's own search uses the same finder.
 - A file given on the home stays in the page's memory (`handFiles` / `takeFiles` in `lib/browser/draft.ts`) and is already open in the tool. A PDF can only go to the study tool until the PDF Studio is here.
 - "In progress" (`lib/tools/going.ts`) reads what the CV, letter and text tools keep on the device.
-- Not yet: undo and redo, shortcuts, export and the settings panel as one shared base. They come with phase 2, the first studio that needs them, so they are shaped by real use.
+
+**Phase 2a** (`lib/tools/cv/`, `components/tools/cv/`)
+- One document (`model.ts`) is a person, sections in order, and a look. A template (`templates.ts`) is a line of settings, so changing it cannot touch the words. A new template is one more line.
+- The page is real: a hidden copy is measured, `pages.ts` places the blocks on A4 pages (a heading stays with what follows), and the same pages are shown and printed. What is seen is the PDF.
+- **PDF goes through the browser's print window**, not one tap: JavaScript PDF libraries do not join Bangla letters. Printed this way the letters are right and every joined letter carries its real text (ActualText) for copying.
+- Word (`docx.ts`) is written by hand with our own small ZIP writer (`lib/browser/zip.ts`, for the application pack too): no library, no licence. One column whatever the template; the letters use Nirmala UI, which Windows has.
+- Everything is on the device: `nd.cv.v2`, up to 20 documents. The old `nd.cv.v1` is read once, never changed or removed. The example is only looked at, never saved over anyone's own.
+- "Fit on n pages" tightens space, then letters, in small steps down to what still reads well (60% space, 90% letters).
+- The shared base begins here: `lib/browser/history.ts` (undo, redo; the picture studio uses it too), `lib/browser/zip.ts`, the phone bar `[data-studio-bar]` in the place of the site's.
+- The advice (`advice.ts`) is rules, not AI, and never asks for a section the person removed.
+
+### Compared with the best (looked up 29 Dec 2026)
+
+| | Nirdeshona | [FlowCV](https://flowcv.com/pricing), free plan | [Resume.io](https://help.resume.io/article/30-how-can-i-use-resume-io-for-free), free plan | [Canva](https://enhancv.com/blog/canva-resume-builder-review/), free plan |
+|---|---|---|---|---|
+| CVs kept | 20 | 1 | 1 | not checked |
+| Cover letter | yes, takes the name from the CV | 1 | 1, as TXT | not checked |
+| PDF without watermark | yes, through the print window | yes, one tap | one template only | yes, one tap |
+| Word | yes, free | reviews say none | paid | no |
+| Templates | 12 CV, 3 biodata, 3 letter | 50 to 100+, reviews differ | many, most paid | very many |
+| Bangla headings, sample and advice | yes | not found | not found | not found |
+| Marriage biodata | yes | no mention found | no mention found | not checked |
+| Account needed | no | not checked | not checked | not checked |
+| Reads an old CV file | **no** | yes | not checked | not checked |
+| AI help | **not yet (2b)** | yes | paid | not checked |
+
+**Where we are behind:** number of templates, one-tap PDF, reading an existing CV file, AI help, the same CV on every device (2b). The table comes from their pages and reviews; we did not make accounts there and try them.
+
+### Checked
+A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.
 
 ## The command
 

@@ -56,7 +56,7 @@ const bn: StudioText = {
   home: "সব টুল",
   tabs: { cv: "সিভি", photo: "ফটো", pdf: "PDF", letters: "আবেদনপত্র", results: "রেজাল্ট", text: "লেখা", calc: "হিসাব", daily: "দৈনন্দিন" },
   studios: {
-    cv: { name: "সিভি স্টুডিও", text: "সিভি ও বায়োডাটা" },
+    cv: { name: "সিভি স্টুডিও", text: "সিভি, বায়োডাটা, কভার লেটার" },
     photo: { name: "ফটো স্টুডিও", text: "মাপ, KB, পাসপোর্ট ছবি, স্বাক্ষর" },
     pdf: { name: "PDF স্টুডিও", text: "ছবি থেকে PDF" },
     letters: { name: "আবেদনপত্র", text: "দরখাস্ত ও চিঠি" },
@@ -66,7 +66,9 @@ const bn: StudioText = {
     daily: { name: "দৈনন্দিন", text: "তারিখ, ঘড়ি, টাইপিং, কিউআর" },
   },
   tasks: {
-    "cv/make": { name: "সিভি বানান", title: "সিভি ও বায়োডাটা বানান", text: "ফর্ম পূরণ করুন, পাশে A4 পাতা দেখুন, PDF নামান। বাংলা ও ইংরেজি।" },
+    "cv/make": { name: "সিভি বানান", title: "সিভি বানান", text: "১২টা টেমপ্লেট, পাশেই A4 পাতা, শেষে PDF বা Word। বাংলা ও ইংরেজি।" },
+    "cv/biodata": { name: "বিয়ের বায়োডাটা", title: "বিয়ের বায়োডাটা বানান", text: "নিজের ও পরিবারের তথ্য দিন, সুন্দর বর্ডারের পাতায় PDF বা Word নামান।" },
+    "cv/cover-letter": { name: "কভার লেটার", title: "চাকরির কভার লেটার লিখুন", text: "সিভির নাম ও ঠিকানা নিজে বসে যায়, আপনি শুধু মূল কথা লিখুন।" },
     "photo/resize": { name: "ছবির মাপ ও KB", title: "ছবির মাপ ও KB ঠিক করুন", text: "আবেদনের ফর্মে যে মাপ আর যত KB চায়, ছবিটা ঠিক তেমন করে নিন।" },
     "photo/passport": { name: "পাসপোর্ট সাইজ ছবি", title: "পাসপোর্ট সাইজ ছবি বানান", text: "ছবি দিন, পাসপোর্টের মাপে কেটে নামিয়ে নিন।" },
     "photo/signature": { name: "স্বাক্ষর ৩০০×৮০", title: "চাকরির আবেদনের স্বাক্ষর ঠিক করুন", text: "কাগজে করা স্বাক্ষরের ছবি ৩০০×৮০ পিক্সেল ও ৬০ KB-র মধ্যে আনুন।" },
@@ -94,7 +96,7 @@ const en: StudioText = {
   home: "All tools",
   tabs: { cv: "CV", photo: "Photo", pdf: "PDF", letters: "Letters", results: "Results", text: "Text", calc: "Calculators", daily: "Everyday" },
   studios: {
-    cv: { name: "CV Studio", text: "CV and biodata" },
+    cv: { name: "CV Studio", text: "CV, biodata, cover letter" },
     photo: { name: "Photo Studio", text: "Size, KB, passport photo, signature" },
     pdf: { name: "PDF Studio", text: "Images to PDF" },
     letters: { name: "Letters", text: "Applications and letters" },
@@ -104,7 +106,9 @@ const en: StudioText = {
     daily: { name: "Everyday", text: "Dates, clocks, typing, QR" },
   },
   tasks: {
-    "cv/make": { name: "Make a CV", title: "Make a CV or biodata", text: "Fill in the form, watch the A4 page beside it, save the PDF. Bangla or English." },
+    "cv/make": { name: "Make a CV", title: "Make a CV", text: "Twelve templates, the A4 page beside you, PDF or Word at the end. Bangla or English." },
+    "cv/biodata": { name: "Marriage biodata", title: "Make a marriage biodata", text: "Fill in your own and family details, save a page with a fine border as PDF or Word." },
+    "cv/cover-letter": { name: "Cover letter", title: "Write a cover letter", text: "Your name and address come from your CV; you only write what matters." },
     "photo/resize": { name: "Photo size and KB", title: "Resize a photo to an exact size and KB", text: "The size and file limit an application form asks for." },
     "photo/passport": { name: "Passport-size photo", title: "Make a passport-size photo", text: "Add a photo, cut it to passport size and save it." },
     "photo/signature": { name: "Signature 300×80", title: "Prepare a signature for job applications", text: "A photo of your signature at 300×80 pixels and under 60 KB." },

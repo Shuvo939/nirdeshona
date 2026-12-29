@@ -22,7 +22,7 @@ describe("finding a tool", () => {
     ["সাক্ষর", "photo/signature"],
     ["signatre", "photo/signature"],
     ["সিভি", "cv/make"],
-    ["biodata", "cv/make"],
+    ["biodata", "cv/biodata"],
     ["রিজুমে", "cv/make"],
     ["dorkhasto", "letters/write"],
     ["দরখাস্থ", "letters/write"],
