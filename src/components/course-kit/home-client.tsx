@@ -76,7 +76,8 @@ export function ChapterRing({ n, keys, locale }: { n: number; keys: string[]; lo
   const { me } = useCourseMe();
   const done = me ? keys.filter((k) => me.lessons[k]?.done).length : 0;
   const c = 2 * Math.PI * 20;
-  if (done === keys.length)
+  // A unit that isn't written yet has no lessons, and so none finished.
+  if (keys.length && done === keys.length)
     return (
       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-go text-white">
         <Check className="size-6" />

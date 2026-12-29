@@ -68,7 +68,7 @@ function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: Rea
   );
 }
 
-type ContentsProps = { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string }; base: string };
+type ContentsProps = { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string; /** A unit without lessons yet. */ soon: string }; base: string };
 
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. In the drawer, and (`side`) in the sidebar of computers. */
 function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, side, onPick = () => {} }: ContentsProps & { side?: boolean; onPick?: () => void }) {
@@ -86,7 +86,9 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
   // Long lists: only the chapter being read starts open (the first one elsewhere); the others are one tap away.
   const [picked, setPicked] = useState<Record<number, boolean>>({});
   const query = q.trim().toLowerCase();
+  const soon = outline.filter((c) => c.soon);
   const chapters = outline
+    .filter((c) => !c.soon)
     .map((c) => ({ ...c, lessons: query ? c.lessons.filter((l) => l.title.toLowerCase().includes(query)) : c.lessons }))
     .filter((c) => !query || c.lessons.length > 0);
   const searchBox = (
@@ -115,7 +117,7 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
         <ScrollToCurrent watch={side ? path : undefined} />
         {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}
         {chapters.map((c) => {
-          const isShut = !query && !(picked[c.n] ?? c.n === (here ?? 1));
+          const isShut = !query && !(picked[c.n] ?? c.n === (here ?? chapters[0].n));
           const cDone = c.lessons.filter((l) => done.has(l.key)).length;
           return (
             <section key={c.n} className="border-b border-border last:border-0">
@@ -177,6 +179,16 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
             </section>
           );
         })}
+        {/* Not written yet: named, so the whole course is seen, with nothing to open. */}
+        {!query && soon.map((c) => (
+          <p key={c.n} className="flex items-center gap-3 border-b border-border px-4 py-3 text-muted-foreground last:border-0">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-sm font-bold">{formatNumber(c.n, locale)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold leading-snug">{c.title}</span>
+              <span className="text-xs">{C.soon}</span>
+            </span>
+          </p>
+        ))}
       </div>
     </div>
   );

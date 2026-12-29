@@ -8,7 +8,6 @@ import { SideRight } from "@/components/ui/side-shell";
 import { writtenUnits, type KitContent } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
-import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { RightProgress, RightTools, type RightTool } from "./course-right-client";
@@ -18,7 +17,6 @@ import { RightProgress, RightTools, type RightTool } from "./course-right-client
  * (`children` of `side`), then where the learner is, the daily goal, what was skipped, and the tools.
  */
 export function CourseColumns({ course, locale, side, home, outline, children }: { course: KitContent; locale: Locale; /** This page's own part of the column. */ side?: ReactNode; /** The course home shows the progress itself. */ home?: boolean; /** Lessons: the headings of the page. */ outline?: boolean; children: ReactNode }) {
-  const t = getDict(locale);
   const L = course.labels(locale);
   const P = COURSE_PANELS[locale];
   const base = href(locale, course.kit.path);
@@ -36,7 +34,7 @@ export function CourseColumns({ course, locale, side, home, outline, children }:
   const first = writtenUnits(course)[0];
   const right = (
     <div className="course-ui flex flex-col gap-5">
-      {!home && <RightProgress base={base} locale={locale} first={{ href: `${base}/${first.slug}/${first.lessons[0].slug}`, title: first.lessons[0].title }} labels={{ start: L.start, go: L.app.go, done: L.app.doneOf, first: L.app.startWith, progress: L.app.progress }} />}
+      {!home && first && <RightProgress base={base} locale={locale} first={{ href: `${base}/${first.slug}/${first.lessons[0].slug}`, title: first.lessons[0].title }} labels={{ start: L.start, go: L.app.go, done: L.app.doneOf, first: L.app.startWith, progress: L.app.progress }} />}
       {outline && <PageOutline selector=".ict-lesson" title={P.onPage} />}
       {side}
       <GoalCard T={L.tools} locale={locale} />

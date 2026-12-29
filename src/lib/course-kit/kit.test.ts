@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+
+import { ENG2 } from "@/lib/eng2/kit";
+import { MODULE_MARKS } from "@/lib/eng2/content";
+import { ICT } from "@/lib/ict/kit";
+
+import { allLessons, lessonKeyIn, outlineOf, unitKey } from "./content";
+import { insideKit, keyOfKit, KIT_LIST, KIT_ROOTS, KITS, lessonPathOf, readKey } from "./kit";
+
+describe("course kit", () => {
+  it.each([ICT, ENG2])("$kit.id: addresses, keys and content agree", (c) => {
+    expect(c.units.map((u) => u.slug)).toEqual([...c.kit.units]);
+    expect(c.units.map((u) => u.n)).toEqual(c.kit.units.map((_, i) => c.kit.first + i));
+    for (const x of allLessons(c)) {
+      const key = lessonKeyIn(c.kit, x.chapter, x.lesson);
+      expect(keyOfKit(c.kit, key)).toBe(true);
+      expect(lessonPathOf(key)).toBe(`${c.kit.path}/${x.chapter.slug}/${x.lesson.slug}`);
+    }
+    expect(outlineOf(c).filter((u) => u.soon).map((u) => u.n)).toEqual(c.units.filter((u) => !u.lessons.length).map((u) => u.n));
+    // A unit's address never hides a page of the course.
+    expect(c.kit.units.some((u) => KIT_ROOTS.includes(u))).toBe(false);
+  });
+  it("tells the courses apart", () => {
+    expect(new Set(KIT_LIST.map((k) => k.unit)).size).toBe(KIT_LIST.length);
+    expect(readKey("ch3/conversion")?.kit.id).toBe("ict");
+    expect(readKey("m0/sentence")).toMatchObject({ n: 0, unitSlug: "foundation" });
+    expect(readKey("ch9/x-y")).toBeNull();
+    expect(readKey("zz1/x-y")).toBeNull();
+    expect(unitKey(KITS.eng2, 5)).toBe("m5");
+    expect(insideKit(KITS.eng2, "/bn/english-2nd/articles")).toEqual(["articles"]);
+    expect(insideKit(KITS.ict, "/bn/ict-club")).toBeNull();
+  });
+  it("English: the modules carry the paper's 100 marks, 60 for grammar", () => {
+    expect(MODULE_MARKS.slice(1, 13).reduce((a, b) => a + b)).toBe(60);
+    expect(MODULE_MARKS.reduce((a, b) => a + b)).toBe(100);
+  });
+  it("English says module, never chapter", () => {
+    const flat = (x: unknown): string[] => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(flat) : []);
+    const L = ENG2.labels("bn");
+    expect(flat([L.chapter, L.chapters, L.objectives, L.chapterCheck, L.left, L.tools, L.shell, L.app]).filter((s) => /অধ্যায়/.test(s))).toEqual([]);
+  });
+});

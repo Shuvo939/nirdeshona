@@ -1,5 +1,4 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
-import type { Metadata } from "next";
 import { CqDeck, ShortQa } from "@/components/course-kit/question-bank";
 import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
 import { LessonBar } from "@/components/course-kit/lesson-bar";

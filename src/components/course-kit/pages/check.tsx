@@ -1,5 +1,4 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
-import type { Metadata } from "next";
 import { ArrowRight, BookOpen, ClipboardList, FileText } from "@/components/icons";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { LessonBar } from "@/components/course-kit/lesson-bar";

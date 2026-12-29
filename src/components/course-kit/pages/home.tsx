@@ -1,6 +1,5 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
 import { CourseAd } from "@/components/course-kit/course-ad";
-import type { Metadata } from "next";
 import { ClipboardCheck, Code2, FlaskConical, PenLine, Trophy } from "@/components/icons";
 import { GoalCard } from "@/components/course-kit/course-tools";
 import { IctDashboard } from "@/components/course-kit/dashboard";

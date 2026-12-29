@@ -38,6 +38,6 @@ export function pickChecks<Q extends { beyond?: boolean }>(all: { extra?: boolea
 export function checkDue(chapters: { n: number; keys: string[] }[], next: string | null, done: (key: string) => boolean, tried: (key: string) => boolean): number | null {
   const at = next ? chapters.findIndex((c) => c.keys.includes(next)) : chapters.length;
   const prev = chapters[at - 1];
-  if (!prev || !prev.keys.length || !prev.keys.every(done) || tried(checkBeside(prev.keys[0]))) return null;
+  if (!prev || !prev.keys.length || !prev.keys.every(done) || tried(prev.keys[0].includes("/") ? checkBeside(prev.keys[0]) : checkKey(prev.n))) return null;
   return chapters[at]?.keys.some(done) ? null : prev.n;
 }

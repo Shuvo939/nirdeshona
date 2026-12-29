@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-02",
- "version": 2,
+ "version": 3,
  "title": "HSC English 2nd Paper — Grammar Test 2",
- "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks) in the pattern of the present board paper: articles, prepositions, special uses of words and phrases, completing sentences, right form of verbs, changing sentences, narration, pronoun reference, modifiers, connectors, synonyms and antonyms, and punctuation (5 marks each). Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -29,18 +29,17 @@
   },
   {
    "type": "cloze",
-   "mode": "drag",
-   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nScience has {changed our way of living}. {With the help of the internet}, we can talk to anyone in the world within seconds. Students can {attend online classes} from home. Farmers {get information about} weather and crop prices on their mobile phones. {Not only in cities but also in villages}, people now enjoy digital services. However, {too much use of technology} can make us lazy. Many teenagers {spend hours on social media} instead of reading. We should {use technology wisely} {so that it brings} more benefit {than harm}.",
+   "mode": "box",
    "extra": [
-    "who lives in Dhaka",
-    "because of the flood",
-    "had it not been"
+    "what if",
+    "so that"
    ],
+   "q": "Complete the sentences with suitable words or phrases from the box. There are more than you need. (0.5 × 10 = 5)\n\n[[box]]\n\n(a) The poet Jasimuddin {was born} in 1903.\n\n(b) Nobody else can cook tonight, so Mother {has to} do everything herself.\n\n(c) {There} was a big banyan tree beside the pond.\n\n(d) The baby cannot walk, {let alone} run.\n\n(e) Your cough is getting worse. You {had better} see a doctor.\n\n(f) I {would rather} stay at home than go out in this heat.\n\n(g) He spends money {as if} he were a millionaire.\n\n(h) {It} was Rumi who broke the window.\n\n(i) {As soon as} I reach Dhaka, I will phone you.\n\n(j) What does a whale shark {look like}?",
    "each": 0.5
   },
   {
    "type": "passage",
-   "q": "Complete the following sentences. (1 × 10 = 10)",
+   "q": "Complete the following sentences. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -50,7 +49,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -61,7 +60,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -72,7 +71,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -83,7 +82,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -94,7 +93,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
     },
     {
@@ -105,7 +104,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "f"
     },
     {
@@ -116,7 +115,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "g"
     },
     {
@@ -127,7 +126,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "h"
     },
     {
@@ -138,7 +137,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "i"
     },
     {
@@ -149,26 +148,15 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "j"
     }
    ]
   },
   {
    "type": "cloze",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nYesterday I {went} (go) to the market. While I {was walking} (walk) along the road, I {saw} (see) an accident. A bus {had hit|hit} (hit) a rickshaw. The rickshaw-puller {was} (be) badly injured. People {took} (take) him to hospital at once. The driver {tried} (try) to escape, but the police {caught} (catch) him. Accidents like this {happen|are happening} (happen) every day because drivers do not {obey} (obey) traffic rules.",
-   "each": 1
-  },
-  {
-   "type": "written",
-   "q": "Change the following into indirect speech. (5)\n\nThe boy said to his mother, \"Mother, I have passed the examination.\" \"Congratulations, my son! May you prosper in life,\" said the mother. \"What will you do now?\" she asked.",
-   "model": "The boy told his mother that he had passed the examination. The mother congratulated her son and prayed that he might prosper in life. Then she asked him what he would do then.",
-   "points": [
-    "correct reporting verbs",
-    "correct change of tense and person",
-    "correct linkers for questions and requests"
-   ],
-   "marks": 5
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (0.5 × 10 = 5)\n\nYesterday I {went} (go) to the market. While I {was walking} (walk) along the road, I {saw} (see) an accident. A bus {had hit|hit} (hit) a rickshaw. The rickshaw-puller {was} (be) badly injured. People {took} (take) him to hospital at once. The driver {tried} (try) to escape, but the police {caught} (catch) him. Accidents like this {happen|are happening} (happen) every day because drivers do not {obey} (obey) traffic rules.",
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -231,8 +219,102 @@
    ]
   },
   {
+   "type": "written",
+   "q": "Change the following into indirect speech. (5)\n\nThe boy said to his mother, \"Mother, I have passed the examination.\" \"Congratulations, my son! May you prosper in life,\" said the mother. \"What will you do now?\" she asked.",
+   "model": "The boy told his mother that he had passed the examination. The mother congratulated her son and prayed that he might prosper in life. Then she asked him what he would do then.",
+   "points": [
+    "correct reporting verbs",
+    "correct change of tense and person",
+    "correct linkers for questions and requests"
+   ],
+   "marks": 5
+  },
+  {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
+   "q": "It is not clear what the pronoun in bold refers to. Rewrite each sentence so that it is clear. The bracket, where there is one, tells you what is meant. (1 × 5 = 5)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Karim and his father went to the bank, where **he** opened an account. *(Karim)*",
+     "answer": [
+      "Karim and his father went to the bank, where Karim opened an account"
+     ],
+     "model": "Karim and his father went to the bank, where Karim opened an account.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "The dog chased the cat until **it** got tired. *(the dog)*",
+     "answer": [
+      "The dog chased the cat until the dog got tired"
+     ],
+     "model": "The dog chased the cat until the dog got tired.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Put the glass on the table after cleaning **it**. *(the glass)*",
+     "answer": [
+      "After cleaning the glass, put it on the table",
+      "Put the glass on the table after cleaning the glass"
+     ],
+     "model": "After cleaning the glass, put it on the table.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "**It** says in the newspaper that the price of rice will fall.",
+     "answer": [
+      "The newspaper says that the price of rice will fall"
+     ],
+     "model": "The newspaper says that the price of rice will fall.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "Shila is a singer, and **it** has made her famous.",
+     "answer": [
+      "Shila is a singer, and her singing has made her famous",
+      "Shila is a singer, and singing has made her famous"
+     ],
+     "model": "Shila is a singer, and her singing has made her famous.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Use modifiers as directed in the blanks. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -246,7 +328,7 @@
       "use an article and an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -261,7 +343,7 @@
       "use a prepositional phrase",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -277,7 +359,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -293,7 +375,7 @@
       "use a quantifier",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -309,8 +391,87 @@
       "use an adverb",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "[[1]], he spent a lot of time in Shelaidaha. *(use a present participle phrase)*",
+     "answer": [
+      "Looking after the family estate",
+      "Being fond of nature",
+      "Looking after the zamindari"
+     ],
+     "model": "Looking after the family estate",
+     "points": [
+      "use a present participle phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "Shelaidaha is a village [[1]]. *(use a prepositional phrase)*",
+     "answer": [
+      "in Kushtia",
+      "on the bank of the Padma",
+      "in Bangladesh"
+     ],
+     "model": "in Kushtia",
+     "points": [
+      "use a prepositional phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "He founded a school at Santiniketan [[1]]. *(use an infinitive phrase)*",
+     "answer": [
+      "to teach children in the open air",
+      "to give children real education",
+      "to educate children"
+     ],
+     "model": "to teach children in the open air",
+     "points": [
+      "use an infinitive phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "Our national anthem is a song [[1]]. *(use a past participle phrase)*",
+     "answer": [
+      "written by him",
+      "composed by him"
+     ],
+     "model": "written by him",
+     "points": [
+      "use a past participle phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "The people of Bangladesh love him [[1]]. *(use an adverb)*",
+     "answer": [
+      "deeply",
+      "dearly",
+      "greatly"
+     ],
+     "model": "deeply",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "j"
     }
    ]
   },
@@ -318,6 +479,164 @@
    "type": "cloze",
    "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nThe examination is near. {So|Therefore|Hence} the students are studying hard {and} taking tests regularly. {Although|Though} some are weak in English, they are trying. {Besides|Moreover|In addition}, they attend coaching. {But|However} coaching alone cannot help. {Unless} they practise regularly, they will not do well. {As} English is an international language, it is important. It helps {not only} in exams {but also} in jobs. {In short|In brief|In a word}, everyone should learn English well.",
    "each": 0.5
+  },
+  {
+   "type": "passage",
+   "q": "Read the text and write the synonym or antonym of each word as directed, as it is used in the text. (0.5 × 10 = 5)\n\nA good book is a **true** friend. It gives us **knowledge** and makes our mind **broad**. Reading is not an **expensive** hobby, for we can **borrow** books from a library. A reader can **forget** his sorrows for some time and travel to a **distant** land without leaving home. Those who read **regularly** can **express** their thoughts clearly. So we should **begin** this habit in childhood.",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "true (antonym)",
+     "answer": [
+      "false",
+      "untrue",
+      "fake"
+     ],
+     "model": "false",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "knowledge (antonym)",
+     "answer": [
+      "ignorance"
+     ],
+     "model": "ignorance",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "broad (antonym)",
+     "answer": [
+      "narrow"
+     ],
+     "model": "narrow",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "expensive (synonym)",
+     "answer": [
+      "costly",
+      "dear",
+      "high-priced"
+     ],
+     "model": "costly",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "borrow (antonym)",
+     "answer": [
+      "lend"
+     ],
+     "model": "lend",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "forget (antonym)",
+     "answer": [
+      "remember",
+      "recall"
+     ],
+     "model": "remember",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "distant (synonym)",
+     "answer": [
+      "far",
+      "faraway",
+      "far-off",
+      "remote"
+     ],
+     "model": "far",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "regularly (antonym)",
+     "answer": [
+      "irregularly"
+     ],
+     "model": "irregularly",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "express (synonym)",
+     "answer": [
+      "convey",
+      "communicate",
+      "state",
+      "voice"
+     ],
+     "model": "convey",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "begin (synonym)",
+     "answer": [
+      "start",
+      "commence"
+     ],
+     "model": "start",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
   },
   {
    "type": "written",

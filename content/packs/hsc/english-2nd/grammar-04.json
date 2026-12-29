@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-04",
- "version": 2,
+ "version": 3,
  "title": "HSC English 2nd Paper — Grammar Test 4",
- "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks) in the pattern of the present board paper: articles, prepositions, special uses of words and phrases, completing sentences, right form of verbs, changing sentences, narration, pronoun reference, modifiers, connectors, synonyms and antonyms, and punctuation (5 marks each). Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -29,18 +29,17 @@
   },
   {
    "type": "cloze",
-   "mode": "drag",
-   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nEarly rising {is a good habit}. A person who rises early {can enjoy the fresh air} of the morning. {The morning is the best time} for study because the mind remains fresh. An early riser {has enough time} to finish his work. {On the other hand}, a late riser {always remains in a hurry}. He {cannot do anything properly}. Benjamin Franklin said, \"Early to bed and early to rise {makes a man healthy}, wealthy and wise.\" So, {we should form the habit} of rising early {from our childhood}.",
+   "mode": "box",
    "extra": [
-    "in the dead of night",
-    "who was born blind",
-    "had I been a king"
+    "what if",
+    "so that"
    ],
+   "q": "Complete the sentences with suitable words or phrases from the box. There are more than you need. (0.5 × 10 = 5)\n\n[[box]]\n\n(a) My younger sister {was born} during a flood.\n\n(b) {As soon as} the rain stops, we will start playing.\n\n(c) A player {has to} follow the rules of the game.\n\n(d) What does your village {look like} in the rainy season?\n\n(e) He did not even say hello, {let alone} help us.\n\n(f) {It} takes about two hours to reach Cumilla by train.\n\n(g) {There} are many rivers in Bangladesh.\n\n(h) Some people {would rather} suffer than ask for help.\n\n(i) The old man talks to his cat {as if} it were a person.\n\n(j) The sky is getting dark. We {had better} hurry.",
    "each": 0.5
   },
   {
    "type": "passage",
-   "q": "Complete the following sentences. (1 × 10 = 10)",
+   "q": "Complete the following sentences. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -50,7 +49,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -61,7 +60,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -72,7 +71,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -83,7 +82,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -94,7 +93,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
     },
     {
@@ -105,7 +104,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "f"
     },
     {
@@ -116,7 +115,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "g"
     },
     {
@@ -127,7 +126,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "h"
     },
     {
@@ -138,7 +137,7 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "i"
     },
     {
@@ -149,26 +148,15 @@
       "grammatically correct",
       "meaningful completion"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "j"
     }
    ]
   },
   {
    "type": "cloze",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nWater {covers} (cover) about seventy per cent of the earth's surface. Yet pure drinking water {is} (be) scarce in many places. In Bangladesh many tube-wells {have been found|were found} (find) to contain arsenic. Arsenic {is} (be) a deadly poison. People who {drink} (drink) this water suffer from skin diseases. The government {has taken|took|is taking} (take) steps to supply safe water. We should not {waste} (waste) water. If everyone {saves} (save) water, we {will have|shall have} (have) enough for the future. It {is} (be) our duty to protect this precious resource.",
-   "each": 1
-  },
-  {
-   "type": "written",
-   "q": "Change the following into indirect speech. (5)\n\nThe old woman said to the boy, \"Will you help me cross the road, my child?\" The boy said, \"Of course, I will. Give me your hand.\" The woman said, \"May God bless you!\"",
-   "model": "The old woman affectionately asked the boy if he would help her cross the road. The boy replied that of course he would and told her to give him her hand. The woman prayed that God might bless him.",
-   "points": [
-    "correct reporting verbs",
-    "correct change of tense and person",
-    "correct linkers for questions and requests"
-   ],
-   "marks": 5
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (0.5 × 10 = 5)\n\nWater {covers} (cover) about seventy per cent of the earth's surface. Yet pure drinking water {is} (be) scarce in many places. In Bangladesh many tube-wells {have been found|were found} (find) to contain arsenic. Arsenic {is} (be) a deadly poison. People who {drink} (drink) this water suffer from skin diseases. The government {has taken|took|is taking} (take) steps to supply safe water. We should not {waste} (waste) water. If everyone {saves} (save) water, we {will have|shall have} (have) enough for the future. It {is} (be) our duty to protect this precious resource.",
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -230,8 +218,104 @@
    ]
   },
   {
+   "type": "written",
+   "q": "Change the following into indirect speech. (5)\n\nThe old woman said to the boy, \"Will you help me cross the road, my child?\" The boy said, \"Of course, I will. Give me your hand.\" The woman said, \"May God bless you!\"",
+   "model": "The old woman affectionately asked the boy if he would help her cross the road. The boy replied that of course he would and told her to give him her hand. The woman prayed that God might bless him.",
+   "points": [
+    "correct reporting verbs",
+    "correct change of tense and person",
+    "correct linkers for questions and requests"
+   ],
+   "marks": 5
+  },
+  {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
+   "q": "It is not clear what the pronoun in bold refers to. Rewrite each sentence so that it is clear. The bracket, where there is one, tells you what is meant. (1 × 5 = 5)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "The manager told the clerk that **he** had made a mistake. *(the clerk)*",
+     "answer": [
+      "The manager told the clerk that the clerk had made a mistake",
+      "The manager said to the clerk, \"You have made a mistake.\""
+     ],
+     "model": "The manager told the clerk that the clerk had made a mistake.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "The boys played against the men, and **they** won the match. *(the boys)*",
+     "answer": [
+      "The boys played against the men, and the boys won the match"
+     ],
+     "model": "The boys played against the men, and the boys won the match.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "When the car hit the tree, **it** was badly damaged. *(the car)*",
+     "answer": [
+      "When the car hit the tree, the car was badly damaged",
+      "The car was badly damaged when it hit the tree"
+     ],
+     "model": "When the car hit the tree, the car was badly damaged.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Rafi bought a bag from the shop **which** was made of jute. *(the bag)*",
+     "answer": [
+      "Rafi bought a bag which was made of jute from the shop",
+      "From the shop Rafi bought a bag which was made of jute",
+      "Rafi bought a bag made of jute from the shop"
+     ],
+     "model": "Rafi bought a bag which was made of jute from the shop.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "Tuhin's brother is a doctor, and **he** wants to study medicine too. *(Tuhin)*",
+     "answer": [
+      "Tuhin's brother is a doctor, and Tuhin wants to study medicine too"
+     ],
+     "model": "Tuhin's brother is a doctor, and Tuhin wants to study medicine too.",
+     "points": [
+      "the reference is clear",
+      "the meaning is the one given",
+      "grammatically correct"
+     ],
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Use modifiers as directed in the blanks. (0.5 × 10 = 5)",
    "parts": [
     {
      "type": "grammar",
@@ -246,7 +330,7 @@
       "use an adverb",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "a"
     },
     {
@@ -262,7 +346,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "b"
     },
     {
@@ -278,7 +362,7 @@
       "use an adjective",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "c"
     },
     {
@@ -294,7 +378,7 @@
       "use a quantifier",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "d"
     },
     {
@@ -310,8 +394,88 @@
       "use an adverb",
       "fits the sentence"
      ],
-     "marks": 1,
+     "marks": 0.5,
      "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "A phone is [[1]] device. *(use an article and an adjective)*",
+     "answer": [
+      "a useful",
+      "an important",
+      "an essential"
+     ],
+     "model": "a useful",
+     "points": [
+      "use an article and an adjective",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "We can call a person [[1]] in a moment. *(use a participle phrase)*",
+     "answer": [
+      "living abroad",
+      "living in another country",
+      "staying abroad"
+     ],
+     "model": "living abroad",
+     "points": [
+      "use a participle phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "Many people use a phone [[1]]. *(use an infinitive phrase)*",
+     "answer": [
+      "to learn new things",
+      "to pay bills",
+      "to take photos",
+      "to talk to others"
+     ],
+     "model": "to learn new things",
+     "points": [
+      "use an infinitive phrase",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "[[1]] parents should watch what their children see. *(use a determiner)*",
+     "answer": [
+      "All",
+      "The"
+     ],
+     "model": "All",
+     "points": [
+      "use a determiner",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "A phone [[1]] should not be kept near the pillow at night. *(use a relative clause)*",
+     "answer": [
+      "which is on",
+      "that is on",
+      "which is being charged"
+     ],
+     "model": "which is on",
+     "points": [
+      "use a relative clause",
+      "fits the sentence"
+     ],
+     "marks": 0.5,
+     "label": "j"
     }
    ]
   },
@@ -319,6 +483,165 @@
    "type": "cloze",
    "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nRana is a good student. {But} he is not good at mathematics. {So|Therefore} he decided to practise more. {At first|Initially}, he found it difficult. {However|But|Nevertheless}, he did not give up. {After|When} a few months, he improved {and} gained confidence. {Moreover|Besides|In addition}, his teacher helped him. {As a result|Consequently|So}, he got an A+ in the test. {Although|Though} it was hard, he succeeded. {Thus|So|Therefore}, hard work brings success.",
    "each": 0.5
+  },
+  {
+   "type": "passage",
+   "q": "Read the text and write the synonym or antonym of each word as directed, as it is used in the text. (0.5 × 10 = 5)\n\nTime is more **valuable** than money. Lost money can be **earned** again, but lost time never returns. A **wise** student makes a routine and follows it **strictly**. A **lazy** boy, on the other hand, puts off his work and **fails** in the end. **Victory** does not come by chance; it is the **result** of **constant** effort. So we should **avoid** bad company and use every moment well.",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "valuable (antonym)",
+     "answer": [
+      "worthless",
+      "valueless"
+     ],
+     "model": "worthless",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "earned (synonym)",
+     "answer": [
+      "gained",
+      "acquired",
+      "obtained"
+     ],
+     "model": "gained",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "wise (antonym)",
+     "answer": [
+      "foolish",
+      "unwise",
+      "stupid"
+     ],
+     "model": "foolish",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "strictly (synonym)",
+     "answer": [
+      "rigidly",
+      "rigorously",
+      "closely"
+     ],
+     "model": "rigidly",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "lazy (synonym)",
+     "answer": [
+      "idle",
+      "indolent",
+      "slothful"
+     ],
+     "model": "idle",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "fails (antonym)",
+     "answer": [
+      "succeeds",
+      "passes"
+     ],
+     "model": "succeeds",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "victory (antonym)",
+     "answer": [
+      "defeat"
+     ],
+     "model": "defeat",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "result (antonym)",
+     "answer": [
+      "cause"
+     ],
+     "model": "cause",
+     "points": [
+      "the opposite meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "constant (synonym)",
+     "answer": [
+      "continuous",
+      "steady",
+      "continual",
+      "regular"
+     ],
+     "model": "continuous",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "avoid (synonym)",
+     "answer": [
+      "shun"
+     ],
+     "model": "shun",
+     "points": [
+      "the same meaning as in the text",
+      "the same part of speech"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
   },
   {
    "type": "written",

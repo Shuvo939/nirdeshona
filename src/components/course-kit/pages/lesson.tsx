@@ -1,5 +1,4 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
-import type { Metadata } from "next";
 import { BookMarked, Clock, Target } from "@/components/icons";
 import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/course-kit/blocks";

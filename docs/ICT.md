@@ -138,7 +138,7 @@ one moves the numbers: `plain.test.ts` fails when a count no longer fits.
 - The check takes up to 30 questions, some from every lesson (`lib/ict/chapter-check.ts`), and is saved in `ict_progress` as `ch<N>/test`. It is not a lesson:
   it never counts in lessons done or the certificate. "Continue" offers it once, when a chapter is finished and the next one hasn't been started.
 - The contents popup lists each chapter's page, lessons and check; the chapter being read starts open.
-- The course page (`/courses/<slug>`) is tabs (`components/ict/segments.tsx`): my learning (enrolled), content, announcements, reviews, about. `#reviews`, `#news`, `#content` open one.
+- The course page (`/courses/<slug>`) is tabs (`components/course-kit/segments.tsx`): my learning (enrolled), content, announcements, reviews, about. `#reviews`, `#news`, `#content` open one.
 
 ### Q&A, notes and announcements (every course, not only ICT)
 - One popup each (`components/course/panels.tsx`, opened with `openPanel("qa" | "notes" | "news", scope?)`). Q&A and notes have two tabs:
@@ -153,17 +153,17 @@ one moves the numbers: `plain.test.ts` fails when a count no longer fits.
 - Client files must not import `lib/ict/content` or `course-rows.ts` (every chapter's text would go to the browser): use `lib/ict/lesson-path.ts`. A test guards it.
 
 ### Course popups and settings
-- `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings" | "tour" | "left")`.
-  Each sheet (`components/ict/tools/*`) is loaded when first opened. They are in the "more" sheet and the phone home's shortcuts. Search is not in "more": it sits in the bottom bar on phones and in the header from `sm` up ("/" opens it too).
+- `components/course-kit/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings" | "tour" | "left")`.
+  Each sheet (`components/course-kit/tools/*`) is loaded when first opened. They are in the "more" sheet and the phone home's shortcuts. Search is not in "more": it sits in the bottom bar on phones and in the header from `sm` up ("/" opens it too).
 - The phones' bottom bar: chapter pages, lessons and checks have `LessonBar` (previous · Q&A · tutor · search · more · next); every other course page has the tab bar (`hasLessonBar` in `course-shell-client.tsx`).
 - A lesson's header has a 2 px bar along its bottom edge for how far the page is scrolled (`LessonScroll`, colour `--go` like previous/next).
 - Bookmarks: tapping the button saves at once and shows a small card (`BookmarkButton`) with the labels and a bar that runs down; it leaves by itself after 8 s. Each row of the bookmarks popup has its own menu; a long press selects several (never "all").
-- "What you skipped": `findLeft()` in `lib/ict/left.ts` works it out in the browser from the outline (each lesson's parts) and the progress; `components/ict/left.tsx` has the
+- "What you skipped": `findLeft()` in `lib/ict/left.ts` works it out in the browser from the outline (each lesson's parts) and the progress; `components/course-kit/left.tsx` has the
   watcher around a lesson's blocks (`PracticeWatch`), the end-of-lesson list, the home card, and `tools/left-sheet.tsx` the popup. Links end in `#do-<part>`.
 - Disha's chats live in `localStorage` (`lib/browser/disha-store`), photos are shrunk in the browser (`lib/browser/photo.ts`) and never stored.
-- The feature list (20, by group, bn/en) is `lib/i18n/ict-features.ts`. The tour (`tools/tour-sheet.tsx`) and the course page's "features" tab (`components/ict/features.tsx`) both read it: a new course feature gets a row there.
+- The feature list (20, by group, bn/en) is `lib/i18n/ict-features.ts`. The tour (`tools/tour-sheet.tsx`) and the course page's "features" tab (`components/course-kit/features.tsx`) both read it: a new course feature gets a row there.
   Its screens are `public/images/ict-tour/*.webp`, taken from a local site by `scripts/ict/tour-shots.mts`; take them again when a screen changes.
-- Settings and bookmarks: `components/ict/prefs.tsx` (`useIctPrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`
+- Settings and bookmarks: `components/course-kit/prefs.tsx` (`useCoursePrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`
   (read with `/api/ict/me`, written by `POST /api/ict/prefs`). A guest's choices join the account at sign-in. The look is applied as `data-ict-*` on `<html>`
   and the rules are in `globals.css`; every lesson block has `data-b="<type>"`, so a setting can hide a kind of block (revision mode, practice, board questions).
 - The revision popup reads `/api/ict/terms`, one static file built from the lessons' own def, formula, keys, memory and tricks blocks (`lib/ict/study-sheet.ts`).

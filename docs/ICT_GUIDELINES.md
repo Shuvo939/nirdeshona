@@ -100,7 +100,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 ### App-like pages (2026-12-26)
 - The course should feel like a phone app ("App টাইপের"). Colours and fonts stay the site's own.
 - Green (`bg-go`) means "go on": start, continue, next. Rows in a long list use the soft green button. Nothing else is solid green except ticks and rings.
-- Lists are one grouped card with hairlines (`AppList` / `AppRow` in `components/ict/app-list.tsx`), never a stack of separate cards.
+- Lists are one grouped card with hairlines (`AppList` / `AppRow` in `components/course-kit/app-list.tsx`), never a stack of separate cards.
 - A page with several parts uses `Segments` (tabs that stay under the header; `#id` in the address opens one). Lesson text itself is never hidden in tabs.
 - The course home opens with one card: progress and the next lesson. Chapters are rows that open the chapter page.
 
@@ -145,7 +145,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ### Labs and playground
 - A lab is a place to experiment, not a demo: the learner changes everything that matters (values, sizes, rules, speed) and sees the result at once.
-- Every lab stands on the same bench (`components/ict/labs/bench.tsx`), in the same order: experiments, notebook, saved; undo, redo, start again, full screen; controls; result.
+- Every lab stands on the same bench (`components/course-kit/bench.tsx`), in the same order: experiments, notebook, saved; undo, redo, start again, full screen; controls; result.
 - A guided experiment sets the lab up, asks what will happen, and shows the explanation only when asked for. Every claim in one must be true in the lab.
 - On a lab's own page the experiments start open; inside a lesson they wait behind the button.
 
