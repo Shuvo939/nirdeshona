@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { SathiLink } from "@/components/dashboard/sathi-link";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { searchDocs, snippet, type SearchEntry } from "@/lib/docs/search";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
@@ -118,7 +119,7 @@ export function DocsSearch({
 
   useEffect(() => {
     if (!open) return;
-    document.documentElement.style.overflow = "hidden";
+    const free = lockScroll();
     queueMicrotask(() => input.current?.focus());
     if (!index)
       fetch(`/api/${source}/index?lang=${locale}`, { credentials: "same-origin" })
@@ -126,7 +127,7 @@ export function DocsSearch({
         .then(setIndex)
         .catch(() => setIndex([]));
     return () => {
-      document.documentElement.style.overflow = "";
+      free();
     };
   }, [open, index, locale, source]);
 

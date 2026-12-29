@@ -12,7 +12,7 @@ Update this table after every part.
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
-| 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | to do |
+| 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | first half in this PR (`disha-look`): see "Part 7" below; left: pin and rename a conversation, a screen reader and a real phone never tried |
 | 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | to do |
 | 9 | Learning from chats, personal Disha | Only signals, all of them seen and deletable; forbidden kinds never stored | to do |
 
@@ -94,6 +94,22 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - Conversations did not reach the account when they were older than the feature, or when the one try after an answer failed: nothing sent them later. On 29 Dec the live table was empty. Now everything that waits is sent when Disha is opened, and the text under the list tells how many still wait.
 - A chapter is named with its subject everywhere the coach and Disha name one ("ইংরেজি ২য় পত্র: Grammar").
 
+
+## Part 7, the look
+
+Moved before the English modules on Shuvo's word (29 Dec 2026).
+
+- Empty chat: a greeting, the box, at most four things to ask (`disha-start.tsx`). No cards, no price line: the price is asked for on the offer.
+- Talk: the reader's words in a light bubble at the right (copy, edit and ask again: `disha-turn.tsx`), Disha's over the whole width without a box. Tables and
+  code scroll by themselves; a formula on its own line no longer lands in a code box.
+- One row under an answer (`AnswerBar`): copy, read aloud (only where the device has a voice for the language), helpful or not, another way, more (revision,
+  report), credits taken. While working by hints the next hint stays a visible button.
+- Stop is where Send was; a button leads to the latest answer; what is being written and which chat is open are kept for the tab (`nd.sathi.*`, wiped at sign-out).
+- Computers: a taller window with "open full size"; `/messages/disha` has its own list of chats at the left, the talk in the middle, the study tool at the right.
+- An answer is still shown whole, after it was checked; words are not streamed, because a wrong fact would be on screen before the check.
+- **The page doesn't scroll behind a chat**, on any screen (`lib/browser/scroll-lock.ts`; course Notes are the exception, they are written beside a lesson). On
+  phones no layer held the page before: `html` has `overflow-x: clip`, so `overflow: hidden` on body did nothing. Every layer uses the same lock now. Going to
+  another page folds open chat windows into their bubbles.
 
 ## The command
 

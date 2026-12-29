@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { isValidElement, useRef, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 
-import { addMyCards } from "@/app/actions/own-cards";
-import { toast } from "@/components/community/toast";
 import { MATH_PARTS, MD_MATH, tidyTex } from "@/components/content/md-math";
-import { Check, ChevronDown, Copy, Repeat, RotateCcw } from "@/components/icons";
+import { Check, ChevronDown, Copy, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { answerParts } from "@/lib/help/answer-parts";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -16,25 +14,25 @@ import { cn } from "@/lib/utils";
 
 import { DishaFace } from "./disha-face";
 
-/** One of Disha's bubbles. A long new answer opens part by part (`inParts`). */
+/** What Disha says: over the whole width, no box. A long new answer opens part by part (`inParts`). */
 export function AgentBubble({ text, locale, inParts, failed, onRetry, retry, head, children }: { /** Small, above the answer. */ head?: ReactNode; text: string; locale: Locale; inParts?: boolean; failed?: boolean; onRetry?: () => void; retry?: string; children?: ReactNode }) {
   const T = dishaText(locale);
   const parts = inParts ? answerParts(text) : [text];
   const [open, setOpen] = useState(1);
   return (
-    <li className="flex items-end gap-2">
+    <li className="flex items-start gap-3.5">
       {/* In a chat window or on a phone the width goes to the answer. */}
-      <DishaFace className="hidden size-8 @xl:grid" dot={false} />
-      <div className="min-w-0 max-w-[92%]">
+      <DishaFace className="hidden size-8 @2xl:grid" dot={false} />
+      <div className="min-w-0 flex-1">
         {head}
-        <div className={cn("rounded-3xl rounded-bl-lg px-4 py-2.5 text-[15px] leading-relaxed", failed ? "bg-danger-soft text-danger" : "bg-muted")}>
+        <div className={cn("text-[15.5px] leading-[1.75]", failed && "rounded-2xl bg-danger-soft px-4 py-3 text-[15px] leading-relaxed text-danger", inParts && "animate-menu-in")}>
           {parts.slice(0, open).map((p, i) => (
-            <div key={i} className={cn(i > 0 && "animate-menu-in mt-3 border-t border-foreground/10 pt-3")}>
+            <div key={i} className={cn(i > 0 && "animate-menu-in mt-3")}>
               <AnswerText text={p} copy={T.copyCode} copied={T.after.copied} />
             </div>
           ))}
           {open < parts.length && (
-            <button type="button" onClick={() => setOpen(open + 1)} className="mt-2 inline-flex h-11 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold transition hover:bg-background/70">
+            <button type="button" onClick={() => setOpen(open + 1)} className="mt-2 inline-flex h-11 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold transition hover:bg-muted">
               {T.part.replace("{a}", formatNumber(open + 1, locale)).replace("{b}", formatNumber(parts.length, locale))} <ChevronDown className="size-4" />
             </button>
           )}
@@ -52,7 +50,7 @@ export function AgentBubble({ text, locale, inParts, failed, onRetry, retry, hea
 
 function AnswerText({ text, copy, copied }: { text: string; copy: string; copied: string }) {
   return (
-    <div className="chat-md break-words [&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1">
+    <div className="chat-md break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[0.9em] [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3.5 [&_blockquote]:text-muted-foreground [&_h1]:mb-1.5 [&_h1]:mt-5 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mb-1.5 [&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_hr]:my-4 [&_hr]:border-border [&>:first-child]:mt-0">
       <ReactMarkdown
         remarkPlugins={MD_MATH}
         components={{
@@ -68,18 +66,29 @@ function AnswerText({ text, copy, copied }: { text: string; copy: string; copied
                 {c}
               </a>
             ),
-          ul: ({ children: c }) => <ul className="my-1.5 list-disc space-y-1 pl-5">{c}</ul>,
+          ul: ({ children: c }) => <ul className="my-2.5 list-disc space-y-1.5 pl-5 marker:text-muted-foreground">{c}</ul>,
           ol: ({ children: c, start }) => (
-            <ol start={start} className="my-1.5 list-decimal space-y-1 pl-5">
+            <ol start={start} className={cn("my-2.5 space-y-1.5 pl-6 marker:font-semibold", /[\u0980-\u09ff]/.test(text) ? "[list-style-type:bengali]" : "list-decimal")}>
               {c}
             </ol>
           ),
-          p: ({ children: c }) => <p className="my-1.5 first:mt-0 last:mb-0">{c}</p>,
-          pre: ({ children: c }) => (
-            <CodeBox copy={copy} copied={copied}>
-              {c}
-            </CodeBox>
+          p: ({ children: c }) => <p className="my-2.5 first:mt-0 last:mb-0">{c}</p>,
+          // A table scrolls by itself where it doesn't fit; the page never does.
+          table: ({ children: c }) => (
+            <div className="my-3 overflow-x-auto rounded-xl border border-border">
+              <table className="w-full border-collapse text-[14.5px] leading-snug [&_td]:border-t [&_td]:border-border [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:bg-muted [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold">{c}</table>
+            </div>
           ),
+          pre: ({ children: c }) => {
+            const cls = isValidElement<{ className?: string }>(c) ? (c.props.className ?? "") : "";
+            // A formula on its own line is not code.
+            if (cls.includes("math-display")) return <>{c}</>;
+            return (
+              <CodeBox copy={copy} copied={copied} name={/language-([\w+#-]+)/.exec(cls)?.[1]}>
+                {c}
+              </CodeBox>
+            );
+          },
         }}
       >
         {mathMd(tidyTex(text))}
@@ -88,12 +97,13 @@ function AnswerText({ text, copy, copied }: { text: string; copy: string; copied
   );
 }
 
-function CodeBox({ children, copy, copied }: { children: ReactNode; copy: string; copied: string }) {
+function CodeBox({ children, copy, copied, name }: { children: ReactNode; copy: string; copied: string; /** The language, as the answer names it. */ name?: string }) {
   const box = useRef<HTMLPreElement>(null);
   const [done, setDone] = useState(false);
   return (
-    <div className="my-2 overflow-hidden rounded-xl bg-[#0f1115] text-[#e6e6e6]">
-      <div className="flex justify-end border-b border-white/10">
+    <div className="my-3 overflow-hidden rounded-xl bg-[#0f1115] text-[#e6e6e6]">
+      <div className="flex items-center justify-between border-b border-white/10 pl-3.5">
+        <span className="text-xs font-medium text-white/60">{name}</span>
         <button
           type="button"
           onClick={() =>
@@ -114,47 +124,5 @@ function CodeBox({ children, copy, copied }: { children: ReactNode; copy: string
         {children}
       </pre>
     </div>
-  );
-}
-
-/** Copy, and into revision: under every real answer, no AI and no credits. */
-export function AnswerKeep({ locale, question, answer, signedIn }: { locale: Locale; question: string; answer: string; signedIn: boolean }) {
-  const T = dishaText(locale).after;
-  const [copied, setCopied] = useState(false);
-  const [card, setCard] = useState<"idle" | "busy" | "done">("idle");
-  const btn = "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground";
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() =>
-          void navigator.clipboard
-            .writeText(answer)
-            .then(() => {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1600);
-            })
-            .catch(() => toast(T.failed))
-        }
-        className={btn}
-      >
-        {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? T.copied : T.copy}
-      </button>
-      {signedIn && question.trim() && (
-        <button
-          type="button"
-          disabled={card !== "idle"}
-          onClick={async () => {
-            setCard("busy");
-            const n = await addMyCards([{ front: question.slice(0, 1500), back: answer.slice(0, 3000) }], "disha").catch(() => 0);
-            if (!n) toast(T.failed);
-            setCard(n ? "done" : "idle");
-          }}
-          className={cn(btn, card === "done" && "text-success hover:bg-transparent hover:text-success")}
-        >
-          {card === "done" ? <Check className="size-4" /> : <Repeat className="size-4" />} {card === "done" ? T.revised : T.revise}
-        </button>
-      )}
-    </>
   );
 }

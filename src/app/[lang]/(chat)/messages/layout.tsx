@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ChatList } from "@/components/messages/chat-list";
+import { MessagesAside } from "@/components/messages/messages-aside";
 import { PhoneChat } from "@/components/messages/phone-chat";
 import { requireUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
@@ -24,9 +25,9 @@ export default async function MessagesLayout({ children, params }: LayoutProps<"
     <>
       <PhoneChat locale={lang} />
       <div className="mx-auto hidden h-[calc(100dvh-var(--header-h)-1px)] w-full max-w-7xl gap-4 p-4 md:flex">
-        <aside className="flex min-h-0 w-[22rem] shrink-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:w-[24rem]">
+        <MessagesAside>
           <ChatList initial={items} locale={lang} L={L} />
-        </aside>
+        </MessagesAside>
         <section className="flex min-w-0 flex-1 flex-col">{children}</section>
       </div>
     </>

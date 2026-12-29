@@ -4,6 +4,7 @@ import { Code2, Keyboard, Search, X } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MathTex } from "@/components/content/math";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { loadMathLive } from "@/lib/browser/libs";
 import { MATH_GROUPS, plainTex, previewTex } from "@/lib/math/templates";
 import { cn } from "@/lib/utils";
@@ -84,11 +85,10 @@ export function EquationDialog({ lang, initial, display: initialDisplay = false,
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const free = lockScroll();
     return () => {
       window.removeEventListener("keydown", k);
-      document.body.style.overflow = prev;
+      free();
     };
   }, [onClose]);
 

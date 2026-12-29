@@ -2,9 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Flag, Loader2, ThumbsDown, ThumbsUp, X } from "@/components/icons";
-import type { Locale } from "@/lib/i18n/config";
+import { addMyCards } from "@/app/actions/own-cards";
+import { toast } from "@/components/community/toast";
+import { Check, Coins, Copy, Ellipsis, Flag, Loader2, Pause, RefreshCw, Repeat, ThumbsDown, ThumbsUp, Volume2, X } from "@/components/icons";
+import { useListen } from "@/components/quotes/use-listen";
+import { spoken } from "@/lib/help/spoken";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
+import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { REASONS, type Reason, type ReportStatus } from "@/lib/help/report-rules";
 import { isLocal, knownNow, rateLocal } from "@/lib/browser/disha-local";
 import { cn } from "@/lib/utils";
@@ -13,62 +18,149 @@ const post = (body: object) => fetch("/api/help/disha", { method: "POST", header
 
 type Turn = { role: "user" | "agent"; text: string };
 
-/** Under one of Disha's answers: helpful or not in one tap, and a report that shows what it sends. */
-export function AnswerSay({
+export type Way = { label: string; how: TutorMode; say: string };
+
+/**
+ * Under one of Disha's answers, one row: copy, hear it, helpful or not, told another way, and the rest behind
+ * the three dots (into revision, a report that shows what it sends). What opens, opens under the row.
+ */
+export function AnswerBar({
   locale,
+  lang,
   answer,
   question,
   before,
   signedIn,
+  ways,
+  onWay,
+  cost,
   onSaid,
 }: {
   locale: Locale;
-  answer: { ref: string; receipt?: string; text: string; said?: 1 | -1; reported?: boolean };
+  /** The language of the answer, for the voice. */
+  lang: Locale;
+  answer: { ref?: string; receipt?: string; text: string; said?: 1 | -1; reported?: boolean };
   question: string;
   before: Turn[];
   signedIn: boolean;
+  /** The same told differently; on the newest answer only. */
+  ways?: Way[];
+  onWay: (w: Way) => void;
+  /** Credits this answer took. */
+  cost?: number;
   onSaid: (v: { said?: 1 | -1; reported?: boolean }) => void;
 }) {
   const T = dishaText(locale);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<null | "report" | "ways" | "more">(null);
   const [thanks, setThanks] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [card, setCard] = useState<"idle" | "busy" | "done">("idle");
+  const { can, speaking, speak, stop } = useListen(lang);
+  const ref = answer.ref;
   const rate = (said: 1 | -1) => {
+    if (!ref) return;
     if (answer.said !== said) {
       // One answered on this device is told with the next batch.
-      if (isLocal(answer.ref)) rateLocal(answer.ref, { rate: said === 1 });
-      else void post({ do: "rate", ref: answer.ref, helpful: said === 1 });
+      if (isLocal(ref)) rateLocal(ref, { rate: said === 1 });
+      else void post({ do: "rate", ref, helpful: said === 1 });
     }
     onSaid({ said });
     setThanks(said === 1);
-    setOpen(said === -1 && !answer.reported);
+    setOpen(said === -1 && !answer.reported ? "report" : null);
   };
-  const btn = "grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
+  const copy = () =>
+    void navigator.clipboard
+      .writeText(answer.text)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1600);
+      })
+      .catch(() => toast(T.after.failed));
+  const revise = async () => {
+    setCard("busy");
+    const n = await addMyCards([{ front: question.slice(0, 1500), back: answer.text.slice(0, 3000) }], "disha").catch(() => 0);
+    if (!n) toast(T.after.failed);
+    setCard(n ? "done" : "idle");
+  };
+  const btn = "grid size-10 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
+  const item = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition hover:bg-muted disabled:opacity-60";
+  const toggle = (v: "ways" | "more") => setOpen((o) => (o === v ? null : v));
+  const canRevise = signedIn && !!question.trim();
   return (
-    <div>
-      <div className="mt-0.5 flex items-center">
-        <button type="button" onClick={() => rate(1)} aria-pressed={answer.said === 1} aria-label={T.helped} title={T.helped} className={cn(btn, answer.said === 1 && "text-success")}>
-          <ThumbsUp className="size-4" />
+    <div className="mt-1" onKeyDown={(e) => e.key === "Escape" && open && open !== "report" && (e.stopPropagation(), setOpen(null))}>
+      <div className="-ml-2.5 flex flex-wrap items-center">
+        <button type="button" onClick={copy} aria-label={copied ? T.after.copied : T.after.copy} title={T.after.copy} className={btn}>
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </button>
-        <button type="button" onClick={() => rate(-1)} aria-pressed={answer.said === -1} aria-label={T.unhelpful} title={T.unhelpful} className={cn(btn, answer.said === -1 && "text-danger")}>
-          <ThumbsDown className="size-4" />
-        </button>
-        <button type="button" onClick={() => setOpen((v) => !v)} disabled={answer.reported} aria-expanded={open} aria-label={T.report} title={T.report} className={cn(btn, "disabled:opacity-50")}>
-          <Flag className="size-4" />
-        </button>
+        {can && (
+          <button type="button" onClick={() => (speaking ? stop() : speak(spoken(answer.text)))} aria-label={speaking ? T.turn.quiet : T.turn.listen} title={speaking ? T.turn.quiet : T.turn.listen} className={cn(btn, speaking && "text-foreground")}>
+            {speaking ? <Pause className="size-4" /> : <Volume2 className="size-4" />}
+          </button>
+        )}
+        {ref && (
+          <>
+            <button type="button" onClick={() => rate(1)} aria-pressed={answer.said === 1} aria-label={T.helped} title={T.helped} className={cn(btn, answer.said === 1 && "text-success")}>
+              <ThumbsUp className="size-4" />
+            </button>
+            <button type="button" onClick={() => rate(-1)} aria-pressed={answer.said === -1} aria-label={T.unhelpful} title={T.unhelpful} className={cn(btn, answer.said === -1 && "text-danger")}>
+              <ThumbsDown className="size-4" />
+            </button>
+          </>
+        )}
+        {ways && ways.length > 0 && (
+          <button type="button" onClick={() => toggle("ways")} aria-expanded={open === "ways"} aria-haspopup="menu" className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground", open === "ways" && "bg-muted text-foreground")} data-disha-next>
+            <RefreshCw className="size-4" /> {T.turn.ways}
+          </button>
+        )}
+        {(ref || canRevise) && (
+          <button type="button" onClick={() => toggle("more")} aria-expanded={open === "more"} aria-haspopup="menu" aria-label={T.turn.more} title={T.turn.more} className={cn(btn, open === "more" && "bg-muted text-foreground")}>
+            <Ellipsis className="size-4.5" />
+          </button>
+        )}
         {thanks && <span className="px-1 text-xs text-muted-foreground">{T.thanks}</span>}
+        {!!cost && (
+          <span title={T.after.each.replace("{n}", formatNumber(cost, locale))} className="ml-auto inline-flex items-center gap-1 pl-2 text-xs tabular-nums text-muted-foreground">
+            <Coins aria-hidden className="size-3.5" />
+            <span aria-hidden>{formatNumber(cost, locale)}</span>
+            <span className="sr-only">{T.after.each.replace("{n}", formatNumber(cost, locale))}</span>
+          </span>
+        )}
       </div>
-      {answer.reported && !open && <p className="px-2 text-xs text-muted-foreground">{signedIn ? T.sentMember : T.sent}</p>}
-      {open && !answer.reported && (
+      {open === "ways" && ways && (
+        <div role="menu" className="animate-menu-in mt-1 grid max-w-md grid-cols-2 gap-0.5 rounded-2xl border border-border p-1.5">
+          {ways.map((w) => (
+            <button key={w.label} type="button" role="menuitem" onClick={() => (setOpen(null), onWay(w))} className={item}>
+              {w.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {open === "more" && (
+        <div role="menu" className="animate-menu-in mt-1 max-w-xs rounded-2xl border border-border p-1.5">
+          {canRevise && (
+            <button type="button" role="menuitem" disabled={card !== "idle"} onClick={() => void revise()} className={item}>
+              {card === "done" ? <Check className="size-4 text-success" /> : <Repeat className="size-4" />} {card === "done" ? T.after.revised : T.after.revise}
+            </button>
+          )}
+          {ref && (
+            <button type="button" role="menuitem" disabled={answer.reported} onClick={() => setOpen("report")} className={item}>
+              <Flag className="size-4" /> {T.report}
+            </button>
+          )}
+        </div>
+      )}
+      {answer.reported && <p className="text-xs text-muted-foreground">{signedIn ? T.sentMember : T.sent}</p>}
+      {open === "report" && ref && !answer.reported && (
         <ReportForm
           locale={locale}
           voted={answer.said === -1}
           before={before}
-          onClose={() => setOpen(false)}
+          onClose={() => setOpen(null)}
           send={async (v) => {
-            if (isLocal(answer.ref)) await knownNow();
-            const r = await post({ do: "report", ref: answer.ref, receipt: answer.receipt, locale, question: question.slice(0, 2000), answer: answer.text.slice(0, 12_000), path: window.location.pathname.slice(0, 400), ...v });
+            if (isLocal(ref)) await knownNow();
+            const r = await post({ do: "report", ref, receipt: answer.receipt, locale, question: question.slice(0, 2000), answer: answer.text.slice(0, 12_000), path: window.location.pathname.slice(0, 400), ...v });
             if (!r?.ok) return r?.status === 429 && ((await r.json().catch(() => null)) as { error?: string } | null)?.error === "too_many" ? T.tooMany : T.failed;
-            setOpen(false);
+            setOpen(null);
             onSaid({ reported: true });
             return null;
           }}

@@ -116,8 +116,11 @@ test.describe("signed in", () => {
     await box(page).fill("e2e থামানোর প্রশ্ন");
     await page.locator("form button[type=submit]").last().tap();
     await expect(log.locator("[data-disha-step]")).toBeVisible();
-    await log.getByRole("button", { name: "থামান" }).tap();
+    await page.getByRole("button", { name: "থামান" }).tap();
     await expect(box(page)).toHaveValue("e2e থামানোর প্রশ্ন");
+    // Stopping is not sending.
+    await page.waitForTimeout(500);
+    await expect(log.locator("[data-disha-step]")).toHaveCount(0);
 
     await page.unroute("**/api/help/agent");
     const sent = await teacher(page, 0, true);
@@ -179,4 +182,46 @@ test("a guest sees what Disha can do, and nothing is kept in an account", async 
   await page.locator("form button[type=submit]").last().tap();
   await expect(log.locator(".katex").first()).toBeVisible();
   expect(calls).toEqual([]);
+});
+
+test("the page stays still behind Disha, and a question can be edited and asked again", async ({ page }) => {
+  const sent = await teacher(page);
+  const log = await open(page);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe("hidden");
+  await box(page).fill("e2e প্রথম প্রশ্ন");
+  await page.locator("form button[type=submit]").last().tap();
+  await expect(log.locator(".katex").first()).toBeVisible();
+  await log.getByRole("button", { name: "প্রশ্নটি বদলান" }).tap();
+  await log.getByRole("textbox", { name: "প্রশ্নটি বদলান" }).fill("e2e বদলানো প্রশ্ন");
+  await log.getByRole("button", { name: "আবার জিজ্ঞেস করুন" }).tap();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1].message).toBe("e2e বদলানো প্রশ্ন");
+  await expect(log.locator("[data-mine]")).toHaveCount(1);
+  // Not sent yet, it is still there after a reload.
+  await box(page).fill("e2e খসড়া");
+  await page.reload();
+  await expect(box(page)).toHaveValue("e2e খসড়া");
+  // Closed: the page moves again.
+  await page.getByRole("button", { name: "ছোট করুন" }).tap();
+  await expect(page.locator("html.nd-still")).toHaveCount(0);
+});
+
+test.describe("on a computer", () => {
+  test.use({ storageState: authFile("student"), viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false });
+  test("the window holds the page, and opens full size with its own list", async ({ page }) => {
+    await teacher(page);
+    await open(page);
+    await page.mouse.move(100, 500);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await box(page).fill(ASK);
+    await page.locator("form button[type=submit]").last().click();
+    await expect(page.locator("[data-disha-next]")).toBeVisible();
+    await page.getByRole("button", { name: "বড় করে খুলুন" }).click();
+    await page.waitForURL("**/bn/messages/disha");
+    // The same conversation, and its row in the list beside it.
+    await expect(page.getByRole("log", { name: "দিশা" })).toContainText(ASK);
+    await expect(page.locator("[data-disha-chat]").filter({ hasText: "সরল সুদ" }).first()).toBeVisible();
+  });
 });

@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 
 import { M } from "@/components/course-kit/maths-text";
 import { useConfirm } from "@/components/ui/confirm";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { cn } from "@/lib/utils";
 
 import { chip, chipRow, LabFrame, useLabUse } from "@/components/ict/labs/shared";
@@ -88,10 +89,10 @@ export function Bench<S extends object>({ lab, bench, experiments = [], reading,
     if (!full) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
     document.addEventListener("keydown", k);
-    document.documentElement.style.overflow = "hidden";
+    const free = lockScroll();
     return () => {
       document.removeEventListener("keydown", k);
-      document.documentElement.style.overflow = "";
+      free();
     };
   }, [full]);
 

@@ -4,6 +4,7 @@ import { X } from "@/components/icons";
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { cn } from "@/lib/utils";
 
 /*
@@ -13,7 +14,6 @@ import { cn } from "@/lib/utils";
  */
 
 const noop = () => () => {};
-let locks = 0;
 // Open layers, the newest last: only that one answers Escape and keeps the focus.
 const layers: object[] = [];
 
@@ -51,20 +51,13 @@ function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.Re
       }
     };
     document.addEventListener("keydown", onKey);
-    if (locks++ === 0) {
-      const w = window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.overflow = "hidden";
-      if (w > 0) document.body.style.paddingRight = `${w}px`;
-    }
+    const free = lockScroll();
     // Focus the panel (not the first link) so screen readers start at the title.
     requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }));
     return () => {
       document.removeEventListener("keydown", onKey);
       layers.splice(layers.indexOf(me), 1);
-      if (--locks === 0) {
-        document.body.style.overflow = "";
-        document.body.style.paddingRight = "";
-      }
+      free();
       prevFocus?.focus?.({ preventScroll: true });
     };
   }, [open, panel]);
