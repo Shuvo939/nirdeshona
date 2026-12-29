@@ -8,7 +8,6 @@ import { AgeCalculator } from "./age-calculator";
 import { AmountWords } from "./amount-words";
 import { BanglaDate } from "./bangla-date";
 import { BoardGpa } from "./board-gpa";
-import { TOOL_CATALOG, type ToolInfo } from "./catalog";
 import { CgpaCalculator } from "./cgpa";
 import { CvMaker } from "./cv-maker";
 import { ImageToPdf } from "./image-to-pdf";
@@ -21,7 +20,7 @@ import { Stopwatches } from "./stopwatch";
 import { TypingPractice } from "./typing";
 import { WordCounter } from "./word-counter";
 
-type Render = (locale: Locale, t: Dict["tools"]) => ReactNode;
+type Render = (locale: Locale, t: Dict["tools"], start?: string) => ReactNode;
 
 const RENDER: Record<ToolSlug, Render> = {
   "gpa-calculator": (l, t) => <BoardGpa locale={l} t={t} />,
@@ -29,7 +28,7 @@ const RENDER: Record<ToolSlug, Render> = {
   "word-counter": (l, t) => <WordCounter locale={l} t={t} />,
   "stopwatch-timer": (l, t) => <Stopwatches locale={l} t={t} />,
   "typing-practice": (l, t) => <TypingPractice locale={l} t={t} />,
-  "photo-resizer": (l, t) => <PhotoResizer locale={l} t={t} />,
+  "photo-resizer": (l, t, start) => <PhotoResizer locale={l} t={t} start={start} key={start} />,
   "cv-maker": (l, t) => <CvMaker locale={l} t={t} />,
   "letter-maker": (l, t) => <LetterMaker locale={l} t={t} />,
   "age-calculator": (l, t) => <AgeCalculator locale={l} t={t} />,
@@ -41,5 +40,5 @@ const RENDER: Record<ToolSlug, Render> = {
   "bangla-date": (l, t) => <BanglaDate locale={l} t={t} />,
 };
 
-/** Every free tool: catalog entry plus its component. */
-export const TOOLS: (ToolInfo & { render: Render })[] = TOOL_CATALOG.map((x) => ({ ...x, render: RENDER[x.slug] }));
+/** The working part of a task. `start`: which of its settings it opens with. */
+export const renderTool = (tool: ToolSlug, locale: Locale, t: Dict["tools"], start?: string): ReactNode => RENDER[tool](locale, t, start);

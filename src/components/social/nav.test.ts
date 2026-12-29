@@ -19,3 +19,10 @@ test("the community's tabs are what they were", () => {
   expect(activeTab("community", "/community/groups/x")).toBe("groups");
   expect(activeTab("community", "/education")).toBe("blog");
 });
+
+test("the tools: each studio lights up its own tab", () => {
+  expect(activeTab("tools", "/tools")).toBe("toolsHome");
+  expect(activeTab("tools", "/tools/photo/passport")).toBe("photo");
+  expect(activeTab("tools", "/tools/daily")).toBe("daily");
+  expect(SPACES.tools.row).toHaveLength(9);
+});

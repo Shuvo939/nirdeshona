@@ -5,9 +5,10 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { db } from "@/lib/db";
 import { articles, categories, circulars, courses, documents, exams, forumGroups, forumThreads, notices, openings, sections, surveys, users } from "@/lib/db/schema";
-import { TOOL_KEYS, TOOL_SLUGS } from "@/lib/tools/slugs";
+import { studioText } from "@/lib/i18n/studios";
+import { findTools } from "@/lib/tools/find";
+import { taskPath, TASKS } from "@/lib/tools/studios";
 import { browseQuotes } from "@/lib/quotes/queries";
-import { getDict } from "@/lib/i18n/dict";
 import { dhakaToday } from "@/lib/circulars/rules";
 import { plainText } from "@/lib/docs/plain-text";
 import { publishedHelp } from "@/lib/help";
@@ -144,7 +145,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
       ...jobs.map((x) => ({ kind: "opening" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/work-with-us/${x.slug}`, lang: locale })),
       ...news.map((x) => ({ kind: "notice" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/notices/${x.slug}`, lang: locale })),
       ...polls.map((x) => ({ kind: "survey" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/surveys/${x.slug}`, lang: locale })),
-      ...findTools(q, locale, limitPerKind),
+      ...findToolHits(q, locale, limitPerKind),
       ...people.map((u) => ({ kind: "person" as const, id: u.id, title: u.name, snippet: u.username ? `@${u.username}` : null, path: `/u/${encodeURIComponent(u.username ?? u.id)}`, lang: locale })),
       ...helpHits.map((h) => ({ kind: "help" as const, id: h.id, title: h.title, snippet: h.summary ?? short(plainText(h.body)), path: `/help/${h.slug}`, lang: locale })),
       ...guideHits.map((g) => ({ kind: "guide" as const, id: g.id, title: g.title, snippet: g.summary ?? null, path: g.path, lang: locale })),
@@ -216,17 +217,11 @@ export async function searchIn(scope: SearchScope, rawQuery: string, locale: Loc
   }
 }
 
-const CALCULATORS = new Set<string>(["gpa", "cgpa", "age", "percent", "land", "amount"]);
-/** The free tools by name, in either language ("age calculator" also finds বয়স). */
-function findTools(q: string, locale: Locale, limit: number): SearchHit[] {
-  const words = formsOf(q).map((f) => f.map((x) => x.normalize("NFC").toLowerCase()));
-  const [bn, en] = [getDict("bn").tools, getDict("en").tools];
-  return TOOL_SLUGS.map((slug) => ({ slug, key: TOOL_KEYS[slug] })).filter((t) => {
-    const text = [bn[t.key], en[t.key]].map((x) => `${x.title} ${x.short} ${x.text}`).join(" ").concat(CALCULATORS.has(t.key) ? " হিসাব ক্যালকুলেটর calculator" : "").normalize("NFC").toLowerCase();
-    return words.every((forms) => forms.some((f) => text.includes(f)));
-  })
-    .slice(0, limit)
-    .map((t) => ({ kind: "tool" as const, id: t.slug, title: (locale === "bn" ? bn : en)[t.key].title, snippet: (locale === "bn" ? bn : en)[t.key].text, path: `/tools/${t.slug}`, lang: locale }));
+/** The free tools by what someone wants to do, in Bangla, English or Banglish (`lib/tools/find.ts`). */
+function findToolHits(q: string, locale: Locale, limit: number): SearchHit[] {
+  const [T, other] = [studioText(locale), studioText(locale === "bn" ? "en" : "bn")];
+  const items = TASKS.map((t) => ({ id: t.id, name: `${T.tasks[t.id].name} ${other.tasks[t.id].name}`, text: T.tasks[t.id].text, words: t.words }));
+  return findTools(q, items, limit).map(({ id }) => ({ kind: "tool" as const, id, title: T.tasks[id].title, snippet: T.tasks[id].text, path: taskPath(id), lang: locale }));
 }
 
 const short = (t: string, n = 160) => (t.length > n ? `${t.slice(0, n).trimEnd()}…` : t) || null;

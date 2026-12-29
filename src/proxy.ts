@@ -4,6 +4,7 @@ import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { isScannerPath } from "@/lib/bots";
 import { EXAM_PICK_COOKIE, parsePick, pickQuery } from "@/lib/exam/pick";
+import { MOVED } from "@/lib/tools/studios";
 import { BLOG_HOST, blogRoute } from "@/lib/edge/blog-host.mjs";
 import { chatTarget, isPhone, pageUnder } from "@/lib/chat/links";
 
@@ -88,6 +89,13 @@ export function proxy(request: NextRequest) {
       if (status) to.searchParams.delete("status");
       if (status && status !== "review") to.searchParams.set("tab", status);
       return NextResponse.redirect(to, 308);
+    }
+    // The tools stand in studios: an address of before goes to the same tool's new one.
+    const tool = /^\/(?:bn|en)\/tools\/([a-z-]+)\/?$/.exec(pathname)?.[1];
+    if (tool && Object.hasOwn(MOVED, tool)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/tools/${MOVED[tool as keyof typeof MOVED]}`;
+      return NextResponse.redirect(to, 301);
     }
     // Disha has her own part of the admin; her answers were at /admin/sathi.
     const sathi = /^\/(?:bn|en)\/admin\/sathi(\/(?:new|[0-9a-f-]{36}))?\/?$/.exec(pathname);

@@ -7,7 +7,7 @@ import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
 import { CHALLENGES } from "@/lib/ict/challenges";
 import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
-import { TOOL_SLUGS } from "@/lib/tools/slugs";
+import { STUDIO_SLUGS, studioPath, TASK_IDS, taskPath, tasksOf } from "@/lib/tools/studios";
 import { articles, categories, circulars, courses, exams, helpArticles, sections } from "@/lib/db/schema";
 import { authorAddresses, quoteAddresses } from "@/lib/quotes/queries";
 import { noticeSitemap } from "@/lib/notices";
@@ -25,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
     ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: absoluteUrl(l, `/${s}`), changeFrequency: "weekly" as const })),
     ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" as const })),
-    ...["/study", "/pricing", "/community", "/community/groups", "/quotes/all", "/quotes/authors", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
+    ...["/study", "/pricing", "/community", "/community/groups", "/quotes/all", "/quotes/authors", "/tools", ...STUDIO_SLUGS.filter((s) => tasksOf(s).length > 1).map(studioPath), ...TASK_IDS.map(taskPath)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
     ...["/courses", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/ict`, changeFrequency: "weekly" as const },

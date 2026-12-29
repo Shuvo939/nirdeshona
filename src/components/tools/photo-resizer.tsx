@@ -3,6 +3,7 @@
 import { Download, ImageUp, RotateCcw, RotateCw, SlidersHorizontal, TriangleAlert } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
+import { takeFiles } from "@/lib/browser/draft";
 import type { Locale } from "@/lib/i18n/config";
 import { formatNumber } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -16,18 +17,20 @@ const ADJ0 = { zoom: 1, x: 0, y: 0, bright: 100, contrast: 100, gray: false, bg:
 const toBlob = (c: HTMLCanvasElement, q: number) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", q));
 
 /** Resize and compress a photo or signature to an application form's exact size. Nothing is uploaded. */
-export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
+export function PhotoResizer({ locale, t, start }: { locale: Locale; t: Dict["tools"]; /** The size it opens with. */ start?: string }) {
   const T = t.resizer;
+  const first = PRESETS.find((p) => p.key === start) ?? PRESETS[0];
+  const sign = first.key === "jobSign";
   const [img, setImg] = useState<ImageBitmap | null>(null);
   const [name, setName] = useState("photo");
-  const [preset, setPreset] = useState<string>(PRESETS[0].key);
-  const [w, setW] = useState(PRESETS[0].w);
-  const [h, setH] = useState(PRESETS[0].h);
-  const [maxKb, setMaxKb] = useState(PRESETS[0].maxKb);
-  const [fit, setFit] = useState<Fit>("crop");
+  const [preset, setPreset] = useState<string>(first.key);
+  const [w, setW] = useState(first.w);
+  const [h, setH] = useState(first.h);
+  const [maxKb, setMaxKb] = useState(first.maxKb);
+  const [fit, setFit] = useState<Fit>(sign ? "fit" : "crop");
   const [turn, setTurn] = useState(0); // quarter turns
   const [out, setOut] = useState<Out | null>(null);
-  const [adj, setAdj] = useState(ADJ0);
+  const [adj, setAdj] = useState(sign ? { ...ADJ0, gray: true, contrast: 130 } : ADJ0);
   const [orig, setOrig] = useState<{ bytes: number; w: number; h: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,6 +114,13 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
       setError(T.notImage);
     }
   };
+
+  // A photo chosen on the tools' home comes along.
+  const loadRef = useRef(load);
+  useEffect(() => {
+    const [f] = takeFiles("image/");
+    if (f) void loadRef.current(f);
+  }, []);
 
   const field = "h-10 w-full rounded-xl border border-border bg-background px-3 text-sm tabular-nums outline-none focus:border-foreground/40";
 

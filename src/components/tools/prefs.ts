@@ -1,14 +1,17 @@
 "use client";
 
+import { currentId, type TaskId } from "@/lib/tools/studios";
+
 /* Favourite and recently used tools, kept only on this device. */
 const FAV = "nd.tools.fav.v1";
 const RECENT = "nd.tools.recent.v1";
 const EVENT = "nd:tools-prefs";
 
-function read(key: string): string[] {
+/** Lists written before the studios hold the old tools' names: each is read as its task of today. */
+function read(key: string): TaskId[] {
   try {
     const v = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 30) : [];
+    return Array.isArray(v) ? [...new Set(v.map((x) => (typeof x === "string" ? currentId(x) : null)).filter((x) => x !== null))].slice(0, 30) : [];
   } catch {
     return [];
   }
@@ -22,14 +25,14 @@ function write(key: string, v: string[]) {
 
 export const favourites = () => read(FAV);
 export const recents = () => read(RECENT);
-export function toggleFavourite(slug: string): boolean {
+export function toggleFavourite(id: TaskId): boolean {
   const f = read(FAV);
-  const on = !f.includes(slug);
-  write(FAV, on ? [slug, ...f] : f.filter((x) => x !== slug));
+  const on = !f.includes(id);
+  write(FAV, on ? [id, ...f] : f.filter((x) => x !== id));
   return on;
 }
-export function markUsed(slug: string) {
-  write(RECENT, [slug, ...read(RECENT).filter((x) => x !== slug)].slice(0, 6));
+export function markUsed(id: TaskId) {
+  write(RECENT, [id, ...read(RECENT).filter((x) => x !== id)].slice(0, 6));
 }
 /** Re-run `fn` when the lists change here or in another tab. */
 export function onPrefs(fn: () => void): () => void {

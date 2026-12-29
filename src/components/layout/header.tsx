@@ -7,6 +7,8 @@ import { mainNav } from "@/config/site";
 import { getNavLevels, getNavTree, type NavSection } from "@/lib/content/queries";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { studioText } from "@/lib/i18n/studios";
+import { STUDIO_SLUGS, studioHref } from "@/lib/tools/studios";
 import { href } from "@/lib/utils";
 
 import { SiteLogo } from "./brand";
@@ -64,17 +66,8 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/community/groups"), label: t.social.groups, desc: N.groupsDesc, glyph: "groups" },
     { href: href(locale, "/leaderboard"), label: X.leaderboard, desc: X.leaderboardDesc, glyph: "leaderboard" },
   ];
-  const T = t.tools;
-  const tools: LinkItem[] = [
-    { href: href(locale, "/tools/gpa-calculator"), label: T.gpa.short, desc: T.gpa.text, glyph: "gpa" },
-    { href: href(locale, "/tools/cgpa-calculator"), label: T.cgpa.short, desc: T.cgpa.text, glyph: "cgpa" },
-    { href: href(locale, "/tools/word-counter"), label: T.words.short, desc: T.words.text, glyph: "words" },
-    { href: href(locale, "/tools/stopwatch-timer"), label: T.clock.short, desc: T.clock.text, glyph: "clock" },
-    { href: href(locale, "/tools/typing-practice"), label: T.typing.short, desc: T.typing.text, glyph: "typing" },
-    { href: href(locale, "/tools/photo-resizer"), label: T.resizer.short, desc: T.resizer.text, glyph: "resizer" },
-    { href: href(locale, "/tools/cv-maker"), label: T.cv.short, desc: T.cv.text, glyph: "cv" },
-    { href: href(locale, "/tools/letter-maker"), label: T.letter.short, desc: T.letter.text, glyph: "letter" },
-  ];
+  const T = studioText(locale);
+  const tools: LinkItem[] = STUDIO_SLUGS.map((s) => ({ href: studioHref(locale, s), label: T.studios[s].name, desc: T.studios[s].text, glyph: s }));
   const learn: LinkItem[] = [
     { href: href(locale, "/exams"), label: X.allExams, desc: X.allExamsDesc, glyph: "exam" },
     { href: href(locale, "/exams/practice"), label: X.practice, desc: X.practiceDesc, glyph: "practice" },
@@ -84,7 +77,7 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
     { href: href(locale, "/exams/join"), label: X.join, desc: X.joinDesc, glyph: "join" },
     { href: href(locale, "/institutions"), label: X.institutions, desc: X.institutionsDesc, glyph: "institution" },
-    { href: href(locale, "/dashboard/results"), label: X.results, desc: X.resultsDesc, glyph: "results" },
+    { href: href(locale, "/dashboard/results"), label: X.results, desc: X.resultsDesc, glyph: "scores" },
   ];
   const levels: LevelLink[] = levelRows.map((l) => ({ href: href(locale, `/exams?level=${l.id}`), label: bn ? l.nameBn : l.nameEn }));
   // "More": whatever is not learning, community or a tool. Documents and quotes only while their section is on.

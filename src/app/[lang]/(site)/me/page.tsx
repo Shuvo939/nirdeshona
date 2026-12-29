@@ -37,6 +37,7 @@ import { recentGroupPosts } from "@/lib/forum/groups";
 import { postPreview } from "@/lib/blog/media";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { studioText } from "@/lib/i18n/studios";
 import { arrange, defaultHomeOrder, type HomeBlock } from "@/lib/prefs/defs";
 import { questionOfTheDay, reviewStats, syncCards } from "@/lib/study";
 import { DAILY_GOAL } from "@/lib/study/srs";
@@ -57,6 +58,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   if (!user) return PublicHome(props as unknown as PageProps<"/[lang]">);
 
   const t = getDict(locale);
+  const S = studioText(locale);
   const M = t.me;
   const n = (v: number) => formatNumber(v, locale);
   await syncCards(user.id).catch(() => {});
@@ -202,10 +204,10 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
         <div className="grid grid-cols-2 gap-2">
           {(
             [
-              [Calculator, t.tools.gpa.short, "/tools/gpa-calculator"],
-              [GraduationCap, t.tools.cgpa.short, "/tools/cgpa-calculator"],
-              [FileText, t.tools.words.short, "/tools/word-counter"],
-              [Timer, t.tools.clock.short, "/tools/stopwatch-timer"],
+              [Calculator, S.tasks["results/gpa"].name, "/tools/results/gpa"],
+              [GraduationCap, S.tasks["results/cgpa"].name, "/tools/results/cgpa"],
+              [FileText, S.tasks["text/count"].name, "/tools/text/count"],
+              [Timer, S.tasks["daily/timer"].name, "/tools/daily/timer"],
             ] as const
           ).map(([Ico, label, to]) => (
             <Link key={to} href={href(locale, to)} className="flex flex-col gap-1.5 rounded-xl bg-foreground/[0.04] p-2.5 text-xs font-semibold leading-snug transition hover:bg-foreground/[0.08]">

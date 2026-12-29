@@ -431,58 +431,23 @@ export function CoursesSkeleton() {
   );
 }
 
-/** Tools: hero with a drawing, search, chips; rows on phones, cards on computers. */
+/** The tools' home: the box that asks what to do, then the studios' cards. */
 export function ToolsSkeleton() {
   return (
-    <Status>
-      <HeroBlock aside>
-        <Chips className="mt-4" w={["w-32", "w-32", "w-28"]} />
-      </HeroBlock>
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4">
-        <Skeleton className="h-14 w-full" />
-        <Chips />
-        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
-          {times(12, (i) => (
-            <div key={i} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-soft sm:flex-col sm:items-start sm:rounded-3xl sm:p-5">
-              <Skeleton className="size-11 shrink-0" />
-              <div className="w-full">
-                <Skeleton className="mb-2 h-4 w-2/3 rounded-lg" />
-                <Skeleton className="h-3 w-full rounded-lg" />
-                <Skeleton className="mt-2 hidden h-3 w-4/5 rounded-lg sm:block" />
-                <Skeleton className="mt-5 hidden h-4 w-16 rounded-lg sm:block" />
-              </div>
-            </div>
-          ))}
+    <div className="lg:grid lg:min-h-[calc(100dvh-var(--header-h))] lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="hidden border-r border-border bg-card px-3 py-4 lg:block">{times(9, (i) => <Row key={i} className="px-2 py-1.5" />)}</div>
+      <Status className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-6 pt-2 sm:gap-8 sm:pt-5 lg:px-6">
+        <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-5">
+          <Skeleton className="mb-2 h-7 w-48 rounded-lg" />
+          <Skeleton className="h-14 w-full rounded-2xl" />
+          <Skeleton className="mt-3 h-[4.5rem] w-full rounded-2xl sm:h-24" />
         </div>
-      </div>
-    </Status>
-  );
-}
-
-/** One tool: hero, the tool's panel, related tools. */
-export function ToolSkeleton() {
-  return (
-    <Status>
-      <HeroBlock aside>
-        <Chips className="mt-5" w={["w-32", "w-28", "w-10"]} />
-      </HeroBlock>
-      <div className="mx-auto max-w-6xl px-4 pb-6">
-        <div className="grid gap-5 lg:grid-cols-2">
-          {times(2, (i) => (
-            <div key={i} className={cn(panel, "flex flex-col gap-4 sm:p-6")}>
-              <Skeleton className="h-4 w-28 rounded-lg" />
-              <Skeleton className="h-12 w-full rounded-xl" />
-              <Skeleton className="h-4 w-24 rounded-lg" />
-              <Skeleton className="h-12 w-full rounded-xl" />
-              <Skeleton className="h-11 w-40 rounded-full" />
-            </div>
-          ))}
+        <div>
+          <Skeleton className="mb-2.5 h-6 w-28 rounded-lg" />
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">{times(8, (i) => <Skeleton key={i} className="aspect-square rounded-3xl bg-card" />)}</div>
         </div>
-      </div>
-      <div className="mx-auto grid max-w-6xl gap-3 px-4 pb-12 sm:grid-cols-2 lg:grid-cols-3">
-        <RowCards n={3} />
-      </div>
-    </Status>
+      </Status>
+    </div>
   );
 }
 

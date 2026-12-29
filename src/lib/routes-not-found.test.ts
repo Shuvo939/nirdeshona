@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  * exams/(list)/loading.tsx, so they do not wrap exams/[slug].
  */
 const APP = join(process.cwd(), "src", "app", "[lang]");
-const GROUPS = ["(site)", "(social)", "(quotes)", "(help)", "(learn)"];
+const GROUPS = ["(site)", "(social)", "(quotes)", "(tools)", "(help)", "(learn)"];
 
 /** Private pages (signed-in only, noindex) and ISR pages, where a skeleton is fine. */
 const ALLOWED = [
@@ -20,7 +20,6 @@ const ALLOWED = [
   "(dash)/dashboard/studio/writing/[id]",
   "(site)/[section]",
   "(social)/blog/[category]",
-  "(site)/tools/[tool]",
 ];
 
 function pages(dir: string): string[] {

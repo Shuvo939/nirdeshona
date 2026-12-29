@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, ChevronDown, Eye, MessageSquare, UsersRound } fro
 import { CircularCard, type CardCircular } from "@/components/circulars/circular-card";
 import { articleHref } from "@/components/content/article-card";
 import { SectionHead } from "@/components/home/section-head";
-import { TOOL_CATALOG } from "@/components/tools/catalog";
+import { STUDIO_LOOK, TASK_ICON } from "@/components/tools/studio-look";
 import Link from "@/components/ui/link";
 import { faq } from "@/content/pages";
 import type { FeedItem } from "@/lib/blog/feed";
@@ -11,6 +11,8 @@ import { postPreview } from "@/lib/blog/media";
 import type { PostItem } from "@/lib/forum/groups";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { studioText } from "@/lib/i18n/studios";
+import { POPULAR, taskPath, type StudioSlug } from "@/lib/tools/studios";
 import { cn, href } from "@/lib/utils";
 
 /*
@@ -99,26 +101,25 @@ function Panel({ icon, tint, title, more, children }: { icon: React.ReactNode; t
   );
 }
 
-const TOOL_TINTS = ["tint-blue", "tint-green", "tint-violet", "tint-amber", "tint-teal", "tint-rose"];
-
 export function ToolsSection({ locale }: { locale: Locale }) {
   const t = getDict(locale);
+  const T = studioText(locale);
   return (
     <section className={wrap}>
       <SectionHead title={t.home.toolsTitle} text={t.home.toolsText} action={{ href: href(locale, "/tools"), label: t.home.allTools }} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {TOOL_CATALOG.slice(0, 8).map((x, i) => {
-          const I = x.icon;
+        {POPULAR.map((id) => {
+          const I = TASK_ICON[id];
           return (
             <Link
-              key={x.slug}
-              href={href(locale, `/tools/${x.slug}`)}
+              key={id}
+              href={href(locale, taskPath(id))}
               className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-hover sm:p-4"
             >
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl transition group-hover:scale-105", TOOL_TINTS[i % TOOL_TINTS.length])}>
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl transition group-hover:scale-105", STUDIO_LOOK[id.split("/")[0] as StudioSlug].tint)}>
                 <I className="size-5" />
               </span>
-              <span className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug">{t.tools[x.key].short}</span>
+              <span className="line-clamp-2 min-w-0 text-sm font-semibold leading-snug">{T.tasks[id].name}</span>
             </Link>
           );
         })}
