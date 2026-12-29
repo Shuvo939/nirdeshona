@@ -281,3 +281,21 @@ test("connectors: any connector of the family is right; the lab says when the me
   await page.getByRole("button", { name: "however", exact: true }).click();
   await expect(page.getByText("কিন্তু এখানে সম্পর্কটি")).toBeVisible();
 });
+
+test("synonyms: a word of the list is right, its opposite wrong, an unknown one is not counted; the lab walks the web", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/synonyms-01");
+  const field = (l: string, w: string) => page.getByLabel(`(${l}) ${w}`);
+  await expect(async () => {
+    await field("a", "great").fill("grand");
+    await field("b", "honest").fill("dishonest");
+    await field("c", "happy").fill("sad");
+    await field("d", "trust").fill("reckon");
+    await expect(page.getByText("৪/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("১/৫", { exact: true })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("আমাদের শব্দভাণ্ডারে নেই").first()).toBeVisible();
+
+  await page.goto("/bn/english-2nd/lab/vocab");
+  await expect(page.getByText("Synonym").first()).toBeVisible({ timeout: 45_000 });
+});

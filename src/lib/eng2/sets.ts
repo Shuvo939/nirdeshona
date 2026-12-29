@@ -12,17 +12,19 @@ import { NARRATION_SETS } from "./content/narration-sets";
 import { PHRASE_SETS } from "./content/phrase-sets";
 import { PRONOUN_SETS } from "./content/pronoun-sets";
 import { PREP_SETS } from "./content/preposition-sets";
+import { SYNONYM_SETS } from "./content/synonym-sets";
 import { VERB_SETS } from "./content/verb-sets";
 import { judgeKind } from "./modify";
 import { boxOf } from "./phrases";
 import { markHunt, markSet, openSet, parseSet, type SetSource } from "./set-text";
 import { formName } from "./verbs";
+import { judgeWord } from "./vocab";
 
 /*
  * The practice sets of the grammar questions, by item. A set's page carries openSet() only; the answers
  * stay on the server and come back when the learner hands the set in (/api/course/eng2/sets).
  */
-type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; /** Whole sentences to rewrite as asked. */ rewrite?: true; /** Wrong pronouns to find in the passage and put right. */ hunt?: true; sets: SetSource[] };
+type Item = { id: string; module: number; name: string; each: number; /** Gaps picked from a list (articles), not typed. */ choices?: string[]; /** Each set has its own box of phrases to choose from. */ box?: true; /** The learner writes in their own words; the frame is checked, samples are shown. */ open?: true; /** Whole sentences to rewrite as asked. */ rewrite?: true; /** Wrong pronouns to find in the passage and put right. */ hunt?: true; /** Marked words of the passage: a synonym or antonym for each, written under it. */ words?: true; sets: SetSource[] };
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
@@ -34,6 +36,7 @@ export const SET_ITEMS: Item[] = [
   { id: "pronouns", module: 8, name: "Pronoun reference", each: 1, hunt: true, sets: PRONOUN_SETS },
   { id: "modifiers", module: 9, name: "Modifiers", each: 0.5, open: true, sets: MODIFIER_SETS },
   { id: "connectors", module: 10, name: "Connectors", each: 0.5, sets: CONNECTOR_SETS },
+  { id: "synonyms", module: 11, name: "Synonyms and antonyms", each: 0.5, words: true, sets: SYNONYM_SETS },
 ];
 
 export const setSlug = (item: Item, s: SetSource) => `${item.id}-${s.id}`;
@@ -62,7 +65,7 @@ export function markOf(slug: string, given: string[]) {
   if (!f) return null;
   const verbs = f.item.id === "verbs";
   const hunt = f.item.hunt ? markHunt(f.set, given) : null;
-  const gaps = (hunt?.gaps ?? markSet(f.set, given, f.item.id === "modifiers" ? judgeKind : (x, a) => frame(x.split(",") as Shape[], a))).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
+  const gaps = (hunt?.gaps ?? markSet(f.set, given, f.item.words ? judgeWord : f.item.id === "modifiers" ? judgeKind : (x, a) => frame(x.split(",") as Shape[], a))).map((g, i) => ({ ...g, wrote: !verbs || g.right || !g.given.trim() ? null : formName(g.given, f.open.cues[i]), needed: verbs ? formName(g.answers[0], f.open.cues[i]) : null }));
   const right = gaps.filter((g) => g.right).length;
   return { key: f.key, gaps, right, total: gaps.length, score: right * f.item.each, marks: gaps.length * f.item.each, strays: hunt?.strays ?? [] };
 }
