@@ -42,8 +42,8 @@ test.describe("on a computer", () => {
     await fromHub(page, "quiz");
     const box = page.getByPlaceholder("আপনার প্রশ্ন লিখুন…");
     await expect(box).toBeVisible();
-    const [left, right] = [await desk(page, "quiz").boundingBox(), await box.boundingBox()];
-    expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
+    const [tool, talk] = [await desk(page, "quiz").boundingBox(), await box.boundingBox()];
+    expect(talk!.x + talk!.width).toBeLessThanOrEqual(tool!.x);
 
     await box.fill("আমার জন্য পড়ার রুটিন বানিয়ে দাও");
     await page.locator("[data-disha-hints] button").first().click();

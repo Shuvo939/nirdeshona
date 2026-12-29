@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { useConfirm } from "@/components/ui/confirm";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
 import { changedLines, findKnobs, sweepValues, turn } from "@/lib/ict/tune";
@@ -248,10 +249,10 @@ export function CodeRunner({
     if (!full) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
     document.addEventListener("keydown", k);
-    document.documentElement.style.overflow = "hidden";
+    const free = lockScroll();
     return () => {
       document.removeEventListener("keydown", k);
-      document.documentElement.style.overflow = "";
+      free();
     };
   }, [full]);
 

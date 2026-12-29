@@ -15,6 +15,7 @@ import { usePrefs } from "@/components/account/prefs-provider";
 import { ThemePills } from "@/components/theme/theme";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { cn } from "@/lib/utils";
 
 import { GLYPH_TINT, GLYPHS, type LevelLink, type LinkItem, type MoreGroup } from "./desktop-nav";
@@ -112,11 +113,10 @@ export function MobileMenu({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const free = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      free();
     };
   }, [open]);
 
