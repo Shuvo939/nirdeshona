@@ -26,6 +26,12 @@ export function expand(pattern: string): string[] {
 
 /** A right sentence with the end mark the task asks for: ? for a question, ! for an exclamation, else a full stop. */
 export function finish(sentence: string, given: string, ask: string): string {
+  // Direct speech carries its own mark inside the quotes.
+  if (/^direct/i.test(ask)) {
+    const mark = (q: string) => (/^(how [a-z]+ (the|he|she|it|they)\b|what an? )/i.test(q) ? "!" : /^(am|is|are|was|were|do|does|did|have|has|had|will|can|where|what|why|who|when|how)\b/i.test(q) ? "?" : "");
+    const s = sentence.replace(/“([^“”]*?)([,.?!]?)”/, (_, q: string, m: string) => `“${q}${mark(q) || (m && m !== "?" ? m : /”$/.test(sentence) ? "." : ",")}”`);
+    return /”$/.test(s) ? s : `${s}.`;
+  }
   if (/[.?!”"]$/.test(sentence)) return sentence;
   const asked = /^interrogative/i.test(ask) || (/^(passive|active)/i.test(ask) && /\?["”]?$/.test(given.trim()));
   return sentence + (asked ? "?" : /^exclamatory/i.test(ask) ? "!" : ".");

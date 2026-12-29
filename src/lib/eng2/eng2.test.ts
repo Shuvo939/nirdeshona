@@ -7,13 +7,15 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, CHANGE_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
+import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
 import { markSet, normEnglish, openSet, parseSet, splitCue } from "./set-text";
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
-import { expand, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
+import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
 import { MODULES } from "./content";
 import { CHANGE_SETS } from "./content/change-sets";
+import { NARRATION_SETS } from "./content/narration-sets";
 import { ENG2 } from "./kit";
+import { fits, KINDS, LISTENERS, narrate, SPEAKERS, TENSE_CHOICES, WORKS, type Talk } from "./narrate";
 import { JOBS, runs, SENTENCES, wordsOf } from "./sentences";
 import { tenseOf } from "./times";
 import { formName, formsOf, verbPhrase } from "./verbs";
@@ -276,8 +278,61 @@ describe("changing sentences", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9 };
+describe("narration", () => {
+  it("25 dialogues of five; every reading is a finished sentence of the right kind", () => {
+    expect(NARRATION_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    const olds: string[] = [];
+    for (const s of NARRATION_SETS) {
+      const { gaps } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(5);
+      for (const g of gaps) {
+        const [old, ask] = splitCue(g.cue);
+        olds.push(normSentence(old));
+        expect(Object.keys(NARRATION_RULES)).toContain(g.rule);
+        expect(ask).toBe(g.rule === "direct" ? "Direct" : "Indirect");
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+        for (const a of g.answers.flatMap(expand)) {
+          expect(a, `${s.id} ${old}`).not.toMatch(/TT|\bIF\b|[[\]/|]| {2}/);
+          expect(a.includes("“"), `${s.id} ${a}`).toBe(ask === "Direct");
+          if (ask === "Indirect") expect(a, `${s.id} ${a}`).not.toMatch(/\b(tomorrow|yesterday|ago|now)\b/);
+        }
+      }
+      expect(markSet(s, gaps.map((g) => finish(expand(g.answers.at(-1)!).at(-1)!, ...splitCue(g.cue)))).every((x) => x.right), s.id).toBe(true);
+    }
+    expect(new Set(olds).size).toBe(125);
+    for (const r of Object.keys(NARRATION_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("direct answers end in their own mark", () => {
+    expect(finish("He said to me, “Are you ready”", "", "Direct")).toBe("He said to me, “Are you ready?”");
+    expect(finish("“I am ill,” he said to me", "", "Direct")).toBe("“I am ill,” he said to me.");
+    expect(finish("“Are you ready,” he said to me", "", "Direct")).toBe("“Are you ready?” he said to me.");
+    expect(finish("She said, “How sweet the child is”", "", "Direct")).toBe("She said, “How sweet the child is!”");
+    expect(finish("He said to me, “Let us start”", "", "Direct")).toBe("He said to me, “Let us start.”");
+  });
+  it("the machine: person, tense, time and order, for every choice", () => {
+    const say = (o: Partial<Talk>) => { const x = narrate({ who: "Rina", to: "me", about: "I", kind: "say", tense: "present-perf", work: 1, says: false, ...o }); return [x.direct, x.indirect]; };
+    expect(say({})).toEqual(["Rina said to me, “I have finished my work today.”", "Rina told me that she had finished her work that day."]);
+    expect(say({ about: "you", kind: "ask", tense: "past", work: 2 })).toEqual(["Rina said to me, “Did you visit your uncle yesterday?”", "Rina asked me if I had visited my uncle the previous day."]);
+    expect(say({ who: "He", to: "the boys", about: "you", kind: "why", tense: "present-cont", work: 3 })).toEqual(["He said to the boys, “Why are you waiting here now?”", "He asked the boys why they were waiting there then."]);
+    expect(say({ who: "Father", to: "Tuli", kind: "forbid", work: 3 })).toEqual(["Father said to Tuli, “Do not wait here tomorrow.”", "Father told Tuli not to wait there the next day."]);
+    expect(say({ to: "us", kind: "let" })[1]).toBe("Rina proposed to us that we should finish our work the next day.");
+    expect(say({ to: "Tuli", kind: "let" })[1]).toBe("Rina proposed to Tuli that they should finish their work the next day.");
+    expect(say({ who: "He", tense: "future", says: true })[1]).toBe("He tells me that he will finish his work tomorrow.");
+    expect(say({ who: "He", tense: "can", kind: "please", to: "Tuli" })[1]).toBe("He requested Tuli to finish her work the next day.");
+    for (const who of SPEAKERS) for (const to of LISTENERS) for (const about of ["I", "you"] as const) for (const kind of KINDS) for (const tense of TENSE_CHOICES) for (const work of WORKS.keys()) for (const says of [true, false]) {
+      const t = { who, to, about, kind, tense, work, says };
+      if (!fits(t)) continue;
+      const x = narrate(t);
+      expect(`${x.direct} ${x.indirect}`).not.toMatch(/undefined|null|\{| {2}|”\S/);
+      expect(x.indirect).toMatch(/^[A-Z][^“”?]+\.$/);
+      if (!says) expect(x.indirect).not.toMatch(/\b(tomorrow|yesterday|here|now|today)\b/);
+    }
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

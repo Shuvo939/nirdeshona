@@ -100,5 +100,21 @@ export const CHANGE_RULES = {
   compound: { name: "Compound করা", why: "দুটি সমান clause: যোগে and, উল্টোয় but, না করলে or, কারণে and so।", lesson: "compound-sentences" },
 } as const satisfies Record<string, Rule>;
 
+/** Narration (question 7): the kind of speech decides everything else. */
+export const NARRATION_RULES = {
+  say: { name: "সাধারণ কথা", why: "said to থেকে told, that, তারপর I বক্তার আর you শ্রোতার দিকে, tense এক ধাপ পেছনে।", lesson: "one-step-back" },
+  time: { name: "সময় ও জায়গার শব্দ", why: "কাছের শব্দ দূরের হয়: today থেকে that day, tomorrow থেকে the next day, ago থেকে before, here থেকে there।", lesson: "time-and-place" },
+  truth: { name: "tense বদলায় না", why: "চিরসত্য, প্রবাদ আর কল্পনার if-বাক্যে tense যেমন আছে তেমনই থাকে।", lesson: "what-stays" },
+  yesno: { name: "হ্যাঁ-না প্রশ্ন", why: "asked + if বা whether, তারপর subject আগে, verb পরে। do, does, did উঠে যায়।", lesson: "yes-no-questions" },
+  wh: { name: "Wh- প্রশ্ন", why: "asked + wh-শব্দ, তারপর subject আগে, verb পরে। if বা that বসে না।", lesson: "wh-questions" },
+  order: { name: "আদেশ ও উপদেশ", why: "told, ordered বা advised + মানুষ + to + base form। না হলে not to।", lesson: "orders-and-requests" },
+  request: { name: "অনুরোধ", why: "Please উঠে যায়, আসে requested + মানুষ + to + base form।", lesson: "orders-and-requests" },
+  let: { name: "Let us", why: "প্রস্তাব: proposed to + মানুষ + that + we বা they + should।", lesson: "let-in-narration" },
+  exclaim: { name: "আবেগের কথা", why: "exclaimed with joy বা sorrow that। How আর What a-র জায়গায় very।", lesson: "exclamations-and-wishes" },
+  wish: { name: "শুভকামনা ও সম্ভাষণ", why: "May থেকে wished বা prayed that … might। ধন্যবাদে thanked, বিদায়ে bade, সকালে wished।", lesson: "exclamations-and-wishes" },
+  reply: { name: "Yes ও No", why: "শুধু Yes: replied in the affirmative, No: in the negative। পুরো কথা থাকলে replied that + subject + verb।", lesson: "whole-dialogue" },
+  direct: { name: "Indirect থেকে direct", why: "told বা asked থেকে said to, কমা আর উদ্ধৃতি চিহ্ন, tense এক ধাপ সামনে, দূরের শব্দ কাছে।", lesson: "indirect-to-direct" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES };
