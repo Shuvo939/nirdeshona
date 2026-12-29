@@ -10,6 +10,7 @@ import { findPrep, PREPS, timePrep } from "./prepositions";
 import { ARTICLE_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
 import { markSet, normEnglish, openSet, parseSet } from "./set-text";
 import { MODULES } from "./content";
+import { ENG2 } from "./kit";
 import { JOBS, runs, SENTENCES, wordsOf } from "./sentences";
 import { tenseOf } from "./times";
 import { formName, formsOf, verbPhrase } from "./verbs";
@@ -53,6 +54,11 @@ describe("verb forms", () => {
 });
 
 describe("sentence and tense labs", () => {
+  it("every lab a lesson uses has its own page", () => {
+    const used = MODULES.flatMap((m) => [...m.labs, ...m.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.t === "lab" ? [b.lab] : [])))]);
+    for (const x of used) expect(ENG2.homeLabs).toContain(x);
+    expect(ENG2.homeLabs).toHaveLength(ENG2.labCount);
+  });
   it("each sentence is taken apart from its first word to its last", () => {
     for (const s of SENTENCES) {
       const w = wordsOf(s);
