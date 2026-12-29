@@ -7,11 +7,12 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 
 | PR | What | Done when | State |
 |---|---|---|---|
-| 1 | Worker code: each manifest entry once | every page's manifest comes back exactly; staging run of pages, sign-in, exams, admin passes; server bundle under 20 MB; CI goes red at +25% or 55 MiB and names the part; cold start and CPU measured before and after | in work |
-| 2 | Deploy time | unchanged content costs under 10 queries a deploy; code deploy 5 minutes; no type check or unit tests again for the very code CI passed | in work |
+| 1a | Size guard | the real size of `main` as the budget; CI red at +10% or a whole Worker of 55 MiB, naming the part that grew | next, its own PR |
+| 1b | Manifest entries once (`manifest-size`, #492) | merged only if staging passes every page, sign-in, exams and admin; the gain is 2 MB, so the smallest doubt drops it | waits for staging, after PR 2 |
+| 2 | Deploy time | unchanged content costs under 10 queries a deploy; an empty database filled quickly; code deploy 5 minutes; no type check or unit tests again for the very code CI passed; two deploys timed step by step, with and without a content change | in work |
 | 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | |
 | 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
-| 5 | Lessons out of the code (english-2nd, then ICT) | no lesson text in the bundle (shown); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | |
+| 5 | Lessons out of the code (english-2nd, then ICT; before PR 4) | no lesson text in the bundle (shown); a new course or lesson adds at most 0.2 MB to handler.mjs (a new lab's own code is counted apart); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | after the report on PR 2 and 3, on Shuvo's yes |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
 | 7 | Publishing content by itself | a lesson change is live in 2 minutes without a build; one step back; sitemap in parts | |
 
@@ -21,14 +22,14 @@ Before (deploy run 52587781290, 29 Dec 2026, read from its log):
 
 | | Before | After PR 1 | Goal |
 |---|---|---|---|
-| server bundle (handler.mjs) | 43.82 MB | | under 20 MB |
+| server bundle (handler.mjs) | 43.82 MB | 43.28 MB (CI build) | none ("under 20 MB" is dropped, it rested on a wrong measure); see PR 5 |
 | whole Worker | 44,045 KiB | | under 55 MiB |
 | Cloudflare's startup time | 40 ms | | |
 | code deploy | 14 min 12 s (starter content 354 s, build 307 s, deploy 59 s, Disha 36 s, tests 34 s) | | 5 min |
 
 **PR 1 does not reach the goal (30 Dec 2026).** The 23.3 MB of manifest files were never in the bundle as such: OpenNext 1.20.19 already keeps equal
 lists once (`factorManifestValues`), so they took about 5.1 MB of the live bundle and take 2.9 MB with the shared table. CI's bundle: 43.28 MB (live: 45.47 MB,
-deploy 52608150192, which is other code, so the gain itself is about 2.2 MB). As the command says for this case: stopped, told Shuvo, PR 5 comes earlier if they agree.
+deploy 52608150192, which is other code, so the gain itself is about 2.2 MB). As the command says for this case: stopped, told Shuvo; their answer is the second command at the end.
 Where the live bundle's 44.7 M characters are (read from Cloudflare):
 
 | Part | M characters |
@@ -43,9 +44,6 @@ Where the live bundle's 44.7 M characters are (read from Cloudflare):
 
 In it: the ICT lessons twice (1.29 each), and at least 4.4 of modules that are there more than once, letter for letter. So lessons out of the code (PR 5) helps, but
 does not bring it under 20 MB by itself either.
-
-State of the branches: `manifest-size` (PR #492: 381 browser tests passed, red only at the size check, whose budget was a placeholder), `deploy-time` (PR 2, committed,
-not pushed), `pro-safe` (PR 3, code done, type check clean, tests and try-out still to do; on top of `deploy-time`).
 
 ## PR 1: how it works
 
@@ -79,6 +77,10 @@ not pushed), `pro-safe` (PR 3, code done, type check clean, tests and try-out st
 | Queries (local copy) | Before | First run | Unchanged content |
 |---|---|---|---|
 | starter content | about 1,500 (estimate of the command) | 809 | 3 |
+
+An empty database (a staging copy, a new machine), `db:seed -- demo content`: 6,036 queries before, now under 200. Question packs alone were 4,431: every question,
+option, key and rubric was its own statement. Ids are made beforehand now and rows go in by the hundred, all packs in one transaction (one by one if that fails, so a
+broken pack still stops only itself). Compared row by row without ids and times: questions, exams, syllabus, posts, quotes, authors, courses and structure are the same.
 
 ## The command
 
@@ -172,3 +174,21 @@ kitLessonOpen, kitToolOpen, kitToolLocked ও ict-র একই ফাংশন 
 - ওপরের "চারটা নিয়ম" docs/ARCHITECTURE.md-তে লেখো, docs/ENGLISH2.md-এর "How a module is made" আপডেট করো।
 - প্রতি PR শেষে সহজ বাংলায় ছোট রিপোর্ট: আগে-পরে সময়, আকার, query ও GitHub মিনিট, কী বাকি, কী যাচাই হয়নি।
 - এখানকার কোনো সংখ্যা তোমার মাপে না মিললে তোমারটা লেখো আর আমাকে জানাও।
+
+## The second command (30 Dec 2026, after PR 1's measure)
+
+হ্যাঁ, এগোও, তবে এই ক্রমে ও এই বদলসহ। docs/SCALE_BUILD.md-তেও লেখো।
+
+১. আগে PR ২, তারপর PR ৩: টেস্ট পাস হলে merge ও লাইভ করো। staging-এর জন্য অপেক্ষা নয়।
+   - PR ২-তে খালি ডাটাবেজে starter content ভরাও দ্রুত করো (batch)। staging run 52607449358 ৩৬ মিনিটেও এই ধাপ পেরোয়নি। দরকার হলে সেটা থামিয়ে PR ২-এর পর আবার চালাও।
+   - PR ২ লাইভ হলে পরপর দুটো ডিপ্লয়ের ধাপ ধরে সময় জানাও। একটা কনটেন্ট বদলসহ, একটা ছাড়া।
+
+২. PR ১ দুই ভাগ করো:
+   - আকারের পাহারা আলাদা PR-এ, এখনই। ২২ MB-র বদলে main-এর এখনকার আসল আকার বসাও। ১০% বাড়লে বা পুরো Worker ৫৫ MiB ছুঁলে লাল, কোন অংশ বাড়ল তা সহ।
+   - manifest-এর বদল merge হবে শুধু staging-এ সব পেজ, লগইন, পরীক্ষা ও অ্যাডমিন পাস করলে। লাভ মাত্র ২ MB, তাই সামান্য ঝুঁকি দেখলেও বাদ দাও।
+
+৩. "handler ২০ MB-র নিচে" লক্ষ্য বাতিল, ওটা ভুল মাপের ওপর ছিল। নতুন লক্ষ্য: PR ৫-এর পর কোডে কোনো পাঠের লেখা থাকবে না, আর নতুন কোর্স বা পাঠ যোগ করলে handler ০.২ MB-র বেশি বাড়বে না। নতুন ল্যাবের কোড আলাদা হিসাব।
+
+৪. অ্যাডমিন আলাদা Worker কোরো না। শুধু অ্যাডমিনের chunk মোট প্রায় ৩.৬ MB, ঝামেলার তুলনায় লাভ কম। একই কোডের ৪.৪ MB নকলের পেছনেও আলাদা সময় দিও না। ICT-র নকল PR ৫-এ এমনিতেই যাবে।
+
+৫. PR ২ ও ৩ লাইভ হলে থেমে রিপোর্ট দাও। আমি হ্যাঁ বললে PR ৪-এর আগে PR ৫ ধরো, আগে english-2nd, পরে ICT। মডিউল ১২–১৭ PR ৫-এর english-2nd অংশের পর, নতুন নিয়মে।
