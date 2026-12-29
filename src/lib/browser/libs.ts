@@ -9,6 +9,7 @@ const browserOnly = (): never => {
 };
 
 export const loadJsPdf = async (): Promise<typeof import("jspdf")> => browserOnly();
+export const loadPdfLib = async (): Promise<typeof import("@cantoo/pdf-lib")> => browserOnly();
 export const loadHtmlToImage = async (): Promise<typeof import("html-to-image")> => browserOnly();
 export const loadPdfJs = async (): Promise<typeof import("pdfjs-dist")> => browserOnly();
 export const loadKatex = async (): Promise<typeof import("katex").default> => browserOnly();

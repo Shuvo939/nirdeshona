@@ -22,7 +22,16 @@ export const TASK_IDS = [
   "photo/background",
   "photo/many",
   "photo/convert",
+  "pdf/join",
+  "pdf/split",
+  "pdf/compress",
   "pdf/images-to-pdf",
+  "pdf/to-images",
+  "pdf/arrange",
+  "pdf/numbers",
+  "pdf/watermark",
+  "pdf/lock",
+  "pdf/unlock",
   "letters/write",
   "results/gpa",
   "results/cgpa",
@@ -50,7 +59,16 @@ const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
   "photo/background": { tool: "photo-resizer", start: "background", takes: "image", words: "ছবির পটভূমি ব্যাকগ্রাউন্ড সরানো মোছা রং বদল সাদা নীল পেছন remove background bg remover white blue change transparent potobhumi" },
   "photo/many": { tool: "photo-resizer", start: "many", takes: "image", words: "অনেক ছবি একসাথে কমপ্রেস সব ছবি ব্যাচ bulk batch many photos compress at once zip onek chobi" },
   "photo/convert": { tool: "photo-resizer", start: "convert", takes: "image", words: "ফরম্যাট বদল হেইক আইফোন ছবি heic to jpg png webp jpeg convert converter format iphone rupantor" },
-  "pdf/images-to-pdf": { tool: "image-to-pdf", takes: "image", words: "ছবি থেকে পিডিএফ ছবি জোড়া সনদ মার্কশিট jpg to pdf image photo picture convert merge chobi theke pdf jora" },
+  "pdf/join": { tool: "image-to-pdf", start: "join", takes: "pdf", words: "পিডিএফ জোড়া একসাথে এক করা মেলানো অনেক pdf merge join combine files jora eksathe" },
+  "pdf/split": { tool: "image-to-pdf", start: "split", takes: "pdf", words: "পিডিএফ ভাগ আলাদা পাতা কাটা বের করা pdf split separate extract pages vag alada pata" },
+  "pdf/compress": { tool: "image-to-pdf", start: "compress", takes: "pdf", words: "পিডিএফ ছোট সাইজ কমানো এমবি MB কেবি হালকা pdf compress reduce size smaller choto komano" },
+  "pdf/images-to-pdf": { tool: "image-to-pdf", start: "images", takes: "image", words: "ছবি থেকে পিডিএফ ছবি জোড়া সনদ মার্কশিট jpg to pdf image photo picture convert merge chobi theke pdf jora" },
+  "pdf/to-images": { tool: "image-to-pdf", start: "pictures", takes: "pdf", words: "পিডিএফ থেকে ছবি পাতার ছবি pdf to jpg png image picture convert theke chobi" },
+  "pdf/arrange": { tool: "image-to-pdf", start: "arrange", takes: "pdf", words: "পিডিএফ পাতা সাজানো ঘোরানো মোছা বাদ উল্টো ক্রম pdf organize reorder rotate delete remove pages ghorano pata muche" },
+  "pdf/numbers": { tool: "image-to-pdf", start: "numbers", takes: "pdf", words: "পিডিএফ পাতা নম্বর পৃষ্ঠা সংখ্যা বসানো pdf page number add prishtha nombor" },
+  "pdf/watermark": { tool: "image-to-pdf", start: "stamp", takes: "pdf", words: "পিডিএফ জলছাপ ওয়াটারমার্ক নাম লেখা খসড়া pdf watermark stamp draft jolchap" },
+  "pdf/lock": { tool: "image-to-pdf", start: "lock", takes: "pdf", words: "পিডিএফ পাসওয়ার্ড তালা লক সুরক্ষা pdf password protect lock encrypt tala" },
+  "pdf/unlock": { tool: "image-to-pdf", start: "unlock", takes: "pdf", words: "পিডিএফ তালা খোলা পাসওয়ার্ড সরানো তুলে ফেলা pdf unlock remove password open tala khola" },
   "letters/write": { tool: "letter-maker", words: "দরখাস্ত আবেদনপত্র আবেদন চিঠি ছুটি টিসি ছাড়পত্র প্রশংসাপত্র letter application leave tc dorkhasto abedon chithi chuti" },
   "results/gpa": { tool: "gpa-calculator", words: "জিপিএ রেজাল্ট ফলাফল এসএসসি এইচএসসি গ্রেড gpa ssc hsc result grade point fourth subject folafol" },
   "results/cgpa": { tool: "cgpa-calculator", words: "সিজিপিএ সেমিস্টার বিশ্ববিদ্যালয় অনার্স ক্রেডিট cgpa semester university honours credit" },
@@ -83,10 +101,10 @@ export const findTask = (studio: string, slug: string) => TASKS.find((t) => t.st
 export const isStudio = (s: string): s is StudioSlug => (STUDIO_SLUGS as readonly string[]).includes(s);
 
 /** What most people come for, most wanted first. */
-export const POPULAR: TaskId[] = ["photo/resize", "cv/make", "letters/write", "results/gpa", "calc/age", "photo/signature", "pdf/images-to-pdf", "calc/taka-in-words"];
+export const POPULAR: TaskId[] = ["photo/resize", "cv/make", "letters/write", "results/gpa", "calc/age", "pdf/compress", "pdf/join", "calc/taka-in-words"];
 
-/** Where each tool of before is now. The first task of a tool is its home. */
-export const MOVED = Object.fromEntries([...TASKS].reverse().map((t) => [t.tool, t.id])) as Record<ToolSlug, TaskId>;
+/** Where each tool of before is now. The first task of a tool is its home, but for the one that only took pictures. */
+export const MOVED = { ...Object.fromEntries([...TASKS].reverse().map((t) => [t.tool, t.id])), "image-to-pdf": "pdf/images-to-pdf" } as Record<ToolSlug, TaskId>;
 
 /** A saved id (a favourite, a recently used one) from any time: today's id, or nothing if it is gone. */
 export function currentId(saved: string): TaskId | null {

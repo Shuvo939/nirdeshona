@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Banknote, Cake, CalcIcon, CalendarDays, CvStudioIcon, DailyIcon, FileImage, FileUser, GraduationCap, Heart, IdCard, ImageDown, Images, Keyboard, LandPlot, LettersStudioIcon, Mail, MailOpen, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
+import { ArrowLeftRight, Banknote, Cake, CalcIcon, CalendarDays, Combine, CvStudioIcon, DailyIcon, Droplets, FileImage, FileUser, GraduationCap, Hash, Heart, IdCard, ImageDown, Images, Keyboard, LandPlot, LayoutGrid, LettersStudioIcon, LockKeyhole, LockKeyholeOpen, Mail, MailOpen, Minimize2, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, Scissors, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
 import type { StudioSlug, TaskId } from "@/lib/tools/studios";
 
 /** Each studio's own quiet colour and drawing. Client-safe: no tool code. */
@@ -23,7 +23,16 @@ export const TASK_ICON: Record<TaskId, LucideIcon> = {
   "photo/background": Palette,
   "photo/many": Images,
   "photo/convert": ArrowLeftRight,
+  "pdf/join": Combine,
+  "pdf/split": Scissors,
+  "pdf/compress": Minimize2,
   "pdf/images-to-pdf": FileImage,
+  "pdf/to-images": Images,
+  "pdf/arrange": LayoutGrid,
+  "pdf/numbers": Hash,
+  "pdf/watermark": Droplets,
+  "pdf/lock": LockKeyhole,
+  "pdf/unlock": LockKeyholeOpen,
   "letters/write": MailOpen,
   "results/gpa": Calculator,
   "results/cgpa": GraduationCap,
