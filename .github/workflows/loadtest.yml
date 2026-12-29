@@ -13,6 +13,11 @@ name: Load test (staging)
 on:
   workflow_dispatch:
     inputs:
+      what:
+        description: "site = open every kind of page, sign in, take exams, use the admin (the browser tests); load = the load test"
+        type: choice
+        options: [load, site]
+        default: load
       students:
         description: Students taking the exam
         default: "20000"
@@ -42,7 +47,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-      STUDENTS: ${{ inputs.students }}
+      STUDENTS: ${{ inputs.what == 'site' && '0' || inputs.students }}
       DURATION_MIN: ${{ inputs.duration_minutes }}
       STAGING_MAX_CU: ${{ inputs.max_cu }}
       QUESTIONS: "20"
@@ -69,7 +74,7 @@ jobs:
         run: node scripts/loadtest/staging.mjs neon-up
 
       - name: Migrations and starter content on the branch
-        run: npm run db:migrate && npm run db:seed -- content
+        run: npm run db:migrate && npm run db:seed -- ${{ inputs.what == 'site' && 'demo ' || '' }}content
         env:
           DATABASE_URL: ${{ env.STAGING_DATABASE_URL }}
 
@@ -80,7 +85,7 @@ jobs:
         # The same post-build steps as production (package.json cf:build): without lazy-handler the
         # unbundled Next.js server has no `require` and every request fails with 1101.
         run: |
-          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && npx tsx scripts/cf/compact-bundle.ts && npx tsx scripts/cf/lazy-handler.ts && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs src/lib/edge/blog-host.mjs .open-next/
+          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && npm run cf:finish
           npx opennextjs-cloudflare deploy --config wrangler.staging.jsonc
           node scripts/loadtest/staging.mjs secrets
         env:
@@ -88,11 +93,13 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ env.STAGING_URL }}
 
       - name: Load-test data (students, sessions, live exam)
+        if: inputs.what == 'load'
         run: node scripts/loadtest/seed.mjs
         env:
           START_IN_SEC: "300"
 
       - name: Deploy the load generator
+        if: inputs.what == 'load'
         run: |
           node scripts/loadtest/staging.mjs loadgen-config
           cd scripts/loadtest/loadgen
@@ -110,12 +117,37 @@ jobs:
           echo "::error::staging did not answer"; exit 1
 
       - name: Run the load test
+        if: inputs.what == 'load'
         run: node scripts/loadtest/run.mjs
         env:
           NEON_PROJECT_ID: withered-queen-85506880
 
+      # The same browser tests as CI, on real Workers with staging's own database, files and queues.
+      - name: Site check (browser tests on staging)
+        if: inputs.what == 'site'
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/loadtest/first-requests.mjs
+          npm run e2e -- --retries=2
+        env:
+          DATABASE_URL: ${{ env.STAGING_DATABASE_URL }}
+          E2E_ALLOW_REMOTE_DB: "1"
+          E2E_BASE_URL: ${{ env.STAGING_URL }}
+          AUTH_SECRET: ${{ env.STAGING_AUTH_SECRET }}
+          INTERNAL_SECRET: ${{ env.STAGING_INTERNAL_SECRET }}
+
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.what == 'site'
+        with:
+          name: staging-playwright
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Keep the report
-        if: always()
+        if: always() && inputs.what == 'load'
         uses: actions/upload-artifact@v4
         with:
           name: loadtest-report

@@ -118,6 +118,7 @@ jobs:
       # The Worker made from this build: does it fit, and did a part of it grow by itself? (docs/SCALE_BUILD.md)
       - name: Worker size
         run: |
+          npx tsx scripts/cf/share-manifests.ts pack
           npx opennextjs-cloudflare build --skipNextBuild
           npm run cf:finish
           npm run cf:size
