@@ -23,9 +23,11 @@ const NEON = "https://console.neon.tech/api/v2";
 const BRANCH = "loadtest";
 const WORKER = "nirdeshona-staging";
 const LOADGEN = "nirdeshona-loadgen";
-const QUEUES = ["nirdeshona-staging-grading", "nirdeshona-staging-email", "nirdeshona-staging-submit", "nirdeshona-staging-translate", "nirdeshona-staging-dlq"];
+const QUEUES = ["nirdeshona-staging-grading", "nirdeshona-staging-email", "nirdeshona-staging-submit", "nirdeshona-staging-translate", "nirdeshona-staging-qgen", "nirdeshona-staging-disha", "nirdeshona-staging-dlq"];
 const HYPERDRIVE = "nirdeshona-staging-db";
 const TAG_DB = "nirdeshona-staging-tag-cache";
+// Staging's own files: kept between runs (an R2 bucket with files cannot be deleted at once), emptied by themselves after a day.
+const BUCKETS = { NEXT_INC_CACHE_R2_BUCKET: "nirdeshona-staging-next-cache", MEDIA_BUCKET: "nirdeshona-staging-media", PRIVATE_BUCKET: "nirdeshona-staging-private" };
 
 const fail = (msg) => {
   console.log(`::error::${msg}`);
@@ -167,6 +169,16 @@ async function cfUp() {
   }
   console.log("cloudflare: staging queues ready");
 
+  const { buckets } = await cf(`/accounts/${acc}/r2/buckets?per_page=1000`);
+  for (const name of Object.values(BUCKETS)) {
+    if (!buckets.some((b) => b.name === name)) await cf(`/accounts/${acc}/r2/buckets`, { method: "POST", body: JSON.stringify({ name }) });
+    await cf(`/accounts/${acc}/r2/buckets/${name}/lifecycle`, {
+      method: "PUT",
+      body: JSON.stringify({ rules: [{ id: "a-day", enabled: true, conditions: { prefix: "" }, deleteObjectsTransition: { condition: { type: "Age", maxAge: 86_400 } } }] }),
+    });
+  }
+  console.log("cloudflare: staging buckets ready (files go after a day)");
+
   const raw = process.env.STAGING_DATABASE_URL || fail("STAGING_DATABASE_URL missing (run neon-up first)");
   const u = new URL(raw.replace(/^postgres(ql)?:/, "http:"));
   const origin = {
@@ -202,7 +214,11 @@ async function cfUp() {
   c.workers_dev = true;
   delete c.routes;
   delete c.triggers;
-  c.vars = { ...c.vars, NEXT_PUBLIC_SITE_URL: url, STAGING: "1" };
+  c.vars = { ...c.vars, NEXT_PUBLIC_SITE_URL: url, STAGING: "1", R2_BUCKET_NAME: BUCKETS.MEDIA_BUCKET, R2_PRIVATE_BUCKET_NAME: BUCKETS.PRIVATE_BUCKET };
+  // The admin and the blog stay on staging's own address instead of moving to the live hosts.
+  delete c.vars.ADMIN_HOST;
+  delete c.vars.BLOG_HOST;
+  c.r2_buckets = c.r2_buckets.map((b) => ({ ...b, bucket_name: BUCKETS[b.binding] ?? fail(`no staging bucket for ${b.binding}`) }));
   c.services = [{ binding: "WORKER_SELF_REFERENCE", service: WORKER }];
   // localConnectionString is only for the build's local platform proxy; deployed staging uses the id.
   c.hyperdrive = [{ ...c.hyperdrive[0], binding: "HYPERDRIVE", id: hd.id }];

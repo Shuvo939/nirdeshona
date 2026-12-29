@@ -16,9 +16,13 @@ import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-t
  *   variables don't exist, so it must not depend on them. Binding: NEXT_TAG_CACHE_D1 (wrangler.jsonc).
  */
 
-export default defineCloudflareConfig({
+const config = defineCloudflareConfig({
   incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "long-lived" }),
   queue: memoryQueue,
   tagCache: d1NextTagCache,
   enableCacheInterception: true,
 });
+
+// Between `next build` and the bundling: every entry of the pages' client manifests is kept once (23 MB → ~1 MB of code).
+const cloudflare = { ...config, buildCommand: "npm run build && npx tsx scripts/cf/share-manifests.ts pack" };
+export default cloudflare;

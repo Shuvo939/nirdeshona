@@ -78,8 +78,12 @@ jobs:
           npm run db:migrate
           npm run db:seed -- demo content
 
+      # Built the way OpenNext needs it (standalone copy), so the Worker below is made from the same build.
       - name: Build
         run: npm run build
+        env:
+          NEXT_PRIVATE_STANDALONE: "true"
+          NEXT_PRIVATE_OUTPUT_TRACE_ROOT: ${{ github.workspace }}
 
       - name: Playwright browser
         id: pw
@@ -98,6 +102,14 @@ jobs:
 
       - name: End-to-end tests
         run: npm run e2e
+
+      # The Worker made from this build: does it fit, and did a part of it grow by itself? (docs/SCALE_BUILD.md)
+      - name: Worker size
+        run: |
+          npx tsx scripts/cf/share-manifests.ts pack
+          npx opennextjs-cloudflare build --skipNextBuild
+          npm run cf:finish
+          npm run cf:size
 
       # Pictures of signed-in pages (course tests), to look at after a run.
       - uses: actions/upload-artifact@v4

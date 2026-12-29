@@ -1,0 +1,133 @@
+# Smaller code, faster deploys, fewer database reads, safe Pro content
+
+Command of 30 Dec 2026 (word for word at the end). One PR at a time, 1 to 7, each with a way back; after PR 1, 2 and 3 are live: stop and report.
+English modules 12 to 17 and new tools wait until Shuvo says so. All of it before HSC English 1st Paper.
+
+## Progress
+
+| PR | What | Done when | State |
+|---|---|---|---|
+| 1 | Worker code: each manifest entry once | every page's manifest comes back exactly; staging run of pages, sign-in, exams, admin passes; server bundle under 20 MB; CI goes red at +25% or 55 MiB and names the part; cold start and CPU measured before and after | in work |
+| 2 | Deploy time | unchanged content costs under 10 queries a deploy; code deploy 5 minutes; no type check or unit tests again for the very code CI passed | |
+| 3 | Pro content never opens by accident | course facts unreadable: page render fails (the old page stays), APIs give no Pro content and say "try again"; a free course is not locked by it; tests for both | |
+| 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
+| 5 | Lessons out of the code (english-2nd, then ICT) | no lesson text in the bundle (shown); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | |
+| 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
+| 7 | Publishing content by itself | a lesson change is live in 2 minutes without a build; one step back; sitemap in parts | |
+
+## Measured
+
+Before (deploy run 52587781290, 29 Dec 2026, read from its log):
+
+| | Before | After PR 1 | Goal |
+|---|---|---|---|
+| server bundle (handler.mjs) | 43.82 MB | | under 20 MB |
+| whole Worker | 44,045 KiB | | under 55 MiB |
+| Cloudflare's startup time | 40 ms | | |
+| code deploy | 14 min 12 s (starter content 354 s, build 307 s, deploy 59 s, Disha 36 s, tests 34 s) | | 5 min |
+
+## PR 1: how it works
+
+- `src/lib/build/rsc-manifests.ts`: Next.js lists for every page every client component it may show; the same entries came back in every list. The table
+  keeps each entry, each list of files and each file name once; a page is a row of numbers. The reader puts a page together when it is first asked for.
+- Next.js freezes these objects itself on Node (`load-manifest.external.js`, `deepFreeze`), so it never changes them; ours are frozen too, so shared entries are safe.
+- `scripts/cf/share-manifests.ts pack` runs between `next build` and OpenNext's bundling (`open-next.config.ts`, `buildCommand`): not after it, because then the old
+  objects would have to be cut out of finished code. It writes only when all pages match; otherwise a warning, and Next.js's own files go in.
+  `attach` puts the table into the finished bundle and compares all pages once more; a mismatch there stops the deploy, so the live site stays as it was.
+- `.next/server` keeps the originals: `next start` and the browser tests of CI do not depend on this.
+- `scripts/cf/size.ts` + `size-budget.json`: the guard. After a wanted growth: `npm run cf:build && npm run cf:size -- --write`, with the reason in the PR.
+- Staging: GitHub → Actions → "Load test (staging)" → what = `site`: own Neon branch (tables only), Worker, queues and buckets; the browser tests of CI run against it.
+- Way back: take `buildCommand` out of `open-next.config.ts`; `attach` then does nothing.
+
+## The command
+
+জরুরি কাজ: সাইটের কোড ছোট করা, ডিপ্লয় দ্রুত করা, ডাটাবেজের চাপ কমানো আর প্রো কনটেন্ট নিরাপদ করা। কোর্স ও পেজ ৫০,০০০ হলেও যেন সব একই রকম চলে।
+
+শুরু: চলমান PR শেষ করো, তারপর নতুন মডিউল বা টুল থামিয়ে এটা ধরো। কমান্ডটা docs/SCALE_BUILD.md-তে হুবহু রাখো, নিচে প্রতিটি PR-এর "Done when" ও অগ্রগতির টেবিল। ROADMAP-এ যোগ করো, কোনো পুরোনো ধাপ বাদ নয়।
+
+== চারটা নিয়ম (এখন ও ভবিষ্যতের সব কোর্সে) ==
+1. সবার জন্য একই তথ্য (পাঠ, প্রশ্ন, সূচি, কোন পাঠ প্রো) private R2 থেকে। কোর্সের পেজ তৈরি হতে ডাটাবেজ query শূন্য।
+2. ডাটাবেজে থাকবে শিক্ষার্থীর নিজের তথ্য, টাকা, সদস্যপদ ও অ্যাডমিন সেটিংসের মূল কপি।
+3. build-এর কাজ ডাটাবেজে বা ডাটাবেজের কাজ build-এ সরিয়ে সমাধান দেখাবে না। দুটোই মাপবে।
+4. কোনো তথ্য পড়া না গেলে প্রো কনটেন্ট কখনো খুলবে না।
+
+== এখনকার অবস্থা (মাপা, ৩০ ডিসেম্বর ২০২৬) → লক্ষ্য ==
+- handler.mjs: ৪৩.৮ MB, দুই দিন আগে ছিল ৩৩ MB, Worker-এর সীমা ৬৪ MiB → ২০ MB-র নিচে
+- কোড বদলের ডিপ্লয়: ১৪ মিনিট → ৫ মিনিট
+- শুধু পাঠ বদলের প্রকাশ: ১৪ মিনিট → ২ মিনিট
+- PR-এর CI: ১২–১৫ মিনিট → ৭ মিনিট
+- কনটেন্ট না বদলালেও প্রতি ডিপ্লয়ে আনুমানিক ১,৫০০ query → ১০-এর নিচে
+- কোর্সের পেজ তৈরিতে ৪–৫ query (প্রতি isolate, মিনিটে একবার) → ০
+ঠিকানা, অগ্রগতি, SEO, চেহারা ও ফ্রি-প্রো ভাগ বদলাবে না।
+
+== PR ১: কোডের আকার (সবচেয়ে জরুরি) ==
+কারণ: ৩৮৫টা page_client-reference-manifest.js মিলে ২৩.৩ MB, ভেতরে একই তালিকা বারবার।
+1. OpenNext build-এর পর একটা ধাপ (scripts/cf-এর মতো): এক রকম entry ও chunk তালিকা একবার রেখে বাকি জায়গায় শুধু উল্লেখ। আলাদা পরীক্ষায় ২৩.৩ → ১.২৬ MB হয়েছে, ৩৮৫টাই মূলের সাথে মিলেছে। Worker-এর ভেতরে পরীক্ষা হয়নি।
+2. Next এই object বদলায় কি না দেখো, বদলালে এক পেজের বদল অন্য পেজে যেন না যায়।
+3. প্রতি build-এ মূলের সাথে মেলাও। একটাও না মিললে মূল ফাইল থাকবে ও সতর্ক করবে।
+4. আগে nirdeshona-staging-এ সব ধরনের পেজ, লগইন, পরীক্ষা ও অ্যাডমিন চালাও, তারপর লাইভ। staging লাইভ ডাটাবেজে লিখবে না।
+5. পদ্ধতিটা কাজ না করলে থেমে আমাকে জানাও, আর PR ৫ আগে এনে পাঠের লেখা কোড থেকে সরাও।
+6. CI পাহারা: নতুন আকারের চেয়ে ২৫% বাড়লে বা মোট Worker ৫৫ MiB ছুঁলে PR লাল, কোন অংশ বাড়ল তা সহ।
+7. cold start ও CPU আগে-পরে মাপো (এখন P90 প্রায় ৮৫০ ms, P99 প্রায় ২.১ সেকেন্ড)।
+
+== PR ২: ডিপ্লয়ের সময় ==
+কারণ (run 52587781290, মোট ৮৫৫ সেকেন্ড): Starter content ৩৫৪ অথচ নতুন সারি ০; TypeScript ৭৬; শেষ ৩৬৯টা পেজ ১১৫, আগের ১১০৫টা মাত্র ৩২। course_lessons-এর ২৬১ সারি ১৯,৩২০ বার আবার লেখা হয়েছে।
+1. Starter content: প্রতিটি অংশের ফাইল ও seed কোডের hash ডাটাবেজে। এক query-তে দেখে না বদলানো অংশ বাদ। বদলালে শুধু বদলানো সারি, batch করে, একই মান আবার লেখা নয়। হাতে পুরোটা চালানোর উপায় রাখো।
+2. "What Disha knows"-ও একইভাবে।
+3. ধীর পেজগুলো সম্ভবত আর্টিকেল, নিশ্চিত করো। হয় সব আর্টিকেল অল্প কয়েকটা query-তে পড়ো, নয় প্রথম দেখায় তৈরি করো। মেপে যেটায় মোট query ও সময় কম সেটা।
+4. CI-তে পাস হওয়া হুবহু একই কোড হলে typecheck ও unit test আবার নয়। আলাদা হলে অবশ্যই।
+5. .next/cache রাখো, লাভ না হলে নয়। সাইটে প্রভাব নেই এমন বদলে ডিপ্লয় নয়।
+6. ছোট বদল একসাথে merge করো। প্রতি ডিপ্লয়ে cache নতুন হয়, তাই কম ডিপ্লয়ে ডাটাবেজের চাপও কম।
+
+== PR ৩: প্রো-র নিরাপত্তার ফাঁক ==
+kitLessonOpen, kitToolOpen, kitToolLocked ও ict-র একই ফাংশন কোর্সের তথ্য না পেলে এখন সব খুলে দেয়।
+1. পেজ তৈরির সময় তথ্য না পেলে error হবে, যাতে আগের ঠিক পেজটাই cache-এ থাকে।
+2. API-তে তথ্য না পেলে প্রো কনটেন্ট যাবে না, "একটু পরে চেষ্টা করো" দেখাবে।
+3. ফ্রি কোর্স যেন এতে ভুল করে তালাবদ্ধ না হয়। দুই দিকেরই টেস্ট লেখো।
+
+== PR ৪: CI ও GitHub মিনিট ==
+1. একবার build, তারপর ৩৭৮টা ব্রাউজার টেস্ট কয়েক ভাগে পাশাপাশি, প্রতিটির নিজের ডাটাবেজ। লাইভ Neon কখনো নয়।
+2. সবচেয়ে ধীর ২০টা টেস্ট ঠিক করো, waitForTimeout-এর বদলে আসল শর্ত। কোনো টেস্ট মুছবে না।
+3. e2e/study-tools.spec.ts:247 মাঝেমধ্যে ফেল করে, কারণ পেজে #w-question দুবার। পেজটা ঠিক করো।
+4. ৩৪ ঘণ্টায় প্রায় ১,১৭০ মিনিট লেগেছে। repo private হলে মিনিটের সীমা থাকবে ও runner ছোট হতে পারে, তাই মোট মিনিটও কমাও। মাসে কত মিনিট ও কত খরচ হবে আমাকে জানাও।
+
+== PR ৫: পাঠ কোড থেকে আলাদা (আগে english-2nd, পরে ICT) ==
+1. পাঠ git-এই লেখা হবে, .ts ফাইল নতুন করে লিখতে হবে না। script প্রতি পাঠের JSON ও কোর্সের ছোট সূচি বানিয়ে private R2-তে রাখবে।
+2. "কোন পাঠ প্রো" তালিকা, প্রো সুবিধা, দাম ও lesson row id একটা ছোট ফাইলে, build ID ছাড়া স্থির নামে। অ্যাডমিন বদলালে আগে ডাটাবেজ, তারপর ফাইল, তারপর সেই পেজের cache বাতিল। লেখা না গেলে অ্যাডমিনকে জানাবে। দিনে একবার ডাটাবেজের সাথে মেলাবে।
+3. কে প্রো কিনেছে, মেয়াদ ও টাকার তথ্য R2-তে যাবে না। প্রো কনটেন্ট দেওয়া ও দাম নেওয়ার যাচাই ডাটাবেজ থেকে।
+4. প্রো পাঠের বাকি অংশ ও উত্তর শুধু যাচাইয়ের পর API দিয়ে, no-store-সহ। পাবলিক CDN, HTML, RSC, JS, খোঁজার ফাইল বা দিশার পাবলিক shard-এ নয়।
+5. পাঠের পেজ শুধু নিজের JSON পড়বে। মেনু, হোম, খোঁজা, রিভিশন, দিশা, sitemap ও অ্যাডমিন শুধু সূচি। প্রমাণ দাও handler-এ কোনো পাঠের লেখা নেই।
+6. পাঠ, প্রশ্নের সেট ও /en-এর কোর্স পেজ build-এ নয়, প্রথম দেখায় তৈরি, তারপর cache। ভুল ঠিকানায় 404, পুরোনো redirect আগের মতোই।
+7. revalidate 300 বাদ, বদলালে শুধু সেই পেজ নতুন হবে।
+8. সবচেয়ে বড় পাঠ তৈরি হতে কত CPU লাগে মাপো, বেশি হলে ভারী অংশ আগে থেকেই JSON-এ তৈরি রাখো।
+
+== PR ৬: শিক্ষার্থীর অগ্রগতিতে কম query ==
+1. অগ্রগতি জমার পর me.tsx পুরো /me আবার পড়ে। জমার উত্তরেই নতুন অবস্থা পাঠাও।
+2. /me-র query ১–২টায় আনো, কোর্সের তথ্য PR ৫-এর ফাইল থেকে।
+3. ছোট ঘটনা (ল্যাব খোলা, অংশ চেষ্টা, "এখানে আছি") জমিয়ে ৩০ সেকেন্ড পর বা পেজ ছাড়ার সময়। পাঠ শেষ ও পরীক্ষার ফল সাথে সাথেই, হারানো চলবে না।
+
+== PR ৭: আলাদা "কনটেন্ট প্রকাশ" ==
+1. শুধু পাঠ বদলালে: পাঠের টেস্ট → বদলানো JSON R2-তে → দরকারি সারি batch-এ ডাটাবেজে → সেই পেজের cache বাতিল → লাইভ চেক। সাইট build নয়।
+2. প্রতিটি প্রকাশের সংস্করণ, এক ধাপে ফেরা যাবে। নতুন ধরনের block বা ল্যাব হলে আগে কোড ডিপ্লয়, নইলে থামবে।
+3. শুধু main থেকে চলবে, চাবি শুধু দরকারি bucket-এ লিখতে পারবে।
+4. কোড ডিপ্লয়ের পর জনপ্রিয় ১০০টা পেজ একসাথে সর্বোচ্চ ২টা করে তৈরি রাখো। পুরোনো HTML নতুন build-এ নয়।
+5. sitemap ভাগ করো, এক ফাইলে ৫০,০০০-এর বেশি ঠিকানা নয়।
+
+== প্রো চালুর আগে ==
+- repo এখন public, তাই পাঠ ও উত্তর সবাই পড়তে পারে। private করলে কী বদলাবে সহজ ধাপে লেখো। private আমি করব।
+- git ইতিহাসে গোপন চাবি আছে কি না খোঁজো। পেলে মান না লিখে জানাও কোনটা বদলাতে হবে।
+- কোর্স প্রো করার সময় অ্যাডমিন মনে করিয়ে দেবে repo private হয়েছে কি না।
+
+== প্রমাণ ==
+- কোর্সের প্রতিটি ধরনের পেজের query গোনার টেস্ট, ০ না হলে লাল। /me ও অগ্রগতি জমারও সীমা বাঁধো।
+- নকল প্রো কোর্সে লগইন ছাড়া, ফ্রি ও প্রো হয়ে দেখো লেখা ও উত্তর কোথায় যায়। R2 বা ডাটাবেজ বন্ধ থাকলেও যেন না বেরোয়। ফ্রি থেকে প্রো করলে পুরোনো খোলা পেজ কোথাও না থাকে।
+- নকল ২০টা কোর্স (৫০,০০০ ঠিকানা) দিয়ে build করে দেখাও আকার, সময় ও query প্রায় একই। লাইভে এগুলো যাবে না।
+- ২০টা পাঠের আগের ও পরের লেখা, title ও canonical মেলাও।
+- বড় load test-এর আগে খরচ জানিয়ে আমার অনুমতি নাও।
+
+== কাজের নিয়ম ==
+- PR ১ → ৭ ক্রমে, প্রতিটি আলাদা, ফেরার পথসহ। সব টেস্ট পাস, merge, লাইভ চেক। ডাটাবেজে শুধু যোগ, মোছা নয়।
+- PR ১, ২ ও ৩ লাইভ হলে থেমে আমাকে ফল জানাও। আমি বললে নতুন মডিউলের কাজও পাশাপাশি চলবে। ৪–৭ শেষ হতে হবে ইংরেজি ১ম পত্র শুরুর আগে।
+- ওপরের "চারটা নিয়ম" docs/ARCHITECTURE.md-তে লেখো, docs/ENGLISH2.md-এর "How a module is made" আপডেট করো।
+- প্রতি PR শেষে সহজ বাংলায় ছোট রিপোর্ট: আগে-পরে সময়, আকার, query ও GitHub মিনিট, কী বাকি, কী যাচাই হয়নি।
+- এখানকার কোনো সংখ্যা তোমার মাপে না মিললে তোমারটা লেখো আর আমাকে জানাও।
