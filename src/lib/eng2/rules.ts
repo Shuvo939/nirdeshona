@@ -116,5 +116,18 @@ export const NARRATION_RULES = {
   direct: { name: "Indirect থেকে direct", why: "told বা asked থেকে said to, কমা আর উদ্ধৃতি চিহ্ন, tense এক ধাপ সামনে, দূরের শব্দ কাছে।", lesson: "indirect-to-direct" },
 } as const satisfies Record<string, Rule>;
 
+/** Pronoun reference (question 8): what is wrong with the pronoun decides what stands in its place. */
+export const PRONOUN_RULES = {
+  two: { name: "দুই noun, এক pronoun", why: "pronoun-টি দুটি noun-এর যেকোনোটি হতে পারে, তাই নামটি লিখতে হয়।", lesson: "two-nouns-one-pronoun" },
+  none: { name: "noun-ই নেই", why: "pronoun-টি যাকে বোঝায়, সেই noun লেখা নেই। মানানসই noun বসাতে হয়।", lesson: "no-noun-at-all" },
+  idea: { name: "পুরো কথাকে দেখায়", why: "This বা It একটি পুরো কাজকে দেখাচ্ছে। কাজটির নাম লেখো: This habit, This practice।", lesson: "this-it-which" },
+  number: { name: "সংখ্যা মেলে না", why: "একবচন noun-এ he, she, it, বহুবচনে they, them, their।", lesson: "number-and-person" },
+  person: { name: "মাঝপথে person বদল", why: "যে person দিয়ে শুরু, সেটিই চলবে: we … we, you … you।", lesson: "number-and-person" },
+  each: { name: "each, every, neither", why: "এগুলো একবচন, তাই his বা her, their নয়।", lesson: "each-every-neither" },
+  relative: { name: "who, which, whose", why: "মানুষ হলে who, জিনিস হলে which, মালিক বোঝালে whose। কমার পরে that নয়।", lesson: "who-which-whose" },
+  gender: { name: "লিঙ্গ মেলে না", why: "পুরুষ he, নারী she, জিনিস it।", lesson: "he-him-his-himself" },
+  form: { name: "I না me, he না him", why: "verb বা preposition-এর পরে object রূপ: me, him, her, us, them।", lesson: "he-him-his-himself" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES };

@@ -6,6 +6,7 @@ import { completingSentences } from "./completing";
 import { foundation } from "./foundation";
 import { narration } from "./narration";
 import { prepositions } from "./prepositions";
+import { pronounReference } from "./pronoun";
 import { rightFormOfVerbs } from "./rfv";
 import { specialUses } from "./special-uses";
 
@@ -41,7 +42,7 @@ const ROWS: Row[] = [
 export const MODULE_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by module number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration, 8: pronounReference };
 
 export const MODULES: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,

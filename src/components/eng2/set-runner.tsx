@@ -8,6 +8,8 @@ import { SentenceDiff } from "@/components/course-kit/sentence-diff";
 import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { normSentence } from "@/lib/course-kit/sentence";
+import { PronounHunt } from "@/components/eng2/pronoun-hunt";
+import { pack } from "@/lib/eng2/pronouns";
 import { phraseHalves, type BoxPhrase } from "@/lib/eng2/phrases";
 import { RULES } from "@/lib/eng2/rules";
 import type { SetResult } from "@/lib/eng2/sets";
@@ -26,7 +28,7 @@ const others = (g: SetResult["gaps"][number]) => {
 
 const T = {
   bn: {
-    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।", change: "দাগ দেওয়া বাক্যগুলো বন্ধনীর নির্দেশমতো বদলে নিচে পুরো বাক্য লেখো। অর্থ একই থাকবে। কমা, বড় হাতের অক্ষর বা short form-এ নম্বর কাটে না।", narration: "প্রতিটি কথা indirect (বা যেখানে বলা আছে, direct) speech-এ বদলে নিচে লেখো। পরীক্ষার খাতায় সব মিলিয়ে এক অনুচ্ছেদে লিখবে।" } as Record<string, string>,
+    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।", change: "দাগ দেওয়া বাক্যগুলো বন্ধনীর নির্দেশমতো বদলে নিচে পুরো বাক্য লেখো। অর্থ একই থাকবে। কমা, বড় হাতের অক্ষর বা short form-এ নম্বর কাটে না।", narration: "প্রতিটি কথা indirect (বা যেখানে বলা আছে, direct) speech-এ বদলে নিচে লেখো। পরীক্ষার খাতায় সব মিলিয়ে এক অনুচ্ছেদে লিখবে।", pronouns: "এই লেখায় ৫টি pronoun ভুল বা অস্পষ্ট। যেটি ভুল মনে হয় সেটিতে চাপ দাও, তারপর ঘরে ঠিক শব্দটি লেখো। আবার চাপ দিলে আগের মতো হবে।" } as Record<string, string>,
     box: "বাক্স",
     sample: "নমুনা",
     other: "ঠিক উত্তর একাধিকভাবে লেখা যায়। আমাদের তালিকায় নেই কিন্তু তোমার মতে ঠিক, এমন হলে শিক্ষককে দেখাও।",
@@ -47,6 +49,8 @@ const T = {
     each: "প্রতিটি উত্তর কেন",
     yours: "তুমি লিখেছ",
     none: "কিছু লেখোনি",
+    missed: "এটি চোখ এড়িয়ে গেছে",
+    stray: "এগুলো ঠিকই ছিল, বদলানোর দরকার ছিল না:",
     right: "ঠিক উত্তর",
     or: "বা",
     signal: "সংকেত",
@@ -58,7 +62,7 @@ const T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself.", change: "Rewrite each underlined sentence as the note in brackets says, keeping its meaning. Capitals, commas and short forms do not matter here.", narration: "Change each speech into indirect speech (or direct, where asked) and write it below. In the exam you join them in one paragraph." } as Record<string, string>,
+    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself.", change: "Rewrite each underlined sentence as the note in brackets says, keeping its meaning. Capitals, commas and short forms do not matter here.", narration: "Change each speech into indirect speech (or direct, where asked) and write it below. In the exam you join them in one paragraph.", pronouns: "Five pronouns in this text are wrong or unclear. Touch one that you think is wrong and write what should stand there. Touch it again to put it back." } as Record<string, string>,
     box: "Box",
     sample: "Samples",
     other: "There can be more than one right way. If yours is not in our list but you think it is right, show it to your teacher.",
@@ -79,6 +83,8 @@ const T = {
     each: "Why each answer",
     yours: "You wrote",
     none: "Left empty",
+    missed: "You missed this one",
+    stray: "These were right as they stood:",
     right: "Right answer",
     or: "or",
     signal: "Signal",
@@ -95,7 +101,7 @@ const T = {
  * One full set, written into the passage itself like an exam script. It is marked on the server
  * (/api/course/eng2/sets); every gap then shows its rule, its signal word and the lesson to go back to.
  */
-export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; /** Answers in the learner's own words: samples instead of one right answer. */ open?: boolean; /** Whole sentences to rewrite: written under the passage, not in it. */ rewrite?: boolean; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
+export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; /** Answers in the learner's own words: samples instead of one right answer. */ open?: boolean; /** Whole sentences to rewrite: written under the passage, not in it. */ rewrite?: boolean; /** Wrong pronouns to find in the passage: nothing on the page says which. */ hunt?: boolean; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
   const t = T[locale];
   const { user, status } = useAccount();
   const { refresh } = useCourseMe();
@@ -123,19 +129,35 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
     } catch {}
   };
   const choices = fixed ?? box?.flatMap((b) => b.forms);
-  const filled = given.filter((x) => x.trim()).length;
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  useEffect(() => {
+    if (!hunt) return;
+    try {
+      const had = JSON.parse(localStorage.getItem(`${draft}-p`) ?? "null") as unknown;
+      if (had && typeof had === "object" && Object.values(had).every((x) => typeof x === "string")) queueMicrotask(() => setPicked(had as Record<number, string>));
+    } catch {}
+  }, [draft, hunt]);
+  const pick = (p: Record<number, string>) => {
+    setPicked(p);
+    setErr(null);
+    try {
+      localStorage.setItem(`${draft}-p`, JSON.stringify(p));
+    } catch {}
+  };
+  const filled = (hunt ? Object.values(picked) : given).filter((x) => x.trim()).length;
   const check = async () => {
     if (busy) return;
     if (!filled) return setErr(t.empty);
     setBusy(true);
     setErr(null);
-    const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given }) }).catch(() => null);
+    const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given: hunt ? pack(picked) : given }) }).catch(() => null);
     const j = r?.ok ? ((await r.json().catch(() => null)) as (SetResult & { saved: boolean }) | null) : null;
     setBusy(false);
     if (!j) return setErr(r?.status === 429 ? t.slow : t.net);
     setRes(j);
     try {
       localStorage.removeItem(draft);
+      localStorage.removeItem(`${draft}-p`);
     } catch {}
     if (j.saved) void refresh();
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
@@ -143,6 +165,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
   const again = () => {
     setRes(null);
     setGiven(set.cues.map(() => ""));
+    setPicked({});
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
   const rule = (r: string) => RULES[item][r];
@@ -201,7 +224,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
             })}
           </ul>
         )}
-        <p lang="en" className={cn("text-[17px] leading-[2.6]", (box || open || rewrite) && "whitespace-pre-line", rewrite && "leading-[1.9]")}>
+        {hunt ? <PronounHunt passage={set.pieces[0]} most={set.cues.length} picked={picked} onPick={pick} result={res} locale={locale} /> : <p lang="en" className={cn("text-[17px] leading-[2.6]", (box || open || rewrite) && "whitespace-pre-line", rewrite && "leading-[1.9]")}>
           {set.pieces.map((piece, i) => (
             <Fragment key={i}>
               {res && i > 0 ? piece.replace("___", phraseHalves(res.gaps[i - 1].answers[0])[1] || "___") : piece}
@@ -245,7 +268,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
               )}
             </Fragment>
           ))}
-        </p>
+        </p>}
         {rewrite && !res && (
           <ol className="mt-5 flex flex-col gap-4 border-t border-border pt-4">
             {set.cues.map((cue, i) => (
@@ -302,13 +325,14 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
                       {!g.right && g.given.trim() && <p className="mt-1 text-sm text-muted-foreground">{t.other}</p>}
                     </>
                   ) : <p>
-                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){set.cues[i] && ` ${set.cues[i]}:`}</span> {open && <span className="text-muted-foreground">{t.sample}: </span>}<b lang="en">{g.answers.join(` ${t.or} `)}</b>
+                    <span className="text-muted-foreground">({String.fromCharCode(97 + i)}){(g.cue || set.cues[i]) && ` ${g.cue || set.cues[i]}:`}</span> {open && <span className="text-muted-foreground">{t.sample}: </span>}<b lang="en">{(hunt ? g.answers.slice(0, 4) : g.answers).join(` ${t.or} `)}</b>
                   </p>}
                   {(!g.right || open) && !rewrite && (
                     <p className={g.right ? "text-success" : "text-danger"}>
-                      {g.given.trim() ? <>{t.yours}: <span lang="en" className="font-semibold">{g.given.trim()}</span></> : t.none}
+                      {g.given.trim() ? <>{t.yours}: <span lang="en" className="font-semibold">{g.given.trim()}</span></> : hunt ? t.missed : t.none}
                     </p>
                   )}
+                  {hunt && !g.right && g.given.trim() && <p className="text-sm text-muted-foreground">{t.other}</p>}
                   {g.unsure && <p>{t.unsure}</p>}
                   {!g.right && g.given.trim() && <p>{g.wrote ? (g.needed && g.needed !== g.wrote ? t.form.replace("{a}", g.wrote).replace("{b}", g.needed) : null) : item === "verbs" ? t.spell : null}</p>}
                   <p className="mt-1">
@@ -320,6 +344,11 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, base,
               </li>
             ))}
           </ol>
+          {res.strays.length > 0 && (
+            <p className="mt-3 rounded-2xl bg-warning-soft px-4 py-3 text-[15px]">
+              {t.stray} {res.strays.map((x, i) => <Fragment key={x.at}>{i > 0 && ", "}<b lang="en">{x.word}</b> → <span lang="en">{x.given || "…"}</span></Fragment>)}
+            </p>
+          )}
         </section>
       )}
     </div>

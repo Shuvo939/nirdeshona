@@ -2,6 +2,7 @@ import { ArticleDots, SoundRow } from "@/components/eng2/article-figures";
 import { DegreeBars, VoiceSwap } from "@/components/eng2/change-figures";
 import { ChoiceScale, LetSteps, LookInside } from "@/components/eng2/phrase-figures";
 import { NestedTime, PathArrows, PlaceBoxes, WordFan } from "@/components/eng2/preposition-figures";
+import { RefArcs } from "@/components/eng2/pronoun-figures";
 import { FormLadder, SentenceParts, TenseLine } from "@/components/eng2/figures";
 import type { ComponentType } from "react";
 
@@ -206,6 +207,7 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "look-inside": LookInside,
   "voice-swap": VoiceSwap,
   "degree-bars": DegreeBars,
+  "ref-arcs": RefArcs,
 };
 
 export { FIGURE_IDS } from "./ids";
