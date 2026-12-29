@@ -2,6 +2,7 @@ import type { Chapter } from "@/lib/ict/types";
 
 import { articles } from "./articles";
 import { completingSentences } from "./completing";
+import { foundation } from "./foundation";
 import { prepositions } from "./prepositions";
 import { rightFormOfVerbs } from "./rfv";
 import { specialUses } from "./special-uses";
@@ -14,7 +15,7 @@ import { specialUses } from "./special-uses";
 type Row = [slug: string, title: string, en: string, marks: number, blurb: string, objectives: string[]];
 
 const ROWS: Row[] = [
-  ["foundation", "ভিত্তি: বাক্য, parts of speech, tense", "Foundation", 0, "একদম শুরু থেকে। ব্যাকরণ যাদের কঠিন লাগে, তারা এখান থেকে শুরু করবে।", ["বাক্যে subject, verb আর object চিনতে", "tense আর clause ঠিকভাবে বুঝতে"]],
+  ["foundation", "ভিত্তি: বাক্য, parts of speech, tense", "Foundation", 0, "একদম শুরু থেকে। ব্যাকরণ যাদের কঠিন লাগে, তারা এখান থেকে শুরু করবে।", ["বাক্যে subject, verb আর object চিনতে", "parts of speech, tense আর clause বুঝতে"]],
   ["articles", "Articles: a, an, the, না কিছুই না", "Articles", 5, "কোথায় a, কোথায় an, কোথায় the, আর কোথায় ক্রস চিহ্ন।", ["প্রতিটি শূন্যস্থানে সঠিক article বসাতে", "কেন বসল, নিয়মসহ বলতে"]],
   ["prepositions", "Prepositions", "Prepositions", 5, "সময়, জায়গা আর যেসব শব্দের পরে নির্দিষ্ট preposition বসে।", ["at, on, in আর appropriate preposition আলাদা করতে", "অনুচ্ছেদের অর্থ ধরে preposition বসাতে"]],
   ["special-uses", "বিশেষ শব্দ ও বাক্যাংশ", "Special uses of words and phrases", 5, "was born, had better, would rather, let alone, as if, what if, introductory there ও it।", ["প্রতিটি বাক্যাংশ কোথায় বসে, বুঝতে", "পরের verb ঠিক রূপে লিখতে"]],
@@ -38,7 +39,7 @@ const ROWS: Row[] = [
 export const MODULE_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by module number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs };
 
 export const MODULES: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,

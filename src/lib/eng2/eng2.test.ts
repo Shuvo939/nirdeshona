@@ -10,6 +10,8 @@ import { findPrep, PREPS, timePrep } from "./prepositions";
 import { ARTICLE_RULES, PHRASE_RULES, PREP_RULES, RULES, VERB_RULES } from "./rules";
 import { markSet, normEnglish, openSet, parseSet } from "./set-text";
 import { MODULES } from "./content";
+import { JOBS, runs, SENTENCES, wordsOf } from "./sentences";
+import { tenseOf } from "./times";
 import { formName, formsOf, verbPhrase } from "./verbs";
 
 describe("verb forms", () => {
@@ -47,6 +49,35 @@ describe("verb forms", () => {
     expect(formName("to buy", "buy")).toBe("to + base form");
     expect(formName("was taken", "take")).toBe("passive");
     expect(formName("runing", "run")).toBeNull();
+  });
+});
+
+describe("sentence and tense labs", () => {
+  it("each sentence is taken apart from its first word to its last", () => {
+    for (const s of SENTENCES) {
+      const w = wordsOf(s);
+      for (const x of w) expect(Object.keys(JOBS), `${s.words}: ${x.text}`).toContain(x.job);
+      for (const list of [s.parts, s.clauses]) expect((list as [string, number][]).reduce((a, [, n]) => a + n, 0), s.words).toBe(w.length);
+      for (const k of Object.keys(s.why ?? {})) expect(+k, s.words).toBeLessThan(w.length);
+      const kinds = s.clauses.map((c) => c[0]);
+      expect(s.kind, s.words).toBe(kinds.includes("sub") ? "Complex" : kinds.includes("join") ? "Compound" : "Simple");
+      expect(runs(s.parts).at(-1)!.to).toBe(w.length);
+    }
+  });
+  it("names the tense of a time phrase, or says it can't", () => {
+    const t = (x: string) => tenseOf(x, 2026)?.tense;
+    for (const x of ["yesterday", "two days ago", "last Friday", "in 1971", "long ago", "on 16 December 1971", "yesterday morning"]) expect(t(x), x).toBe("past");
+    for (const x of ["every day", "always", "twice a week", "on Fridays"]) expect(t(x), x).toBe("present");
+    for (const x of ["now", "at this moment", "Listen!"]) expect(t(x), x).toBe("present-cont");
+    for (const x of ["just", "already", "so far"]) expect(t(x), x).toBe("present-perf");
+    for (const x of ["since morning", "for two hours", "since 8 o'clock"]) expect(t(x), x).toBe("present-perf-cont");
+    for (const x of ["tomorrow", "next week", "soon", "in 2090", "in two days"]) expect(t(x), x).toBe("future");
+    for (const x of ["by next Friday", "by 2090", "by tomorrow"]) expect(t(x), x).toBe("future-perf");
+    expect(t("at this time tomorrow")).toBe("future-cont");
+    expect(t("at 8 pm yesterday")).toBe("past-cont");
+    expect(t("before the bell rang")).toBe("past-perf");
+    for (const x of ["today", "this week", "in 2026", "at 8 pm"]) expect(t(x), x).toBeNull();
+    for (const x of ["", "blorp", "for his sister", "the sofa"]) expect(t(x), x).toBeUndefined();
   });
 });
 
@@ -184,7 +215,7 @@ describe("phrase sets", () => {
 });
 
 const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs" };
-const SHAPE: Record<number, number> = { 1: 8, 2: 8, 3: 9, 4: 8, 5: 10 };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);
@@ -207,7 +238,7 @@ describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
     }
   });
   it("every rule leads to a lesson, and no question comes twice", () => {
-    for (const r of Object.values(RULES[itemOf[n]])) expect(slugs).toContain(r.lesson);
+    for (const r of Object.values(RULES[itemOf[n]] ?? {})) expect(slugs).toContain(r.lesson);
     const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন বাক্যটি ঠিক?").map((q) => q.q.toLowerCase());
     expect(all.filter((q, i) => all.indexOf(q) !== i)).toEqual([]);
   });
@@ -220,6 +251,8 @@ describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
         const cue = q.q.match(/___ \(([a-zA-Z ]+)\)/)?.[1].toLowerCase().split(" ").at(-1);
         if (!cue || cue === "can") continue;
         const f = formsOf(cue)!;
+        // The foundation also gives nouns, pronouns and adjectives in brackets.
+        if (n === 0 && f.guess) continue;
         const forms = [f.base, f.s, f.past, f.pp, f.ing, ...(cue === "be" ? ["is", "are", "was", "were"] : []), ...(cue === "burn" ? ["burned"] : []), ...(cue === "travel" ? ["travelling"] : [])];
         for (const a of q.accept) if (f.guess || !forms.includes(a.split(" ").at(-1)!)) bad.push(`${cue}: ${a}${f.guess ? " (guess)" : ""}`);
       }
