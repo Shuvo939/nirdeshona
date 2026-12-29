@@ -22,7 +22,7 @@ const PUBLIC = [
   "/bn/study",
   "/bn/study/planner",
   "/bn/tools",
-  "/bn/tools/gpa-calculator",
+  "/bn/tools/results/gpa",
   "/bn/community",
   "/bn/docs",
   "/en/docs/learners/results-revision",

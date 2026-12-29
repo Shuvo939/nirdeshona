@@ -5,8 +5,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 
 | Phase | Work | State |
 |---|---|---|
-| 0 | The CV example no longer wipes the person's own writing (`cv-sample`, #446) | in review |
-| 1 | Structure and home: header, studio shell, own address for every task, 301 from the old ones, search that knows tasks, typos and Banglish, saved work carried over | to do |
+| 0 | The CV example no longer wipes the person's own writing (`cv-sample`, #446) | live |
+| 1 | Structure and home (`tools-home`): `/tools/<studio>/<task>`, the shared header, own sidebar, a home that takes a sentence or a file, 301s, saved work and favourites carried over | built; the old tools still do the work inside the new shell |
 | 2 | CV Studio | to do |
 | 3 | Photo Studio | to do |
 | 4 | PDF Studio | to do |
@@ -35,7 +35,14 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 
 ## Decisions and why
 
-- (filled in as each phase is built)
+**Phase 1** (`lib/tools/studios.ts` is the one list: studios, tasks, words people type, old addresses)
+- A task is listed only once it works. So Photo now has size, passport and signature, not yet background or many at once. A new task is one line in `studios.ts` and its words in `lib/i18n/studios.ts`; menu, search, sitemap and home follow.
+- A studio with one task opens straight on it: a page with a single card would be a needless stop.
+- The header of a computer shows four studios (CV, Photo, PDF, Letters: the job application), because eight names don't fit; the sidebar has all eight, a phone's row too.
+- Search (`lib/tools/find.ts`) works on the device: words as written, by sound (one consonant skeleton for Bangla and Banglish), one slip forgiven. No AI, no server. The site's own search uses the same finder.
+- A file given on the home stays in the page's memory (`handFiles` / `takeFiles` in `lib/browser/draft.ts`) and is already open in the tool. A PDF can only go to the study tool until the PDF Studio is here.
+- "In progress" (`lib/tools/going.ts`) reads what the CV, letter and text tools keep on the device.
+- Not yet: undo and redo, shortcuts, export and the settings panel as one shared base. They come with phase 2, the first studio that needs them, so they are shaped by real use.
 
 ## The command
 

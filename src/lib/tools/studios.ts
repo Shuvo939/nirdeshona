@@ -1,0 +1,85 @@
+import type { ToolSlug } from "./slugs";
+
+/*
+ * The eight studios and what can be done in each. Every task has an address of its own
+ * (/tools/<studio>/<task>), so it can be found from a search engine. A task only stands here once it
+ * works: nothing half made is shown. `tool` is the component that does the job (components/tools/registry).
+ * Names are in lib/i18n/studios.ts; `words` are what people also type, in Bangla, English and Banglish.
+ */
+export const STUDIO_SLUGS = ["cv", "photo", "pdf", "letters", "results", "text", "calc", "daily"] as const;
+export type StudioSlug = (typeof STUDIO_SLUGS)[number];
+
+/** The kinds of file a task can start from. */
+export type FileKind = "image" | "pdf";
+
+export const TASK_IDS = [
+  "cv/make",
+  "photo/resize",
+  "photo/passport",
+  "photo/signature",
+  "pdf/images-to-pdf",
+  "letters/write",
+  "results/gpa",
+  "results/cgpa",
+  "text/count",
+  "calc/percentage",
+  "calc/age",
+  "calc/taka-in-words",
+  "calc/land",
+  "daily/bangla-date",
+  "daily/timer",
+  "daily/typing",
+  "daily/qr-code",
+] as const;
+export type TaskId = (typeof TASK_IDS)[number];
+
+export type Task = { id: TaskId; studio: StudioSlug; slug: string; tool: ToolSlug; /** Which of the tool's settings it opens with. */ start?: string; takes?: FileKind; words: string };
+
+const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
+  "cv/make": { tool: "cv-maker", words: "সিভি জীবনবৃত্তান্ত বায়োডাটা রেজুমে রিজিউম চাকরি বিয়ে cv resume biodata curriculum vitae job chakri jibonbrittanto" },
+  "photo/resize": { tool: "photo-resizer", takes: "image", words: "ছবি ফটো মাপ সাইজ রিসাইজ ছোট KB কেবি কমানো কম্প্রেস টেলিটক photo picture image size resize compress reduce kilobyte chobi choto komano teletalk pixel" },
+  "photo/passport": { tool: "photo-resizer", start: "passport", takes: "image", words: "পাসপোর্ট সাইজ ছবি ফটো passport size photo chobi 45x57" },
+  "photo/signature": { tool: "photo-resizer", start: "jobSign", takes: "image", words: "স্বাক্ষর সই সিগনেচার ৩০০x৮০ signature sign shakkhor soi teletalk 300x80" },
+  "pdf/images-to-pdf": { tool: "image-to-pdf", takes: "image", words: "ছবি থেকে পিডিএফ ছবি জোড়া সনদ মার্কশিট jpg to pdf image photo picture convert merge chobi theke pdf jora" },
+  "letters/write": { tool: "letter-maker", words: "দরখাস্ত আবেদনপত্র আবেদন চিঠি ছুটি টিসি ছাড়পত্র প্রশংসাপত্র letter application leave tc dorkhasto abedon chithi chuti" },
+  "results/gpa": { tool: "gpa-calculator", words: "জিপিএ রেজাল্ট ফলাফল এসএসসি এইচএসসি গ্রেড gpa ssc hsc result grade point fourth subject folafol" },
+  "results/cgpa": { tool: "cgpa-calculator", words: "সিজিপিএ সেমিস্টার বিশ্ববিদ্যালয় অনার্স ক্রেডিট cgpa semester university honours credit" },
+  "text/count": { tool: "word-counter", words: "শব্দ গণনা অক্ষর সংখ্যা রচনা word count character counter letter shobdo gonona okkhor uppercase lowercase" },
+  "calc/percentage": { tool: "percentage-calculator", words: "শতকরা শতাংশ পার্সেন্ট ছাড় ভ্যাট percent percentage discount vat shotokora chhar" },
+  "calc/age": { tool: "age-calculator", words: "বয়স জন্ম তারিখ জন্মদিন চাকরির বয়সসীমা age birthday date of birth limit boyos jonmo" },
+  "calc/taka-in-words": { tool: "taka-in-words", words: "টাকা কথায় অঙ্ক চেক রসিদ taka amount in words cheque receipt kothay number" },
+  "calc/land": { tool: "land-converter", words: "জমি শতাংশ শতক কাঠা বিঘা একর গণ্ডা মাপ land katha bigha acre decimal shotok jomi unit" },
+  "daily/bangla-date": { tool: "bangla-date", words: "বাংলা তারিখ সাল বঙ্গাব্দ ক্যালেন্ডার পঞ্জিকা আজ calendar bangla date bengali year tarikh ponjika" },
+  "daily/timer": { tool: "stopwatch-timer", words: "স্টপওয়াচ স্টপ ওয়াচ stop watch টাইমার ঘড়ি সময় কাউন্টডাউন stopwatch timer clock countdown ghori" },
+  "daily/typing": { tool: "typing-practice", words: "টাইপিং গতি অভ্র বিজয় কম্পিউটার অপারেটর typing speed test wpm avro bijoy practice taiping" },
+  "daily/qr-code": { tool: "qr-code-generator", words: "কিউআর কোড ওয়াইফাই লিংক qr code wifi link generator" },
+};
+
+export const TASKS: Task[] = TASK_IDS.map((id) => {
+  const [studio, slug] = id.split("/") as [StudioSlug, string];
+  const t = TASK[id];
+  return { id, studio, slug, ...t, words: studio === "calc" || studio === "results" ? `${t.words} হিসাব ক্যালকুলেটর calculator hisab` : t.words };
+});
+
+export const taskPath = (id: TaskId) => `/tools/${id}`;
+export const studioPath = (s: StudioSlug) => `/tools/${s}`;
+/** A studio opens on the list of its tasks; one with a single task opens straight on it. */
+export const studioHref = (locale: string, s: StudioSlug) => {
+  const own = TASKS.filter((t) => t.studio === s);
+  return `/${locale}${own.length === 1 ? taskPath(own[0].id) : studioPath(s)}`;
+};
+export const tasksOf = (s: string) => TASKS.filter((t) => t.studio === s);
+export const findTask = (studio: string, slug: string) => TASKS.find((t) => t.studio === studio && t.slug === slug);
+export const isStudio = (s: string): s is StudioSlug => (STUDIO_SLUGS as readonly string[]).includes(s);
+
+/** What most people come for, most wanted first. */
+export const POPULAR: TaskId[] = ["photo/resize", "cv/make", "letters/write", "results/gpa", "calc/age", "photo/signature", "pdf/images-to-pdf", "calc/taka-in-words"];
+
+/** Where each tool of before is now. The first task of a tool is its home. */
+export const MOVED = Object.fromEntries([...TASKS].reverse().map((t) => [t.tool, t.id])) as Record<ToolSlug, TaskId>;
+
+/** A saved id (a favourite, a recently used one) from any time: today's id, or nothing if it is gone. */
+export function currentId(saved: string): TaskId | null {
+  if ((TASK_IDS as readonly string[]).includes(saved)) return saved as TaskId;
+  return Object.hasOwn(MOVED, saved) ? MOVED[saved as ToolSlug] : null;
+}

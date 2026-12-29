@@ -1082,12 +1082,16 @@ html[data-motion="reduce"] *::after {
 .tint-violet { background: #f4f0ff; color: #7c3aed; }
 .tint-teal   { background: #e9f8f7; color: #0d9488; }
 .tint-rose   { background: #fff0f3; color: #e11d48; }
+.tint-sky    { background: #e9f6fe; color: #0284c7; }
+.tint-orange { background: #fff2e8; color: #ea580c; }
 .dark .tint-blue   { background: rgb(59 130 246 / 0.14); color: #93c5fd; }
 .dark .tint-green  { background: rgb(34 197 94 / 0.14); color: #86efac; }
 .dark .tint-amber  { background: rgb(245 158 11 / 0.14); color: #fcd34d; }
 .dark .tint-violet { background: rgb(139 92 246 / 0.16); color: #c4b5fd; }
 .dark .tint-teal   { background: rgb(20 184 166 / 0.14); color: #5eead4; }
 .dark .tint-rose   { background: rgb(244 63 94 / 0.14); color: #fda4af; }
+.dark .tint-sky    { background: rgb(14 165 233 / 0.14); color: #7dd3fc; }
+.dark .tint-orange { background: rgb(249 115 22 / 0.14); color: #fdba74; }
 
 /* Kinds of post (components/feed/thread-card.tsx, blog/feed-card.tsx): told apart by their header
    (group name, "Question", the tutor tick), not by colour — neutral like Facebook. Only the verified

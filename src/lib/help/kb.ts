@@ -372,11 +372,11 @@ export const KB: KbEntry[] = [
     keys: ["ডকুমেন্ট", "ফর্ম", "আবেদনপত্র", "সরকারি ফর্ম", "পিডিএফ", "নমুনা", "document", "documents", "form", "pdf", "template", "application form"],
     bn: {
       q: "দরকারি ফর্ম বা ডকুমেন্ট কোথায় পাব?",
-      a: "[ডকুমেন্টস](/documents) বিভাগে দরকারি ফর্ম, আবেদনপত্র আর নমুনা পিডিএফ আছে — বিষয় ধরে খুঁজুন বা উপরের সার্চে নাম লিখুন। সরকারি ফর্মের ক্ষেত্রে মূল সূত্রের লিংকও দেওয়া থাকে।\n\nনিজে চিঠি বা দরখাস্ত লিখতে চাইলে [চিঠি/দরখাস্ত লেখার টুল](/tools/letter-maker) ব্যবহার করুন।",
+      a: "[ডকুমেন্টস](/documents) বিভাগে দরকারি ফর্ম, আবেদনপত্র আর নমুনা পিডিএফ আছে — বিষয় ধরে খুঁজুন বা উপরের সার্চে নাম লিখুন। সরকারি ফর্মের ক্ষেত্রে মূল সূত্রের লিংকও দেওয়া থাকে।\n\nনিজে চিঠি বা দরখাস্ত লিখতে চাইলে [চিঠি/দরখাস্ত লেখার টুল](/tools/letters/write) ব্যবহার করুন।",
     },
     en: {
       q: "Where do I find forms and documents?",
-      a: "The [Documents](/documents) section has useful forms, applications and sample PDFs — browse by topic or search by name. Government forms link to the official source too.\n\nTo write a letter or application yourself, use the [letter writer](/tools/letter-maker).",
+      a: "The [Documents](/documents) section has useful forms, applications and sample PDFs — browse by topic or search by name. Government forms link to the official source too.\n\nTo write a letter or application yourself, use the [letter writer](/tools/letters/write).",
     },
     next: ["tools"],
   },
@@ -385,11 +385,11 @@ export const KB: KbEntry[] = [
     keys: ["টুল", "জিপিএ", "সিজিপিএ", "সিভি", "বায়োডাটা", "ছবি ছোট", "সিগনেচার", "টাইপিং", "শব্দ গণনা", "স্টপওয়াচ", "tool", "tools", "gpa", "cgpa", "cv", "resume", "biodata", "photo resize", "signature", "typing", "word counter", "timer"],
     bn: {
       q: "কী কী ফ্রি টুল আছে?",
-      a: "[টুলস](/tools)-এ সব ফ্রি, লগইনও লাগে না:\n\n- [জিপিএ ক্যালকুলেটর](/tools/gpa-calculator) · [সিজিপিএ ক্যালকুলেটর](/tools/cgpa-calculator)\n- [সিভি মেকার](/tools/cv-maker) · [চিঠি/দরখাস্ত](/tools/letter-maker)\n- [ছবি ও সিগনেচার রিসাইজার](/tools/photo-resizer) — চাকরির আবেদনের মাপে\n- [টাইপিং অনুশীলন](/tools/typing-practice) · [শব্দ গণনা](/tools/word-counter) · [স্টপওয়াচ ও টাইমার](/tools/stopwatch-timer)",
+      a: "[টুলস](/tools)-এ সব ফ্রি, লগইনও লাগে না:\n\n- [জিপিএ ক্যালকুলেটর](/tools/results/gpa) · [সিজিপিএ ক্যালকুলেটর](/tools/results/cgpa)\n- [সিভি মেকার](/tools/cv/make) · [চিঠি/দরখাস্ত](/tools/letters/write)\n- [ছবি ও সিগনেচার রিসাইজার](/tools/photo/resize) — চাকরির আবেদনের মাপে\n- [টাইপিং অনুশীলন](/tools/daily/typing) · [শব্দ গণনা](/tools/text/count) · [স্টপওয়াচ ও টাইমার](/tools/daily/timer)",
     },
     en: {
       q: "What free tools are there?",
-      a: "All free in [Tools](/tools), no login needed:\n\n- [GPA calculator](/tools/gpa-calculator) · [CGPA calculator](/tools/cgpa-calculator)\n- [CV maker](/tools/cv-maker) · [Letter / application writer](/tools/letter-maker)\n- [Photo & signature resizer](/tools/photo-resizer) — to job-application sizes\n- [Typing practice](/tools/typing-practice) · [Word counter](/tools/word-counter) · [Stopwatch & timer](/tools/stopwatch-timer)",
+      a: "All free in [Tools](/tools), no login needed:\n\n- [GPA calculator](/tools/results/gpa) · [CGPA calculator](/tools/results/cgpa)\n- [CV maker](/tools/cv/make) · [Letter / application writer](/tools/letters/write)\n- [Photo & signature resizer](/tools/photo/resize) — to job-application sizes\n- [Typing practice](/tools/daily/typing) · [Word counter](/tools/text/count) · [Stopwatch & timer](/tools/daily/timer)",
     },
   },
   {
@@ -614,24 +614,24 @@ export const KB: KbEntry[] = [
     id: "gpa-tool",
     ask: /(জিপিএ|সিজিপিএ|gpa|cgpa).{0,20}(হিসাব|বের|ক্যালকুলেটর|গণনা|calculat|work out)|(work out|calculate).{0,12}(gpa|cgpa)/,
     keys: ["জিপিএ হিসাব", "gpa calculator"],
-    bn: { q: "জিপিএ হিসাব করব কীভাবে?", a: "[জিপিএ ক্যালকুলেটরে](/tools/gpa-calculator) প্রতিটি বিষয়ের গ্রেড দিন, চতুর্থ বিষয়সহ ফল বেরিয়ে আসবে। বিশ্ববিদ্যালয়ের জন্য [সিজিপিএ ক্যালকুলেটর](/tools/cgpa-calculator)।" },
-    en: { q: "How do I work out my GPA?", a: "Enter each subject's grade in the [GPA calculator](/tools/gpa-calculator); it counts the optional subject too. For university, use the [CGPA calculator](/tools/cgpa-calculator)." },
+    bn: { q: "জিপিএ হিসাব করব কীভাবে?", a: "[জিপিএ ক্যালকুলেটরে](/tools/results/gpa) প্রতিটি বিষয়ের গ্রেড দিন, চতুর্থ বিষয়সহ ফল বেরিয়ে আসবে। বিশ্ববিদ্যালয়ের জন্য [সিজিপিএ ক্যালকুলেটর](/tools/results/cgpa)।" },
+    en: { q: "How do I work out my GPA?", a: "Enter each subject's grade in the [GPA calculator](/tools/results/gpa); it counts the optional subject too. For university, use the [CGPA calculator](/tools/results/cgpa)." },
     next: ["tools"],
   },
   {
     id: "age-tool",
     ask: /বয়স .{0,14}(হিসাব|বের|ক্যালকুলেটর|গণনা)|age calculator|(calculate|work out) my age/,
     keys: ["বয়স হিসাব", "age calculator"],
-    bn: { q: "বয়স হিসাব করব কীভাবে?", a: "[বয়স ক্যালকুলেটরে](/tools/age-calculator) জন্মতারিখ দিন: বছর, মাস, দিন ধরে বয়স আর চাকরির বয়সসীমা মিলছে কি না, দুটোই দেখাবে।" },
-    en: { q: "How do I work out my age?", a: "Enter your date of birth in the [age calculator](/tools/age-calculator): it gives your age in years, months and days and checks a job's age limit." },
+    bn: { q: "বয়স হিসাব করব কীভাবে?", a: "[বয়স ক্যালকুলেটরে](/tools/calc/age) জন্মতারিখ দিন: বছর, মাস, দিন ধরে বয়স আর চাকরির বয়সসীমা মিলছে কি না, দুটোই দেখাবে।" },
+    en: { q: "How do I work out my age?", a: "Enter your date of birth in the [age calculator](/tools/calc/age): it gives your age in years, months and days and checks a job's age limit." },
     next: ["tools"],
   },
   {
     id: "cv-tool",
     ask: /(সিভি|বায়োডাটা|জীবনবৃত্তান্ত|রেজুমে|\bcv\b|resume|biodata).{0,16}(বানা|তৈরি|লিখব|make|create|build)|(make|create|build|write) (a |my )?(cv|resume|biodata)/,
     keys: ["সিভি বানাব", "make cv"],
-    bn: { q: "সিভি বানাব কীভাবে?", a: "[সিভি মেকারে](/tools/cv-maker) ফর্ম পূরণ করুন, পাশে সঙ্গে সঙ্গে A4 সিভি দেখাবে; শেষে PDF নামিয়ে নিন। বাংলা আর ইংরেজি দুটোই হয়, তথ্য আপনার ফোনেই থাকে।\n\nভালো সিভিতে থাকে: যোগাযোগ, ২-৩ লাইনের পরিচিতি, শিক্ষা (নতুনটা আগে), অভিজ্ঞতা, দক্ষতা। এক-দুই পৃষ্ঠাই যথেষ্ট।" },
-    en: { q: "How do I make a CV?", a: "Fill in the form in the [CV maker](/tools/cv-maker) and watch the A4 page beside it; download the PDF at the end. It works in Bangla and English, and your details stay on your device.\n\nA good CV has contacts, a 2-3 line profile, education (latest first), experience and skills, in one or two pages." },
+    bn: { q: "সিভি বানাব কীভাবে?", a: "[সিভি মেকারে](/tools/cv/make) ফর্ম পূরণ করুন, পাশে সঙ্গে সঙ্গে A4 সিভি দেখাবে; শেষে PDF নামিয়ে নিন। বাংলা আর ইংরেজি দুটোই হয়, তথ্য আপনার ফোনেই থাকে।\n\nভালো সিভিতে থাকে: যোগাযোগ, ২-৩ লাইনের পরিচিতি, শিক্ষা (নতুনটা আগে), অভিজ্ঞতা, দক্ষতা। এক-দুই পৃষ্ঠাই যথেষ্ট।" },
+    en: { q: "How do I make a CV?", a: "Fill in the form in the [CV maker](/tools/cv/make) and watch the A4 page beside it; download the PDF at the end. It works in Bangla and English, and your details stay on your device.\n\nA good CV has contacts, a 2-3 line profile, education (latest first), experience and skills, in one or two pages." },
     next: ["tools", "documents"],
   },
   {

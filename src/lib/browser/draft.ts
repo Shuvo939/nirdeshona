@@ -76,14 +76,17 @@ export function useDraft<T extends object>(tool: string, userId: string | null, 
   return { value, change, reset, ready };
 }
 
-let file: File | null = null;
-/** A PDF chosen in Disha's box, for the PDF tool that opens next. It never leaves the page. */
-export const handFile = (f: File) => void (file = f);
-export function takeFile(): File | null {
-  const f = file;
-  file = null;
-  return f;
+let files: File[] = [];
+/** Files chosen in one place (Disha's box, the tools' home) for the tool that opens next. They never leave the page. */
+export const handFiles = (f: File[]) => void (files = f);
+export const handFile = (f: File) => handFiles([f]);
+/** The files waiting, once; with `type` ("image/") only if they are of that kind. */
+export function takeFiles(type = ""): File[] {
+  const mine = files.filter((f) => f.type.startsWith(type));
+  files = [];
+  return mine;
 }
+export const takeFile = (): File | null => takeFiles()[0] ?? null;
 
 const HAND = "nd.study.hand";
 /** Gives a text to the tool that is opened next. */

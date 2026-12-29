@@ -3,7 +3,7 @@
 import { TAB_DEST } from "@/components/account/catalog";
 
 
-import { BookOpenText, FolderOpen, Quote, Sparkles, UsersRound, type LucideIcon } from "@/components/icons";
+import { BookOpenText, CalcIcon, CvStudioIcon, DailyIcon, FolderOpen, LayoutGrid, LettersStudioIcon, PdfStudioIcon, PhotoStudioIcon, Quote, ResultsIcon, Sparkles, TextStudioIcon, UsersRound, type LucideIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
 import { CommunityIcon, FeedIcon } from "@/components/icons/nd-icons";
@@ -12,7 +12,7 @@ import { cn, href } from "@/lib/utils";
 
 import { activeTab, SPACES, stripLocale, type SocialSpace, type SocialTabKey, type TabLabels } from "./nav";
 
-export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, groups: CommunityIcon, blog: BookOpenText, quotesHome: Sparkles, quotesAll: Quote, quoteAuthors: UsersRound, quoteSets: FolderOpen };
+export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, groups: CommunityIcon, blog: BookOpenText, quotesHome: Sparkles, quotesAll: Quote, quoteAuthors: UsersRound, quoteSets: FolderOpen, toolsHome: LayoutGrid, cv: CvStudioIcon, photo: PhotoStudioIcon, pdf: PdfStudioIcon, letters: LettersStudioIcon, results: ResultsIcon, text: TextStudioIcon, calc: CalcIcon, daily: DailyIcon };
 
 type Labels = TabLabels;
 
@@ -56,7 +56,7 @@ export function SocialSubnav({ locale, labels, name, space = "community", inline
   if (path === "/community" && !inline) return null;
   if (!path.startsWith("/community") && path.split("/").length > 3) return null;
   const active = activeTab(space, path);
-  const items = SPACES[space].shown.map((t) => ({ key: t.key, href: t.href, label: labels[t.key], on: t.key === active }));
+  const items = (SPACES[space].row ?? SPACES[space].shown).map((t) => ({ key: t.key, href: t.href, label: labels[t.key], on: t.key === active }));
   return (
     <nav aria-label={name} data-header-subnav={inline ? undefined : ""} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
       {items.map((x) => (

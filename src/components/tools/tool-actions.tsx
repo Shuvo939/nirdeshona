@@ -1,45 +1,46 @@
 "use client";
 
-import { Share2, Star } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { toast } from "@/components/community/toast";
+import { Share2, Star } from "@/components/icons";
 import { SaveOffline, type OfflineLabels } from "@/components/offline/save-offline";
+import type { TaskId } from "@/lib/tools/studios";
 import { cn } from "@/lib/utils";
 
 import { favourites, markUsed, onPrefs, toggleFavourite } from "./prefs";
 
-/** Star, share and save-offline for one tool page; also remembers the tool as recently used. */
-export function ToolActions({ slug, title, labels, offline }: { slug: string; title: string; labels: { pin: string; unpin: string; share: string; copied: string }; offline: OfflineLabels }) {
+const btn = "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground sm:size-10";
+
+/** Star, share and keep offline for one task; also remembers it as recently used. */
+export function ToolActions({ id, title, labels: L, offline }: { id: TaskId; title: string; labels: { pin: string; unpin: string; share: string; copied: string }; offline: OfflineLabels }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    markUsed(slug);
-    const load = () => setOn(favourites().includes(slug));
+    markUsed(id);
+    const load = () => setOn(favourites().includes(id));
     queueMicrotask(load);
     return onPrefs(load);
-  }, [slug]);
-
-  const btn = "inline-flex h-10 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold shadow-soft transition hover:bg-muted";
+  }, [id]);
+  const pin = on ? L.unpin : L.pin;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button type="button" aria-pressed={on} onClick={() => toggleFavourite(slug)} className={cn(btn, on && "text-amber-600")}>
-        <Star className={cn("size-4", on && "fill-current")} /> {on ? labels.unpin : labels.pin}
+    <div className="-mr-2 flex shrink-0 items-center">
+      <button type="button" aria-pressed={on} aria-label={pin} title={pin} onClick={() => toggleFavourite(id)} className={cn(btn, on && "text-amber-500 hover:text-amber-500")}>
+        <Star className={cn("size-5", on && "fill-current")} />
       </button>
       <button
         type="button"
+        aria-label={L.share}
+        title={L.share}
         className={btn}
         onClick={async () => {
           const url = location.href.split("#")[0];
-          if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-            await navigator.share({ title, url }).catch(() => {});
-            return;
-          }
-          await navigator.clipboard?.writeText(url).then(() => toast(labels.copied), () => {});
+          if (navigator.share && matchMedia("(pointer: coarse)").matches) return void (await navigator.share({ title, url }).catch(() => {}));
+          await navigator.clipboard?.writeText(url).then(() => toast(L.copied), () => {});
         }}
       >
-        <Share2 className="size-4" /> {labels.share}
+        <Share2 className="size-5" />
       </button>
-      <span className="rounded-full bg-card shadow-soft">
+      <span className="max-sm:hidden">
         <SaveOffline title={title} labels={offline} className="size-10" />
       </span>
     </div>

@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, StudySkeleton, StudyToolSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
+import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, StudySkeleton, StudyToolSkeleton } from "./skeleton";
 
 const usePath = () => (usePathname() ?? "").replace(/^\/(bn|en)(?=\/|$)/, "").replace(/\/$/, "");
 
@@ -28,10 +28,6 @@ export function ExamsRouteSkeleton() {
   if (path === "/exams/practice") return <StudyToolSkeleton />;
   if (path === "/exams/join") return <ColumnSkeleton width="max-w-2xl" rows={2} />;
   return <ExamsSkeleton />;
-}
-
-export function ToolsRouteSkeleton() {
-  return usePath() === "/tools" ? <ToolsSkeleton /> : <ToolSkeleton />;
 }
 
 /** /documents and /documents/x are lists; /documents/x/y is an article. */

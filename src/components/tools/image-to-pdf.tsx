@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, FileDown, ImagePlus, Loader2, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
+import { takeFiles } from "@/lib/browser/draft";
 import { loadJsPdf } from "@/lib/browser/libs";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -39,12 +40,18 @@ export function ImageToPdf({ locale, t }: { locale: Locale; t: Dict["tools"] }) 
 
   useEffect(() => () => items.forEach((i) => URL.revokeObjectURL(i.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const add = (files: FileList | null) => {
+  const add = (files: Iterable<File> | null) => {
     if (!files) return;
     const next = [...files].filter((f) => f.type.startsWith("image/")).map((file) => ({ id: seq.current++, file, url: URL.createObjectURL(file) }));
     setItems((x) => [...x, ...next].slice(0, 60));
     setDone(null);
   };
+  // Photos chosen on the tools' home come along.
+  const addRef = useRef(add);
+  useEffect(() => {
+    const got = takeFiles("image/");
+    if (got.length) addRef.current(got);
+  }, []);
   const move = (i: number, d: -1 | 1) =>
     setItems((x) => {
       const y = [...x];
