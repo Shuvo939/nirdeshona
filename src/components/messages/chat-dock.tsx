@@ -840,7 +840,7 @@ function DropZone({ over }: { over: boolean }) {
   );
 }
 
-const CORNER = "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 md:bottom-6 md:right-5";
+const CORNER = "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 md:bottom-[var(--chat-bottom,1.5rem)] md:right-5";
 
 /** One chat open as a bubble: drag, drop on the X to close, tap to open. */
 function SingleHead({ w, locale, L, onOpen, onClose, onMoved }: { w: Win; locale: Locale; L: L; onOpen: () => void; onClose: () => void; onMoved: (moved: boolean) => void }) {

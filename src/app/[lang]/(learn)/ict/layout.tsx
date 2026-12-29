@@ -1,4 +1,4 @@
-import { CourseHeader, CourseSideBar } from "@/components/course-kit/course-shell";
+import { CourseDeskBar, CourseHeader, CourseSideBar } from "@/components/course-kit/course-shell";
 import { VisitMark } from "@/components/feed/visit-mark";
 import { KitProvider } from "@/components/course-kit/kit-context";
 import { CourseMeProvider } from "@/components/course-kit/me";
@@ -21,7 +21,7 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
       <CoursePrefsProvider>
       <VisitMark topics={["sub:ict", "lvl:hsc"]} />
       <CourseHeader course={ICT} locale={locale} />
-      <SideShell sidebar={<CourseSideBar course={ICT} locale={locale} />} label={ICT.labels(locale).shell.contentsTitle}>
+      <SideShell sidebar={<CourseSideBar course={ICT} locale={locale} />} label={ICT.labels(locale).shell.contentsTitle} footer={<CourseDeskBar course={ICT} locale={locale} />}>
         <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0 [&>*]:w-full">
           {children}
         </main>

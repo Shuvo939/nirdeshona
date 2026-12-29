@@ -52,8 +52,13 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
       </section>
     </>
   );
+  const step = {
+    prev: before ? `${base}/${before.slug}/${CHECK_SLUG}` : base,
+    next: lessons[0].href,
+    labels: { prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(before.n, lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
+  };
   return (
-    <CourseColumns course={course} locale={lang} side={side}>
+    <CourseColumns step={step} course={course} locale={lang} side={side}>
       <PageHero
         className="max-sm:mb-0 max-sm:mt-0 max-sm:border-b-0 sm:mb-0"
         compact
@@ -138,12 +143,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
             ) : null,
           )}
         </nav>
-        <LessonBar
-          phoneOnly
-          prev={before ? `${base}/${before.slug}/${CHECK_SLUG}` : base}
-          next={lessons[0].href}
-          labels={{ prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(before.n, lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
-        />
+        <LessonBar {...step} />
       </div>
     </CourseColumns>
   );

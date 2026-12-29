@@ -24,8 +24,13 @@ export function KitCheck({ course, unit: c, lang, tests }: { course: KitContent;
   const next = units[units.indexOf(c) + 1] ?? null;
   const nextHref = next ? `${base}/${next.slug}/${next.lessons[0].slug}` : `${base}/tests`;
   const nextLabel = next ? T.startNext.replace("{n}", num(next.n)) : T.lastGo;
+  const step = {
+    prev: `${base}/${c.slug}/${c.lessons[c.lessons.length - 1].slug}`,
+    next: nextHref,
+    labels: { prev: L.prev, next: nextLabel, prevShort: L.prevShort, nextShort: next ? L.nextShort : L.app.test, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
+  };
   return (
-    <CourseColumns course={course} locale={lang}>
+    <CourseColumns step={step} course={course} locale={lang}>
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
       <Crumbs items={[{ label: L.title, href: base }, { label: `${L.chapter} ${num(c.n)}`, href: `${base}/${c.slug}` }, { label: L.assessShort }]} className="max-sm:hidden" />
       <div className="mt-3 flex flex-col gap-6">
@@ -68,11 +73,7 @@ export function KitCheck({ course, unit: c, lang, tests }: { course: KitContent;
           </div>
         </section>
 
-        <LessonBar
-          prev={`${base}/${c.slug}/${c.lessons[c.lessons.length - 1].slug}`}
-          next={nextHref}
-          labels={{ prev: L.prev, next: nextLabel, prevShort: L.prevShort, nextShort: next ? L.nextShort : L.app.test, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
-        />
+        <LessonBar {...step} />
       </div>
     </div>
     </CourseColumns>

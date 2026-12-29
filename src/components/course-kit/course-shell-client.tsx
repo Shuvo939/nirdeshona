@@ -217,25 +217,8 @@ export function CourseContents({ title, ...list }: ContentsProps & { title: stri
 }
 
 /** Computers: the left sidebar of every course page. The course's sections as tiles, then its chapters and lessons. */
-export function CourseSide({ items, icons, ...list }: ContentsProps & { items: NavItem[]; icons: ReactNode[] }) {
-  const path = usePathname();
-  const title = list.labels.contentsTitle;
-  return (
-    <>
-      <nav className="grid shrink-0 grid-cols-3 gap-1" aria-label={title}>
-        {items.map((i, k) => {
-          const on = i.exact ? path === i.href : path.startsWith(i.href);
-          return (
-            <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={cn("flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-xs font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/75 hover:bg-muted hover:text-foreground")}>
-              {icons[k]}
-              <span className="max-w-full truncate">{i.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-      <ContentsList {...list} side />
-    </>
-  );
+export function CourseSide(list: ContentsProps) {
+  return <ContentsList {...list} side />;
 }
 
 const TOOL_ROOTS = KIT_ROOTS;
