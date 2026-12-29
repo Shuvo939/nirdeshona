@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const T = {
   bn: {
-    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।" } as Record<string, string>,
+    how: { verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।" } as Record<string, string>,
     gap: "ফাঁক {n}",
     pick: "বেছে নাও",
     filled: "{n}/{t} লেখা হয়েছে",
@@ -41,7 +41,7 @@ const T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed." } as Record<string, string>,
+    how: { verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it." } as Record<string, string>,
     gap: "Gap {n}",
     pick: "Choose",
     filled: "{n}/{t} filled in",
