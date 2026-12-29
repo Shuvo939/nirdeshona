@@ -260,3 +260,24 @@ test("modifiers: right, wrong kind and not in our list are three results; the bu
     await expect(page.getByText("The little girl won a prize.").last()).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 45_000 });
 });
+
+test("connectors: any connector of the family is right; the lab says when the meaning does not fit", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/connectors-01");
+  const gap = (l: string) => page.getByLabel(`ফাঁক ${l}`, { exact: true });
+  await expect(async () => {
+    await gap("a").fill("To begin with");
+    await gap("d").fill("nevertheless");
+    await gap("f").fill("However");
+    await expect(page.getByText("৩/১০")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("১/৫", { exact: true })).toBeVisible({ timeout: 45_000 });
+
+  await page.goto("/bn/english-2nd/lab/connector");
+  await expect(async () => {
+    await page.getByRole("button", { name: "because", exact: true }).click();
+    await expect(page.getByText("Because the road was flooded, the bus could not go.").last()).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "however", exact: true }).click();
+  await expect(page.getByText("কিন্তু এখানে সম্পর্কটি")).toBeVisible();
+});

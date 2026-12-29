@@ -7,7 +7,7 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
+import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, CONNECTOR_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
 import { markHunt, markSet, normEnglish, openSet, parseSet, passageOf, splitCue } from "./set-text";
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
 import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
@@ -16,6 +16,8 @@ import { CHANGE_SETS } from "./content/change-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PRONOUN_SETS } from "./content/pronoun-sets";
 import { ENG2 } from "./kit";
+import { CONNECTOR_SETS } from "./content/connector-sets";
+import { joined, JOINERS, LINKS, PAIRS, suits } from "./joins";
 import { MODIFIER_SETS } from "./content/modifier-sets";
 import { built, BUILDS } from "./builds";
 import { judgeKind, KINDS as MOD_KINDS, ofKind, type Kind } from "./modify";
@@ -434,8 +436,41 @@ describe("modifiers", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9 };
+describe("connectors", () => {
+  it("25 passages with ten gaps, no cue, capitals as the place asks", () => {
+    expect(CONNECTOR_SETS).toHaveLength(25);
+    const n = new Map<string, number>();
+    for (const s of CONNECTOR_SETS) {
+      const { gaps, pieces: text } = parseSet(s.text);
+      expect(gaps, s.id).toHaveLength(10);
+      expect(text.join("X"), s.id).not.toMatch(/[{}|#]|,,| {2}/);
+      gaps.forEach((g, i) => {
+        expect(g.cue).toBe("");
+        expect(Object.keys(CONNECTOR_RULES)).toContain(g.rule);
+        const starts = /(^|[.?!] |“)$/.test(text[i]);
+        for (const a of g.answers) expect.soft(/^[A-Z]/.test(a), `${s.id} ${a}`).toBe(starts);
+        n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+      });
+      expect(markSet(s, gaps.map((g) => g.answers.at(-1)!.toLowerCase())).filter((g) => g.right), s.id).toHaveLength(10);
+      expect(markSet(s, gaps.map(() => "moreoever")).some((g) => g.right)).toBe(false);
+    }
+    for (const r of Object.keys(CONNECTOR_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+  });
+  it("lab: every pair has a join of each place that suits it or none at all, and joins read clean", () => {
+    for (const p of PAIRS) {
+      expect(JOINERS.some((j) => suits(p, j.w)), p.a).toBe(true);
+      expect(JOINERS.some((j) => !suits(p, j.w)), p.a).toBe(true);
+      for (const j of JOINERS) {
+        expect(joined(p, j.w)).toMatch(/^[A-Z].*\w\.$/);
+        expect(joined(p, j.w).toLowerCase()).toContain(j.w);
+        expect(LINKS[j.link].name).toBeTruthy();
+      }
+    }
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers", 10: "connectors" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);
