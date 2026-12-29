@@ -1333,6 +1333,10 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 @media (min-width: 80rem) {
   body:has([data-side-right] > aside) [data-course-dup] { display: none; }
 }
+/* The course's bar under the page (course-kit/desk-bar.tsx): a page with a right-hand column brings its own,
+   under the middle only; chat bubbles stand above it. */
+[data-side-shell]:has([data-side-right] [data-desk-bar]) > div > [data-desk-bar] { display: none; }
+@media (min-width: 40rem) { body:has([data-desk-bar]) { --chat-bottom: 5rem; } }
 /* It answers like an app: no grey flash or double-tap zoom on a tap. */
 .course-ui, [data-bottom-bar] { -webkit-tap-highlight-color: transparent; }
 .course-ui :is(a, button, summary, label), [data-bottom-bar] :is(a, button) { touch-action: manipulation; }

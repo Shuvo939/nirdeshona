@@ -15,6 +15,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { CourseContents, CourseMore, CourseProgress, CourseSide, CourseTabBar, HeaderNext, LessonScroll, MoreButton, NewsHeaderButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem } from "./course-shell-client";
+import { DeskBar, HeaderRooms, type DeskStep } from "./desk-bar";
 import { TutorButton } from "./tutor-button";
 
 const sections = (locale: Locale, course: KitContent) => {
@@ -33,15 +34,19 @@ const sections = (locale: Locale, course: KitContent) => {
 
 const MAKER = { code: CodeIcon, studio: PenIcon };
 
-/** Computers: the left sidebar of every page of the course (ui/side-shell.tsx). */
+/** The bar at the bottom of the page's column on tablets and computers (./desk-bar.tsx). */
+export function CourseDeskBar({ course, locale, step }: { course: KitContent; locale: Locale; step?: DeskStep }) {
+  const Maker = MAKER[course.maker.icon];
+  const [home, labs, maker] = sections(locale, course);
+  const i = "size-[22px]";
+  return <DeskBar label={course.labels(locale).title} step={step} items={[{ ...home, icon: <HomeIcon className={i} /> }, { ...labs, icon: <LabIcon className={i} /> }, { ...maker, icon: <Maker className={i} /> }]} />;
+}
+
+/** Computers: the left sidebar of every page of the course (ui/side-shell.tsx): search and the lessons, nothing else. */
 export function CourseSideBar({ course, locale }: { course: KitContent; locale: Locale }) {
   const L = course.labels(locale);
-  const Maker = MAKER[course.maker.icon];
-  const i = "size-[22px]";
   return (
     <CourseSide
-      items={sections(locale, course)}
-      icons={[<HomeIcon key="h" className={i} />, <LabIcon key="l" className={i} />, <Maker key="c" className={i} />, <ChallengeIcon key="x" className={i} />, <TestIcon key="t" className={i} />, <ProgressIcon key="p" className={i} />]}
       outline={outlineOf(course)}
       locale={locale}
       labels={L.shell}
@@ -104,12 +109,20 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
             <CourseProgress label={S.progressN} locale={locale} />
             <span className="truncate text-[15px] font-bold max-lg:hidden">{L.title}</span>
           </Link>
+          <HeaderRooms
+            label={S.more}
+            items={[
+              { ...nav[3], icon: <ChallengeIcon className={i} /> },
+              { ...nav[4], icon: <TestIcon className={i} /> },
+              { ...nav[5], icon: <ProgressIcon className={i} /> },
+            ]}
+          />
           <div className="ml-auto flex min-w-0 pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ToolButton id="search" label={L.tools.search} className="flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.07] text-sm text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden xl:w-64 xl:justify-start xl:px-4 2xl:w-80">
-              <SearchIcon className="size-5 shrink-0" /> <span className="max-xl:sr-only">{S.searchLessons}</span>
+            <ToolButton id="search" label={L.tools.search} className="flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.07] text-sm text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden xl:w-40 xl:justify-start xl:px-4 min-[1400px]:w-64 2xl:w-80">
+              <SearchIcon className="size-5 shrink-0" /> <span className="truncate max-xl:sr-only">{S.searchLessons}</span>
             </ToolButton>
             {/* In the right column where a page has one (globals.css, [data-course-dup]). */}
             <span data-course-dup className="contents">
@@ -125,7 +138,7 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
               <NotesIcon className="size-[22px]" />
             </NotesHeaderButton>
             </span>
-            {/* Tests sit beside the bell (computers have them in the course tabs). */}
+            {/* Tests sit beside the bell (computers have them in HeaderRooms). */}
             <TestsHeaderLink href={`${home}/tests`} label={S.tests}>
               <TestIcon className="size-[22px]" />
             </TestsHeaderLink>

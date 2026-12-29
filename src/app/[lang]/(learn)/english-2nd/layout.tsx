@@ -1,4 +1,4 @@
-import { CourseHeader, CourseSideBar } from "@/components/course-kit/course-shell";
+import { CourseDeskBar, CourseHeader, CourseSideBar } from "@/components/course-kit/course-shell";
 import { VisitMark } from "@/components/feed/visit-mark";
 import { KitProvider } from "@/components/course-kit/kit-context";
 import { CourseMeProvider } from "@/components/course-kit/me";
@@ -20,7 +20,7 @@ export default async function EnglishLayout({ children, params }: LayoutProps<"/
       <CoursePrefsProvider>
       <VisitMark topics={["sub:english", "lvl:hsc"]} />
       <CourseHeader course={ENG2} locale={locale} />
-      <SideShell sidebar={<CourseSideBar course={ENG2} locale={locale} />} label={ENG2.labels(locale).shell.contentsTitle}>
+      <SideShell sidebar={<CourseSideBar course={ENG2} locale={locale} />} label={ENG2.labels(locale).shell.contentsTitle} footer={<CourseDeskBar course={ENG2} locale={locale} />}>
         <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0 [&>*]:w-full">
           {children}
         </main>

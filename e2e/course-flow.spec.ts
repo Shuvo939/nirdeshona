@@ -89,7 +89,9 @@ test("on a computer a lesson sits between the course's lessons and its own tools
   await page.goto("/bn/ict/number-system-digital-device/binary-arithmetic");
   const left = page.getByRole("complementary", { name: "কোর্সের পাঠ্যক্রম" });
   await expect(left.locator('[aria-current="page"]')).toBeInViewport();
-  await expect(left.getByRole("link", { name: "ল্যাব", exact: true })).toHaveAttribute("href", "/bn/ict/lab");
+  // The course's rooms are in the bar under the page, not over the lessons.
+  await expect(left.getByRole("link", { name: "ল্যাব", exact: true })).toHaveCount(0);
+  await expect(page.locator("[data-desk-bar]:visible").getByRole("link", { name: "ল্যাব", exact: true })).toHaveAttribute("href", "/bn/ict/lab");
   const right = page.getByRole("complementary", { name: "টুল" });
   await expect(right.getByRole("navigation", { name: "এই পাতায়" }).getByRole("link").first()).toBeVisible();
   // The tools are in the column, so the header does not repeat them; without the column it has them.

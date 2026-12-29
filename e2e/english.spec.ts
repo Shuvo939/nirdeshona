@@ -71,3 +71,16 @@ test.describe("a signed-in learner", () => {
     await expect(page.getByRole("link", { name: /A Tea Stall/ })).toContainText("/৫");
   });
 });
+
+test("a laptop keeps previous, next and the course's rooms at the bottom, not in the sidebar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto("/bn/english-2nd/right-form-of-verbs/base-form");
+  const bar = page.locator("[data-desk-bar]:visible");
+  await expect(bar).toHaveCount(1);
+  await expect(bar).toBeInViewport();
+  await expect(bar.getByRole("link")).toHaveText([/আগের/, "কোর্স হোম", "ল্যাব", "স্টুডিও", /পরের/]);
+  await expect(page.locator("header").getByRole("link", { name: "অগ্রগতি" })).toBeVisible();
+  await expect(page.locator("[data-side-shell] > aside").getByRole("link", { name: "ল্যাব" })).toHaveCount(0);
+  await bar.getByRole("link", { name: /পরের|পাঠ/ }).last().click();
+  await expect(page).toHaveURL(/gerund-ing/);
+});

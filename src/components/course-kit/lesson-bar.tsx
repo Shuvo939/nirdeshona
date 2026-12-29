@@ -14,11 +14,11 @@ import { openSathi } from "@/components/help/open-sathi";
 import { useKit } from "./kit-context";
 
 /**
- * Previous / next for a lesson: plain buttons under the lesson on computers; on phones a bar fixed
- * at the bottom (previous · contents · tutor · next), always at hand while reading. The course is one line:
+ * Previous / next for a lesson on phones: a bar fixed at the bottom (previous · questions · tutor · search ·
+ * more · next), always at hand while reading. Wider screens have DeskBar. The course is one line:
  * a chapter's lessons, its check, then the next chapter's lessons.
  */
-export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None on a chapter's page and check. */ lesson?: string; /** Only the phones' bar, no buttons on computers. */ phoneOnly?: boolean; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string; search: string } }) {
+export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapter's page and check. */ lesson?: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string; search: string } }) {
   const kit = useKit();
   const { me } = useCourseMe();
   const enrolled = !!me?.enrolled;
@@ -33,14 +33,6 @@ export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None 
   const pill = "flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold text-muted-foreground group-active:font-bold group-active:text-foreground";
   return (
     <>
-      {!phoneOnly && <nav className="hidden items-center justify-between gap-2 sm:flex" aria-label={`${labels.prev} / ${labels.next}`}>
-        <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid h-10 min-w-14 place-items-center px-4 text-sm font-semibold rounded-2xl bg-go text-white transition hover:opacity-90 active:scale-95">
-          {labels.prevShort}
-        </Link>
-        <Link href={next} title={labels.next} aria-label={labels.next} className="grid h-10 min-w-14 place-items-center px-4 text-sm font-semibold rounded-2xl bg-go text-white transition hover:opacity-90 active:scale-95">
-          {labels.nextShort}
-        </Link>
-      </nav>}
       <nav
         data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}

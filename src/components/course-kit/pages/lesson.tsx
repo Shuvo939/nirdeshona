@@ -30,8 +30,13 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
   const locked = !kitLessonOpen(row, key, "free");
   const lessonRowId = row?.lessons.get(key)?.id ?? null;
   const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
+  const step = {
+    prev: prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`,
+    next: next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`,
+    labels: { prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, prevShort: prev ? L.prevShort : L.chapterShort, nextShort: next ? L.nextShort : L.assessShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
+  };
   return (
-    <CourseColumns course={course} locale={lang} outline>
+    <CourseColumns step={step} course={course} locale={lang} outline>
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Crumbs items={[{ label: L.title, href: base }, { label: `${L.chapter} ${formatNumber(c.n, lang)}`, href: `${base}/${c.slug}` }, { label: l.title }]} className="max-sm:hidden" />
@@ -102,12 +107,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
 
         <CourseAd slot="lesson-end" />
 
-        <LessonBar
-          lesson={key}
-          prev={prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`}
-          next={next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`}
-          labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, prevShort: prev ? L.prevShort : L.chapterShort, nextShort: next ? L.nextShort : L.assessShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
-        />
+        <LessonBar lesson={key} {...step} />
       </article>
     </div>
     </CourseColumns>

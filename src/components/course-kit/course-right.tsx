@@ -10,13 +10,15 @@ import type { Locale } from "@/lib/i18n/config";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { href } from "@/lib/utils";
 
+import { CourseDeskBar } from "./course-shell";
+import type { DeskStep } from "./desk-bar";
 import { RightProgress, RightTools, type RightTool } from "./course-right-client";
 
 /**
  * A page of the course beside its right-hand column (wide screens): what belongs to this page first
  * (`children` of `side`), then where the learner is, the daily goal, what was skipped, and the tools.
  */
-export function CourseColumns({ course, locale, side, home, outline, children }: { course: KitContent; locale: Locale; /** This page's own part of the column. */ side?: ReactNode; /** The course home shows the progress itself. */ home?: boolean; /** Lessons: the headings of the page. */ outline?: boolean; children: ReactNode }) {
+export function CourseColumns({ course, locale, side, home, outline, step, children }: { course: KitContent; locale: Locale; /** This page's own part of the column. */ side?: ReactNode; /** The course home shows the progress itself. */ home?: boolean; /** Lessons: the headings of the page. */ outline?: boolean; /** Previous and next in the bar under the page. */ step?: DeskStep; children: ReactNode }) {
   const L = course.labels(locale);
   const P = COURSE_PANELS[locale];
   const base = href(locale, course.kit.path);
@@ -25,7 +27,8 @@ export function CourseColumns({ course, locale, side, home, outline, children }:
     { event: "qa", label: P.qa, icon: <QaIcon className={i} /> },
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} /> },
     { event: "notes", label: P.notes, icon: <NotesIcon className={i} /> },
-    { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
+    // The tile is narrow: "Announcements" does not fit.
+    { event: "news", label: locale === "en" ? "News" : P.news, icon: <NewsIcon className={i} /> },
     { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
     { event: "study", label: L.tools.study, icon: <StudyIcon className={i} /> },
     { event: "tour", label: L.tools.tour, icon: <TourIcon className={i} /> },
@@ -43,7 +46,7 @@ export function CourseColumns({ course, locale, side, home, outline, children }:
     </div>
   );
   return (
-    <SideRight right={right} label={P.tools}>
+    <SideRight right={right} label={P.tools} footer={<CourseDeskBar course={course} locale={locale} step={step} />}>
       {children}
     </SideRight>
   );
