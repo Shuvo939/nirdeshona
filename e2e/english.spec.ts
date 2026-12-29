@@ -192,3 +192,22 @@ test("changing sentences: whole sentences, every right wording counts, the wrong
   await expect(page.getByText("৩/৫")).toBeVisible({ timeout: 45_000 });
   await expect(page.getByText("builded", { exact: true })).toHaveClass(/line-through/);
 });
+
+test("narration: a dialogue in indirect speech, and the machine", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/narration-01");
+  const boxes = page.locator("form textarea");
+  await expect(boxes).toHaveCount(5);
+  // (a) keeps the order of the question; (d) in the board's own words; (e) left empty.
+  const say = ["Mina asked Rafi where was he going", "Rafi said to her that he was going to the library.", "mina asked him whether he went there every day", "Rafi replied in the affirmative."];
+  await expect(async () => {
+    await boxes.first().fill("");
+    await boxes.first().fill(say[0]);
+    await expect(page.getByText("১/৫")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  for (const [i, x] of say.entries()) await boxes.nth(i).fill(x);
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৩/৫")).toBeVisible({ timeout: 45_000 });
+
+  await page.goto("/bn/english-2nd/lab/narration");
+  await expect(page.getByText(/told|asked|requested/).first()).toBeVisible({ timeout: 45_000 });
+});

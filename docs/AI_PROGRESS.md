@@ -23,7 +23,7 @@ continues from the first step that is not done.
 | 8a+ | Exams page: tab card, sorts of paper, load on scroll (new request, 28 Dec) | done |
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | done, live (#445) |
 | 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) live (#471); part 2 (registry) live (#472); part 3 (answers on the CDN, found in the browser) live (#473); 4b (store filled beforehand) live (#474): after the first 200 Shuvo decides; 5 live (#475, with #476) |
-| 8g | Course "HSC English 2nd Paper" (`docs/ENGLISH2.md`) | phase 0 (#477) and module 5 (#478) live, approved 29 Dec; modules 1 (articles, #480 live) , 2 (prepositions, #482) , 3 (special uses, #483) 4 (completing sentences, #484) 0 (foundation, #485) and 6 (changing sentences) made; modules go on one by one, table in docs/ENGLISH2.md |
+| 8g | Course "HSC English 2nd Paper" (`docs/ENGLISH2.md`) | phase 0 (#477) and module 5 (#478) live, approved 29 Dec; modules 1 (articles, #480 live) , 2 (prepositions, #482) , 3 (special uses, #483) 4 (completing sentences, #484) 0 (foundation, #485), 6 (changing sentences, #486) and 7 (narration) made; modules go on one by one, table in docs/ENGLISH2.md |
 | 9 | One's own AI | to do |
 | 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |
 | 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |
