@@ -121,7 +121,7 @@ No link? Check spam, then [contact us](/contact?topic=support).`,
     keywords: ["প্রোফাইল এডিট", "ছবি বদল", "শ্রেণি", "আগ্রহ", "ইউজারনেম"],
     body: `**অ্যাকাউন্ট** পেজে নাম, ছবি, ইউজারনেম, শিক্ষাপ্রতিষ্ঠান আর জেলা বদলাতে পারেন।
 
-**পরিচয় ও আগ্রহ** অংশে "বদলান" চাপলে তিনটি প্রশ্ন আবার আসবে — আপনি কে, কোন শ্রেণি, কী ভালো লাগে। উত্তর বদলালে আপনার হোমে পরীক্ষা আর লেখার পরামর্শও বদলে যাবে।
+**পরিচয় ও পড়াশোনা** অংশে "বদলান" চাপলে কয়েকটি প্রশ্ন আবার আসবে: আপনি কে, কোন শ্রেণি, কোন বিষয় আর কী লক্ষ্য। উত্তর বদলালে আপনার হোমে পরীক্ষা আর কোর্সও বদলে যাবে। কী পড়তে ভালোবাসেন তা আলাদা করে জানাতে হয় না, আপনার পড়া আর খোঁজা থেকেই শেখা হয়।
 
 ফোন নম্বর কখনো অন্য কাউকে দেখানো হয় না।`,
   },
@@ -135,7 +135,7 @@ No link? Check spam, then [contact us](/contact?topic=support).`,
     keywords: ["edit profile", "change photo", "class", "interests", "username"],
     body: `On the **Account** page you can change your name, photo, username, school and district.
 
-In **About you & interests**, "Change" brings back the three questions — who you are, your class, what you like. New answers change the exams and reading suggested on your home.
+In **About you and your studies**, "Change" brings back a few questions: who you are, your class, your subjects and your goal. New answers change the exams and courses on your home. What you like to read is learned from what you read and search for, so there is nothing to tick.
 
 Your phone number is never shown to anyone.`,
   },

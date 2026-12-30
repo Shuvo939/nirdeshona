@@ -38,7 +38,7 @@ import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18
 import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
-import { absoluteUrl, href } from "@/lib/utils";
+import { absoluteUrl, cn, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { articleLd, breadcrumbLd } from "@/lib/seo/json-ld";
 
@@ -111,6 +111,9 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
         getCategories(section.id).catch(() => []),
       ])
     : [[], [], []];
+  // On wide screens the author's other posts are in the right column; the list under the post doesn't repeat them there.
+  const beside = new Set(byAuthor.map((p) => p.id));
+  const more = [...related.filter((a) => !beside.has(a.id)), ...related.filter((a) => beside.has(a.id))].slice(0, 6);
   const source = sourceLabel(article.sourceName, article.sourceUrl);
   const articlePath = href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`);
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(articlePath)}`;
@@ -431,7 +434,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
         />
       </div>
 
-      {/* LinkedIn-style "about the author", after the conversation: who wrote it, follow, their profile, and more of their writing. */}
+      {/* LinkedIn-style "about the author", after the conversation: who wrote it, follow, their profile. Their other posts are listed once: beside the post on wide screens, else in "keep reading". */}
       {article.authorId && authorName && authorHref && (
         <section aria-label={t.people.writtenBy} className="-mx-4 mt-6 overflow-hidden bg-card shadow-soft sm:mx-0 sm:rounded-3xl">
           <div aria-hidden className="h-16 bg-gradient-to-r from-foreground/[0.06] via-foreground/[0.03] to-foreground/[0.08] sm:h-20" />
@@ -453,37 +456,11 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </Link>
             </div>
           </div>
-          {byAuthor.length > 0 && (
-            <div className="border-t border-border px-4 py-4 sm:px-6">
-              <h2 className="mb-2 font-semibold">{t.people.moreFrom.replace("{name}", authorName)}</h2>
-              <ul className="flex flex-col divide-y divide-border">
-                {byAuthor.map((p) => {
-                  const pic = publicUrl(p.coverKey);
-                  return (
-                    <li key={p.id}>
-                      <Link href={postHref(locale, p)} className="group flex items-center gap-3 py-3">
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:underline">{p.title}</span>
-                          <span className="mt-0.5 block text-xs text-muted-foreground">
-                            {n(p.views)} {F.views}
-                          </span>
-                        </span>
-                        {pic && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={pic} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
         </section>
       )}
 
-      {related.length > 0 && (
-        <section className="mt-8">
+      {more.length > 0 && (
+        <section className={cn("mt-8", more.every((a) => beside.has(a.id)) && "xl:hidden")}>
           <div className="mb-3 flex items-center justify-between gap-3 px-1">
             <h2 className="text-xl font-bold">{t.community.keepReading}</h2>
             <Link
@@ -494,8 +471,10 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             </Link>
           </div>
           <div className="flex flex-col gap-3">
-            {related.slice(0, 6).map((a) => (
-              <ArticleRow key={a.id} a={a} locale={locale} />
+            {more.map((a) => (
+              <div key={a.id} className={beside.has(a.id) ? "xl:hidden" : undefined}>
+                <ArticleRow a={a} locale={locale} />
+              </div>
             ))}
           </div>
         </section>

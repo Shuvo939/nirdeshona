@@ -41,7 +41,7 @@ export function SecurityPanel({
   student: boolean;
   staff: boolean;
   hasPassword: boolean;
-  about: { type: string | null; interests: string[]; editHref: string };
+  about: { type: string | null; /** Class, group and subjects, in words. */ studies: string[]; editHref: string };
 }) {
   const show = (k: "about" | "devices" | "guardian" | "data") => !only || only.includes(k);
   const now = useNow();
@@ -67,9 +67,9 @@ export function SecurityPanel({
           </Link>
         </div>
         <p className="mt-3 text-sm">{about.type ?? <span className="text-muted-foreground">{t.notSet}</span>}</p>
-        {about.interests.length > 0 && (
+        {about.studies.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {about.interests.map((i) => (
+            {about.studies.map((i) => (
               <span key={i} className="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-primary">
                 {i}
               </span>

@@ -34,7 +34,6 @@ const STEPS = [
   { key: "search", targets: ["search"] },
   { key: "bell", targets: ["bell"] },
   { key: "account", targets: ["account"] },
-  { key: "interests", targets: ["interests"] },
   { key: "end", targets: [] },
 ] as const;
 type StepKey = (typeof STEPS)[number]["key"];

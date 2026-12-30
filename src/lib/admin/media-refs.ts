@@ -17,7 +17,7 @@ export const MEDIA_REFS: MediaRef[] = [
   { label: "lesson", table: "course_lessons", key: ["file_key", "video_url"], text: ["body"], json: ["resources"], title: "t.title", href: "'/admin/courses/' || t.course_id || '/lessons/' || t.id" },
   { label: "avatar", table: "users", text: ["image"], title: "t.name", href: "'/admin/users/' || t.id" },
   { label: "profile picture or cover", table: "profiles", key: ["avatar_key", "cover_key"], title: user("user_id"), href: "'/admin/users/' || t.user_id" },
-  { label: "group", table: "forum_groups", key: ["cover_key", "avatar_key"], text: ["cover"], title: "t.name_en", href: "'/admin/groups'" },
+  { label: "group", table: "forum_groups", key: ["cover_key", "avatar_key"], text: ["cover"], title: "t.name_en", href: "'/admin/community'" },
   { label: "community post", table: "forum_threads", text: ["body"], title: "left(t.body, 80)", href: "'/admin/community'" },
   { label: "community answer", table: "forum_answers", text: ["body"], title: "left(t.body, 80)", href: "'/admin/community'" },
   { label: "question", table: "questions", text: ["stem", "explanation"], json: ["display"], title: "left(regexp_replace(regexp_replace(t.stem, '![[][^]]*[]][(][^)]*[)]', '', 'g'), '[[:space:]]+', ' ', 'g'), 80)", href: "'/admin/questions/' || t.id" },

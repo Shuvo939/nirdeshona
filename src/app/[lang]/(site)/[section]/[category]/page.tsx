@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { ArticleCard } from "@/components/content/article-card";
 import { DocumentList } from "@/components/content/lists";
-import { EmptyArt, IconArt } from "@/components/illustrations/art";
+import { EmptyArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
 import { isMergedSection, isSectionSlug } from "@/config/site";
@@ -79,7 +79,6 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
             <Icon name={section.icon} section={s} className="size-3.5" /> {sectionName}
           </Eyebrow>
         }
-        aside={<IconArt icon={section.icon} section={s} />}
       >
         <HeroStats items={[{ icon: <FileText className="size-4" />, label: `${formatNumber(counts.get(category.id) ?? 0, locale)} ${unit}` }]} />
       </PageHero>

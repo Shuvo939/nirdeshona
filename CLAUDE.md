@@ -53,7 +53,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Icons: one set for the whole site (main site, dashboard, courses, admin): import from `@/components/icons`, never `lucide-react`
   (ESLint blocks it). Our own duotone drawings live in `components/icons/nd-icons.ts` (`createLucideIcon`, same props as lucide) and
   replace lucide's of the same name; other names fall back to lucide until redrawn. Content blocks pick icons by topic.
-- Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with Facebook's shadow, `--elev-card`; a card inside a card has a line and no shadow; anything already on a card gets a border and no shadow (one rule at the end of globals.css), reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
+- Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with Facebook's shadow, `--elev-card`; a card inside a card has a line and no shadow; anything already on a card gets a border and no shadow (one rule at the end of globals.css), reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page (title and text only, never a large picture), Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
   Laptop pages with a sidebar use `SideShell` (`ui/side-shell.tsx`): full-height sidebar at the left edge, nothing under it, and a `SideFooter`
   kind under the content column only; never put a full-width footer or a floating sidebar card there. A page with a right-hand column too uses `SideRight` (same file): full height on both sides, footer under the middle only.
@@ -79,7 +79,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - The console works without page loads. Shared widgets in `src/components/admin/`: `AdminHeader` + `AdminTabs` (a list's states, with counts), `FilterBar` + `filter-fields` (applies as you choose or type),
   `Table` (small cards on phones; a row opens from its first link), `BulkList`, `AdminWindow` / `WindowAt` (add and edit beside the list), `Numbers`, ActionForm (toast on save), UploadField,
   MarkdownEditor, `ConfirmButton` (popup — never `window.confirm`). Lists people work through change at once and offer Undo (`quotes/quote-manager.tsx`). Counts in the menu: `lib/admin/waiting.ts`.
-- Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from
+- Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row; a new column that holds a file's key goes into `lib/admin/media-refs.ts`, a test asks for it) → R2 binding; served from
   `R2_PUBLIC_URL` or `/api/media/<key>`.
 - Questions/exams that students have answered are retired or locked, never deleted; rubric changes create a new version.
 - Syllabus (`lib/syllabus`, `/admin/syllabus`, editor+): levels (family → exam, two deep) → subjects → paper/chapter/topic tree

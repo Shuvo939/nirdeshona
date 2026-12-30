@@ -3,7 +3,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { publicUrl } from "@/lib/storage/url";
 import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
-import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, UsersRound, Wrench } from "@/components/icons";
+import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, NotebookPen, Trophy, UsersRound, Wrench } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 
@@ -19,13 +19,20 @@ import { studyTopics } from "@/lib/feed/activity-rules";
 import { learned } from "@/lib/feed/learn";
 import { rankExams, subjectInterest } from "@/lib/feed/picks";
 import { QodCard } from "@/components/study/qod-card";
+import { AtHand } from "@/components/home/at-hand";
 import { ExploreGrid } from "@/components/home/explore-grid";
 import Link from "@/components/ui/link";
 import { SideFrame } from "@/components/ui/side-frame";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getReadingTopics, listArticles, listOpenExams } from "@/lib/content/queries";
 import { TINTS } from "@/lib/content/tint";
+import { listCirculars } from "@/lib/circulars";
+import { dhakaToday } from "@/lib/circulars/rules";
 import { myCourses } from "@/lib/courses";
+import { builtinHome } from "@/lib/courses/builtin";
+import { sectionTopics } from "@/lib/feed/about";
+import { TOOLS } from "@/lib/study/tools";
+import { TASK_IDS, type TaskId } from "@/lib/tools/studios";
 import { db } from "@/lib/db";
 import { levels, profiles, subjects } from "@/lib/db/schema";
 import { listCourses } from "@/lib/courses";
@@ -35,7 +42,7 @@ import { CourseCard } from "@/components/course/course-card";
 import { listMyAttempts } from "@/lib/exam/view";
 import { recentGroupPosts } from "@/lib/forum/groups";
 import { postPreview } from "@/lib/blog/media";
-import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { studioText } from "@/lib/i18n/studios";
 import { arrange, defaultHomeOrder, type HomeBlock } from "@/lib/prefs/defs";
@@ -45,9 +52,16 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
+/** The first tools beside someone's home until they have used some of their own (components/home/at-hand). */
+const AT_HAND: Record<"student" | "teacher" | "general", TaskId[]> = {
+  student: ["photo/resize", "pdf/scan", "results/gpa", "letters/write"],
+  teacher: ["pdf/join", "pdf/scan", "letters/write", "photo/resize"],
+  general: ["cv/make", "photo/resize", "pdf/join", "letters/write"],
+};
+
 /*
  * A member's home. Signed-in visitors of /<lang> are rewritten here by src/proxy.ts (the URL stays
- * /<lang>); everything is picked from their onboarding answers (who they are, class, interests)
+ * /<lang>); everything is picked from their onboarding answers (who they are, class, subjects, goal)
  * and what they have half done. Without a session it falls back to the public home.
  */
 export default async function MemberHome(props: PageProps<"/[lang]/me">) {
@@ -62,7 +76,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const M = t.me;
   const n = (v: number) => formatNumber(v, locale);
   await syncCards(user.id).catch(() => {});
-  const [[profile], sections, stats, attempts, courses, qod, talks, study, mem] = await Promise.all([
+  const [[profile], sections, stats, attempts, courses, qod, talks, study, mem, closing] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     getReadingTopics(),
     reviewStats(user.id).catch(() => null),
@@ -72,11 +86,17 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     recentGroupPosts(5).catch(() => []),
     studyOf(user.id).catch(() => null),
     learned(user.id).catch(() => null),
+    listCirculars({ view: "open", kind: null, q: null, limit: 3, offset: 0, today: dhakaToday() }).then((r) => r.rows.map((x) => x.c)).catch(() => []),
   ]);
   const type = profile?.accountType ?? null;
   const teacher = roleAtLeast(user.role, "teacher");
-  const interests = profile?.interests ?? [];
-  const chosen = sections.filter((x) => x.kind === "knowledge" && (interests.length === 0 || interests.includes(x.slug))).slice(0, 4);
+  // Reading topics in the order of what they actually read and look for (lib/feed), not a list ticked once at sign-up.
+  const chosen = sections
+    .filter((x) => x.kind === "knowledge")
+    .map((x) => ({ x, v: sectionTopics(x.slug).reduce((sum, k) => sum + Math.max(0, mem?.profile.topics[k] ?? 0), 0) }))
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 4)
+    .map(({ x }) => x);
   const [level] = profile?.levelSlug
     ? await db.select({ id: levels.id, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(eq(levels.slug, profile.levelSlug))
     : [];
@@ -132,7 +152,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const editHref = `/${locale}/welcome?edit&next=${encodeURIComponent(homeHref)}`;
   const card = "rounded-3xl bg-card p-5 shadow-soft sm:p-6";
 
-  // ── Left: the member's own menu, then their interests.
+  // ── Left: the member's own menu, then their courses.
   const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
   const nav: [ReactNode, string, string, number?][] = [
     [<House key="h" className="size-4" />, M.nav.home, "/"],
@@ -156,35 +176,46 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           </Link>
         ))}
       </nav>
-      <section data-tour="interests" className="border-t border-border pt-3">
-        <p className="mb-2 flex items-center justify-between px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {M.interests}
-          <Link href={editHref} className="normal-case tracking-normal hover:text-foreground hover:underline">
-            {M.edit}
-          </Link>
-        </p>
-        <div className="flex flex-wrap gap-1.5 px-2">
-          {chosen.map((x) => (
-            <Link key={x.slug} href={href(locale, x.path)} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:bg-muted">
-              {pick(x, "name", locale)}
+      {/* Their courses, one tap from the place they stopped at. */}
+      {courses.length > 0 && (
+        <nav className="border-t border-border pt-3" aria-label={M.nav.courses}>
+          <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{M.nav.courses}</p>
+          {courses.slice(0, 5).map((c) => (
+            <Link key={c.id} href={href(locale, builtinHome(c.builtin) ?? (c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`))} className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium transition hover:bg-foreground/[0.05]">
+              <span className="min-w-0 flex-1 truncate">{c.title}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{n(c.total ? Math.round((c.done / c.total) * 100) : 0)}%</span>
             </Link>
           ))}
-        </div>
-      </section>
+        </nav>
+      )}
       <Link href={`${homeHref}?view=public`} className="px-2.5 text-xs text-muted-foreground hover:text-foreground hover:underline">
         {M.publicHome} →
       </Link>
     </>
   );
 
-  // ── Right: live exams, tools, new group posts.
+  // ── Right: what they reach for, live exams, circulars about to close, new group posts.
   const right = (
     <>
-      <section className="rounded-2xl bg-card p-4 shadow-soft">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-          <Radio className="size-4 text-danger" /> {M.live}
-        </h2>
-        {live.length ? (
+      <AtHand
+        title={M.atHand}
+        base={href(locale, "")}
+        names={Object.fromEntries(TASK_IDS.map((id) => [id, S.tasks[id].name])) as Record<TaskId, string>}
+        start={AT_HAND[type === "teacher" || teacher ? "teacher" : type === "general" ? "general" : "student"]}
+        fixed={[
+          { href: href(locale, "/dashboard/notes"), label: M.notes, icon: <NotebookPen />, tint: "tint-amber" },
+          type === "general"
+            ? { href: href(locale, "/dashboard/saved"), label: M.nav.saved, icon: <Bookmark />, tint: "tint-violet" }
+            : { href: href(locale, TOOLS.planner.path), label: M.planner, icon: <CalendarClock />, tint: TOOLS.planner.tint },
+        ]}
+        all={{ href: href(locale, "/tools"), label: M.toolsAll }}
+      />
+      {/* Only while there is one: an empty card tells nobody anything. */}
+      {live.length > 0 && (
+        <section className="rounded-2xl bg-card p-4 shadow-soft">
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+            <Radio className="size-4 text-danger" /> {M.live}
+          </h2>
           <ul className="flex flex-col gap-0.5">
             {live.slice(0, 4).map((e) => (
               <li key={e.exam.id}>
@@ -195,28 +226,25 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="px-1 text-sm text-muted-foreground">{M.noLive}</p>
-        )}
-      </section>
-      <section className="rounded-2xl bg-card p-4 shadow-soft">
-        <h2 className="mb-2 text-sm font-semibold">{M.tools}</h2>
-        <div className="grid grid-cols-2 gap-2">
-          {(
-            [
-              [Calculator, S.tasks["results/gpa"].name, "/tools/results/gpa"],
-              [GraduationCap, S.tasks["results/cgpa"].name, "/tools/results/cgpa"],
-              [FileText, S.tasks["text/count"].name, "/tools/text/count"],
-              [Timer, S.tasks["daily/timer"].name, "/tools/daily/timer"],
-            ] as const
-          ).map(([Ico, label, to]) => (
-            <Link key={to} href={href(locale, to)} className="flex flex-col gap-1.5 rounded-xl bg-foreground/[0.04] p-2.5 text-xs font-semibold leading-snug transition hover:bg-foreground/[0.08]">
-              <Ico className="size-4 text-muted-foreground" />
-              {label}
-            </Link>
-          ))}
-        </div>
-      </section>
+        </section>
+      )}
+      {closing.length > 0 && (
+        <section className="rounded-2xl bg-card p-4 shadow-soft">
+          <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold">
+            <CalendarClock className="size-4" /> {M.closing}
+          </h2>
+          <ul className="flex flex-col">
+            {closing.map((c) => (
+              <li key={c.id}>
+                <Link href={href(locale, `/circulars/${c.slug}`)} className="block rounded-xl p-2 text-sm leading-snug transition hover:bg-muted">
+                  <span className="line-clamp-2 font-medium">{pick(c, "title", locale)}</span>
+                  {c.applyUntil && <span className="mt-0.5 block text-xs text-muted-foreground">{formatDate(new Date(`${c.applyUntil}T00:00:00+06:00`), locale)}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {talks.length > 0 && (
         <section className="rounded-2xl bg-card p-4 shadow-soft">
           <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold">
@@ -522,17 +550,15 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   // My goal: the countdown to their exam and a small plan for today, from their own answers.
   const G = M.goal;
   const daysLeft = profile?.targetExamAt ? Math.round((Date.parse(`${profile.targetExamAt}T00:00:00+06:00`) - Date.parse(`${new Date(now + 6 * 3600_000).toISOString().slice(0, 10)}T00:00:00+06:00`)) / 86_400_000) : null;
-  const minutes = profile?.dailyMinutes ?? null;
-  const minuteLabel = (m: number) => (m >= 60 && m % 60 === 0 ? t.onboarding.hours.replace("{n}", n(m / 60)) : t.onboarding.minutes.replace("{n}", n(m)));
   const goalKey = profile?.goal as keyof typeof t.onboarding.goals | null | undefined;
-  const hasGoal = !!(goalKey || daysLeft !== null || minutes);
+  const hasGoal = !!(goalKey || daysLeft !== null);
   const goalBlock = type !== "teacher" && (hasGoal ? (
     <section key="goal" className={card}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">{G.title}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {[goalKey && t.onboarding.goals[goalKey]?.label, minutes && G.daily.replace("{m}", minuteLabel(minutes)), profile?.studyTime && G.bestTime.replace("{t}", t.onboarding.times[profile.studyTime as keyof typeof t.onboarding.times] ?? "")].filter(Boolean).join(" · ")}
+            {goalKey ? t.onboarding.goals[goalKey]?.label : null}
           </p>
         </div>
         <Link href={editHref} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline">
@@ -559,7 +585,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       <ul className="flex flex-col gap-1.5">
         {(
           [
-            [Shuffle, G.planPractice.replace("{n}", n(Math.max(10, Math.round((minutes ?? 30) / 2)))), "/exams/practice"],
+            [Shuffle, G.planPractice.replace("{n}", n(DAILY_GOAL)), "/exams/practice"],
             ...(due > 0 ? ([[Repeat, `${G.planReview} · ${n(due)}`, "/dashboard/review/session"]] as const) : []),
             [BookOpenText, G.planRead, chosen[0] ? chosen[0].path : "/blog"],
           ] as const

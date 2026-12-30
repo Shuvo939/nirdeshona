@@ -1219,7 +1219,6 @@ body { --page: var(--canvas); background: var(--page); }
   [data-side-shell] [data-page-hero]:not(.dash-main *) > div:last-child { max-width: none; padding: 0; }
   [data-side-shell] [data-page-hero]:not(.dash-main *) h1 { font-size: 1.625rem; }
 
-  [data-side-shell] [data-hero-art] { display: none; }
 
   [data-course-col] { padding: 1.5rem 1.5rem 0; }
   [data-course-col] > div { padding-inline: 0; padding-top: 0; }

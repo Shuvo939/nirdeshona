@@ -6,7 +6,7 @@ import * as schema from "@/lib/db/schema";
 import { MEDIA_REFS, NOT_MEDIA } from "./media-refs";
 
 const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-const tables = Object.values(schema).filter((t): t is PgTable => t instanceof PgTable).map((t) => getTableConfig(t));
+const tables = (Object.values(schema) as unknown[]).flatMap((t) => (t instanceof PgTable ? [getTableConfig(t)] : []));
 const columns = new Map(tables.map((t) => [t.name, new Set(t.columns.map((c) => snake(c.name)))]));
 
 it("names only columns that exist", () => {

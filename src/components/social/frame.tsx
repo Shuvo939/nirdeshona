@@ -21,7 +21,7 @@ const quiet = "flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm text-mut
  * beside it with its own footer, `right` on wide screens. Phones see only the page, every card edge to
  * edge (globals.css); the site's bottom tab bar keeps its own space.
  */
-export function CommunityFrame({ locale, space = "community", left, right, footer = space === "quotes" ? "article" : "community", children, className }: { locale: Locale; space?: SocialSpace; footer?: SideFooterKind; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+export function CommunityFrame({ locale, space = "community", left, right, footer = space === "quotes" ? "article" : "community", plain, children, className }: { /** The page brings its own column (profiles: edge to edge on phones). */ plain?: boolean; locale: Locale; space?: SocialSpace; footer?: SideFooterKind; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   const t = getDict(locale);
   const S = t.social;
   const { name, tabs } = spaceText(locale, space);
@@ -59,7 +59,7 @@ export function CommunityFrame({ locale, space = "community", left, right, foote
       </>
   );
   const end = <SideFooter locale={locale} kind={footer} />;
-  const page = <SideColumn className={className}>{children}</SideColumn>;
+  const page = plain ? children : <SideColumn className={className}>{children}</SideColumn>;
   return right ? (
     <SideShell sidebar={menu} label={name}>
       <SideRight right={right} footer={end}>{page}</SideRight>

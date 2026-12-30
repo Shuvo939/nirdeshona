@@ -14,9 +14,8 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { threadCardLabels } from "@/lib/feed/labels";
 import { memberPosts } from "@/lib/feed/mixed";
-import { formatDate, formatNumber, isLocale, pick } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { getReadingTopics } from "@/lib/content/queries";
 import { followList } from "@/lib/people/follows";
 import { periodLabel } from "@/lib/profile/experience-time";
 import { profileHref } from "@/lib/profile/link";
@@ -40,12 +39,11 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
   const P = t.people;
   const nf = (x: number) => formatNumber(x, lang);
   const viewer = { id: user.id, staff: roleAtLeast(user.role, "teacher") };
-  const [o, posts, followers, following, topics] = await Promise.all([
+  const [o, posts, followers, following] = await Promise.all([
     myProfileOverview(user.id),
     memberPosts(user.id, viewer, lang, 20).catch(() => []),
     followList(user.id, "followers").catch(() => []),
     followList(user.id, "following").catch(() => []),
-    getReadingTopics().catch(() => []),
   ]);
   const profile = o.profile;
   const avatar = publicUrl(profile?.avatarKey) ?? o.me?.image ?? user.image;
@@ -104,13 +102,8 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
       <p className="text-sm text-muted-foreground">{empty}</p>
     );
 
-  // Interests (moved here from Settings): who I am, the topics I follow — each opens its section.
+  // Who I am and what I study; what I like is learned from what I read, not ticked here.
   const type = profile?.accountType as keyof typeof t.onboarding.types | null | undefined;
-  const interestLink = (slug: string) =>
-    slug === "exams" ? { to: "/exams", name: t.onboarding.exams } : slug === "courses" ? { to: "/courses", name: t.onboarding.courses } : (() => {
-      const x = topics.find((s) => s.slug === slug);
-      return { to: `/${slug}`, name: x ? pick(x, "name", lang) : slug };
-    })();
   const interestsEdit = `/${lang}/welcome?edit&next=${encodeURIComponent(`/${lang}/dashboard/profile?tab=about`)}`;
   const interests = (
     <section className="flex flex-col gap-3 border-b border-border pb-4">
@@ -119,30 +112,16 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
           <h3 className="flex items-center gap-2 font-bold">
             <Sparkles className="size-4" /> {P.interests}
           </h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">{(profile?.interests ?? []).length ? P.interestsText : P.interestsEmpty}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{P.interestsText}</p>
         </div>
         <Link href={interestsEdit} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
-          <Pencil className="size-3.5" /> {(profile?.interests ?? []).length ? P.interestsEdit : P.interestsAdd}
+          <Pencil className="size-3.5" /> {P.interestsEdit}
         </Link>
       </div>
       {type && (
         <p className="text-sm">
           <span className="text-muted-foreground">{P.iAm}:</span> <b className="font-semibold">{t.onboarding.types[type].label}</b>
         </p>
-      )}
-      {(profile?.interests ?? []).length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {(profile?.interests ?? []).map((slug) => {
-            const x = interestLink(slug);
-            return (
-              <li key={slug}>
-                <Link href={href(lang, x.to)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-semibold transition hover:bg-muted">
-                  {x.name} <ArrowUpRight className="size-3.5 text-muted-foreground" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
       )}
     </section>
   );

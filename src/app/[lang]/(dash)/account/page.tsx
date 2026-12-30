@@ -20,11 +20,10 @@ import { SecurityPanel } from "@/components/account/security-panel";
 import { PageHero } from "@/components/ui/page-hero";
 import { listDevices } from "@/lib/account/security";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
-import { getReadingTopics } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { accounts, levels, profiles, users } from "@/lib/db/schema";
 
-import { isLocale, pick } from "@/lib/i18n/config";
+import { isLocale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { getDict } from "@/lib/i18n/dict";
 
@@ -39,16 +38,13 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   if (!isLocale(lang)) notFound();
   const user = await requireUser(lang, `/${lang}/account`);
   const t = getDict(lang);
-  const [[profile], , accs, devices, sections] = await Promise.all([
+  const [[profile], , accs, devices] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
     db.select({ providerId: accounts.providerId }).from(accounts).where(eq(accounts.userId, user.id)),
     listDevices(user.id, user.sessionId),
-    getReadingTopics(),
     db.select({ username: users.username }).from(users).where(eq(users.id, user.id)),
   ]);
-  const interestName = (slug: string) =>
-    slug === "exams" ? t.onboarding.exams : slug === "courses" ? t.onboarding.courses : (sections.find((x) => x.slug === slug) ? pick(sections.find((x) => x.slug === slug)!, "name", lang) : slug);
   const type = profile?.accountType as keyof typeof t.onboarding.types | null | undefined;
   const hasPassword = accs.some((a) => a.providerId === "credential");
   const student = !profile?.accountType || profile.accountType === "student";
@@ -72,7 +68,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
     hasPassword,
     about: {
       type: type ? t.onboarding.types[type].label : null,
-      interests: (profile?.interests ?? []).map(interestName),
+      studies: czLevel ? [czLevel, cz?.group ? groups[cz.group] : null, ...ownSubjects].filter((x): x is string => !!x) : [],
       editHref: `/${lang}/welcome?edit&next=${encodeURIComponent(`/${lang}/account?tab=interests`)}`,
     },
   };
