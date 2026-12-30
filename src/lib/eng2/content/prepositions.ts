@@ -5,6 +5,6 @@ import { adjectivePreps, nounsAndPhrases, oneWordMany, verbPreps } from "./prepo
 
 /** Module 2, prepositions. */
 export const prepositions: Pick<Chapter, "lessons" | "labs"> = {
-  labs: ["preposition"],
+  labs: ["words", "preposition"],
   lessons: [whereIsTheClue, timeWords, placeWords, movementAndMeans, verbPreps, adjectivePreps, nounsAndPhrases, oneWordMany],
 };

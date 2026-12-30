@@ -29,7 +29,7 @@ const SAY: Record<string, [string, string]> = {
   along: ["বরাবর", "We walked along the river."],
   towards: ["দিকে, পৌঁছানো বলা নেই", "The child ran towards the ball."],
 };
-const KIND = { v: "verb", a: "adjective", n: "noun" };
+const KIND = { v: "verb", a: "adjective", n: "noun", s: "phrase" };
 const PICS = [...PLACE_IDS, ...PATH_IDS];
 
 type S = { mode: "word" | "time" | "place"; word: string; time: string; pic: string };

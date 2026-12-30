@@ -33,7 +33,7 @@ busy|a|ব্যস্ত|active, engaged, occupied|idle, quiet, free, lazy
 calm|a|শান্ত|quiet, peaceful, still, tranquil, serene|excited, restless, violent, rough, agitated, angry
 careful|p|সাবধানী|cautious, alert, attentive, watchful|careless, reckless, inattentive
 carelessly|d|অসাবধানে|recklessly, negligently, heedlessly|carefully, cautiously, attentively
-chance|n|দৈবাৎ ঘটনা|luck, accident, fortune|plan, design
+chance|n|সম্ভাবনা, দৈবাৎ ঘটনা|possibility, likelihood, luck, accident, fortune|impossibility, plan, design
 change|v|বদলানো|alter, transform, modify|keep, preserve, retain
 cheap|a|সস্তা|inexpensive, low-priced|dear, costly, expensive
 cheat|v|ঠকানো|deceive, trick, swindle, defraud|
@@ -151,7 +151,7 @@ narrow|a|সরু|thin, slim|wide, broad
 nation|n|জাতি|country, state, people|
 near|a|কাছে|close, nearby, close by|far, distant, away, far away
 necessary|a|প্রয়োজনীয়|essential, needed, required, important, needful, indispensable|unnecessary, needless
-need|v|দরকার হওয়া|require, want, demand|
+need|v|দরকার হওয়া|require, want, demand|have enough
 new|a|নতুন|fresh, recent|old
 noise|n|শব্দ, কোলাহল|sound, din, clamour|silence, quiet, quietness
 obey|v|মেনে চলা|follow, abide by, submit to|disobey, defy
@@ -194,7 +194,7 @@ result|n|ফল|outcome, consequence, effect|cause
 return|v|ফিরে আসা|come back, go back, get back|leave, depart, go away
 reveal|v|প্রকাশ করা|show, disclose, expose, uncover|hide, conceal, cover
 reward|n|পুরস্কার|prize, award|punishment, penalty
-right|n|অধিকার, ঠিক|privilege, claim, due|wrong
+right|n|অধিকার; ঠিক|proper, correct, appropriate, privilege, claim, due|wrong
 rough|a|বন্ধুর, এবড়োখেবড়ো|uneven, bumpy, rugged|smooth, even, easy
 sad|p|দুঃখিত|unhappy, sorrowful, gloomy, depressed|happy, glad, cheerful
 safe|a|নিরাপদ|secure, unharmed|unsafe, dangerous, risky, in danger
@@ -243,6 +243,289 @@ weak|a|দুর্বল|feeble, frail, powerless|strong, powerful, loud
 wide|a|প্রশস্ত|broad, vast, extensive|narrow
 wise|p|জ্ঞানী|intelligent, sensible, learned, prudent|foolish, unwise, stupid, silly
 wrong|a|ভুল|incorrect, mistaken, false, untrue|right, correct
+a lot|d|অনেক|much, a great deal, plenty|little, a little
+ability|n|সামর্থ্য|capacity, capability, skill, power|inability, incapacity
+advisable|a|উচিত, পরামর্শযোগ্য|recommended, sensible, desirable|inadvisable, unwise
+ailment|n|অসুস্থতা|illness, disease, sickness|health, wellness
+aim|n|লক্ষ্য|goal, objective, purpose, target|aimlessness
+all|o|সব|every, everyone, the whole|none, nothing, some
+ambition|n|উচ্চাকাঙ্ক্ষা|aspiration, desire, aim|contentment, indifference
+amity|n|বন্ধুত্ব|friendship, harmony, goodwill|enmity, hostility
+anger|n|রাগ|rage, fury, wrath|calmness, patience, pleasure
+appear|v|দেখা দেওয়া, মনে হওয়া|seem, look, emerge, come out|disappear, vanish
+appreciate|v|কদর করা|admire, value, praise|undervalue, criticise, belittle, disregard
+aptitude|n|প্রবণতা, যোগ্যতা|talent, flair, ability|inaptitude, inability
+aware|p|সচেতন|conscious, mindful, informed|unaware, ignorant
+basic|a|মৌলিক|fundamental, primary, essential|secondary, additional
+beast|n|পশু|animal, creature, brute|human
+beauty|n|সৌন্দর্য|loveliness, charm, grace|ugliness
+because|o|কারণ|since, as, for|
+beneficial|a|উপকারী|helpful, useful, advantageous|harmful, detrimental, disadvantageous
+better|a|আরও ভালো|superior, finer|worse, inferior
+brutal|a|নির্মম|cruel, savage, ruthless|humane, kind, gentle
+cabin|n|ছোট ঘর, কুঠুরি|hut, compartment, small room|
+calamity|n|দুর্যোগ|disaster, catastrophe|blessing, boon
+call|v|ডাকা, নাম দেওয়া|name, term|
+cause|v|ঘটানো|bring about, lead to, create|prevent, stop
+ceaselessly|d|অবিরাম|continuously, endlessly, nonstop|occasionally, intermittently
+chuck|v|ছুড়ে ফেলা, ছাড়া|throw, quit, give up, toss|keep, retain
+citizen|n|নাগরিক|national, inhabitant, resident|alien, foreigner
+close|a|কাছের, ঘনিষ্ঠ|near, intimate, dear|distant, remote
+condition|n|অবস্থা|state, situation, circumstance|
+connected|a|যুক্ত|linked, joined, attached|disconnected, separated, detached
+conservative|p|রক্ষণশীল|traditional, orthodox, conventional|liberal, progressive, modern
+consideration|n|বিবেচনা|thought, thinking, deliberation|disregard, neglect
+contain|v|ধারণ করা|include, hold, have|exclude
+control|n|নিয়ন্ত্রণ|command, power, mastery|chaos, freedom, disorder
+convincing|a|বিশ্বাসযোগ্য|persuasive, believable, credible|unconvincing, implausible
+cordiality|n|আন্তরিকতা|warmth, friendliness, sincerity|hostility, coldness, unfriendliness
+counsellor|n|পরামর্শদাতা|adviser, guide, mentor|
+countless|a|অগণিত|innumerable, numberless, many|few, countable, limited
+courteous|p|ভদ্র|polite, civil, well-mannered|discourteous, rude, impolite
+criticize|v|সমালোচনা করা|censure, blame, condemn|praise, admire, applaud
+cultivate|v|চর্চা করা, চাষ করা|practise, develop, nurture, foster|neglect
+curious|p|কৌতূহলী|inquisitive, interested, eager|indifferent, uninterested, incurious
+curse|n|অভিশাপ|bane, evil, misfortune|blessing, boon
+darkness|n|অন্ধকার|dark, gloom, blackness|light, brightness
+deed|n|কাজ|act, action, work|inaction
+derail|v|পথ থেকে সরা|deviate, go astray, slip|
+desirable|a|কাম্য|wanted, wished-for, preferable, agreeable|undesirable, unwanted
+develop|v|বিকশিত হওয়া|grow, improve, advance, progress|decline, deteriorate, worsen
+development|n|উন্নয়ন|progress, growth, improvement, advancement|decline, deterioration, regression
+devote|v|উৎসর্গ করা|dedicate, commit, give|withhold
+devotion|n|নিষ্ঠা, উৎসর্গ|dedication, commitment, loyalty|indifference, disloyalty
+different|a|ভিন্ন|dissimilar, unlike, distinct|same, similar, identical, alike
+direction|n|নির্দেশনা, দিক|guidance, course, way|misdirection
+disappointing|a|হতাশাজনক|discouraging, unsatisfactory, frustrating|satisfactory, encouraging, satisfying
+discomfort|n|অস্বস্তি|uneasiness, pain, distress|comfort, ease
+discourage|v|নিরুৎসাহ করা|dishearten, demoralise, dissuade|encourage, inspire, motivate
+discourtesy|n|অভদ্রতা|rudeness, impoliteness, incivility|courtesy, politeness
+dream|n|স্বপ্ন|vision, fantasy, aspiration, ambition|reality
+dynamic|a|গতিশীল|energetic, active, lively|static, inactive, passive
+eager|p|আগ্রহী|keen, enthusiastic, anxious|reluctant, unwilling, indifferent, apathetic
+early|a|আগাম, শুরুর|initial, premature|late, delayed
+educate|v|শিক্ষা দেওয়া|teach, train, instruct|
+effect|n|প্রভাব, ফল|result, consequence, impact, outcome|cause, reason
+emerge|v|বেরিয়ে আসা|appear, arise, come out|disappear, vanish, fade
+enable|v|সক্ষম করা|empower, allow, help|disable, prevent, hinder
+enjoyable|a|উপভোগ্য|pleasant, delightful, entertaining|unenjoyable, boring, unpleasant, dull
+ensure|v|নিশ্চিত করা|make sure, guarantee, confirm, secure|endanger
+entertainment|n|বিনোদন|amusement, recreation, fun, enjoyment|boredom
+equally|d|সমানভাবে|evenly, alike, uniformly|unequally, differently
+essential|a|অপরিহার্য|necessary, vital, crucial, indispensable|unnecessary, optional, unimportant
+ethical|a|নীতিসম্মত|moral, right, principled|unethical, immoral
+etiquette|n|শিষ্টাচার|manners, courtesy, politeness|rudeness, bad manners
+everlasting|a|চিরস্থায়ী|eternal, permanent, endless|temporary, short-lived, transient
+everyone|o|সবাই|everybody, all|no one, nobody, none
+evil|a|মন্দ|wicked, bad, immoral|good, virtuous
+extend|v|বাড়ানো|expand, enlarge, stretch, lengthen|shorten, reduce, contract
+extremely|d|অত্যন্ত|very, highly, exceedingly, intensely|slightly, mildly, moderately
+fascinating|a|মনোমুগ্ধকর|charming, attractive, captivating, interesting|boring, dull, uninteresting
+fatal|a|মারাত্মক|deadly, lethal, mortal|harmless, life-giving
+faultless|a|ত্রুটিহীন|perfect, flawless, impeccable|faulty, defective, flawed
+flawless|a|নিখুঁত|perfect, faultless, spotless, impeccable|flawed, imperfect, defective
+form|n|ধরন, রূপ|type, kind, sort, shape|
+frequently|d|ঘন ঘন|often, repeatedly, regularly|rarely, seldom, infrequently
+friend|n|বন্ধু|companion, mate, ally, pal|enemy, foe
+frugal|p|মিতব্যয়ী|thrifty, economical|extravagant, wasteful, spendthrift
+frustrating|a|হতাশাজনক|disappointing, discouraging, annoying|encouraging, satisfying, inspiring
+generally|d|সাধারণত|usually, commonly, normally, mostly|rarely, specially, seldom
+good-looking|p|সুদর্শন|beautiful, handsome, attractive, pretty|ugly, unattractive, plain
+graceful|a|লাবণ্যময়|elegant, charming, refined|awkward, clumsy, graceless
+gravity|n|গুরুত্ব, গাম্ভীর্য|seriousness, severity, importance|triviality, insignificance
+growth|n|বৃদ্ধি|development, increase, progress, expansion|decline, decrease, stagnation
+guide|v|পথ দেখানো|lead, direct, instruct, advise|misguide, mislead
+guideline|n|নির্দেশনা|instruction, direction, advice, rule|
+happiness|n|সুখ|joy, delight, pleasure, bliss|unhappiness, sorrow, sadness, misery
+harass|v|হয়রানি করা|disturb, torment, annoy, bother|comfort, support
+harbour|v|মনে পোষণ করা|cherish, nurse, hold, entertain|
+hard|d|কঠোরভাবে|diligently, strenuously, industriously|lazily
+harm|n|ক্ষতি|damage, injury, hurt|good, benefit
+having|v|থাকা|possessing, owning, holding|lacking
+hinder|v|বাধা দেওয়া|obstruct, impede, hamper, block|help, assist, facilitate
+honesty|n|সততা|truthfulness, integrity, uprightness|dishonesty, corruption
+horrible|a|ভয়ংকর|terrible, dreadful, awful, frightful, horrifying|pleasant, lovely, wonderful
+hospitality|n|আতিথেয়তা|cordiality, welcome, friendliness|hostility, unfriendliness, inhospitality
+human|a|মানবিক, মানুষের|humane, mortal|inhuman, animal, non-human
+humanity|n|মানবতা|humankind, mankind, kindness, compassion|inhumanity, cruelty
+idea|n|ধারণা|thought, concept, notion|
+ideal|a|আদর্শ|perfect, model, exemplary|imperfect, flawed
+ill|p|অসুস্থ|sick, unwell, ailing|healthy, well, fit
+illiterate|p|নিরক্ষর|uneducated, unlettered, unlearned|literate, educated, lettered
+illogical|a|অযৌক্তিক|irrational, unreasonable, senseless|logical, reasonable, rational
+immoral|a|অনৈতিক|unethical, sinful, corrupt|moral, ethical, virtuous
+impatient|p|অধৈর্য|restless, intolerant, hasty|patient, tolerant
+impede|v|বাধা দেওয়া|hinder, obstruct, block, hamper|facilitate, help, assist
+imperialism|n|সাম্রাজ্যবাদ|colonialism, expansionism|
+importance|n|গুরুত্ব|significance, value, worth|unimportance, insignificance, triviality
+impressed|p|মুগ্ধ|moved, touched, fascinated, affected|unimpressed, unmoved
+inaccessibility|n|নাগালের বাইরে থাকা|unavailability, remoteness|accessibility, access, availability
+incurable|a|আরোগ্যহীন|untreatable, irremediable|curable, treatable
+indifferent|p|উদাসীন|uninterested, unconcerned, apathetic|interested, concerned, eager
+industrious|p|পরিশ্রমী|hard-working, diligent, laborious|lazy, idle, indolent
+injurious|a|ক্ষতিকর|harmful, damaging, detrimental|harmless, beneficial
+inside|o|ভেতরে|within, in, indoors|outside, outdoors
+instruct|v|নির্দেশ দেওয়া, শেখানো|teach, direct, guide|misguide, mislead
+instructive|a|শিক্ষামূলক|educational, informative, enlightening|uninformative
+instructor|n|প্রশিক্ষক|teacher, trainer, coach, tutor|learner, student
+insult|v|অপমান করা|humiliate, offend, dishonour|honour, praise, respect
+intelligence|n|বুদ্ধি|intellect, cleverness, wit|stupidity, foolishness
+intelligibility|n|বোধগম্যতা|clarity, understandability|unintelligibility, obscurity
+intention|n|উদ্দেশ্য|purpose, aim, motive, plan|accident
+interest|n|আগ্রহ|curiosity, attention, attraction|disinterest, indifference, boredom
+job|n|কাজ, চাকরি|work, task, occupation, employment|unemployment
+jovial|p|হাসিখুশি|cheerful, jolly, merry|gloomy, sad, melancholy
+kill|v|হত্যা করা|murder, slay, slaughter|save
+know|v|জানা|understand, realise, be aware of|
+knowledge|n|জ্ঞান|learning, wisdom, understanding|ignorance
+laborious|a|পরিশ্রমী|industrious, hard-working, diligent|lazy, idle, easy
+largest|a|সবচেয়ে বড়|biggest, greatest|smallest, tiniest
+latent|a|সুপ্ত|hidden, concealed, dormant|visible, evident, manifest, apparent
+later|d|পরে|afterwards, subsequently|earlier, before
+launch|n|উৎক্ষেপণ, সূচনা|start, beginning, take-off|landing
+leisure|n|অবসর|free time, rest, spare time|work, duty
+liberation|n|মুক্তি|freedom, independence, emancipation|captivity, slavery, subjugation
+life|n|জীবন|existence, being|death
+little|a|অল্প|small, slight, not much|much, great, big
+located|a|অবস্থিত|situated, placed, positioned|displaced
+logic|n|যুক্তি|reason, reasoning, rationale|illogicality, irrationality
+loneliness|n|একাকিত্ব|solitude, isolation, solitariness|companionship, company
+maintain|v|বজায় রাখা|keep, preserve, continue|abandon, neglect
+major|a|প্রধান, বড়|main, chief, significant|minor, unimportant
+make|v|বানানো|create, build, form, produce|break, destroy
+massacre|n|গণহত্যা|slaughter, carnage, mass killing|
+master|n|দক্ষ ব্যক্তি|expert, specialist|novice, beginner
+materialize|v|বাস্তবায়ন করা|realise, fulfil, actualise|
+maximum|a|সর্বোচ্চ|highest, greatest, utmost|minimum, least, lowest
+means|n|উপায়|way, method, medium|
+measure|n|ব্যবস্থা|step, action|
+mentor|n|পথপ্রদর্শক|guide, adviser, teacher|
+mere|a|কেবল|only, simple, sheer|great, considerable, significant
+method|n|পদ্ধতি|way, system, process, technique|
+mistake|n|ভুল|error, fault, blunder|accuracy, correctness
+money|n|টাকা|cash, currency, wealth|
+moral|a|নৈতিক|ethical, virtuous, right|immoral, unethical
+more|a|আরও বেশি|greater, additional, extra|less, fewer
+mortifying|a|পীড়াদায়ক, অপমানকর|humiliating, embarrassing, shameful|gratifying, pleasing
+moving|a|চলমান|running, going, active|still, stationary, motionless
+multinational|a|বহুজাতিক|international, global|national, local
+national|a|জাতীয়|state, nationwide|international, foreign
+native|a|স্থানীয়|local, indigenous, original|foreign, alien
+nausea|n|বমি বমি ভাব|sickness, queasiness, vomiting|
+never|d|কখনও না|at no time, not ever|always, ever
+night|n|রাত|night-time, dark|day, daytime
+nightmare|n|দুঃস্বপ্ন|bad dream|sweet dream
+noble|a|মহৎ|great, honourable, dignified|ignoble, mean, base
+normal|a|স্বাভাবিক|usual, natural, regular|abnormal, unusual
+notice|v|লক্ষ করা|observe, note, see|ignore, overlook, disregard
+obedient|p|বাধ্য|dutiful, submissive, compliant|disobedient, defiant, rebellious
+observation|n|পর্যবেক্ষণ|watching, examination, study|inattention
+obviously|d|স্পষ্টতই|clearly, evidently, plainly|doubtfully, unclearly
+occur|v|ঘটা|happen, take place, befall|
+oppressor|n|অত্যাচারী|tyrant, persecutor, tormentor|liberator
+optimistic|p|আশাবাদী|hopeful, confident, positive|pessimistic, hopeless
+organize|v|আয়োজন করা|arrange, manage, set up|disorganise
+outcome|n|ফল|result, consequence, effect|cause
+outer|a|বাইরের|external, outside, exterior|inner, internal
+overcome|v|কাটিয়ে ওঠা|conquer, defeat, surmount|surrender, yield
+passive|a|নিষ্ক্রিয়|inactive, submissive|active, energetic
+pay|v|পরিশোধ করা|spend, give|receive, earn
+peak|n|চূড়া|summit, top, height, pinnacle|bottom, base
+people|n|মানুষ|human beings, persons, folk|
+perfect|a|নিখুঁত|flawless, faultless, ideal|imperfect, flawed, faulty
+perplexing|a|বিভ্রান্তিকর|confusing, puzzling, baffling|clear, simple
+plan|n|পরিকল্পনা|design, scheme, project|planlessness
+pleasant|a|মনোরম|enjoyable, agreeable, delightful|unpleasant, disagreeable
+poisonous|a|বিষাক্ত|toxic, venomous|non-toxic, harmless
+popular|a|জনপ্রিয়|well-liked, favourite, famous|unpopular, disliked
+population|n|জনসংখ্যা|inhabitants, people, residents|
+possible|a|সম্ভব|achievable, feasible, likely|impossible, unachievable
+poverty|n|দারিদ্র্য|need, want, destitution, hardship|wealth, affluence, prosperity
+prepare|v|প্রস্তুত হওয়া|get ready, arrange, make ready|
+prestige|n|মর্যাদা|honour, reputation, status, fame|disgrace, dishonour
+presumably|d|সম্ভবত|probably, supposedly, apparently|certainly, definitely, surely
+profession|n|পেশা|occupation, career, job, vocation|pastime, hobby
+proficiency|n|দক্ষতা|skill, expertise, competence|incompetence, inability
+proletarian|p|শ্রমজীবী শ্রেণির|working-class, common|aristocratic, noble
+properly|d|ঠিকমতো|correctly, rightly, appropriately|improperly, wrongly
+prove|v|প্রমাণ করা|show, demonstrate, establish, turn out|disprove
+qualify|v|যোগ্য হওয়া|pass, be eligible|disqualify, fail
+really|d|সত্যিই|truly, actually, indeed|falsely
+recitation|n|আবৃত্তি|reading aloud, recital, oration|
+recognition|n|স্বীকৃতি|acknowledgement, acceptance|rejection, disregard
+regular|a|নিয়মিত|steady, routine, habitual|irregular, occasional
+reliable|a|নির্ভরযোগ্য|dependable, trustworthy|unreliable, untrustworthy
+rely|v|ভরসা করা|depend, count on, trust|distrust
+remove|v|দূর করা|eliminate, eradicate, take away|keep, retain
+require|v|প্রয়োজন হওয়া|need, demand, call for|
+responsibility|n|দায়িত্ব|duty, obligation, charge|irresponsibility
+responsible|p|দায়িত্বশীল|accountable, answerable, dutiful|irresponsible
+rest|n|বাকি অংশ, বিশ্রাম|remainder, remaining part|whole, beginning
+retard|v|বিলম্বিত করা|slow down, hinder, delay, hold back|advance, accelerate
+ritual|n|আচার|ceremony, rite, custom|
+romantic|a|রোমান্টিক, কল্পনাময়|imaginative, dreamy, loving|unromantic, realistic
+rule|n|নিয়ম|law, regulation, principle|
+same|a|একই|identical, alike, similar|different, dissimilar
+sanitation|n|স্বাস্থ্যব্যবস্থা, পরিচ্ছন্নতা|cleanliness, hygiene|pollution
+secretly|d|গোপনে|privately, covertly, in private|openly, publicly
+seek|v|খোঁজা|look for, search for, try|
+self-centred|p|আত্মকেন্দ্রিক|selfish, egoistic, self-absorbed|selfless, altruistic, unselfish
+serene|a|শান্ত|calm, peaceful, tranquil, quiet|agitated, turbulent
+serious|p|আন্তরিক, গম্ভীর|earnest, solemn, sincere|playful, frivolous, casual
+seriousness|n|আন্তরিকতা, গাম্ভীর্য|earnestness, gravity, sincerity|frivolity, levity
+shine|v|উজ্জ্বল হওয়া, সফল হওয়া|glow, sparkle, excel, prosper|fade
+shiny|a|চকচকে|glossy, bright, gleaming|dull, lustreless
+sincere|p|আন্তরিক|honest, earnest, genuine|insincere, false, dishonest
+sincerity|n|আন্তরিকতা|honesty, earnestness, genuineness|insincerity, hypocrisy
+slender|a|ছিপছিপে|slim, thin, lean|fat, plump, stout
+sometimes|d|মাঝে মাঝে|occasionally, now and then, at times|always, never
+sooner|d|আরও আগে|earlier, before|later
+speaker|n|বক্তা|orator, lecturer, spokesperson|listener
+spend|v|খরচ করা|use, expend, pay|save, earn
+sponsor|v|পৃষ্ঠপোষকতা করা|finance, fund, support, back|
+squander|v|অপচয় করা|waste, misuse|save, preserve
+stranger|n|অপরিচিত ব্যক্তি|unknown person, outsider, newcomer|acquaintance, friend
+stylishly|d|কেতাদুরস্তভাবে|fashionably, elegantly, smartly|unfashionably, plainly
+suffering|n|কষ্ট|pain, misery, distress, hardship|comfort, happiness
+suit|v|মানানো|fit, match, befit|mismatch
+support|v|সমর্থন করা|help, assist, back, encourage|oppose, discourage
+surround|v|ঘিরে ফেলা|encircle, enclose, besiege|
+sympathy|n|সহানুভূতি|compassion, pity, fellow feeling|antipathy, indifference
+talent|n|প্রতিভা|gift, genius, skill, aptitude|inability
+teenager|n|কিশোর-কিশোরী|adolescent, youth|adult
+temper|n|মেজাজ|mood, disposition, temperament|
+tested|a|পরীক্ষিত|examined, tried, assessed|untested, untried
+theoretically|d|তত্ত্বগতভাবে|hypothetically, in theory|practically
+though|o|যদিও|although, even though|
+thrive|v|সমৃদ্ধ হওয়া|flourish, prosper, grow|decline, fail
+throughout|o|সারা সময় বা জায়গা জুড়ে|all through, during the whole of|
+touch|n|যোগাযোগ, স্পর্শ|contact, connection, communication|
+travel|v|ভ্রমণ করা|journey, tour, go|stay
+treatment|n|আচরণ, চিকিৎসা|behaviour, handling, care|mistreatment, neglect
+unable|p|অক্ষম|incapable, powerless|able, capable
+unconscious|p|অসচেতন|unaware, ignorant, senseless|conscious, aware
+understand|v|বোঝা|realise, comprehend, grasp|misunderstand
+unfortunately|d|দুর্ভাগ্যবশত|unluckily, sadly, regrettably|fortunately, luckily
+unhappiness|n|অসুখী অবস্থা|sorrow, sadness, misery|happiness, joy
+unique|a|অনন্য|matchless, unequalled, exceptional|common, ordinary, usual
+unknown|a|অচেনা|unfamiliar, strange, unidentified|known, familiar
+unlimited|a|সীমাহীন|boundless, endless, limitless|limited, restricted
+upsetting|a|মন খারাপ করা|distressing, disturbing, troubling|comforting, soothing
+value|n|মূল্য|worth, importance, merit|worthlessness
+variety|n|বৈচিত্র্য|diversity, assortment, range|uniformity, sameness
+vary|v|ভিন্ন হওয়া|differ, change, alter|agree
+virtue|n|গুণ|goodness, merit, good quality, morality|vice
+watch|v|দেখা|see, observe, look at, view|ignore
+way|n|উপায়, পথ|path, manner, method, road|
+whole|a|সম্পূর্ণ|entire, complete, total|partial, incomplete
+win|v|জেতা|gain, triumph, conquer, earn|lose
+wonder|n|বিস্ময়|surprise, amazement, astonishment|
+world|n|পৃথিবী|earth, globe, universe|
+worry|v|চিন্তা করা|be anxious, fret, bother|relax, be calm
+worthless|a|মূল্যহীন|useless, valueless, trivial|valuable, worthy, precious
+worthy|a|যোগ্য|deserving, good, commendable|unworthy, worthless
+writer|n|লেখক|author, novelist|reader
+zeal|n|উদ্দীপনা|enthusiasm, eagerness, passion|apathy, indifference
 `;
 export type Word = { w: string; kind: string; bn: string; same: string[]; opposite: string[] };
 const cut = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);

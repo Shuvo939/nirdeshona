@@ -143,6 +143,7 @@ export const guessPassage: Lesson = {
     { t: "memory", md: "**but উল্টো দিকে, and একই দিকে।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["শব্দের ভেতরে চেনা অংশ খোঁজো", "but, and, উদাহরণ থেকে সূত্র", "সহজ শব্দ নিরাপদ", "রোজ ১০টি শব্দ"] },
     { t: "lab", lab: "vocab", caption: "শব্দের জালে হাঁটো, আর আজকের দশটি রিভিশন দাও" },
+    { t: "lab", lab: "words", props: { list: "word" }, caption: "বোর্ডে যে শব্দগুলো এসেছে, কতবার আর কোন সালে" },
   ],
   mistakes: ["synonym-এর জায়গায় antonym লেখা → আগে নির্দেশে দাগ দাও", "neglects → ignore নয়, ignores"],
   checks: [

@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-Part 1.6 (word lists, Shuvo's addition), 1.4 (lesson questions), then part 2: the exam centre on the hall that is there.
+1.4 (lesson questions of English 2nd), then part 2: the exam centre on the hall that is there.
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -27,12 +27,12 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | No. | What | Done when | State |
 |---|---|---|---|
 | 0 | Open work first: PR 7 of SCALE_BUILD, Disha's store retry, English 1st modules 0 to 5 | live | live (#524, #525, #526) |
-| 1.1 | English 2nd: a grammar module's check is one whole board question of its item; 5 sets of each item kept for checks; "another one"; practice and exam-hall mode; rule and lesson beside each mistake | every grammar module opens such a check, marks as in ENGLISH2.md, 60% passes, old results stay | made |
-| 1.2 | English 2nd: writing modules' check is a piece of writing: question, time, word count, checks of form, own marking by checklist, model answers, Disha's estimate with its price first | letter, report, paragraph, composition | made |
-| 1.3 | Foundation and strategy: a short mixed board-style question | no MCQ in either check | made |
+| 1.1 | English 2nd: a grammar module's check is one whole board question of its item; 5 sets of each item kept for checks; "another one"; practice and exam-hall mode; rule and lesson beside each mistake | every grammar module opens such a check, marks as in ENGLISH2.md, 60% passes, old results stay | live (#527) |
+| 1.2 | English 2nd: writing modules' check is a piece of writing: question, time, word count, checks of form, own marking by checklist, model answers, Disha's estimate with its price first | letter, report, paragraph, composition | live (#527) |
+| 1.3 | Foundation and strategy: a short mixed board-style question | no MCQ in either check | live (#527) |
 | 1.4 | MCQ and true/false at most 30% of a module's lesson questions; last questions in board form | counts before and after stand below, CI keeps the limit | |
-| 1.5 | CI is red for an MCQ in a check, set or model, or for a number of parts or marks unlike the board's | test in `src/lib/eng2` | made |
-| 1.6 | Shuvo, 30 Dec (added while part 1 was being made): a list of appropriate prepositions, and one of synonyms and antonyms, in English 2nd, made from an analysis of all the books and past board papers; as a section, a tool or whatever serves best. How often each came, in which boards and years, by counting the real papers; own meanings and example sentences | every count can be traced to a paper; nothing copied; search, practice, "hard ones" | next after 1.5 |
+| 1.5 | CI is red for an MCQ in a check, set or model, or for a number of parts or marks unlike the board's | test in `src/lib/eng2` | live (#527) |
+| 1.6 | Shuvo, 30 Dec (added while part 1 was being made): a list of appropriate prepositions, and one of synonyms and antonyms, in English 2nd, made from an analysis of all the books and past board papers; as a section, a tool or whatever serves best. How often each came, in which boards and years, by counting the real papers; own meanings and example sentences | every count can be traced to a paper; nothing copied; search, practice, "hard ones" | made: `/english-2nd/lab/words`, 45 papers of question 2 and 36 of question 11, 2017–2024 |
 | 2.1 | Exam centre in the kit: go on, four ways in, last results, two weakest items | `/tests` of all three courses | |
 | 2.2 | By item: one line each, its sets on touch, level and done filters | no page with every set on it | |
 | 2.3 | Own exam: contents, how many, source, level, time, when results show, ready-made setups, saved setups, link for a friend, three steps on a phone | says plainly how many questions there are; cannot open locked things (test) | |

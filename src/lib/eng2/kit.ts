@@ -21,8 +21,8 @@ export const ENG2: KitDef = {
   maker: { path: "studio", icon: "studio" },
   words: ["english", "hsc", "2nd", "second", "paper", "ইংরেজি", "এইচএসসি", "২য়", "দ্বিতীয়", "পত্র"],
   // Every lab made so far: a lab without its name here has no page.
-  homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab", "marks"],
-  labCount: 12,
+  homeLabs: ["words", "sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab", "marks"],
+  labCount: 13,
   marks: MODULE_MARKS,
   // Strategy has no question of its own: a small mixed paper of three.
   checkItems: { 17: ["verbs", "articles", "connectors"] },
