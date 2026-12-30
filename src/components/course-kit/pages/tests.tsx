@@ -78,7 +78,7 @@ export async function KitSet({ course, set, found: f, lang }: { course: KitConte
           compact
           className="max-sm:mt-0"
           title={f.row.title}
-          text={bn ? `${f.item.name}, সেট ${n(f.row.n)}। বোর্ড-ধাঁচ, ${n(open.marks)} নম্বর, ১০ মিনিটে শেষ করার চেষ্টা করো।` : `${f.item.name}, set ${n(f.row.n)}. In the board's style, ${n(open.marks)} marks; try to finish in 10 minutes.`}
+          text={f.item.write ? (bn ? `${f.item.name}, বিষয় ${n(f.row.n)}। ধারণা থেকে পুরো লেখা, ধাপে ধাপে।` : `${f.item.name}, topic ${f.row.n}. From ideas to the full text, step by step.`) : bn ? `${f.item.name}, সেট ${n(f.row.n)}। বোর্ড-ধাঁচ, ${n(open.marks)} নম্বর, ১০ মিনিটে শেষ করার চেষ্টা করো।` : `${f.item.name}, set ${n(f.row.n)}. In the board's style, ${n(open.marks)} marks; try to finish in 10 minutes.`}
         />
         <PartGate course={course} part={`set:${set}`} locale={lang} title={ICT_PRO[lang].setTitle} teaser={locked !== "pro" ? null : <p className="mb-4 rounded-3xl bg-card p-4 text-[15px] shadow-soft">{ICT_PRO[lang].setText.replace("{n}", n(row.freeSets))}</p>} />
       </div>

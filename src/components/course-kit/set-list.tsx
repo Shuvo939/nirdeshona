@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const LEVEL = { bn: ["", "সহজ", "মাঝারি", "বোর্ড মান"], en: ["", "Easy", "Medium", "Board level"] };
 
 /** The sets of one question, each with the learner's best result. */
-export function SetList({ rows, base, locale, item }: { rows: SetRow[]; base: string; locale: Locale; item: Pick<SetItem, "each" | "marks"> }) {
+export function SetList({ rows, base, locale, item }: { rows: SetRow[]; base: string; locale: Locale; item: Pick<SetItem, "each" | "marks" | "write"> }) {
   const { me, enrolled, setLocked } = useCourseMe();
   return (
     <AppList cols ordered>

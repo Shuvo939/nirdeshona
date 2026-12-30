@@ -1,3 +1,5 @@
+import type { CheckId } from "@/lib/course-kit/write";
+
 /*
  * The rules behind the answers of the grammar questions: each gap of a set names one, a wrong answer is
  * explained with it, and it leads to its lesson. Safe for the browser: no answers here.
@@ -192,3 +194,8 @@ export const MARKS_RULES = {
 
 /** By the id of the set item (./sets.ts). */
 export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, punctuation: MARKS_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES, synonyms: SYNONYM_RULES };
+
+/** The writing studio: which lesson of the item's module teaches the thing a check is about (lib/course-kit/write.ts). */
+export const WRITE_LESSONS: Record<string, Partial<Record<CheckId, string>>> = {
+  letter: { date: "the-frame", to: "the-frame", greeting: "the-frame", closing: "the-frame", name: "the-frame", order: "the-frame", subject: "subject-and-opening", body: "three-paragraphs", length: "three-paragraphs", repeat: "polite-words", long: "polite-words", starts: "polite-words", slips: "last-check" },
+};

@@ -1,6 +1,7 @@
 import type { KitDef } from "@/lib/course-kit/content";
 import type { Marker } from "@/lib/course-kit/file-course";
 import { KITS } from "@/lib/course-kit/kit";
+import { markWriting, type WriteTopic } from "@/lib/course-kit/write";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { eng2Labels } from "@/lib/i18n/eng2";
@@ -34,4 +35,4 @@ export const ENG2: KitDef = {
 };
 
 /** How its practice sets are marked. */
-export const markEng2: Marker = (item, answers, given) => markOf(item, answers as SetSource, given);
+export const markEng2: Marker = (item, answers, given) => (item.write ? markWriting(answers as WriteTopic, given) : markOf(item, answers as SetSource, given));

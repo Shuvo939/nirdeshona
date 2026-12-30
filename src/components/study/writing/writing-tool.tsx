@@ -84,7 +84,9 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
   });
   useEffect(() => {
     const got = ready ? takeOver("writing") : null;
-    if (got) change({ kind: "single", answer: [begun.current.trim(), got.text].filter(Boolean).join("\n\n").slice(0, ANSWER_MAX) });
+    // With its question (the writing studio of a course): it takes the place of what was there.
+    if (got?.title) change({ from: "own", kind: "single", question: got.title, answer: got.text.slice(0, ANSWER_MAX), ...(MARKS.some((m) => m === got.marks) ? { marks: got.marks } : {}), parent: null });
+    else if (got) change({ kind: "single", answer: [begun.current.trim(), got.text].filter(Boolean).join("\n\n").slice(0, ANSWER_MAX) });
   }, [ready, change]);
 
   const goTop = () => window.setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);

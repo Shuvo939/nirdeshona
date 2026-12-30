@@ -5,7 +5,7 @@ import type { SetItem, SetPaper } from "../../src/lib/course-kit/sets";
 import { ENG1 } from "../../src/lib/eng1/kit";
 import { ENG1_ITEMS, ENG1_UNITS, orderPaper } from "../../src/lib/eng1/source";
 import { ENG2 } from "../../src/lib/eng2/kit";
-import { ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug } from "../../src/lib/eng2/source";
+import { ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug, WRITE_ITEMS, writePaper } from "../../src/lib/eng2/source";
 import type { SetSource } from "../../src/lib/eng2/set-text";
 import type { Chapter } from "../../src/lib/ict/types";
 
@@ -23,7 +23,7 @@ const eng2Set = (item: SetItem, s: SetSource) => ({ slug: setSlug(item, s), key:
 
 export const SOURCES: Partial<Record<KitId, () => Source>> = {
   // HSC ICT joins here in PR 5b (docs/SCALE_BUILD.md).
-  eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s) => eng2Set(item, s)) })) }),
+  eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s) => eng2Set(item, s)) })).concat(WRITE_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((t) => ({ slug: setSlug(item, t), key: setKey(item, t), title: t.title, level: t.level, paper: writePaper(item, t), answers: t })) })) as never) }),
   eng1: () => ({
     def: ENG1,
     units: ENG1_UNITS,
