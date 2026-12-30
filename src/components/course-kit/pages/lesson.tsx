@@ -7,7 +7,7 @@ import { BookmarkButton, RevisionBar } from "@/components/course-kit/course-tool
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { LessonTalk } from "@/components/course-kit/course-popups";
 import { LessonBody } from "@/components/course-kit/lesson-body";
-import { ProGate } from "@/components/course-kit/pro-gate";
+import { DemoEnd, ProGate } from "@/components/course-kit/pro-gate";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import Link from "@/components/ui/link";
 import { formatNumber } from "@/lib/i18n/config";
@@ -24,12 +24,12 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
   const L = course.labels(lang);
   const base = href(lang, course.kit.path);
   const key = lessonKeyIn(course.kit, c, l);
-  // A Pro lesson's page carries only its start; Pro learners get the rest from the server (ProGate).
+  // The page carries only the start of a lesson that isn't a demo; enrolled (or Pro) learners get the rest from the server (ProGate).
   // Facts that can't be read fail the page, so the last good copy stays and nothing Pro is opened by accident.
   const { locked, course: row } = await lockedPage(course, { lesson: key });
   const text = await course.lesson(key);
   const lessonRowId = row.lessons.get(key)?.id ?? null;
-  const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: text.objectives, isPartOf: { "@type": "Course", name: L.name } };
+  const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: text.objectives, isAccessibleForFree: !locked, isPartOf: { "@type": "Course", name: L.name } };
   const step = {
     prev: prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`,
     next: next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`,
@@ -86,7 +86,12 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
           )}
         </section>
 
-        {locked ? <ProGate part={`lesson:${key}`} locale={lang} teaser={<Blocks blocks={text.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody course={course} chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
+        {locked ? <ProGate part={`lesson:${key}`} why={locked} locale={lang} teaser={<Blocks blocks={text.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : (
+          <>
+            <LessonBody course={course} chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />
+            <DemoEnd locale={lang} />
+          </>
+        )}
 
         {lessonRowId && (
           <LessonTalk

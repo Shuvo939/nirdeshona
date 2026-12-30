@@ -32,7 +32,7 @@ export default async function SetPage({ params }: PageProps<"/[lang]/english-2nd
   const { open } = await course.sets!.paper(set);
   const bn = lang === "bn";
   const n = (x: number) => formatNumber(x, lang);
-  const { course: row } = await lockedPage(course, { set: f.row.n });
+  const { locked, course: row } = await lockedPage(course, { set: f.row.n });
   return (
     <CourseColumns course={course} locale={lang}>
       <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-4">
@@ -42,7 +42,7 @@ export default async function SetPage({ params }: PageProps<"/[lang]/english-2nd
           title={f.row.title}
           text={bn ? `${f.item.name}, সেট ${n(f.row.n)}। বোর্ড-ধাঁচ, ${n(open.marks)} নম্বর, ১০ মিনিটে শেষ করার চেষ্টা করো।` : `${f.item.name}, set ${n(f.row.n)}. In the board's style, ${n(open.marks)} marks; try to finish in 10 minutes.`}
         />
-        <PartGate course={course} part={`set:${set}`} locale={lang} title={ICT_PRO[lang].setTitle} teaser={<p className="mb-4 rounded-3xl bg-card p-4 text-[15px] shadow-soft">{ICT_PRO[lang].setText.replace("{n}", n(row.freeSets))}</p>} />
+        <PartGate course={course} part={`set:${set}`} locale={lang} title={ICT_PRO[lang].setTitle} teaser={locked !== "pro" ? null : <p className="mb-4 rounded-3xl bg-card p-4 text-[15px] shadow-soft">{ICT_PRO[lang].setText.replace("{n}", n(row.freeSets))}</p>} />
       </div>
     </CourseColumns>
   );

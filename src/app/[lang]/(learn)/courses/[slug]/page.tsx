@@ -114,7 +114,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const instructor = course.instructorName ?? row.instructor;
 
   // Shown with a lock in the sidebar: Pro lessons, and what needs enrolling.
-  const shut = new Set(lessons.filter((l) => !(staff || l.preview || ((!!enrollment || !!course.builtin) && lessonOpen(course.access, l, tier)))).map((l) => l.id));
+  const shut = new Set(lessons.filter((l) => !(staff || l.preview || (!!enrollment && lessonOpen(course.access, l, tier)))).map((l) => l.id));
 
   const cta = (
     <div id="course-cta" className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
@@ -385,8 +385,8 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                   {m.lessons.map((l) => {
                     const I = KIND_ICON[l.kind];
                     const isPro = lessonIsPro(course.access, l);
-                    // A built-in course's lessons are public pages: readable before enrolling (Pro ones only to Pro learners).
-                    const open = staff || l.preview || ((!!enrollment || !!course.builtin) && lessonOpen(course.access, l, tier));
+                    // Before enrolling only the demo lessons open.
+                    const open = staff || l.preview || (!!enrollment && lessonOpen(course.access, l, tier));
                     const body = (
                       <>
                         {done.has(l.id) ? <CheckCircle2 className="size-5 shrink-0 text-success" /> : <I className="size-5 shrink-0 text-primary/70" />}

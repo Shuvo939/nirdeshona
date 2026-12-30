@@ -94,6 +94,7 @@ Deploys, in seconds (GitHub log, `total` counts from the start of the job):
 
 ## PR 3: how it works
 
+- Since 30 Dec there is a fourth answer, "enrol" (403): without enrolling only the demo lessons open, in a free course too (`docs/DESKTOP_UI.md`, F). So the page of any other lesson carries only its start and the rest is sent to enrolled learners.
 - `lib/course-kit/access.ts` answers "open", "pro" or "unknown" (since PR 3b `kitVerdict`, and `kitMay` for one learner). Unknown = the
   course's row, a lesson's row or the learner's plan could not be read. A course known to be free is always open, whatever else is missing, and the plan isn't even asked.
 - A page (lesson, lab, challenge, playground, tests) throws on unknown, so the copy made before stays in the cache. An address that has no copy yet shows the error page.

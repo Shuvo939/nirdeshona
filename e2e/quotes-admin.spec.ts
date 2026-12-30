@@ -17,7 +17,7 @@ test.describe("quotes admin", () => {
     await page.goto(`/en/admin/quotes?q=${mark}&status=draft`);
     // The page streams in: for a moment its hidden copy stands beside the shown one.
     await expect(page.getByText(`A line of ${mark}, with a comma`).filter({ visible: true })).toBeVisible();
-    await expect(page.getByText("source checked", { exact: true })).toBeVisible();
+    await expect(page.getByText("source checked", { exact: true }).filter({ visible: true })).toBeVisible();
     await page.goto(`/en/admin/quotes/authors?q=${mark}`);
     await page.getByRole("link", { name: new RegExp(`Writer ${mark}`) }).click();
     await page.getByLabel("Name in Bangla").fill(`লেখক ${mark}`);

@@ -9,13 +9,13 @@ import { ICT } from "@/lib/ict/kit";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { isLocale } from "@/lib/i18n/config";
 
-/* Study text from the site itself, for the tools: a published post, a free ICT lesson, one's own course notes. */
+/* Study text from the site itself, for the tools: a published post, an ICT lesson open to them, one's own course notes. */
 
 export type Material = { title: string; text: string };
 export const MATERIAL_MAX = 12_000;
 
-/** What one of our own addresses says, or null. Only posts and lessons anyone may read, and never a page from elsewhere. */
-export async function siteText(link: string): Promise<Material | null> {
+/** What one of our own addresses says, or null. Only what this person may read, and never a page from elsewhere. */
+export async function siteText(link: string, userId: string): Promise<Material | null> {
   let path: string[];
   try {
     const u = new URL(link.trim(), "https://nirdeshona.com");
@@ -32,7 +32,7 @@ export async function siteText(link: string): Promise<Material | null> {
   }
   if (path[1] === "ict" && path.length === 4) {
     const f = findLesson(path[2], path[3]) ?? lessonByOldSlug(path[2], path[3]);
-    if (!f || (await kitMay(ICT, null, { lesson: lessonKey(f.chapter, f.lesson) })) !== "open") return null;
+    if (!f || (await kitMay(ICT, userId, { lesson: lessonKey(f.chapter, f.lesson) })) !== "open") return null;
     return { title: f.lesson.title, text: lessonText(f.lesson.blocks).slice(0, MATERIAL_MAX) };
   }
   return null;

@@ -66,6 +66,9 @@ export default async function globalSetup() {
         }),
       );
     }
+    // The student studies the built-in courses; teacher B is in none (e2e/enrol.spec.ts).
+    await sql`insert into enrollments (user_id, course_id) select ${ACCOUNTS.student.id}, id from courses where builtin is not null on conflict do nothing`;
+    await sql`delete from enrollments where user_id = ${ACCOUNTS.teacherB.id}`;
     // Instructors and their own draft exams (copied from the demo exam, no questions).
     for (const who of ["teacherA", "teacherB"] as const) {
       await sql`insert into user_roles (user_id, role) values (${ACCOUNTS[who].id}, 'teacher') on conflict do nothing`;

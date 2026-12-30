@@ -87,6 +87,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   a node with questions below it is hidden instead of deleted. Public level lists show top-level, not hidden.
 - Courses (`lib/courses`): course → modules → lessons (text/video/pdf/quiz). A quiz lesson is an exam; it counts as done at the course's pass mark.
   Finishing every lesson issues a certificate (`/certificates/<serial>`). A course with students is archived, never deleted.
+  Without enrolling only demo lessons open, in a free course too (ticked "preview", else the first ones: `demoLessons`); kit courses ask `kitAsk` / `lockedPage`, whose answer can be "enrol".
   Access (`lib/courses/access*.ts`): a course is free, pro or mixed (Pro lessons ticked one by one); opened by a `course_grants` row: bought
   (own price and length), in a package, or given by an admin. Pro plans don't include courses. Selling: `lib/purchases`, `/admin/packages`. Lesson players live in the `(learn)` route group: no site header, footer or tab bar.
   Built-in courses (`courses.builtin`, HSC ICT = "ict") mirror code: the content seed keeps their modules/lessons in step (`builtinKey`); admins

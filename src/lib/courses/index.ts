@@ -25,7 +25,7 @@ import {
   users,
 } from "@/lib/db/schema";
 
-import { courseTier, lessonIsPro, lessonOpen } from "./access";
+import { courseTier, demoLessons, lessonIsPro, lessonOpen } from "./access";
 import { lockedLessons } from "./gating";
 
 /*
@@ -134,11 +134,16 @@ export const getCourse = cache(async (slug: string) => {
 export type Curriculum = { id: string; title: string; lessons: (typeof courseLessons.$inferSelect)[] }[];
 
 export const getCurriculum = cache(async (courseId: string): Promise<Curriculum> => {
-  const [mods, lessons] = await Promise.all([
+  const [mods, lessons, [course]] = await Promise.all([
     db.select().from(courseModules).where(eq(courseModules.courseId, courseId)).orderBy(asc(courseModules.sort)),
     db.select().from(courseLessons).where(eq(courseLessons.courseId, courseId)).orderBy(asc(courseLessons.sort)),
+    db.select({ access: courses.access }).from(courses).where(eq(courses.id, courseId)),
   ]);
-  return mods.map((m) => ({ id: m.id, title: m.title, lessons: lessons.filter((l) => l.moduleId === m.id) }));
+  const all = mods.map((m) => ({ id: m.id, title: m.title, lessons: lessons.filter((l) => l.moduleId === m.id) }));
+  // No demo lesson chosen: the course's first ones are open to look at.
+  const order = all.flatMap((m) => m.lessons);
+  if (course) for (const i of demoLessons(course.access, order.map((l) => ({ pro: l.pro, preview: l.preview, quiz: l.kind === "quiz" })))) order[i].preview = true;
+  return all;
 });
 
 export async function courseNumbers(courseId: string) {

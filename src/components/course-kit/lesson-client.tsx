@@ -228,7 +228,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale, bare }: { checks: Qu
 export function LessonDone({ lesson, L }: { lesson: string; L: IctLabels }) {
   const { me, record } = useCourseMe();
   const [busy, setBusy] = useState(false);
-  if (!me) return null;
+  if (!me?.enrolled) return null;
   const done = me.lessons[lesson]?.done;
   return done ? (
     <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-success-soft px-4 text-sm font-semibold text-success">

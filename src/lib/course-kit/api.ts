@@ -13,8 +13,8 @@ export async function kitOfRoute(params: Promise<{ kit: string }>): Promise<KitC
   return isKitId(kit) && KITS[kit].api === `/api/course/${kit}` ? kitContent(kit, true) : null;
 }
 
-/** The answer when a lesson or tool isn't open: Pro (402), or its facts couldn't be read (503, try again). Null = open. */
-export const closedBy = (v: Verdict) => (v === "open" ? null : v === "pro" ? json({ error: "pro" }, 402) : json({ error: "unavailable" }, 503));
+/** The answer when a lesson or tool isn't open: not enrolled (403), Pro (402), or its facts couldn't be read (503, try again). Null = open. */
+export const closedBy = (v: Verdict) => (v === "open" ? null : v === "enrol" ? json({ error: "enrol" }, 403) : v === "pro" ? json({ error: "pro" }, 402) : json({ error: "unavailable" }, 503));
 
 export type Gate = {
   /** May this learner (null = signed out) have it? Null = yes; otherwise the answer to send back. */

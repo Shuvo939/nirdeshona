@@ -21,6 +21,7 @@ import {
   sections,
   users,
 } from "@/lib/db/schema";
+import { getCurriculum } from "@/lib/courses";
 import { builtinHome } from "@/lib/courses/builtin-home";
 import type { Locale } from "@/lib/i18n/config";
 import { clearShared, shared } from "@/lib/shared-cache";
@@ -267,9 +268,10 @@ export async function courseThreadAccess(target: { kind: "lesson" | "course"; id
       : await db.select({ preview: sql<boolean>`false`, courseId: courses.id }).from(courses).where(and(eq(courses.id, target.id), eq(courses.status, "published")));
   if (!l) return null;
   if (l.preview || user?.staff) return l.courseId;
-  if (!user) return null;
-  const [e] = await db.select({ u: enrollments.userId }).from(enrollments).where(and(eq(enrollments.userId, user.id), eq(enrollments.courseId, l.courseId)));
-  return e ? l.courseId : null;
+  const [e] = user ? await db.select({ u: enrollments.userId }).from(enrollments).where(and(eq(enrollments.userId, user.id), eq(enrollments.courseId, l.courseId))) : [];
+  if (e || target.kind !== "lesson") return e ? l.courseId : null;
+  // A course with no demo lesson chosen: its first ones are (lib/courses getCurriculum).
+  return (await getCurriculum(l.courseId)).some((m) => m.lessons.some((x) => x.id === target.id && x.preview)) ? l.courseId : null;
 }
 
 export type AddError = "rate_limited" | "slow" | "duplicate" | "not_found" | "invalid_parent" | "bad_words";
