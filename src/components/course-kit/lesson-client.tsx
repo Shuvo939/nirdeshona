@@ -7,7 +7,7 @@ import { useAccount } from "@/components/account/account-provider";
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
-import { isRight, type Answer, type Question } from "@/lib/ict/questions";
+import { isRight, kindOf, type Answer, type Question } from "@/lib/ict/questions";
 import { readKey } from "@/lib/course-kit/kit";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +56,8 @@ export function KnowledgeCheck({ checks, lesson, L, locale, bare }: { checks: Qu
   useEffect(() => {
     if (restored || !lesson || loading) return;
     const fromServer = server?.answers && Array.isArray(server.answers) && server.answers.length === checks.length ? (server.answers as (Answer | null)[]) : null;
-    const prev = fromServer ?? readLocal(lesson, checks.length)?.answers ?? null;
+    // An answer to a question that has been changed since is left out.
+    const prev = (fromServer ?? readLocal(lesson, checks.length)?.answers)?.map((a, i) => (a && a.kind === kindOf(checks[i]) ? a : null)) ?? null;
     queueMicrotask(() => {
       setRestored(true);
       if (prev && prev.some(Boolean)) {

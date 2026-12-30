@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 4, completing sentences, lessons 5–8: purpose and lest, so … that, reason and contrast, who / what / where. All sentences are our own. */
 export const purposeAndLest: Lesson = {
@@ -33,8 +33,8 @@ export const purposeAndLest: Lesson = {
     fill("We went early so that we ___ get good seats.", "could|might|would", "went অতীত: could।"),
     fill("Handle the glass carefully lest it should ___. (break)", "break", "should-এর পরে base form।"),
     fill("My sister is learning sewing ___ earn some money. (একটি শব্দ)", "to", "উদ্দেশ্য, subject একই: to + earn।"),
-    { q: "\"The hunter hid behind a tree lest ___.\"", options: ["the deer should see him", "the deer should not see him", "the deer sees him", "the deer will see him"], a: 0, why: "পাছে হরিণ দেখে ফেলে: should see।" },
-    { q: "\"Farmers use good seeds so that ___.\"", options: ["they could got more crops", "they can get more crops", "to get more crops", "getting more crops"], a: 1, why: "use present, তাই can + base form।" },
+    fill("The hunter hid behind a tree lest the deer ___ him. (see)", "should see|see|might see", "পাছে হরিণ দেখে ফেলে: should see।"),
+    fill("Farmers use good seeds so that they ___ more crops. (get)", "can get|may get|get", "use present, তাই can + base form।"),
     { kind: "match", q: "কাজের সাথে উদ্দেশ্য মেলাও।", pairs: [["Take a map now", "so that you can find the way."], ["He took a map", "so that he could find the way."], ["Do not lose the map,", "lest you should lose the way."], ["He asked a policeman", "to show him the way."]], why: "আদেশের সাথে can, took-এর সাথে could, lest-এর সাথে should।" },
     { kind: "tf", q: "lest-এর পরে not বসালে অর্থ উল্টে যায়।", a: true, why: "lest নিজেই না-বোধক।" },
     { kind: "tf", q: "\"He worked hard so that he can win\" বোর্ডের খাতায় নিরাপদ উত্তর।", a: false, why: "worked অতীত, তাই could win।" },
@@ -74,7 +74,7 @@ export const soThat: Lesson = {
     fill("She is brave ___ to tell the truth.", "enough", "adjective + enough + to।"),
     fill("The road is too muddy ___ on. (walk)", "to walk", "too … to + base form।"),
     { q: "\"The box is so light that ___.\"", options: ["a child can lift it", "a child to lift it", "too light to lift", "lifting by a child"], a: 0, why: "ফল, পুরো clause: a child can lift it।" },
-    { q: "কোনটি \"He is too poor to buy a coat\"-এর সমান?", options: ["He is so poor that he can buy a coat.", "He is so poor that he cannot buy a coat.", "He is poor so that he cannot buy a coat.", "He is such poor that he cannot buy a coat."], a: 1, why: "too … to-র ভেতরে না আছে, so … that-এ তা cannot হয়ে আসে।" },
+    fill("“He is too poor to buy a coat” মানে: He is so poor that he ___ buy a coat.", "cannot|can't|can not", "too … to মানে না পারা, তাই that-এর পরে cannot।"),
     { kind: "match", q: "অবস্থার সাথে ফল মেলাও।", pairs: [["The sun was so hot that", "we sat in the shade."], ["The bus is so full that", "nobody can get in."], ["The milk is too old", "to drink."], ["He is tall enough", "to touch the roof."]], why: "past-এ past, present-এ present, too আর enough-এর পরে to।" },
     { kind: "tf", q: "\"He is too weak to not stand\" ঠিক।", a: false, why: "too-র ভেতরেই না আছে: too weak to stand।" },
     { kind: "tf", q: "\"so that\" (গায়ে গায়ে) উদ্দেশ্য বোঝায়, \"so happy that\" ফল বোঝায়।", a: true, why: "মাঝে adjective থাকলে ফল।" },
@@ -111,9 +111,9 @@ export const reasonAndContrast: Lesson = {
     fill("Because of ___ late, he missed the first class. (be)", "being", "of-এর পরে V-ing।"),
     fill("___ the bird was hurt, it tried to fly.", "Though|Although|Even though|While", "আহত, তবু চেষ্টা, উল্টো ফল: Though।"),
     fill("We enjoyed the trip ___ spite of the heat.", "in", "in spite of একটি বাঁধা শব্দগুচ্ছ।"),
-    { q: "\"The crops died because ___.\"", options: ["no rain", "there was no rain", "of there was no rain", "without rain"], a: 1, why: "because-এর পরে clause।" },
+    fill("The crops died because there ___ no rain. (be)", "was", "because-এর পরে পুরো clause, died অতীত: was।"),
     { q: "\"Though my grandmother cannot read, ___.\"", options: ["she cannot write", "she knows many stories", "but she is wise", "knowing many stories"], a: 1, why: "উল্টো ফল আর but ছাড়া।" },
-    { q: "\"Despite ___, they went to sea.\"", options: ["of the warning", "the warning", "they were warned", "to warn"], a: 1, why: "despite-এর পরে সরাসরি noun, of নয়।" },
+    fill("Despite ___, they went to sea. (they were warned, ছোট করো)", "the warning|warnings|the warnings|a warning|being warned", "despite-এর পরে সরাসরি noun, of নয়।", "noun দিয়ে, দুই শব্দে"),
     { q: "\"As it was a holiday, ___.\"", options: ["the bank was closed", "but the bank was closed", "closing the bank", "so that the bank closed"], a: 0, why: "As এখানে যেহেতু, পরে আসল বাক্য।" },
     { kind: "match", q: "একই অর্থের জোড়া মেলাও।", pairs: [["because he was ill", "because of his illness"], ["though he was ill", "in spite of his illness"], ["because it rained", "because of the rain"], ["although it rained", "despite the rain"]], why: "clause আর phrase, একই অর্থ।" },
     { kind: "multi", q: "কোনগুলোর পরে clause বসে?", options: ["though", "despite", "because", "because of", "as"], a: [0, 2, 4], why: "despite আর because of-এর পরে noun বা V-ing।" },
@@ -152,8 +152,8 @@ export const whoWhatWhere: Lesson = {
     fill("I met a woman ___ son is a pilot.", "whose", "কার ছেলে: whose + noun।"),
     fill("The hotel ___ we stayed was near the sea.", "where", "জায়গার পরিচয়, পরে subject + verb: where।"),
     { q: "\"The police asked him where ___.\"", options: ["did he go", "he had gone", "had he gone", "he go"], a: 1, why: "asked-এর পরে সোজা ক্রম, আগের ঘটনা: he had gone।" },
-    { q: "\"Those who ___ are loved by all.\"", options: ["speaks the truth", "speak the truth", "they speak the truth", "speaking the truth"], a: 1, why: "Those বহুবচন, আর who-র পরে they বসে না।" },
-    { q: "\"I forgot what ___.\"", options: ["did I want to say", "I wanted to say", "wanted I to say", "do I want to say"], a: 1, why: "সোজা ক্রম: I wanted to say।" },
+    fill("Those who ___ the truth are loved by all. (speak)", "speak", "Those বহুবচন, তাই speak।"),
+    turn("I forgot what did I want to say.", "শুদ্ধ করে লেখো", "I forgot what I wanted to say.", "সোজা ক্রম: I wanted to say।"),
     { kind: "match", q: "noun-এর সাথে তার পরিচয় মেলাও।", pairs: [["a doctor", "who treats the poor free"], ["a pond", "where children swim"], ["a boy", "whose father is a driver"], ["the year", "when I was born"]], why: "মানুষে who, জায়গায় where, কার বোঝাতে whose, সময়ে when।" },
     { kind: "tf", q: "\"I don't know why is he angry\" শুদ্ধ।", a: false, why: "why he is angry, সোজা ক্রম।" },
     { kind: "tf", q: "\"It is we who are to blame\" বাক্যে are ঠিক।", a: true, why: "who মানে we, তাই are।" },

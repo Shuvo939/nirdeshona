@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 13, formal letter and e-mail, lessons 1–3: the frame, subject and opening, three paragraphs. Names and places are made up. */
 export const theFrame: Lesson = {
@@ -27,15 +27,15 @@ export const theFrame: Lesson = {
   ],
   mistakes: ["Your’s faithfully → Yours faithfully,", "Dear sir → Dear Sir,", "To, Principal of college → The Principal, Sundarpur College"],
   checks: [
-    { q: "চিঠির সবার উপরে কী থাকে?", options: ["Subject", "তারিখ", "নাম", "Dear Sir,"], a: 1, why: "প্রথম অংশ তারিখ, তারপর প্রাপক।" },
-    { q: "কোনটি ঠিক বানান ও চিহ্ন?", options: ["yours Faithfully,", "Your’s faithfully,", "Yours faithfull,", "Yours faithfully,"], a: 3, why: "Yours বড় হাতের Y, faithfully-তে দুটি l, শেষে কমা।" },
+    fill("চিঠির সবার উপরে বসে ___ (ইংরেজি শব্দটি লেখো)", "date|the date", "প্রথম অংশ date, তারপর প্রাপক।"),
+    fill("অধ্যক্ষের কাছে চিঠি, শুরু Dear Sir, দিয়ে। ঠিক নিচের খসড়ায় ভুল বানানটি শুধরে লেখো: Yours **faithfull**, → Yours ___,", "faithfully", "faithful + ly: দুটি l।"),
     { q: "Subject লাইনটি কোথায় বসে?", options: ["প্রাপকের ঠিকানার পরে", "তারিখের আগে", "নামের পরে", "প্রথম অনুচ্ছেদের ভেতরে"], a: 0, why: "কাকে লেখা জানার পরেই কী নিয়ে লেখা।" },
-    { q: "অধ্যক্ষের কাছে চিঠিতে প্রাপক কীভাবে লিখবে?", options: ["Dear Principal Sir Karim", "Karim Sir, my teacher", "The Principal, Lakeview College", "Principal"], a: 2, why: "The দিয়ে পদ, তারপর প্রতিষ্ঠান।" },
-    { q: "Dear Mr Hasan, দিয়ে শুরু হলে শেষে কোনটি?", options: ["Yours sincerely,", "Yours lovingly,", "Bye,", "Yours faithful,"], a: 0, why: "নাম ধরে সম্বোধন, তাই Yours sincerely,।" },
+    fill("প্রাপকের প্রথম লাইন: ___ Principal", "The", "পদের আগে The, পরের লাইনে প্রতিষ্ঠানের নাম।"),
+    fill("Dear Mr Hasan, দিয়ে শুরু চিঠির শেষে: Yours ___,", "sincerely", "নাম ধরে সম্বোধন, তাই Yours sincerely,।"),
     { kind: "order", q: "চিঠির শেষ চারটি অংশ সাজাও।", items: ["শেষ অনুচ্ছেদ", "Yours faithfully,", "নাম", "শ্রেণি ও রোল"], why: "কথা শেষ, বিদায়, নাম, পরিচয়।" },
     { kind: "match", q: "নমুনা আর অংশের নাম মেলাও।", pairs: [["5 June 2027", "Date"], ["The Mayor", "To"], ["Dear Madam,", "Salutation"], ["Yours faithfully,", "Closing"]], why: "প্রতিটির নির্দিষ্ট জায়গা আছে।" },
     { kind: "tf", q: "Dear Sir-এর পরে কমা বসে।", a: true, why: "Dear Sir, তারপর নতুন লাইনে কথা শুরু।" },
-    { kind: "tf", q: "প্রশ্নে নাম দেওয়া থাকলেও নিজের আসল নাম লেখা ভালো।", a: false, why: "প্রশ্নের নামটিই লিখতে হয়, নিজের পরিচয় খাতায় দেওয়া যায় না।" },
+    fill("প্রশ্নে আছে: Suppose, you are Ratul. চিঠির শেষে নাম লিখবে ___", "Ratul", "প্রশ্নের নামটিই লিখতে হয়, নিজের পরিচয় খাতায় দেওয়া যায় না।"),
     { kind: "multi", q: "formal letter কাদের কাছে যায়?", options: ["পত্রিকার সম্পাদক", "ছোট বোন", "পৌরসভার মেয়র", "ছোটবেলার বন্ধু"], a: [0, 2], why: "কাজের সম্পর্কে formal, আপনজনের কাছে informal।" },
     fill("Yours ___, (Dear Sir, দিয়ে শুরু চিঠির শেষে)", "faithfully", "Dear Sir-এর জোড়া।"),
     fill("Dear Sir or ___, (পাঠক পুরুষ না নারী জানা নেই)", "Madam", "Sir-এর জোড়া Madam।"),
@@ -68,13 +68,13 @@ export const subjectAndOpening: Lesson = {
   ],
   mistakes: ["Application for set up a club → Application for setting up a club", "I request you for repair the road → I request you to repair the road", "In behalf of the students → On behalf of the students"],
   checks: [
-    { q: "for-এর পরে কোনটি ঠিক?", options: ["for increase the seats", "for to increase the seats", "for increasing the seats", "for increased the seats"], a: 2, why: "for preposition, তাই verb-ing।" },
-    { q: "অভিযোগের চিঠির শুরু কোনটি?", options: ["I am writing to complain about a faulty charger.", "I am writing to congratulate you.", "I would like to invite you.", "I am complain for a charger."], a: 0, why: "complain about + যা নিয়ে অভিযোগ।" },
+    fill("Subject: Application for ___ (increase) the seats in the library", "increasing", "for preposition, তাই verb-ing।"),
+    fill("Subject: Request ___ a tube well at Char Alipur", "for", "Request for + যা চাও।"),
     { q: "Subject লাইনে কোনটি থাকা উচিত নয়?", options: ["কাজের নাম", "শেষে full stop সহ লম্বা বাক্য", "জিনিসের নাম", "বড় হাতের শুরু"], a: 1, why: "Subject শিরোনামের মতো, বাক্য নয়।" },
-    { q: "সবার হয়ে লিখলে কোনটি বসবে?", options: ["In the behalf of", "By behalf of", "At behalf of", "On behalf of"], a: 3, why: "ঠিক জোড়াটি on behalf of।" },
-    { q: "ভাঙা সেতু নিয়ে মেয়রকে চিঠি। কোন Subject ভালো?", options: ["Bridge problem sir", "Request for repairing the bridge at Char Alipur", "Our village", "Please help us quickly"], a: 1, why: "কী কাজ আর কোথায়, দুটিই আছে।" },
+    turn("In the behalf of the students, I thank you.", "ভুলটি ঠিক করে লেখো", "On behalf of the students, I thank you|On the behalf of the students, I thank you", "ঠিক জোড়াটি on behalf of।"),
+    turn("Subject: Request for repair the bridge", "ভুলটি ঠিক করে লেখো", "Subject: Request for repairing the bridge|Subject: Request to repair the bridge|Subject: Request for the repair of the bridge|Subject: Request for repair of the bridge", "for-এর পরে repairing। কী কাজ, এক নজরে বোঝা যায়।"),
     { kind: "match", q: "প্রয়োজন আর শুরু মেলাও।", pairs: [["ছুটি চাই", "I am writing to request leave"], ["জিনিস খারাপ", "I am writing to complain about"], ["সবার হয়ে চাওয়া", "On behalf of the students"], ["পত্রিকায় ছাপা", "Through your newspaper"]], why: "শুরু দেখেই ধরন বোঝা যায়।" },
-    { kind: "tf", q: "প্রথম অনুচ্ছেদেই চাওয়াটি বলে ফেলা ভালো।", a: true, why: "পাঠক শুরুতেই কারণ জানতে চান।" },
+    fill("প্রথম অনুচ্ছেদেই চাওয়াটি বলো: I am writing ___ (request) you to repair the bridge.", "to request", "কেন লিখছ, তা বোঝাতে to + verb।"),
     { kind: "tf", q: "Subject লাইনে চাওয়ার কারণ তিন-চার বাক্যে লিখতে হয়।", a: false, why: "কারণের জায়গা দ্বিতীয় অনুচ্ছেদ।" },
     { kind: "multi", q: "কোন Subject দুটি ঠিক গঠনে?", options: ["Application for a study tour", "Application of tour study", "Complaint about irregular buses", "Complaint for that buses"], a: [0, 2], why: "Application for আর Complaint about।" },
     fill("I am writing to complain ___ the late delivery.", "about", "complain about।"),
@@ -110,14 +110,14 @@ export const threeParagraphs: Lesson = {
   mistakes: ["Although it is old, but it works. → Although it is old, it works.", "We are facing many many problems. → We wait an hour for a bus every day.", "Because of the pump is broken → Because the pump is broken"],
   checks: [
     { q: "সবচেয়ে বড় অনুচ্ছেদ কোনটি হয়?", options: ["প্রথম", "শেষ", "মাঝেরটি", "তিনটিই সমান"], a: 2, why: "কারণ আর প্রমাণ মাঝেরটিতে থাকে।" },
-    { q: "কোন বাক্যটি সবচেয়ে নির্দিষ্ট?", options: ["The bus stops running after five, so we walk three miles.", "The bus is very bad.", "We have problems with buses.", "Buses are not good for us."], a: 0, why: "কখন, আর ফলে কী: দুটিই আছে।" },
+    fill("নির্দিষ্ট করে লেখো: The bus stops ___ (run) after five, so we walk three miles.", "running", "stop + verb-ing: কাজটি আর হয় না।"),
     { q: "শেষ অনুচ্ছেদে কোনটি থাকা দরকার?", options: ["নতুন একটি সমস্যা", "কী করতে বলছ", "তোমার পুরো জীবনী", "প্রাপকের ঠিকানা"], a: 1, why: "পাঠককে কাজটি বলে দিতে হয়।" },
-    { q: "“___ the light is poor, we cannot read there.” কোনটি বসবে?", options: ["Although", "However", "Besides", "As"], a: 3, why: "আলো কম, এটিই কারণ: As।" },
-    { q: "although দিয়ে শুরু বাক্যে কোন শব্দটি আর বসে না?", options: ["we", "still", "but", "the"], a: 2, why: "although আর but একই কাজ করে, একটিই যথেষ্ট।" },
+    fill("___ the light is poor, we cannot read there. (কারণ)", "As|Since|Because", "আলো কম, এটিই কারণ।"),
+    turn("Although the road is short, but it is dangerous.", "ভুলটি ঠিক করে লেখো", "Although the road is short, it is [/very ]dangerous|The road is short, but it is dangerous", "although আর but একই কাজ করে, একটিই যথেষ্ট।"),
     { kind: "order", q: "আবেদনের বাক্যগুলো সাজাও।", items: ["I would like to request you to mend the common room fans.", "Three of the four fans stopped working in April.", "As a result, nobody can sit there at noon.", "I hope you will have them repaired soon."], why: "চাওয়া, ঘটনা, ফল, অনুরোধ।" },
     { kind: "match", q: "বাক্য আর তার কাজ মেলাও।", pairs: [["I am writing to request a new bench.", "চাওয়া"], ["Two benches broke last week.", "ঘটনা"], ["So eight students stand in class.", "ফল"], ["I would be grateful for a quick step.", "শেষ অনুরোধ"]], why: "একটি বাক্যে একটি কাজ।" },
-    { kind: "tf", q: "সব কথা এক অনুচ্ছেদে লিখলে পড়তে সুবিধা হয়।", a: false, why: "আলাদা অনুচ্ছেদে পাঠক সহজে কাজের কথা খুঁজে পান।" },
-    { kind: "tf", q: "প্রশ্নের সূত্রগুলো চিঠিতে আনতে হয়।", a: true, why: "সূত্র মানে পরীক্ষক কী খুঁজবেন।" },
+    fill("The pond is dirty. ___ a result, mosquitoes breed there.", "As", "as a result: তার ফলে।"),
+    fill("শেষ অনুচ্ছেদ: We hope that you will ___ (take) the necessary steps.", "take", "will-এর পরে verb-এর মূল রূপ।"),
     { kind: "multi", q: "কোন দুটি ফল বোঝায়?", options: ["As a result, we miss the first class.", "Since the bridge is old,", "So the patients suffer.", "Besides, it is dark."], a: [0, 2], why: "as a result আর so ফল আনে।" },
     fill("___, the drain smells bad. (আরেকটি কথা যোগ)", "Besides|Moreover|Furthermore|In addition|Also", "আগের কথার সঙ্গে আরেকটি যোগ।"),
     fill("Because ___ the heavy rain, the field was under water.", "of", "because of + noun, because + পুরো বাক্য।"),

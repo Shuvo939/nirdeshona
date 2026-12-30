@@ -1,7 +1,7 @@
 import type { Chapter, Lesson } from "@/lib/ict/types";
 
 import { chooseAndPlan, theBody, theOpening } from "./composition-a";
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 16, lessons 4–6: the ending, richer sentences, the whole composition. */
 const theEnding: Lesson = {
@@ -30,14 +30,14 @@ const theEnding: Lesson = {
   mistakes: ["At last, I want to say that … → In short, …", "In a conclusion → In conclusion"],
   checks: [
     { q: "শেষ অনুচ্ছেদে কোনটি আসবে না?", options: ["মূল কথা", "শুরুর ছবি", "সামনে তাকানো কথা", "একদম নতুন উদাহরণ"], a: 3, why: "নতুন উদাহরণের জায়গা মাঝের অনুচ্ছেদে।" },
-    { q: "উপসংহার শুরু করতে কোনটি ঠিক?", options: ["In conclusion,", "In the conclusion of,", "At conclusion,", "Conclusionly,"], a: 0, why: "In conclusion + কমা।" },
-    { q: "“The boat”-এর ছবি দিয়ে শুরু হলে শেষে কোনটি ভালো?", options: ["Boats are made of wood.", "I like boats and buses.", "Perhaps we all sit in the same boat, and it is time to row together.", "The end."], a: 2, why: "ছবি ফিরল, অর্থ বড় হলো।" },
+    turn("In the conclusion of, we need clean rivers.", "শুরুটি ঠিক করে লেখো", "In conclusion, we need clean rivers|To conclude, we need clean rivers", "In conclusion + কমা।"),
+    fill("ছবি ফিরিয়ে আনো: We all sit in the same boat, and it is time ___ row together.", "to", "it is time to + verb।"),
     { q: "শেষ অনুচ্ছেদ কত বাক্যের হলে ভালো?", options: ["দশ-বারো", "দুই থেকে চার", "এক শব্দ", "আধা পাতা"], a: 1, why: "ছোট শেষ বেশি মনে থাকে।" },
-    { q: "“To sum up” মানে কী?", options: ["উদাহরণ দিতে", "শুরু করতে", "উল্টো বলতে", "সংক্ষেপে বলতে"], a: 3, why: "sum up = সারকথা বলা।" },
+    fill("To ___ up, a small habit can change a life. (সংক্ষেপে বলতে)", "sum", "sum up = সারকথা বলা।"),
     { kind: "order", q: "শেষ অনুচ্ছেদটি সাজাও।", items: ["In short, a library is more than its shelves.", "It is a place where a village meets the world.", "Ours has one broken window, and the whole sky comes in through it."], why: "মূল কথা, তার অর্থ, মনে থাকার ছবি।" },
     { kind: "match", q: "শুরু আর তার শেষ মেলাও।", pairs: [["The lamp in the next house", "His light now burns in two houses."], ["A broken radio", "It still speaks every evening."], ["An empty classroom", "Tomorrow its benches will be full."], ["A dry river bed", "Water remembers its old road."]], why: "একই জিনিস, বদলে যাওয়া অবস্থায়।" },
-    { kind: "tf", q: "শেষে প্রথম বাক্যটি হুবহু লিখলে সবচেয়ে ভালো হয়।", a: false, why: "প্রতিধ্বনি চাই, নকল নয়।" },
-    { kind: "tf", q: "শেষ বাক্যটি আগে থেকেই ভেবে রাখা যায়।", a: true, why: "তাহলে লেখা কোন দিকে যাবে জানা থাকে।" },
+    fill("প্রতিধ্বনি, নকল নয়: The boat was small, but it ___ (carry) us all.", "carried", "was-এর সঙ্গে মিলে past।"),
+    fill("সামনে তাকাও: Let us hope that our children ___ see blue rivers again.", "will|can|may", "ভবিষ্যতের আশা।"),
     { kind: "multi", q: "কোন দুটি শেষের সংকেত?", options: ["To conclude", "To begin with", "All in all", "For instance"], a: [0, 2], why: "To begin with শুরু, For instance উদাহরণ।" },
     fill("If we protect the river today, it ___ protect us tomorrow.", "will", "If + present, will + verb।"),
     fill("A nation is only as strong ___ its schools.", "as", "as … as।"),
@@ -69,14 +69,14 @@ const richerSentences: Lesson = {
   ],
   mistakes: ["very exhausted → exhausted", "Walking on the road, a dog bit me. → While I was walking on the road, a dog bit me.", "He is as brave like a lion. → He is as brave as a lion."],
   checks: [
-    { q: "very happy-র বদলে কোনটি?", options: ["exhausted", "freezing", "delighted", "vast"], a: 2, why: "delighted = খুব খুশি।" },
-    { q: "“Walking on the road, a dog bit me.” বাক্যে সমস্যা কী?", options: ["মনে হয় কুকুরটি হাঁটছিল", "bit ভুল বানান", "road-এর আগে the ভুল", "কোনো সমস্যা নেই"], a: 0, why: "-ing অংশের কাজটি মূল subject-এর হতে হয়।" },
-    { q: "কোন উপমাটি নিজের চারপাশ থেকে?", options: ["as white as snow", "as old as the hills of Rome", "like a skyscraper in winter", "as thin as a paddy stalk"], a: 3, why: "ধানের শিষ আমরা চোখে দেখি।" },
-    { q: "“Not only the boys ___ the girls joined.” কোনটি বসবে?", options: ["and also", "but also", "or also", "so also"], a: 1, why: "not only … but also।" },
+    fill("very happy-র বদলে এক শব্দে: My mother was d___ at the news. (পুরো শব্দটি লেখো)", "delighted", "delighted = খুব খুশি।"),
+    turn("Walking on the road, a dog bit me.", "While I was দিয়ে শুরু করে ঠিক করো", "While I was walking on the road, a dog bit me|While I was walking [along/down] the road, a dog bit me", "আগের বাক্যে মনে হয় কুকুরটি হাঁটছিল।"),
+    fill("নিজের চারপাশের উপমা: The old man was as thin ___ a paddy stalk.", "as", "as … as।"),
+    fill("Not only the boys ___ also the girls joined the race.", "but", "not only … but also।"),
     { q: "কঠিন একটি শব্দের বানান নিশ্চিত নও। কী করবে?", options: ["আন্দাজে লিখব", "বাংলায় লিখব", "সহজ শব্দে বলব", "বাক্যটি অর্ধেক রাখব"], a: 2, why: "সহজ ঠিক শব্দে নম্বর যায় না।" },
     { kind: "match", q: "সাধারণ আর ঠিক শব্দ মেলাও।", pairs: [["very hungry", "starving"], ["very small", "tiny"], ["very old", "ancient"], ["very bad", "terrible"]], why: "একটি শব্দেই পুরো কথা।" },
     { kind: "order", q: "দুর্বল থেকে জোরালো সাজাও।", items: ["It was hot.", "It was very hot.", "It was so hot that the tar melted.", "The tar melted, and our sandals left their marks on the road."], why: "মাপ থেকে ছবিতে।" },
-    { kind: "tf", q: "very exhausted লেখা ভালো।", a: false, why: "exhausted-এর ভেতরেই very আছে।" },
+    turn("I was very exhausted.", "বাড়তি শব্দটি বাদ দিয়ে লেখো", "I was exhausted", "exhausted-এর ভেতরেই very আছে।"),
     { kind: "tf", q: "একটি লম্বা বাক্যের পরে ছোট বাক্য দিলে ছন্দ আসে।", a: true, why: "পাঠক শ্বাস নেন, কথাটিও জোর পায়।" },
     { kind: "multi", q: "কোন দুটি বাক্যের শুরু He বা It ছাড়া, আর নির্ভুল?", options: ["Beyond the river lay another village.", "Running fastly he fell.", "In winter, the lane smells of date juice.", "Because poor he cried."], a: [0, 2], why: "জায়গা আর সময় দিয়ে শুরু।" },
     fill("Although the shop was small, ___ was always full.", "it", "Although-এর পরে but নয়, সরাসরি subject।"),
@@ -110,14 +110,14 @@ const wholeComposition: Lesson = {
   task: { title: "একটি পুরো রচনা", md: "লেখার স্টুডিওতে Composition-এর যে বিষয়ে নিজের দেখা কিছু আছে, সেটি নাও। ঘড়ি ৩৫ মিনিটে চালাও। জমা দিয়ে A+ মডেলের “কেন”গুলো পড়ো।" },
   checks: [
     { q: "১৪ নম্বরের রচনায় কত মিনিট রাখবে?", options: ["১০", "৩৫-এর মতো", "৬০", "৫"], a: 1, why: "বাকি ৮৬ নম্বরের জন্যও সময় লাগবে।" },
-    { q: "A+ মানের রচনার সবচেয়ে বড় চিহ্ন কোনটি?", options: ["অনেক প্রবাদ", "লম্বা বাক্য", "সুন্দর মার্জিন", "নিজের দেখা জিনিস দিয়ে ভাবনা এগোনো"], a: 3, why: "মডেল উত্তরগুলোতে এটিই বারবার দেখা যায়।" },
-    { q: "“One of the ___ in our class” কোনটি বসবে?", options: ["student", "studentes", "students", "a student"], a: 2, why: "one of the + বহুবচন।" },
-    { q: "মুখস্থ রচনা বিষয়ের সঙ্গে না মিললে কী হয়?", options: ["প্রশ্নের উত্তর হয় না", "বেশি নম্বর", "কিছুই না", "সময় বাঁচে"], a: 0, why: "পরীক্ষক বিষয় মিলিয়ে দেখেন।" },
+    fill("One of my uncles ___ (sell) tea near the ferry ghat, and he taught me patience.", "sells", "one of … একবচন। নিজের দেখা মানুষ লেখাকে আলাদা করে।"),
+    fill("He is one of the best ___ in our class. (student)", "students", "one of the + বহুবচন।"),
+    fill("Time and tide ___ (wait) for none.", "wait", "দুটি subject, তাই verb-এ s নেই।"),
     { q: "শেষ চার মিনিটে কী করবে না?", options: ["শিরোনাম দেখা", "verb মেলানো", "নতুন একটি বড় অনুচ্ছেদ শুরু", "বানান দেখা"], a: 2, why: "অসম্পূর্ণ অনুচ্ছেদ লেখাকে দুর্বল করে।" },
     { kind: "order", q: "৩৫ মিনিটের কাজ সাজাও।", items: ["ছক আর শেষ বাক্য", "শুরুর অনুচ্ছেদ", "তিনটি মাঝের অনুচ্ছেদ", "শেষ অনুচ্ছেদ", "পড়ে দেখা"], why: "শেষ বাক্য আগে জানা থাকলে পথ হারায় না।" },
     { kind: "match", q: "ভুল বানান আর ঠিক বানান মেলাও।", pairs: [["enviroment", "environment"], ["goverment", "government"], ["beleive", "believe"], ["neccessary", "necessary"]], why: "রচনায় এই চারটি বারবার আসে।" },
-    { kind: "tf", q: "রচনা যত লম্বা, নম্বর তত বেশি।", a: false, why: "বিষয়, গঠন আর শুদ্ধ ভাষাই আসল। লম্বা হলে ভুলও বাড়ে।" },
-    { kind: "tf", q: "People শব্দটি নিজেই বহুবচন।", a: true, why: "people are, peoples নয়।" },
+    turn("Peoples are fond of tea.", "ভুলটি ঠিক করে লেখো", "People are fond of tea", "people নিজেই বহুবচন।"),
+    fill("The more we read, ___ better we write.", "the", "the more … the better।"),
     { kind: "multi", q: "কোন দুটি কাজ মান সবচেয়ে বাড়ায়?", options: ["নির্দিষ্ট উদাহরণ", "শিরোনাম তিনবার লেখা", "অনুচ্ছেদের মধ্যে সেতু", "প্রতি বাক্যে very"], a: [0, 2], why: "প্রমাণ আর সেতু।" },
     fill("Both honesty and courage ___ needed. (be শব্দটির present)", "are", "both … and … বহুবচন।"),
     fill("Everyone in the village ___ the story. (know শব্দটির present)", "knows", "everyone একবচন।"),

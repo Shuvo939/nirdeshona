@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 0, foundation, lessons 6–9: sentence patterns, the map of tenses, phrase and clause, three kinds of sentences. All sentences are our own. */
 export const fivePatterns: Lesson = {
@@ -37,7 +37,7 @@ export const fivePatterns: Lesson = {
     { kind: "match", q: "বাক্যের সাথে ছাঁচ মেলাও।", pairs: [["Birds sing.", "S + V"], ["We grow rice.", "S + V + object"], ["He seems tired.", "S + V + complement"], ["She taught us English.", "S + V + কাকে + কী"]], why: "verb-এর পরে কী আছে, সেটি দেখো।" },
     { kind: "order", q: "\"সে আমাকে টাকা ধার দিল\" ইংরেজিতে সাজাও।", items: ["He", "lent", "me", "some money."], why: "আগে কাকে, পরে কী।" },
     { kind: "tf", q: "\"The accident happened\" বাক্যের passive হয়।", a: false, why: "object নেই, তাই passive হয় না।" },
-    { kind: "tf", q: "\"She is a singer\" বাক্যে a singer object।", a: false, why: "she নিজেই singer, তাই complement।" },
+    fill("“She is a singer.” এখানে a singer object নয়, এটি ___। (ইংরেজি নাম)", "complement|a complement|subject complement", "she নিজেই singer, তাই complement।"),
     { kind: "multi", q: "কোন বাক্যগুলোতে object আছে?", options: ["He reads newspapers.", "The dog died.", "Mother cooked dinner.", "The water is cold."], a: [0, 2], why: "কী পড়ে, কী রাঁধল: দুটির উত্তর আছে।" },
     { q: "\"The teacher asked him a question.\" এখানে him কী?", options: ["কাকে, একটি object", "subject", "complement", "preposition"], a: 0, why: "কাকে জিজ্ঞেস করলেন? him।" },
   ],
@@ -76,8 +76,8 @@ export const tenseMap: Lesson = {
     fill("They ___ to Cox's Bazar next week. (go)", "will go|are going|are going to go", "next week: will go। আগে ঠিক করা থাকলে are going-ও চলে।"),
     fill("When I entered, my father was ___ a newspaper. (read)", "reading", "was + চলতে থাকা কাজ: V-ing।"),
     { kind: "match", q: "গঠনের সাথে নাম মেলাও।", pairs: [["is eating", "present continuous"], ["has eaten", "present perfect"], ["ate", "simple past"], ["will eat", "simple future"]], why: "be + ing, have + V3, V2, will + base।" },
-    { kind: "tf", q: "\"I have met him last year\" শুদ্ধ।", a: false, why: "last year শেষ হয়ে যাওয়া সময়: I met him last year।" },
-    { q: "\"Rafi often ___ late.\"", options: ["is coming", "comes", "has came", "come"], a: 1, why: "often অভ্যাস, Rafi একজন: comes।" },
+    turn("I have met him last year.", "শুদ্ধ করে লেখো", "I met him last year.", "last year শেষ হয়ে যাওয়া সময়: met।"),
+    fill("Rafi often ___ late. (come)", "comes", "often অভ্যাস, Rafi একজন: comes।"),
     { q: "\"has been working\" কী বোঝায়?", options: ["কাজটি শেষ", "আগে শুরু, এখনো চলছে", "কাল শুরু হবে", "রোজ করে"], a: 1, why: "have been + V-ing: কিছুক্ষণ ধরে চলছে।" },
     { kind: "multi", q: "কোনগুলো simple past-এর সংকেত?", options: ["ago", "now", "yesterday", "every day", "last Friday"], a: [0, 2, 4], why: "তিনটিই শেষ হয়ে যাওয়া সময়।" },
     { kind: "order", q: "\"সে ভাত খাচ্ছে\" ইংরেজিতে সাজাও।", items: ["She", "is", "eating", "rice."], why: "subject + is + V-ing + object।" },
@@ -111,10 +111,10 @@ export const phraseClause: Lesson = {
     { q: "\"beside the old temple\" কী?", options: ["phrase", "main clause", "subordinate clause", "বাক্য"], a: 0, why: "subject আর verb নেই।" },
     { q: "\"if you call me\" কী?", options: ["phrase", "main clause", "subordinate clause", "বাক্য"], a: 2, why: "subject you, verb call আছে, কিন্তু একা দাঁড়ায় না।" },
     { q: "\"The girl who is singing is my sister.\" who is singing কোন clause?", options: ["noun clause", "adjective clause", "adverb clause", "main clause"], a: 1, why: "কোন মেয়ে, সেই পরিচয়।" },
-    { q: "\"We left before the storm came.\" main clause কোনটি?", options: ["We left", "before the storm", "the storm came", "came"], a: 0, why: "একা দাঁড়ায়: We left।" },
+    fill("“We left before the storm came.” এর main clause হলো ___।", "We left", "একা দাঁড়ায়: We left।", "দুই শব্দ"),
     { kind: "multi", q: "phrase-গুলো বেছে নাও।", options: ["at the end of the day", "he went away", "a cup of tea", "when I was young", "to help others"], a: [0, 2, 4], why: "বাকি দুটিতে subject আর verb আছে।" },
     { kind: "multi", q: "clause-গুলো বেছে নাও।", options: ["the birds flew", "with great joy", "since he left", "a broken chair"], a: [0, 2], why: "the birds flew আর he left: subject + verb আছে।" },
-    { kind: "tf", q: "Subordinate clause একা লিখে full stop দেওয়া যায়।", a: false, why: "একা দাঁড়ায় না, main clause লাগে।" },
+    fill("একা দাঁড়াতে পারে না, এমন clause-এর নাম ___ clause।", "subordinate|dependent", "একা দাঁড়ায় না, main clause লাগে।", "ইংরেজিতে"),
     { kind: "tf", q: "একটি বাক্যে তিনটি clause থাকতে পারে।", a: true, why: "একটি main, আর তার সাথে একাধিক subordinate চলে।" },
     { kind: "match", q: "clause-এর কাজ মেলাও।", pairs: [["I believe that he will come.", "noun clause"], ["This is the pen that I lost.", "adjective clause"], ["If it rains, we won't go.", "adverb clause"]], why: "কী বিশ্বাস করি, কোন কলম, কোন শর্তে।" },
     fill("I was late ___ the road was blocked. (কারণ বোঝাতে)", "because|as|since", "দুই clause জোড়া, পরেরটি কারণ: because।"),
@@ -150,8 +150,8 @@ export const threeKinds: Lesson = {
     { q: "\"I know the man who came.\" কোন ধরনের বাক্য?", options: ["simple", "complex", "compound", "কোনোটি নয়"], a: 1, why: "who came একটি subordinate clause।" },
     { q: "\"She opened the door and went in.\" কোন ধরনের বাক্য?", options: ["simple", "complex", "compound", "কোনোটি নয়"], a: 2, why: "and দিয়ে দুটি সমান কাজ জোড়া।" },
     { q: "\"Seeing the snake, the boy ran away.\" কোন ধরনের বাক্য?", options: ["simple", "complex", "compound", "কোনোটি নয়"], a: 0, why: "Seeing the snake phrase, clause একটিই।" },
-    { q: "\"Run fast or you will miss the bus.\" এর complex রূপ কোনটি?", options: ["Without running fast, you will miss the bus.", "If you do not run fast, you will miss the bus.", "Run fast and miss the bus.", "Running fast, you miss the bus."], a: 1, why: "If দিয়ে subordinate clause।" },
-    { q: "\"As it was dark, we lit a lamp.\" এর simple রূপ কোনটি?", options: ["It was dark and we lit a lamp.", "Because it was dark, we lit a lamp.", "Because of the darkness, we lit a lamp.", "It was so dark that we lit a lamp."], a: 2, why: "because of + noun: clause একটিই থাকে।" },
+    turn("Run fast or you will miss the bus.", "If দিয়ে complex করো", "If you [do not/don't] run fast, you will miss the bus.", "If দিয়ে subordinate clause।"),
+    fill("“As it was dark, we lit a lamp.” simple করলে: Because of the ___, we lit a lamp.", "darkness|dark", "because of + noun: clause একটিই থাকে।"),
     fill("He is old, ___ he works all day. (compound করো)", "but|yet", "উল্টো অর্থ, দুই সমান clause: but।"),
     fill("___ he is old, he works all day. (complex করো)", "Though|Although|Even though", "উল্টো অর্থের subordinate clause: Though।"),
     fill("In spite of ___ old, he works all day. (be)", "being", "of-এর পরে V-ing: being, তাতে বাক্যটি simple।"),
