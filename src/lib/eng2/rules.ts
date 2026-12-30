@@ -173,5 +173,22 @@ export const SYNONYM_RULES = {
   noun: { name: "Noun", why: "noun-এর বদলে noun।", lesson: "nouns-in-pairs" },
 } as const satisfies Record<string, Rule>;
 
+/** Punctuation (question 12), by the kind of place (lib/course-kit/marks-text.ts). */
+export const MARKS_RULES = {
+  start: { name: "বাক্যের শুরু", why: "প্রতিটি বাক্য শুরু হয় বড় হাতের অক্ষরে।", lesson: "capital-letters" },
+  name: { name: "নাম আর I", why: "মানুষ, জায়গা, দিন, মাসের নাম আর একা দাঁড়ানো I সব সময় বড় হাতের।", lesson: "capital-letters" },
+  end: { name: "Full stop", why: "কথা শেষ, তাই full stop। পরের বাক্য বড় হাতের অক্ষরে।", lesson: "stop-question-wow" },
+  ask: { name: "Question mark", why: "সরাসরি প্রশ্ন, তাই full stop নয়, question mark।", lesson: "stop-question-wow" },
+  wow: { name: "Exclamation mark", why: "হঠাৎ আনন্দ, বিস্ময় বা চিৎকার।", lesson: "stop-question-wow" },
+  list: { name: "তালিকার কমা", why: "একই জাতের তিন বা তার বেশি জিনিস পরপর এলে মাঝে কমা।", lesson: "commas-in-a-sentence" },
+  part: { name: "বাক্যের অংশ আলাদা করার কমা", why: "শুরুর clause বা বাড়তি অংশ মূল বাক্য থেকে আলাদা হয় কমায়।", lesson: "commas-in-a-sentence" },
+  call: { name: "ডাকার কমা", why: "কাউকে ডাকলে নাম বা sir-এর পাশে কমা, মাঝে থাকলে দুই পাশে।", lesson: "commas-in-talk" },
+  yes: { name: "Yes, No, Oh-এর পরে কমা", why: "Yes, No, Oh, Well, All right-এর পরে একটু থামা, তাই কমা।", lesson: "commas-in-talk" },
+  apos: { name: "Apostrophe", why: "অক্ষর বাদ গেলে (don’t) বা মালিক বোঝালে (Rahim’s)।", lesson: "apostrophe" },
+  open: { name: "উদ্ধৃতি শুরু", why: "মুখের কথা যেখানে শুরু, সেখানে “ আর বড় হাতের অক্ষর। একই বাক্য ভেঙে আবার শুরু হলে ছোট হাতের।", lesson: "speech-marks" },
+  tag: { name: "said-এর আগে বা পরে কমা", why: "মুখের কথা আর he said আলাদা হয় কমায়।", lesson: "speech-marks" },
+  close: { name: "উদ্ধৃতি শেষ", why: "কথার শেষের চিহ্ন আগে, তারপর ”।", lesson: "speech-marks" },
+} as const satisfies Record<string, Rule>;
+
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES, synonyms: SYNONYM_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, punctuation: MARKS_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES, synonyms: SYNONYM_RULES };

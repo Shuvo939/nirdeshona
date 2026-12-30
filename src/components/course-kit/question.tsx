@@ -75,7 +75,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
               <textarea
                 rows={2}
                 lang="en"
-                value={answer?.kind === "fill" ? answer.text : ""}
+                value={answer?.kind === "fill" ? answer.text : (q.marks ?? "")}
                 disabled={done}
                 onChange={(e) => setAnswer({ kind: "fill", text: e.target.value.replace(/\n/g, " ") })}
                 onKeyDown={(e) => {
@@ -131,7 +131,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
           <p className={cn("flex items-center gap-1.5 font-bold", result ? "text-success" : "text-danger")}>
             {result ? <CircleCheck className={cn("size-5", POP)} /> : <CircleX className={cn("size-5", POP)} />} {result ? Q.right : Q.notQuite}
           </p>
-          {!result && whole && answer?.kind === "fill" && q.kind === "fill" ? <SentenceDiff given={answer.text} answers={q.accept} yours={Q.yours} right={Q.answerIs} /> : !result && (
+          {!result && whole && !q.marks && answer?.kind === "fill" && q.kind === "fill" ? <SentenceDiff given={answer.text} answers={q.accept} yours={Q.yours} right={Q.answerIs} /> : !result && (
             <p className="mt-1">
               <b>{Q.answerIs}:</b> <span className="whitespace-pre-line"><M>{rightAnswerText(q)}</M></span>
             </p>

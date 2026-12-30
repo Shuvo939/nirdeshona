@@ -1,4 +1,5 @@
 import { expand, finish } from "@/lib/course-kit/sentence";
+import { stripMarks } from "@/lib/course-kit/marks-text";
 import type { FillQ } from "@/lib/ict/questions";
 
 import { wordOf } from "../vocab";
@@ -24,6 +25,12 @@ export function fill(q: string, right: string, why: string, hint?: string): Fill
 /** A sentence to write anew: `right` lists every right sentence, "He [cannot/can not/] go|…" (course-kit/sentence.ts). */
 export function turn(given: string, ask: string, right: string, why: string, hint?: string): FillQ {
   return { kind: "fill", sentence: true, q: `${given} **(${ask})** ___`, accept: right.split("|").flatMap(expand).map((x) => finish(x, given, ask)), why, ...(hint ? { hint } : {}) };
+}
+
+/** A sentence to be given its marks: `right` as in the sets, "Don't go,^ Mina."; other right ways after |. The learner starts from the bare words. */
+export function marks(right: string, why: string, ask = "চিহ্ন আর বড় হাতের অক্ষর বসাও।", hint?: string): FillQ {
+  const all = right.split("|");
+  return { kind: "fill", sentence: true, marks: stripMarks(all[0]), q: `${ask} **${stripMarks(all[0])}** ___`, accept: all, why, ...(hint ? { hint } : {}) };
 }
 
 /** "Write a synonym (antonym) of this word", marked by the course's store of words (../vocab.ts); the first letter is the hint. */

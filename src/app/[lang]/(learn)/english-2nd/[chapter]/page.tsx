@@ -26,5 +26,5 @@ export default async function EnglishUnit({ params }: PageProps<"/[lang]/english
   const c = unitBySlug(course, chapter);
   if (!isLocale(lang) || !c?.lessons.length) notFound();
   const item = itemOfUnit(course.sets, c.n);
-  return <KitUnit course={course} unit={c} lang={lang} tests={item ? <SetList rows={item.rows} base={href(lang, course.kit.path)} locale={lang} each={item.each} /> : undefined} />;
+  return <KitUnit course={course} unit={c} lang={lang} tests={item ? <SetList rows={item.rows} base={href(lang, course.kit.path)} locale={lang} item={item} /> : undefined} />;
 }

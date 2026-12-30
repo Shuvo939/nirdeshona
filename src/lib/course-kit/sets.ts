@@ -25,9 +25,14 @@ export type SetItem = {
   hunt?: true;
   /** Marked words of the passage: a synonym or antonym for each, written under it. */
   words?: true;
+  /** A passage without marks and capitals, to be written out with them (./marks-text.ts). */
+  marks?: true;
   /** Sentences to put in order (./order-set.ts). */
   order?: true;
 };
+/** What so many right answers are worth. A passage of marks has as many places as it has: its share of the question's marks, in halves. */
+export const setScore = (item: Pick<SetItem, "each" | "marks">, right: number, total: number) =>
+  item.marks ? { score: total ? (Math.round((right / total) * item.each * 2) / 2) : 0, marks: item.each } : { score: right * item.each, marks: total * item.each };
 /** A set in a list: no passage, no answers. `key` is where the learner's result is kept; `n` its place in its item, from 1 (the first few are free: courses.free_sets). */
 export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number };
 /** What the browser gets of a set: the text around the gaps and the cues, never the answers. */

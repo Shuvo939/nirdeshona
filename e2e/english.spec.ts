@@ -302,3 +302,29 @@ test("synonyms: a word of the list is right, its opposite wrong, an unknown one 
   await page.goto("/bn/english-2nd/lab/vocab");
   await expect(page.getByText("Synonym").first()).toBeVisible({ timeout: 45_000 });
 });
+
+test("punctuation: touched and typed marks are one answer, each place is told; the lab says what the words now mean", async ({ page }) => {
+  await page.goto("/bn/english-2nd/tests/punctuation-01");
+  const at = page.getByRole("button", { name: "why", exact: true });
+  await expect(async () => {
+    await at.click({ timeout: 1000 });
+    await page.getByRole("button", { name: "উদ্ধৃতি শুরু" }).click();
+    await page.getByRole("button", { name: "বড় হাতের অক্ষর" }).click();
+    await expect(page.getByRole("button", { name: "“Why", exact: true })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await page.getByRole("button", { name: "লিখে বসাও" }).click();
+  const text = page.getByLabel("অনুচ্ছেদ");
+  await expect(text).toHaveValue(/^"Why are you late rahim asked/);
+  await text.fill('"Why are you late, Rahim?" asked the teacher. "I missed the bus, sir," replied rahim. "Did you walk to college?" "Yes, sir, I walked all the way." "Sit down, and open your book," said the teacher.');
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
+  await expect(page.getByText("৫/৫", { exact: true })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("নাম আর I").first()).toBeVisible();
+  await expect(page.getByText("এগুলো লাগত না:")).toBeVisible();
+
+  await page.goto("/bn/english-2nd/lab/marks");
+  await expect(async () => {
+    await page.getByRole("button", { name: "লিখে বসাও" }).click({ timeout: 1000 });
+    await page.getByLabel("অনুচ্ছেদ").fill("Let's eat, Grandma.");
+    await expect(page.getByText("দাদিকে ডেকে বলা হচ্ছে, চলো খাই।")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+});

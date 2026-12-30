@@ -7,7 +7,13 @@ import { PHRASE_SETS } from "./content/phrase-sets";
 import { PREP_SETS } from "./content/preposition-sets";
 import { boxOf, phraseHalves } from "./phrases";
 import { findPrep, PREPS, timePrep } from "./prepositions";
-import { ARTICLE_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, CONNECTOR_RULES, SYNONYM_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
+import { ARTICLE_RULES, MARKS_RULES, CHANGE_RULES, NARRATION_RULES, PHRASE_RULES, PREP_RULES, CONNECTOR_RULES, SYNONYM_RULES, MODIFIER_RULES, PRONOUN_RULES, RULES, VERB_RULES } from "./rules";
+import { cleanMarks, packText, sameMarks, stripMarks } from "@/lib/course-kit/marks-text";
+
+import { MARKS_SETS } from "./content/marks-sets";
+import { markOf } from "./marking";
+import { MARKS_TEXTS } from "./readings";
+import { paperOf, SET_ITEMS } from "./source";
 import { markHunt, markSet, normEnglish, openSet, parseSet, passageOf, splitCue } from "./set-text";
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
 import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
@@ -514,8 +520,38 @@ describe("synonyms and antonyms", () => {
   });
 });
 
-const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers", 10: "connectors", 11: "synonyms" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9, 11: 9 };
+describe("punctuation", () => {
+  it("25 passages: the page gets bare words only, the right text has every mark, every kind of place comes often", () => {
+    expect(MARKS_SETS).toHaveLength(25);
+    const item = SET_ITEMS.find((x) => x.id === "punctuation")!;
+    const seen = new Map<string, number>();
+    for (const s of MARKS_SETS) {
+      const { open } = paperOf(item, s);
+      expect(open.pieces[0], s.id).toMatch(/^[a-z ]+$/);
+      expect(JSON.stringify({ pieces: open.pieces, cues: open.cues })).not.toMatch(/[A-Z,.?!^]{2}|’/);
+      const full = markOf(item, s, packText(cleanMarks(s.text)));
+      expect(full.gaps.filter((g) => !g.right), s.id).toEqual([]);
+      expect(full.strays, s.id).toEqual([]);
+      expect(full).toMatchObject({ score: 5, marks: 5, lost: 0 });
+      expect(full.total, s.id).toBeGreaterThanOrEqual(20);
+      expect(markOf(item, s, [open.pieces[0]])).toMatchObject({ right: 0, score: 0 });
+      // Speech marks come in pairs, and nothing stands between a mark's end and the closing one.
+      expect((s.text.match(/"/g) ?? []).length % 2, s.id).toBe(0);
+      expect(s.text, s.id).not.toMatch(/[a-z]" /);
+      for (const g of full.gaps) seen.set(g.rule, (seen.get(g.rule) ?? 0) + 1);
+    }
+    for (const k of Object.keys(MARKS_RULES)) expect(seen.get(k) ?? 0, k).toBeGreaterThanOrEqual(k === "start" || k === "part" ? 1 : 8);
+  });
+  it("the lab's sentences: one set of words for each, two readings that differ", () => {
+    for (const x of MARKS_TEXTS) {
+      expect(new Set(x.readings.map((r) => stripMarks(r.text))).size, x.id).toBe(1);
+      for (const [i, r] of x.readings.entries()) expect(x.readings.findIndex((y) => sameMarks(y.text, cleanMarks(r.text))), x.id).toBe(i);
+    }
+  });
+});
+
+const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers", 10: "connectors", 11: "synonyms", 12: "punctuation" };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9, 11: 9, 12: 9 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

@@ -18,8 +18,8 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 
 | Phase | What | Done when | State |
 |---|---|---|---|
-| 0 | Base | list of the 8 books, mark distribution with sources and dates, lesson lists of both batches, what did not match; kit course `eng1` as a draft at `/english-1st` with "parts" (book, exam questions) that change nothing in ICT and 2nd Paper; the 6 reading packs follow the checked marks; comparison with 4 or 5 big courses; all gate and security tests pass | not started |
-| Samples | the book's Lifestyle unit; module 6 Rearranging with its lab and 20 sets | live as a draft, each set solved a second time, 30 questions solved anew, compared with the books; then stop for the yes | not started |
+| 0 | Base | list of the 8 books, mark distribution with sources and dates, lesson lists of both batches, what did not match; kit course `eng1` as a draft at `/english-1st` with "parts" (book, exam questions) that change nothing in ICT and 2nd Paper; the 6 reading packs follow the checked marks; comparison with 4 or 5 big courses; all gate and security tests pass | done, live as a draft (#517, 30 Dec 2026); 6 reading packs and the comparison with big courses still open |
+| Samples | the book's Lifestyle unit; module 6 Rearranging with its lab and 20 sets | live as a draft, each set solved a second time, 30 questions solved anew, compared with the books; then stop for the yes | live as a draft (#517); sets solved by the maker only |
 | 1 | Part A, the book | every unit and Reading for Pleasure, about 50 lessons, in the pattern below; each unit compared with the books | waits for the yes |
 | 2 | Part B, exam questions | 13 modules, about 45 lessons, 12 or more exercises and 2 pictures each | waits for the yes |
 | 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | waits for the yes |

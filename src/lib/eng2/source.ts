@@ -1,4 +1,5 @@
 import type { Chapter } from "@/lib/ict/types";
+import { stripMarks } from "@/lib/course-kit/marks-text";
 import type { SetItem, SetPaper } from "@/lib/course-kit/sets";
 
 import { MODULES } from "./content";
@@ -6,6 +7,7 @@ import { ARTICLE_SETS } from "./content/article-sets";
 import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
 import { CONNECTOR_SETS } from "./content/connector-sets";
+import { MARKS_SETS } from "./content/marks-sets";
 import { MODIFIER_SETS } from "./content/modifier-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PHRASE_SETS } from "./content/phrase-sets";
@@ -35,6 +37,7 @@ export const SET_ITEMS: Item[] = [
   { id: "modifiers", module: 9, name: "Modifiers", each: 0.5, open: true, sets: MODIFIER_SETS },
   { id: "connectors", module: 10, name: "Connectors", each: 0.5, sets: CONNECTOR_SETS },
   { id: "synonyms", module: 11, name: "Synonyms and antonyms", each: 0.5, words: true, sets: SYNONYM_SETS },
+  { id: "punctuation", module: 12, name: "Punctuation", each: 5, marks: true, sets: MARKS_SETS },
 ];
 
 /** The address of a set, and where a learner's result of it is kept (kit_progress.lesson). */
@@ -42,4 +45,4 @@ export const setSlug = (item: SetItem, s: { id: string }) => `${item.id}-${s.id}
 export const setKey = (item: SetItem, s: { id: string }) => `set${item.module}/${setSlug(item, s)}`;
 
 /** A set as it is printed: its passage without the answers. */
-export const paperOf = (item: SetItem, s: SetSource): SetPaper => ({ open: openSet(s, item.each, item.hunt), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });
+export const paperOf = (item: SetItem, s: SetSource): SetPaper => (item.marks ? { open: { id: s.id, title: s.title, level: s.level, marks: item.each, pieces: [stripMarks(s.text)], cues: [] }, box: null } : { open: openSet(s, item.each, item.hunt), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });
