@@ -133,7 +133,7 @@ test("a passport sheet is a PDF at true size; the photo goes on to the CV", asyn
   expect(box.sort((a, b) => a - b)).toEqual([289, 431]);
 
   await page.getByRole("button", { name: "সিভিতে বসান" }).click();
-  await expect(page).toHaveURL(/\/tools\/cv\/make$/);
+  await expect(page).toHaveURL(/\/tools\/cv$/);
   await expect(page.locator('[data-task] img[src^="data:image/jpeg"]').first()).toBeAttached({ timeout: 20_000 });
 });
 
