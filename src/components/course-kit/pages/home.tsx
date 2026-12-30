@@ -87,7 +87,7 @@ export function KitHome({ course, lang }: { course: KitContent; lang: Locale }) 
             [
               [`${base}/lab`, FlaskConical, L.labs, L.labsText],
               [`${base}/${course.maker.path}`, Maker, L.playground, L.playgroundText],
-              [`${base}/challenges`, Trophy, `${L.challenges} · ${formatNumber(course.challenges, lang)}`, L.challengesText],
+              [`${base}/challenges`, Trophy, `${L.challenges} · ${formatNumber(course.challenges.length, lang)}`, L.challengesText],
               [`${base}/tests`, ClipboardCheck, L.testsPage.title, L.testsPage.modelText],
             ] as const
           ).map(([to, I, title, text]) => (

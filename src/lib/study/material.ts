@@ -3,9 +3,9 @@ import "server-only";
 import { getArticle } from "@/lib/content/queries";
 import { myNotes } from "@/lib/courses";
 import { plainText } from "@/lib/docs/plain-text";
-import { findLesson, lessonByOldSlug, lessonKey } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { findIn, lessonKeyIn, movedIn } from "@/lib/course-kit/content";
 import { kitMay } from "@/lib/course-kit/access";
-import { ICT } from "@/lib/ict/kit";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -31,9 +31,11 @@ export async function siteText(link: string, userId: string): Promise<Material |
     return a && { title: a.article.title, text: plainText(a.article.body).slice(0, MATERIAL_MAX) };
   }
   if (path[1] === "ict" && path.length === 4) {
-    const f = findLesson(path[2], path[3]) ?? lessonByOldSlug(path[2], path[3]);
-    if (!f || (await kitMay(ICT, userId, { lesson: lessonKey(f.chapter, f.lesson) })) !== "open") return null;
-    return { title: f.lesson.title, text: lessonText(f.lesson.blocks).slice(0, MATERIAL_MAX) };
+    const ict = await kitContent("ict", true);
+    const f = findIn(ict, path[2], path[3]) ?? movedIn(ict, path[2], path[3]);
+    const key = f && lessonKeyIn(ict.kit, f.chapter, f.lesson);
+    if (!f || !key || (await kitMay(ict, userId, { lesson: key })) !== "open") return null;
+    return { title: f.lesson.title, text: lessonText((await ict.lesson(key)).blocks).slice(0, MATERIAL_MAX) };
   }
   return null;
 }

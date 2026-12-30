@@ -8,7 +8,8 @@ export async function findInKit(c: KitContent, query: string, locale: Locale, li
   if (query.trim().length < 2) return [];
   const entries = await c.entries();
   const names = c.labels(locale).labNames;
-  const labs = c.homeLabs.map((id): CourseEntry => ({ id: `${c.kit.id}-lab-${id}`, kind: "lab", chapter: c.units.find((u) => u.labs.includes(id))?.n ?? c.kit.first, title: names[id], path: `${c.kit.path}/lab/${id}`, lab: id, heads: [], text: { title: flat(`${names[id]} ${id} lab ল্যাব`), heads: "", body: "" } }));
+  const all = c.labs ?? c.homeLabs.map((id) => ({ id, chapter: c.units.find((u) => u.labs.includes(id))?.n ?? c.kit.first }));
+  const labs = all.map(({ id, chapter }): CourseEntry => ({ id: `${c.kit.id}-lab-${id}`, kind: "lab", chapter, title: names[id], path: `${c.kit.path}/lab/${id}`, lab: id, heads: [], text: { title: flat(`${names[id]} ${id} lab ল্যাব`), heads: "", body: "" } }));
   return matchEntries(query, [...entries, ...labs], new Set(c.words))
     .slice(0, limit)
     .map(({ entry, head }) => ({ id: entry.id, kind: entry.kind, chapter: entry.chapter, title: entry.title, head, path: entry.path }));

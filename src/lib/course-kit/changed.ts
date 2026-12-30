@@ -14,7 +14,7 @@ export function lessonPages(kit: Kit, row: string): string[] {
 export function changedPages(kit: Kit, a: Index, b: Index): string[] | "all" {
   // What is in every page or in lists: titles, order, minutes, parts, sets' names. Compared without the files' hashes.
   const names = (x: Index) =>
-    JSON.stringify([outlineOf({ kit, units: x.units }), x.units.map(({ bank: _b, lessons, ...u }) => [u, lessons.map(({ text: _t, q: _q, ...l }) => l)]), x.items.map(({ rows, ...i }) => [i, rows.map(({ paper: _p, answers: _a, ...r }) => r)])]);
+    JSON.stringify([outlineOf({ kit, units: x.units }), x.units.map(({ bank: _b, lessons, ...u }) => [u, lessons.map(({ text: _t, q: _q, past: _p, ...l }) => l)]), x.items.map(({ rows, ...i }) => [i, rows.map(({ paper: _p, answers: _a, ...r }) => r)]), (x.challenges ?? []).map(({ file: _f, ...c }) => c)]);
   if (names(a) !== names(b)) return "all";
   const out = new Set<string>();
   for (const [i, u] of b.units.entries()) {
@@ -22,10 +22,12 @@ export function changedPages(kit: Kit, a: Index, b: Index): string[] | "all" {
     if (u.bank !== a.units[i].bank) out.add(unit);
     for (const [j, l] of u.lessons.entries()) {
       const had = a.units[i].lessons[j];
-      if (l.text !== had.text || l.q !== had.q) out.add(`${unit}/${l.slug}`);
+      if (l.text !== had.text || l.q !== had.q || l.past !== had.past) out.add(`${unit}/${l.slug}`);
       if (l.q !== had.q) out.add(`${unit}/test`);
     }
   }
   for (const [i, item] of b.items.entries()) for (const [j, r] of item.rows.entries()) if (r.paper !== a.items[i].rows[j].paper) out.add(`${kit.path}/tests/${r.slug}`);
+  // The page of a challenge has its tests when challenges are open to all.
+  for (const [i, c] of (b.challenges ?? []).entries()) if (c.file !== a.challenges![i].file) out.add(`${kit.path}/challenges/${c.key}`);
   return [...out];
 }

@@ -33,6 +33,7 @@ vi.mock("./files", async (real) => {
       world.read.push(name);
       const { key, ...rest } = { key: "", ...world.kit?.course };
       void key;
+      if (name.endsWith("tests.v1.json")) return JSON.stringify(TESTS);
       return name.endsWith("facts.v1.json") ? JSON.stringify({ v: 1, ...rest, popup: true, newsAt: null, lessons: Object.fromEntries(world.kit!.lessons.map(({ key: k, ...l }) => [k, l])) }) : files.readFile(name);
     },
   };
@@ -57,6 +58,8 @@ vi.mock("@/lib/db", () => {
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => (world.who === "guest" ? null : { id: "u", name: "U", role: "student", roles: [] }), sessionCheckFailed: async () => false, requireUser: async () => ({ id: "u" }) }));
 vi.mock("@/lib/edge", async (real) => ({ ...(await real<object>()), rateLimited: async () => false }));
 vi.mock("@/lib/ict/bank", () => ({ ictBank: async () => ({ subjectId: "s", chapters: {} }), ictPapers: async () => [] }));
+/** What the question bank has, as in the file the pages read (./tests-file.ts). */
+const TESTS = { v: 1, chapters: { 1: { questions: 50, board: 9 } }, papers: [{ id: "p", slug: "hsc-ict-board-x-2019", title: "P", minutes: 25, questions: 25, group: "board" }] };
 
 const at = (file: string) => import(/* @vite-ignore */ pathToFileURL(file).href);
 let clock = Date.now();
@@ -84,7 +87,8 @@ function addresses(k: KitContent, place: string, own: Record<string, string>[]):
     chapter: writtenUnits(k).map((u) => ({ chapter: u.slug })),
     "chapter,lesson": allLessons(k).map((x) => ({ chapter: x.chapter.slug, lesson: x.lesson.slug })),
     set: slugs(k).map((s) => ({ set: s.slug })),
-    lab: k.homeLabs.map((lab) => ({ lab })),
+    lab: (k.labs?.map((l) => l.id) ?? k.homeLabs).map((lab) => ({ lab })),
+    key: k.challenges.map((c) => ({ key: c.key })),
   };
   const found = all[names.join(",")];
   if (!found?.length) throw new Error(`${k.kit.id}: say here which addresses ${place} has`);
@@ -261,12 +265,12 @@ for (const kit of KIT_LIST)
     it("an address that isn't in the index is not found, without reading any text", async () => {
       set(k, "free");
       const n = writtenUnits(k)[0].slug;
-      for (const [place, q] of [["[chapter]", { chapter: "no-such" }], ["[chapter]/test", { chapter: "no-such" }], ["[chapter]/[lesson]", { chapter: n, lesson: "no-such" }], ["tests/[set]", { set: "verbs-99" }], ["lab/[lab]", { lab: "no-such" }]] as const) {
+      for (const [place, q] of [["[chapter]", { chapter: "no-such" }], ["[chapter]/test", { chapter: "no-such" }], ["[chapter]/[lesson]", { chapter: n, lesson: "no-such" }], ["tests/[set]", { set: "verbs-99" }], ["challenges/[key]", { key: "no-such" }], ["lab/[lab]", { lab: "no-such" }]] as const) {
         const p = pages.find((x) => x.place === place);
         if (!p) continue;
         world.read = [];
         await expect(make(p, { lang: "bn", ...q }), place).rejects.toThrow("not found");
-        expect(world.read.filter((f) => /\/(lesson|checks|set|answers|bank)\//.test(f))).toEqual([]);
+        expect(world.read.filter((f) => /\/(lesson|checks|set|answers|bank|board|challenge)\//.test(f))).toEqual([]);
       }
     });
 

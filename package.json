@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "tsx scripts/courses/build.ts && node scripts/docs/build.mjs && node scripts/photo/build.mjs && node scripts/ict/build.mjs && node scripts/ict/board.mjs",
+    "predev": "tsx scripts/courses/build.ts && node scripts/docs/build.mjs && node scripts/photo/build.mjs && node scripts/ict/build.mjs",
     "dev": "next dev",
-    "prebuild": "tsx scripts/courses/build.ts && node scripts/docs/build.mjs && node scripts/photo/build.mjs && node scripts/ict/build.mjs && node scripts/ict/board.mjs",
+    "prebuild": "tsx scripts/courses/build.ts && node scripts/docs/build.mjs && node scripts/photo/build.mjs && node scripts/ict/build.mjs",
     "build": "next build",
     "docs": "node scripts/docs/build.mjs",
     "start": "next start",
@@ -24,7 +24,7 @@
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "e2e": "playwright test",
-    "ict": "node scripts/ict/build.mjs && node scripts/ict/board.mjs"
+    "ict": "node scripts/ict/build.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",

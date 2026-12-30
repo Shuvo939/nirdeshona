@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { ChevronLeft, ChevronRight, Landmark } from "@/components/icons";
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -18,35 +18,17 @@ const Rich = dynamic(() => import("@/components/content/markdown").then((m) => m
 const RICH = /!\[|\n|```|\|/;
 const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
-/** Real board questions on this lesson, one at a time, each with the papers it came in (a tab of LessonTests). They are a static file, fetched when the tab is opened. */
-export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number; Q: IctLabels["qs"] }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [items, setItems] = useState<BoardQ[] | null>(null);
+/** Real board questions on this lesson, one at a time, each with the papers it came in (a tab of LessonTests). They come with the lesson, for whoever may open it. */
+export function BoardDeck({ lesson, items, Q }: { lesson: string; items: BoardQ[]; Q: IctLabels["qs"] }) {
+  const count = items.length;
   const [at, setAt] = useState(0);
   const [answers, setAnswers] = useState<Record<number, { a: Answer; right: boolean }>>({});
   const { did } = useCourseMe();
   const goOn = useAutoNext(count, setAt);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        void fetch(`/vendor/ict-board/${lesson.replace("/", "-")}.json`)
-          .then((r) => (r.ok ? (r.json() as Promise<BoardQ[]>) : null))
-          .then((v) => v && setItems(v))
-          .catch(() => null);
-      },
-      { rootMargin: "900px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [lesson]);
-  const b = items?.[at];
+  const b = items[at];
   const done = Object.values(answers);
   return (
-    <div ref={box}>
+    <div>
       <div className="mb-3 flex items-center gap-2">
         <Landmark className="size-5 shrink-0" />
         <div className="min-w-0 flex-1">
@@ -56,9 +38,7 @@ export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number;
           {bn(at + 1)}/{bn(count)}
         </span>
       </div>
-      {!b ? (
-        <div className="h-80 animate-pulse rounded-2xl bg-muted/60" aria-hidden />
-      ) : (
+      {b && (
         <>
           <div className="mb-2 flex flex-wrap gap-1.5 px-1">
             {b.from.map((f) => (

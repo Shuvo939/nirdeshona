@@ -209,7 +209,7 @@ export async function rememberAnswer(v: NewAnswer): Promise<string | null> {
 /** A lesson as a source ("ict:ch3/x", "lesson:<id>"), with a mark of its text, by which a change is seen. */
 export const markedRef = (ref: string, text: string) => `${ref}@${textHash(text, "bn").slice(0, 8)}`;
 /** Answers whose source text changed since are checked again; until then only the very same question gets them (the 3-hourly cron). */
-export async function basisUpkeep(ictText: (key: string) => string | null): Promise<number> {
+export async function basisUpkeep(ictText: (key: string) => Promise<string | null>): Promise<number> {
   const again = { checked: 0, checking: "want" as const, updatedAt: new Date() };
   const ai = and(eq(sathiAnswers.source, "ai"), eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt));
   const changed = await db
@@ -231,7 +231,7 @@ export async function basisUpkeep(ictText: (key: string) => string | null): Prom
   const marks = new Map(made.length ? (await db.select({ kind: contentIndex.kind, ref: contentIndex.ref, hash: contentIndex.hash }).from(contentIndex).where(and(inArray(contentIndex.ref, made), eq(contentIndex.access, "all")))).map((c) => [`content:${c.kind}:${c.ref}`, c.hash.slice(0, 8)]) : []);
   for (const { ref } of refs) {
     const bare = ref.split("@")[0]!;
-    const text = bare.startsWith("ict:") ? ictText(bare.slice(4)) : (bare.startsWith("lesson:") ? (bodies.get(bare.slice(7)) ?? null) : null);
+    const text = bare.startsWith("ict:") ? await ictText(bare.slice(4)) : (bare.startsWith("lesson:") ? (bodies.get(bare.slice(7)) ?? null) : null);
     const now = marks.has(bare) ? `${bare}@${marks.get(bare)}` : text === null ? null : markedRef(bare, text);
     if (now === ref) continue;
     const rows = await db

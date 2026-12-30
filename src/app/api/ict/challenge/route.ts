@@ -1,5 +1,5 @@
 import { courseApi } from "@/lib/course-kit/api";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -18,7 +18,7 @@ export const POST = courseApi<unknown>("challenge POST", async (req, _ctx, gate)
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   if (await rateLimited("strict", `ict-challenge:${user.id}`)) return tooMany();
-  const closed = await gate.ask(ICT, user.id, { tool: "challenges" });
+  const closed = await gate.ask(await kitContent("ict", true), user.id, { tool: "challenges" });
   if (closed) return closed;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);

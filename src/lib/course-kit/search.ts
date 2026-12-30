@@ -1,11 +1,11 @@
 import { searchWords, stemOf } from "@/lib/search/variants";
-import type { Block, Chapter, LabId } from "@/lib/ict/types";
+import type { Block, Challenge, Chapter, LabId } from "@/lib/ict/types";
 
 import type { Kit } from "./kit";
 
 /*
  * A course's lessons as searchable text: titles, the terms and headings inside, and the running text.
- * Made with the course's files (scripts/courses/build.ts); HSC ICT still makes its own on the first search.
+ * Made with the course's files (scripts/courses/build.ts).
  */
 export type CourseEntry = {
   id: string;
@@ -57,6 +57,10 @@ export function lessonEntries({ id: kit, path, unit }: Kit, units: Chapter[]): C
     }
   return out;
 }
+
+/** Challenges by their names and tasks. */
+export const challengeEntries = ({ id, path }: Kit, all: Challenge[]): CourseEntry[] =>
+  all.map((x) => ({ id: `${id}-ch-${x.key}`, kind: "challenge", chapter: x.chapter, title: x.title, path: `${path}/challenges/${x.key}`, heads: [], text: { title: flat(`${x.title} ${x.lang}`), heads: " ", body: flat(x.md) } }));
 
 /** Short Latin words must be whole words ("or" is not "for"); longer ones match from a word's start; Bangla anywhere, with its ending off. */
 function has(text: string, w: string): boolean {

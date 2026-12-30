@@ -14,7 +14,7 @@ import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ictBank } from "@/lib/ict/bank";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
-import { CHAPTERS } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
 import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -28,9 +28,10 @@ export default async function IctTestAttempt({ params, searchParams }: PageProps
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(attemptId)) notFound();
   // A chapter's test (`?chapter=2`) goes back to that chapter's check and on to the next chapter.
   const { chapter } = await searchParams;
-  const at = CHAPTERS.findIndex((c) => String(c.n) === chapter);
-  const from = at < 0 ? null : CHAPTERS[at];
-  const after = from ? CHAPTERS[at + 1] : null;
+  const { units } = await kitContent("ict", true);
+  const at = units.findIndex((c) => String(c.n) === chapter);
+  const from = at < 0 ? null : units[at];
+  const after = from ? units[at + 1] : null;
   const tests = href(lang, "/ict/tests");
   const back = from ? href(lang, `/ict/${from.slug}/${CHECK_SLUG}`) : tests;
   const user = await requireUser(lang, `${tests}/${attemptId}${from ? `?chapter=${from.n}` : ""}`);

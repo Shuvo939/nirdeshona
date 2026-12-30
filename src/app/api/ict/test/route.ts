@@ -1,5 +1,5 @@
 import { courseApi } from "@/lib/course-kit/api";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -25,7 +25,7 @@ export const POST = courseApi<unknown>("test POST", async (req, _ctx, gate) => {
   if (await rateLimited("strict", `ict-test:${user.id}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
-  const closed = await gate.ask(ICT, user.id, { tool: "tests" });
+  const closed = await gate.ask(await kitContent("ict", true), user.id, { tool: "tests" });
   if (closed) return closed;
   if ("paper" in p.data) {
     const { paper } = p.data;

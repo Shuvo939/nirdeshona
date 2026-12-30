@@ -1,5 +1,5 @@
 import { courseApi } from "@/lib/course-kit/api";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 import { askOf } from "@/lib/course-kit/access";
 import { z } from "zod";
 
@@ -37,7 +37,7 @@ export const POST = courseApi<unknown>("progress POST", async (req, _ctx, gate) 
     await bumpActivity(user.id, p.data.activity);
     return json({ ok: true });
   }
-  const closed = await gate.ask(ICT, user.id, askOf(p.data.lesson));
+  const closed = await gate.ask(await kitContent("ict", true), user.id, askOf(p.data.lesson));
   if (closed) return closed;
   if ("part" in p.data) return (await recordPart(user.id, p.data.lesson, p.data.part)) ? json({ ok: true }) : json({ error: "not_found" }, 404);
   const r = await recordLesson(user.id, p.data.lesson, p.data);

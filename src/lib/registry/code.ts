@@ -8,7 +8,7 @@ import { KB } from "@/lib/help/kb";
 import type { Locale } from "@/lib/i18n/config";
 import { ictBn, ictEn } from "@/lib/i18n/ict";
 import { studioText } from "@/lib/i18n/studios";
-import { CHALLENGES } from "@/lib/ict/challenges";
+import { kitContent } from "@/lib/course-kit/all";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { CHAPTER_SLUGS } from "@/lib/ict/lesson-path";
 import { letterPath, LETTERS } from "@/lib/tools/letters";
@@ -56,7 +56,7 @@ const ictLab: Connector = {
 };
 const ictChallenge: Connector = {
   kind: "ict-challenge", label: "ICT challenges", tables: [], who: "Everybody: the task, never its solution",
-  read: async (refs) => wanted(CHALLENGES.map((c) => ({ ref: c.key, locale: "bn" as const, alone: true, access: "all" as const, title: c.title, sub: ictBn.challenges, body: c.md, path: `/ict/challenges/${c.key}`, level: "hsc", subject: "ict", chapter: CHAPTER_SLUGS[c.chapter - 1] })), refs),
+  read: async (refs) => wanted((await kitContent("ict", true)).challenges.map((c) => ({ ref: c.key, locale: "bn" as const, alone: true, access: "all" as const, title: c.title, sub: ictBn.challenges, body: c.md, path: `/ict/challenges/${c.key}`, level: "hsc", subject: "ict", chapter: CHAPTER_SLUGS[c.chapter - 1] })), refs),
 };
 
 /** Short exact answers about the site (lib/help/kb.ts) and the questions of the FAQ page. */

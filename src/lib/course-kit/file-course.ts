@@ -79,11 +79,13 @@ function courseOf(def: KitDef, mark: Marker | null, index: Index): KitContent {
   // Hashes stay here: a page or an API never sends them.
   const files = new Map<string, Index["units"][number]["lessons"][number]>(index.units.flatMap((u) => u.lessons.map((l) => [lessonKeyIn(def.kit, u, l), l] as const)));
   const banks = new Map(index.units.map((u) => [u.n, u.bank]));
+  const tasks = new Map((index.challenges ?? []).map((c) => [c.key, c.file]));
   const sets = new Map(index.items.flatMap((i) => i.rows.map((r) => [r.slug, r] as const)));
   let searched: Promise<Files["search"]> | null = null;
   const course: KitContent = {
     ...def,
-    units: index.units.map(({ bank: _b, lessons, ...u }) => ({ ...u, lessons: lessons.map(({ text: _t, q: _q, ...l }) => l) })),
+    units: index.units.map(({ bank: _b, lessons, ...u }) => ({ ...u, lessons: lessons.map(({ text: _t, q: _q, past: _p, ...l }) => l) })),
+    challenges: (index.challenges ?? []).map(({ file: _f, ...c }) => c),
     lesson: async (key) => {
       const f = files.get(key);
       if (!f) throw gone(`lesson ${key}`);
@@ -93,6 +95,16 @@ function courseOf(def: KitDef, mark: Marker | null, index: Index): KitContent {
       const f = files.get(key);
       if (!f) throw gone(`lesson ${key}`);
       return open(id, "checks", key, f.q);
+    },
+    board: async (key) => {
+      const f = files.get(key);
+      if (!f) throw gone(`lesson ${key}`);
+      return f.past ? open(id, "board", key, f.past) : [];
+    },
+    challenge: async (key) => {
+      const h = tasks.get(key);
+      if (!h) throw gone(`challenge ${key}`);
+      return open(id, "challenge", key, h);
     },
     bank: async (n) => {
       const h = banks.get(n);

@@ -34,8 +34,8 @@ export async function build(dir = DIR) {
     out.push({ kit, index, files });
     console.log(`✓ ${kit}: ${files.size} files, ${(size / 1e6).toFixed(2)} MB, index ${(Buffer.byteLength(readFileSync(join(dir, `${kit}/index/all.${index}.json`))) / 1000).toFixed(0)} KB (${index})`);
   }
-  // Who may open what comes from this machine's database again.
-  if (existsSync(dir)) for (const kit of readdirSync(dir)) rmSync(join(dir, kit, "facts.v1.json"), { force: true });
+  // Who may open what, and what the question bank has, comes from this machine's database again.
+  if (existsSync(dir)) for (const kit of readdirSync(dir)) for (const f of ["facts.v1.json", "tests.v1.json"]) rmSync(join(dir, kit, f), { force: true });
   return out;
 }
 

@@ -5,10 +5,10 @@ import { notFound, redirect } from "next/navigation";
 import { ProgressView } from "@/components/course/progress-view";
 import { requireUser } from "@/lib/auth/session";
 import { getCourse, getEnrollment } from "@/lib/courses";
-import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
+import { KITS } from "@/lib/course-kit/kit";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -19,9 +19,9 @@ export default async function IctProgressPage({ params }: PageProps<"/[lang]/ict
   const locale: Locale = lang;
   const self = href(locale, "/ict/progress");
   const user = await requireUser(locale, self);
-  const row = await getCourse(ICT_COURSE_SLUG).catch(() => null);
+  const row = await getCourse(KITS.ict.slug).catch(() => null);
   if (!row) notFound();
   const enrollment = await getEnrollment(user.id, row.course.id);
-  if (!enrollment) redirect(href(locale, `/courses/${ICT_COURSE_SLUG}`));
-  return <CourseColumns course={ICT} locale={locale}><ProgressView locale={locale} userId={user.id} course={row.course} enrollment={enrollment} /></CourseColumns>;
+  if (!enrollment) redirect(href(locale, `/courses/${KITS.ict.slug}`));
+  return <CourseColumns course={await kitContent("ict")} locale={locale}><ProgressView locale={locale} userId={user.id} course={row.course} enrollment={enrollment} /></CourseColumns>;
 }

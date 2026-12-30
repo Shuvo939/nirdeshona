@@ -1,5 +1,5 @@
 import { isKitId, keyOfKit, KITS, lessonPathOf } from "@/lib/course-kit/kit";
-import { ictLessonPath } from "@/lib/ict/course-rows";
+import { ictLessonPath } from "@/lib/ict/renamed";
 
 /*
  * Courses whose lessons live in code: their lesson pages are their own (the course player of that

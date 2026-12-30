@@ -9,15 +9,15 @@ import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/ap
 import { Segments } from "@/components/course-kit/segments";
 import { StartTest } from "@/components/course-kit/start-test";
 import { PageHero } from "@/components/ui/page-hero";
-import { ictBank, ictPapers, type IctPaper } from "@/lib/ict/bank";
-import { CHAPTERS } from "@/lib/ict/content";
-import { formatNumber, isLocale, LOCALES, type Locale } from "@/lib/i18n/config";
+import type { Paper } from "@/lib/course-kit/question-bank";
+import { kitTests } from "@/lib/course-kit/tests-file";
+import { kitContent } from "@/lib/course-kit/all";
+import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import type { IctLabels } from "@/lib/i18n/ict";
-import { ICT } from "@/lib/ict/kit";
 
-export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
-export const revalidate = 3600;
+// The English address is made when it is first opened, like the lessons.
+export const generateStaticParams = () => [{ lang: "bn" }];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/tests">): Promise<Metadata> {
   const { lang } = await params;
@@ -31,19 +31,19 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
   if (!isLocale(lang)) notFound();
   const L = getDict(lang).ict;
   const T = L.testsPage;
-  const [bank, papers] = await Promise.all([ictBank(), ictPapers()]);
-  const of = (g: IctPaper["group"]) => papers.filter((p) => p.group === g);
-  const boards = bank ? Object.values(bank.chapters).reduce((s, c) => s + c.board, 0) : 0;
-  const total = bank ? Object.values(bank.chapters).reduce((s, c) => s + c.questions, 0) : 0;
-  const byChapter = (p: IctPaper) => /-chapter-\d+$/.test(p.slug);
+  const [course, { chapters, papers }] = await Promise.all([kitContent("ict"), kitTests("ict")]);
+  const of = (g: Paper["group"]) => papers.filter((p) => p.group === g);
+  const boards = Object.values(chapters).reduce((s, c) => s + c.board, 0);
+  const total = Object.values(chapters).reduce((s, c) => s + c.questions, 0);
+  const byChapter = (p: Paper) => /-chapter-\d+$/.test(p.slug);
   const row = (kind: "model-long" | "mistakes" | "unseen", icon: ReactNode, title: string, text: string) => (
     <AppRow lead={<RowIcon>{icon}</RowIcon>} title={title} sub={text} wrap trail={<StartTest kind={kind} locale={lang} L={T} className="bg-success-soft text-success" />} />
   );
   return (
-    <CourseColumns course={ICT} locale={lang}>
+    <CourseColumns course={course} locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
-        <ToolGate course={ICT} tool="tests" locale={lang}>
+        <ToolGate course={course} tool="tests" locale={lang}>
           <Segments
             label={T.title}
             items={[
@@ -126,8 +126,8 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                 label: L.chapter,
                 panel: (
             <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-              {CHAPTERS.map((c) => {
-                const n = bank?.chapters[c.n]?.questions ?? 0;
+              {course.units.map((c) => {
+                const n = chapters[c.n]?.questions ?? 0;
                 return (
                   <article key={c.n} className="flex flex-col rounded-3xl bg-card p-5 shadow-soft">
                     <div className="flex items-start gap-3">
@@ -152,11 +152,11 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                         </span>
                         <StartTest kind="chapter-quick" chapter={c.n} locale={lang} L={T} className="h-9 bg-muted px-3.5 text-foreground" />
                       </div>
-                      {(bank?.chapters[c.n]?.board ?? 0) >= 3 && (
+                      {(chapters[c.n]?.board ?? 0) >= 3 && (
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm">
                             <b>{T.chapterBoard}</b>
-                            <span className="block text-xs text-muted-foreground">{T.chapterBoardMeta.replace("{n}", formatNumber(bank!.chapters[c.n].board, lang))}</span>
+                            <span className="block text-xs text-muted-foreground">{T.chapterBoardMeta.replace("{n}", formatNumber(chapters[c.n].board, lang))}</span>
                           </span>
                           <StartTest kind="chapter-board" chapter={c.n} locale={lang} L={T} className="h-9 bg-success-soft px-3.5 text-success" />
                         </div>
@@ -197,7 +197,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
 }
 
 /** Ready papers as rows; each starts inside the course. */
-function Papers({ items, lang, T }: { items: IctPaper[]; lang: Locale; T: IctLabels["testsPage"] }) {
+function Papers({ items, lang, T }: { items: Paper[]; lang: Locale; T: IctLabels["testsPage"] }) {
   if (!items.length) return null;
   return (
     <AppList cols>

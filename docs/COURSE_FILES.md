@@ -2,7 +2,7 @@
 
 Lessons, questions and practice sets are written in git, but they are not part of the site's code. A script makes small JSON files of them;
 the Worker reads them from the private bucket. Everything here is the course kit's (`src/lib/course-kit`): no rule for one course by name.
-HSC English 2nd Paper works this way; HSC ICT joins in PR 5b (`docs/SCALE_BUILD.md`).
+Every course works this way: HSC ICT, HSC English 2nd and 1st Paper (`docs/SCALE_BUILD.md`, PR 5a and 5b).
 
 ## Where things are
 
@@ -26,6 +26,8 @@ while building, the same JSON is read from the folder: no bucket is needed.
 |---|---|---|
 | `lesson/<key>.<hash>` | one lesson's text, without its check questions | its page |
 | `checks/<key>.<hash>` | the lesson's check questions, with answers | the lesson page when the lesson is open to all, the unit's check, the gate |
+| `board/<key>.<hash>` | the real board questions of a lesson, with answers | the lesson, for whoever may open it |
+| `challenge/<key>.<hash>` | a coding challenge with its tests, hints and answer (the index has its task) | the challenge, for whoever may open it |
 | `bank/<unit>.<hash>` | written questions of a unit | the unit's page |
 | `set/<slug>.<hash>` | a practice set's paper: passage and cues, no answer | its page |
 | `answers/<slug>.<hash>` | the set's answers | only the marking (`sets.mark`), never a page (a test is red) |
@@ -33,6 +35,7 @@ while building, the same JSON is read from the folder: no bucket is needed.
 | `index/all.<hash>` | names, minutes, order and the names of all files above | menus, home, lists, 404 |
 | `now.v1.json` | which index is live, and the one before it | everything, first |
 | `facts.v1.json` | free or Pro by lesson, free sets, price, lesson row ids | pages, the gate |
+| `tests.v1.json` | from the question bank: how many questions each chapter has, the ready papers (`KITS.<id>.bank`; counts and names, no question) | tests page, units |
 | `applied.v1.json` | the index the kept pages were last matched with | `renewTexts` |
 
 The check questions of a lesson are judged in the browser, as before, so an open lesson's page has their answers. Practice sets are marked on the server.
@@ -61,7 +64,7 @@ They stay until the texts in git change. Running it twice returns to the newer o
 
 ## A new course
 
-One line in `scripts/courses/sources.ts` (its settings, units and, if it has them, sets) and one in `COURSES` (`src/lib/course-kit/all.ts`).
+One line in `scripts/courses/sources.ts` (its settings, units and, if it has them, sets, board questions and challenges) and one in `COURSES` (`src/lib/course-kit/all.ts`).
 In settings: how sets are marked (`Marker`) and how they are shown (`views`). The rest is the kit's.
 
 ## Checks

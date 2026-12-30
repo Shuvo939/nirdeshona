@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { KitHome } from "@/components/course-kit/pages/home";
-import { isLocale, LOCALES } from "@/lib/i18n/config";
+import { kitContent } from "@/lib/course-kit/all";
+import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { ICT } from "@/lib/ict/kit";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
+// The English address is made when it is first opened, like the lessons.
+export const generateStaticParams = () => [{ lang: "bn" }];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict">): Promise<Metadata> {
   const { lang } = await params;
@@ -18,5 +18,5 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict">): Pr
 export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  return <KitHome course={ICT} lang={lang} />;
+  return <KitHome course={await kitContent("ict")} lang={lang} />;
 }

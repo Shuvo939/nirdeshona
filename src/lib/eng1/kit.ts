@@ -15,14 +15,12 @@ export const MARKS = [0, 15, 10, 10, 5, 10, 10, 10, 7, 5, 10, 8, 0] as const;
 /** HSC English 1st Paper for the course kit: its settings. The texts are files (./source.ts, lib/course-kit/format.ts). */
 export const ENG1: KitDef = {
   kit: KITS.eng1,
-  board: {},
   labels: (l) => (labels[l] ??= eng1Labels(getDict(l).ict, l)),
   maker: { path: "studio", icon: "studio" },
   words: ["english", "hsc", "1st", "first", "paper", "ইংরেজি", "এইচএসসি", "১ম", "প্রথম", "পত্র"],
   // Every lab made so far: a lab without its name here has no page.
   homeLabs: ["order"],
   labCount: 1,
-  challenges: 0,
   marks: MARKS,
   papers: [
     { id: "reading", bn: "Reading", en: "Reading", from: 1, to: 6 },

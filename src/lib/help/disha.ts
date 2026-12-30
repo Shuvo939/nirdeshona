@@ -6,9 +6,9 @@ import { chooseCredits, creditBalance, creditChoice, creditPriceList, paidBefore
 import { courseTier } from "@/lib/courses/access";
 import { rateLimited } from "@/lib/edge";
 import { inLiveExam } from "@/lib/exam/in-live";
-import { byKey } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { byKeyIn } from "@/lib/course-kit/content";
 import { kitMay } from "@/lib/course-kit/access";
-import { ICT } from "@/lib/ict/kit";
 import { lessonFor } from "@/lib/ict/lesson-find";
 import { askIctTutor } from "@/lib/ict/tutor";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
@@ -242,12 +242,12 @@ const langOf = (input: DishaInput): Lang => {
   return detectLang(input.message, last ? detectLang(last, input.uiLocale) : input.uiLocale);
 };
 /** Where to read more: what the answer cites, and the lesson the question belongs to. */
-function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]): TutorSource[] | undefined {
+async function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]): Promise<TutorSource[] | undefined> {
   const { message } = input;
   let lesson: TutorSource | null = null;
   if (place.kind === "ict" || chatSubject([message], input.path) === "ict") {
-    const here = place.kind === "ict" && place.lesson && aboutHere(message) ? byKey(place.lesson) : null;
-    lesson = here ? { title: here.lesson.title, path: `/ict/${here.chapter.slug}/${here.lesson.slug}` } : lessonFor(message);
+    const here = place.kind === "ict" && place.lesson && aboutHere(message) ? byKeyIn(await kitContent("ict", true), place.lesson) : null;
+    lesson = here ? { title: here.lesson.title, path: `/ict/${here.chapter.slug}/${here.lesson.slug}` } : await lessonFor(message);
   }
   const all = [...(lesson ? [{ title: lesson.title, path: `/${input.uiLocale}${lesson.path}` }] : []), ...cited];
   return all.length ? all : undefined;
@@ -269,7 +269,7 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
     return { lang, text: `${found.length ? `${SAY[lang].foundSome} ` : ""}${LOGIN[lang]}${a.free?.over ? ` ${SAY[lang].freeOver}` : ""}`, cards: found.length ? found : undefined, login: true, suggestions: [], source: "account" };
   }
   if (!dry && (await rateLimited("strict", `tutor:${viewer.id}`))) return failed(lang, "slow");
-  const open = course && dry?.plan !== "pro" ? await kitMay(ICT, viewer.id, { tool: "tutor" }) : "open";
+  const open = course && dry?.plan !== "pro" ? await kitMay(await kitContent("ict", true), viewer.id, { tool: "tutor" }) : "open";
   // (Asking her needs no enrolment, only Pro where the course has made her Pro.)
   if (open !== "open" && open !== "enrol") return failed(lang, open === "pro" ? "pro" : "unavailable");
 
@@ -302,7 +302,7 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   if (input.stopped?.aborted) return failed(lang, "unavailable");
   if (!r.ok) return failed(lang, r.error);
   const cited = "sources" in r ? (r.sources as TutorSource[]) : [];
-  const sources = sourcesOf(input, place, cited);
+  const sources = await sourcesOf(input, place, cited).catch(() => cited);
   let of = way?.of;
   if (of && !input.temp && !dry) {
     await rememberForm(of, way!.form, r.answer).catch(() => {});

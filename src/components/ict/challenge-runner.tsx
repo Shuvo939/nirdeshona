@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useAccount } from "@/components/account/account-provider";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
-import { sameOutput } from "@/lib/ict/challenges";
+import { sameOutput } from "@/lib/ict/output";
 import { SQL_PRESETS } from "@/lib/ict/sql-presets";
 import type { Challenge } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";

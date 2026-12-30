@@ -7,7 +7,11 @@ import { ENG1_ITEMS, ENG1_UNITS, orderPaper } from "../../src/lib/eng1/source";
 import { ENG2 } from "../../src/lib/eng2/kit";
 import { ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug, WRITE_ITEMS, writePaper } from "../../src/lib/eng2/source";
 import type { SetSource } from "../../src/lib/eng2/set-text";
-import type { Chapter } from "../../src/lib/ict/types";
+import { CHAPTERS } from "../../src/lib/ict/content";
+import { CHALLENGES } from "../../src/lib/ict/content/challenges";
+import { ICT } from "../../src/lib/ict/kit";
+import type { BoardQ, Challenge, Chapter } from "../../src/lib/ict/types";
+import { build as boardQuestions } from "../ict/board.mjs";
 
 /*
  * Where the texts of each course are written. This is the only list a new course has to join to get its files; what it gives is the
@@ -16,13 +20,16 @@ import type { Chapter } from "../../src/lib/ict/types";
 export type Source = {
   def: KitDef;
   units: Chapter[];
+  /** Real board questions, by lesson. */
+  board?: Record<string, BoardQ[]>;
+  challenges?: Challenge[];
   items: (SetItem & { sets: { slug: string; key: string; title: string; level: 1 | 2 | 3; paper: SetPaper; answers: unknown }[] })[];
 };
 
 const eng2Set = (item: SetItem, s: SetSource) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, paper: paperOf(item, s), answers: s });
 
 export const SOURCES: Partial<Record<KitId, () => Source>> = {
-  // HSC ICT joins here in PR 5b (docs/SCALE_BUILD.md).
+  ict: () => ({ def: ICT, units: CHAPTERS, items: [], board: boardQuestions() as Record<string, BoardQ[]>, challenges: CHALLENGES }),
   eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s) => eng2Set(item, s)) })).concat(WRITE_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((t) => ({ slug: setSlug(item, t), key: setKey(item, t), title: t.title, level: t.level, paper: writePaper(item, t), answers: t })) })) as never) }),
   eng1: () => ({
     def: ENG1,
@@ -32,4 +39,4 @@ export const SOURCES: Partial<Record<KitId, () => Source>> = {
 };
 
 /** The course as it would be if its texts were in the code: what its files are made from, and what they are compared with in tests. */
-export const written = (s: Source) => codeCourse(s.def, s.units);
+export const written = (s: Source) => codeCourse(s.def, s.units, s);
