@@ -28,7 +28,7 @@ test("a CV saved as Word comes back with every word in its place, as a new file"
   await give(page, "আমার সিভি.docx", DOCX, word);
   await expect(page.locator("[data-cv-brought]")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel("ফাইলের নাম")).toHaveValue("আমার সিভি");
-  await expect(page.getByLabel("পুরো নাম")).toHaveValue("রহিম উদ্দিন");
+  await expect(page.getByLabel("পুরো নাম")).toHaveValue("দিশা হক");
   await expect(page.locator("[data-cv-status]")).toHaveAttribute("data-cv-status", "saved");
   const after = await page.locator("[data-cv-pages]").innerText();
   for (const w of new Set(before.filter((x) => x.length > 3))) expect(after, w).toContain(w.replace(/[,।:]$/, ""));

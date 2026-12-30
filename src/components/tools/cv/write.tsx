@@ -2,12 +2,13 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
-import { Camera, ChevronDown, ChevronUp, Eye, EyeOff, GripVertical, Plus, Trash2, X } from "@/components/icons";
+import { Camera, ChevronDown, PenLine, ChevronUp, Eye, EyeOff, GripVertical, Plus, Trash2, X } from "@/components/icons";
 import { confirmNow } from "@/components/ui/confirm";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import type { Locale } from "@/lib/i18n/config";
 import { emptyItem, EXTRA, hasWords, MAX, move, newSection, usedItem, type Doc, type Item, type Letter, type Person, type Section, type SectionKind, type SectionType } from "@/lib/tools/cv/model";
 import { HEADS, PRINT } from "@/lib/tools/cv/words";
+import { openPhoto, PHOTO_TYPES } from "@/lib/browser/photo-desk";
 import { cn } from "@/lib/utils";
 
 import { DraftButton, PolishButton } from "./ai-help";
@@ -17,8 +18,8 @@ export type Change = (to: (d: Doc) => Doc, tag?: string) => void;
 
 /** Shrinks a chosen photo to a small 5:6 JPEG that fits in the browser's storage and prints sharp at 25 × 30 mm. */
 export async function photoUrl(file: File): Promise<string> {
-  const img = await createImageBitmap(file);
-  const [W, H] = [360, 432];
+  const { canvas: img } = await openPhoto(file);
+  const [W, H] = [480, 576];
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -28,7 +29,6 @@ export async function photoUrl(file: File): Promise<string> {
   const s = Math.max(W / img.width, H / img.height);
   // A face is nearer the top of a photo than its middle.
   g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) * 0.3, img.width * s, img.height * s);
-  img.close();
   for (const q of [0.88, 0.75, 0.6]) {
     const url = c.toDataURL("image/jpeg", q);
     if (url.length <= MAX.photo) return url;
@@ -37,19 +37,22 @@ export async function photoUrl(file: File): Promise<string> {
 }
 
 /** Everything that is written, part by part, in the order it stands on the page. */
-export function WritePanel({ doc, change, open, setOpen, cv, locale, T }: { doc: Doc; change: Change; open: string; setOpen: (part: string) => void; /** For a letter: the facts of the person's CV. */ cv: string; locale: Locale; T: CvText }) {
+/** What the writing side asks of the studio: a photo, its editor, a signature. */
+export type Hands = { onFile: (f: File) => Promise<void>; onEdit: () => void; onSign: () => void };
+
+export function WritePanel({ doc, change, open, setOpen, cv, hands, locale, T }: { doc: Doc; hands: Hands; change: Change; open: string; setOpen: (part: string) => void; /** For a letter: the facts of the person's CV. */ cv: string; locale: Locale; T: CvText }) {
   const toggle = (id: string) => setOpen(open === id ? "" : id);
   return (
     <div className="flex flex-col gap-2">
       <Fold id="person" title={T.person.title} open={open === "person"} onToggle={() => toggle("person")}>
-        <PersonForm doc={doc} change={change} T={T} />
+        <PersonForm doc={doc} change={change} hands={hands} T={T} />
       </Fold>
       {doc.kind === "letter" ? (
         <Fold id="letter" title={T.letter.title} open={open === "letter"} onToggle={() => toggle("letter")}>
           <LetterForm doc={doc} change={change} cv={cv} T={T} />
         </Fold>
       ) : (
-        <Sections doc={doc} change={change} open={open} setOpen={setOpen} locale={locale} T={T} />
+        <Sections doc={doc} change={change} hands={hands} open={open} setOpen={setOpen} locale={locale} T={T} />
       )}
     </div>
   );
@@ -71,7 +74,7 @@ function Fold({ id, title, note, open, onToggle, before, children }: { id: strin
   );
 }
 
-function PersonForm({ doc, change, T }: { doc: Doc; change: Change; T: CvText }) {
+function PersonForm({ doc, change, hands, T }: { doc: Doc; change: Change; hands: Hands; T: CvText }) {
   const P = T.person;
   const input = useRef<HTMLInputElement>(null);
   const [bad, setBad] = useState(false);
@@ -80,22 +83,23 @@ function PersonForm({ doc, change, T }: { doc: Doc; change: Change; T: CvText })
   const pick = async (f?: File) => {
     if (!f) return;
     setBad(false);
-    await photoUrl(f).then((u) => set("photo", u), () => setBad(true));
+    await hands.onFile(f).catch(() => setBad(true));
     if (input.current) input.current.value = "";
   };
   return (
     <>
       {doc.kind !== "letter" && (
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => input.current?.click()} aria-label={p.photo ? P.photoChange : P.photo} className="grid h-20 w-[4.2rem] shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-foreground/25 bg-muted/40 text-muted-foreground hover:bg-muted">
+          <button type="button" onClick={() => (p.photo ? hands.onEdit() : input.current?.click())} aria-label={p.photo ? T.design.photo.edit : P.photo} className="grid h-20 w-[4.2rem] shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-foreground/25 bg-muted/40 text-muted-foreground hover:bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {p.photo ? <img src={p.photo} alt="" className="size-full object-cover" /> : <Camera className="size-6" />}
           </button>
           <div className="flex flex-wrap gap-2">
+            {p.photo && <button type="button" onClick={hands.onEdit} className={softBtn}>{T.design.photo.edit}</button>}
             <button type="button" onClick={() => input.current?.click()} className={softBtn}>{p.photo ? P.photoChange : P.photo}</button>
             {p.photo && <button type="button" onClick={() => set("photo", "")} aria-label={P.photoRemove} title={P.photoRemove} className={iconBtn}><X className="size-4" /></button>}
           </div>
-          <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label={P.photo} onChange={(e) => void pick(e.target.files?.[0])} />
+          <input ref={input} type="file" accept={PHOTO_TYPES} className="sr-only" tabIndex={-1} aria-label={P.photo} onChange={(e) => void pick(e.target.files?.[0])} />
         </div>
       )}
       {bad && <p role="alert" className="text-sm font-medium text-danger">{P.photoError}</p>}
@@ -130,7 +134,7 @@ function LetterForm({ doc, change, cv, T }: { doc: Doc; change: Change; cv: stri
   );
 }
 
-function Sections({ doc, change, open, setOpen, locale, T }: { doc: Doc; change: Change; open: string; setOpen: (part: string) => void; locale: Locale; T: CvText }) {
+function Sections({ doc, change, hands, open, setOpen, locale, T }: { doc: Doc; hands: Hands; change: Change; open: string; setOpen: (part: string) => void; locale: Locale; T: CvText }) {
   const S = T.section;
   const kind = doc.kind === "biodata" ? "biodata" : "cv";
   const list = useRef<HTMLOListElement>(null);
@@ -211,7 +215,7 @@ function Sections({ doc, change, open, setOpen, locale, T }: { doc: Doc; change:
                   </button>
                 }
               >
-                <SectionForm s={s} doc={doc} edit={(to, tag) => edit(s.id, to, tag)} locale={locale} T={T} />
+                <SectionForm s={s} doc={doc} onSign={hands.onSign} edit={(to, tag) => edit(s.id, to, tag)} locale={locale} T={T} />
                 <div className="-mx-1 flex items-center border-t border-border pt-2">
                   <button type="button" className={iconBtn} disabled={i === 0} onClick={() => shift(i, i - 1)} aria-label={S.up} title={S.up}><ChevronUp className="size-5 lg:size-4" /></button>
                   <button type="button" className={iconBtn} disabled={i === doc.sections.length - 1} onClick={() => shift(i, i + 1)} aria-label={S.down} title={S.down}><ChevronDown className="size-5 lg:size-4" /></button>
@@ -251,7 +255,7 @@ function Sections({ doc, change, open, setOpen, locale, T }: { doc: Doc; change:
   );
 }
 
-function SectionForm({ s, doc, edit, locale, T }: { s: Section; doc: Doc; edit: (to: Partial<Section>, tag?: string) => void; locale: Locale; T: CvText }) {
+function SectionForm({ s, doc, edit, onSign, locale, T }: { onSign: () => void; s: Section; doc: Doc; edit: (to: Partial<Section>, tag?: string) => void; locale: Locale; T: CvText }) {
   const S = T.section;
   const I = s.type === "education" || s.type === "experience" || s.type === "references" ? T.item[s.type] : T.item.other;
   const usual = s.type === "custom" ? "" : HEADS[doc.lang][s.type];
@@ -270,6 +274,7 @@ function SectionForm({ s, doc, edit, locale, T }: { s: Section; doc: Doc; edit: 
       {(s.kind === "text" || s.kind === "sign") && <Area aria-label={usual || S.ownText} maxLength={MAX.text} value={s.text} placeholder={s.kind === "sign" ? PRINT[doc.lang].declare : undefined} onChange={(e) => edit({ text: e.target.value }, "text")} />}
       {s.kind === "text" && <PolishButton T={T} about={usual || s.title || "text"} headline={doc.person.headline} text={s.text} lang={doc.lang} apply={(text) => edit({ text })} />}
       {s.kind === "sign" && <p className="text-xs text-muted-foreground">{S.declareHint}</p>}
+      {s.kind === "sign" && <button type="button" onClick={onSign} className={softBtn}><PenLine className="size-4" /> {doc.person.sign ? T.design.sign.edit : T.design.sign.add}</button>}
       {s.kind === "tags" && <Field label={usual || S.ownTags} hint={S.tagsHint}><Area className="min-h-16" value={s.text} onChange={(e) => edit({ text: e.target.value }, "text")} /></Field>}
       {s.kind === "items" && (
         <>

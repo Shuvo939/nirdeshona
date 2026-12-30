@@ -38,7 +38,7 @@ describe("AI help with a CV", () => {
   it("a letter is drafted without the name, contact, family, faith or references", () => {
     const facts = factsOf(sample(newDoc("cv", "bn")));
     expect(facts).toContain("ক্যাশ বই");
-    for (const w of ["রহিম", "করিম", "রোকেয়া", "ইসলাম", "rahim@", "০১৭০০", "সালাম"]) expect(facts, w).not.toContain(w);
-    expect(cvUser({ job: "letter", lang: "bn", post: "ক", company: "", points: "", cv: facts })).not.toContain("রহিম");
+    for (const w of ["দিশা", "আনিসুল", "নাসরিন", "ইসলাম", "disha@", "০১৭০০", "সালাম"]) expect(facts, w).not.toContain(w);
+    expect(cvUser({ job: "letter", lang: "bn", post: "ক", company: "", points: "", cv: facts })).not.toContain("দিশা");
   });
 });

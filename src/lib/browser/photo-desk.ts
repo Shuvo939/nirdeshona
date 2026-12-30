@@ -114,8 +114,8 @@ export function levelsOf(c: HTMLCanvasElement): Levels {
   return out;
 }
 
-export type Look = { /** Behind the photo; null: nothing. */ fill: string | null; /** -50 to 50. */ light: number; contrast: number };
-const plain = (l: Look) => !l.light && !l.contrast;
+export type Look = { /** Behind the photo; null: nothing. */ fill: string | null; /** -50 to 50. */ light: number; contrast: number; /** How strong the colours are, -50 (grey) to 50. */ colour?: number };
+const plain = (l: Look) => !l.light && !l.contrast && !l.colour;
 /** One table for all three colours: light and contrast change, never the hue of a skin. */
 export function lightTable(light: number, contrast: number): Uint8ClampedArray {
   const gamma = Math.pow(2, -light / 50);
@@ -136,7 +136,14 @@ export function drawView(levels: Levels, view: View, size: Size, look: Look, to?
   if (!plain(look)) {
     const t = lightTable(look.light, look.contrast);
     const img = g.getImageData(0, 0, layer.width, layer.height);
-    for (let i = 0; i < img.data.length; i += 4) for (let c = 0; c < 3; c++) img.data[i + c] = t[img.data[i + c]];
+    const k = 1 + (look.colour ?? 0) / 50;
+    const px = img.data;
+    for (let i = 0; i < px.length; i += 4) {
+      for (let c = 0; c < 3; c++) px[i + c] = t[px[i + c]];
+      if (k === 1) continue;
+      const grey = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      for (let c = 0; c < 3; c++) px[i + c] = grey + (px[i + c] - grey) * k;
+    }
     g.putImageData(img, 0, 0);
   }
   if (!look.fill && !to) return layer;
@@ -170,6 +177,28 @@ export function cutToInk(c: HTMLCanvasElement): HTMLCanvasElement | null {
   const [out, o] = blank(b.w, b.h);
   o.drawImage(c, -b.x, -b.y);
   return out;
+}
+
+/* ---- a person cut out, put right by hand */
+export type Stroke = { keep: boolean; /** Half its width, in pixels of the photo. */ r: number; at: [number, number][] };
+/** The brush on top of the cut: rubbed out, or brought back from the photo itself. */
+export function mend(cut: HTMLCanvasElement, photo: HTMLCanvasElement, strokes: Stroke[]): HTMLCanvasElement {
+  if (!strokes.length) return cut;
+  const [c, g] = blank(cut.width, cut.height);
+  g.drawImage(cut, 0, 0);
+  g.lineCap = g.lineJoin = "round";
+  const own = g.createPattern(photo, "no-repeat")!;
+  for (const s of strokes) {
+    g.globalCompositeOperation = s.keep ? "source-over" : "destination-out";
+    g.strokeStyle = s.keep ? own : "#000";
+    g.lineWidth = s.r * 2;
+    g.beginPath();
+    g.moveTo(...s.at[0]);
+    for (const p of s.at.slice(1)) g.lineTo(...p);
+    if (s.at.length === 1) g.lineTo(s.at[0][0] + 0.01, s.at[0][1]);
+    g.stroke();
+  }
+  return c;
 }
 
 /* ---- files */
@@ -218,7 +247,7 @@ export async function makeFile(draw: (size: Size) => HTMLCanvasElement, size: Si
   return { blob, type, w: at(best.scale).width, h: at(best.scale).height, fits: best.fits };
 }
 
-/* ---- the photo last worked on, a day at most, on this device only */
+/* ---- the photo last worked on, on this device only: a day, or as long as the work it belongs to needs it */
 const DAY = 24 * 3600 * 1000;
 export type Kept<S> = { file: Blob; name: string; state: S; at: number };
 async function store<T>(mode: IDBTransactionMode, job: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
@@ -242,10 +271,10 @@ async function store<T>(mode: IDBTransactionMode, job: (s: IDBObjectStore) => ID
 }
 export const keepPhoto = (key: string, k: Kept<unknown>) => store("readwrite", (s) => s.put(k, key)).then(() => {}, () => {});
 export const forgetPhoto = (key: string) => store("readwrite", (s) => s.delete(key)).then(() => {}, () => {});
-export async function keptPhoto<S>(key: string): Promise<Kept<S> | null> {
+export async function keptPhoto<S>(key: string, days = 1): Promise<Kept<S> | null> {
   const k = await store<Kept<S> | undefined>("readonly", (s) => s.get(key)).catch(() => undefined);
   if (!k) return null;
-  if (Date.now() - k.at < DAY) return k;
+  if (Date.now() - k.at < days * DAY) return k;
   void forgetPhoto(key);
   return null;
 }

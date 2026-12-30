@@ -8,7 +8,7 @@ import { Camera, Check, CircleAlert, Crop, Download, FileText, IdCard, ImageDown
 import { handFiles, takeFiles } from "@/lib/browser/draft";
 import { useHistory } from "@/lib/browser/history";
 import { readDoing } from "@/lib/browser/pack-files";
-import { blank, cutPerson, drawView, findFace, forgetPhoto, inkCanvas, isPhoto, keepPhoto, keptPhoto, levelsOf, makeFile, openPhoto, PHOTO_TYPES, type Kept, type Look, type Made, type Photo } from "@/lib/browser/photo-desk";
+import { cutPerson, drawView, findFace, forgetPhoto, inkCanvas, isPhoto, keepPhoto, keptPhoto, levelsOf, makeFile, mend, openPhoto, PHOTO_TYPES, type Kept, type Look, type Made, type Photo } from "@/lib/browser/photo-desk";
 import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
 import type { PhotoText } from "@/lib/i18n/photo-studio";
@@ -39,26 +39,6 @@ type Saved = { job: Job; choice: Choice };
 /** The photo goes along when another photo tool is opened. */
 let atHand: Photo | null = null;
 const LAST = "photo";
-
-/** The brush on top of the cut: rubbed out, or brought back from the photo itself. */
-function mend(cut: HTMLCanvasElement, photo: HTMLCanvasElement, strokes: Choice["strokes"]): HTMLCanvasElement {
-  if (!strokes.length) return cut;
-  const [c, g] = blank(cut.width, cut.height);
-  g.drawImage(cut, 0, 0);
-  g.lineCap = g.lineJoin = "round";
-  const own = g.createPattern(photo, "no-repeat")!;
-  for (const s of strokes) {
-    g.globalCompositeOperation = s.keep ? "source-over" : "destination-out";
-    g.strokeStyle = s.keep ? own : "#000";
-    g.lineWidth = s.r * 2;
-    g.beginPath();
-    g.moveTo(...s.at[0]);
-    for (const p of s.at.slice(1)) g.lineTo(...p);
-    if (s.at.length === 1) g.lineTo(s.at[0][0] + 0.01, s.at[0][1]);
-    g.stroke();
-  }
-  return c;
-}
 
 /**
  * One photo: size and KB, passport photos, a signature, another background. The photo stands in the middle;

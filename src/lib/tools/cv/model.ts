@@ -1,5 +1,6 @@
 import { parseCv, type Cv } from "./old";
 import { MARGIN, OWN_H, OWN_W, PAPER_IDS, SIDES, type Margin, type PaperId } from "./paper";
+import { FONT_IDS, newExtras, parseExtras, parseStyle, type Extras, type FontId, type Style } from "./style";
 import { MARKS, SIDES_OF, type Mark, type SideOf } from "./templates";
 
 /*
@@ -10,7 +11,7 @@ import { MARKS, SIDES_OF, type Mark, type SideOf } from "./templates";
 export type DocKind = "cv" | "biodata" | "letter";
 export type Lang = "bn" | "en";
 
-export type Person = { name: string; headline: string; phone: string; email: string; address: string; link: string; /** Small JPEG data URL, or "". */ photo: string };
+export type Person = { name: string; headline: string; phone: string; email: string; address: string; link: string; /** Small JPEG data URL, or "". */ photo: string; /** The signature: ink on nothing, a small PNG data URL, or "". */ sign: string };
 export type Item = { title: string; place: string; time: string; result: string; details: string };
 export type Fact = { label: string; value: string };
 
@@ -20,13 +21,13 @@ export type SectionKind = "text" | "items" | "tags" | "facts" | "sign";
 export type SectionType =
   | "objective" | "education" | "experience" | "projects" | "training" | "publications" | "research" | "awards" | "volunteer" | "skills" | "computer" | "languages" | "interests" | "personal" | "references" | "declaration"
   | "family" | "profession" | "partner" | "contact" | "custom";
-export type Section = { id: string; type: SectionType; kind: SectionKind; /** The person's own heading; empty: the usual one. */ title: string; hidden: boolean; text: string; items: Item[]; facts: Fact[] };
+export type Section = { id: string; type: SectionType; kind: SectionKind; /** The person's own heading; empty: the usual one. */ title: string; hidden: boolean; text: string; items: Item[]; facts: Fact[]; /** Its own look; none: like the page. */ style?: Style };
 
 export type Letter = { date: string; to: string; subject: string; hello: string; body: string; bye: string };
-export type Look = { template: string; /** "": the template's own. */ color: string; /** "": the template's own. */ font: FontId | ""; /** Headings drawn another way than the template does. */ mark: Mark | ""; /** One column, or a narrow one at the left or right. */ side: SideOf | ""; /** Percent of the usual size. */ size: number; /** Percent of the usual space. */ gap: number } & Sheet;
+export type Look = { template: string; /** "": the template's own. */ color: string; /** "": the template's own. */ font: FontId | ""; /** Headings drawn another way than the template does. */ mark: Mark | ""; /** One column, or a narrow one at the left or right. */ side: SideOf | ""; /** Percent of the usual size. */ size: number; /** Percent of the usual space. */ gap: number } & Sheet & Extras;
 /** The sheet and what stands round the words. */
 export type Sheet = { paper: PaperId; /** Width and height in mm, for a size of one's own. */ own: [number, number]; /** null: what suits the template. */ margin: Margin | null; photo: PhotoShape; /** Percent of the usual size. */ photoSize: number; foot: Foot };
-export const PHOTO_SHAPES = ["auto", "square", "soft", "circle", "none"] as const;
+export const PHOTO_SHAPES = ["auto", "square", "soft", "circle", "oval", "arch", "leaf", "none"] as const;
 export type PhotoShape = (typeof PHOTO_SHAPES)[number];
 /** The line at the foot with the name and page number: when there is more than one page, always, or never. */
 export const FOOTS = ["auto", "all", "none"] as const;
@@ -34,10 +35,9 @@ export type Foot = (typeof FOOTS)[number];
 export const newSheet = (): Sheet => ({ paper: "a4", own: [210, 297], margin: null, photo: "auto", photoSize: 100, foot: "auto" });
 export type Doc = { id: string; kind: DocKind; title: string; lang: Lang; at: number; person: Person; sections: Section[]; letter: Letter; look: Look };
 
-export const FONT_IDS = ["hind", "tiro", "serif", "baloo"] as const;
-export type FontId = (typeof FONT_IDS)[number];
+export { FONT_IDS, type FontId };
 
-export const MAX = { text: 6000, short: 2000, sections: 24, items: 20, facts: 24, photo: 160_000, docs: 20 } as const;
+export const MAX = { text: 6000, short: 2000, sections: 24, items: 20, facts: 24, photo: 160_000, sign: 60_000, docs: 20 } as const;
 export const SIZE = [70, 135] as const;
 export const PHOTO_SIZE = [70, 150] as const;
 export const GAP = [60, 150] as const;
@@ -81,7 +81,7 @@ const BIODATA_PERSONAL: Record<Lang, string[]> = {
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const emptyItem = (): Item => ({ title: "", place: "", time: "", result: "", details: "" });
-export const emptyPerson = (): Person => ({ name: "", headline: "", phone: "", email: "", address: "", link: "", photo: "" });
+export const emptyPerson = (): Person => ({ name: "", headline: "", phone: "", email: "", address: "", link: "", photo: "", sign: "" });
 export const emptyLetter = (): Letter => ({ date: "", to: "", subject: "", hello: "", body: "", bye: "" });
 
 export function newSection(type: SectionType, lang: Lang, doc: DocKind = "cv"): Section {
@@ -93,7 +93,7 @@ export function newDoc(kind: DocKind, lang: Lang, person?: Person): Doc {
   return {
     id: uid(), kind, title: "", lang, at: 0, person: person ?? emptyPerson(), letter: emptyLetter(),
     sections: kind === "letter" ? [] : START[kind].map((t) => newSection(t, lang, kind)),
-    look: { template: kind === "biodata" ? "border" : kind === "letter" ? "letter" : "classic", color: "", font: "", mark: "", side: "", size: 100, gap: 100, ...newSheet() },
+    look: { template: kind === "biodata" ? "border" : kind === "letter" ? "letter" : "classic", color: "", font: "", mark: "", side: "", size: 100, gap: 100, ...newSheet(), ...newExtras() },
   };
 }
 
@@ -116,6 +116,8 @@ function sheet(l: Record<string, unknown>): Sheet {
 }
 const photoOk = (v: unknown) => (typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= MAX.photo ? v : "");
 
+const signOk = (v: unknown) => (typeof v === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= MAX.sign ? v : "");
+
 export function parseDoc(raw: unknown): Doc | null {
   const o = obj(raw);
   const kind = o.kind === "biodata" || o.kind === "letter" ? o.kind : o.kind === "cv" ? "cv" : null;
@@ -125,19 +127,21 @@ export function parseDoc(raw: unknown): Doc | null {
   const look = obj(o.look);
   return {
     id: str(o.id, 40) || uid(), kind, title: str(o.title, 80), lang: o.lang === "en" ? "en" : "bn", at: typeof o.at === "number" ? o.at : 0,
-    person: { name: str(p.name), headline: str(p.headline), phone: str(p.phone), email: str(p.email), address: str(p.address), link: str(p.link), photo: photoOk(p.photo) },
+    person: { name: str(p.name), headline: str(p.headline), phone: str(p.phone), email: str(p.email), address: str(p.address), link: str(p.link), photo: photoOk(p.photo), sign: signOk(p.sign) },
     sections: list(o.sections, MAX.sections).filter((s) => typeof s.type === "string" && Object.hasOwn(KIND, s.type)).map((s) => {
       const type = s.type as SectionType;
       // Only one's own section can be of another kind than its type says.
+      const style = parseStyle(s.style);
       const own = ["text", "items", "tags", "facts"].includes(s.kind as string) ? (s.kind as SectionKind) : "text";
       return {
         id: str(s.id, 40) || uid(), type, kind: type === "custom" ? own : KIND[type], title: str(s.title, 80), hidden: s.hidden === true, text: str(s.text, MAX.text),
         items: list(s.items, MAX.items).map((i) => ({ title: str(i.title), place: str(i.place), time: str(i.time), result: str(i.result), details: str(i.details, MAX.text) })),
         facts: list(s.facts, MAX.facts).map((f) => ({ label: str(f.label, 80), value: str(f.value) })),
+        ...(style && { style }),
       };
     }),
     letter: { date: str(l.date, 60), to: str(l.to, 600), subject: str(l.subject), hello: str(l.hello, 120), body: str(l.body, MAX.text), bye: str(l.bye, 120) },
-    look: { template: str(look.template, 30), color: /^#[0-9a-f]{6}$/i.test(str(look.color, 9)) ? str(look.color, 9) : "", font: oneOf(["", ...FONT_IDS], look.font, ""), mark: oneOf(["", ...MARKS], look.mark, ""), side: oneOf(["", ...SIDES_OF], look.side, ""), size: num(look.size, SIZE), gap: num(look.gap, GAP), ...sheet(look) },
+    look: { template: str(look.template, 30), color: /^#[0-9a-f]{6}$/i.test(str(look.color, 9)) ? str(look.color, 9) : "", font: oneOf(["", ...FONT_IDS], look.font, ""), mark: oneOf(["", ...MARKS], look.mark, ""), side: oneOf(["", ...SIDES_OF], look.side, ""), size: num(look.size, SIZE), gap: num(look.gap, GAP), ...sheet(look), ...parseExtras(look) },
   };
 }
 
@@ -183,6 +187,15 @@ export function hasWords(s: Section): boolean {
 export const isBlank = (d: Doc) => !Object.values(d.person).some((v) => v.trim()) && !d.sections.some(hasWords) && !letterWords(d.letter);
 /** The sections that stand on the page. */
 export const shownSections = (d: Doc) => d.sections.filter((s) => !s.hidden && (hasWords(s) || (s.kind === "sign" && !isBlank(d))));
+
+/** "Excel 80%", "ইংরেজি ৪/৫": the word and how good, 0 to 1; without a number: null. */
+export function levelOf(tag: string): { name: string; level: number | null } {
+  const plain = tag.replace(/[০-৯]/g, (x) => String("০১২৩৪৫৬৭৮৯".indexOf(x)));
+  const m = /^(.*?)[\s:(–-]*(\d{1,3})\s*(%|\/\s*(\d{1,3}))\)?$/.exec(plain);
+  const of = m && (m[3] === "%" ? 100 : Number(m[4]));
+  if (!m || !m[1].trim() || !of || Number(m[2]) > of) return { name: tag, level: null };
+  return { name: tag.slice(0, m[1].length).trim(), level: Number(m[2]) / of };
+}
 
 /** Moves one entry of a list to another place. */
 export function move<T>(list: T[], from: number, to: number): T[] {

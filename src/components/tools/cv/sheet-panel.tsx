@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 
-import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
-import { FOOTS, PHOTO_SHAPES, PHOTO_SIZE, type Look } from "@/lib/tools/cv/model";
+import type { Look } from "@/lib/tools/cv/model";
 import { MARGIN, MARGIN_SETS, marginOf, marginSet, OWN_H, OWN_W, PAPER_IDS, sheetOf, SIDES, type Margin } from "@/lib/tools/cv/paper";
 import type { Template } from "@/lib/tools/cv/templates";
 import { cn } from "@/lib/utils";
 
 import { chip } from "../base/parts";
-import { Slider } from "./design";
 
 type Range = readonly [number, number];
 
@@ -35,8 +33,8 @@ function Mm({ label, value, range, onChange, className }: { label: string; value
   );
 }
 
-/** The paper: its size, the margins, the photo's shape and the page number. */
-export function SheetPanel({ look, template, letter, set, locale, T }: { look: Look; template: Template; letter: boolean; set: (to: Partial<Look>, tag?: string) => void; locale: Locale; T: CvText }) {
+/** The paper: its size and its margins. */
+export function SheetPanel({ look, template, set, T }: { look: Look; template: Template; set: (to: Partial<Look>, tag?: string) => void; T: CvText }) {
   const S = T.sheet;
   const m = marginOf(look, template);
   const which = marginSet(look.margin);
@@ -90,23 +88,6 @@ export function SheetPanel({ look, template, letter, set, locale, T }: { look: L
             </label>
           </div>
         )}
-      </section>
-
-      {!letter && (
-        <section aria-labelledby="cv-shape">
-          <h2 id="cv-shape" className="mb-2 font-semibold">{S.photo}</h2>
-          <div className="mb-3 flex flex-wrap gap-2">
-            {PHOTO_SHAPES.map((x) => <button key={x} type="button" data-shape={x} aria-pressed={look.photo === x} className={chip} onClick={() => set({ photo: x })}>{S.shapes[x]}</button>)}
-          </div>
-          {look.photo !== "none" && <Slider label={S.photoSize} value={look.photoSize} range={PHOTO_SIZE} step={5} onChange={(photoSize) => set({ photoSize }, "photo")} reset={T.look.reset} locale={locale} />}
-        </section>
-      )}
-
-      <section aria-labelledby="cv-foot">
-        <h2 id="cv-foot" className="mb-2 font-semibold">{S.foot}</h2>
-        <div className="flex flex-wrap gap-2">
-          {FOOTS.map((x) => <button key={x} type="button" aria-pressed={look.foot === x} className={chip} onClick={() => set({ foot: x })}>{S.foots[x]}</button>)}
-        </div>
       </section>
     </>
   );

@@ -31,7 +31,7 @@ export async function putCloudDoc(userId: string, raw: unknown, again = false): 
   if (!doc || !/^[a-z0-9]{4,40}$/.test(doc.id)) return "invalid";
   // A device whose clock runs ahead must not win for ever.
   const at = new Date(Math.min(doc.at || Date.now(), Date.now()));
-  const data = { ...doc, at: at.getTime(), person: { ...doc.person, photo: "" } };
+  const data = { ...doc, at: at.getTime(), person: { ...doc.person, photo: "", sign: "" } };
   const [there] = await db.select({ gone: sql<boolean>`${toolDocs.data} is null` }).from(toolDocs).where(and(mine(userId), eq(toolDocs.docId, doc.id)));
   if (!there || there.gone) {
     const [{ n }] = await db.select({ n: count() }).from(toolDocs).where(and(mine(userId), isNotNull(toolDocs.data)));

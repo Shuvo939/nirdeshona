@@ -24,7 +24,7 @@
 - **Match with a circular** (`match.ts`). About 90 skills by every name they go under, and the circular's own lines on age, education, experience, last date, salary and place. A missing skill is added only when the person presses "I know this". From there: a copy for that job, or a cover letter to it. Job circulars on the site open it with their words (`MatchLink`).
 
 ## Still behind
-- Saving as PDF goes through the browser's print window.
+- (first two rounds) Saving as PDF goes through the browser's print window.
 - An old `.doc` can't be read (it says how to save it as .docx). A photo of a person inside an old CV is not taken along.
 - Two referees side by side in a PDF without labels may come mixed; the person is asked to check.
 
@@ -38,7 +38,22 @@ Shuvo's words:
 
 | Part | Done when | State |
 | --- | --- | --- |
-| 7 Sections one by one | Tapping a part of the page opens its own settings; colour, letters, size, spacing, background and heading of one section differ from the page's, on screen and in the PDF; "like the page" takes it back | to do |
-| 8 Header and footer | Layout, background, picture side, order and look of contacts chosen; footer with own text, page numbers, line | to do |
-| 9 Picture and signature editor | Crop, turn, straighten, zoom, background, light, frame shape and border of the picture; signature drawn or from a photo with its paper removed, ink colour, thickness, size, place | to do |
-| 10 Magic, categories, full screen | One press gives a fitting template, back and forward through them; categories in one line; the studio fills the display and comes back with Escape | to do |
+| 7 Sections one by one | Tapping a part of the page opens its own settings; colour, letters, size, spacing, background and heading of one section differ from the page's, on screen and in the PDF; "like the page" takes it back | built (`style.ts`, `style-panel.tsx`) |
+| 8 Header and footer | Layout, background, picture side, order and look of contacts chosen; footer with own text, page numbers, line | built (`look.top`, `look.bottom`) |
+| 9 Picture and signature editor | Crop, turn, straighten, zoom, background, light, frame shape and border of the picture; signature drawn or from a photo with its paper removed, ink colour, thickness, size, place | built (`photo-editor.tsx`, `sign-editor.tsx`, `pen.ts`) |
+| 10 Magic, categories, full screen | One press gives a fitting template, back and forward through them; categories in one line; the studio fills the display and comes back with Escape | built (`magic.ts`) |
+| 11 The tool at both sides | On a computer there is no menu of tools beside a studio: writing at the left, the page in the middle, the look at the right | built here; the other studios: `docs/TOOLS.md`, row 2e |
+
+Shuvo's words for part 11: "আর শুনো, এসব স্টুডিও পেজের ক্ষেত্রে মেনু সাইডবার যে আছে, তা দরকার নাই। উভয় পাশেই এই টুলের সাউডবার দিও। তাহলে ইউজফুল হবে ডেস্কটপে।"
+
+How it works:
+- **Whose look.** `section.style` is one section's own (`Style`), `look` holds the page's (`Extras`), with `look.top` for the head, `look.bottom` for the foot and `look.sign`. All optional: a file from before looks as it did. The scope row (page, head, each section, foot) says what is being changed; pressing a part of the page picks it.
+- **Colours stay readable.** Whatever paper or background is chosen, `ink()` and `over()` move the words' colour until it can be read (test).
+- **Another template** lets go of the page's own changes, and keeps paper, sizes, photo, foot, signature and each section's look (`dress()`).
+- **Magic** (`fitting()`): plain rules, no AI. What the person says they are, then what they did, then photo and amount of words. Every template once in its own colour, then again in others; a button goes back.
+- **Photo and signature stay on the device.** The uncut photo is kept 180 days in the browser so it can be cut again, and goes when the photo is taken out. A CV kept in the account goes without both (browser and server take them out).
+- **Word** gets the colours, backgrounds, lines, breaks, foot, photo's shape and the signature; it stays one column, and patterns behind the words, drawn borders and level bars stay out of it.
+
+Not checked: the .docx in Word itself, a real phone and a real pen, printing on paper, a screen reader.
+
+- **Sample data** in tools is the made-up person "দিশা হক" / "Disha Haque" (Shuvo, 30 Dec 2026).

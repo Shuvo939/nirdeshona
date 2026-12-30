@@ -29,7 +29,7 @@ export function TaskView({ locale, task }: { locale: Locale; task: Task }) {
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-bold leading-snug sm:text-xl">{title}</h1>
-          <p className="text-sm text-muted-foreground max-sm:hidden">{text}</p>
+          <p data-task-says className="text-sm text-muted-foreground max-sm:hidden">{text}</p>
         </div>
         <ToolActions id={task.id} title={title} labels={T.ui} offline={d.ui.offline} />
       </header>

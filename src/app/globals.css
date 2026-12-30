@@ -1184,6 +1184,18 @@ body { --page: var(--canvas); background: var(--page); }
 [data-filter-bar] ~ *, :has(> [data-filter-bar]) ~ * { transition: opacity 0.2s; }
 [data-filter-bar][data-busy] ~ *, :has(> [data-filter-bar][data-busy]) ~ * { opacity: 0.45; }
 
+/* Studios (components/tools/base/desk.tsx): the tool's own panels at both sides, from the header to the bottom
+   of the screen; the menu of the tools steps aside while they are there. */
+@media (min-width: 64rem) {
+  [data-side-shell]:has([data-desk]) { --desk: clamp(17rem, 25vw, 23rem); display: block; padding-inline: var(--desk); }
+  [data-side-shell]:has([data-desk]) > aside { display: none; }
+  [data-desk] { position: fixed; top: var(--header-h); bottom: 0; z-index: 30; display: flex; flex-direction: column; width: var(--desk); background: var(--card); }
+  [data-desk="left"] { left: 0; border-right: 1px solid var(--border); }
+  [data-desk="right"] { right: 0; border-left: 1px solid var(--border); }
+  [data-side-shell]:has([data-desk]) [data-task-says] { display: none; }
+  [data-cv-studio][data-full] { padding-inline: calc(var(--desk) + 1.5rem); }
+}
+
 /* Pages with a sidebar on computers (ui/side-shell.tsx): the sidebar runs to the bottom of the screen at the
    left edge, the header lines up with it, and the site-wide footers give way to the page column's own. */
 @media (min-width: 64rem) {

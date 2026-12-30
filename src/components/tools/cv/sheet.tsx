@@ -1,13 +1,14 @@
 "use client";
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Award, BookOpen, Briefcase, Contact, FileText, FlaskConical, FolderKanban, Globe, GraduationCap, Heart, HeartHandshake, House, Languages, Lightbulb, Link2, Mail, MapPin, Monitor, Phone, Quote, Star, Target, UserRound, Wrench } from "@/components/icons";
 import { ink, over } from "@/lib/tools/cv/color";
-import { lines, shownSections, tagsOf, usedFact, usedItem, type Doc, type FontId, type Section, type SectionType } from "@/lib/tools/cv/model";
+import { levelOf, lines, shownSections, tagsOf, usedFact, usedItem, type Doc, type FontId, type Section, type SectionType } from "@/lib/tools/cv/model";
 import { paginate, type Block } from "@/lib/tools/cv/pages";
 import { marginOf, sheetOf } from "@/lib/tools/cv/paper";
-import { lookOf, SIDE_TYPES, type Border, type Template } from "@/lib/tools/cv/templates";
+import { newBottom, RATIO, type Deco, type FootPart, type Style } from "@/lib/tools/cv/style";
+import { dress, lookOf, SIDE_TYPES, type Border, type Template } from "@/lib/tools/cv/templates";
 import { headOf, PRINT } from "@/lib/tools/cv/words";
 
 import "./sheet.css";
@@ -18,7 +19,7 @@ import "./sheet.css";
  * drawn from that. The preview is those pages made smaller; the PDF is the same pages printed.
  */
 type Up = "part" | "entry" | "near" | "line";
-type Piece = { key: string; part: string; /** A line of a job or an exam; "first" is the one with its name. */ item?: "first" | "more"; up?: Up; keep?: boolean; node: ReactNode };
+type Piece = { key: string; part: string; /** A line of a job or an exam; "first" is the one with its name. */ item?: "first" | "more"; up?: Up; keep?: boolean; node: ReactNode; /** What is its own: variables, letters, and marks for the CSS. */ style?: CSSProperties; marks?: Record<string, string | undefined>; /** In a box of its own; the first and the last of it. */ box?: string; open?: boolean; shut?: boolean };
 type Cut = { main: number[]; side: number[] }[];
 
 export const FONT: Record<FontId, string> = {
@@ -26,6 +27,13 @@ export const FONT: Record<FontId, string> = {
   tiro: '"CV Tiro", "Hind Siliguri", serif',
   serif: '"CV Serif", "Hind Siliguri", serif',
   baloo: '"CV Baloo", "Hind Siliguri", sans-serif',
+  atma: '"CV Atma", "Hind Siliguri", sans-serif',
+  mridul: '"CV Mridul", "Hind Siliguri", sans-serif',
+  sumit: '"CV Sumit", "Hind Siliguri", sans-serif',
+  bornomala: '"CV Bornomala", "Hind Siliguri", serif',
+  december: '"CV December", "Hind Siliguri", sans-serif',
+  galada: '"CV Galada", "Hind Siliguri", cursive',
+  playfair: '"CV Playfair", "CV Serif", "Hind Siliguri", serif',
 };
 const MM = 96 / 25.4;
 /** A hair less than the sheet, or a browser adds an empty page after each one. */
@@ -34,12 +42,40 @@ const tallOf = (d: Doc) => sheetOf(d.look).h - 0.1;
 /** Heads that begin at the very edge of the sheet. */
 const BANDS = new Set<Template["head"]>(["band", "banner", "arc"]);
 
+const WHITE = "#ffffff";
+const INK = "#18181b";
+/** The page's own colours, every one of them readable on its paper. */
+function colours(d: Doc, t: Template) {
+  const back = d.look.back || WHITE;
+  return { c: d.look.color || t.color, back, text: d.look.text || (back === WHITE ? INK : over(back)) };
+}
+const gapOf = (d: Doc, t: Template) => (d.look.gap / 100) * (t.dense ? 0.7 : 1);
+
+/** What one section changes, as variables on each of its blocks. */
+function ownLook(st: Style, d: Doc, t: Template, narrow: boolean): Pick<Piece, "style" | "marks"> {
+  const page = colours(d, t);
+  const solid = narrow && t.fill === "solid";
+  const style: Record<string, string | number> = {};
+  if (st.color || st.text || st.back) {
+    const back = st.back || (solid ? page.c : page.back);
+    const c = st.color || (solid && !st.back ? over(page.c) : page.c);
+    const text = st.text || (st.back || solid ? over(back) : page.text);
+    Object.assign(style, { "--c": c, "--on": over(c), "--ink": ink(c, back), "--paper": back, "--text": text, color: text });
+  }
+  if (st.gap !== 100) style["--gap"] = (gapOf(d, t) * st.gap) / 100;
+  if (st.font) style.fontFamily = FONT[st.font];
+  if (st.size !== 100) style.fontSize = `${st.size / 100}em`;
+  if (st.line !== 100) style.lineHeight = (1.5 * d.look.line * st.line) / 10000;
+  if (st.align) style.textAlign = st.align;
+  return { style: style as CSSProperties, marks: { "data-own": st.color || st.text || st.back ? "" : undefined, "data-back": st.back ? "" : undefined, "data-align": st.align || undefined } };
+}
+
 function paper(d: Doc, t: Template) {
   const p = marginOf(d.look, t);
   const { w } = sheetOf(d.look);
-  const c = d.look.color || t.color;
-  const style = { "--w": `${w}mm`, "--h": `${tallOf(d)}mm`, "--col": `${Math.round((58 * w) / 21) / 10}mm`, "--ml": `${p.left}mm`, "--mr": `${p.right}mm`, "--photo": d.look.photoSize / 100, "--c": c, "--ink": ink(c), "--on": over(c), "--gap": (d.look.gap / 100) * (t.dense ? 0.7 : 1), fontFamily: FONT[d.look.font || t.font || "hind"], fontSize: `${((t.dense ? 9.7 : t.head === "none" ? 12 : 10.5) * d.look.size) / 100}pt` } as CSSProperties;
-  return { style, "data-side": t.side, "data-head": t.head, "data-mark": t.mark, "data-photo": d.look.photo === "auto" && t.round ? "circle" : d.look.photo, "data-fill": t.side === "none" ? undefined : (t.fill ?? "tint"), "data-flow": t.hang ? "hang" : undefined, "data-list": t.list, "data-lined": t.lined ? "" : undefined, lang: d.lang };
+  const { c, back, text } = colours(d, t);
+  const style = { "--w": `${w}mm`, "--h": `${tallOf(d)}mm`, "--col": `${Math.round((58 * w * d.look.col) / 2100) / 10}mm`, "--ml": `${p.left}mm`, "--mr": `${p.right}mm`, "--photo": d.look.photoSize / 100, "--tall": RATIO[d.look.ratio], "--c": c, "--ink": ink(c, back), "--on": over(c), "--paper": back, "--text": text, "--gap": gapOf(d, t), lineHeight: d.look.line === 100 ? undefined : (1.5 * d.look.line) / 100, textAlign: d.look.align || undefined, fontFamily: FONT[d.look.font || t.font || "hind"], fontSize: `${((t.dense ? 9.7 : t.head === "none" ? 12 : 10.5) * d.look.size) / 100}pt` } as CSSProperties;
+  return { style, "data-side": t.side, "data-head": t.head, "data-mark": t.mark, "data-photo": d.look.photo === "auto" && t.round ? "circle" : d.look.photo, "data-fill": t.side === "none" ? undefined : (t.fill ?? "tint"), "data-flow": t.hang ? "hang" : undefined, "data-lined": t.lined ? "" : undefined, lang: d.lang };
 }
 
 const ICON: Partial<Record<SectionType, typeof Star>> = {
@@ -48,7 +84,7 @@ const ICON: Partial<Record<SectionType, typeof Star>> = {
 };
 const heading = (title: string, t: Template, type?: SectionType) => {
   const Icon = t.mark === "icon" && ((type && ICON[type]) || Star);
-  return <h2>{Icon && <span className="cvx-ico"><Icon /></span>}<span>{title}</span></h2>;
+  return <h2 data-mark={t.mark}>{Icon && <span className="cvx-ico"><Icon /></span>}<span>{title}</span></h2>;
 };
 /** The first letters of the first and last name, whole Bangla letters with their signs. */
 function initials(name: string): string {
@@ -62,12 +98,30 @@ function paragraphs(text: string): string[] {
   return text.split("\n").map((x) => x.trim()).filter(Boolean).flatMap((x) => (x.length < 900 ? [x] : (x.match(/[^।.!?]+[।.!?]*\s*/g) ?? [x]).reduce<string[]>((out, s) => (out.length && (out.at(-1) + s).length < 700 ? [...out.slice(0, -1), out.at(-1) + s] : [...out, s]), [])));
 }
 
-function sectionPieces(s: Section, d: Doc, t: Template, narrow: boolean): Piece[] {
+const inkOf = (d: Doc, back = d.look.back) => d.person.sign && (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={d.person.sign} alt="" className="cvx-ink" data-light={(back && over(back) === WHITE) || undefined} style={{ "--sg": d.look.sign.size / 100 } as CSSProperties} />
+);
+
+/** The page's way of drawing with what this section has of its own. */
+function sectionPieces(s: Section, d: Doc, page: Template, narrow: boolean): Piece[] {
+  const st = s.style;
+  const t: Template = st ? { ...page, mark: st.mark || page.mark, list: st.list ? (st.list === "plain" ? undefined : st.list) : page.list, tags: st.tags ? (st.tags === "plain" ? undefined : st.tags) : page.tags } : page;
+  const box = st && (st.box || (st.back ? "fill" : ""));
+  const out = plainPieces(s, d, t, narrow);
+  const own = st && ownLook(st, d, page, narrow);
+  return out.map((p, i) => ({
+    ...p, style: own?.style, box: box || undefined, open: !!box && i === 0, shut: !!box && i === out.length - 1,
+    marks: { ...own?.marks, "data-list": box || narrow || !p.item ? undefined : t.list, "data-hang": t.hang && !box ? "" : undefined, "data-fresh": st?.fresh && i === 0 ? "" : undefined },
+  }));
+}
+
+function plainPieces(s: Section, d: Doc, t: Template, narrow: boolean): Piece[] {
   const P = PRINT[d.lang];
   const out: Piece[] = [];
   const add = (key: string, node: ReactNode, up?: Up, keep?: boolean, item?: Piece["item"]) => out.push({ key: `${s.id}-${key}`, part: s.id, node, up, keep, item });
   if (s.kind === "sign") {
-    add("sign", <><p>{s.text.trim() || P.declare}</p><p className="cvx-sign"><span>{P.sign}</span></p></>, "part");
+    add("sign", <><p>{s.text.trim() || P.declare}</p><p className="cvx-sign" data-at={d.look.sign.side} data-bare={d.look.sign.line ? undefined : ""}>{inkOf(d, s.style?.back || d.look.back)}<span>{d.look.sign.label.trim() || P.sign}</span></p></>, "part");
     return out;
   }
   const title = headOf(s, d.lang);
@@ -77,6 +131,7 @@ function sectionPieces(s: Section, d: Doc, t: Template, narrow: boolean): Piece[
   if (s.kind === "tags") {
     const tags = tagsOf(s.text);
     if (t.tags === "chips") add("t", <p className="cvx-chips">{tags.map((x, i) => <span key={i}>{x}</span>)}</p>, first);
+    else if (t.tags === "bars") tags.map(levelOf).forEach((x, i) => add(`t${i}`, x.level === null ? <p className="cvx-point">{x.name}</p> : <div className="cvx-level"><p>{x.name}</p><i style={{ "--lv": `${Math.round(x.level * 100)}%` } as CSSProperties} /></div>, i ? "line" : first));
     else if (t.tags === "cols" && !narrow) add("t", <div className="cvx-two">{tags.map((x, i) => <p key={i} className="cvx-point">{x}</p>)}</div>, first);
     else if (narrow) tags.forEach((x, i) => add(`t${i}`, <p className="cvx-point">{x}</p>, i ? "line" : first));
     else add("t", <p>{tags.join(", ")}</p>, first);
@@ -84,7 +139,7 @@ function sectionPieces(s: Section, d: Doc, t: Template, narrow: boolean): Piece[
   if (s.kind === "facts") s.facts.filter(usedFact).forEach((f, i) => add(`f${i}`, <dl className="cvx-fact"><dt>{f.label}</dt><dd>{f.value}</dd></dl>, i ? "line" : first));
   if (s.kind === "items") {
     const items = s.items.filter(usedItem);
-    if (t.table && s.type === "education") {
+    if (t.table && s.type === "education" && !narrow) {
       add("top", <div className="cvx-tr" data-top=""><span>{P.degree}</span><span>{P.place}</span><span>{P.year}</span><span>{P.result}</span></div>, first, true);
       items.forEach((x, i) => add(`r${i}`, <div className="cvx-tr"><b>{x.title}</b><span>{x.place}{x.details.trim() && <><br />{lines(x.details).join("; ")}</>}</span><span>{x.time}</span><span>{x.result}</span></div>));
     } else {
@@ -121,15 +176,19 @@ function letterPieces(d: Doc): Piece[] {
   // The signature goes between the closing words and the name, which may be written with them.
   const [bye, ...under] = l.bye.trim().split("\n");
   add("bye", bye && <p>{bye}</p>, "part", true);
-  if (under.length) add("name", <p style={{ paddingTop: "11mm" }}>{under.join("\n")}</p>);
-  else add("name", d.person.name.trim() && <p style={{ paddingTop: "12mm" }}><b>{d.person.name}</b></p>);
+  const signed = inkOf(d);
+  const down = { paddingTop: signed ? 0 : "11mm" };
+  if (under.length) add("name", <>{signed}<p style={down}>{under.join("\n")}</p></>);
+  else add("name", (signed || d.person.name.trim()) && <>{signed}<p style={down}><b>{d.person.name}</b></p></>);
   return out;
 }
 
 function pieces(d: Doc, t: Template) {
   const p = d.person;
   const two = t.side !== "none";
-  const contact = ([["phone", Phone], ["email", Mail], ["address", MapPin], ["link", p.link.includes("@") ? Globe : Link2]] as const).map(([k, Icon]) => ({ text: p[k].trim(), Icon: t.mark === "icon" ? Icon : null })).filter((x) => x.text);
+  const top = d.look.top;
+  const icons = top.icons ? top.icons === "on" : t.mark === "icon";
+  const contact = ([["phone", Phone], ["email", Mail], ["address", MapPin], ["link", p.link.includes("@") ? Globe : Link2]] as const).map(([k, Icon]) => ({ text: p[k].trim(), Icon: icons ? Icon : null })).filter((x) => x.text);
   const line = (x: (typeof contact)[number]) => <>{x.Icon && <x.Icon className="cvx-mini" />}{x.text}</>;
   const inSide = two && t.head === "side";
   const who = (
@@ -140,28 +199,35 @@ function pieces(d: Doc, t: Template) {
     </>
   );
   // eslint-disable-next-line @next/next/no-img-element
-  const photo = p.photo && d.look.photo !== "none" && <img src={p.photo} alt="" className="cvx-photo" />;
+  const photo = p.photo && d.look.photo !== "none" && <img src={p.photo} alt="" className="cvx-photo" style={d.look.ring ? { border: `${d.look.ring / 10}mm solid ${d.look.ringColor || "var(--c)"}` } : undefined} />;
   const letters = t.head === "initial" && !photo && initials(p.name);
+  const band = BANDS.has(t.head);
+  const back = top.back && (band ? { "--c": top.back, "--on": top.text || over(top.back) } : { "--paper": top.back, "--ink": ink(d.look.color || t.color, top.back), "--text": top.text || over(top.back) });
+  const look = {
+    ...(!top.back && top.text && { "--text": top.text, ...(band && { "--on": top.text }) }), ...(back || {}), ...(top.nameColor && { "--name": top.nameColor }), ...(top.name !== 100 && { "--nm": top.name / 100 }),
+    ...(top.font && { fontFamily: FONT[top.font] }), ...(top.align && { "--al": top.align, textAlign: top.align }),
+  } as CSSProperties;
+  const marks = { "data-align": top.align || undefined };
   const head = inSide ? <header className="cvx-head" /> : (
-    <header className="cvx-head" data-part="person">
+    <header className="cvx-head" data-part="person" style={look} {...marks} data-photo-at={top.photo || undefined} data-back={top.back && !band ? "" : undefined}>
       {letters && <span className="cvx-mono" aria-hidden>{letters}</span>}
       <div className="cvx-who">
         {who}
-        {!two && contact.length > 0 && <p className="cvx-contact">{contact.map((x, i) => <span key={i}>{line(x)}</span>)}</p>}
+        {!two && contact.length > 0 && <p className="cvx-contact" data-lay={top.contact || undefined}>{contact.map((x, i) => <span key={i}>{line(x)}</span>)}</p>}
       </div>
       {!two && photo}
     </header>
   );
   const side: Piece[] = [];
   const main: Piece[] = d.kind === "letter" ? letterPieces(d) : [];
-  if (two && photo) side.push({ key: "photo", part: "person", node: photo });
-  if (inSide) side.push({ key: "who", part: "person", node: <div className="cvx-whoside">{who}</div>, up: photo ? "entry" : undefined });
+  if (two && photo) side.push({ key: "photo", part: "person", node: photo, marks });
+  if (inSide) side.push({ key: "who", part: "person", node: <div className="cvx-whoside">{who}</div>, style: look, marks, up: photo ? "entry" : undefined });
   if (two && contact.length) {
     side.push({ key: "contact", part: "person", node: heading(PRINT[d.lang].contact, t, "contact"), up: "part", keep: true });
     contact.forEach((x, i) => side.push({ key: `contact${i}`, part: "person", node: <p>{line(x)}</p>, up: i ? "line" : "near" }));
   }
   for (const s of shownSections(d)) {
-    const narrow = two && SIDE_TYPES.has(s.type);
+    const narrow = two && (s.style?.where ? s.style.where === "side" : SIDE_TYPES.has(s.type));
     (narrow ? side : main).push(...sectionPieces(s, d, t, narrow));
   }
   return { head, main, side };
@@ -170,8 +236,8 @@ function pieces(d: Doc, t: Template) {
 const Pieces = ({ list, all, now, whole }: { list: Piece[]; all?: boolean; now?: string; whole?: boolean }) => (
   <>
     {list.map((b, i) => (
-      <div key={b.key} className="cvx-b" data-item={b.item} data-up={b.up} data-part={b.part} data-now={now === b.part ? "" : undefined} data-first={!all && i === 0 ? "" : undefined} data-keep={whole ? undefined : b.keep}>
-        {b.node}
+      <div key={b.key} className="cvx-b" data-item={b.item} data-up={b.up} data-part={b.part} data-now={now === b.part ? "" : undefined} data-first={!all && i === 0 ? "" : undefined} data-keep={whole ? undefined : b.keep} {...b.marks} data-box={b.box} data-open={b.open ? "" : undefined} data-shut={b.shut ? "" : undefined} style={b.style}>
+        {b.box ? <div className="cvx-in">{b.node}</div> : b.node}
       </div>
     ))}
   </>
@@ -196,6 +262,28 @@ function Edge({ kind }: { kind: Border }) {
   );
 }
 
+/** Quiet drawings behind the words, in the page's own colour. Lines and circles, so they print sharp. */
+function Behind({ kind, id }: { kind: Exclude<Deco, "none">; id: string }) {
+  const tile = { dots: [6, <circle key="a" cx="3" cy="3" r="0.45" fill="currentColor" />], grid: [8, <path key="a" d="M8 0H0V8" fill="none" stroke="currentColor" strokeWidth="0.25" />], lines: [8, <path key="a" d="M0 7.8H8" stroke="currentColor" strokeWidth="0.25" />], stripes: [9, <path key="a" d="M-1 1L1-1M0 9L9 0M8 10L10 8" stroke="currentColor" strokeWidth="0.35" />], waves: [16, <path key="a" d="M0 4Q4 0 8 4T16 4M0 12Q4 8 8 12T16 12" fill="none" stroke="currentColor" strokeWidth="0.3" />] } as const;
+  if (kind === "rings" || kind === "blobs")
+    return (
+      <svg className="cvx-deco" aria-hidden viewBox="0 0 210 297" preserveAspectRatio="none">
+        {kind === "rings" ? (
+          <g fill="none" stroke="currentColor" strokeWidth="0.5">{[18, 28, 38, 48].map((r) => <circle key={r} cx="210" cy="0" r={r} />)}{[18, 28, 38, 48].map((r) => <circle key={`b${r}`} cx="0" cy="297" r={r} />)}</g>
+        ) : (
+          <g style={{ fill: "color-mix(in srgb, var(--c) 7%, var(--paper))" }}><path d="M210 0V62C186 66 176 44 160 38S128 14 134 0Z" /><path d="M0 297V238C22 232 34 252 52 258S84 280 78 297Z" /></g>
+        )}
+      </svg>
+    );
+  const [size, node] = tile[kind];
+  return (
+    <svg className="cvx-deco" aria-hidden width="100%" height="100%">
+      <defs><pattern id={id} width={`${size}mm`} height={`${size}mm`} patternUnits="userSpaceOnUse" viewBox={`0 0 ${size} ${size}`}>{node}</pattern></defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
 /** One page as it is on paper. Drawn again only when something on it changed. */
 const Page = memo(function Page({ doc: d, t, parts, cut, no, total, live, now }: { doc: Doc; t: Template; parts: ReturnType<typeof pieces>; cut: Cut[number] | null; no: number; total: number; live?: boolean; now?: string }) {
   const p = marginOf(d.look, t);
@@ -203,23 +291,29 @@ const Page = memo(function Page({ doc: d, t, parts, cut, no, total, live, now }:
   const { style, ...marks } = paper(d, t);
   const banded = no === 0 && BANDS.has(t.head);
   const digits = new Intl.NumberFormat(d.lang === "bn" ? "bn-BD" : "en-GB");
+  // The corners of a drawn border are taken: only the number, in the middle, unless the person says otherwise.
+  const usual = JSON.stringify(d.look.bottom) === JSON.stringify(newBottom());
+  const b = t.border && usual ? { ...d.look.bottom, left: "none" as const, middle: "pages" as const, right: "none" as const } : d.look.bottom;
+  const say: Record<FootPart, string> = { none: "", name: d.person.name, page: digits.format(no + 1), pages: `${digits.format(no + 1)} / ${digits.format(total)}`, phone: d.person.phone, email: d.person.email, own: b.text };
+  const deco = useId();
   const foot = d.look.foot === "all" || (d.look.foot === "auto" && total > 1);
   return (
     <article className={live ? "cvx cvx-page cvx-live" : "cvx cvx-page"} {...marks} style={{ ...style, paddingTop: banded ? 0 : `${p.top}mm`, paddingBottom: `${p.bottom}mm` }}>
+      {d.look.deco !== "none" && <Behind kind={d.look.deco} id={deco} />}
       {t.border && <Edge kind={t.border} />}
       {no === 0 && parts.head}
       <div className="cvx-cols">
         {t.side !== "none" && <div className="cvx-side"><Pieces list={pick(parts.side, cut?.side)} now={now} /></div>}
         <div className="cvx-main"><Pieces list={pick(parts.main, cut?.main)} now={now} /></div>
       </div>
-      {foot && <p className="cvx-foot"><span>{d.person.name}</span><span>{digits.format(no + 1)} / {digits.format(total)}</span></p>}
+      {foot && <p className="cvx-foot" data-part="foot" data-now={now === "foot" ? "" : undefined} data-line={b.line ? "" : undefined} style={{ color: b.color || undefined, fontSize: b.size === 100 ? undefined : `${(0.8 * b.size) / 100}em` }}><span>{say[b.left]}</span><span>{say[b.middle]}</span><span>{say[b.right]}</span></p>}
     </article>
   );
 });
 
 /** A small first page, as a picture of a template with the person's own words in it. */
 export const FirstPage = memo(function FirstPage({ doc, template }: { doc: Doc; template: string }) {
-  const d = { ...doc, look: { ...doc.look, template, color: "", font: "" as const, mark: "" as const, side: "" as const } };
+  const d = { ...doc, look: dress(doc.look, template) };
   const t = lookOf(d);
   return <Page doc={d} t={t} parts={pieces(d, t)} cut={null} no={0} total={1} />;
 });
@@ -249,13 +343,15 @@ export function usePages(doc: Doc) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
+    // Not drawn (printing, a hidden tab of the browser): there is nothing to measure.
+    if (!el.clientWidth) return;
     const p = marginOf(d.look, t);
     const tall = (tallOf(d) - p.top - p.bottom) * MM;
     const head = el.querySelector<HTMLElement>(".cvx-head")!;
     const after = parseFloat(getComputedStyle(head).marginBottom);
     const first = tall - head.getBoundingClientRect().height - after + (BANDS.has(t.head) ? p.top * MM : 0);
     const col = (name: string): number[][] => {
-      const blocks: Block[] = [...el.querySelectorAll<HTMLElement>(`.${name} > .cvx-b`)].map((b) => ({ height: b.getBoundingClientRect().height, above: parseFloat(getComputedStyle(b).paddingTop), keep: b.dataset.keep === "true" }));
+      const blocks: Block[] = [...el.querySelectorAll<HTMLElement>(`.${name} > .cvx-b`)].map((b) => ({ fresh: b.dataset.fresh === "", height: b.getBoundingClientRect().height, above: parseFloat(getComputedStyle(b.dataset.box && b.dataset.open !== "" ? b.firstElementChild! : b).paddingTop), keep: b.dataset.keep === "true" }));
       return paginate(blocks, first, tall);
     };
     const main = col("cvx-main");
