@@ -1218,6 +1218,9 @@ body { --page: var(--canvas); background: var(--page); }
   [data-side-shell] [data-page-hero]:not(.dash-main *) { margin: 0 0 1.25rem; border: 0; background: none; }
   [data-side-shell] [data-page-hero]:not(.dash-main *) > div:last-child { max-width: none; padding: 0; }
   [data-side-shell] [data-page-hero]:not(.dash-main *) h1 { font-size: 1.625rem; }
+  /* The menu beside it already says where the page belongs; chips are white, since the canvas is the chips' own grey. */
+  [data-area-col] [data-page-hero] :has(> [data-eyebrow]) { display: none; }
+  [data-area-col] [data-page-hero] .bg-muted { background: var(--card); }
 
 
   :is([data-course-col], [data-area-col]) { padding: 1.5rem 1.5rem 0; }

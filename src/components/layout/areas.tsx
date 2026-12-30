@@ -37,7 +37,8 @@ const courseList = shared("area:courses", [SHARED.content], DAY, async (l: Local
 const quiet = "flex rounded-xl px-2.5 py-1.5 text-sm text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground";
 const heading = "mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
-function Card({ title, all, children }: { title: string; all?: { href: string; label: string }; children: ReactNode }) {
+/** A titled block of a right-hand column. */
+export function AreaCard({ title, all, children }: { title: string; all?: { href: string; label: string }; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-soft">
       <h2 className="mb-2 flex items-baseline justify-between gap-3 text-base font-semibold">
@@ -53,7 +54,8 @@ function Card({ title, all, children }: { title: string; all?: { href: string; l
   );
 }
 
-function AskDisha({ locale, text }: { locale: Locale; text: string }) {
+/** "Ask Disha" for a right-hand column. */
+export function AskDisha({ locale, text }: { locale: Locale; text: string }) {
   const T = areaText(locale).ask;
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-soft">
@@ -75,7 +77,7 @@ export async function areaParts(locale: Locale): Promise<Record<AreaId, AreaPart
   const open = due.filter((c) => c.until && c.until >= today).slice(0, 5);
   const asked = [...help].sort((a, b) => b.views - a.views).slice(0, 5);
   const space = spaceText(locale, "community");
-  const footer = <SideFooter locale={locale} kind="article" />;
+
   const info = kit.more.flatMap((g) => g.links);
   return {
     learn: {
@@ -100,7 +102,7 @@ export async function areaParts(locale: Locale): Promise<Record<AreaId, AreaPart
           <AskDisha locale={locale} text={T.ask.learn} />
           {open.length > 0 && (
             <AreaBlock not="/circulars">
-              <Card title={T.circulars} all={{ href: to("/circulars"), label: T.all }}>
+              <AreaCard title={T.circulars} all={{ href: to("/circulars"), label: T.all }}>
                 <ul className="flex flex-col">
                   {open.map((c) => (
                     <li key={c.slug}>
@@ -111,12 +113,12 @@ export async function areaParts(locale: Locale): Promise<Record<AreaId, AreaPart
                     </li>
                   ))}
                 </ul>
-              </Card>
+              </AreaCard>
             </AreaBlock>
           )}
           {courses.length > 0 && (
             <AreaBlock not="/courses">
-              <Card title={T.courses} all={{ href: to("/courses"), label: T.all }}>
+              <AreaCard title={T.courses} all={{ href: to("/courses"), label: T.all }}>
                 <ul className="flex flex-col">
                   {courses.map((c) => (
                     <li key={c.slug}>
@@ -126,12 +128,12 @@ export async function areaParts(locale: Locale): Promise<Record<AreaId, AreaPart
                     </li>
                   ))}
                 </ul>
-              </Card>
+              </AreaCard>
             </AreaBlock>
           )}
         </>
       ),
-      footer,
+      footer: <SideFooter locale={locale} kind="home" />,
     },
     info: {
       label: T.info,
@@ -145,7 +147,7 @@ export async function areaParts(locale: Locale): Promise<Record<AreaId, AreaPart
         <>
           <AskDisha locale={locale} text={T.ask.info} />
           {asked.length > 0 && (
-            <Card title={T.help} all={{ href: to("/help"), label: T.all }}>
+            <AreaCard title={T.help} all={{ href: to("/help"), label: T.all }}>
               <ul className="flex flex-col">
                 {asked.map((a) => (
                   <li key={a.slug}>
@@ -155,11 +157,11 @@ export async function areaParts(locale: Locale): Promise<Record<AreaId, AreaPart
                   </li>
                 ))}
               </ul>
-            </Card>
+            </AreaCard>
           )}
         </>
       ),
-      footer,
+      footer: <SideFooter locale={locale} kind="help" />,
     },
     people: {
       label: space.name,

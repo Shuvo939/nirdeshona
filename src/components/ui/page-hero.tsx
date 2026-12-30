@@ -110,7 +110,7 @@ export function HeroAction({ href, icon, label, primary }: { href: string; icon:
 /** Small pill shown above a hero title. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground/80">
+    <span data-eyebrow className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground/80">
       {children}
     </span>
   );

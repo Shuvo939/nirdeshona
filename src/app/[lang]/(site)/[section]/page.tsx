@@ -158,7 +158,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
               </Link>
             )}
             {rest.length > 0 && (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
                 {rest.map((a) => (
                   <ArticleCard key={a.id} a={a} locale={locale} />
                 ))}

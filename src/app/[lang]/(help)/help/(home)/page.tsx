@@ -10,6 +10,10 @@ import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { faq } from "@/content/pages";
 import { HELP_TOPICS, publishedHelp, searchHelp } from "@/lib/help";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { AreaCard, AskDisha } from "@/components/layout/areas";
+import { SideFooter } from "@/components/layout/side-footer";
+import { SideRight } from "@/components/ui/side-shell";
+import { areaText } from "@/lib/i18n/areas";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -41,8 +45,31 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
   const topics = HELP_TOPICS.map((k) => ({ k, items: all.filter((a) => a.topic === k) })).filter((g) => g.items.length);
   const start = [...all].sort((a, b) => b.views - a.views).slice(0, 4);
 
-  return (
+  const contact = [
+    { to: `${href(lang, "/contact")}?topic=support`, title: H.stillNeed, text: H.stillText },
+    { to: `${href(lang, "/contact")}?topic=feature`, title: H.suggest, text: H.suggestText },
+  ];
+  const right = (
     <>
+      <AskDisha locale={lang} text={areaText(lang).ask.info} />
+      <AreaCard title={S.contact}>
+        <ul className="flex flex-col">
+          {contact.map((c) => (
+            <li key={c.to}>
+              <Link href={c.to} className="-mx-2 block rounded-xl px-2 py-2 transition hover:bg-muted">
+                <span className="block text-sm font-semibold">{c.title}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{c.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </AreaCard>
+    </>
+  );
+
+  return (
+    <SideRight right={right} label={S.contact} footer={<SideFooter locale={lang} kind="help" />}>
+      <div data-area-col className="min-w-0">
       <PageHero title={H.title} text={H.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: H.title }]} innerClassName="max-w-5xl">
         <DocsSearch locale={lang} labels={helpSearchLabels(lang)} popular={popular} variant="hero" source="help" />
         <HeroStats
@@ -80,7 +107,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
         )}
 
         {/* Disha first: the quickest answer, opened as a chat popup right here. */}
-        <SathiLink className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft transition hover:shadow-hover sm:p-5">
+        <SathiLink className="xl:hidden flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft transition hover:shadow-hover sm:p-5">
           <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
             <MessageCircle className="size-5" />
             <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
@@ -97,7 +124,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
             <h2 className="mb-3 flex items-center gap-2 px-1 text-lg font-bold">
               <Sparkles className="size-5 text-accent" /> {H.popular}
             </h2>
-            <ol className="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+            <ol className="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4">
               {start.map((a, i) => (
                 <li key={a.id}>
                   <Link href={art(a.slug)} className="group flex h-full items-start gap-3 rounded-3xl bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-hover sm:flex-col sm:gap-0">
@@ -166,7 +193,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
           </div>
         </section>
 
-        <section id="contact" className="scroll-mt-24">
+        <section id="contact" className="scroll-mt-24 xl:hidden">
           <h2 className="mb-3 flex items-center gap-2 px-1 text-lg font-bold">
             <Mail className="size-5" /> {S.contact}
           </h2>
@@ -195,6 +222,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
           </div>
         </section>
       </div>
-    </>
+      </div>
+    </SideRight>
   );
 }

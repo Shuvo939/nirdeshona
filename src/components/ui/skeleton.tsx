@@ -99,7 +99,7 @@ const Tiles = ({ n = 4, className = "grid-cols-2 lg:grid-cols-4" }: { n?: number
 
 /** Cards with a cover (courses, posts). */
 const CoverCards = ({ n = 6 }: { n?: number }) => (
-  <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+  <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3">
     {times(n, (i) => (
       <div key={i} className="flex gap-3.5 rounded-3xl bg-card p-3.5 shadow-soft sm:flex-col sm:gap-0 sm:overflow-hidden sm:p-0">
         <Skeleton className="aspect-square w-[5.5rem] shrink-0 rounded-2xl sm:aspect-[16/8] sm:w-full sm:rounded-none" />
@@ -391,7 +391,7 @@ export function ExamsSkeleton({ study }: { study?: boolean }) {
             <Skeleton className="guest-only mt-4 h-6 w-40 rounded-lg" />
           </>
         )}
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3">
           {times(3, (i) => (
             <div key={i} className={panel}>
               <Row />
@@ -470,8 +470,8 @@ export function PricingSkeleton() {
     <Status>
       <HeroBlock eyebrow />
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-10 sm:gap-14">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {times(6, (i) => (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {times(4, (i) => (
             <div key={i} className="flex flex-col rounded-3xl bg-card p-6 shadow-soft">
               <Skeleton className="h-6 w-28 rounded-lg" />
               <Skeleton className="mt-2 h-4 w-4/5 rounded-lg" />
@@ -651,14 +651,23 @@ export function TextSkeleton() {
 /** Help centre (inside its sidebar): search and chips in the hero, Disha, popular answers, topics. */
 export function HelpSkeleton() {
   return (
-    <Status className="w-full">
+    <Status className="flex w-full flex-1 flex-col">
+      <SideRight
+        right={
+          <>
+            <SideCard rows={2} />
+            <SideCard rows={2} />
+          </>
+        }
+      >
+      <div data-area-col className="min-w-0">
       <HeroBlock>
         <SearchPill className="mt-4" />
         <Chips className="mt-3" w={["w-24", "w-24", "w-28"]} />
       </HeroBlock>
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-12 pt-2 sm:gap-10">
-        <Row round className={panel} />
-        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+        <Row round className={cn(panel, "xl:hidden")} />
+        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4">
           {times(4, (i) => (
             <div key={i} className="flex items-start gap-3 rounded-3xl bg-card p-4 shadow-soft sm:flex-col">
               <Skeleton className="size-8 shrink-0 rounded-full" />
@@ -679,6 +688,8 @@ export function HelpSkeleton() {
           ))}
         </div>
       </div>
+      </div>
+      </SideRight>
     </Status>
   );
 }

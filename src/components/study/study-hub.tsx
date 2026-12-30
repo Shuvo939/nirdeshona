@@ -147,7 +147,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
   const some = !kind;
   const examList = exams.slice(0, some ? (q ? 6 : 3) : FIRST);
   const courseList = courses.slice(0, some ? 3 : FIRST);
-  const grid = "grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3";
+  const grid = "grid gap-3 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3";
   const later = { exams: exams.slice(FIRST).map((e) => e.exam.id), courses: courses.slice(FIRST).map((c) => c.id) };
   const nothing = (kind === "exams" && !exams.length) || (kind === "courses" && !courses.length) || (some && !!(q || subject) && !exams.length && !courses.length);
 
@@ -259,7 +259,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
         {stopped.length > 0 && !q && !kind && !subject && (
           <section data-stopped>
             <h2 className="mb-3 text-lg font-bold sm:text-xl">{T.stopped}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {stopped.map((x) => (
                 <li key={x.key}>
                   <Link href={href(lang, x.href)} className="flex h-full items-center gap-3 rounded-3xl bg-card p-4 shadow-soft hover:bg-muted">

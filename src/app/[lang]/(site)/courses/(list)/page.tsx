@@ -129,7 +129,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
   const chips = sorts.some((g) => g.length) ? [[{ key: "all", href: link({ access: undefined, level: undefined, cat: undefined }), label: t.exams.all, active: !any }, ...sorts[0]], sorts[1]] : [];
 
   const grid = (list: Course[], heading: "h2" | "h3", last = false) => (
-    <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3">
       {list.map((c) => (
         <CourseCard key={c.id} c={c} locale={locale} heading={heading} done={finished.has(c.id)} />
       ))}

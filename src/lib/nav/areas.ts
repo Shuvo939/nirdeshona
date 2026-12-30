@@ -13,7 +13,8 @@ const RULES: [RegExp, AreaId][] = [
   [/^\/documents(\/[^/]+)?$/, "info"],
   [/^\/leaderboard$/, "people"],
 ];
-const OWN_RIGHT = /^\/(contact|work-with-us|exams\/(?!join$|practice$)[^/]+)$/;
+/* An exam and the practice page have a column of their own; plans and long rules need the width. */
+const OWN_RIGHT = /^\/(contact|work-with-us|pricing|privacy|terms|exams\/(?!join$)[^/]+)$/;
 
 /** `path` without the language: "/exams/practice". */
 export function placeOf(path: string): Place | null {
