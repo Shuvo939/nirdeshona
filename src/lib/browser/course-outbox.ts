@@ -82,8 +82,13 @@ function write(uid: string, list: Kept[]) {
   }
 }
 
+/** Being sent by this page right now. */
+const onWay = new Set<string>();
+
 async function send(uid: string, k: Kept): Promise<Response | null> {
+  onWay.add(k.id);
   const r = await fetch(`${k.api}/${k.path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(k.body), keepalive: JSON.stringify(k.body).length < 50_000 }).catch(() => null);
+  onWay.delete(k.id);
   // Taken, or refused for good. No answer, a server that is down, too many at once or signed out for a moment: it stays for the next time.
   if (r && r.status < 500 && r.status !== 429 && r.status !== 401) write(uid, kept(uid).filter((x) => x.id !== k.id));
   return r;
@@ -106,8 +111,7 @@ export async function resend(uid: string, api: string): Promise<boolean> {
   resending = true;
   let arrived = false;
   try {
-    // Younger ones may still be on their way.
-    for (const k of kept(uid).filter((x) => x.api === api && Date.now() - x.at > 10_000)) {
+    for (const k of kept(uid).filter((x) => x.api === api && !onWay.has(x.id))) {
       const r = await send(uid, k);
       if (!r || r.status >= 500) break;
       arrived ||= r.ok;

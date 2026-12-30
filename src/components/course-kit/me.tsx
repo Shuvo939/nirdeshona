@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { toast } from "@/components/community/toast";
 import { flush, later, partsWaiting, resend, sure } from "@/lib/browser/course-outbox";
 import type { LessonPart } from "@/lib/ict/left";
 import type { LearnerState } from "@/lib/course-kit/learner";
@@ -115,6 +116,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
       const r = await sure(user.id, kit.api, "progress", { lesson, ...body });
       const j = (await r?.json().catch(() => null)) as { me?: LearnerState | null; course?: { serial: string | null; courseDone: boolean } | null; error?: string } | null;
       if (r?.ok) take(j?.me);
+      else if (!r || r.status >= 500) toast(document.documentElement.lang === "en" ? "No connection. It is kept on this device and will be saved when you are back online." : "ইন্টারনেট নেই। এই ডিভাইসে রাখা হলো, সংযোগ ফিরলে নিজে থেকেই জমা হবে।", 6000);
       return { ok: !!r?.ok, pro: j?.error === "pro", serial: j?.course?.serial ?? null, courseDone: j?.course?.courseDone ?? false };
     },
     [user, take, kit],

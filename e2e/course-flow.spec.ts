@@ -104,3 +104,28 @@ test("on a computer a lesson sits between the course's lessons and its own tools
   await expect(notes).toBeVisible();
   await fits(page);
 });
+
+test("a finished lesson isn't lost without a connection, and small things go together", async ({ page, baseURL }) => {
+  const sent: string[] = [];
+  page.on("request", (r) => void (r.url().endsWith("/progress") && r.method() === "POST" && sent.push(r.postData() ?? "")));
+  await page.request.post("/api/ict/progress", { headers: { origin: baseURL! }, data: { seen: "ch1/global-village" } });
+  await page.clock.install();
+  await page.goto("/bn/ict/ict-world-bangladesh/gv-communication");
+  const me = () => page.evaluate(() => fetch("/api/ict/me").then((r) => r.json()));
+  await expect.poll(async () => (await me()).enrolled).toBe(true);
+  const { lessons } = await me();
+  test.skip(!!lessons["ch1/gv-communication"]?.done, "finished by an earlier try");
+  await page.route("**/api/ict/progress", (r) => r.abort());
+  await page.locator("main").getByRole("button", { name: "পাঠ শেষ — চিহ্নিত করো" }).first().click();
+  await expect(page.getByText("সংযোগ ফিরলে নিজে থেকেই জমা হবে")).toBeVisible();
+  expect((await me()).lessons["ch1/gv-communication"]?.done ?? false).toBe(false);
+  // Back online, on the next visit.
+  await page.unroute("**/api/ict/progress");
+  await page.reload();
+  await expect.poll(async () => (await me()).lessons["ch1/gv-communication"]?.done).toBe(true);
+  // "I am here" waits for half a minute and goes in one request.
+  sent.length = 0;
+  await page.clock.fastForward(31_000);
+  await expect.poll(() => sent.filter((b) => b.includes("batch")).length).toBe(1);
+  expect(sent.join()).toContain('"seen":"ch1/gv-communication"');
+});
