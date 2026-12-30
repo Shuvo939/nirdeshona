@@ -3,7 +3,6 @@ export const PAGES: { path: string; bn: [string, string]; en: [string, string] }
   { path: "/study", bn: ["পড়াশোনা", "পড়ার সব টুল, রিভিশন, রুটিন আর যেখানে থেমেছিলেন"], en: ["Study", "Study tools, revision, routine and where you stopped"] },
   { path: "/exams", bn: ["পরীক্ষা", "শ্রেণি ও বিষয় ধরে সব পরীক্ষা, মডেল টেস্ট ও অনুশীলন"], en: ["Exams", "All exams, model tests and practice by class and subject"] },
   { path: "/courses", bn: ["কোর্স", "সব কোর্স; শেষ করলে সার্টিফিকেট"], en: ["Courses", "All courses, with a certificate at the end"] },
-  { path: "/ict", bn: ["এইচএসসি আইসিটি", "ছয় অধ্যায়ের পাঠ, ল্যাব, কোড ও চ্যালেঞ্জ"], en: ["HSC ICT", "Lessons, labs, code and challenges for the six chapters"] },
   { path: "/blog", bn: ["ব্লগ", "পড়াশোনা, ক্যারিয়ার, স্বাস্থ্য ও আইন নিয়ে লেখা"], en: ["Blog", "Posts on study, career, health and law"] },
   { path: "/quotes", bn: ["বাণী", "ক্যাপশন ও মন ভালো করার উক্তি, ছবিসহ"], en: ["Quotes", "Quotes for captions and good moments, with pictures"] },
   { path: "/community", bn: ["কমিউনিটি", "পোস্ট, গ্রুপ আর লেখা"], en: ["Community", "Posts, groups and writing"] },

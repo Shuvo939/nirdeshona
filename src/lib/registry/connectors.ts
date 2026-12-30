@@ -14,7 +14,8 @@ import {
 import { autoTopics } from "@/lib/feed/auto-topics";
 import { topicVocab } from "@/lib/feed/topics";
 import { byKey } from "@/lib/ict/content";
-import { ictLessonPath, lessonKeyOfRow } from "@/lib/ict/course-rows";
+import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
+import { lessonKeyOfRow } from "@/lib/ict/course-rows";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { quotePath } from "@/lib/quotes/path";
 
@@ -98,7 +99,7 @@ const course: Connector = {
   read: async (refs) => {
     const [rows, n] = await Promise.all([db.select().from(courses).where(and(eq(courses.status, "published"), only(courses.id, refs))), syllabus()]);
     return rows.map((c) => ({
-      ref: c.id, locale: lang(c.locale), alone: true, access: "all", title: c.title, sub: c.subtitle, body: join(c.description, ...((c.outcomes ?? []) as string[])), path: c.builtin === "ict" ? "/ict" : `/courses/${c.slug}`,
+      ref: c.id, locale: lang(c.locale), alone: true, access: "all", title: c.title, sub: c.subtitle, body: join(c.description, ...((c.outcomes ?? []) as string[])), path: builtinHome(c.builtin) ?? `/courses/${c.slug}`,
       level: n.level.get(c.levelId ?? "")?.slug ?? (c.builtin === "ict" ? "hsc" : null), subject: n.subject.get(c.subjectId ?? "")?.slug ?? (c.builtin === "ict" ? "ict" : null),
     }));
   },
@@ -107,7 +108,7 @@ const course: Connector = {
 
 /** A lesson of the ICT course has its words in the code; only its row says whether it is Pro. */
 const lesson: Connector = {
-  kind: "lesson", label: "Course lessons", tables: ["course_lessons", "course_modules"], who: "Previews and free ICT lessons: everybody. Free courses: members. Pro lessons: those who may open them",
+  kind: "lesson", label: "Course lessons", tables: ["course_lessons", "course_modules"], who: "Previews and free lessons of the built-in courses: everybody. Free courses: members. Pro lessons: those who may open them",
   read: async (refs) => {
     const [rows, n] = await Promise.all([
       db
@@ -120,12 +121,12 @@ const lesson: Connector = {
     ]);
     return rows.map(({ l, c, module }): Doc => {
       const ict = c.builtin === "ict" && l.builtinKey ? byKey(lessonKeyOfRow(l.builtinKey)) : null;
-      const open = l.preview || (!!ict && !lessonIsPro(c.access, l));
+      const open = l.preview || (!!c.builtin && !lessonIsPro(c.access, l));
       return {
         ref: l.id, locale: lang(c.locale), alone: true,
         access: open ? "all" : lessonIsPro(c.access, l) ? `course:${c.id}` : "member",
         title: l.title, sub: dots(c.title, module), body: ict ? `${ict.lesson.en}\n${lessonText(ict.lesson.blocks)}` : l.body,
-        path: (ict && ictLessonPath(l.builtinKey!)) || `/courses/${c.slug}`,
+        path: builtinLessonPath(c.builtin, l.builtinKey) ?? `/courses/${c.slug}`,
         level: n.level.get(c.levelId ?? "")?.slug ?? (ict ? "hsc" : null), subject: n.subject.get(c.subjectId ?? "")?.slug ?? (ict ? "ict" : null), chapter: ict?.chapter.slug,
       };
     });

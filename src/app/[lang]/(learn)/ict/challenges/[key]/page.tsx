@@ -9,7 +9,6 @@ import { PageHero } from "@/components/ui/page-hero";
 import { challengeByKey, CHALLENGES } from "@/lib/ict/challenges";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
 
 export const dynamicParams = false;
 // As lessons: a page made just before staff changed who may open it heals by itself.
@@ -27,10 +26,9 @@ export default async function ChallengePage({ params }: PageProps<"/[lang]/ict/c
   const c = challengeByKey(key);
   if (!isLocale(lang) || !c) notFound();
   const L = getDict(lang).ict;
-  const base = href(lang, "/ict");
   return (
     <>
-      <PageHero compact title={c.title} eyebrow={<span className="text-xs font-bold text-muted-foreground">{L.level[c.level]} · {c.lang.toUpperCase()}</span>} crumbs={[{ label: L.title, href: base }, { label: L.challenges, href: `${base}/challenges` }, { label: c.title }]}>
+      <PageHero compact title={c.title} eyebrow={<span className="text-xs font-bold text-muted-foreground">{L.level[c.level]} · {c.lang.toUpperCase()}</span>}>
         <IctMarkdown className="prose-nd mt-2 max-w-none">{c.md}</IctMarkdown>
       </PageHero>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-2">

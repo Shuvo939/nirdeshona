@@ -3,6 +3,7 @@ import { SocialSubnav } from "@/components/social/social-tabs";
 import { Flame, Rss } from "@/components/icons";
 
 import { CommunityComposer, RulesCard } from "@/components/social/composer";
+import { ScopeSearch } from "@/components/social/scope-search";
 import { CommunityFrame } from "@/components/social/frame";
 
 import Link from "@/components/ui/link";
@@ -238,7 +239,7 @@ export async function BlogHome({
         initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}
         personal={own ? { seed, start: "choices" in own ? own.choices : null } : undefined}
         mix={community}
-        nav={community ? <><SocialSubnav inline locale={locale} name={t.social.name} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} />{search}</> : undefined}
+        nav={community ? <><SocialSubnav inline locale={locale} name={t.social.name} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} />{search ?? <ScopeSearch locale={locale} scope="posts" label={t.groups.searchPosts} />}</> : undefined}
         threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}

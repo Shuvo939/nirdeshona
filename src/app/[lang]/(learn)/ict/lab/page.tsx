@@ -85,11 +85,6 @@ export default async function LabsPage({
         className="max-sm:mt-0"
         title={L.labs}
         text={L.labsText}
-        crumbs={[
-          { label: t.nav.home, href: href(lang, "/") },
-          { label: L.title, href: base },
-          { label: L.labs },
-        ]}
         aside={
           <IconArt>
             <FlaskConical className="size-[38%]" />

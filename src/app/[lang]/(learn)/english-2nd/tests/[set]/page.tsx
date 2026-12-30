@@ -10,7 +10,6 @@ import { kitMeta } from "@/lib/course-kit/meta";
 import { findSet } from "@/lib/course-kit/sets";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
-import { href } from "@/lib/utils";
 
 // Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that isn't in the index is a 404.
 export const generateStaticParams = () => [];
@@ -31,8 +30,6 @@ export default async function SetPage({ params }: PageProps<"/[lang]/english-2nd
   const f = findSet(course.sets, set);
   if (!isLocale(lang) || !f) notFound();
   const { open } = await course.sets!.paper(set);
-  const L = course.labels(lang);
-  const base = href(lang, course.kit.path);
   const bn = lang === "bn";
   const n = (x: number) => formatNumber(x, lang);
   const { course: row } = await lockedPage(course, { set: f.row.n });
@@ -44,7 +41,6 @@ export default async function SetPage({ params }: PageProps<"/[lang]/english-2nd
           className="max-sm:mt-0"
           title={f.row.title}
           text={bn ? `${f.item.name}, সেট ${n(f.row.n)}। বোর্ড-ধাঁচ, ${n(open.marks)} নম্বর, ১০ মিনিটে শেষ করার চেষ্টা করো।` : `${f.item.name}, set ${n(f.row.n)}. In the board's style, ${n(open.marks)} marks; try to finish in 10 minutes.`}
-          crumbs={[{ label: L.title, href: base }, { label: L.testsPage.title, href: `${base}/tests` }, { label: f.item.name }]}
         />
         <PartGate course={course} part={`set:${set}`} locale={lang} title={ICT_PRO[lang].setTitle} teaser={<p className="mb-4 rounded-3xl bg-card p-4 text-[15px] shadow-soft">{ICT_PRO[lang].setText.replace("{n}", n(row.freeSets))}</p>} />
       </div>

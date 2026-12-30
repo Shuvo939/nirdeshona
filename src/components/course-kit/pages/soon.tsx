@@ -1,7 +1,6 @@
 import { PageHero } from "@/components/ui/page-hero";
 import type { KitContent } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
-import { href } from "@/lib/utils";
 
 import { CourseColumns } from "../course-right";
 
@@ -11,7 +10,7 @@ export function KitSoon({ course, lang, title, text }: { course: KitContent; lan
   return (
     <CourseColumns course={course} locale={lang}>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
-        <PageHero compact className="max-sm:mt-0" title={title} text={text} crumbs={[{ label: L.title, href: href(lang, course.kit.path) }, { label: title }]} />
+        <PageHero compact className="max-sm:mt-0" title={title} text={text} />
         <p className="rounded-3xl bg-card p-8 text-center font-semibold shadow-soft">{L.soon}</p>
       </div>
     </CourseColumns>

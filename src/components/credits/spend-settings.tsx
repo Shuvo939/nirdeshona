@@ -8,12 +8,12 @@ import { formatNumber } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { cn } from "@/lib/utils";
 
-type Choice = { upTo: number; perDay: number | null; perMonth: number | null };
+export type Choice = { upTo: number; perDay: number | null; perMonth: number | null };
 const UP_TO = [0, 5, 10, 20];
 const LIMITS = { perDay: [null, 10, 20, 50, 100], perMonth: [null, 100, 300, 600, 1000] } as const;
 
 /** When Disha may spend without asking, and the person's own ceilings. Saved as you choose. */
-export function SpendSettings({ lang, first }: { lang: Locale; first: Choice }) {
+export function SpendSettings({ lang, first, className }: { lang: Locale; first: Choice; className?: string }) {
   const T = creditText(lang).spend;
   const [v, setV] = useState(first);
   const save = async (part: Partial<Choice>) => {
@@ -38,7 +38,7 @@ export function SpendSettings({ lang, first }: { lang: Locale; first: Choice }) 
     </fieldset>
   );
   return (
-    <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6" data-spend-settings>
+    <section className={className ?? "rounded-3xl bg-card p-5 shadow-soft sm:p-6"} data-spend-settings>
       <h2 className="text-lg font-semibold">{T.title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{T.note}</p>
       {row(T.upTo, UP_TO, v.upTo, (x) => (x ? T.upToN.replace("{n}", n(x)) : T.ask), (x) => void save({ upTo: x ?? 0 }))}

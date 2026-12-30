@@ -10,7 +10,6 @@ import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber } from "@/lib/i18n/config";
-import { getDict } from "@/lib/i18n/dict";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { cn, href } from "@/lib/utils";
 import type { ReactNode } from "react";
@@ -20,7 +19,6 @@ import type { Locale } from "@/lib/i18n/config";
 
 /** One unit: introduction, objectives, its lessons in order, labs, MCQ practice, CQ practice and an assessment. */
 export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; unit: Unit; lang: Locale; /** The unit's timed tests. */ tests?: ReactNode }) {
-  const t = getDict(lang);
   const L = course.labels(lang);
   const units = writtenUnits(course);
   const at = units.indexOf(c);
@@ -69,7 +67,6 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
             {L.chapter} {formatNumber(c.n, lang)}, {L.lessonsN.replace("{n}", formatNumber(c.lessons.length, lang))}, {minutes}
           </span>
         }
-        crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: `${L.chapter} ${formatNumber(c.n, lang)}` }]}
       >
         <ChapterGo lessons={lessons} locale={lang} labels={{ start: L.start, continue: L.app.go, again: L.app.again, done: L.app.doneOf }} />
       </PageHero>

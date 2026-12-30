@@ -64,8 +64,8 @@ export function Segments({ items, label, scroll, barClass }: { items: Segment[];
 
   return (
     <div ref={top} className="scroll-mt-16">
-      <div className={cn("sticky top-(--header-h) z-20 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-b-2xl sm:border-x sm:px-2", barClass)}>
-        <div role="tablist" aria-label={label} onKeyDown={keys} className={cn("gap-1 rounded-2xl bg-muted p-1", scroll ? "no-scrollbar relative flex overflow-x-auto" : "grid auto-cols-fr grid-flow-col")}>
+      <div className={cn("sticky top-(--header-h) z-20 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-b-2xl sm:border-x sm:px-2 lg:rounded-none lg:border-0 lg:bg-(--page) lg:px-0 lg:backdrop-blur-none", barClass)}>
+        <div role="tablist" aria-label={label} onKeyDown={keys} className={cn("gap-1 rounded-2xl bg-muted p-1 lg:bg-card lg:shadow-soft", scroll ? "no-scrollbar relative flex overflow-x-auto" : "grid auto-cols-fr grid-flow-col")}>
           {items.map((i) => (
             <button
               key={i.id}
@@ -76,7 +76,7 @@ export function Segments({ items, label, scroll, barClass }: { items: Segment[];
               aria-controls={`${uid}-p-${i.id}`}
               tabIndex={on === i.id ? 0 : -1}
               onClick={() => open(i.id)}
-              className={cn("relative h-10 rounded-xl text-sm font-semibold transition", scroll ? "flex-1 whitespace-nowrap px-3.5" : "min-w-0 truncate px-1", on === i.id ? "bg-background text-foreground shadow-sm dark:bg-white/15" : "text-muted-foreground active:bg-background/60")}
+              className={cn("relative h-10 rounded-xl text-sm font-semibold transition", scroll ? "flex-1 whitespace-nowrap px-3.5" : "min-w-0 truncate px-1", on === i.id ? "bg-background text-foreground shadow-sm lg:bg-muted lg:shadow-none dark:bg-white/15" : "text-muted-foreground active:bg-background/60")}
             >
               {i.label}
               {i.badge}

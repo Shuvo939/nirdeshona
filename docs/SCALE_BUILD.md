@@ -14,7 +14,7 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 | 3b | One gate for every course (the third command, "এখন") | every page, API and action of a course says who may come in, red test when one does not; a Pro set gives no mark, answer or passage, not in HTML or RSC either; first 2 sets of each item free, the number set in admin; security tests run over the list of courses by themselves; HSC ICT's own APIs ask the same gate | **live** (#496) |
 | 4 | CI in parallel, fewer GitHub minutes | PR check in 7 minutes; no test removed; minutes and cost of a month told to Shuvo | |
 | 5 | Lessons out of the code (english-2nd, then ICT; before PR 4) | no lesson text in the bundle (shown); a new course or lesson adds at most 0.2 MB to handler.mjs (a new lab's own code is counted apart); course pages render with 0 queries; `revalidate 300` gone; unknown addresses 404 | after the report on PR 2 and 3, on Shuvo's yes |
-| 5a | english-2nd as files (fourth command; how: `docs/COURSE_FILES.md`) | texts only in files with a hash in the name, index last, one step back; facts database → file → pages; 0 queries on every kind of page; files unreadable: old page or "a little later", never an open Pro lesson; no text in handler.mjs (shown in CI); 20 lessons and 10 sets the same before and after; times and CPU measured live | in work |
+| 5a | english-2nd as files (fourth command; how: `docs/COURSE_FILES.md`) | texts only in files with a hash in the name, index last, one step back; facts database → file → pages; 0 queries on every kind of page; files unreadable: old page or "a little later", never an open Pro lesson; no text in handler.mjs (shown in CI); 20 lessons and 10 sets the same before and after; times and CPU measured live | **live** (#498). handler 45.47 → 42.86 MB, whole Worker 46.99 → 43.86 MB (upload 42.8 MB, startup 26 ms); 974 pages made at build; none of the course's 6,501 texts in Worker or browser code; 34 pages and 22 markings the same before and after. On live: first visit of a page 2.3 s in the middle (p90 2.5 s, coldest 4.8 s), from the edge about 40 ms, a wrong address 404 in about 1 s, 63 to 85 ms CPU per page made (854 ms in one cold Worker). Not checked: a learner who bought the course on live, a phone in the hand, a screen reader. Known: a lesson's own knowledge check is judged in the browser, so an open lesson's page holds those answers; set answers never leave the server. For 5b: read pointer and facts, and lesson and checks, side by side |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | |
 | 7 | Publishing content by itself | a lesson change is live in 2 minutes without a build; one step back; sitemap in parts | |
 
@@ -81,16 +81,16 @@ broken pack still stops only itself). Compared row by row without ids and times:
 
 Deploys, in seconds (GitHub log, `total` counts from the start of the job):
 
-| Step | Before PR 2 | PR 2's own (every part went in) | #494, no content change | #495, one lesson changed | #496 (3b), one course's rows changed |
-|---|---|---|---|---|---|
-| npm ci | 21 | 22 | 19 | 25 | 20 |
-| type check, unit tests | 30 | 0 | 0 | 35 (another merge came in between, so CI had not seen this very code) | 0 |
-| starter content | 406 | 35 | 5 (3 queries) | 6 (8 queries) | 6 (7 queries) |
-| build | 350 | 159 | 153 | 232 | 152 |
-| deploy | 51 | 47 | 43 | 48 | 49 |
-| what Disha knows | 39 | 48 | 3 | 40 | 46 |
-| smoke test | 23 | 37 | 43 | 34 | 38 |
-| **total** | **939** | **368** | **282** | **440** | **328** |
+| Step | Before PR 2 | PR 2's own (every part went in) | #494, no content change | #495, one lesson changed | #496 (3b), one course's rows changed | #498 (5a), first time 769 files go up |
+|---|---|---|---|---|---|---|
+| npm ci | 21 | 22 | 19 | 25 | 20 |  |
+| type check, unit tests | 30 | 0 | 0 | 35 (another merge came in between, so CI had not seen this very code) | 0 |  |
+| starter content | 406 | 35 | 5 (3 queries) | 6 (8 queries) | 6 (7 queries) | 46 (files and rows) |
+| build | 350 | 159 | 153 | 232 | 152 | 97 |
+| deploy | 51 | 47 | 43 | 48 | 49 | 29 |
+| what Disha knows | 39 | 48 | 3 | 40 | 46 | 40 |
+| smoke test | 23 | 37 | 43 | 34 | 38 | 39 |
+| **total** | **939** | **368** | **282** | **440** | **328** | **298** |
 
 ## PR 3: how it works
 

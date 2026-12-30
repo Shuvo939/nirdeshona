@@ -87,7 +87,7 @@ export function PageHero({
             )}
             {children}
           </div>
-          {aside && <div className="hidden w-44 md:block lg:w-52">{aside}</div>}
+          {aside && <div data-hero-art className="hidden w-44 md:block lg:w-52">{aside}</div>}
         </div>
       </div>
     </section>

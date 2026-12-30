@@ -42,7 +42,7 @@ export function MessagesButton({ locale, label }: { locale: Locale; label: strin
       <Badge n={dm} locale={locale} className="-right-0.5 -top-0.5 ring-2 ring-background" />
     </>
   );
-  const aria = dm ? `${label} (${dm})` : label;
+  const aria = dm ? `${label} (${formatNumber(dm, locale)})` : label;
   if (inExam) return null; // the chat is closed while an exam is being answered
   if (chat && !chat.onPage)
     return (

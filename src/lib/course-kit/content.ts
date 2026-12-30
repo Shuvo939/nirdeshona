@@ -39,8 +39,6 @@ export type KitDef = {
   labels: (locale: Locale) => IctLabels;
   /** The course's own place for making things: the code playground or the writing studio. */
   maker: { path: "code" | "studio"; icon: "code" | "studio" };
-  /** Search engines may list the course, and the site links to it. */
-  open: boolean;
   /** Words that only name the course, left out of a search inside it. */
   words: string[];
   /** Labs on the course home, how many there are in all, and how many challenges. */

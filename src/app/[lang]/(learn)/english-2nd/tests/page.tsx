@@ -45,7 +45,7 @@ export default async function EnglishTests({ params }: PageProps<"/[lang]/englis
   return (
     <CourseColumns course={course} locale={lang}>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
-        <PageHero compact className="max-sm:mt-0" title={L.testsPage.title} text={L.testsPage.text} crumbs={[{ label: L.title, href: base }, { label: L.testsPage.title }]} />
+        <PageHero compact className="max-sm:mt-0" title={L.testsPage.title} text={L.testsPage.text} />
         <Segments
           label={L.testsPage.title}
           items={[

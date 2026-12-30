@@ -160,7 +160,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
         <Bell className={HEADER_ICON} />
         {count > 0 && (
           <span className="absolute -right-0.5 -top-0.5 ring-2 ring-background grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.62rem] font-bold leading-4 text-white">
-            {count > 9 ? "9+" : count}
+            {count > 9 ? `${formatNumber(9, locale)}+` : formatNumber(count, locale)}
           </span>
         )}
       </button>
@@ -216,7 +216,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                 className={cn("h-8 rounded-full px-3.5 text-sm font-semibold transition", only === v ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}
               >
                 {l as string}
-                {v === true && count > 0 && <span className="ml-1.5 tabular-nums">{count > 99 ? "99+" : count}</span>}
+                {v === true && count > 0 && <span className="ml-1.5 tabular-nums">{count > 99 ? `${formatNumber(99, locale)}+` : formatNumber(count, locale)}</span>}
               </button>
             ))}
           </div>

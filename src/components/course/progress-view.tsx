@@ -18,7 +18,7 @@ import { cn, href } from "@/lib/utils";
  * A learner's own numbers in one course, printable as a course summary (PDF via the print dialog).
  * Shown inside the course's own player: /courses/<slug>/progress, or /ict/progress for HSC ICT.
  */
-export async function ProgressView({ locale, userId, course, enrollment, crumbs }: { locale: Locale; userId: string; course: Course; enrollment: Enrollment; crumbs?: { label: string; href?: string }[] }) {
+export async function ProgressView({ locale, userId, course, enrollment }: { locale: Locale; userId: string; course: Course; enrollment: Enrollment }) {
   const t = getDict(locale);
   const curriculum = await getCurriculum(course.id);
   const [s, mine] = await Promise.all([learnerStats(userId, course.id, curriculum), myCourses(userId)]);
@@ -50,14 +50,6 @@ export async function ProgressView({ locale, userId, course, enrollment, crumbs 
       <PageHero
         title={t.courses.statsTitle}
         text={course.title}
-        crumbs={
-          crumbs ?? [
-            { label: t.nav.home, href: href(locale, "/") },
-            { label: t.courses.title, href: href(locale, "/courses") },
-            { label: course.title, href: href(locale, `/courses/${course.slug}`) },
-            { label: t.courses.myProgress },
-          ]
-        }
       />
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4">
         <section className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:p-6">

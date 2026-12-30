@@ -32,7 +32,7 @@ export default async function EnglishLab({ params }: PageProps<"/[lang]/english-
   const uses = course.units.flatMap((u) => u.lessons.filter((l) => l.labs.includes(id)).map((l) => ({ u, l })));
   return (
     <>
-      <PageHero compact title={L.labNames[id]} text={L.labText[id]} crumbs={[{ label: L.title, href: base }, { label: L.labs, href: `${base}/lab` }, { label: L.labNames[id] }]} />
+      <PageHero compact title={L.labNames[id]} text={L.labText[id]} />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-12 pt-2">
         <ToolGate course={course} tool="labs" locale={lang}>
           <Lab id={id} locale={lang} L={L} />

@@ -102,3 +102,24 @@ test.describe("signed out", () => {
     expect(path(page)).toBe("/bn");
   });
 });
+
+test.describe("computers", () => {
+  test.use({ viewport: { width: 1280, height: 665 }, isMobile: false, hasTouch: false });
+  test("bubbles stand in a stack, the rest under a number, and the name opens the chat's menu", async ({ page }) => {
+    // Eight chats kept in this browser: four on show, the other four behind the bottom bubble.
+    const ids = [CHAT, ...Array.from({ length: 7 }, (_, i) => `e2ec0000-0000-4000-8000-0000000000b${i}`)];
+    await page.addInitScript(([key, list]) => { if (!sessionStorage.getItem("e2e.heads")) { sessionStorage.setItem("e2e.heads", "1"); localStorage.setItem(key as string, JSON.stringify((list as string[]).map((id, i) => ({ id, name: `Chat ${i}`, image: null })))); } }, [`nd.chat.heads.v2:${ACCOUNTS.student.id}`, ids] as const);
+    await page.goto("/bn/courses");
+    const stack = page.locator("[data-head-stack]");
+    await expect(stack.locator("[data-head]")).toHaveCount(4);
+    await expect(stack.locator("[data-head-rest]")).toHaveAttribute("data-head-rest", "4");
+    // The list from the header closes with its own button.
+    await page.locator('header [data-tour="messages"]').click();
+    const list = page.getByRole("dialog", { name: "বার্তা" }).first();
+    await list.getByRole("button", { name: /বন্ধ/ }).first().click();
+    await expect(list).toHaveCount(0);
+    await stack.locator(`[data-head="${CHAT}"] button`).first().click();
+    await page.getByRole("button", { name: /: আরও/ }).first().click();
+    await expect(page.getByRole("menuitem").or(page.getByRole("button", { name: /ব্লক/ })).first()).toBeVisible();
+  });
+});

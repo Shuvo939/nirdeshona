@@ -24,7 +24,6 @@ export function DishaHistory({
   now,
   side,
   onNew,
-  onBack,
   onSync,
   onOpen,
   onRemove,
@@ -38,7 +37,6 @@ export function DishaHistory({
   /** The left column of the full page: always there. */
   side?: boolean;
   onNew?: () => void;
-  onBack?: () => void;
   /** Sends what waits on this device to the account. */
   onSync: () => Promise<void>;
   onOpen: (r: HistoryRow) => Promise<"gone" | "offline" | void>;
@@ -122,12 +120,7 @@ export function DishaHistory({
           </button>
         </div>
       )}
-      <p className={cn("flex items-center gap-1 text-sm font-bold", side && "min-h-9 text-xs text-muted-foreground")}>
-        {!side && (
-          <button type="button" onClick={onBack} aria-label={L.back} className="-ml-2.5 grid size-11 place-items-center rounded-full hover:bg-muted">
-            <ArrowLeft className="size-4.5" />
-          </button>
-        )}
+      <p className={cn("flex min-h-9 items-center gap-1 text-sm font-bold", side && "text-xs text-muted-foreground")}>
         <span className="flex-1">{L.history}</span>
         {account === undefined && <Loader2 aria-label={T.chats.loading} className="size-4 animate-spin text-muted-foreground" />}
       </p>

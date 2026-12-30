@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { CourseTopBar } from "@/components/course/course-top-bar";
+import { CourseHead } from "@/components/course/course-header";
 import { ProgressView } from "@/components/course/progress-view";
-import { accountLabels } from "@/components/layout/account-labels";
-import { HeaderAccount } from "@/components/layout/header-account";
 import { requireUser } from "@/lib/auth/session";
 import { completedLessonIds, getCurriculum, getCourse, getEnrollment } from "@/lib/courses";
 import { lockedLessons } from "@/lib/courses/gating";
@@ -36,7 +34,7 @@ export default async function CourseProgressPage({ params }: PageProps<"/[lang]/
   const t = getDict(locale);
   return (
     <>
-      <CourseTopBar title={course.title} fallback={href(locale, `/courses/${course.slug}`)} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels(locale)} />} />
+      <CourseHead title={course.title} back={href(locale, `/courses/${course.slug}`)} locale={locale} />
       <SideShell
         label={t.courses.contents}
         sidebar={

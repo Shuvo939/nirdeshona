@@ -19,9 +19,7 @@ import { CourseReviews } from "@/components/course/reviews";
 import { CoursePersonal } from "@/components/course/course-personal";
 import { FeatureGuide } from "@/components/course-kit/features";
 import { Segments } from "@/components/course-kit/segments";
-import { CourseTopBar } from "@/components/course/course-top-bar";
-import { accountLabels } from "@/components/layout/account-labels";
-import { HeaderAccount } from "@/components/layout/header-account";
+import { CourseHead } from "@/components/course/course-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
 import { courseLd } from "@/lib/seo/json-ld";
@@ -469,7 +467,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           })}
         />
       )}
-      <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels(locale)} />} />
+      <CourseHead title={course.title} back={href(locale, "/courses")} locale={locale} />
       <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} newsHash={false} />
       <SideShell
         label={t.courses.contents}
@@ -481,20 +479,16 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           </div>
         }
       >
-      <SideRight right={<div className="course-ui">{cta}</div>} label={t.courses.includes}>
+      <SideRight solid right={<div className="course-ui">{cta}</div>} label={t.courses.includes}>
       <main id="main" className="course-ui flex-1 pb-28 lg:pb-12">
-      <section id="course-top" className="relative overflow-hidden bg-foreground text-background">
+      <section id="course-top" className="matte relative overflow-hidden text-white lg:mx-6 lg:mt-6 lg:rounded-3xl">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />
-        <div className="pointer-events-none absolute -left-24 bottom-[-6rem] size-72 rounded-full border-[36px] border-background/5" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 bottom-[-6rem] size-72 rounded-full border-[36px] border-white/5" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:px-6 min-[1536px]:grid-cols-[minmax(0,1fr)_20rem] min-[1536px]:items-center">
           <div className="min-w-0">
-          <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold opacity-70" aria-label="breadcrumb">
-            <Link href={href(locale, "/courses")} className="hover:underline">{t.courses.title}</Link>
-            {course.category && <><span>›</span><Link href={href(locale, `/courses?cat=${course.category}`)} className="hover:underline">{t.courses.shelves[course.category as keyof typeof t.courses.shelves]}</Link></>}
-          </nav>
           <p className="flex flex-wrap gap-1.5 text-xs font-bold">
-            <span className="rounded-full bg-background/15 px-2.5 py-1">{t.courses.difficulty[course.difficulty]}</span>
-            <span className={cn("rounded-full px-2.5 py-1", course.access === "free" ? "bg-success text-white" : "bg-background text-foreground")}>{accessLabel}</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-1">{t.courses.difficulty[course.difficulty]}</span>
+            <span className={cn("rounded-full px-2.5 py-1", course.access === "free" ? "bg-success text-white" : "bg-white text-neutral-900")}>{accessLabel}</span>
             {course.featured && <span className="rounded-full bg-accent px-2.5 py-1 text-on-accent">{t.courses.featured}</span>}
           </p>
           <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-[2.6rem]">{course.title}</h1>
@@ -533,7 +527,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                     : ([InfinityIcon, "∞", t.courses.highlights.lifetime] as const),
               ] as const
             ).map(([I, v, k]) => (
-              <div key={k} className="rounded-2xl bg-background/10 px-2 py-2.5 text-center">
+              <div key={k} className="rounded-2xl bg-white/10 px-2 py-2.5 text-center">
                 <I className="mx-auto size-4 opacity-70" />
                 <dd className="mt-1 truncate text-sm font-bold">{v}</dd>
                 <dt className="truncate text-[10px] font-semibold opacity-70">{k}</dt>
@@ -541,7 +535,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             ))}
           </dl>
           </div>
-          <CourseCover coverKey={course.coverKey} seed={course.slug} category={course.category} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-[1535.98px]:hidden" />
+          <CourseCover coverKey={course.coverKey} seed={course.slug} category={course.category} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-white/10 max-[1535.98px]:hidden" />
         </div>
       </section>
 
@@ -551,7 +545,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           <Segments
             scroll
             label={T.label}
-            barClass="top-14 sm:top-16 sm:rounded-2xl sm:border"
+            barClass="top-14 sm:top-16 sm:rounded-2xl sm:border lg:border-0"
             items={[
               ...(user && enrollment ? [{ id: "mine", label: T.mine, panel: personal }] : []),
               ...(enrollment ? [content, ...features, news, reviewTab, about] : [about, content, ...features, reviewTab, news]),

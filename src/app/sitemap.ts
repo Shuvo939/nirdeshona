@@ -3,9 +3,11 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { isMergedSection, MERGED_SECTIONS, SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
+import { kitContent } from "@/lib/course-kit/all";
+import { writtenUnits } from "@/lib/course-kit/content";
+import { isKitId, type KitId } from "@/lib/course-kit/kit";
 import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
 import { CHALLENGES } from "@/lib/ict/challenges";
-import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { STUDIO_SLUGS, studioPath, TASK_IDS, taskPath, tasksOf } from "@/lib/tools/studios";
 import { articles, categories, circulars, courses, exams, helpArticles, sections } from "@/lib/db/schema";
@@ -18,6 +20,16 @@ import { absoluteUrl } from "@/lib/utils";
 // Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
 export const revalidate = 3600;
 
+/** Pages a course has beside its own list of units, lessons and labs. */
+const EXTRA: Partial<Record<KitId, string[]>> = { ict: [...LAB_LIST.map((x) => `/lab/${x.id}`), "/challenges", ...CHALLENGES.map((x) => `/challenges/${x.key}`)] };
+
+/** Every page of a course whose lessons are the site's own (lib/course-kit), from the course itself: a new course needs no line here. */
+async function kitPages(id: KitId): Promise<string[]> {
+  const c = await kitContent(id);
+  const inside = ["", "/lab", `/${c.maker.path}`, ...c.homeLabs.map((x) => `/lab/${x}`), ...(c.sets ? ["/tests"] : []), ...writtenUnits(c).flatMap((u) => [`/${u.slug}`, `/${u.slug}/test`, ...u.lessons.map((l) => `/${u.slug}/${l.slug}`)]), ...(EXTRA[id] ?? [])];
+  return [...new Set(inside)].map((p) => `${c.kit.path}${p}`);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url;
   const pages: MetadataRoute.Sitemap = ["bn", "en"].flatMap((l) => [
@@ -28,13 +40,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...["/study", "/pricing", "/community", "/community/groups", "/quotes/all", "/quotes/authors", "/tools", ...STUDIO_SLUGS.filter((s) => tasksOf(s).length > 1).map(studioPath), ...TASK_IDS.map(taskPath)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
     ...["/courses", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
-    { url: `${base}/${l}/ict`, changeFrequency: "weekly" as const },
-    ...CHAPTERS.flatMap((c) => [{ url: `${base}/${l}/ict/${c.slug}` }, { url: `${base}/${l}/ict/${c.slug}/test` }, ...c.lessons.map((x) => ({ url: `${base}/${l}/ict/${c.slug}/${x.slug}`, changeFrequency: "monthly" as const }))]),
-    { url: `${base}/${l}/ict/lab` },
-    ...LAB_LIST.map((x) => ({ url: `${base}/${l}/ict/lab/${x.id}` })),
-    { url: `${base}/${l}/ict/code` },
-    { url: `${base}/${l}/ict/challenges` },
-    ...CHALLENGES.map((x) => ({ url: `${base}/${l}/ict/challenges/${x.key}` })),
     { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/notices`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/work-with-us`, changeFrequency: "weekly" as const },
@@ -76,11 +81,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Courses, open exams and help articles, each in the language it is written in.
   try {
     const [crs, exs, helps] = await Promise.all([
-      db.select({ slug: courses.slug, locale: courses.locale, updatedAt: courses.updatedAt }).from(courses).where(eq(courses.status, "published")).limit(5000),
+      db.select({ builtin: courses.builtin, slug: courses.slug, locale: courses.locale, updatedAt: courses.updatedAt }).from(courses).where(eq(courses.status, "published")).limit(5000),
       db.select({ slug: exams.slug, locale: exams.locale }).from(exams).where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false), isNull(exams.joinCode))).limit(5000),
       db.select({ slug: helpArticles.slug, locale: helpArticles.locale, updatedAt: helpArticles.updatedAt }).from(helpArticles).where(eq(helpArticles.status, "published")).limit(2000),
     ]);
     for (const r of crs) pages.push({ url: `${base}/${r.locale}/courses/${r.slug}`, lastModified: r.updatedAt });
+    for (const r of crs) if (r.builtin && isKitId(r.builtin)) for (const p of await kitPages(r.builtin)) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}${p}`, changeFrequency: "monthly" });
     for (const r of exs) pages.push({ url: `${base}/${r.locale}/exams/${r.slug}` });
     for (const r of helps) pages.push({ url: `${base}/${r.locale}/help/${r.slug}`, lastModified: r.updatedAt });
   } catch {

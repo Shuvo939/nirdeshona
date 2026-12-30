@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, History, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
+import { ArrowDown, ArrowUp, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Menu, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
 import { stayHere } from "@/components/layout/nav-progress";
 import { usePathname, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -36,10 +36,12 @@ import { DishaFace } from "./disha-face";
 import { DishaHeard } from "./disha-heard";
 import { DishaOffer } from "./disha-offer";
 import { DishaHistory, type HistoryRow } from "./disha-history";
+import { DishaMenu } from "./disha-menu";
 import { DishaAttach } from "./disha-photo";
 import { DishaStart } from "./disha-start";
 import { FoundCards, MyTurn } from "./disha-turn";
 import type { DishaAsk } from "./open-sathi";
+import { insideKit, KIT_LIST } from "@/lib/course-kit/kit";
 import { useChat } from "@/components/messages/chat-dock";
 import { useStarters } from "./use-starters";
 
@@ -562,7 +564,7 @@ export function DishaChat({
     { label: T.after.other, how: "explain", say: T.after.ask.other },
     { label: T.after.quiz, how: "test", say: T.after.ask.quiz },
   ] satisfies Way[];
-  const iconBtn = "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
+  const iconBtn = "grid size-10 shrink-0 md:size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
 
   return (
     <div
@@ -589,8 +591,8 @@ export function DishaChat({
       <div className={cn("@container flex min-h-0 flex-col", desk ? "w-[25rem] shrink-0 border-r border-border @max-6xl/disha:hidden" : "min-w-0 flex-1")}>
       <div className={cn("flex shrink-0 items-center gap-0.5 px-1.5", full ? "min-h-14 sm:px-3" : "min-h-14 border-b border-border sm:min-h-13")}>
         {user && (
-          <button type="button" onClick={() => (list ? closeList() : openList())} aria-pressed={list} title={L.history} aria-label={L.history} className={cn(iconBtn, list && "bg-muted text-foreground", full && !desk && "@4xl/disha:hidden")}>
-            <History className="size-[18px]" />
+          <button type="button" onClick={() => (list ? closeList() : openList())} aria-pressed={list} title={T.menu.open} aria-label={T.menu.open} aria-expanded={list} className={cn(iconBtn, list && "bg-muted text-foreground", full && !desk && "@4xl/disha:hidden")}>
+            <Menu className="size-5" />
           </button>
         )}
         <p className={cn("flex min-w-0 flex-1 items-center gap-2 text-[15px] font-bold", !user && "pl-2")}>
@@ -619,7 +621,9 @@ export function DishaChat({
       </div>
 
       {list && userId ? (
-        <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onBack={closeList} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => (closeList(), void send(q))} />
+        <DishaMenu locale={locale}>
+          <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => (closeList(), void send(q))} />
+        </DishaMenu>
       ) : (
         <div className={cn("flex min-h-0 flex-1 flex-col", full && empty && "justify-center pb-[8vh]", full && !chatId && "invisible")}>
           <div className={cn("relative flex min-h-0 flex-col", !(full && empty) && "flex-1")}>
@@ -693,7 +697,7 @@ export function DishaChat({
                       </Link>
                     )}
                     {(m.error === "pro" || m.error === "quota") && (
-                      <Link href={m.error === "pro" ? `/${locale}/courses/hsc-ict` : `/${locale}/pricing?back=${encodeURIComponent(window.location.pathname)}#packs`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      <Link href={m.error === "pro" ? `/${locale}/courses/${(KIT_LIST.find((k) => insideKit(k, window.location.pathname)) ?? KIT_LIST[0]).slug}` : `/${locale}/pricing?back=${encodeURIComponent(window.location.pathname)}#packs`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                         <Sparkles className="size-4" /> {L.plans}
                       </Link>
                     )}

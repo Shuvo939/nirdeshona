@@ -34,7 +34,7 @@ const DishaChat = dynamic(() => import("@/components/help/disha-chat").then((m) 
  *    docked at the bottom right (two at most).
  *  - Phones: the "Messages" tab opens a full-screen sheet (list → conversation); back steps through it.
  *  - Everywhere: minimising a conversation turns it into a round bubble (chat head) at the bottom
- *    right, above the phone tab bar. Bubbles show unread counts and a short preview of a new message;
+ *    right. Computers: up to five one above another, fixed. Phones: one bubble for all, above the tab bar, to be dragged. Bubbles show unread counts and a short preview of a new message;
  *    tapping one opens the chat again. A new message while browsing adds or nudges a bubble.
  *    Hover (computers) or press and hold (phones) shows the close buttons. Bubbles survive a reload
  *    (only id, name and picture are kept in this browser, never message text).
@@ -549,7 +549,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     return () => window.history.back();
   };
   const ctx: Ctx = { openList, toggleList, openChat: (id) => openChat(id), listOpen, onPage, ask, asked, registerApp, slots, openApp, minimiseApp: minimise, closeApp: (id) => (remove(id), !wide && closeSheet()), follow, step, desk, openDesk, stayDesk: (search) => deskNow.current && putDesk({ ...deskNow.current, search }), closeDesk, leave };
-  const thread = (id: string, variant: "sheet" | "window", extra: { onBack?: () => void; onClose?: () => void; actions?: ReactNode }) => (
+  const thread = (id: string, variant: "sheet" | "window", extra: { onClose?: () => void; actions?: ReactNode }) => (
     <ThreadSlot key={id} th={threads[id]} id={id} locale={locale} L={L} variant={variant} onChanged={() => refreshAll(id)} {...extra} />
   );
   const iconBtn = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
@@ -560,8 +560,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const sheetUp = listOpen && !wide && !onPage;
   // Disha's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
   const [headMoved, setHeadMoved] = useState(false);
-  // One spot on screen whatever the number (one bubble, or the group); a dragged single bubble frees the corner.
-  const headsOnScreen = !quiet && !sheetUp && heads.length > 0 && !headMoved ? 1 : 0;
+  // Phones: one spot whatever the number; a dragged bubble frees the corner.
+  const headsOnScreen = quiet || sheetUp ? 0 : wide ? Math.min(heads.length, STACK) : heads.length > 0 && !headMoved ? 1 : 0;
   useEffect(() => {
     document.documentElement.dataset.heads = String(headsOnScreen);
     window.dispatchEvent(new CustomEvent("nd:heads", { detail: headsOnScreen }));
@@ -587,9 +587,14 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
                     onOpen={(id) => openChat(id)}
                     onRefresh={loadList}
                     actions={
-                      <Link href={`/${locale}/messages`} aria-label={L.openAll} title={L.openAll} className={iconBtn}>
-                        <Maximize2 className="size-4" />
-                      </Link>
+                      <>
+                        <Link href={`/${locale}/messages`} aria-label={L.openAll} title={L.openAll} className={iconBtn}>
+                          <Maximize2 className="size-4" />
+                        </Link>
+                        <button type="button" onClick={() => setListOpen(false)} aria-label={L.close} title={L.close} className={iconBtn}>
+                          <X className="size-4.5" />
+                        </button>
+                      </>
                     }
                   />
                 ) : (
@@ -609,7 +614,6 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
                 localChat(sheetChat, true)
               ) : sheetChat ? (
                 thread(sheetChat, "sheet", {
-                  onBack: sheetFromHead ? () => minimise(sheetChat) : back,
                   onClose: () => {
                     remove(sheetChat);
                     closeSheet();
@@ -679,7 +683,9 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
 
           {/* Everywhere: chat bubbles */}
           {heads.length > 0 && !sheetUp &&
-            (heads.length === 1 ? (
+            (wide ? (
+              <HeadStack heads={heads} locale={locale} L={L} onOpen={(id) => openChat(id, true)} onClose={remove} onSeeAll={openList} />
+            ) : heads.length === 1 ? (
               <SingleHead key={heads[0]!.id} w={heads[0]!} locale={locale} L={L} onOpen={() => openChat(heads[0]!.id, true)} onClose={() => remove(heads[0]!.id)} onMoved={setHeadMoved} />
             ) : (
               <GroupHead
@@ -757,7 +763,7 @@ const EDGE = () => (window.innerWidth < 768 ? 12 : 20);
 const BOTTOM = () => (window.innerWidth < 768 ? 76 : 24);
 
 /**
- * Drag a chat bubble anywhere (it settles on the nearer side and remembers the spot for this tab),
+ * Phones: drag a chat bubble anywhere (it settles on the nearer side and remembers the spot for this tab),
  * drop it on the X at the bottom to close, tap to open. One bubble or the group: the same feel.
  */
 function useHeadDrag({ onTap, onDrop, onMoved }: { onTap: () => void; onDrop: () => void; onMoved: (moved: boolean) => void }) {
@@ -914,57 +920,7 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll, on
       {open && <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-[46] cursor-default bg-foreground/10" onClick={() => setOpen(false)} />}
       <div className={cn("fixed z-[47] flex gap-3", below ? "flex-col-reverse" : "flex-col", left ? "items-start" : "items-end", !pos && CORNER, !drag && pos && "transition-[left] duration-200")} style={pos ? { ...(left ? { left: pos.x } : { right: window.innerWidth - pos.x - HEAD }), ...(below ? { top: pos.y } : { bottom: window.innerHeight - pos.y - HEAD }) } : undefined}>
         {open && !drag && (
-          <div role="dialog" aria-label={L.title} className={cn("animate-pop-in w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-card shadow-float ring-1 ring-border", below ? (left ? "origin-top-left" : "origin-top-right") : left ? "origin-bottom-left" : "origin-bottom-right")}>
-            <p className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <span>{L.title}</span>
-              <span className="tabular-nums">{formatNumber(heads.length, locale)}</span>
-            </p>
-            <ul className="max-h-[50vh] overflow-y-auto px-1.5 pb-1.5">
-              {heads.map((w) => (
-                <li key={w.id} className="flex items-center gap-1 rounded-2xl hover:bg-muted">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      onOpen(w.id);
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-3 px-2.5 py-2 text-left"
-                  >
-                    <Face w={w} locale={locale} size="size-10" />
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-sm", w.unread ? "font-bold" : "font-semibold")}>{w.name ?? "…"}</span>
-                      {w.preview && <span className="block truncate text-xs text-muted-foreground">{w.preview}</span>}
-                    </span>
-                  </button>
-                  <button type="button" onClick={() => onClose(w.id)} aria-label={`${L.close}: ${w.name ?? ""}`} className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground">
-                    <X className="size-4" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="flex gap-1 border-t border-border p-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  onSeeAll();
-                }}
-                className="flex-1 rounded-2xl px-3 py-2.5 text-sm font-semibold hover:bg-muted"
-              >
-                {L.openAll}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  onCloseAll();
-                }}
-                className="flex-1 rounded-2xl px-3 py-2.5 text-sm font-semibold text-danger hover:bg-muted"
-              >
-                {L.closeAll}
-              </button>
-            </div>
-          </div>
+          <HeadList heads={heads} locale={locale} L={L} onDone={() => setOpen(false)} onOpen={onOpen} onClose={onClose} onCloseAll={onCloseAll} onSeeAll={onSeeAll} className={below ? (left ? "origin-top-left" : "origin-top-right") : left ? "origin-bottom-left" : "origin-bottom-right"} />
         )}
         <button
           type="button"
@@ -993,6 +949,125 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll, on
   );
 }
 
+/** The chats in a bubble that holds several: open one, close one, all of them, or see every conversation. */
+function HeadList({ heads, locale, L, onDone, onOpen, onClose, onCloseAll, onSeeAll, className }: { heads: Win[]; locale: Locale; L: L; onDone: () => void; onOpen: (id: string) => void; onClose: (id: string) => void; onCloseAll: () => void; onSeeAll: () => void; className?: string }) {
+  return (
+    <div role="dialog" aria-label={L.title} className={cn("animate-pop-in w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-card shadow-float ring-1 ring-border", className)}>
+      <p className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <span>{L.title}</span>
+        <span className="tabular-nums">{formatNumber(heads.length, locale)}</span>
+      </p>
+      <ul className="max-h-[50vh] overflow-y-auto px-1.5 pb-1.5">
+        {heads.map((w) => (
+          <li key={w.id} className="flex items-center gap-1 rounded-2xl hover:bg-muted">
+            <button
+              type="button"
+              onClick={() => {
+                onDone();
+                onOpen(w.id);
+              }}
+              className="flex min-w-0 flex-1 items-center gap-3 px-2.5 py-2 text-left"
+            >
+              <Face w={w} locale={locale} size="size-10" />
+              <span className="min-w-0 flex-1">
+                <span className={cn("block truncate text-sm", w.unread ? "font-bold" : "font-semibold")}>{w.name ?? "…"}</span>
+                {w.preview && <span className="block truncate text-xs text-muted-foreground">{w.preview}</span>}
+              </span>
+            </button>
+            <button type="button" onClick={() => onClose(w.id)} aria-label={`${L.close}: ${w.name ?? ""}`} className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground">
+              <X className="size-4" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-1 border-t border-border p-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            onDone();
+            onSeeAll();
+          }}
+          className="flex-1 rounded-2xl px-3 py-2.5 text-sm font-semibold hover:bg-muted"
+        >
+          {L.openAll}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onDone();
+            onCloseAll();
+          }}
+          className="flex-1 rounded-2xl px-3 py-2.5 text-sm font-semibold text-danger hover:bg-muted"
+        >
+          {L.closeAll}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** How many bubbles stand one above another on a computer; what is older shares the lowest one. */
+const STACK = 5;
+
+/**
+ * Computers: up to five bubbles one above another, the oldest at the bottom, the newest on top. From the sixth the
+ * oldest share the lowest place, with their number on it. They stay where they are: nothing to drag, × on hover closes one.
+ */
+function HeadStack({ heads, locale, L, onOpen, onClose, onSeeAll }: { heads: Win[]; locale: Locale; L: L; onOpen: (id: string) => void; onClose: (id: string) => void; onSeeAll: () => void }) {
+  const [open, setOpen] = useState(false);
+  const single = heads.length > STACK ? heads.slice(0, STACK - 1) : heads;
+  const rest = heads.slice(single.length);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [open]);
+  const ring = "rounded-full shadow-float ring-2 ring-card transition-transform hover:scale-105 active:scale-95";
+  return (
+    <>
+      {open && <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-[46] cursor-default" onClick={() => setOpen(false)} />}
+      <ul data-head-stack className={cn("fixed z-[47] flex flex-col gap-2.5", CORNER)}>
+        {single.map((w) => {
+          const name = w.name ?? "…";
+          return (
+            <li key={w.id} data-head={w.id} className="group relative flex items-center">
+              {w.preview ? (
+                <button type="button" onClick={() => onOpen(w.id)} className="animate-pop-in absolute right-full mr-2 w-max max-w-[15rem] rounded-2xl rounded-br-md border border-border bg-card px-3 py-2 text-left text-sm shadow-float">
+                  <span className="block truncate text-xs font-semibold">{name}</span>
+                  <span className="line-clamp-2 text-muted-foreground">{w.preview}</span>
+                </button>
+              ) : (
+                <span aria-hidden className="pointer-events-none absolute right-full mr-2 w-max max-w-[14rem] truncate rounded-xl bg-foreground px-3 py-1.5 text-sm font-medium text-background opacity-0 shadow-float transition group-hover:opacity-100">
+                  {name}
+                </span>
+              )}
+              <button key={w.nudge ?? 0} type="button" onClick={() => onOpen(w.id)} aria-label={w.unread ? `${name} (${formatNumber(w.unread, locale)})` : name} className={cn(ring, w.nudge ? "animate-nudge" : "animate-pop-in")}>
+                <Face w={w} locale={locale} size="size-13" />
+              </button>
+              <button type="button" onClick={() => onClose(w.id)} aria-label={`${L.close}: ${name}`} className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border border-border bg-card shadow-float opacity-0 transition hover:bg-muted focus:opacity-100 group-hover:opacity-100">
+                <X className="size-3.5" />
+              </button>
+            </li>
+          );
+        })}
+        {rest.length > 0 && (
+          <li data-head-rest={rest.length} className="relative">
+            {open && <HeadList heads={rest} locale={locale} L={L} onDone={() => setOpen(false)} onOpen={onOpen} onClose={onClose} onCloseAll={() => rest.forEach((w) => onClose(w.id))} onSeeAll={onSeeAll} className="absolute bottom-0 right-full mr-3 w-[19rem] origin-bottom-right" />}
+            <button type="button" aria-expanded={open} aria-label={`${L.title} (${formatNumber(rest.length, locale)})`} onClick={() => setOpen((o) => !o)} className={cn(ring, "relative block animate-pop-in")}>
+              <Face w={{ ...rest[0]!, unread: 0 }} locale={locale} size="size-13" />
+              <span className="absolute inset-0 grid place-items-center rounded-full bg-black/55 text-base font-bold tabular-nums text-white">
+                +{formatNumber(rest.length, locale)}
+              </span>
+              {rest.some((w) => w.unread) && <span aria-hidden className="absolute -right-0.5 -top-0.5 size-4 rounded-full bg-accent ring-2 ring-card" />}
+            </button>
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
+
 /** An empty box the page's app fills through a portal. */
 function AppSlot({ id, onSlot }: { id: string; onSlot: (id: string, el: HTMLElement | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -1014,7 +1089,6 @@ function ThreadSlot({
   L: L;
   variant: "sheet" | "window";
   onChanged: () => void;
-  onBack?: () => void;
   onClose?: () => void;
   actions?: ReactNode;
 }) {

@@ -29,8 +29,8 @@ bookmarks, notes, settings, tour, planner, daily goal, "what you skipped", point
 4. thin route files (`(learn)/english-2nd`), a course row (`scripts/content/kit-courses.ts`).
 
 ICT keeps its own tables, API (`/api/ict/*`) and addresses. Other courses use `kit_progress`, `kit_activity`, `kit_passes`, `kit_prefs`
-(migration 0117) through `/api/course/<kit>/*`. A unit without lessons shows "আসছে" and has no link. `open: false` keeps the course out of
-search engines, the sitemap and the menus; its course row starts as a draft.
+(migration 0117) through `/api/course/<kit>/*`. A unit without lessons shows "আসছে" and has no link. A course whose row is a draft
+stays out of the course page, search engines and the sitemap; publishing it in the admin is all it takes (since 30 Dec 2026, this one is published).
 
 ## How a module is made (module 5 is the pattern)
 

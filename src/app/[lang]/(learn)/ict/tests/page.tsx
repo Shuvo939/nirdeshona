@@ -14,7 +14,6 @@ import { CHAPTERS } from "@/lib/ict/content";
 import { formatNumber, isLocale, LOCALES, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import type { IctLabels } from "@/lib/i18n/ict";
-import { href } from "@/lib/utils";
 import { ICT } from "@/lib/ict/kit";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -42,7 +41,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
   );
   return (
     <CourseColumns course={ICT} locale={lang}>
-      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} crumbs={[{ label: L.title, href: href(lang, "/ict") }, { label: T.title }]} />
+      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <ToolGate course={ICT} tool="tests" locale={lang}>
           <Segments
