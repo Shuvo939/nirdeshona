@@ -43,3 +43,8 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - **git ইতিহাসে গোপন চাবি পাইনি** (১,২৪৪টা commit, চাবির ধরন ধরে এবং এখনকার আসল মান মিলিয়ে)। শুধু লোকাল ও টেস্ট ডাটাবেজের বানানো পাসওয়ার্ড আছে। কোনো চাবি বদলাতে হবে না।
 - **ছোট চাবি বানাবেন:** Cloudflare → R2 → Manage R2 API tokens → Create → "Object Read & Write" → শুধু `nirdeshona-private` bucket। Access Key ID ও Secret Access Key দুটো GitHub → repo Settings → Secrets → Actions-এ `COURSES_R2_KEY` ও `COURSES_R2_SECRET` নামে রাখুন (চ্যাটে দেবেন না)। না দেওয়া পর্যন্ত এখনকার চাবিতেই চলবে। নতুন চাবির পথ আসল চাবি ছাড়া যাচাই করা যায়নি।
 - Google Search Console-এ `/sitemap.xml` আগের মতোই থাকবে, নতুন করে কিছু দিতে হবে না।
+
+## দিশার উত্তর-ভাণ্ডার: আপনার একটা কাজ
+- প্রথম ব্যাচ (৪০টা বিষয়) Google নেয়নি: "HTTP 400, FAILED_PRECONDITION"। একটা উত্তরও তৈরি হয়নি, খরচও হয়নি।
+- সম্ভাব্য কারণ: Gemini-র চাবিটা ফ্রি স্তরে, আর সস্তা Batch পথ শুধু বিল চালু থাকলে চলে (নিশ্চিত হতে AI Studio দেখতে হবে)। সমাধান: Google AI Studio → API keys → ওই প্রজেক্টে **Set up billing**, সাথে মাসিক খরচের সীমা।
+- বিল চালু হলে আর কিছু করতে হবে না: দিনে একবার নিজে থেকে আবার চেষ্টা করবে। প্রথম ব্যাচের আসল খরচ দেখে মোট হিসাব তখন দেওয়া যাবে।
