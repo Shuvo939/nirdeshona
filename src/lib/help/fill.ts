@@ -203,9 +203,11 @@ export async function fillRun(): Promise<{ moved: number; started: number }> {
       await db.update(dishaFills).set({ note }).where(eq(dishaFills.id, f.id));
     });
   }
-  const all = await db.select({ n: dishaFills.n, step: dishaFills.step, items: dishaFills.items }).from(dishaFills);
+  const all = await db.select({ n: dishaFills.n, step: dishaFills.step, items: dishaFills.items, at: dishaFills.updatedAt }).from(dishaFills);
   const open = all.filter((f) => f.step !== "done" && f.step !== "failed").length;
-  if (open >= AT_ONCE || all.length * PER_BATCH >= (await setting("disha.fillTo"))) return { moved, started: 0 };
+  // A failed batch made nothing and doesn't count. After one, a day's rest: what the provider refused (no billing, say) it refuses again.
+  const good = all.filter((f) => f.step !== "failed").length;
+  if (open >= AT_ONCE || all.some((f) => f.step === "failed" && Date.now() - f.at.getTime() < 86_400_000) || good * PER_BATCH >= (await setting("disha.fillTo"))) return { moved, started: 0 };
   const items = nextItems(new Set(all.filter((f) => f.step !== "failed").flatMap((f) => f.items.map((i) => `${i.key}#${i.round}`))), await contentKeys());
   if (!items.length) return { moved, started: 0 };
   const [f] = await db.insert(dishaFills).values({ n: Math.max(0, ...all.map((x) => x.n)) + 1, items, tries: 1 }).onConflictDoNothing().returning();
