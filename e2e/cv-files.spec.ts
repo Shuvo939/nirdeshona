@@ -30,6 +30,7 @@ test("all three kinds are on one page; the old addresses come to it with the rig
   await kind(page, "সিভি").click();
   await expect(name(page)).toHaveValue("সেলিম");
   await kind(page, "বায়োডাটা").click();
+  await expect(page).toHaveURL(/kind=biodata/);
   await page.reload();
   await ready(page);
   await expect(name(page)).toHaveValue("রাফি");

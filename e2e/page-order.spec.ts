@@ -30,7 +30,7 @@ test("the box beside For you searches only that list", async ({ page, isMobile }
   await box.fill("বিজ্ঞান");
   await box.press("Enter");
   await expect(page).toHaveURL(/\/bn\/search\?.*in=groups/);
-  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator("h1:visible").first()).toBeVisible();
 });
 
 test("courses are filtered with the exams page's card", async ({ page }) => {
