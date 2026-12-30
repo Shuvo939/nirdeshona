@@ -22,6 +22,7 @@ continues from the first step that is not done.
 | 8b | Every AI tool inside Disha (new request, 28 Dec) | done |
 | 8a+ | Exams page: tab card, sorts of paper, load on scroll (new request, 28 Dec) | done |
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | done, live (#445) |
+| **8k** | Exams as the board sets them, English courses whole, ICT exams, code studio (`docs/EXAMS.md`) | begun 30 Dec |
 | **8j** | Desktop and phone UI, chat, menu, courses, enrol first (`docs/DESKTOP_UI.md`) | all live but nothing: E (tools) phases 1–9 live, 10 (work kept in the account) with its PR |
 | **8i** | HSC English 1st Paper (`docs/ENGLISH1.md`) | phase 0 and the two samples live as a draft (#517); English 2nd module 12 live (#518), module 13 and the writing studio (#519), modules 14 to 17 (#520), live: all 18 modules are written; next: PR 5b |
 | **8h** | Smaller code, faster deploys, safe Pro content (`docs/SCALE_BUILD.md`), before anything new | PR 1a, 2, 3, 3b (one gate for every course) live; 1b put aside; 5a (english-2nd as files) live; 5b (ICT as files) live (#521); 4 (CI in parallel) live (#522); 6 (progress) #523; 7 (texts without a build, sitemap in parts, private-repo reminder) made, branch `publish-content` |
