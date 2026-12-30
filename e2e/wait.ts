@@ -38,7 +38,12 @@ export async function kept(page: Page, text: string) {
 }
 
 /** Until it stands still (a window has slid in), so that it can be measured. */
-export const still = async (what: Locator) => (await what.elementHandle())!.waitForElementState("stable");
+export async function still(what: Locator) {
+  // What moves it (a sheet sliding in) has come to its end first; two pictures alike could also be the moment before it starts.
+  await drawn(what.page());
+  await what.page().evaluate(() => Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))));
+  await (await what.elementHandle())!.waitForElementState("stable");
+}
 
 /** Two pictures of the screen later: whatever a scroll or a tap does at once has been done. */
 export const drawn = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
@@ -50,7 +55,9 @@ export function watch(page: Page) {
   const s = { now: new Set<Request>(), last: Date.now() };
   open.set(page, s);
   page.on("request", (r) => (s.now.add(r), (s.last = Date.now())));
-  for (const e of ["requestfinished", "requestfailed"] as const) page.on(e, (r) => (s.now.delete(r), (s.last = Date.now())));
+  const over = (r: Request) => (s.now.delete(r), (s.last = Date.now()));
+  page.on("requestfinished", over);
+  page.on("requestfailed", over);
   page.on("framenavigated", (f) => f === page.mainFrame() && (s.now.clear(), (s.last = Date.now())));
 }
 /** Until the page asks for nothing more (Playwright's own "networkidle" always waits half a second, on every page). */
