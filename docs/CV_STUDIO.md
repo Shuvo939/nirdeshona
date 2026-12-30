@@ -27,3 +27,18 @@
 - Saving as PDF goes through the browser's print window.
 - An old `.doc` can't be read (it says how to save it as .docx). A photo of a person inside an old CV is not taken along.
 - Two referees side by side in a PDF without labels may come mixed; the person is asked to check.
+
+## Third round (30 Dec 2026)
+
+Shuvo's words:
+
+> শুনো, সিভির এডিটরে যথেষ্ট অপশন নাই। আরো অনেক বেশি নিয়ন্ত্রণ থাকা উচিত, যেমন ছবির জন্য অত্যাধুনিক এডিটর, তারপর টেমপ্লেটের ক্যাটাগরিগুলো একলাইনে স্ক্রলেবল বা ড্রপডাউন বা ভালো কোনো UI তে রাখা। রং ও লেখা এর প্রতিটা সেকশনের জন্যও হতে পারে, পুরো পেজের জন্যও হতে পারে, আবার পেজের মধ্যে হলেও সেকশনের জন্য আলাদা হতে পারে। তারপর Canva এর মতো আরো অনেক বেশি নিয়ন্ত্রণ থাকা উচিত। হেডার সেকশন থেকে ফুটার সেকশন, সবখানে অনেক বেশি সুবিধা থাকতে হবে। ছবির মতো সাক্ষরের ক্ষেত্রেও এডিটর থাকতে হবে।
+> তারপর পুরো সিভি স্টুডিওটা ফুল উইডথ করার বাটন থাকবে, মানে ফুল ডিসপ্লে তে থাকবে। তারপর কেউ সিভি তৈরি করলে মেজিক ম্যাড থাকা উচিত যার মাধ্যমে মানানসই টেমপ্লেট পরিবর্তন হবে প্রতি ক্লিকে।
+> এমন অনেক ফিচার চাই।
+
+| Part | Done when | State |
+| --- | --- | --- |
+| 7 Sections one by one | Tapping a part of the page opens its own settings; colour, letters, size, spacing, background and heading of one section differ from the page's, on screen and in the PDF; "like the page" takes it back | to do |
+| 8 Header and footer | Layout, background, picture side, order and look of contacts chosen; footer with own text, page numbers, line | to do |
+| 9 Picture and signature editor | Crop, turn, straighten, zoom, background, light, frame shape and border of the picture; signature drawn or from a photo with its paper removed, ink colour, thickness, size, place | to do |
+| 10 Magic, categories, full screen | One press gives a fitting template, back and forward through them; categories in one line; the studio fills the display and comes back with Escape | to do |

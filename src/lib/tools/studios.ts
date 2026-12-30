@@ -101,8 +101,8 @@ const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
   "calc/taka-in-words": { tool: "taka-in-words", words: "টাকা কথায় অঙ্ক চেক taka amount in words cheque kothay number" },
   "calc/receipt": { tool: "taka-in-words", start: "bill", words: "রসিদ মানি রিসিট ইনভয়েস চালান বিল ভাউচার ক্যাশ মেমো দোকান money receipt invoice challan bill cash memo voucher rosid" },
   "calc/land": { tool: "land-converter", words: "জমি শতাংশ শতক কাঠা বিঘা একর গণ্ডা কানি মাপ শরিক অংশ বণ্টন land katha bigha acre decimal shotok jomi unit" },
-  "daily/bangla-date": { tool: "bangla-date", words: "বাংলা তারিখ সাল বঙ্গাব্দ ক্যালেন্ডার পঞ্জিকা আজ calendar bangla date bengali year tarikh ponjika" },
-  "daily/timer": { tool: "stopwatch-timer", words: "স্টপওয়াচ স্টপ ওয়াচ stop watch টাইমার ঘড়ি সময় কাউন্টডাউন stopwatch timer clock countdown ghori" },
+  "daily/bangla-date": { tool: "bangla-date", words: "বাংলা তারিখ সাল বঙ্গাব্দ ক্যালেন্ডার পঞ্জিকা আজ হিজরি আরবি রমজান ঈদ সরকারি ছুটি তালিকা calendar bangla date bengali year tarikh ponjika hijri arabic holiday chuti" },
+  "daily/timer": { tool: "stopwatch-timer", words: "স্টপওয়াচ স্টপ ওয়াচ stop watch টাইমার ঘড়ি সময় কাউন্টডাউন পোমোডোরো ফোকাস পড়ার সময় pomodoro focus stopwatch timer clock countdown ghori" },
   "daily/typing": { tool: "typing-practice", words: "টাইপিং গতি অভ্র বিজয় কম্পিউটার অপারেটর typing speed test wpm avro bijoy practice taiping" },
   "daily/qr-code": { tool: "qr-code-generator", words: "কিউআর কোড ওয়াইফাই লিংক qr code wifi link generator" },
 };
