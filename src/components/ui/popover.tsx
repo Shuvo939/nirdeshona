@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
-function position(anchor: HTMLElement | null, panel: HTMLElement | null, width: number) {
+function position(anchor: HTMLElement | null, panel: HTMLElement | null, width: number, above: boolean) {
   const a = anchor?.getBoundingClientRect();
   if (!a) return null;
   const vw = window.innerWidth;
@@ -13,9 +13,10 @@ function position(anchor: HTMLElement | null, panel: HTMLElement | null, width: 
   const w = Math.min(width, vw - 16);
   const left = Math.max(8, Math.min(a.left + a.width / 2 - w / 2, vw - w - 8));
   const h = panel?.offsetHeight ?? 0;
-  // Below the button; above it when there's no room below.
+  // Below the button, above it when there's no room below; `above`: the other way round.
   const below = a.bottom + 6;
-  const top = h && below + h > vh - 8 && a.top - 6 - h > 8 ? a.top - 6 - h : below;
+  const over = a.top - 6 - h;
+  const top = h && over > 8 && (above || below + h > vh - 8) ? over : below;
   return { top, left, w };
 }
 
@@ -29,6 +30,7 @@ export function Popover({
   onClose,
   anchor,
   width = 288,
+  above = false,
   className,
   children,
   label,
@@ -37,6 +39,8 @@ export function Popover({
   onClose: () => void;
   anchor: React.RefObject<HTMLElement | null>;
   width?: number;
+  /** Rather above the button: for one near the foot of a chat, where a writing box covers what is below. */
+  above?: boolean;
   className?: string;
   children: ReactNode;
   label?: string;
@@ -51,11 +55,11 @@ export function Popover({
 
   useLayoutEffect(() => {
     if (!open) return;
-    const go = () => setAt(position(anchor.current, panel.current, width));
+    const go = () => setAt(position(anchor.current, panel.current, width, above));
     go();
     const raf = requestAnimationFrame(go); // again once the panel has its height
     return () => cancelAnimationFrame(raf);
-  }, [open, anchor, width]);
+  }, [open, anchor, width, above]);
 
   useEffect(() => {
     if (!open) return;
@@ -66,7 +70,7 @@ export function Popover({
       if (e.target instanceof Node && panel.current?.contains(e.target)) return;
       const r = anchor.current?.getBoundingClientRect();
       if (!r || r.bottom < 0 || r.top > window.innerHeight) close.current();
-      else setAt(position(anchor.current, panel.current, width));
+      else setAt(position(anchor.current, panel.current, width, above));
     };
     const onResize = () => close.current();
     document.addEventListener("pointerdown", onDown, true);
@@ -79,7 +83,7 @@ export function Popover({
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);
     };
-  }, [open, anchor, width]);
+  }, [open, anchor, width, above]);
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(
