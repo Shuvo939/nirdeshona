@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { CalendarPlus, ExternalLink, FileText, Timer } from "@/components/icons";
+import { CalendarPlus, ClipboardList, ExternalLink, FileText, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { PhaseChip, deadlineText } from "@/components/circulars/circular-card";
 import { FollowButton } from "@/components/circulars/follow-button";
 import { Markdown } from "@/components/content/markdown";
+import { PackLink } from "@/components/tools/pack/pack-link";
+import { sizeText } from "@/components/tools/pack/size-text";
 import Link from "@/components/ui/link";
 import { VisitMark } from "@/components/feed/visit-mark";
 import { PageHero } from "@/components/ui/page-hero";
@@ -13,7 +15,9 @@ import { getCircular, isFollowing, modelTestsFor } from "@/lib/circulars";
 import { daysLeft, dhakaToday, phaseOf } from "@/lib/circulars/rules";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { packText } from "@/lib/i18n/pack";
 import { publicUrl } from "@/lib/storage/url";
+import { taskPath } from "@/lib/tools/studios";
 import { href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/circulars/[slug]">): Promise<Metadata> {
@@ -43,6 +47,9 @@ export default async function CircularPage({ params }: PageProps<"/[lang]/circul
   const examIn = c.examDate && c.examDate >= today ? daysLeft(c.examDate, today) : null;
   const level = lang === "en" ? (row.levelEn ?? row.levelBn) : (row.levelBn ?? row.levelEn);
   const line = deadlineText(c, today, lang, L);
+  const P = packText(lang);
+  const digits = (v: number) => formatNumber(v, lang);
+  const papers = [...(["photo", "sign", "certs"] as const).flatMap((k) => (c.papers?.[k] ? [`${P.items[k]} ${sizeText(c.papers[k], P, digits)}`] : [])), ...(c.papers?.more ?? [])].join(" · ");
   const facts: [string, string | null][] = [
     [L.organization, c.organization],
     [L.applyFrom, c.applyFrom ? formatDate(c.applyFrom, lang) : null],
@@ -50,6 +57,7 @@ export default async function CircularPage({ params }: PageProps<"/[lang]/circul
     [L.exam, c.examDate ? `${formatDate(c.examDate, lang)}${c.examNote ? ` · ${c.examNote}` : ""}` : c.examNote || null],
     [L.posts, c.posts ? formatNumber(c.posts.toLocaleString("en-US"), lang) : null],
     [L.fee, c.fee || null],
+    [P.circular.papers, papers || null],
   ];
   const btn = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition";
   const live = c.status === "published";
@@ -124,6 +132,17 @@ export default async function CircularPage({ params }: PageProps<"/[lang]/circul
               </a>
             )}
           </div>
+          {phase !== "closed" && (
+            <div className="flex flex-col gap-2 border-t border-border pt-4">
+              <div>
+                <PackLink from={{ slug: c.slug, kind: c.kind === "admission" ? "admission" : "job", name: title, until: c.applyUntil ?? "", applyUrl: c.applyUrl ?? "", papers: c.papers ?? {} }} to={href(lang, taskPath("letters/pack"))} className={`${btn} bg-secondary hover:bg-foreground/[0.08]`}>
+                  <ClipboardList className="size-4" />
+                  {P.circular.button}
+                </PackLink>
+              </div>
+              <p className="text-xs text-muted-foreground">{P.circular.text}</p>
+            </div>
+          )}
           {live && (phase !== "closed" || examIn !== null) && (
             <div className="flex flex-col gap-2 border-t border-border pt-4">
               <div className="flex flex-wrap gap-2">

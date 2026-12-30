@@ -4,10 +4,12 @@ import { ShieldCheck } from "@/components/icons";
 import { SideFooter } from "@/components/layout/side-footer";
 import { SideShell } from "@/components/ui/side-shell";
 import type { Locale } from "@/lib/i18n/config";
+import { packText } from "@/lib/i18n/pack";
 import { studioText } from "@/lib/i18n/studios";
 import { STUDIO_SLUGS, studioHref, taskPath, tasksOf } from "@/lib/tools/studios";
 import { href } from "@/lib/utils";
 
+import { PackBar } from "./pack/pack-bar";
 import { ToolsMenu } from "./tools-menu";
 
 /** Every page of the tools: the studios at the left on computers, the work beside them, only the small print under it. */
@@ -29,7 +31,10 @@ export function ToolsFrame({ locale, children }: { locale: Locale; children: Rea
   );
   return (
     <SideShell sidebar={menu} label={T.ui.menu} footer={<SideFooter locale={locale} kind="plain" />}>
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 pt-2 sm:pt-5 lg:px-6">{children}</div>
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 pt-2 sm:pt-5 lg:px-6">
+        <PackBar locale={locale} L={packText(locale)} />
+        {children}
+      </div>
     </SideShell>
   );
 }

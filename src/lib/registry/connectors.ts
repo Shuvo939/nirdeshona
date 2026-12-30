@@ -6,6 +6,7 @@ import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { dhakaToday } from "@/lib/circulars/rules";
+import { wantText } from "@/lib/tools/pack/model";
 import { lessonIsPro } from "@/lib/courses/access-rules";
 import { db } from "@/lib/db";
 import {
@@ -218,7 +219,7 @@ const circular: Connector = {
     const [rows, n] = await Promise.all([db.select().from(circulars).where(and(eq(circulars.status, "published"), only(circulars.id, refs))), syllabus()]);
     return rows.flatMap((c) =>
       both((bn) => ({
-        ref: c.id, access: "all", title: (bn ? c.titleBn : c.titleEn) || c.titleBn, sub: c.organization, body: join(c.summary, !!c.posts && `${bn ? "পদ" : "Posts"}: ${c.posts}`, c.eligibility, c.fee, c.applyUntil && `${bn ? "আবেদনের শেষ দিন" : "Apply by"}: ${c.applyUntil}`, c.examDate && `${bn ? "পরীক্ষা" : "Exam"}: ${c.examDate}`, c.examNote),
+        ref: c.id, access: "all", title: (bn ? c.titleBn : c.titleEn) || c.titleBn, sub: c.organization, body: join(c.summary, !!c.posts && `${bn ? "পদ" : "Posts"}: ${c.posts}`, c.eligibility, c.fee, !!c.papers?.photo && `${bn ? "ছবির মাপ" : "Photo size"}: ${wantText(c.papers.photo)}`, !!c.papers?.sign && `${bn ? "স্বাক্ষরের মাপ" : "Signature size"}: ${wantText(c.papers.sign)}`, c.applyUntil && `${bn ? "আবেদনের শেষ দিন" : "Apply by"}: ${c.applyUntil}`, c.examDate && `${bn ? "পরীক্ষা" : "Exam"}: ${c.examDate}`, c.examNote),
         path: `/circulars/${c.slug}`, level: n.level.get(c.levelId ?? "")?.slug, endsAt: day(c.examDate ?? c.applyUntil),
       })),
     );

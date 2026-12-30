@@ -1,4 +1,5 @@
-import { date, index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { Papers } from "@/lib/tools/pack/model";
+import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { examPatterns, levels } from "./exam";
@@ -31,6 +32,7 @@ export const circulars = pgTable(
     examNote: text().notNull().default(""),
     applyUrl: text(),
     sourceUrl: text(), // the official notice
+    papers: jsonb().$type<Papers>(), // sizes of the photo, signature and certificates, as the notice says (lib/tools/pack/model)
     fileKey: text(), // a copy of the circular in R2 (folder "circulars")
     status: text().notNull().default("draft"), // draft | published | archived
     publishedAt: timestamp({ withTimezone: true }),

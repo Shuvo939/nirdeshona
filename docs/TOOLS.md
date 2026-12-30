@@ -12,9 +12,9 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | live (#467) |
 | 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | live (#468) |
 | 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | live (#469) |
-| 5a | Letters (`letters-studio`): 74 ready letters in both languages, each with an address of its own; assignment cover pages in 8 designs; PDF and Word | built |
-| 5b | The application pack: checklist, sizes from the circular, one ZIP | next |
-| 6 | Results | to do |
+| 5a | Letters (`letters-studio`): 74 ready letters in both languages, each with an address of its own; assignment cover pages in 8 designs; PDF and Word | live (#503) |
+| 5b | The application pack (`application-pack`): checklist, sizes from the circular, one ZIP | built |
+| 6 | Results | next |
 | 7 | Text Studio | to do |
 | 8 | Calculators | to do |
 | 9 | Everyday: calendar, focus timer, typing lab, QR studio | to do |
@@ -145,6 +145,15 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - AI (only when asked, usual credits): improves a sentence, or drafts the body from the person's own points; a number or a name not given is stopped by code (`cv.v2`).
 - Cover pages: 8 designs, logo from the device, group members, both languages. The Word file has the same words in one plain design, without the logo.
 - The words are our own, written for this site. General diary and heir certificate letters are only requests to an office, not legal advice.
+
+**Phase 5b, the application pack** (`lib/tools/pack/model.ts`, `lib/browser/pack-files.ts`, `components/tools/pack/`)
+- A pack is a list of papers, each with the size asked for and at most one file. The list is in localStorage, the files in IndexedDB (`nd-pack`), both deleted at sign-out. Nothing goes to the server.
+- A studio opened from the pack shows one strip over itself: what is being made and in which size. Every studio hands its files over through `saveFile`, which tells the page; the strip puts that file into the pack and goes back. No studio had to learn about packs, but for the photo studio, which starts in the size asked for.
+- A PDF of a CV or letter goes through the browser's print window, so the page never sees it: the strip asks for the file. A Word file goes in by itself.
+- A file that a form would refuse says why (kind, sides, KB) and one button opens it in the studio that puts it right.
+- A new pack takes the photo, signature, CV and certificates of an earlier one when they fit; never the letter, which is written to one office.
+- Sizes come from the circular (`circulars.papers`, filled in by the editor only when the notice states them). Without them: Teletalk's usual size, and the page says it is only the usual one.
+- Names in the ZIP are plain English (`photo.jpg`), what upload forms take without trouble.
 
 | Free use, 30 Dec 2026 | Nirdeshona | Sample sites and guide books | Canva |
 |---|---|---|---|
