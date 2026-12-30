@@ -62,7 +62,7 @@ describe("the shelf", () => {
     let shelf = putDoc({ open: {}, docs: [], kept: [] }, cv);
     expect(openDoc(shelf, "cv", "bn").id).toBe(cv.id);
     const letter = openDoc(shelf, "letter", "bn");
-    expect(letter).toMatchObject({ kind: "letter", lang: "en", person: { name: "Rahim Uddin" } });
+    expect(letter).toMatchObject({ kind: "letter", lang: "en", person: { name: "Disha Haque" } });
     expect(openDoc(shelf, "biodata", "bn").person.name).toBe("");
     const second = newDoc("cv", "bn");
     shelf = putDoc(shelf, second);
@@ -188,7 +188,7 @@ describe("zip and Word", () => {
         for (const type of kind === "letter" ? [] : EXTRA[kind]) d.sections.push({ ...newSection(type, "bn"), text: "x", items: [{ title: "<b>&\u0007", place: "", time: "", result: "", details: "" }] });
         d.look.template = t.id;
         const xml = String(docxFiles(d).find((f) => f.name === "word/document.xml")!.data);
-        expect(xml).toContain("রহিম উদ্দিন");
+        expect(xml).toContain("দিশা হক");
         expect(xml).not.toMatch(/<b>|\u0007/);
         const open = xml.match(/<w:p>/g)!.length;
         expect(xml.match(/<\/w:p>/g)!.length).toBe(open);

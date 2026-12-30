@@ -9,10 +9,11 @@ export function contrast(a: string, b: string): number {
   const [x, y] = [light(a), light(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 }
-/** The same hue, dark enough to be read on white. */
-export function ink(hex: string): string {
+/** The same hue, dark enough to be read on white, or light enough on a dark paper. */
+export function ink(hex: string, on = "#ffffff"): string {
   let c = hex;
-  for (let i = 0; i < 40 && contrast(c, "#ffffff") < 4.6; i++) c = `#${parts(c).map((v) => Math.round(v * 0.93).toString(16).padStart(2, "0")).join("")}`;
+  const dark = contrast(on, "#ffffff") > contrast(on, "#18181b");
+  for (let i = 0; i < 60 && contrast(c, on) < 4.6; i++) c = `#${parts(c).map((v) => Math.round(dark ? Math.min(255, v + (255 - v) * 0.08 + 0.5) : v * 0.93).toString(16).padStart(2, "0")).join("")}`;
   return c;
 }
 /** White or near-black, whichever reads better on it. */

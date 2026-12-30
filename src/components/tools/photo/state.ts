@@ -5,7 +5,7 @@ import type { Ink } from "@/lib/tools/photo/ink";
 import type { Want } from "@/lib/tools/pack/model";
 import { PRESETS, presetOf } from "@/lib/tools/photo/presets";
 
-import type { Stroke } from "./stage";
+import type { Stroke } from "@/lib/browser/photo-desk";
 
 /** The four jobs one photo at a time is opened for; many photos have a page of their own. */
 export type Job = "resize" | "passport" | "signature" | "background";

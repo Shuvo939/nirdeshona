@@ -1,4 +1,5 @@
-import type { Doc, DocKind, FontId } from "./model";
+import type { Doc, DocKind, FontId, Look } from "./model";
+import { newExtras } from "./style";
 
 /*
  * The ready looks. A template says how the page is built and how the parts are drawn; the CSS is in
@@ -11,7 +12,11 @@ export type SideOf = (typeof SIDES_OF)[number];
 /** What people look for; a template can be in more than one. */
 export const TONES = ["simple", "modern", "formal", "creative", "compact"] as const;
 export type Tone = (typeof TONES)[number];
-export type Border = "double" | "corner" | "leaf" | "flower" | "star" | "kalka" | "deco" | "wave" | "beads";
+export const BORDERS = ["double", "corner", "leaf", "flower", "star", "kalka", "deco", "wave", "beads"] as const;
+export type Border = (typeof BORDERS)[number];
+/** The person's part. "side": in the narrow column; "none": no name on top, an application. */
+export const HEADS_OF = ["line", "center", "band", "split", "plain", "card", "two", "initial", "boxed", "under", "double", "banner", "arc", "corner", "strip", "edge", "side", "none"] as const;
+export type Head = (typeof HEADS_OF)[number];
 
 export type Template = {
   id: string;
@@ -27,7 +32,7 @@ export type Template = {
   /** Behind the narrow column. */
   fill?: "tint" | "solid" | "line";
   /** The person's part: names in the CSS. "side": in the narrow column; "none": no name on top, an application. */
-  head: "line" | "center" | "band" | "split" | "plain" | "card" | "two" | "initial" | "boxed" | "under" | "double" | "banner" | "arc" | "corner" | "strip" | "edge" | "side" | "none";
+  head: Head;
   /** Section headings. */
   mark: Mark;
   /** Headings stand in a column of their own at the left of the words. */
@@ -37,7 +42,7 @@ export type Template = {
   /** Education in a table, as government forms and offices like it. */
   table?: boolean;
   /** Skills as chips or in two columns; else plain words with commas (what machines read best). */
-  tags?: "chips" | "cols";
+  tags?: "chips" | "cols" | "bars";
   /** Names and facts on ruled lines. */
   lined?: boolean;
   /** A drawn border round every page. */
@@ -132,12 +137,23 @@ export const templateOf = (id: string, k: DocKind): Template => TEMPLATES.find((
 /** One column, plain words, nothing in a table: what the software of a job portal reads without a slip. */
 export const machineReads = (t: Template) => t.side === "none" && !t.table && !t.hang && t.list !== "date" && t.tags !== "cols" && !t.border;
 
+/** The look with another template: what was changed on the old one goes, the paper, sizes, photo and foot stay. */
+export const dress = (l: Look, template: string, color = ""): Look => ({ ...l, template, color, font: "", mark: "", side: "", ...pageOwn() });
+const pageOwn = () => {
+  const { back, text, align, head, fill, border, deco, col, list, tags, table, lined, top } = newExtras();
+  return { back, text, align, head, fill, border, deco, col, list, tags, table, lined, top };
+};
+
 /** The template with what the person changed in it. */
 export function lookOf(d: Doc): Template {
   const t = templateOf(d.look.template, d.kind);
-  const { mark, side } = d.look;
-  if (!mark && !side) return t;
-  const out = { ...t, mark: mark || t.mark, side: side || t.side };
+  const l = d.look;
+  const own = <T extends string>(v: T | "", or: T | undefined): T | undefined => v || or;
+  const out: Template = {
+    ...t, mark: l.mark || t.mark, side: l.side || t.side, head: l.head || t.head, fill: own(l.fill, t.fill), border: l.border === "none" ? undefined : own(l.border, t.border),
+    list: l.list ? (l.list === "plain" ? undefined : l.list) : t.list, tags: l.tags ? (l.tags === "plain" ? undefined : l.tags) : t.tags,
+    table: l.table ? l.table === "on" : t.table, lined: l.lined ? l.lined === "on" : t.lined,
+  };
   // A name that stood in the narrow column needs another place when there is none.
   if (out.side === "none" && out.head === "side") out.head = "line";
   if (out.side !== "none") out.hang = false;

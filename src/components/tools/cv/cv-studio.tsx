@@ -1,22 +1,25 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
-import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, FileDown, FileText, FileUp, FolderOpen, Lightbulb, Loader2, Redo2, Sparkles, Undo2 } from "@/components/icons";
+import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, FileDown, FileText, FileUp, FolderOpen, History, Lightbulb, Loader2, Maximize2, Minimize2, Redo2, Sparkles, Undo2, Wand2, ZoomIn, ZoomOut } from "@/components/icons";
 import { PdfDocument } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
 import { takeFiles, takeOver } from "@/lib/browser/draft";
 import { useHistory } from "@/lib/browser/history";
+import { lockScroll } from "@/lib/browser/scroll-lock";
 import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import { advice } from "@/lib/tools/cv/advice";
 import { factsOf } from "@/lib/tools/cv/ai";
 import { fileName, isBlank, MAX, newDoc, newSection, uid, type Doc, type DocKind, type Lang } from "@/lib/tools/cv/model";
+import { magic } from "@/lib/tools/cv/magic";
+import { templateOf } from "@/lib/tools/cv/templates";
 import { readCv } from "@/lib/tools/cv/import";
 import { withSkill } from "@/lib/tools/cv/match";
 import { TIGHTER } from "@/lib/tools/cv/pages";
@@ -28,9 +31,14 @@ import { cn } from "@/lib/utils";
 
 import { AiHelp, AskProvider, type Ask } from "./ai-help";
 import { BringSheet, Brought, MatchButton, MatchSheet, type Read } from "./bring";
-import { DesignPanel } from "./design";
+import { DesignPanel, DesignTabs, type DesignPart } from "./design";
 import { docName, FilesSheet, KIND_ICON, versionName } from "./files";
-import { MakeBar, MakeTabs, PaperLang, SaveRow } from "../base/make-bar";
+import { DeskSide, useDesk } from "../base/desk";
+import { MakeBar, PaperLang, SaveRow } from "../base/make-bar";
+import { PartTools } from "./part-tools";
+import { keepOriginal, PhotoEditor } from "./photo-editor";
+import { SignEditor } from "./sign-editor";
+import { scopeOf } from "./style-panel";
 import { fill, iconBtn, softBtn } from "../base/parts";
 import { Fit, usePages } from "./sheet";
 import { photoUrl, WritePanel } from "./write";
@@ -100,6 +108,16 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
   const [job, setJob] = useState("");
   /** The file just read from an old CV: what to look at is said until it is closed. */
   const [brought, setBrought] = useState<{ id: string; rest: string; seen: boolean } | null>(null);
+  const wide = useDesk();
+  const [side, setSide] = useState<DesignPart>("templates");
+  /** What the design panel is about: the page, its head, its foot or a section. */
+  const [scope, setScope] = useState("page");
+  /** The section pressed on the page: its little toolbar stands by it. */
+  const [picked, setPicked] = useState("");
+  const [editor, setEditor] = useState<{ file: File | null } | "sign" | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [full, setFull] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const [printing, setPrinting] = useState(false);
   const [busy, setBusy] = useState(false);
   const paper = useRef<HTMLDivElement>(null);
@@ -149,7 +167,7 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
   const send = async (id: string, again = false) => {
     const d = shelf.current.docs.find((x) => x.id === id);
     if (!d || !owner.current) return true;
-    const r = await cloud({ op: "put", again, doc: { ...d, person: { ...d.person, photo: "" } } }).catch(() => null);
+    const r = await cloud({ op: "put", again, doc: { ...d, person: { ...d.person, photo: "", sign: "" } } }).catch(() => null);
     if (r?.status === 409) toast(T.cloud.full);
     if (r?.ok) waiting.current.delete(id);
     setSent(waiting.current.size === 0);
@@ -178,6 +196,7 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
     setStatus((s) => (s === "failed" ? s : shelf.current.docs.some((x) => x.id === d.id) ? "saved" : ""));
   };
   const flush = () => {
+    last.current.doc = work.latest();
     if (last.current.doc === last.current.saved) return;
     last.current.saved = last.current.doc;
     keep(last.current.doc);
@@ -264,7 +283,12 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
   useEffect(() => {
     if (!loaded || kind === "letter") return;
     const [photo] = takeFiles("image/");
-    if (photo) photoUrl(photo).then((u) => setRef.current((d) => ({ ...d, person: { ...d.person, photo: u } })), () => {});
+    if (photo) {
+      photoUrl(photo).then((u) => setRef.current((d) => {
+        void keepOriginal(d, photo);
+        return { ...d, person: { ...d.person, photo: u } };
+      }), () => {});
+    }
   }, [loaded, kind]);
   useEffect(() => {
     if (!loaded || last.current.saved === doc) return;
@@ -317,11 +341,13 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
     put(now ?? d);
     setPart(d.kind === "letter" && d.person.name ? "letter" : "person");
     setView("write");
+    setScope("page");
+    setPicked("");
     // The address says which kind is open, so a reload comes back to it.
     if (kindIn(window.location.search) !== d.kind) window.history.replaceState(null, "", `/${locale}${PATH[d.kind]}`);
   };
   const toKind = (k: DocKind) => {
-    if (k === kind) return;
+    if (k === work.latest().kind) return;
     flush();
     show(blankOr(k));
   };
@@ -484,18 +510,83 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
 
   /* ---- from the page to its form */
   const go = (to: string) => {
+    if (to === "foot") return;
     setPart(to);
     setView("write");
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-form="${to}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" })));
   };
   const press = (e: MouseEvent) => {
     if (example) return;
-    const to = (e.target as HTMLElement).closest<HTMLElement>("[data-part]")?.dataset.part;
-    if (to) go(to);
+    const on = e.target as HTMLElement;
+    const to = on.closest<HTMLElement>("[data-part]")?.dataset.part;
+    if (!to) return setPicked("");
+    if (!wide && view === "page") return go(to);
+    // Its look at the right, its words at the left.
+    setScope(scopeOf(to));
+    setSide(on.closest(".cvx-photo, .cvx-sign, .cvx-ink") ? "photo" : "words");
+    setPicked(to);
+    if (wide) go(to);
   };
+
+  /* ---- the magic wand: another fitting look with each press, and the way back */
+  const [trail, setTrail] = useState<Doc["look"][]>([]);
+  const steps = useRef(0);
+  const wear = (look: Doc["look"]) => {
+    if (example) setExample({ ...example, look });
+    work.set((d) => ({ ...d, look }));
+  };
+  const cast = () => {
+    if (isBlank(shown)) return void toast(T.design.magic.blank);
+    let next = magic(shown, steps.current++);
+    if (next.template === shown.look.template && next.color === shown.look.color) next = magic(shown, steps.current++);
+    setTrail((l) => [...l, shown.look].slice(-60));
+    wear(next);
+  };
+  const before = () => {
+    const last = trail.at(-1);
+    if (!last) return;
+    steps.current = Math.max(0, steps.current - 1);
+    setTrail(trail.slice(0, -1));
+    wear(last);
+  };
+  useEffect(() => {
+    // Another file: its own list from the start.
+    steps.current = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the way back belongs to one file
+    setTrail([]);
+  }, [doc.id]);
+  const template = templateOf(shown.look.template, kind);
+
+  /* ---- the whole display */
+  useEffect(() => {
+    if (!full) return;
+    const free = lockScroll();
+    const page = document.documentElement;
+    page.requestFullscreen?.().catch(() => {});
+    const left = () => !document.fullscreenElement && setFull(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector('[role="dialog"]') && setFull(false);
+    document.addEventListener("fullscreenchange", left);
+    window.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("fullscreenchange", left);
+      window.removeEventListener("keydown", key);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      free();
+    };
+  }, [full]);
+
+  /* ---- the photo and the signature */
+  const onFile = async (f: File) => {
+    const u = await photoUrl(f);
+    void keepOriginal(doc, f);
+    work.set((d) => ({ ...d, person: { ...d.person, photo: u } }));
+  };
+  const hands = { onFile, onEdit: () => setEditor({ file: null }), onSign: () => setEditor("sign") };
+  const declare = () => work.set((d) => (d.sections.some((s) => s.kind === "sign") ? { ...d, sections: d.sections.map((s) => (s.kind === "sign" ? { ...s, hidden: false } : s)) } : { ...d, sections: [...d.sections, newSection("declaration", d.lang, d.kind)] }));
 
   const { tips, percent } = advice(shown, pages.count);
   const change: typeof work.set = (to, tag) => work.set(to, tag);
+  const openSample = () => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }));
   const useSample = () => {
     work.set((d) => sample({ ...d, sections: newDoc(kind, d.lang).sections }));
     setExample(null);
@@ -511,7 +602,7 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
   };
   return (
     <AskProvider value={setAsk}>
-    <div data-cv-studio data-ready={loaded || undefined} data-kind={kind}>
+    <div ref={root} data-cv-studio data-ready={loaded || undefined} data-kind={kind} data-full={full || undefined} style={full ? ({ "--header-h": "0px" } as CSSProperties) : undefined} className={cn(full && "fixed inset-0 z-[55] overflow-y-auto overscroll-contain bg-(--canvas) px-4 pb-6 pt-3")}>
       {loaded && <Suspense fallback={null}><KindInAddress onKind={toKind} /></Suspense>}
       {pages.ruler}
       {printing && (
@@ -528,20 +619,15 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
       <div className="mb-3 flex items-center gap-1 rounded-2xl bg-card p-1.5 shadow-soft lg:mb-4">
         <button type="button" onClick={() => setSheet("files")} data-cv-shelf className="flex h-11 shrink-0 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold hover:bg-muted lg:h-10" aria-label={T.docs.title} title={T.docs.title}>
           <FolderOpen className="size-5 shrink-0" />
-          <span className="max-xl:sr-only">{T.docs.title}</span>
+          <span className="max-2xl:sr-only">{T.docs.title}</span>
           {docs.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1 text-xs tabular-nums text-muted-foreground">{num(docs.length)}</span>}
         </button>
-        <span className="min-w-0 flex-1 border-l border-border pl-2 lg:max-w-72">
+        <span className="min-w-0 flex-1 border-l border-border pl-2">
           <input value={doc.title} disabled={!!example || !loaded} maxLength={80} placeholder={docName({ ...doc, title: "" }, T)} aria-label={T.docs.nameLabel} title={T.docs.rename} onChange={(e) => change((d) => ({ ...d, title: e.target.value }), "title")} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="block w-full truncate rounded-lg bg-transparent focus-visible:ring-2 focus-visible:ring-foreground/30 px-1.5 text-base font-semibold leading-snug outline-none placeholder:text-foreground hover:bg-muted focus:bg-muted lg:text-sm" />
           <span className="block truncate px-1.5 text-xs text-muted-foreground" data-cv-status={status || "new"}>{saved}</span>
         </span>
-        <span role="group" aria-label={T.docs.what} className="mx-auto hidden gap-0.5 rounded-xl bg-muted p-1 lg:flex">
-          <Kinds kind={kind} onPick={toKind} T={T} />
-        </span>
         <button type="button" className={iconBtn} disabled={!work.canUndo || !!example} onClick={work.undo} aria-label={T.bar.undo} title={`${T.bar.undo} (Ctrl+Z)`}><Undo2 className="size-5" /></button>
         <button type="button" className={iconBtn} disabled={!work.canRedo || !!example} onClick={work.redo} aria-label={T.bar.redo} title={`${T.bar.redo} (Ctrl+Y)`}><Redo2 className="size-5" /></button>
-        {!example && <button type="button" className={cn(iconBtn, "max-lg:hidden")} aria-label={T.bar.sample} title={T.bar.sample} onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))}><Sparkles className="size-5" /></button>}
-        <button type="button" className={cn(softBtn, "max-lg:hidden")} aria-label={T.bar.word} title={T.bar.word} disabled={busy} onClick={() => void word()}><FileText className="size-4" /> {T.bar.wordShort}</button>
         <button type="button" className="hidden h-10 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 lg:inline-flex" disabled={printing} onClick={pdf}>
           {printing ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />} {T.bar.pdf}
         </button>
@@ -555,52 +641,77 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_25rem]">
-        {/* The page */}
-        <div className={cn("min-w-0", view === "write" && "max-lg:hidden", view === "design" && "max-lg:sticky max-lg:top-(--header-h) max-lg:z-20 max-lg:-mx-4 max-lg:mb-4 max-lg:bg-(--canvas) max-lg:px-4 max-lg:pb-3 max-lg:pt-1")}>
-          <section aria-label={T.preview} ref={paper} onClick={press} className={cn("relative mx-auto", view === "design" && "max-lg:max-h-[34dvh] max-lg:w-[72%] max-lg:overflow-hidden max-lg:rounded-xl max-lg:border max-lg:border-border")} data-cv-pages={pages.count}>
-            {blank && !example && loaded && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6 text-center text-zinc-500">
-                <p className="max-w-64 text-sm leading-relaxed">{T.empty}</p>
-                <button type="button" onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><Sparkles className="size-4" /> {T.bar.sample}</button>
-                {kind !== "letter" && <button type="button" onClick={() => setSheet("bring")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><FileUp className="size-4" /> {kind === "biodata" ? T.bring.titleBiodata : T.bring.title}</button>}
-              </div>
-            )}
-            <Fit wide={sheetOf(shown.look).w}>
-              <div className="flex flex-col gap-[6mm] [&>article]:rounded-[1.5mm] [&>article]:shadow-[0_1px_6px_rgb(0_0_0/0.14)]">{pages.draw(!example, view === "write" && !example ? part : undefined)}</div>
-            </Fit>
-          </section>
-          <p className={cn("mt-2 text-center text-xs text-muted-foreground", view === "design" && "max-lg:hidden")}>{fill(T.pages, { n: num(pages.count) }).replace(/\(s\)/, pages.count === 1 ? "" : "s")}
-            {pages.count > 1 && !example && <button type="button" disabled={!!fitting} onClick={() => setFitting({ step: -1, goal: pages.count - 1, look: doc.look })} className="ml-2 min-h-11 rounded-full px-3 font-semibold text-foreground underline-offset-4 hover:underline lg:min-h-8">{fill(T.fit, { n: num(pages.count - 1) })}</button>}
-          </p>
-        </div>
-
-        {/* Writing and design */}
-        <div inert={!!example || undefined} className={cn("min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft", example && "opacity-50", view === "page" && "max-lg:hidden")}>
-          <MakeTabs view={view} setView={setView} tabs={T.tabs} />
-          <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-3">
-            {view === "design" ? (
-              <DesignPanel doc={doc} change={change} locale={locale} T={T} />
-            ) : (
-              <div className="flex flex-col gap-3">
-                <PaperLang label={langLabel} lang={doc.lang} onChange={(lang) => change((d) => ({ ...d, lang }))} />
-                {blank && !example && loaded && (
-                  <button type="button" onClick={() => (setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections })), setView("page"))} className={cn(softBtn, "bg-card lg:hidden")}><Sparkles className="size-4" /> {T.bar.sample}</button>
-                )}
-                {blank && !example && loaded && kind !== "letter" && (
-                  <button type="button" onClick={() => setSheet("bring")} className={cn(softBtn, "bg-card lg:hidden")}><FileUp className="size-4" /> {kind === "biodata" ? T.bring.titleBiodata : T.bring.title}</button>
-                )}
-                {brought?.id === doc.id && !example && <Brought rest={doc.sections.some((s) => s.id === brought.rest)} seen={brought.seen} onRest={() => go(brought.rest)} onClose={() => setBrought(null)} T={T} />}
-                {!blank && <Advice percent={percent} tips={tips} onGo={go} T={T} num={num} />}
-                {!blank && kind === "cv" && !example && <MatchButton onClick={() => setSheet("match")} T={T} />}
-                <WritePanel doc={example ?? doc} change={change} open={part} setOpen={setPart} cv={kind === "letter" ? cv() : ""} locale={locale} T={T} />
-              </div>
-            )}
-          </div>
-        </div>
+      {/* What is done to the page as a whole */}
+      <div className={cn("mb-3 flex flex-wrap items-center gap-1 lg:mb-4", view === "write" && "max-lg:hidden")} data-cv-tools>
+        <button type="button" data-magic onClick={cast} disabled={!loaded} title={T.design.magic.hint} className="inline-flex h-11 items-center gap-2 rounded-xl bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90 active:scale-95 disabled:opacity-50 lg:h-9"><Wand2 className="size-4" /> {T.design.magic.button}</button>
+        <button type="button" data-magic-back className={iconBtn} disabled={!trail.length} onClick={before} aria-label={T.design.magic.back} title={T.design.magic.back}><History className="size-5 lg:size-4.5" /></button>
+        <span className="min-w-0 flex-1 truncate px-1 text-sm text-muted-foreground lg:text-xs" aria-live="polite" data-template-now={template.id}>{locale === "bn" ? template.bn : template.en}</span>
+        <span className="hidden items-center lg:flex">
+          <button type="button" className={iconBtn} disabled={zoom <= 0.5} onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))} aria-label={T.design.zoomOut} title={T.design.zoomOut}><ZoomOut className="size-4.5" /></button>
+          <button type="button" onClick={() => setZoom(1)} aria-label={T.design.zoomFit} title={T.design.zoomFit} className="h-9 min-w-12 rounded-lg text-xs font-semibold tabular-nums text-muted-foreground hover:bg-muted">{num(Math.round(zoom * 100))}%</button>
+          <button type="button" className={iconBtn} disabled={zoom >= 2} onClick={() => setZoom((z) => Math.min(2, z + 0.25))} aria-label={T.design.zoomIn} title={T.design.zoomIn}><ZoomIn className="size-4.5" /></button>
+        </span>
+        {!example && <button type="button" className={cn(iconBtn, "max-lg:hidden")} aria-label={T.bar.sample} title={T.bar.sample} onClick={openSample}><Sparkles className="size-4.5" /></button>}
+        <button type="button" className={cn(iconBtn, "max-lg:hidden")} aria-label={T.bar.word} title={T.bar.word} disabled={busy} onClick={() => void word()}><FileText className="size-4.5" /></button>
+        <button type="button" data-cv-full aria-pressed={full} className={iconBtn} onClick={() => setFull(!full)} aria-label={full ? T.design.full.off : T.design.full.on} title={full ? T.design.full.off : T.design.full.on}>{full ? <Minimize2 className="size-5 lg:size-4.5" /> : <Maximize2 className="size-5 lg:size-4.5" />}</button>
       </div>
 
-      <MakeBar view={view} setView={setView} onSave={() => setSheet("save")} tabs={T.tabs} label={T.preview} />
+      {/* The page */}
+      <div className={cn("min-w-0", view === "write" && "max-lg:hidden", view === "design" && "max-lg:sticky max-lg:top-(--header-h) max-lg:z-20 max-lg:-mx-4 max-lg:mb-4 max-lg:bg-(--canvas) max-lg:px-4 max-lg:pb-3 max-lg:pt-1")}>
+        <section aria-label={T.preview} ref={paper} onClick={press} className={cn("relative mx-auto", view === "design" && "max-lg:max-h-[34dvh] max-lg:w-[72%] max-lg:overflow-y-auto max-lg:rounded-xl max-lg:border max-lg:border-border")} data-cv-pages={pages.count}>
+          {blank && !example && loaded && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6 text-center text-zinc-500">
+              <p className="max-w-64 text-sm leading-relaxed">{T.empty}</p>
+              <button type="button" onClick={openSample} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><Sparkles className="size-4" /> {T.bar.sample}</button>
+              {kind !== "letter" && <button type="button" onClick={() => setSheet("bring")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><FileUp className="size-4" /> {kind === "biodata" ? T.bring.titleBiodata : T.bring.title}</button>}
+            </div>
+          )}
+          <div className={cn(zoom > 1 && wide && "nd-scroll-thin overflow-x-auto pb-2")}>
+            <div className="mx-auto" style={{ width: wide ? `${zoom * 100}%` : undefined, maxWidth: wide ? `${sheetOf(shown.look).w * 4.6 * zoom}px` : undefined }}>
+              <Fit wide={sheetOf(shown.look).w}>
+                <div className="flex flex-col gap-[6mm] [&>article]:rounded-[1.5mm] [&>article]:shadow-[0_1px_6px_rgb(0_0_0/0.14)]">{pages.draw(!example, example ? undefined : wide || view === "design" ? picked || undefined : view === "write" ? part : undefined)}</div>
+              </Fit>
+            </div>
+          </div>
+          {wide && !example && picked && <PartTools key={picked} id={picked} doc={doc} change={work.set} onWrite={() => go(picked)} onGone={() => setPicked("")} onNew={(id) => (setPicked(id), setPart(id), setScope(id))} box={paper} drawn={pages.settled} zoom={zoom} locale={locale} T={T} />}
+        </section>
+        <p className={cn("mt-2 text-center text-xs text-muted-foreground", view === "design" && "max-lg:hidden")}>{fill(T.pages, { n: num(pages.count) }).replace(/\(s\)/, pages.count === 1 ? "" : "s")}
+          {pages.count > 1 && !example && <button type="button" disabled={!!fitting} onClick={() => setFitting({ step: -1, goal: pages.count - 1, look: doc.look })} className="ml-2 min-h-11 rounded-full px-3 font-semibold text-foreground underline-offset-4 hover:underline lg:min-h-8">{fill(T.fit, { n: num(pages.count - 1) })}</button>}
+        </p>
+      </div>
+
+      {/* Writing at the left */}
+      <DeskSide at="left" label={T.tabs.write} inert={!!example || undefined} className={cn(example && "opacity-50", view !== "write" && "max-lg:hidden")} head={<div role="group" aria-label={T.docs.what} className="grid grid-cols-3 gap-0.5 rounded-xl bg-muted p-1"><Kinds kind={kind} onPick={toKind} T={T} /></div>}>
+        {(wide || view === "write") && (
+          <div className="flex flex-col gap-3">
+            <PaperLang label={langLabel} lang={doc.lang} onChange={(lang) => change((d) => ({ ...d, lang }))} />
+            {blank && !example && loaded && (
+              <button type="button" onClick={() => (openSample(), setView("page"))} className={cn(softBtn, "bg-card lg:hidden")}><Sparkles className="size-4" /> {T.bar.sample}</button>
+            )}
+            {blank && !example && loaded && kind !== "letter" && (
+              <button type="button" onClick={() => setSheet("bring")} className={cn(softBtn, "bg-card lg:hidden")}><FileUp className="size-4" /> {kind === "biodata" ? T.bring.titleBiodata : T.bring.title}</button>
+            )}
+            {brought?.id === doc.id && !example && <Brought rest={doc.sections.some((s) => s.id === brought.rest)} seen={brought.seen} onRest={() => go(brought.rest)} onClose={() => setBrought(null)} T={T} />}
+            {!blank && <Advice percent={percent} tips={tips} onGo={go} T={T} num={num} />}
+            {!blank && kind === "cv" && !example && <MatchButton onClick={() => setSheet("match")} T={T} />}
+            <WritePanel doc={example ?? doc} change={change} hands={hands} open={part} setOpen={setPart} cv={kind === "letter" ? cv() : ""} locale={locale} T={T} />
+          </div>
+        )}
+      </DeskSide>
+
+      {/* The look at the right */}
+      <DeskSide at="right" label={T.tabs.design} inert={!!example || undefined} className={cn(example && "opacity-50", view !== "design" && "max-lg:hidden")} head={wide && <DesignTabs part={side} setPart={setSide} T={T} />}>
+        {(wide || view === "design") && (
+          <div className="flex flex-col gap-4">
+            {!wide && <DesignTabs part={side} setPart={setSide} T={T} />}
+            <DesignPanel doc={doc} change={change} part={side} scope={scope} setScope={(s) => (setScope(s), setPicked(s === "page" ? "" : s === "head" ? "person" : s))} onPhoto={(file) => setEditor({ file: file ?? null })} onSign={() => setEditor("sign")} onDeclare={declare} locale={locale} T={T} />
+          </div>
+        )}
+      </DeskSide>
+      {editor === "sign" && <SignEditor onDone={(sign) => (work.set((d) => ({ ...d, person: { ...d.person, sign } })), setEditor(null))} onClose={() => setEditor(null)} locale={locale} T={T} />}
+      {editor && editor !== "sign" && <PhotoEditor doc={doc} file={editor.file} onDone={(photo, ratio) => (work.set((d) => ({ ...d, person: { ...d.person, photo }, look: { ...d.look, ratio, ...(d.look.photo === "none" && { photo: "auto" as const }) } })), setEditor(null))} onClose={() => setEditor(null)} locale={locale} T={T} />}
+
+      <MakeBar view={view} setView={(v) => (setView(v), root.current?.scrollTo({ top: 0 }))} onSave={() => setSheet("save")} tabs={T.tabs} label={T.preview} />
 
       <Overlay open={sheet === "save"} onClose={() => setSheet("")} side="bottom" title={T.save.title} closeLabel={T.bar.close}>
         <div className="flex flex-col gap-2 p-4">
@@ -635,8 +746,8 @@ function Kinds({ kind, onPick, T }: { kind: DocKind; onPick: (k: DocKind) => voi
   return KINDS.map((k) => {
     const Icon = KIND_ICON[k];
     return (
-      <button key={k} type="button" aria-pressed={k === kind} onClick={() => onPick(k)} className="flex h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background lg:h-8 lg:rounded-lg lg:px-3 lg:text-xs xl:text-sm">
-        <Icon className="size-4 shrink-0" /> <span className="truncate">{T.docs.kinds[k]}</span>
+      <button key={k} type="button" aria-pressed={k === kind} onClick={() => onPick(k)} className="flex h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background lg:h-9 lg:rounded-lg lg:px-1 lg:text-xs xl:text-[0.8rem]">
+        <Icon className="size-4 shrink-0 lg:max-2xl:hidden" /> <span className="truncate">{T.docs.kinds[k]}</span>
       </button>
     );
   });

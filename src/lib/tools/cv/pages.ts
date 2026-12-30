@@ -2,7 +2,7 @@
  * Cutting a column into A4 pages. The browser measures every block (a heading, an entry, a point); this
  * decides which page each one stands on, so what is on the screen is exactly what is printed.
  */
-export type Block = { /** Height with the space above it, in px. */ height: number; /** Space above that is dropped at the top of a page. */ above?: number; /** Stays with the block after it (a heading, the first line of an entry). */ keep?: boolean };
+export type Block = { /** Height with the space above it, in px. */ height: number; /** Space above that is dropped at the top of a page. */ above?: number; /** Stays with the block after it (a heading, the first line of an entry). */ keep?: boolean; /** Asked to begin a new page. */ fresh?: boolean };
 
 /** Steps for bringing a document to one page less: space first, then the letters, never below what reads well. */
 export const TIGHTER = [
@@ -27,7 +27,7 @@ export function paginate(blocks: Block[], first: number, rest: number): number[]
     const page = pages[pages.length - 1];
     const room = pages.length === 1 ? first : rest;
     const top = page.length ? 0 : (group[0].above ?? 0);
-    if (page.length && used + tall > room + 0.5) {
+    if (page.length && (group[0].fresh || used + tall > room + 0.5)) {
       pages.push([]);
       used = 0;
       continue;

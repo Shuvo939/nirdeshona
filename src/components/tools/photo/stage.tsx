@@ -3,12 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 
 import type { PhotoText } from "@/lib/i18n/photo-studio";
-import { drawView, type Levels, type Look } from "@/lib/browser/photo-desk";
+import { drawView, type Levels, type Look, type Stroke } from "@/lib/browser/photo-desk";
 import type { Head } from "@/lib/tools/photo/presets";
 import { clampView, cropView, moveView, pointAt, type Size, type View } from "@/lib/tools/photo/view";
 import { cn } from "@/lib/utils";
 
-export type Stroke = { keep: boolean; /** Half its width, in pixels of the photo. */ r: number; at: [number, number][] };
 export type Brush = { keep: boolean; /** Part of the frame's width. */ size: number };
 
 const CHECKS = "bg-[repeating-conic-gradient(#d4d4d8_0_25%,#fff_0_50%)] bg-[length:18px_18px]";

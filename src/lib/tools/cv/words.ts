@@ -23,22 +23,22 @@ export const headOf = (s: Section, lang: Lang) => s.title.trim() || (s.type === 
 export function sample(base: Doc): Doc {
   const bn = base.lang === "bn";
   const person = bn
-    ? { name: "রহিম উদ্দিন", headline: base.kind === "biodata" ? "" : "হিসাব কর্মকর্তা", phone: "০১৭০০-০০০০০০", email: "rahim@example.com", address: "মিরপুর ১০, ঢাকা", link: "", photo: "" }
-    : { name: "Rahim Uddin", headline: base.kind === "biodata" ? "" : "Accounts officer", phone: "01700-000000", email: "rahim@example.com", address: "Mirpur 10, Dhaka", link: "", photo: "" };
+    ? { name: "দিশা হক", headline: base.kind === "biodata" ? "" : "হিসাব কর্মকর্তা", phone: "০১৭০০-০০০০০০", email: "disha@example.com", address: "মিরপুর ১০, ঢাকা", link: "", photo: "", sign: "" }
+    : { name: "Disha Haque", headline: base.kind === "biodata" ? "" : "Accounts officer", phone: "01700-000000", email: "disha@example.com", address: "Mirpur 10, Dhaka", link: "", photo: "", sign: "" };
   const item = (title: string, place: string, time: string, result = "", details = "") => ({ title, place, time, result, details });
   const values: Partial<Record<SectionType, string[]>> = bn
-    ? { personal: base.kind === "biodata" ? ["১ জানুয়ারি ১৯৯৮", "৫ ফুট ৭ ইঞ্চি", "বি+", "ইসলাম", "অবিবাহিত", "মিরপুর ১০, ঢাকা"] : ["করিম উদ্দিন", "রোকেয়া বেগম", "১ জানুয়ারি ২০০১", "বাংলাদেশি", "ইসলাম", "অবিবাহিত"], profession: ["চাকরি", "হিসাব কর্মকর্তা", "এবিসি ট্রেডিং লিমিটেড", "ঢাকা"], family: ["করিম উদ্দিন", "শিক্ষক", "রোকেয়া বেগম", "গৃহিণী", "এক ভাই, এক বোন", "সদর, কুমিল্লা"], contact: ["করিম উদ্দিন", "পিতা", "০১৮০০-০০০০০০"] }
-    : { personal: base.kind === "biodata" ? ["1 January 1998", "5 ft 7 in", "B+", "Islam", "Unmarried", "Mirpur 10, Dhaka"] : ["Karim Uddin", "Rokeya Begum", "1 January 2001", "Bangladeshi", "Islam", "Unmarried"], profession: ["Job", "Accounts officer", "ABC Trading Ltd.", "Dhaka"], family: ["Karim Uddin", "Teacher", "Rokeya Begum", "Homemaker", "One brother, one sister", "Sadar, Cumilla"], contact: ["Karim Uddin", "Father", "01800-000000"] };
+    ? { personal: base.kind === "biodata" ? ["১ জানুয়ারি ১৯৯৮", "৫ ফুট ৪ ইঞ্চি", "বি+", "ইসলাম", "অবিবাহিত", "মিরপুর ১০, ঢাকা"] : ["আনিসুল হক", "নাসরিন হক", "১ জানুয়ারি ২০০১", "বাংলাদেশি", "ইসলাম", "অবিবাহিত"], profession: ["চাকরি", "হিসাব কর্মকর্তা", "এবিসি ট্রেডিং লিমিটেড", "ঢাকা"], family: ["আনিসুল হক", "শিক্ষক", "নাসরিন হক", "গৃহিণী", "এক ভাই, এক বোন", "সদর, কুমিল্লা"], contact: ["আনিসুল হক", "পিতা", "০১৮০০-০০০০০০"] }
+    : { personal: base.kind === "biodata" ? ["1 January 1998", "5 ft 4 in", "B+", "Islam", "Unmarried", "Mirpur 10, Dhaka"] : ["Anisul Haque", "Nasrin Haque", "1 January 2001", "Bangladeshi", "Islam", "Unmarried"], profession: ["Job", "Accounts officer", "ABC Trading Ltd.", "Dhaka"], family: ["Anisul Haque", "Teacher", "Nasrin Haque", "Homemaker", "One brother, one sister", "Sadar, Cumilla"], contact: ["Anisul Haque", "Father", "01800-000000"] };
   const items: Partial<Record<SectionType, ReturnType<typeof item>[]>> = bn
     ? {
-        education: [item("বিবিএ (হিসাববিজ্ঞান)", "জাতীয় বিশ্ববিদ্যালয়", "২০২৪", "সিজিপিএ ৩.৪০ / ৪.০০"), item("এইচএসসি (ব্যবসায় শিক্ষা)", "ঢাকা কলেজ", "২০১৯", "জিপিএ ৫.০০"), item("এসএসসি (ব্যবসায় শিক্ষা)", "মিরপুর উচ্চ বিদ্যালয়", "২০১৭", "জিপিএ ৪.৮৯")],
+        education: [item("বিবিএ (হিসাববিজ্ঞান)", "জাতীয় বিশ্ববিদ্যালয়", "২০২৪", "সিজিপিএ ৩.৪০ / ৪.০০"), item("এইচএসসি (ব্যবসায় শিক্ষা)", "ঢাকা সিটি কলেজ", "২০১৯", "জিপিএ ৫.০০"), item("এসএসসি (ব্যবসায় শিক্ষা)", "মিরপুর উচ্চ বিদ্যালয়", "২০১৭", "জিপিএ ৪.৮৯")],
         experience: [item("ইন্টার্ন, হিসাব বিভাগ", "এবিসি ট্রেডিং লিমিটেড", "জানুয়ারি – জুন ২০২৪", "", "দৈনিক ক্যাশ বই ও ভাউচার সংরক্ষণ\nপ্রতি মাসে ব্যাংকের হিসাব মিলিয়ে প্রতিবেদন তৈরি")],
-        references: [item("মো. সালাম", "সহকারী অধ্যাপক, ঢাকা কলেজ", "", "", "০১৮০০-০০০০০০")],
+        references: [item("মো. সালাম", "সহকারী অধ্যাপক, ঢাকা সিটি কলেজ", "", "", "০১৮০০-০০০০০০")],
       }
     : {
-        education: [item("BBA (Accounting)", "National University", "2024", "CGPA 3.40 / 4.00"), item("HSC (Business Studies)", "Dhaka College", "2019", "GPA 5.00"), item("SSC (Business Studies)", "Mirpur High School", "2017", "GPA 4.89")],
+        education: [item("BBA (Accounting)", "National University", "2024", "CGPA 3.40 / 4.00"), item("HSC (Business Studies)", "Dhaka City College", "2019", "GPA 5.00"), item("SSC (Business Studies)", "Mirpur High School", "2017", "GPA 4.89")],
         experience: [item("Intern, Accounts", "ABC Trading Ltd.", "Jan – Jun 2024", "", "Kept the daily cash book and vouchers\nPrepared the monthly bank reconciliation")],
-        references: [item("Md. Salam", "Assistant Professor, Dhaka College", "", "", "01800-000000")],
+        references: [item("Md. Salam", "Assistant Professor, Dhaka City College", "", "", "01800-000000")],
       };
   const texts: Partial<Record<SectionType, string>> = bn
     ? { objective: "হিসাবরক্ষণ ও স্প্রেডশিটের দক্ষতা কাজে লাগিয়ে এমন একটি প্রতিষ্ঠানে কাজ করতে চাই, যেখানে দায়িত্ব নিয়ে শেখা যায়।", skills: "Tally, MS Excel, বাংলা ও ইংরেজি টাইপিং, হিসাবরক্ষণ", languages: "বাংলা (মাতৃভাষা), ইংরেজি (ভালো)", partner: "শিক্ষিত, ভদ্র ও পরিবারমুখী।" }

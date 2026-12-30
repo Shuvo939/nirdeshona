@@ -6,8 +6,8 @@ const open = async (page: Page, path = "/bn/tools/cv") => {
 };
 const paper = (page: Page) => page.locator("[data-cv-pages]");
 const phone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024;
-/** Phones show one of writing, design and page at a time. */
-const tab = async (page: Page, name: string) => page.getByRole(phone(page) ? "button" : "tab", { name, exact: true }).click();
+/** Phones show one of writing, design and page at a time; a computer shows all three. */
+const tab = async (page: Page, name: string) => phone(page) && page.getByRole("button", { name, exact: true }).click();
 
 for (const width of [1280, 390])
   test.describe(`at ${width}px`, () => {

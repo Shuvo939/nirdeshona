@@ -93,7 +93,7 @@ export function mergeCloud(shelf: Shelf, cloud: { id: string; at: number; doc: D
       if (!here || !out.kept.includes(c.id)) continue;
       out = here.at > c.at ? keepDoc(out, c.id, false) : dropDoc(out, c.id);
     } else if (!here) out = { ...out, docs: [...out.docs, c.doc], kept: [...out.kept, c.id] };
-    else if (c.at > here.at) out = keepDoc({ ...out, docs: out.docs.map((d) => (d === here ? { ...c.doc!, person: { ...c.doc!.person, photo: here.person.photo } } : d)) }, c.id, true);
+    else if (c.at > here.at) out = keepDoc({ ...out, docs: out.docs.map((d) => (d === here ? { ...c.doc!, person: { ...c.doc!.person, photo: here.person.photo, sign: here.person.sign } } : d)) }, c.id, true);
     else out = keepDoc(out, c.id, true);
   }
   // A device with nothing of a kind yet opens the one written on last.
