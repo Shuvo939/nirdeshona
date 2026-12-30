@@ -37,7 +37,7 @@ export async function pack(source: Source): Promise<{ files: Map<string, string>
   }
   const items: Index["items"] = source.items.map(({ sets, ...item }) => ({
     ...item,
-    rows: sets.map(({ slug, key, title, level, paper, answers }, i) => ({ slug, key, title, level, n: i + 1, paper: put("set", slug, paper), answers: put("answers", slug, answers) })),
+    rows: sets.map(({ slug, key, title, level, use, paper, answers }, i) => ({ slug, key, title, level, n: i + 1, ...(use ? { use } : {}), paper: put("set", slug, paper), answers: put("answers", slug, answers) })),
   }));
   const entries = (await course.entries()).map((e) => ({ ...e, text: { ...e.text, body: words(e.text.body) } }));
   const challenges = source.challenges?.map((c) => ({ ...slimChallenge(c), file: put("challenge", c.key, c) }));

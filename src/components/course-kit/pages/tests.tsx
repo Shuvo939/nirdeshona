@@ -6,7 +6,7 @@ import { PartGate } from "@/components/course-kit/tool-gate";
 import { PageHero } from "@/components/ui/page-hero";
 import { lockedPage } from "@/lib/course-kit/access";
 import type { KitContent } from "@/lib/course-kit/content";
-import { itemOfUnit, type findSet } from "@/lib/course-kit/sets";
+import { itemOfUnit, practiceRows, type findSet } from "@/lib/course-kit/sets";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { href } from "@/lib/utils";
@@ -39,7 +39,7 @@ export function KitTests({ course, lang }: { course: KitContent; lang: Locale })
           return item ? (
             <section key={u.n}>
               <GroupTitle note={marks(u.n)}>{bn ? u.title : u.en}</GroupTitle>
-              <SetList rows={item.rows} base={base} locale={lang} item={item} />
+              <SetList rows={practiceRows(item)} base={base} locale={lang} item={item} />
             </section>
           ) : null;
         })}

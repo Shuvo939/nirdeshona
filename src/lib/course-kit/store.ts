@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { db } from "@/lib/db";
@@ -13,6 +13,7 @@ import { kitCompleteLesson } from "./access";
 import { byKeyIn, type KitContent } from "./content";
 import { keyOfKit } from "./kit";
 import type { Keeper, ResultInput } from "./progress-api";
+import { checkRounds } from "./sets";
 import { dhakaDay } from "./summary";
 
 /*
@@ -28,11 +29,11 @@ export async function bumpKit(c: KitContent, userId: string, kind: KitActivity, 
     .onConflictDoUpdate({ target: [kitActivity.userId, kitActivity.course, kitActivity.day, kitActivity.kind], set: { count: sql`${kitActivity.count} + ${by}` } });
 }
 
-/** Is this a lesson, or the check of a unit that has lessons? */
+/** Is this a lesson, or the check of a unit that has lessons and is answered in the browser? One marked on the server (./papers.ts) isn't the browser's to save. */
 export function knownKey(c: KitContent, key: string): boolean {
   if (byKeyIn(c, key)) return true;
   const n = checkChapter(key);
-  return n !== null && keyOfKit(c.kit, key) && c.units.some((u) => u.n === n && u.lessons.length > 0);
+  return n !== null && keyOfKit(c.kit, key) && c.units.some((u) => u.n === n && u.lessons.length > 0) && !checkRounds(c, n);
 }
 
 /** Saves a finished lesson or the result of a check (a lesson's, or a unit's "m5/test"). */
@@ -53,7 +54,7 @@ export async function recordKitLesson(c: KitContent, userId: string, key: string
         ...(input.done ? { done: sql`coalesce(${kitProgress.done}, ${now.toISOString()}::timestamptz)` } : {}),
         ...(scored
           ? {
-              bestScore: sql`greatest(${kitProgress.bestScore}, ${score})`,
+              bestScore: bestOf(sql`${score}`, sql`${total}`),
               lastScore: score,
               total,
               tries: sql`${kitProgress.tries} + 1`,
@@ -71,6 +72,35 @@ export async function recordKitLesson(c: KitContent, userId: string, key: string
   if (kept.length) await bumpKit(c, userId, scored ? "check" : "lesson");
   // The course system's own record (enrolment, lesson_progress, certificate).
   return { course: input.done ? await kitCompleteLesson(c, userId, key).catch(() => null) : null };
+}
+
+/**
+ * The best result so far. A check that now has another number of questions (it was 30 small ones, it is one question of the paper) keeps
+ * the old best in proportion; the attempts themselves stay in `history` as they were.
+ */
+const bestOf = (score: SQL, total: SQL) => sql`greatest(case when ${kitProgress.total} > 0 and ${kitProgress.total} <> ${total}::int then floor(${kitProgress.bestScore}::numeric * ${total}::int / ${kitProgress.total})::int else ${kitProgress.bestScore} end, ${score}::int)`;
+
+/** The practice sets of a paper, handed in together (./papers.ts): one statement for all. `id`: the paper, so that it counts once. */
+export async function recordKitSets(c: KitContent, userId: string, rows: { key: string; score: number; total: number; answers: string[] }[], id: string) {
+  const now = new Date();
+  await db
+    .insert(kitProgress)
+    .values(rows.map((r) => ({ userId, course: c.kit.id, lesson: r.key, bestScore: r.score, lastScore: r.score, total: r.total, tries: 1, answers: r.answers, history: [{ s: r.score, t: r.total, at: now.toISOString(), id }], parts: [], updatedAt: now })))
+    .onConflictDoUpdate({
+      target: [kitProgress.userId, kitProgress.course, kitProgress.lesson],
+      set: {
+        bestScore: bestOf(sql`excluded.best_score`, sql`excluded.total`),
+        lastScore: sql`excluded.last_score`,
+        total: sql`excluded.total`,
+        tries: sql`${kitProgress.tries} + 1`,
+        answers: sql`excluded.answers`,
+        // Keep the latest 30.
+        history: sql`(select coalesce(jsonb_agg(e.v order by e.n), '[]'::jsonb) from (select v, n from jsonb_array_elements(${kitProgress.history} || excluded.history) with ordinality as a(v, n) order by n desc limit 30) e)`,
+        updatedAt: now,
+      },
+      setWhere: sql`not ${kitProgress.history} @> ${JSON.stringify([{ id }])}::jsonb`,
+    });
+  await bumpKit(c, userId, "check", rows.length);
 }
 
 /** Remembers once that parts of a lesson (a lab, a written question) were tried. */

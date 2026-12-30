@@ -65,6 +65,32 @@ const T = {
 
 type Rules = Record<string, { name: string; why: string; lesson: string }>;
 
+/** The right order, each sentence with the word that gives its place away. */
+export function OrderExplained({ places, rules, locale }: { places: OrderResult["places"]; rules: Rules; locale: Locale }) {
+  const t = T[locale];
+  return (
+    <section>
+      <h2 className="mb-2 text-lg font-bold">{t.answer}</h2>
+      <ol className="overflow-hidden rounded-3xl bg-card shadow-soft">
+        {places.map((p, i) => {
+          const at = p.line.t.indexOf(p.line.clue);
+          return (
+            <li key={i} className="flex gap-3 border-b border-border px-4 py-4 last:border-b-0">
+              {p.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
+              <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
+                <p lang="en" className="text-[16px]"><b>{i + 1}-{p.letter}</b> {p.line.t.slice(0, at)}<mark className="rounded-md bg-warning-soft px-1 font-bold text-foreground">{p.line.clue}</mark>{p.line.t.slice(at + p.line.clue.length)}</p>
+                {!p.right && <p className="text-danger">{p.given ? t.wrote.replace("{x}", p.given) : t.none}</p>}
+                <p className="mt-1"><span className="mr-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{rules[p.line.rule].name}</span>{p.line.why}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 px-1 text-sm text-muted-foreground">{t.note}</p>
+    </section>
+  );
+}
+
 /** A rearranging set: ordered here, marked on the server; then every sentence shows the word that gives its place away. */
 export function OrderRunner({ set, rules, base, lessons, next, locale }: { set: OpenSet & { slug: string }; rules: Rules; base: string; lessons: string; next: string | null; locale: Locale }) {
   const t = T[locale];
@@ -171,25 +197,7 @@ export function OrderRunner({ set, rules, base, lessons, next, locale }: { set: 
         )}
         {foot}
       </section>
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{t.answer}</h2>
-        <ol className="overflow-hidden rounded-3xl bg-card shadow-soft">
-          {res.places.map((p, i) => {
-            const at = p.line.t.indexOf(p.line.clue);
-            return (
-              <li key={i} className="flex gap-3 border-b border-border px-4 py-4 last:border-b-0">
-                {p.right ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX className="mt-0.5 size-5 shrink-0 text-danger" />}
-                <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
-                  <p lang="en" className="text-[16px]"><b>{i + 1}-{p.letter}</b> {p.line.t.slice(0, at)}<mark className="rounded-md bg-warning-soft px-1 font-bold text-foreground">{p.line.clue}</mark>{p.line.t.slice(at + p.line.clue.length)}</p>
-                  {!p.right && <p className="text-danger">{p.given ? t.wrote.replace("{x}", p.given) : t.none}</p>}
-                  <p className="mt-1"><span className="mr-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{rules[p.line.rule].name}</span>{p.line.why}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="mt-3 px-1 text-sm text-muted-foreground">{t.note}</p>
-      </section>
+      <OrderExplained places={res.places} rules={rules} locale={locale} />
     </div>
   );
 }

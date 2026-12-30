@@ -86,6 +86,50 @@ function Checks({ list, t, n, rules, lessons }: { list: Found[]; t: (typeof T)["
   );
 }
 
+/** The same list for a text handed in elsewhere (the exam hall): what isn't right, or nothing. */
+export function WriteChecks({ checks, rules, lessons, locale }: { checks: Found[]; rules: Partial<Record<CheckId, string>>; lessons: string; locale: Locale }) {
+  return <Checks list={checks.filter((c) => !c.ok)} t={T[locale] as (typeof T)["bn"]} n={(x) => formatNumber(x, locale)} rules={rules} lessons={lessons} />;
+}
+
+/** Three answers to the same question, and why each is where it is. */
+export function WriteModelsView({ models, locale }: { models: WriteResult["models"]; locale: Locale }) {
+  const t = T[locale];
+  const card = "rounded-3xl bg-card p-4 shadow-soft sm:p-5";
+  return (
+    <section>
+      <h2 className="mb-2 text-lg font-bold">{t.models}</h2>
+      <Segments
+        label={t.models}
+        items={LEVELS3.map((k) => ({
+          id: k,
+          label: t.level[k],
+          panel: (
+            <div className="grid gap-4">
+              <p lang="en" className={cn(card, "whitespace-pre-line text-[17px] leading-relaxed")}>{models[k].text}</p>
+              <div className={card}>
+                <h3 className="font-bold">{t.why[k]}</h3>
+                <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed">{models[k].why.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            </div>
+          ),
+        }))}
+      />
+    </section>
+  );
+}
+
+/** To Disha, with the question and the text: marks as an estimate, for credits (the price is shown there first). */
+export function WriteDisha({ paper: p, text, marks, locale }: { paper: Pick<WritePaper, "ask" | "words">; text: string; marks: number; locale: Locale }) {
+  const t = T[locale];
+  return (
+    <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+      <h2 className="flex items-center gap-2 font-bold"><Sparkles className="size-5" /> {t.disha}</h2>
+      <p className="mt-1 text-[15px] leading-relaxed">{t.dishaText}</p>
+      <Link href={href(locale, "/study/writing")} onClick={() => handOver("writing", { text, title: `${p.ask}\n(Mark content, form, language and accuracy. ${p.words[0]} to ${p.words[1]} words.)`, marks })} className="mt-3 inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 text-sm font-semibold transition active:scale-95">{t.disha} <ArrowRight className="size-4" /></Link>
+    </section>
+  );
+}
+
 /**
  * The writing studio for one topic: ideas, plan, first sentence, then the text itself, checked by rules while it grows
  * (lib/course-kit/write.ts). Nothing is written for the learner. Three model answers come from the server after the text is handed in.
@@ -182,30 +226,8 @@ export function WriteRunner({ slug, paper: p, marks, rules, lessons, base, next,
             {next && <Link href={`${base}/tests/${next}`} className={cn(btn, "bg-go text-white")}>{t.next} <ArrowRight className="size-4" /></Link>}
           </div>
         </section>
-        <section className={card}>
-          <h2 className="flex items-center gap-2 font-bold"><Sparkles className="size-5" /> {t.disha}</h2>
-          <p className="mt-1 text-[15px] leading-relaxed">{t.dishaText}</p>
-          <Link href={href(locale, "/study/writing")} onClick={() => handOver("writing", { text, title: `${p.ask}\n(Mark content, form, language and accuracy. ${low} to ${high} words.)`, marks })} className={cn(btn, "mt-3 border border-border")}>{t.disha} <ArrowRight className="size-4" /></Link>
-        </section>
-        <section>
-          <h2 className="mb-2 text-lg font-bold">{t.models}</h2>
-          <Segments
-            label={t.models}
-            items={LEVELS3.map((k) => ({
-              id: k,
-              label: t.level[k],
-              panel: (
-                <div className="grid gap-4">
-                  <p lang="en" className={cn(card, "whitespace-pre-line text-[17px] leading-relaxed")}>{res.models[k].text}</p>
-                  <div className={card}>
-                    <h3 className="font-bold">{t.why[k]}</h3>
-                    <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed">{res.models[k].why.map((x) => <li key={x}>{x}</li>)}</ul>
-                  </div>
-                </div>
-              ),
-            }))}
-          />
-        </section>
+        <WriteDisha paper={p} text={text} marks={marks} locale={locale} />
+        <WriteModelsView models={res.models} locale={locale} />
         <section className={card}>
           <h2 className="font-bold">{t.compare}</h2>
           <ul className="mt-2 flex flex-col gap-1">{t.self.map((x) => <li key={x}><label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]"><input type="checkbox" className="size-5 shrink-0 accent-current" /> {x}</label></li>)}</ul>

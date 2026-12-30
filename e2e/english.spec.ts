@@ -345,3 +345,29 @@ test("writing studio: the form is checked by rules, the model answers open only 
   await expect(page.getByText("একই প্রশ্নের তিনটি উত্তর")).toBeVisible({ timeout: 45_000 });
   await expect(main.getByText(/greatful → grateful/)).toBeVisible();
 });
+
+test("a module's check is a whole board question in the exam hall: saved as it is written, back after a reload, another one next time", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/bn/english-2nd/right-form-of-verbs/test");
+  const box = page.locator("[data-board-check]");
+  await expect(box).toBeVisible({ timeout: 45_000 });
+  await box.getByRole("button", { name: /পরীক্ষার হল/ }).click();
+  await expect(page).toHaveURL(/\/tests\/hall\?id=/, { timeout: 45_000 });
+  const gaps = page.locator('[data-hall="open"] form input, [data-hall="open"] section input');
+  await expect(gaps).toHaveCount(10, { timeout: 45_000 });
+  const first = await page.locator("[data-hall]").innerText();
+  await gaps.first().fill("runs");
+  await expect(page.getByText("রাখা হয়েছে")).toBeVisible({ timeout: 20_000 });
+  await page.reload();
+  await expect(gaps.first()).toHaveValue("runs", { timeout: 45_000 });
+  await expect(page.getByRole("timer")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "জমা দাও" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "জমা দাও" }).click();
+  await expect(page.locator('[data-hall="result"]')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("প্রতিটি উত্তর কেন")).toBeVisible();
+  await page.getByRole("button", { name: "আরেকটা দাও" }).click();
+  await expect(gaps.first()).toHaveValue("", { timeout: 45_000 });
+  expect(await page.locator("[data-hall]").innerText()).not.toBe(first);
+});

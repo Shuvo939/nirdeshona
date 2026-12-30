@@ -25,6 +25,7 @@ export const PAGE_DOORS: Record<string, Door> = {
   studio: "all", // still being made
   tests: "gate",
   "tests/[set]": "gate",
+  "tests/hall": "all", // the learner's own paper; starting one is what is asked about (papers POST)
   "tests/[attemptId]": "all", // the learner's own paper; starting one is what is asked about (test POST)
 };
 
@@ -35,6 +36,11 @@ export const API_DOORS = {
   "prefs POST": "all", // the learner's own settings
   "progress POST": "gate",
   "sets POST": "gate",
+  "papers GET": "all", // the learner's own results
+  "papers POST": "gate",
+  "papers/[id] GET": "all", // a paper they were let into when it began
+  "papers/[id] PATCH": "all",
+  "papers/[id] POST": "all",
   "terms GET": "gate",
   "test POST": "gate",
   "challenge POST": "gate",

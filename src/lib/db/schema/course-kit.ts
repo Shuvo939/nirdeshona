@@ -1,4 +1,4 @@
-import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import type { LessonPart } from "@/lib/ict/left";
 
@@ -69,4 +69,38 @@ export const kitPrefs = pgTable(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.course] })],
+);
+
+/** One set in a paper. `self`: the marks the learner gave their own writing afterwards, by the checklist. */
+export type PaperMark = { right: number; total: number; score: number | null; marks: number; self?: number };
+
+/**
+ * A paper a learner sat in a course: a unit's check in the exam hall, a model test, an exam of their own. Which sets it has, what was
+ * written and what came of it; the texts and answers stay in the course's files (lib/course-kit/papers.ts).
+ */
+export const kitPapers = pgTable(
+  "kit_papers",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    course: text().notNull(),
+    /** check | model | own | mistakes */
+    kind: text().notNull(),
+    /** What it belongs to: "m5/test", "model/01"; null for an exam of one's own. */
+    ref: text(),
+    title: text().notNull().default(""),
+    sets: jsonb().$type<string[]>().notNull(),
+    /** Results after each question or at the end. */
+    show: text().notNull().default("end"),
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** The server's clock decides; null = no time limit. */
+    expiresAt: timestamp({ withTimezone: true }),
+    given: jsonb().$type<Record<string, string[]>>().notNull().default({}),
+    /** Marked "look at it again later". */
+    flags: jsonb().$type<string[]>().notNull().default([]),
+    savedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    submittedAt: timestamp({ withTimezone: true }),
+    result: jsonb().$type<Record<string, PaperMark>>(),
+  },
+  (t) => [index().on(t.userId, t.course, t.startedAt)],
 );

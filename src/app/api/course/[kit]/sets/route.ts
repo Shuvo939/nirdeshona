@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { courseApi, kitOfRoute } from "@/lib/course-kit/api";
 import { stateAfter } from "@/lib/course-kit/progress-api";
-import { findSet } from "@/lib/course-kit/sets";
+import { practiceSet } from "@/lib/course-kit/sets";
 import { recordKitLesson } from "@/lib/course-kit/store";
 import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
@@ -19,14 +19,14 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/sets">>("sets POST
   if (await rateLimited("normal", `sets:${ipOf(req)}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
-  const at = findSet(sets, p.data.set)?.row;
-  if (!at) return json({ error: "not_found" }, 404);
+  const f = practiceSet(sets, p.data.set);
+  if (!f) return json({ error: "not_found" }, 404);
   const user = await getSessionUser();
-  const closed = await gate.ask(c, user?.id, { set: at.n });
+  const closed = await gate.ask(c, user?.id, { set: f.row.n });
   if (closed) return closed;
-  const result = await sets.mark(at.slug, p.data.given);
+  const result = await sets.mark(f.row.slug, p.data.given);
   // An empty paper is not an attempt.
-  const saved = !!user && p.data.given.some((x) => x.trim()) && !!(await recordKitLesson(c, user.id, at.key, { score: result.right, total: result.total, answers: p.data.given }, true).catch(() => null));
+  const saved = !!user && p.data.given.some((x) => x.trim()) && !!(await recordKitLesson(c, user.id, f.row.key, { score: result.right, total: result.total, answers: p.data.given }, true).catch(() => null));
   const res = json({ ...result, saved, ...(saved ? { me: await stateAfter(c, user!) } : {}) });
   res.headers.set("cache-control", "private, no-store");
   return res;

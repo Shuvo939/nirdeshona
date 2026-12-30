@@ -50,10 +50,14 @@ export type KitDef = {
   labs?: readonly { id: LabId; chapter: number }[];
   /** What each unit's question is worth in the paper, unit by unit (0: none). */
   marks?: readonly number[];
+  /** The questions a unit's check is made of (ids of set items), where it is not simply the unit's own. */
+  checkItems?: Record<number, string[]>;
   /** The tests page's tabs: the sets of these units, or what is still being made. */
   papers?: readonly ({ id: string; bn: string; en: string } & ({ from: number; to: number } | { soon: { bn: string; en: string } }))[];
   /** How its own Pro parts are shown (components/course-kit/parts.tsx). */
   views?: () => Promise<KitViews>;
+  /** The rules of a practice item, with the lesson each is taught in (its results in the exam hall). */
+  rules?: (item: string) => Record<string, { name: string; why: string; lesson: string }> | undefined;
 };
 
 export type KitContent = KitDef & {

@@ -1,0 +1,68 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { SET_ITEMS, WRITE_ITEMS } from "@/lib/eng2/source";
+import { parseSet } from "@/lib/eng2/set-text";
+import { ENG1_ITEMS } from "@/lib/eng1/source";
+
+import { kitContent } from "./all";
+import { writtenUnits } from "./content";
+import { KIT_LIST } from "./kit";
+import { worthOf } from "./papers";
+import { checkRounds, checkRows, findSet, practiceRows } from "./sets";
+
+vi.mock("server-only", () => ({}));
+
+/*
+ * A question is asked as the board asks it (docs/EXAMS.md, the rule for everything): how many answers it has and what each is worth.
+ * From the 2026 papers; a set that asks for more or less, or an item this list doesn't know, is red.
+ */
+const BOARD: Record<string, Record<string, [answers: number, each: number]>> = {
+  eng2: {
+    foundation: [10, 0.5], // ours: the board has no question for it, so it has the commonest shape
+    articles: [10, 0.5], prepositions: [10, 0.5], phrases: [10, 0.5], complete: [10, 0.5], verbs: [10, 0.5], change: [5, 1], narration: [5, 1], pronouns: [5, 1], modifiers: [10, 0.5], connectors: [10, 0.5], synonyms: [10, 0.5],
+    punctuation: [1, 5], letter: [1, 8], report: [1, 8], paragraph: [1, 10], composition: [1, 14],
+  },
+  eng1: { rearrange: [10, 1] },
+};
+
+describe("questions have the board's shape", () => {
+  it("English 2nd: every set of every grammar question", () => {
+    for (const { sets, ...item } of SET_ITEMS) {
+      const [answers, each] = BOARD.eng2[item.id];
+      expect(item.each, item.id).toBe(each);
+      if (!item.marks) for (const s of sets) expect(parseSet(s.text).gaps.length, `${item.id}-${s.id}`).toBe(answers);
+    }
+  });
+  it("English 1st: rearranging has ten sentences", () => {
+    for (const { sets, ...item } of ENG1_ITEMS) for (const s of sets) expect([s.lines.length, item.each], s.id).toEqual(BOARD.eng1[item.id]);
+  });
+  for (const { id } of KIT_LIST.filter((k) => k.id !== "ict"))
+    it(`${id}: each question is worth its unit's marks in the paper`, async () => {
+      const c = await kitContent(id);
+      for (const item of c.sets?.items ?? []) {
+        expect(BOARD[id], item.id).toHaveProperty(item.id);
+        const [answers, each] = BOARD[id][item.id];
+        const marks = c.marks?.[item.module - c.kit.first];
+        if (marks) expect([answers * each, worthOf(c, item)], item.id).toEqual([marks, marks]);
+      }
+    });
+});
+
+describe("a unit's check is a whole question of the paper", () => {
+  it("English 2nd: every module, never picked questions (no MCQ: the board has none)", async () => {
+    const c = await kitContent("eng2");
+    for (const u of writtenUnits(c)) {
+      const rounds = checkRounds(c, u.n);
+      expect(rounds?.length, u.slug).toBeGreaterThanOrEqual(3);
+      // No choices to pick from but the ones the board prints (a, an, the, ×).
+      for (const slug of rounds!.flat()) expect(findSet(c.sets, slug)!.item.choices ?? [], slug).toEqual(slug.startsWith("articles") ? ["a", "an", "the", "×"] : []);
+      // Nobody has met them in the practice lists.
+      for (const slug of rounds!.flat()) expect(c.sets!.items.flatMap(practiceRows).some((r) => r.slug === slug)).toBe(false);
+    }
+  });
+  it("five grammar questions and three topics are kept for it", async () => {
+    const c = await kitContent("eng2");
+    for (const i of c.sets!.items) expect(checkRows(i).length, i.id).toBeGreaterThanOrEqual(i.write ? 3 : 5);
+    expect(WRITE_ITEMS.length).toBe(4);
+  });
+});

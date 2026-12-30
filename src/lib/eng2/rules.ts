@@ -5,6 +5,17 @@ import type { CheckId } from "@/lib/course-kit/write";
  * explained with it, and it leads to its lesson. Safe for the browser: no answers here.
  */
 export type Rule = { name: string; why: string; lesson: string };
+/** The foundation module's check: what each of its lessons gives. */
+export const FOUNDATION_RULES = {
+  be: { name: "am, is, are, was, were", why: "বাক্যে অন্য verb নেই, তাই be verb লাগে। একজন হলে is / was, অনেকে হলে are / were।", lesson: "be-verbs" },
+  do: { name: "do, does, did", why: "not বা প্রশ্নে মূল verb-এর আগে do / does / did বসে, মূল verb তখন base form।", lesson: "do-does-did" },
+  present: { name: "Present: s / es", why: "অভ্যাস বা সব সময়ের কথা। Subject he, she, it বা একজন হলে verb-এ s / es, অনেকে হলে নয়।", lesson: "tense-map" },
+  past: { name: "Past: V2", why: "ঘটনাটি আগের কোনো সময়ে শেষ, তাই V2।", lesson: "tense-map" },
+  ing: { name: "be + V-ing", why: "আগে is, are, was বা were আছে আর কাজটি চলছে, তাই V-ing।", lesson: "tense-map" },
+  pron: { name: "Pronoun-এর রূপ", why: "কাজ করে: he, she, they। কাজটি যার ওপর হয়: him, her, them। কার জিনিস: his, her, their।", lesson: "nouns-and-pronouns" },
+  plural: { name: "একটি না অনেক", why: "two, many-র পরে বা অনেকের কথা হলে noun বহুবচন।", lesson: "nouns-and-pronouns" },
+  job: { name: "শব্দের কাজ", why: "Noun-এর আগে adjective (kind heart), কাজটি কীভাবে হয় বোঝাতে adverb (speak clearly)।", lesson: "word-jobs" },
+} as const satisfies Record<string, Rule>;
 export const VERB_RULES = {
   present: { name: "Simple present", why: "অভ্যাস, সাধারণ সত্য বা সব সময়ের কথা, তাই simple present।", lesson: "present-signals" },
   now: { name: "Present continuous", why: "কাজটি এখন চলছে বা ধীরে ধীরে ঘটছে, তাই am / is / are + V-ing।", lesson: "present-signals" },
@@ -193,7 +204,7 @@ export const MARKS_RULES = {
 } as const satisfies Record<string, Rule>;
 
 /** By the id of the set item (./sets.ts). */
-export const RULES: Record<string, Record<string, Rule>> = { verbs: VERB_RULES, punctuation: MARKS_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES, synonyms: SYNONYM_RULES };
+export const RULES: Record<string, Record<string, Rule>> = { foundation: FOUNDATION_RULES, verbs: VERB_RULES, punctuation: MARKS_RULES, articles: ARTICLE_RULES, prepositions: PREP_RULES, phrases: PHRASE_RULES, complete: COMPLETE_RULES, change: CHANGE_RULES, narration: NARRATION_RULES, pronouns: PRONOUN_RULES, modifiers: MODIFIER_RULES, connectors: CONNECTOR_RULES, synonyms: SYNONYM_RULES };
 
 /** The writing studio: which lesson of the item's module teaches the thing a check is about (lib/course-kit/write.ts). */
 export const WRITE_LESSONS: Record<string, Partial<Record<CheckId, string>>> = {

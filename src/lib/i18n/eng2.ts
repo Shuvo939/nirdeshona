@@ -45,7 +45,7 @@ const bn: Deep<IctLabels> = {
   },
   left: {
     chapterCheck: "মডিউল যাচাই দাওনি",
-    chapterCheckText: "মডিউলের সব পাঠ মিলিয়ে ছোট পরীক্ষা",
+    chapterCheckText: "বোর্ডের ধাঁচে একটি পুরো প্রশ্ন",
     nChecks: "{n}টি মডিউল যাচাই বাকি",
   },
   tools: {
@@ -67,14 +67,14 @@ const bn: Deep<IctLabels> = {
   chapterCheck: {
     timed: "বোর্ড-ধাঁচের পূর্ণ সেট",
     title: "মডিউল {n} যাচাই",
-    text: "প্রতিটি পাঠ থেকে বাছাই করা প্রশ্ন। উত্তর দিলেই ব্যাখ্যা দেখবে, ৬০% ঠিক হলে মডিউলটা পাকা।",
+    text: "বোর্ড যেভাবে প্রশ্ন দেয়, ঠিক সেভাবে একটি পুরো প্রশ্ন। প্রতিবার নতুন প্রশ্ন, ৬০% পেলে মডিউলটা পাকা।",
     nextTitle: "এরপর মডিউল {n}",
     startNext: "মডিউল {n} শুরু করো",
     lastTitle: "সব মডিউল শেষ",
     whole: "পুরো মডিউল যাচাই",
   },
   assess: "মডিউল মূল্যায়ন",
-  assessText: "এই মডিউলের সব পাঠের যাচাই প্রশ্ন একসঙ্গে।",
+  assessText: "এই মডিউলের প্রশ্নটি বোর্ড যেভাবে দেয়, ঠিক সেভাবে।",
   examText: "মোট ১০০ নম্বর, ৩ ঘণ্টা: ব্যাকরণ ৬০ (১২টি প্রশ্ন, প্রতিটি ৫) আর লেখা ৪০ (চিঠি বা ইমেইল ৮, প্রতিবেদন ৮, অনুচ্ছেদ ১০, রচনা ১৪)।",
 };
 
@@ -103,8 +103,9 @@ const en: Deep<IctLabels> = {
   tools: { chapter: "Module", chapterN: "Module {n}", searchHint: "A lesson, rule or lab", searchIdeas: ["since", "had better", "passive", "gerund", "as if", "lest"] },
   shell: { code: "Studio", footer: "HSC English 2nd Paper, a Nirdeshona course" },
   pro: { text: proText("eng2", "en") },
-  chapterCheck: { timed: "Full sets in the board's style", title: "Module {n} check", nextTitle: "Next: module {n}", startNext: "Start module {n}", lastTitle: "Every module done", whole: "Check the whole module" },
+  chapterCheck: { timed: "Full sets in the board's style", title: "Module {n} check", text: "One whole question, asked just as the board asks it. A new one each time; 60% settles the module.", nextTitle: "Next: module {n}", startNext: "Start module {n}", lastTitle: "Every module done", whole: "Check the whole module" },
   assess: "Module assessment",
+  assessText: "The module's question, asked just as the board asks it.",
   examText: "100 marks in 3 hours: grammar 60 (12 questions of 5) and writing 40 (letter or e-mail 8, report 8, paragraph 10, composition 14).",
 };
 

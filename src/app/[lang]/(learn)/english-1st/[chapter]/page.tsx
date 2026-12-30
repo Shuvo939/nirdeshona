@@ -6,7 +6,7 @@ import { SetList } from "@/components/course-kit/set-list";
 import { kitContent } from "@/lib/course-kit/all";
 import { unitBySlug } from "@/lib/course-kit/content";
 import { kitMeta } from "@/lib/course-kit/meta";
-import { itemOfUnit } from "@/lib/course-kit/sets";
+import { itemOfUnit, practiceRows } from "@/lib/course-kit/sets";
 import { isLocale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
@@ -26,5 +26,6 @@ export default async function EnglishFirstUnit({ params }: PageProps<"/[lang]/en
   const c = unitBySlug(course, chapter);
   if (!isLocale(lang) || !c?.lessons.length) notFound();
   const item = itemOfUnit(course.sets, c.n);
-  return <KitUnit course={course} unit={c} lang={lang} tests={item ? <SetList rows={item.rows} base={href(lang, course.kit.path)} locale={lang} item={item} /> : undefined} />;
+  const rows = item ? practiceRows(item) : [];
+  return <KitUnit course={course} unit={c} lang={lang} tests={item && rows.length ? <SetList rows={rows} base={href(lang, course.kit.path)} locale={lang} item={item} /> : undefined} />;
 }

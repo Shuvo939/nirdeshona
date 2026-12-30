@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 import { LessonBody } from "@/components/course-kit/lesson-body";
 import { CqDeck, ShortQa } from "@/components/course-kit/question-bank";
 import { ProWall } from "@/components/course-kit/pro-gate";
+import { BoardCheck } from "@/components/course-kit/board-check";
 import { UnitCheck } from "@/components/course-kit/unit-check";
 import { openChecks, type Ask, type Asked } from "@/lib/course-kit/access";
+import { minutesFor, worthOf } from "@/lib/course-kit/papers";
+import { checkKey } from "@/lib/ict/chapter-check";
 import { byKeyIn, type KitContent } from "@/lib/course-kit/content";
-import { findSet } from "@/lib/course-kit/sets";
+import { checkRounds, findSet, practiceSet } from "@/lib/course-kit/sets";
 import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 
@@ -25,7 +28,7 @@ export async function partOf(k: KitContent, name: string): Promise<Part | null> 
     return f && { ask: { lesson: id }, view: (locale) => LessonBody({ course: k, chapterSlug: f.chapter.slug, lessonSlug: f.lesson.slug, locale }) };
   }
   if (kind === "set") {
-    const at = findSet(k.sets, id);
+    const at = practiceSet(k.sets, id);
     const show = at && (await k.views?.())?.set;
     return show ? { ask: { set: at.row.n }, view: async (locale) => show(id, locale) } : null;
   }
@@ -36,6 +39,13 @@ export async function partOf(k: KitContent, name: string): Promise<Part | null> 
   const unit = k.units.find((u) => String(u.n) === id);
   if (!unit) return null;
   if (kind === "check") {
+    // A whole question of the paper where the course has them (papers.ts), else questions from the lessons.
+    const rounds = checkRounds(k, unit.n);
+    if (rounds) {
+      const parts = rounds[0].map((s) => findSet(k.sets, s)!.item);
+      const marks = parts.reduce((n, i) => n + worthOf(k, i), 0);
+      return { ask: { check: unit.n }, view: async (locale) => <BoardCheck unit={unit.n} keyOf={checkKey(unit.n, k.kit.unit)} name={parts.map((i) => i.name).join(", ")} marks={marks} minutes={minutesFor(marks)} write={parts.some((i) => i.write)} rounds={rounds.length} locale={locale} /> };
+    }
     // As far as this learner's lessons go.
     return { ask: { check: unit.n }, view: async (locale, by) => {
       const lessons = openChecks(k, by.course, unit.n, by.tier);
