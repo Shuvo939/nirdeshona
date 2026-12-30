@@ -16,8 +16,11 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 5b | The application pack (`application-pack`): checklist, sizes from the circular, one ZIP | live (#504) |
 | 6 | Results (`results-studio`): the group's own subjects, universities' own grade rules, every semester, "what do I need", chart, result card and PDF | live (#505) |
 | 7 | Text Studio (`text-studio`): editor, Bijoy, text from a photo, difference, references | live (#507) |
-| 8 | Calculators (`calc-studio`): sums in plain words, percent, profit, loans and savings, age and dates, receipts, land by area and shares | built |
-| 9 | Everyday: calendar, focus timer, typing lab, QR studio | next |
+| 8 | Calculators (`calc-studio`): sums in plain words, percent, profit, loans and savings, age and dates, receipts, land by area and shares | live (#509) |
+| 2c | CV Studio, second round (`docs/CV_STUDIO.md` parts 1–6) | live (#510, #511, #512) |
+| 9a | Everyday (`daily-studio`): calendar in English, Bangla and Hijri with the government's holidays; focus clock that counts in the study plan, stopwatch, timer | built |
+| 2d | CV Studio, third round: parts 7–10 of `docs/CV_STUDIO.md` | next |
+| 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | after 2d |
 | 10 | Last check of everything | to do |
 
 ## Done when
@@ -196,6 +199,11 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.
+
+### Everyday (phase 9)
+- **Calendar** (`lib/tools/daily/calendar.ts`). A day is a number, so no time zone can move it. The Bangla one is the 2019 revision; the Hijri one is Umm al-Qura from the browser less a day, which matches the government's dates for 2027, and the person can move it a day after a moon sighting. Holidays of 2027 are the notice of 5 November 2026 as reported by three papers. **7 November stands in one report only** and only with it do the general holidays add up to 15. Each November: replace `LIST`, `LISTED`. A year without a list says so and shows fixed days and worked-out moon days.
+- **Clocks** (`lib/tools/daily/clock.ts`). Everything goes by the wall clock and is kept on the device, so a reload or a locked phone loses nothing. A finished stretch of study of a minute or more goes to the study plan (`focusAction`, table `study_focus`) when the person is signed in and the switch is on; not sent for want of internet, it is tried again the same or the next day. A guest's rounds stay on the device and are never handed to whoever logs in later. Sounds are made in the browser (`lib/browser/sounds.ts`).
+- Checked in Chromium at 360, 390, 1280, light and dark, bn and en; the printed month is one A4 page. Not on a real phone; the .ics file was not opened in a phone's calendar; the sounds were not listened to.
 
 ## The command
 

@@ -19,4 +19,6 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - Calculators (30 Dec): not tried on a real phone or with a screen reader, no printed receipt looked at on paper. Local land sizes are from Banglapedia; someone from a land office should look at the 14 areas once.
 - Tools, letters / application pack / results / text (30 Dec): not tried on a real phone, with a HEIC photo or a screen reader; the PDFs come from the browser's print window and were not opened. Universities whose grade rules were not found officially and so are not listed: BRAC, IUB, East West, National University, BTEB diploma ("own rule" works for them). APA / MLA: a teacher should look at ten examples once.
 
+- Calendar (30 Dec): the 2027 holidays come from newspapers' reports of the government's notice, not the gazette itself. 7 November (National Revolution and Solidarity Day) is in one report only: please look at the gazette once. The 2028 list has to be put in when it comes out (November 2027). Not tried on a real phone; the sounds were not listened to.
+
 ## Only Shuvo can do

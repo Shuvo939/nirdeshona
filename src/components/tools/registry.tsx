@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { calcText } from "@/lib/i18n/calc-studio";
 import { cvText } from "@/lib/i18n/cv-studio";
 import type { Dict } from "@/lib/i18n/dict";
+import { dailyText } from "@/lib/i18n/daily-studio";
 import { letterText } from "@/lib/i18n/letter-studio";
 import { packText } from "@/lib/i18n/pack";
 import { pdfText } from "@/lib/i18n/pdf-studio";
@@ -12,7 +13,6 @@ import { resultToolText } from "@/lib/i18n/result-tools";
 import { textStudioText } from "@/lib/i18n/text-studio";
 import type { ToolSlug } from "@/lib/tools/slugs";
 
-import { BanglaDate } from "./bangla-date";
 import { AgeTool } from "./calc/age-tool";
 import { BillTool } from "./calc/bill-tool";
 import { CalculatorTool } from "./calc/calculator";
@@ -22,6 +22,8 @@ import { PercentTool } from "./calc/percent-tool";
 import { ProfitTool } from "./calc/profit-tool";
 import { WordsTool } from "./calc/words-tool";
 import { CvStudio } from "./cv/cv-studio";
+import { CalendarTool } from "./daily/calendar-tool";
+import { ClockTool } from "./daily/clock-tool";
 import { CoverStudio } from "./letters/cover-studio";
 import { LettersHome } from "./letters/letters-home";
 import { PackStudio } from "./pack/pack-studio";
@@ -31,7 +33,6 @@ import { PhotoStudio } from "./photo/photo-studio";
 import { QrGenerator } from "./qr-generator";
 import { BoardStudio } from "./results/board-studio";
 import { UniStudio } from "./results/uni-studio";
-import { Stopwatches } from "./stopwatch";
 import { BijoyStudio } from "./text/bijoy-studio";
 import { CompareStudio } from "./text/compare-studio";
 import { PhotoText } from "./text/photo-text";
@@ -48,7 +49,7 @@ const RENDER: Record<ToolSlug, Render> = {
     const p = { locale: l, L: textStudioText(l) };
     return start === "bijoy" ? <BijoyStudio {...p} /> : start === "compare" ? <CompareStudio {...p} /> : start === "photo" ? <PhotoText {...p} /> : start === "refs" ? <RefStudio {...p} /> : <TextStudio {...p} />;
   },
-  "stopwatch-timer": (l, t) => <Stopwatches locale={l} t={t} />,
+  "stopwatch-timer": (l) => <ClockTool locale={l} L={dailyText(l)} />,
   "typing-practice": (l, t) => <TypingPractice locale={l} t={t} />,
   "photo-resizer": (l, _, start) =>
     start === "many" || start === "convert" ? (
@@ -67,7 +68,7 @@ const RENDER: Record<ToolSlug, Render> = {
     const p = { locale: l, L: calcText(l) };
     return start === "ask" ? <CalculatorTool {...p} /> : start === "profit" ? <ProfitTool {...p} /> : start === "loan" ? <LoanTool {...p} /> : <PercentTool {...p} />;
   },
-  "bangla-date": (l, t) => <BanglaDate locale={l} t={t} />,
+  "bangla-date": (l) => <CalendarTool locale={l} L={dailyText(l)} />,
 };
 
 /** The working part of a task. `start`: which of its settings it opens with. */

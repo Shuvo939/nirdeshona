@@ -418,8 +418,9 @@ No certificate? Check whether a quiz still needs the pass mark.`,
 - **GPA calculator** — SSC/HSC, with the 4th subject, by the board rules.
 - **CGPA calculator** — from university credits and grades (UGC grading).
 - **Word counter** — words, characters, sentences and reading time for Bangla and English.
-- **Stopwatch & timer** — for exam practice.
+- **Calendar** — English, Bangla and Hijri dates, and government holidays.
+- **Focus clock, stopwatch and timer** — study in rounds; when you are signed in, your study time is added to your study plan (you can switch this off).
 
-Everything is worked out on your phone or computer; nothing is sent to a server.`,
+Your files and text stay on your phone or computer.`,
   },
 ];
