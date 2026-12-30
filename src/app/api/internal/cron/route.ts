@@ -21,6 +21,7 @@ import { refreshPointsSnapshot } from "@/lib/points";
 import { runDigests, runReminders } from "@/lib/notifications";
 import { sendDailyQuotes } from "@/lib/quotes/daily";
 import { purgeOldEvents } from "@/lib/moderation";
+import { sweepQuotePictures } from "@/lib/admin/media";
 import { purgeExpiredTrash } from "@/lib/trash";
 import { runCircularReminders } from "@/lib/circulars";
 import { flushSeen } from "@/lib/help/seen";
@@ -70,6 +71,8 @@ export async function POST(req: Request) {
       return ids;
     })
     .catch((e: unknown) => String(e).slice(0, 200));
+  // Share pictures no quote has any more (lib/admin/media).
+  const pictures = await sweepQuotePictures().catch((e: unknown) => String(e).slice(0, 200));
   // Content filter log: 180 days (lib/moderation).
   const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
   // AI credits a crashed worker held on to go back; a balance that doesn't match its ledger is logged.
@@ -78,5 +81,5 @@ export async function POST(req: Request) {
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, pictures });
 }

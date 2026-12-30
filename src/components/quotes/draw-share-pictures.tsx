@@ -19,7 +19,8 @@ export function DrawSharePictures({ items, show }: { items: MissingPicture[]; sh
     if (started.current) return;
     started.current = true;
     void (async () => {
-      const kept: { id: string; key: string; mark: string }[] = [];
+      // Told one by one: a page left half-way loses none of the pictures already drawn.
+      let kept = 0;
       for (const q of items) {
         // The look made for its topic: the same quote always gets the same one, neighbours in a feed differ.
         const look = firstDesign(q.topic, parseInt(q.id.slice(0, 4), 16), {}, "wide");
@@ -33,12 +34,11 @@ export function DrawSharePictures({ items, show }: { items: MissingPicture[]; sh
         const r = await fetch("/api/upload", { method: "POST", body: form }).catch(() => null);
         const key = r?.ok ? ((await r.json().catch(() => null)) as { key?: string } | null)?.key : null;
         if (!key) break;
-        kept.push({ id: q.id, key, mark: q.mark });
+        kept += (await keepSharePictures([{ id: q.id, key, mark: q.mark }]).catch(() => null))?.kept ?? 0;
         setDone((n) => n + 1);
         await new Promise((w) => setTimeout(w, 700));
       }
-      const saved = kept.length ? await keepSharePictures(kept).catch(() => null) : null;
-      if ((saved?.kept ?? 0) < items.length) setStopped(true);
+      if (kept < items.length) setStopped(true);
     })();
   }, [items]);
   return show ? (
