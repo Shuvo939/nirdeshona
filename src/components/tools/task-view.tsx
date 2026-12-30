@@ -31,7 +31,7 @@ export function TaskView({ locale, task }: { locale: Locale; task: Task }) {
           <h1 className="text-lg font-bold leading-snug sm:text-xl">{title}</h1>
           <p data-task-says className="text-sm text-muted-foreground max-sm:hidden">{text}</p>
         </div>
-        <ToolActions id={task.id} title={title} labels={T.ui} offline={d.ui.offline} />
+        <ToolActions id={task.id} title={title} labels={T.ui} offline={d.ui.offline} locale={locale} />
       </header>
       {own.length > 1 && <TaskChips label={T.studios[task.studio].name} items={own.map((t) => ({ id: t.id, name: T.tasks[t.id].name, href: href(locale, taskPath(t.id)), on: t.id === task.id }))} />}
       <div data-task={task.id}>{renderTool(task.tool, locale, task.start)}</div>
