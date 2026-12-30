@@ -20,9 +20,9 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 2c | CV Studio, second round (`docs/CV_STUDIO.md` parts 1–6) | live (#510, #511, #512) |
 | 9a | Everyday (`daily-studio`): calendar in English, Bangla and Hijri with the government's holidays; focus clock that counts in the study plan, stopwatch, timer | live (#513) |
 | 2d | CV Studio, third round: parts 7–11 of `docs/CV_STUDIO.md` | live (#514) |
-| 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`); a tool with nothing for a side gets the task page's spare panel there | live with 9b |
-| 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | built |
-| 10 | Last check of everything | to do |
+| 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`); a tool with nothing for a side gets the task page's spare panel there | live (#515) |
+| 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | live (#515) |
+| 10 | Last check: every tool's work can be kept in the account, every page walked at 360 px | with this PR |
 
 ## Done when
 
@@ -196,7 +196,7 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - **Age limits:** government 18–32 and BCS 21–32 are only shortcuts, the fields stay open and the note says the circular decides. The 32 is from the ordinance as reported ([Bangla Tribune](https://www.banglatribune.com/national/873421/), [ITV](https://www.itvbd.com/amp/national/263876/)); some services keep their own rules, so no special relaxation is stated.
 - **Land:** local sizes from [Banglapedia](https://en.banglapedia.org/index.php/Agrometrology), 14 presets. Sources differ even inside one district, so every size can be changed and the page says to check with the deed or the land office. Shares only divide a number; the page says it is not inheritance law.
 - **Receipts:** money receipt, invoice, delivery challan, in Bangla or English, own logo, up to 50 kept (`nd.mine.bills.v1`), numbers run on by themselves for each kind.
-- **Still behind:** no graphs, no matrix or equation solver, bills are not kept in the account and cannot be sent as a link, the PDF goes through the print window.
+- **Still behind:** no graphs, no matrix or equation solver, bills cannot be sent as a link, the PDF goes through the print window.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.
@@ -221,6 +221,13 @@ A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and
 | QR without a trial or a link in between | yes, all of it | [several give static codes free](https://dupple.com/learn/best-free-qr-code-generators) |
 | Many QR codes from a list | yes, free, 300 | [often a paid part](https://dupple.com/learn/best-free-qr-code-generators) |
 | Counting who scanned, changing the link later | **no**, on purpose: it needs a link of ours in between | paid in most |
+
+### Kept in the account (phase 10)
+- `lib/tools/keep.ts`: each kind of work (letters and cover, results, text, references, calculators, bills, calendar notes, typing) is one row of `tool_docs` (`tool = 'work'`), at most 300 KB. The CV Studio keeps document by document as before. A new tool that keeps something on the device gets its keys into `KEEP`.
+- Only after the member presses the cloud and says yes. Pictures, signatures and logos never go: they are taken out in the browser and once more on the server.
+- Nothing newer is written over. On a new device the work comes by itself; if both have something different the person is asked. Taken out of the account it is deleted there at once, and other devices stop sending.
+- PDF stays with the print window: one-tap libraries break joined Bangla letters (checked in phase 2).
+- Every task page was opened at 360 px, bn and en: no sideways scrolling, no cut button, no console error. Not on a real phone.
 
 ## The command
 

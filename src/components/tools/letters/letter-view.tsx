@@ -32,7 +32,7 @@ export function LetterView({ letter, ready, locale }: { letter: LetterInfo; read
           <h1 className="text-lg font-bold leading-snug sm:text-xl">{letter[locale]}</h1>
           <p className="text-sm text-muted-foreground max-sm:hidden">{T.groups[letter.group]}</p>
         </div>
-        <ToolActions id="letters/write" title={letter[locale]} labels={S.ui} offline={getDict(locale).ui.offline} />
+        <ToolActions id="letters/write" title={letter[locale]} labels={S.ui} offline={getDict(locale).ui.offline} locale={locale} />
       </header>
       <LetterStudio key={letter.key} id={letter.key} name={letter[locale]} ready={ready} frame={letter.frame} locale={locale} T={T} C={cvText(locale)} />
       <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground lg:hidden">

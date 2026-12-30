@@ -1036,11 +1036,6 @@ html[data-motion="reduce"] *::after {
   break-inside: avoid;
 }
 
-/* The paper of a letter on the screen (.cv-screen) and in the PDF (.pdf-doc): both scale from one font size.
-   The CV Studio has its own: components/tools/cv/sheet.css. */
-.cv-screen { font-size: 11px; padding: 2.4em 2.2em; color: #111; background: #fff; line-height: 1.55; }
-@media (min-width: 640px) { .cv-screen { font-size: 12px; padding: 3em; } }
-
 /* Soft tints: a quiet colour per area (icon chips only); the page itself stays black & white. */
 .tint-blue   { background: #eef4ff; color: #2563eb; }
 .tint-green  { background: #ecfbf1; color: #16a34a; }

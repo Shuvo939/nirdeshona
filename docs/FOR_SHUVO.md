@@ -22,6 +22,7 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - Calendar (30 Dec): the 2027 holidays come from newspapers' reports of the government's notice, not the gazette itself. 7 November (National Revolution and Solidarity Day) is in one report only: please look at the gazette once. The 2028 list has to be put in when it comes out (November 2027). Not tried on a real phone; the sounds were not listened to.
 
 - Typing (30 Dec): the rules of the job test were read on bdservicerules.info (Secretariat recruitment rules, 2006), not in the gazette; other offices may differ. How the real test software counts strokes isn't known. Not tried on a real phone's Bangla keyboard. Bijoy's keys are not shown (the layout is owned), Avro's are.
+- Tools in the account (30 Dec): tried with two browsers, not on two real phones. Pictures and signatures stay on the device on purpose.
 - QR (30 Dec): read back with our own reader only; try a printed one with a phone. The live camera wasn't tried (no camera here); photos were. Our pages may now ask for the camera (`Permissions-Policy`), the browser still asks the person.
 
 ## Only Shuvo can do
