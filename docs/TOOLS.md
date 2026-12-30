@@ -13,10 +13,10 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | live (#468) |
 | 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | live (#469) |
 | 5a | Letters (`letters-studio`): 74 ready letters in both languages, each with an address of its own; assignment cover pages in 8 designs; PDF and Word | live (#503) |
-| 5b | The application pack (`application-pack`): checklist, sizes from the circular, one ZIP | built |
-| 6 | Results (`results-studio`): the group's own subjects, universities' own grade rules, every semester, "what do I need", chart, result card and PDF | built |
-| 7 | Text Studio | next |
-| 8 | Calculators | to do |
+| 5b | The application pack (`application-pack`): checklist, sizes from the circular, one ZIP | live (#504) |
+| 6 | Results (`results-studio`): the group's own subjects, universities' own grade rules, every semester, "what do I need", chart, result card and PDF | live (#505) |
+| 7 | Text Studio (`text-studio`): editor, Bijoy, text from a photo, difference, references | built |
+| 8 | Calculators | next |
 | 9 | Everyday: calendar, focus timer, typing lab, QR studio | to do |
 | 10 | Last check of everything | to do |
 
@@ -173,6 +173,16 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - The card and the PDF always carry "worked out by myself; not a result issued by a board or university".
 
 **Where we are behind:** no reading of a marksheet from a photo, results are not kept in the account, Dakhil / Alim and vocational have no subject lists of their own (subjects can be typed), and the separate pass marks of written, MCQ and practical parts are only mentioned.
+
+### Text Studio (phase 7)
+- Five tasks: `text/count` (the editor; the old address stays), `bijoy`, `photo`, `compare`, `references`. Sums and rules in `lib/tools/writing/`, screens in `components/tools/text/`, words in `lib/i18n/text-studio.ts`.
+- **Editor:** up to 40 texts on the device (`nd.mine.text.v1`; the one text of the old counter comes along), own undo, find and replace (whole word, case, regex; both ways য়, ড়, ঢ় can be typed are found), 14 ways to tidy, on the selected part only when there is one. Light marks (`#`, `-`, `**`) instead of a heavy rich editor: they work on every phone and become real headings and lists in Word and PDF.
+- **Limits** count the way each place counts: SMS 160/153 or 70/67 with Bangla, X with links 23 and emoji 2, IELTS as "at least".
+- **Bijoy:** `@kovapdf/bijoy-unicode` 1.0.1 (MIT, no dependencies, loads only in the browser). Round trip over 3,149 Bangla words of our own texts: one differs, and it is no word ("ের" alone). A Word file is changed only where the letter is a Bijoy one.
+- **Difference:** our own word-by-word comparison; long texts are first cut at words both have once.
+- **Photo:** the reader we already had (Tesseract, on the device), up to 20 pages, scanned PDFs too. No handwriting.
+- **References:** APA 7 and MLA 9, eight kinds of source, Bangla sources in Bangla words. A DOI or ISBN goes from the browser to Crossref or Open Library, only the number. The forms are written from the published rules and tested on examples; a teacher has not looked at them.
+- **Still behind:** no grammar or spelling check for Bangla, no live editing by two people, texts not kept in the account, no Harvard / Chicago style.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.

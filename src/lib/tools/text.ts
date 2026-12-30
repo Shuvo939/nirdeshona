@@ -24,6 +24,14 @@ export type TextStats = {
   speakingMinutes: number;
 };
 
+let seg: Intl.Segmenter | null | undefined;
+/** Letters as a reader sees them: a Bangla conjunct with its vowel sign is one. */
+export function letters(text: string): number {
+  seg ??= typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("bn", { granularity: "grapheme" }) : null;
+  if (!seg) return [...text].length;
+  return Array.from(seg.segment(text)).length;
+}
+
 export const wordsOf = (text: string) => text.match(WORD) ?? [];
 
 export function textStats(text: string): TextStats {
@@ -64,7 +72,11 @@ export function topWords(text: string, n = 8): { word: string; count: number; sh
     .map(([word, count]) => ({ word, count, share: Math.round((count / words.length) * 1000) / 10 }));
 }
 
-export type Transform = "upper" | "lower" | "title" | "sentence" | "spaces" | "lines" | "bnDigits" | "enDigits";
+/** Shortened words keep their dot: "প্রা. লি.", "ইঞ্জি. রহমান". */
+const SHORT = new Set("ইঞ্জি প্রা প্রো অধ্যা অ্যাড এড খ্রি খ্রিষ্ট তাং ইং বাং কোং সম্পা অনু মোসা ব্রি জেনা".split(" "));
+
+export const TRANSFORMS = ["spaces", "lines", "blank", "danda", "quotes", "sentence", "title", "upper", "lower", "bnDigits", "enDigits", "sort", "dedupe", "emoji"] as const;
+export type Transform = (typeof TRANSFORMS)[number];
 
 export function transform(text: string, kind: Transform): string {
   switch (kind) {
@@ -85,6 +97,36 @@ export function transform(text: string, kind: Transform): string {
         .trim();
     case "lines":
       return text.replace(/\s*\n+\s*/g, " ").trim();
+    case "blank":
+      return text.replace(/\n[^\S\n]*(?=\n)/g, "").replace(/^\s*\n|\n\s*$/g, "");
+    case "danda":
+      // A stop, a bar or a colon-like visarga typed for the daari after a Bangla word; "3.5" and "ড. রহমান" stay.
+      return text
+        .replace(/([ঀ-৿)”’"'])\s*\|+(?=\s|$|[”’"')])/gm, "$1।")
+        .replace(/([ঀ-৿]+)[^\S\n]*\.(?=\s|$|[”’"')])/gm, (m, w: string) => (w.length < 3 || SHORT.has(w) ? m : `${w}।`))
+        .replace(/[^\S\n]+।/g, "।")
+        .replace(/।(?=[ঀ-৿A-Za-z“‘(])/g, "। ");
+    case "quotes":
+      return text
+        .replace(/(^|[\s([{“‘—–-])"(?=\S)/gm, "$1“")
+        .replace(/"/g, "”")
+        .replace(/(^|[\s([{“—–-])'(?=\S)/gm, "$1‘")
+        .replace(/'/g, "’");
+    case "sort":
+      return text.split("\n").sort((a, b) => a.localeCompare(b, "bn", { numeric: true })).join("\n");
+    case "dedupe": {
+      const seen = new Set<string>();
+      return text
+        .split("\n")
+        .filter((l) => {
+          const k = l.trim();
+          if (!k) return true;
+          return seen.has(k) ? false : !!seen.add(k);
+        })
+        .join("\n");
+    }
+    case "emoji":
+      return text.replace(/[^\S\n]?(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)/gu, (m) => (/[©®™]/.test(m) ? m : ""));
     case "bnDigits":
       return text.replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
     case "enDigits":

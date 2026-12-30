@@ -12,7 +12,7 @@ import { headOf, PRINT } from "./words";
 const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 type Run = { b?: boolean; i?: boolean; color?: string; /** Half points. */ size?: number };
-type Para = { align?: "center" | "right" | "both"; before?: number; after?: number; bullet?: boolean; keep?: boolean; line?: string; rightTab?: number; style?: string };
+type Para = { align?: "center" | "right" | "both"; before?: number; after?: number; bullet?: boolean; keep?: boolean; line?: string; rightTab?: number; style?: string; /** Every line but the first stands this far in (a list of references). */ hang?: number };
 
 
 /** Words, paragraphs and tables in Word's own language. `base`: the letter size in half points; `gap`: 1 is the usual space. */
@@ -23,7 +23,7 @@ export function wordKit(base: number, gap = 1) {
     return text.split("\t").map((part, n) => `<w:r><w:rPr>${props}</w:rPr>${n ? "<w:tab/>" : ""}<w:t xml:space="preserve">${esc(part)}</w:t></w:r>`).join("");
   };
   const para = (runs: string, p: Para = {}) =>
-    `<w:p><w:pPr>${p.style ? `<w:pStyle w:val="${p.style}"/>` : ""}${p.keep ? "<w:keepNext/>" : ""}${p.bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ""}${p.line ? `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="3" w:color="${p.line}"/></w:pBdr>` : ""}${p.rightTab ? `<w:tabs><w:tab w:val="right" w:pos="${p.rightTab}"/></w:tabs>` : ""}<w:spacing w:before="${Math.round((p.before ?? 0) * gap)}" w:after="${Math.round((p.after ?? 0) * gap)}"/>${p.align ? `<w:jc w:val="${p.align}"/>` : ""}</w:pPr>${runs}</w:p>`;
+    `<w:p><w:pPr>${p.style ? `<w:pStyle w:val="${p.style}"/>` : ""}${p.keep ? "<w:keepNext/>" : ""}${p.bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ""}${p.line ? `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="3" w:color="${p.line}"/></w:pBdr>` : ""}${p.rightTab ? `<w:tabs><w:tab w:val="right" w:pos="${p.rightTab}"/></w:tabs>` : ""}<w:spacing w:before="${Math.round((p.before ?? 0) * gap)}" w:after="${Math.round((p.after ?? 0) * gap)}"/>${p.hang ? `<w:ind w:left="${p.hang}" w:hanging="${p.hang}"/>` : ""}${p.align ? `<w:jc w:val="${p.align}"/>` : ""}</w:pPr>${runs}</w:p>`;
   const cell = (w: number, inner: string, shade = "") => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ""}</w:tcPr>${inner}</w:tc>`;
   const table = (widths: number[], rows: string[], lined: boolean) =>
     `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/>${lined ? `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="A3A3A3"/>`).join("")}</w:tblBorders>` : ""}<w:tblLayout w:type="fixed"/>${lined ? '<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>' : ""}</w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.map((r) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${r}</w:tr>`).join("")}</w:tbl>`;

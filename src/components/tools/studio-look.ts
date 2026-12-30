@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Banknote, BookOpen, Cake, CalcIcon, CalendarDays, Camera, ClipboardList, Combine, CvStudioIcon, DailyIcon, Droplets, FileImage, FileUser, GraduationCap, Hash, Heart, IdCard, ImageDown, Images, Keyboard, LandPlot, LayoutGrid, LettersStudioIcon, LockKeyhole, LockKeyholeOpen, Mail, MailOpen, Minimize2, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, Scissors, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon } from "@/components/icons";
+import { ArrowLeftRight, Banknote, BookOpen, Cake, CalcIcon, CalendarDays, Camera, ClipboardList, Combine, CvStudioIcon, DailyIcon, Droplets, FileImage, FileUser, GraduationCap, Hash, Heart, IdCard, ImageDown, Images, Keyboard, LandPlot, LayoutGrid, LettersStudioIcon, LockKeyhole, LockKeyholeOpen, Mail, MailOpen, Minimize2, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ResultsIcon, Scissors, TextCursorInput, TextStudioIcon, Timer, Calculator, type LucideIcon, Languages, ScanText, GitCompare, Quote } from "@/components/icons";
 import type { StudioSlug, TaskId } from "@/lib/tools/studios";
 
 /** Each studio's own quiet colour and drawing. Client-safe: no tool code. */
@@ -41,6 +41,10 @@ export const TASK_ICON: Record<TaskId, LucideIcon> = {
   "results/gpa": Calculator,
   "results/cgpa": GraduationCap,
   "text/count": TextCursorInput,
+  "text/bijoy": Languages,
+  "text/photo": ScanText,
+  "text/compare": GitCompare,
+  "text/references": Quote,
   "calc/percentage": Percent,
   "calc/age": Cake,
   "calc/taka-in-words": Banknote,

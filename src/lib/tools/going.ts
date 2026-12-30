@@ -4,6 +4,7 @@ import { findLetter, letterPath } from "./letters";
 import { lettersKept, readLetters } from "./letters/build";
 import { PACK_KEY, parsePacks, readyCount } from "./pack/model";
 import type { TaskId } from "./studios";
+import { nameOf, readWritings } from "./writing/shelf";
 
 /** Work left on this device by the tools: shown on the tools' home as "in progress". */
 export type Going = { id: TaskId; /** The person's own words for it, or nothing. */ title: string; /** A page under the task. */ path?: string };
@@ -35,7 +36,8 @@ export function goingWork(get: (key: string) => string | null, userId?: string |
   if (covered) out.push({ id: "letters/cover", title: covered });
   const [pack] = parsePacks(saved(get, PACK_KEY)).sort((a, b) => b.at - a.at);
   if (pack && readyCount(pack) < pack.items.length) out.unshift({ id: "letters/pack", title: text(pack.name) });
-  const words = text(saved(get, "nd.tools.words.v1"));
-  if (words) out.push({ id: "text/count", title: words });
+  const writing = readWritings(get);
+  const written = writing?.docs.find((d) => d.id === writing.open);
+  if (written?.text.trim()) out.push({ id: "text/count", title: text(nameOf(written)) });
   return out;
 }
