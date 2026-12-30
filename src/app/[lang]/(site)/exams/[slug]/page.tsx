@@ -91,7 +91,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
         text={exam.description}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.exams.title, href: href(locale, "/exams") }, { label: exam.title }]}
         eyebrow={
-          <Eyebrow>
+          <Eyebrow fact>
             {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}{competition ? ` · ${exam.joinCode ? C.institutionBadge : C.badge}` : ""}
           </Eyebrow>
         }
