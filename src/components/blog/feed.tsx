@@ -387,7 +387,7 @@ export function BlogFeed({
       onClick={() => choose({ sort: s })}
       className={cn(
         // Plain words with the chosen one underlined (LinkedIn / Medium), on the blog and the community alike.
-        "-mb-px inline-flex h-11 items-center gap-1.5 border-b-2 px-1 text-[15px] font-semibold transition",
+        "-mb-px inline-flex h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 text-sm font-semibold transition sm:px-1 sm:text-[15px]",
         sort === s ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
       )}
     >
@@ -420,7 +420,7 @@ export function BlogFeed({
             {gear}
           </div>
         ) : (
-          <div role="tablist" className="flex gap-5 border-b border-border">
+          <div role="tablist" className="flex gap-4 border-b border-border">
             {tab("foryou", Wand2, labels.forYou)}
             {tab("latest", Sparkles, labels.latest)}
             {tab("popular", Flame, labels.popular)}

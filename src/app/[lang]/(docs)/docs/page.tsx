@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BookOpenText,
   Clock,
-  Keyboard,
   Layers,
   Lock,
   MessageCircle,
@@ -20,6 +19,10 @@ import Link from "@/components/ui/link";
 import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { DOC_SECTIONS, docHref, pagesOf, sectionHref } from "@/lib/docs";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { AreaCard, AskDisha } from "@/components/layout/areas";
+import { SideFooter } from "@/components/layout/side-footer";
+import { SideRight } from "@/components/ui/side-shell";
+import { areaText } from "@/lib/i18n/areas";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -101,8 +104,38 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
     );
   };
 
-  return (
+  const right = (
     <>
+      <AskDisha locale={lang} text={areaText(lang).ask.info} />
+      <AreaCard title={D.latest}>
+        <ul className="flex flex-col">
+          {latest.map((p) => (
+            <li key={p.section + p.slug}>
+              <Link href={docHref(lang, p)} className="-mx-2 block rounded-xl px-2 py-2 text-sm font-medium leading-snug transition hover:bg-muted">
+                {p.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </AreaCard>
+      <AreaCard title={D.shortcuts}>
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
+          {[["Ctrl K", D.searchShort], ["Alt ← →", `${D.prev} / ${D.next}`]].map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt>
+                <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-sans text-xs">{k}</kbd>
+              </dt>
+              <dd className="text-muted-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </AreaCard>
+    </>
+  );
+
+  return (
+    <SideRight right={right} label={D.latest} footer={<SideFooter locale={lang} kind="docs" />}>
+      <div data-area-col className="min-w-0">
       <PageHero
         title={D.title}
         text={D.text}
@@ -138,7 +171,7 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
 
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-12 pt-2 sm:gap-10">
         {/* Disha first: the quickest answer, opened as a chat popup right here. */}
-        <SathiLink className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft transition hover:shadow-hover sm:p-5">
+        <SathiLink className="xl:hidden flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft transition hover:shadow-hover sm:p-5">
           <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
             <MessageCircle className="size-5" />
             <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
@@ -155,7 +188,7 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
             <h2 className="mb-3 flex items-center gap-2 px-1 text-lg font-bold">
               <Sparkles className="size-5 text-accent" /> {D.start}
             </h2>
-            <ol className="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+            <ol className="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-3 2xl:grid-cols-4">
               {start.map((p, i) => (
                 <li key={p.slug}>
                   <Link
@@ -193,7 +226,7 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
           </section>
         </TeamOnly>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="xl:hidden">
           <section className="rounded-3xl bg-card p-5 shadow-soft">
             <h2 className="mb-2 font-bold">{D.latest}</h2>
             <ul className="flex flex-col">
@@ -224,31 +257,9 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
               ))}
             </ul>
           </section>
-          <div className="hidden flex-col gap-4 lg:flex">
-            <section className="rounded-3xl bg-card p-5 shadow-soft">
-              <h2 className="mb-3 flex items-center gap-2 font-bold">
-                <Keyboard className="size-4" /> {D.shortcuts}
-              </h2>
-              <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
-                <dt>
-                  <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-sans text-xs">
-                    Ctrl K
-                  </kbd>
-                </dt>
-                <dd className="text-muted-foreground">{D.searchShort}</dd>
-                <dt>
-                  <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-sans text-xs">
-                    Alt ← →
-                  </kbd>
-                </dt>
-                <dd className="text-muted-foreground">
-                  {D.prev} / {D.next}
-                </dd>
-              </dl>
-            </section>
-          </div>
         </div>
       </div>
-    </>
+      </div>
+    </SideRight>
   );
 }

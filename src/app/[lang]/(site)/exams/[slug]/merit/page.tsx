@@ -51,7 +51,7 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
         text={C.meritText.replace("{n}", formatNumber(exam.meritCount, locale))}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.exams.title, href: href(locale, "/exams") }, { label: exam.title, href: self }, { label: C.merit }]}
         eyebrow={
-          <Eyebrow>
+          <Eyebrow fact>
             <Trophy className="size-3.5" /> {C.badge} · {C.entrants.replace("{n}", formatNumber(entrants, locale))}
           </Eyebrow>
         }

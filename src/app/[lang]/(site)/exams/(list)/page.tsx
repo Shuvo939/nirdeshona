@@ -211,7 +211,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                   </h2>
                   <p className="text-sm text-muted-foreground">{B.latestText}</p>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3">
                   {items.map((item) => (
                     <ExamCard key={item.exam.id} item={item} locale={locale} headingLevel="h3" />
                   ))}
@@ -226,7 +226,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
             {shown.length === 0 ? (
               <EmptyArt title={t.section.emptyTitle} text={levelParam || subjectParam || q || activeGroup || mode || any ? t.exams.noMatch : t.exams.empty} />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3">
                 {first.map((item, i) => (
                   <Fragment key={item.exam.id}>
                     <ExamCard item={item} locale={locale} headingLevel="h2" />

@@ -38,7 +38,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </div>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
           {d.values.map((v, i) => {
             const I = valueIcons[i] ?? BadgeCheck;
             return (

@@ -3,6 +3,7 @@ import { FileText } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { BlogHome } from "@/components/blog/blog-home";
 import { ArticleCard } from "@/components/content/article-card";
 import { DocumentList } from "@/components/content/lists";
 import { EmptyArt } from "@/components/illustrations/art";
@@ -55,12 +56,14 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
   const [siblings, counts, articles, parent] = await Promise.all([
     getCategories(section.id),
     categoryCounts(section.id, section.kind, locale),
-    section.kind === "knowledge" ? listArticles({ locale, sectionId: section.id, categoryId: category.id, limit: 30 }) : Promise.resolve([]),
+    section.kind === "knowledge" && s !== "blog" ? listArticles({ locale, sectionId: section.id, categoryId: category.id, limit: 30 }) : Promise.resolve([]),
     category.parentId ? getSiblingParent(section.id, category.parentId) : Promise.resolve(null),
   ]);
   // A blog topic with sub-categories (Education → SSC, HSC…): the topic and its sub-categories.
   const top = parent ?? category;
   const kids = await getSubcategories(top.id);
+  // A blog topic is the blog's home with one topic: the same sidebars, cards and feed.
+  if (s === "blog") return <BlogHome locale={locale} sectionId={section.id} categories={siblings} counts={counts} topic={{ id: category.id, slug: category.slug, name, text: pick(category, "description", locale) || null, top, kids }} />;
   const unit = section.kind === "resource" ? t.section.docUnit : t.section.articleUnit;
 
   return (
@@ -134,7 +137,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
         ) : (
           <>
             {articles.length > 0 && (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
                 {articles.map((a) => (
                   <ArticleCard key={a.id} a={a} locale={locale} />
                 ))}

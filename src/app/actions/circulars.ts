@@ -2,6 +2,7 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -45,6 +46,7 @@ const Input = z
 const pages = () => {
   revalidatePath("/[lang]/admin/circulars", "layout");
   revalidatePath("/[lang]/circulars", "layout");
+  clearShared(SHARED.content); // the last dates beside the learning pages
   revalidatePath("/bn"); // the homepage's open-circulars section (literal paths: the route sits in a group)
   revalidatePath("/en");
 };

@@ -18,7 +18,7 @@ import { TINTS } from "@/lib/content/tint";
 import { formatNumber, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
 import { threadCardLabels } from "@/lib/feed/labels";
@@ -38,6 +38,55 @@ import { BlogPageHeader } from "@/components/blog/blog-page-header";
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 type Category = { id: string; slug: string; nameBn: string; nameEn: string };
+/** One topic of the blog, with the topic it belongs to and the ones below it. */
+type Topic = { id: string; slug: string; name: string; text: string | null; top: Category; kids: Category[] };
+
+const chip = "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition";
+
+/** The top of a topic: its name and number of posts, the topics below it; phones, without the sidebar, get the other topics too. */
+function TopicTop({ locale, topic, categories, counts, labels }: { locale: Locale; topic: Topic; categories: Category[]; counts: Map<string, number>; labels: { blog: string; all: string; topics: string; posts: string } }) {
+  const n = (v: number) => formatNumber(v, locale);
+  const sub = topic.kids.length > 0;
+  return (
+    <section className="flex flex-col gap-3 bg-card p-4 shadow-soft sm:rounded-2xl sm:p-5">
+      <div>
+        <p className="text-sm text-muted-foreground">
+          <Link href={href(locale, "/blog")} className="hover:text-foreground">
+            {labels.blog}
+          </Link>
+          {topic.top.id !== topic.id && (
+            <>
+              {" · "}
+              <Link href={href(locale, `/blog/${topic.top.slug}`)} className="hover:text-foreground">
+                {pick(topic.top, "name", locale)}
+              </Link>
+            </>
+          )}
+        </p>
+        <h1 className="mt-0.5 text-2xl font-bold">{topic.name}</h1>
+        {topic.text && <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{topic.text}</p>}
+        <p className="mt-1 text-sm text-muted-foreground">{labels.posts.replace("{n}", n(counts.get(topic.id) ?? 0))}</p>
+      </div>
+      {sub && (
+        <nav aria-label={pick(topic.top, "name", locale)} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          {[{ ...topic.top, label: labels.all }, ...topic.kids.map((k) => ({ ...k, label: pick(k, "name", locale) }))].map((k) => (
+            <Link key={k.id} href={href(locale, `/blog/${k.slug}`)} aria-current={k.id === topic.id ? "page" : undefined} className={cn(chip, k.id === topic.id ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}>
+              {k.label}
+              {k.id !== topic.top.id && (counts.get(k.id) ?? 0) > 0 && <span className="ml-1 opacity-60">{n(counts.get(k.id) ?? 0)}</span>}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <nav aria-label={labels.topics} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto border-t border-border px-4 pt-3 lg:hidden">
+        {categories.map((c) => (
+          <Link key={c.id} href={href(locale, `/blog/${c.slug}`)} aria-current={c.id === topic.top.id ? "page" : undefined} className={cn(chip, c.id === topic.top.id ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}>
+            {pick(c, "name", locale)}
+          </Link>
+        ))}
+      </nav>
+    </section>
+  );
+}
 
 /**
  * The blog's home, laid out like a social feed: menu and topics on the left, the feed in the
@@ -55,7 +104,10 @@ export async function BlogHome({
   right,
   search,
   viewer,
+  topic,
 }: {
+  /** Only this topic's posts (/blog/<topic>). */
+  topic?: Topic;
   /** A signed-in reader: their own "for you" first page is ranked here, so nothing swaps after load. */
   viewer?: SessionUser | null;
   /** One section of the community feed only (groups): the same personalised feed, just that kind. */
@@ -78,7 +130,7 @@ export async function BlogHome({
   const seed = newSeed();
   const own = viewer ? await forYouPage({ locale, offset: 0, seed, mix: community, cat: kind ? `k:${kind}` : undefined, signals: {} }, viewer).catch(() => null) : null;
   const [first, popular, writers, mixedFirst, cards] = await Promise.all([
-    community || own ? Promise.resolve([]) : feedPosts({ locale, sectionId, sort: "latest", limit: 11 }).catch(() => []),
+    community || own ? Promise.resolve([]) : feedPosts({ locale, sectionId, categoryId: topic?.id, sort: "latest", limit: 11 }).catch(() => []),
     popularPosts(locale, sectionId, 5).catch(() => []),
     activeWriters(sectionId, 5).catch(() => []),
     // The community home a visitor sees: fresh, lively and varied, with things to do in between (the same for all).
@@ -113,6 +165,8 @@ export async function BlogHome({
     composerOverride ??
     (community ? (
       <CommunityComposer locale={locale} />
+    ) : topic ? (
+      <TopicTop locale={locale} topic={topic} categories={categories} counts={counts} labels={{ blog: BP.name, all: t.section.allIn, topics: F.topics, posts: BP.posts }} />
     ) : (
       <BlogPageHeader
         name={BP.name}
@@ -167,7 +221,8 @@ export async function BlogHome({
           <li key={c.id}>
             <Link
               href={href(locale, `/blog/${c.slug}`)}
-              className={`${navItem} justify-between py-1.5 text-sm`}
+              aria-current={topic?.top.id === c.id ? "page" : undefined}
+              className={cn(navItem, "justify-between py-1.5 text-sm", topic?.top.id === c.id && "bg-foreground/[0.06] font-semibold")}
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span
@@ -232,8 +287,8 @@ export async function BlogHome({
   return (
     <CommunityFrame locale={locale} left={community ? undefined : topicsRail} right={right ?? rail}>
       <BlogFeed
-        stateKey={`${community ? "community" : "blog"}${kind ? `-${kind}` : ""}-${locale}`}
-        fixedCat={kind ? `k:${kind}` : undefined}
+        stateKey={`${community ? "community" : "blog"}${kind ? `-${kind}` : ""}${topic ? `-${topic.slug}` : ""}-${locale}`}
+        fixedCat={kind ? `k:${kind}` : topic?.slug}
         locale={locale}
         initial={own ? (own.items as FeedPost[]) : community ? weave<FeedPost, FeedPost>(mixedFirst.slice(0, 10), cards.map(activityItem)) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
         initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}

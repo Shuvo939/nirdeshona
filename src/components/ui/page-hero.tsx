@@ -107,10 +107,10 @@ export function HeroAction({ href, icon, label, primary }: { href: string; icon:
   );
 }
 
-/** Small pill shown above a hero title. */
-export function Eyebrow({ children }: { children: ReactNode }) {
+/** Small pill shown above a hero title. `fact`: it says something the page says nowhere else, so it stays beside a sidebar too. */
+export function Eyebrow({ fact, children }: { fact?: boolean; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground/80">
+    <span data-eyebrow={fact ? undefined : ""} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground/80">
       {children}
     </span>
   );
