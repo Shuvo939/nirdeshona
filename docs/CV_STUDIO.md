@@ -11,8 +11,8 @@
 | 2 | Files and saving, clear and faultless | one plain place for "my files": open, rename, copy, delete with undo, new; always says truthfully whether it is saved; switching files, reloading, closing the tab at once and two open tabs lose nothing; tests for each | built (`e2e/cv-files.spec.ts`) |
 | 3 | Paper | A4 by default; Letter, Legal, A5 and a size of one's own; each margin by itself, with ready choices; the screen, the PDF and Word all follow | built (`lib/tools/cv/paper.ts`) |
 | 4 | Many templates | at least 40 for CVs, 10 biodata, 8 letters, really different, with filters and a live look with the person's own words | built: 44, 12 and 10 (`lib/tools/cv/templates.ts`; a test says no two are built alike) |
-| 5 | Advanced | reads an old CV (Word, PDF, text), matches a CV with a job's circular, own colours and fonts, order and hiding of everything, headings renamed, page numbers, photo shapes | |
-| 6 | Every device | 360, 390, 1280, light and dark, bn and en, keyboard; pictures looked at | |
+| 5 | Advanced | reads an old CV (Word, PDF, text), matches a CV with a job's circular, own colours and fonts, order and hiding of everything, headings renamed, page numbers, photo shapes | built (`import.ts`, `match.ts`, `e2e/cv-bring.spec.ts`) |
+| 6 | Every device | 360, 390, 1280, light and dark, bn and en, keyboard; pictures looked at | done in Chromium at 360, 390, 768, 1280; PDFs of A4, Letter and A5 have the right size and as many pages as the screen says. Not on a real phone, not in Word itself |
 
 ## How it works now
 - **One page.** `Task.inside` in `lib/tools/studios.ts` marks a task that opens inside its studio's page; `movedTask()` sends its old address there (`proxy.ts`). `CvStudio` reads the kind from the address and changes it without a reload.
@@ -20,3 +20,10 @@
 - **Files.** A new file is on the shelf at once and has a name; every action has its words beside it; a deleted one can be brought back from the message.
 - **Paper.** `look.paper / own / margin / photo / photoSize / foot`. Files from before stay on A4 with the template's own margins.
 - **Templates.** A template is a mix of parts: where the name stands (17 ways), how headings look (13), one column or two (tinted, dark or ruled), headings beside the words, jobs along a line or with dates in front, tables, ruled facts, nine drawn borders. The person can change heading style, columns, font and colour on top of it (`lookOf()`); any colour stays readable (`color.ts`).
+- **An old CV** (`lib/browser/read-paper.ts` → `lib/tools/cv/import.ts`). Word (a table's row stays a row), PDF (`lay.ts`: two columns are read one after the other; Bijoy letters become Unicode), text, and a scan or photo by the reader in the browser. All on the device. Plain rules, no AI: headings in Bangla and English, dates, results, institutes, the print of the big job sites. What finds no place stands in "Also in the file": no word is dropped (tests). It always becomes a new file.
+- **Match with a circular** (`match.ts`). About 90 skills by every name they go under, and the circular's own lines on age, education, experience, last date, salary and place. A missing skill is added only when the person presses "I know this". From there: a copy for that job, or a cover letter to it. Job circulars on the site open it with their words (`MatchLink`).
+
+## Still behind
+- Saving as PDF goes through the browser's print window.
+- An old `.doc` can't be read (it says how to save it as .docx). A photo of a person inside an old CV is not taken along.
+- Two referees side by side in a PDF without labels may come mixed; the person is asked to check.

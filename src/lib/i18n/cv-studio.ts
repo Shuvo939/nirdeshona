@@ -45,6 +45,19 @@ const bn = {
   fitNo: "আর কমানো গেল না। কিছু লেখা ছোট করুন।",
   preview: "পাতার প্রিভিউ",
   empty: "যা লিখবেন, সঙ্গে সঙ্গে এই পাতায় বসবে।",
+  bring: {
+    title: "পুরোনো সিভি থেকে আনুন", titleBiodata: "পুরোনো বায়োডাটা থেকে আনুন", text: "Word, PDF বা ছবি দিলেই লেখাগুলো ঘরে বসে যাবে",
+    pick: "ফাইল বাছুন", types: "Word (.docx), PDF, লেখা বা সিভির ছবি", reading: "পড়া হচ্ছে", paste: "অথবা সিভির লেখা এখানে পেস্ট করুন", go: "সাজিয়ে দিন",
+    note: "ফাইলটা আপনার ডিভাইসেই পড়া হয়, কোথাও পাঠানো হয় না। নতুন একটা ফাইল তৈরি হবে, আগের কোনো লেখা বদলাবে না।",
+    done: "আপনার সিভি আনা হয়েছে", check: "একবার মিলিয়ে নিন: কোনো লেখা ভুল ঘরে বসলে ঠিক করে দিন। এরপর ডিজাইন বাছুন।", seen: "ছবি থেকে পড়া হয়েছে, তাই কিছু অক্ষর ভুল হতে পারে। প্রতিটা লাইন মিলিয়ে নিন।", rest: "যেগুলোর জায়গা বোঝা যায়নি, দেখুন",
+    fail: { type: "এই ফাইল পড়া গেল না। পুরোনো .doc হলে Word-এ খুলে .docx বা PDF হিসেবে সংরক্ষণ করে দিন।", big: "ফাইলটা ২৫ MB-র বেশি।", locked: "PDF-টা পাসওয়ার্ড দিয়ে আটকানো। আগে খুলে নিন।", empty: "ফাইলে কোনো লেখা পাওয়া গেল না।" },
+  },
+  match: {
+    title: "সার্কুলারের সাথে মেলান", open: "চাকরিটা যা চায়, আপনার সিভিতে তা আছে কি না দেখুন", paste: "চাকরির সার্কুলারের লেখা এখানে পেস্ট করুন", score: "চাওয়া {all}টা দক্ষতার {n}টা আপনার সিভিতে আছে",
+    missing: "সিভিতে নেই। সত্যিই জানলে চাপ দিন, দক্ষতার ঘরে যোগ হবে।", have: "সিভিতে আছে", add: "{word}: জানি, যোগ করুন", added: "“{word}” যোগ হয়েছে", none: "এই লেখায় নির্দিষ্ট কোনো দক্ষতার নাম পাওয়া গেল না।",
+    wants: "সার্কুলার আরও যা বলছে", about: { deadline: "শেষ তারিখ", age: "বয়স", experience: "অভিজ্ঞতা", education: "শিক্ষা", salary: "বেতন", place: "কর্মস্থল" },
+    copy: "এই চাকরির জন্য আলাদা কপি", letter: "এই চাকরির কভার লেটার", note: "সবকিছু আপনার ডিভাইসেই মেলানো হয়। যা জানেন না তা যোগ করবেন না, ইন্টারভিউতে জিজ্ঞেস করবে।", circular: "আমার সিভির সাথে মেলান",
+  },
 };
 export type CvText = typeof bn;
 
@@ -92,5 +105,18 @@ const en: CvText = {
   fitNo: "It can't be made shorter. Trim some of the text.",
   preview: "Preview of the page",
   empty: "Whatever you write appears on this page at once.",
+  bring: {
+    title: "Bring in an old CV", titleBiodata: "Bring in an old biodata", text: "A Word file, PDF or photo: the words go to their places",
+    pick: "Choose a file", types: "Word (.docx), PDF, text or a photo of the CV", reading: "Reading", paste: "Or paste the text of your CV here", go: "Put it in place",
+    note: "The file is read on your own device and is not sent anywhere. It becomes a new file; nothing you wrote before changes.",
+    done: "Your CV is here", check: "Look through it once, and move anything that stands in the wrong place. Then pick a design.", seen: "It was read from a picture, so some letters may be wrong. Check every line.", rest: "See what could not be placed",
+    fail: { type: "This file could not be read. If it is an old .doc, open it in Word and save it as .docx or PDF.", big: "The file is larger than 25 MB.", locked: "The PDF is locked with a password. Unlock it first.", empty: "No text was found in the file." },
+  },
+  match: {
+    title: "Match with a job circular", open: "See whether your CV says what the job asks for", paste: "Paste the text of the job circular here", score: "Your CV has {n} of the {all} skills asked for",
+    missing: "Not on your CV. If you really know it, press it and it goes to your skills.", have: "On your CV", add: "{word}: I know this, add it", added: "“{word}” added", none: "This text names no particular skill.",
+    wants: "What else the circular says", about: { deadline: "Last date", age: "Age", experience: "Experience", education: "Education", salary: "Salary", place: "Place of work" },
+    copy: "A separate copy for this job", letter: "A cover letter for this job", note: "It is all matched on your own device. Do not add what you do not know: you will be asked at the interview.", circular: "Match with my CV",
+  },
 };
 export const cvText = (l: Locale): CvText => (l === "en" ? en : bn);

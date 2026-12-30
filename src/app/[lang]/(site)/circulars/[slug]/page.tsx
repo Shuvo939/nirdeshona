@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { CalendarPlus, ClipboardList, ExternalLink, FileText, Timer } from "@/components/icons";
+import { CalendarPlus, ClipboardList, ExternalLink, FileText, FileUser, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { PhaseChip, deadlineText } from "@/components/circulars/circular-card";
 import { FollowButton } from "@/components/circulars/follow-button";
 import { Markdown } from "@/components/content/markdown";
+import { MatchLink } from "@/components/tools/cv/match-link";
 import { PackLink } from "@/components/tools/pack/pack-link";
 import { sizeText } from "@/components/tools/pack/size-text";
 import Link from "@/components/ui/link";
@@ -15,6 +16,7 @@ import { getCircular, isFollowing, modelTestsFor } from "@/lib/circulars";
 import { daysLeft, dhakaToday, phaseOf } from "@/lib/circulars/rules";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { cvText } from "@/lib/i18n/cv-studio";
 import { packText } from "@/lib/i18n/pack";
 import { publicUrl } from "@/lib/storage/url";
 import { taskPath } from "@/lib/tools/studios";
@@ -134,11 +136,17 @@ export default async function CircularPage({ params }: PageProps<"/[lang]/circul
           </div>
           {phase !== "closed" && (
             <div className="flex flex-col gap-2 border-t border-border pt-4">
-              <div>
+              <div className="flex flex-wrap gap-2">
                 <PackLink from={{ slug: c.slug, kind: c.kind === "admission" ? "admission" : "job", name: title, until: c.applyUntil ?? "", applyUrl: c.applyUrl ?? "", papers: c.papers ?? {} }} to={href(lang, taskPath("letters/pack"))} className={`${btn} bg-secondary hover:bg-foreground/[0.08]`}>
                   <ClipboardList className="size-4" />
                   {P.circular.button}
                 </PackLink>
+                {c.kind !== "admission" && (c.eligibility || c.summary) && (
+                  <MatchLink to={href(lang, taskPath("cv/make"))} text={[title, c.eligibility, c.summary].filter(Boolean).join("\n")} className={`${btn} border border-border hover:bg-foreground/[0.05]`}>
+                    <FileUser className="size-4" />
+                    {cvText(lang).match.circular}
+                  </MatchLink>
+                )}
               </div>
               <p className="text-xs text-muted-foreground">{P.circular.text}</p>
             </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CloudCheck, CloudOff, CloudUpload, CopyPlus, FileText, FileUser, Heart, Mail, MoreHorizontal, Pencil, Trash2 } from "@/components/icons";
+import { CloudCheck, CloudOff, CloudUpload, CopyPlus, FileText, FileUp, FileUser, Heart, Mail, MoreHorizontal, Pencil, Trash2 } from "@/components/icons";
 import { Overlay } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
@@ -16,7 +16,7 @@ export const KIND_ICON: Record<DocKind, typeof FileText> = { cv: FileUser, bioda
 export const docName = (d: Doc, T: CvText) => d.title.trim() || d.person.name.trim() || T.docs.names[d.kind];
 
 /** Every CV, biodata and letter on this device: open, make new, copy as a version, rename, delete. Every button says what it does. */
-export function FilesSheet({ open, onClose, docs, now, onOpen, onNew, onCopy, onRename, onRemove, kept, onKeep, locale, T }: { open: boolean; onClose: () => void; docs: Doc[]; now: string; onOpen: (d: Doc) => void; onNew: (k: DocKind) => void; onCopy: (d: Doc) => void; onRename: (d: Doc, title: string) => void; onRemove: (d: Doc) => void; kept: string[]; /** Missing for a guest. */ onKeep?: (d: Doc) => void; locale: Locale; T: CvText }) {
+export function FilesSheet({ open, onClose, docs, now, onOpen, onNew, onBring, onCopy, onRename, onRemove, kept, onKeep, locale, T }: { open: boolean; onClose: () => void; docs: Doc[]; now: string; onOpen: (d: Doc) => void; onNew: (k: DocKind) => void; onBring: () => void; onCopy: (d: Doc) => void; onRename: (d: Doc, title: string) => void; onRemove: (d: Doc) => void; kept: string[]; /** Missing for a guest. */ onKeep?: (d: Doc) => void; locale: Locale; T: CvText }) {
   const D = T.docs;
   const [naming, setNaming] = useState("");
   /** The file whose actions are shown. */
@@ -38,6 +38,10 @@ export function FilesSheet({ open, onClose, docs, now, onOpen, onNew, onCopy, on
               );
             })}
           </div>
+          <button type="button" onClick={onBring} className="mt-2 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border px-4 py-2 text-left transition hover:bg-muted">
+            <FileUp className="size-5 shrink-0" />
+            <span className="min-w-0"><span className="block text-sm font-semibold">{T.bring.title}</span><span className="block text-xs text-muted-foreground">{T.bring.text}</span></span>
+          </button>
         </section>
         <section aria-labelledby="cv-mine">
           <h3 id="cv-mine" className="mb-2 text-sm font-semibold text-muted-foreground">{D.mine}</h3>

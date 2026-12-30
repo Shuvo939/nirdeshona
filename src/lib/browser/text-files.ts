@@ -35,7 +35,8 @@ async function unzip(bytes: Uint8Array<ArrayBuffer>, name: string): Promise<stri
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 /** Its paragraphs, each a row of runs with the letter they are set in. */
-async function readDocx(bytes: Uint8Array<ArrayBuffer>): Promise<{ text: string; font: string }[][]> {
+/** `cells`: a table's row comes as one paragraph with tabs, when each of its cells holds a line. */
+async function readDocx(bytes: Uint8Array<ArrayBuffer>, cells = false): Promise<{ text: string; font: string }[][]> {
   const xml = await unzip(bytes, "word/document.xml");
   if (xml === null) throw new Error("type");
   const fontIn = (el: Element | null | undefined) => {
@@ -57,7 +58,14 @@ async function readDocx(bytes: Uint8Array<ArrayBuffer>): Promise<{ text: string;
   }
   const val = (el: Element, tag: string) => el.getElementsByTagNameNS(W, tag)[0]?.getAttributeNS(W, "val") ?? "";
   const doc = new DOMParser().parseFromString(xml, "application/xml");
-  return [...doc.getElementsByTagNameNS(W, "p")].map((p) => {
+  const up = (el: Element, name: string) => {
+    let at = el.parentElement;
+    while (at && at.localName !== name) at = at.parentElement;
+    return at;
+  };
+  // A text box is written twice: once more for old programs.
+  const all = [...doc.getElementsByTagNameNS(W, "p")].filter((p) => !up(p, "Fallback"));
+  const runs = all.map((p) => {
     const props = [...p.children].find((c) => c.localName === "pPr");
     const own = (props && styles.get(val(props, "pStyle"))) || usual;
     return [...p.getElementsByTagNameNS(W, "r")]
@@ -70,17 +78,31 @@ async function readDocx(bytes: Uint8Array<ArrayBuffer>): Promise<{ text: string;
       })
       .filter((x) => x.text);
   });
+  if (!cells) return runs;
+  const rows = new Map<Element, number[]>();
+  all.forEach((p, i) => {
+    const row = up(p, "tr");
+    if (row) rows.set(row, [...(rows.get(row) ?? []), i]);
+  });
+  const joined = new Set<number>();
+  for (const at of rows.values()) {
+    const full = at.filter((i) => runs[i].some((r) => r.text.trim()));
+    if (full.length < 2 || new Set(full.map((i) => up(all[i], "tc"))).size !== full.length) continue;
+    runs[at[0]] = full.flatMap((i, n) => (n ? [{ text: "\t", font: runs[i][0].font }, ...runs[i]] : runs[i]));
+    at.slice(1).forEach((i) => joined.add(i));
+  }
+  return runs.filter((_, i) => !joined.has(i));
 }
 
 /** `bijoy`: parts of a Word file set in a Bijoy letter were turned into Unicode on the way. */
 export type OpenedText = { name: string; text: string; bijoy: boolean };
 
-export async function openText(file: File, how: { convert?: boolean } = {}): Promise<OpenedText> {
+export async function openText(file: File, how: { convert?: boolean; cells?: boolean } = {}): Promise<OpenedText> {
   if (file.size > MOST) throw new Error("big");
   const name = file.name.replace(/\.[^.]+$/, "");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
-    const rows = await readDocx(bytes);
+    const rows = await readDocx(bytes, how.cells);
     const { isBijoyFont, toUnicode } = await loadBijoy();
     let bijoy = false;
     const text = rows
