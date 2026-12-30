@@ -61,8 +61,8 @@ for (const width of [1280, 390])
       for (let i = 1; i < 20; i++) await page.mouse.move(b.x + 40 + i * 8, b.y + b.height / 2 + (i % 4) * 8);
       await page.mouse.up();
       await page.locator("[data-sign-save]").click();
-      await saved(page);
-      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("nd.cv.v2")!).docs[0].person.sign)).toMatch(/^data:image\/png/);
+      // The picture is drawn first and kept a moment later.
+      await expect.poll(() => page.evaluate(() => String(JSON.parse(localStorage.getItem("nd.cv.v2")!).docs[0].person.sign))).toMatch(/^data:image\/png/);
     });
 
     test("the magic button gives another look with each press and takes no word away", async ({ page }) => {
