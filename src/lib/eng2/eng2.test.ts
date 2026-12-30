@@ -551,7 +551,7 @@ describe("punctuation", () => {
 });
 
 const itemOf: Record<number, string> = { 1: "articles", 2: "prepositions", 3: "phrases", 4: "complete", 5: "verbs", 6: "change", 7: "narration", 8: "pronouns", 9: "modifiers", 10: "connectors", 11: "synonyms", 12: "punctuation" };
-const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9, 11: 9, 12: 9, 13: 6 };
+const SHAPE: Record<number, number> = { 0: 9, 1: 8, 2: 8, 3: 9, 4: 8, 5: 10, 6: 9, 7: 11, 8: 9, 9: 9, 10: 9, 11: 9, 12: 9, 13: 6, 14: 5, 15: 7, 16: 6, 17: 4 };
 describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   const m = MODULES[n];
   const slugs = m.lessons.map((l) => l.slug);

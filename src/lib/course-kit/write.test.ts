@@ -59,3 +59,8 @@ describe("writing, checked by rules", () => {
     expect(repeatsIn(t, "Write about a garden").map((x) => x.w)).toEqual(["nice"]);
   });
 });
+
+it("a question in speech marks may stand inside a sentence", () => {
+  expect(slipsIn("They ask “Did you play today?” as often as they ask about marks.")).toEqual([]);
+  expect(slipsIn("We went home. then it rained.").length).toBe(1);
+});

@@ -5,11 +5,15 @@ import { changingSentences } from "./changing";
 import { completingSentences } from "./completing";
 import { foundation } from "./foundation";
 import { narration } from "./narration";
+import { paragraph } from "./paragraph-b";
 import { prepositions } from "./prepositions";
+import { composition } from "./composition-b";
 import { connectors } from "./connectors";
 import { letters } from "./letters";
 import { modifiers } from "./modifiers";
 import { punctuation } from "./punctuation";
+import { report } from "./report";
+import { examStrategy } from "./strategy";
 import { synonyms } from "./synonyms";
 import { pronounReference } from "./pronoun";
 import { rightFormOfVerbs } from "./rfv";
@@ -40,14 +44,14 @@ const ROWS: Row[] = [
   ["report", "Report", "Report writing", 8, "পত্রিকার জন্য প্রতিবেদন: শিরোনাম থেকে শেষ বাক্য।", ["কে, কী, কোথায়, কখন, কেন, কীভাবে সাজাতে", "প্রতিবেদনের ভাষা ও কাঠামো রাখতে"]],
   ["paragraph", "Paragraph", "Paragraph", 10, "listing, narration, comparison, cause and effect, চার ধরনের অনুচ্ছেদ।", ["topic sentence দিয়ে শুরু করে এক ভাবনায় থাকতে", "প্রশ্ন কোন ধরনের অনুচ্ছেদ চায়, বুঝতে"]],
   ["composition", "Composition", "Free writing", 14, "সবচেয়ে বেশি নম্বরের লেখা, পরিকল্পনা থেকে শেষ অনুচ্ছেদ।", ["৫ মিনিটে পরিকল্পনা করতে", "যুক্তি ও উদাহরণ দিয়ে নিজের মত লিখতে"]],
-  ["exam-strategy", "পরীক্ষার কৌশল", "Exam strategy", 0, "৩ ঘণ্টা ভাগ করা, কোনটা আগে, খাতা সাজানো, শেষ মুহূর্তের রিভিশন।", ["১৫টি প্রশ্নে সময় ভাগ করতে", "সহজ নম্বর একটাও না হারাতে"]],
+  ["exam-strategy", "পরীক্ষার কৌশল", "Exam strategy", 0, "৩ ঘণ্টা ভাগ করা, কোনটা আগে, খাতা সাজানো, শেষ মুহূর্তের রিভিশন।", ["১৬টি প্রশ্নে সময় ভাগ করতে", "সহজ নম্বর একটাও না হারাতে"]],
 ];
 
 /** The same numbers as ../marks.ts, which the site reads. */
 export const ROW_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by module number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration, 8: pronounReference, 9: modifiers, 10: connectors, 11: synonyms, 12: punctuation, 13: letters };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration, 8: pronounReference, 9: modifiers, 10: connectors, 11: synonyms, 12: punctuation, 13: letters, 14: report, 15: paragraph, 16: composition, 17: examStrategy };
 
 export const MODULES: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,

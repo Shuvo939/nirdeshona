@@ -6,7 +6,7 @@ Read this first. A new course is **content, a line in a few lists and thin route
 1. **`KITS` row** (`lib/course-kit/kit.ts`): id, address, course slug, key prefix (one no other course has), the units' addresses. Optional: `parts` (each counts its units from 1; `page` gives it its own page and a place in the bottom bar) and `batches` (exam years whose book has another order).
 2. **`lib/<course>/kit.ts`** (`KitDef`): labels, marks per unit, the tabs of the tests page, labs, views. Safe for the browser: no texts.
 3. **Texts** in `lib/<course>/content/*` and `source.ts`, joined in `scripts/courses/sources.ts`. They go to the site as files (`docs/COURSE_FILES.md`), never as code; `npm run courses` makes them.
-4. **How sets are marked**: a `Marker` in `lib/course-kit/all.ts`. Kinds the kit has: gaps, choices, whole sentences, open answers, pronoun hunt, sentences in order (`order-set.ts`).
+4. **How sets are marked**: a `Marker` in `lib/course-kit/all.ts`. Kinds the kit has: gaps, choices, whole sentences, open answers, pronoun hunt, sentences in order (`order-set.ts`), punctuation (`marks-text.ts`), a text of one's own (`write.ts`: the writing studio, `pages/studio.tsx`).
 5. **Labels** `lib/i18n/<course>.ts` (`over()` changes only what differs) and feature texts in `kit-features.ts`.
 6. **Course rows** `lib/<course>/course-rows.ts`, one function in `scripts/content/kit-courses.ts` and one part in `seed-content.ts`. Start as a **draft**.
 7. **Thin routes** under `(learn)/<address>`: copy a folder of `english-1st`; every file is a few lines that name the course. Add the address to `lib/edge/kit-pages.mjs` and the id to `.github/workflows/course-back.yml`.

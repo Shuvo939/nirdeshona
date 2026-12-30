@@ -4,10 +4,13 @@ import { checkWriting, LEVELS3, wordsOf } from "@/lib/course-kit/write";
 
 import { MODULES } from "./content";
 import { LETTER_TOPICS } from "./content/write-letters";
+import { COMPOSITION_TOPICS } from "./content/write-compositions";
+import { PARAGRAPH_TOPICS } from "./content/write-paragraphs";
+import { REPORT_TOPICS } from "./content/write-reports";
 import { WRITE_LESSONS } from "./rules";
 import { WRITE_ITEMS } from "./source";
 
-describe.each([["letters", LETTER_TOPICS]] as const)("writing topics: %s", (_, topics) => {
+describe.each([["letters", LETTER_TOPICS], ["reports", REPORT_TOPICS], ["paragraphs", PARAGRAPH_TOPICS], ["compositions", COMPOSITION_TOPICS]] as const)("writing topics: %s", (_, topics) => {
   it("eight topics, three levels each, and every model answer passes the studio's own checks", () => {
     expect(topics).toHaveLength(8);
     const bad: string[] = [];

@@ -6,7 +6,7 @@ import { WordBlocks, WordPair } from "@/components/eng2/vocab-figures";
 import { RoadSigns } from "@/components/eng2/connector-figures";
 import { ModSlots } from "@/components/eng2/modifier-figures";
 import { RefArcs } from "@/components/eng2/pronoun-figures";
-import { FormLadder, SentenceParts, TenseLine } from "@/components/eng2/figures";
+import { FormLadder, PageSheet, SentenceParts, TenseLine } from "@/components/eng2/figures";
 import type { ComponentType } from "react";
 
 import { CommThenNow, ELearning, EcommerceFlow, ExpertSystem, GvElements, IctComponents, OutsourceFreelance, RobotParts, SmartHome } from "./ch1a";
@@ -199,6 +199,7 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "tense-line": TenseLine,
   "sentence-parts": SentenceParts,
   "form-ladder": FormLadder,
+  "page-sheet": PageSheet,
   "article-dots": ArticleDots,
   "sound-row": SoundRow,
   "nested-time": NestedTime,
