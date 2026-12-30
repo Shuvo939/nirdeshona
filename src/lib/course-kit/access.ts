@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { completeLesson, enroll, getEnrollment, touchLesson } from "@/lib/courses";
+import { completeLesson, getEnrollment, touchLesson } from "@/lib/courses";
 import { courseTier, demoLessons, lessonOpen, toolOpen, type CourseAccess, type ProTool, type Tier } from "@/lib/courses/access";
 import { db } from "@/lib/db";
 import { certificates } from "@/lib/db/schema";
@@ -183,12 +183,11 @@ export async function kitEnrolment(userId: string, c: KitCourse | null) {
   return { enrolled: !!e, completed: !!e?.completedAt, serial: cert?.serial ?? null };
 }
 
-/** A finished lesson counts in the course system too: mark it, issue the certificate at the end. (Only enrolled learners get here; the enrolment is made sure of.) */
+/** A finished lesson counts in the course system too: mark it, issue the certificate at the end. (Only enrolled learners get here: the gate has asked, and completeLesson asks again.) */
 export async function kitCompleteLesson(k: KitContent, userId: string, key: string) {
   const c = await kitCourse(k);
   const l = c?.lessons.get(key);
   if (!c || !l || c.status !== "published") return null;
-  await enroll(userId, c.id);
   const r = await completeLesson(userId, l.id);
   return r.ok ? { courseDone: r.courseDone, serial: r.serial } : null;
 }

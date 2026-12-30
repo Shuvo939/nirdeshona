@@ -40,6 +40,8 @@ vi.mock("./files", async (real) => {
 });
 vi.mock("@/lib/courses/access", async () => ({
   ...(await import("@/lib/courses/access-rules")),
+  proFacts: () => "",
+  proOf: (f: { granted: boolean }) => f.granted,
   courseTier: async () => {
     if (world.who === "unsure") throw new Error("database down");
     return world.who === "paid" ? "pro" : "free";
@@ -53,7 +55,12 @@ vi.mock("@/lib/db", () => {
     return [];
   };
   const chain = (): unknown => new Proxy(() => {}, { get: (_t, k) => (k === "then" ? (ok: (v: unknown) => void, no: (e: unknown) => void) => Promise.resolve().then(() => answer()).then(ok, no) : () => chain()), apply: () => chain() });
-  return { db: { select: () => chain(), insert: () => chain(), update: () => chain(), execute: async () => [] } };
+  return { db: { select: () => chain(), insert: () => chain(), update: () => chain(), execute: async () => {
+    // The learner's state (./learner.ts): nothing done yet.
+    answer();
+    if (world.who === "unsure") throw new Error("database down");
+    return [{ all: { rows: null, passes: null, days: null, projects: 0, prefs: null, place: world.who === "outside" ? null : { completed: false }, serial: null, pro: { granted: world.who === "paid" } } }];
+  } } };
 });
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => (world.who === "guest" ? null : { id: "u", name: "U", role: "student", roles: [] }), sessionCheckFailed: async () => false, requireUser: async () => ({ id: "u" }) }));
 vi.mock("@/lib/edge", async (real) => ({ ...(await real<object>()), rateLimited: async () => false }));

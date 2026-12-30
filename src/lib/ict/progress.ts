@@ -7,13 +7,14 @@ import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects } f
 
 import { kitContent } from "@/lib/course-kit/all";
 import { byKeyIn } from "@/lib/course-kit/content";
-import { dhakaDay, summarise } from "@/lib/course-kit/summary";
+import type { Keeper, ResultInput } from "@/lib/course-kit/progress-api";
+import { joined } from "@/lib/course-kit/store";
+import { dhakaDay } from "@/lib/course-kit/summary";
 
 import { checkChapter } from "./chapter-check";
 import { ictCompleteLesson } from "./course";
 import type { LessonPart } from "./left";
 import type { IctPrefs } from "./prefs";
-import { PrefsBody } from "./prefs-schema";
 import type { CodeLang } from "./types";
 
 /*
@@ -38,7 +39,7 @@ export async function bumpActivity(userId: string, kind: ActivityKind, by = 1) {
 }
 
 /** Saves a lesson visit, completion or knowledge-check result (also a chapter's own check, "ch1/test"). */
-export async function recordLesson(userId: string, key: string, input: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) {
+export async function recordLesson(userId: string, key: string, input: ResultInput) {
   const n = byKeyIn(await kitContent("ict", true), key)?.chapter.n ?? checkChapter(key);
   if (!n) return null;
   const chapter = `ch${n}`;
@@ -47,10 +48,11 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
   const hasScore = input.score !== undefined && total > 0;
   const now = new Date();
   const answers = hasScore && Array.isArray(input.answers) && input.answers.length <= 50 && JSON.stringify(input.answers).length <= 16_000 ? input.answers : null;
-  const entry = JSON.stringify([{ s: score, t: total, at: now.toISOString() }]);
-  await db
+  const one = { s: score, t: total, at: now.toISOString(), ...(input.id ? { id: input.id } : {}) };
+  const entry = JSON.stringify([one]);
+  const kept = await db
     .insert(ictProgress)
-    .values({ userId, lesson: key, chapter, done: input.done ? now : null, bestScore: hasScore ? score : 0, lastScore: hasScore ? score : 0, total: hasScore ? total : 0, tries: hasScore ? 1 : 0, answers, history: hasScore ? [{ s: score, t: total, at: now.toISOString() }] : [], parts: [], updatedAt: now })
+    .values({ userId, lesson: key, chapter, done: input.done ? now : null, bestScore: hasScore ? score : 0, lastScore: hasScore ? score : 0, total: hasScore ? total : 0, tries: hasScore ? 1 : 0, answers, history: hasScore ? [one] : [], parts: [], updatedAt: now })
     .onConflictDoUpdate({
       target: [ictProgress.userId, ictProgress.lesson],
       set: {
@@ -68,27 +70,32 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
           : {}),
         updatedAt: now,
       },
-    });
-  await bumpActivity(userId, hasScore ? "check" : "lesson");
+      // The same result a second time (its answer got lost on the way): it counts once.
+      ...(hasScore && input.id ? { setWhere: sql`not ${ictProgress.history} @> ${JSON.stringify([{ id: input.id }])}::jsonb` } : {}),
+    })
+    .returning({ lesson: ictProgress.lesson });
+  if (kept.length) await bumpActivity(userId, hasScore ? "check" : "lesson");
   // The course system's own record (enrolment, lesson_progress, certificate).
   const course = input.done ? await ictCompleteLesson(userId, key).catch(() => null) : null;
   return { key, chapter, course };
 }
 
-/** Remembers that a part of a lesson (a lab, a run, a written question…) was tried, once. */
-export async function recordPart(userId: string, key: string, part: LessonPart) {
+/** Remembers that parts of a lesson (a lab, a run, a written question…) were tried, once each. */
+export async function recordParts(userId: string, key: string, parts: LessonPart[]) {
   const n = byKeyIn(await kitContent("ict", true), key)?.chapter.n;
   if (!n) return false;
-  const one = JSON.stringify([part]);
   await db
     .insert(ictProgress)
-    .values({ userId, lesson: key, chapter: `ch${n}`, parts: [part] })
+    .values({ userId, lesson: key, chapter: `ch${n}`, parts })
     .onConflictDoUpdate({
       target: [ictProgress.userId, ictProgress.lesson],
-      set: { parts: sql`case when ${ictProgress.parts} @> ${one}::jsonb then ${ictProgress.parts} else coalesce(${ictProgress.parts}, '[]'::jsonb) || ${one}::jsonb end` },
+      set: { parts: joined(ictProgress.parts, parts) },
     });
   return true;
 }
+
+/** How HSC ICT keeps what comes to its progress API. */
+export const ictKeeper: Keeper = { record: recordLesson, parts: recordParts, bump: bumpActivity };
 
 export async function passChallenge(userId: string, key: string, code: string) {
   if (!(await kitContent("ict", true)).challenges.some((c) => c.key === key)) return false;
@@ -162,28 +169,6 @@ export async function deleteProject(userId: string, id: string) {
 export async function savePrefs(userId: string, p: IctPrefs) {
   const row = { settings: p.settings, marks: p.marks, updatedAt: new Date() };
   await db.insert(ictPrefs).values({ userId, ...row }).onConflictDoUpdate({ target: ictPrefs.userId, set: row });
-}
-
-/* ---------- the student's dashboard ---------- */
-
-export type IctSummary = Awaited<ReturnType<typeof ictSummary>>;
-
-/** Everything the course home shows a signed-in student — one round of small queries. */
-export async function ictSummary(userId: string) {
-  const since = new Date(Date.now() - 60 * 86400_000);
-  const [rows, passes, days, projects, prefRows] = await Promise.all([
-    db.select().from(ictProgress).where(eq(ictProgress.userId, userId)),
-    db.select({ challenge: ictChallengePasses.challenge, passedAt: ictChallengePasses.passedAt }).from(ictChallengePasses).where(eq(ictChallengePasses.userId, userId)),
-    db
-      .select({ day: ictActivity.day, kind: ictActivity.kind, count: ictActivity.count })
-      .from(ictActivity)
-      .where(and(eq(ictActivity.userId, userId), gte(ictActivity.day, dhakaDay(since))))
-      .orderBy(desc(ictActivity.day)),
-    db.select({ n: count() }).from(ictProjects).where(eq(ictProjects.userId, userId)),
-    db.select({ settings: ictPrefs.settings, marks: ictPrefs.marks }).from(ictPrefs).where(eq(ictPrefs.userId, userId)).limit(1),
-  ]);
-  const prefs = prefRows[0] ? PrefsBody.safeParse(prefRows[0]) : null;
-  return summarise(await kitContent("ict", true), { rows, passes: passes.map((p) => p.challenge), days, projects: projects[0]?.n ?? 0, prefs: prefs?.success ? prefs.data : null });
 }
 
 /* ---------- admin ---------- */

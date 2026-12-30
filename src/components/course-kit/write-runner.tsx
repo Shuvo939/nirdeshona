@@ -6,6 +6,7 @@ import { Segments } from "@/components/course-kit/segments";
 import { ArrowRight, Check, CircleCheck, CircleHelp, CircleX, Copy, Lightbulb, ListOrdered, Loader2, Pause, PenLine, Play, Plus, Sparkles } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { handOver } from "@/lib/browser/draft";
+import type { LearnerState } from "@/lib/course-kit/learner";
 import { packText } from "@/lib/course-kit/marks-text";
 import { checkScore, checkWriting, LEVELS3, wordsOf, type Check as Found, type CheckId, type WritePaper, type WriteResult } from "@/lib/course-kit/write";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -92,11 +93,11 @@ function Checks({ list, t, n, rules, lessons }: { list: Found[]; t: (typeof T)["
 export function WriteRunner({ slug, paper: p, marks, rules, lessons, base, next, locale }: { slug: string; paper: WritePaper; marks: number; rules: Partial<Record<CheckId, string>>; lessons: string; base: string; next: string | null; locale: Locale }) {
   const t = T[locale] as (typeof T)["bn"];
   const kit = useKit();
-  const { refresh } = useCourseMe();
+  const { take } = useCourseMe();
   const draft = `${kit.store}.write.${slug}`;
   const [text, setText] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
-  const [res, setRes] = useState<(WriteResult & { saved: boolean }) | null>(null);
+  const [res, setRes] = useState<(WriteResult & { saved: boolean; me?: LearnerState | null }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [left, setLeft] = useState(p.minutes * 60);
@@ -145,12 +146,12 @@ export function WriteRunner({ slug, paper: p, marks, rules, lessons, base, next,
     setBusy(true);
     setErr(null);
     const r = await fetch(`${kit.api}/sets`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: slug, given: packText(text.slice(0, 4800)) }) }).catch(() => null);
-    const j = r?.ok ? ((await r.json().catch(() => null)) as (WriteResult & { saved: boolean }) | null) : null;
+    const j = r?.ok ? ((await r.json().catch(() => null)) as (WriteResult & { saved: boolean; me?: LearnerState | null }) | null) : null;
     setBusy(false);
     if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 403 ? ICT_PRO[locale].enrol.tool : r?.status === 503 ? ICT_PRO[locale].later : t.net);
     setRes(j);
     setOn(false);
-    if (j.saved) void refresh();
+    if (j.saved) take(j.me);
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition active:scale-95";

@@ -4,6 +4,8 @@ import { Check, CheckCircle2, Lightbulb, Loader2, PlayCircle, X } from "@/compon
 import { useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { sure } from "@/lib/browser/course-outbox";
+import type { LearnerState } from "@/lib/course-kit/learner";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
 import { sameOutput } from "@/lib/ict/output";
@@ -29,7 +31,7 @@ export function ChallengeRunner({ c, L, locale }: { c: Challenge; L: IctLabels; 
   const [hints, setHints] = useState(0);
   const [fails, setFails] = useState(0);
   const { user } = useAccount();
-  const { me, refresh } = useCourseMe();
+  const { me, take } = useCourseMe();
   const passedBefore = me?.challenges.includes(c.key);
   const all = results?.every((r) => r.ok);
 
@@ -57,8 +59,8 @@ export function ChallengeRunner({ c, L, locale }: { c: Challenge; L: IctLabels; 
     setBusy(false);
     if (out.every((r) => r.ok)) {
       if (user) {
-        await fetch("/api/ict/challenge", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: c.key, code }) }).catch(() => null);
-        void refresh();
+        const r = await sure(user.id, "/api/ict", "challenge", { key: c.key, code });
+        if (r?.ok) take(((await r.json().catch(() => null)) as { me?: LearnerState | null } | null)?.me);
       }
     } else setFails((f) => f + 1);
   };
