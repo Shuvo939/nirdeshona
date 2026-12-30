@@ -1372,6 +1372,8 @@ html[data-cl-left] [data-grip="left"], html[data-cl-right] [data-grip="right"], 
 [data-side-shell]:has([data-side-right] [data-desk-bar]) > div > [data-desk-bar] { display: none; }
 @media (min-width: 40rem) { body:has([data-desk-bar]) { --chat-bottom: 5rem; } }
 /* It answers like an app: no grey flash or double-tap zoom on a tap. */
+/* An answer sheet: ruled lines that move with the text. */
+.answer-lines { line-height: 2.25rem; padding-block: 0.25rem 0.5rem; background: repeating-linear-gradient(transparent, transparent calc(2.25rem - 1px), var(--border) calc(2.25rem - 1px), var(--border) 2.25rem) local 0 0.25rem; }
 .course-ui, [data-bottom-bar] { -webkit-tap-highlight-color: transparent; }
 .course-ui :is(a, button, summary, label), [data-bottom-bar] :is(a, button) { touch-action: manipulation; }
 .course-ui :is(.bg-card.shadow-soft, .shadow-soft.border-border, .glass-card) {

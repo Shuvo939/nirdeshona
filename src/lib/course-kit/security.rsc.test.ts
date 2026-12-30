@@ -10,6 +10,7 @@ import { kitContent } from "./all";
 import { allLessons, lessonKeyIn, writtenUnits, type KitContent } from "./content";
 import { API_DOORS, PAGE_DOORS, type ApiDoor } from "./doors";
 import { KIT_LIST, type Kit } from "./kit";
+import { checkRounds, practiceRows } from "./sets";
 import { sentBy } from "./walk";
 
 /*
@@ -101,7 +102,9 @@ function addresses(k: KitContent, place: string, own: Record<string, string>[]):
   if (!found?.length) throw new Error(`${k.kit.id}: say here which addresses ${place} has`);
   return found.map((p) => ({ lang: "bn", ...p }));
 }
-const slugs = (k: KitContent) => k.sets?.items.flatMap((i) => i.rows) ?? [];
+/** The sets with an address of their own; those kept for a check or a model test open in the exam hall only (papers.db.test.ts). */
+const slugs = (k: KitContent) => k.sets?.items.flatMap(practiceRows) ?? [];
+const keptSets = (k: KitContent) => k.sets?.items.flatMap((i) => i.rows).filter((r) => r.use) ?? [];
 async function pagesOf(kit: Kit, k: KitContent) {
   const files = globSync(`src/app/?lang?/(learn)${kit.path}/**/page.tsx`);
   const all = await Promise.all(files.map(async (f) => ({ place: placeOf(kit, f), page: (await at(f)) as PageFile })));
@@ -167,6 +170,7 @@ const send = (body: unknown) => new Request("https://nirdeshona.com/api", { meth
 const TRY: Partial<Record<ApiDoor, (k: KitContent) => unknown>> = {
   "progress POST": (k) => ({ lesson: allLessons(k)[0].key, done: true }),
   "terms GET": () => null,
+  "papers POST": (k) => (k.sets ? { check: writtenUnits(k).find((u) => checkRounds(k, u.n))!.n, timed: true } : null),
   "test POST": () => ({ kind: "model", locale: "bn" }),
   "challenge POST": () => ({ key: "hello-world", code: "x" }),
   "projects POST": () => ({ title: "t", kind: "c", files: [{ name: "main.c", code: "x" }] }),
@@ -290,6 +294,19 @@ for (const kit of KIT_LIST)
         expect(world.read.some((f) => f.includes("/set/"))).toBe(true);
         expect(world.read.filter((f) => f.includes("/answers/"))).toEqual([]);
       }
+    });
+
+    it.skipIf(!k.sets)("a question kept for a check or a model test has no page, no part and no marking of its own", async () => {
+      set(k, "free");
+      world.who = "paid";
+      const page = pages.find((x) => x.place === "tests/[set]")!;
+      const { POST } = await import("@/app/api/course/[kit]/sets/route");
+      expect(keptSets(k).length).toBeGreaterThan(0);
+      for (const r of keptSets(k)) {
+        await expect(make(page, { lang: "bn", set: r.slug }), r.slug).rejects.toThrow("not found");
+        expect(await partOf(k, `set:${r.slug}`)).toBeNull();
+      }
+      expect((await POST(send({ set: keptSets(k)[0].slug, given: [] }), ctx)).status).toBe(404);
     });
 
     it("Pro parts are handed out only to those who bought it", async () => {

@@ -18,7 +18,7 @@ async function setView(slug: string, locale: Locale) {
   const base = href(locale, course.kit.path);
   const unit = course.units.find((u) => u.n === item.module)!;
   if (write) return <WriteRunner key={slug} slug={slug} paper={write} marks={open.marks} rules={WRITE_LESSONS[item.id]} lessons={`${base}/${unit.slug}`} base={base} next={f.next} locale={locale} />;
-  return <SetRunner key={slug} item={item.id} choices={item.choices} box={box ?? undefined} open={item.open} rewrite={item.rewrite} hunt={item.hunt} words={item.words} marks={item.marks} set={{ ...open, slug }} base={base} lessons={`${base}/${unit.slug}`} next={f.next} locale={locale} />;
+  return <SetRunner key={slug} item={item} box={box ?? undefined} set={{ ...open, slug }} base={base} lessons={`${base}/${unit.slug}`} next={f.next} locale={locale} />;
 }
 
 /** HSC English 2nd Paper's own Pro parts, for the kit (components/course-kit/parts.tsx). */

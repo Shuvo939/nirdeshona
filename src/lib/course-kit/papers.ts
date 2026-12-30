@@ -1,0 +1,250 @@
+import "server-only";
+
+import { and, count, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+
+import { db } from "@/lib/db";
+import { kitPapers, type PaperMark } from "@/lib/db/schema";
+import { checkChapter, checkKey } from "@/lib/ict/chapter-check";
+
+import type { KitContent } from "./content";
+import { checkRounds, findSet, type KitSets, type SetItem, type SetPaper } from "./sets";
+import { recordKitLesson, recordKitSets } from "./store";
+
+/*
+ * The exam hall (docs/EXAMS.md, 2.4): a paper is a list of the course's practice sets, sat in one go. The server's clock decides, what
+ * is written is kept as it is written, and it is marked here; no answer leaves the server before a question is handed in. Every course
+ * with practice sets has it. MCQ tests of the question bank stay with the site's own exam engine (lib/exam).
+ */
+type Row = typeof kitPapers.$inferSelect;
+type Item = KitSets["items"][number];
+
+/** After the last second there is still this long for the answers to arrive. */
+const GRACE = 60_000;
+/** A board paper: 100 marks in 180 minutes. */
+const MINUTES_A_MARK = 1.8;
+export const MAX_SETS = 40;
+
+/** What a question of this item is worth in the paper. */
+export const worthOf = (c: KitContent, item: Pick<SetItem, "module" | "worth">) => item.worth ?? (c.marks?.[item.module - c.kit.first] || 5);
+export const minutesFor = (marks: number) => Math.ceil(marks * MINUTES_A_MARK);
+
+const mine = (c: KitContent, userId: string, id: string) => and(eq(kitPapers.id, id), eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id));
+
+export async function startPaper(c: KitContent, userId: string, p: { kind: "check" | "model" | "own" | "mistakes"; ref?: string; title?: string; sets: string[]; minutes: number | null; show?: "end" | "each" }) {
+  // The same one still running: go on with it (two presses, another tab).
+  if (p.ref) {
+    const [had] = await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, p.ref), isNull(kitPapers.submittedAt))).orderBy(desc(kitPapers.startedAt)).limit(1);
+    if (had && !over(had) && !!had.expiresAt === (p.minutes !== null) && had.sets.join() === p.sets.join()) return had.id;
+  }
+  const now = Date.now();
+  const [row] = await db
+    .insert(kitPapers)
+    .values({ userId, course: c.kit.id, kind: p.kind, ref: p.ref ?? null, title: p.title ?? "", sets: p.sets, show: p.show ?? "end", startedAt: new Date(now), expiresAt: p.minutes === null ? null : new Date(now + p.minutes * 60_000) })
+    .returning({ id: kitPapers.id });
+  return row.id;
+}
+
+const over = (r: Row, late = GRACE) => !!r.expiresAt && Date.now() > r.expiresAt.getTime() + late;
+
+/** Only what belongs to the paper's sets, and no more than a set can hold. */
+const clean = (r: Row, given: Record<string, string[]>) => Object.fromEntries(Object.entries(given).filter(([slug]) => r.sets.includes(slug) && !r.result?.[slug]));
+
+/** Keeps what was written so far. Null: no such paper, or it is over. */
+export async function savePaper(c: KitContent, userId: string, id: string, p: { given?: Record<string, string[]>; flags?: string[]; self?: Record<string, number> }) {
+  const [r] = await db.select().from(kitPapers).where(mine(c, userId, id));
+  if (!r) return null;
+  if (r.submittedAt) {
+    if (!p.self || !r.result) return null;
+    const result = { ...r.result };
+    for (const [slug, x] of Object.entries(p.self)) if (result[slug]?.score === null) result[slug] = { ...result[slug], self: Math.max(0, Math.min(result[slug].marks, Math.round(x * 2) / 2)) };
+    await db.update(kitPapers).set({ result }).where(mine(c, userId, id));
+    return true;
+  }
+  if (over(r)) return null;
+  const given = clean(r, p.given ?? {});
+  const kept = await db
+    .update(kitPapers)
+    // One question at a time comes in: joined in the database, so two saves on their way together both stay.
+    .set({ given: sql`${kitPapers.given} || ${JSON.stringify(given)}::jsonb`, ...(p.flags ? { flags: p.flags.filter((s) => r.sets.includes(s)) } : {}), savedAt: new Date() })
+    .where(and(mine(c, userId, id), isNull(kitPapers.submittedAt)))
+    .returning({ id: kitPapers.id });
+  return kept.length ? true : null;
+}
+
+async function markSet(c: KitContent, slug: string, given: string[]) {
+  const f = findSet(c.sets, slug);
+  if (!f) return null;
+  const res = (await c.sets!.mark(slug, given)) as { right: number; total: number; score?: number; marks?: number };
+  if (f.item.write) {
+    // A few lines are not a text, whatever is right about them.
+    const least = ((await c.sets!.paper(slug)).write?.words[0] ?? 0) / 2;
+    if ((given.join("").match(/\S+/g) ?? []).length < least) return { res, mark: { right: 0, total: Math.max(1, res.total), score: null, marks: worthOf(c, f.item) } satisfies PaperMark };
+  }
+  const mark: PaperMark = f.item.write ? { right: res.right, total: res.total, score: null, marks: worthOf(c, f.item) } : { right: res.right, total: res.total, score: res.score ?? res.right, marks: res.marks ?? res.total };
+  return { res, mark };
+}
+
+/** Hands in one question of a paper that shows results after each: it is marked and can't be changed any more. */
+export async function handInOne(c: KitContent, userId: string, id: string, slug: string, given: string[]) {
+  const [r] = await db.select().from(kitPapers).where(mine(c, userId, id));
+  if (!r || r.submittedAt || r.show !== "each" || !r.sets.includes(slug) || over(r)) return null;
+  const text = r.result?.[slug] ? (r.given[slug] ?? []) : given;
+  const m = await markSet(c, slug, text);
+  if (!m) return null;
+  if (!r.result?.[slug])
+    await db
+      .update(kitPapers)
+      .set({ given: sql`${kitPapers.given} || ${JSON.stringify({ [slug]: text })}::jsonb`, result: sql`coalesce(${kitPapers.result}, '{}'::jsonb) || ${JSON.stringify({ [slug]: m.mark })}::jsonb`, savedAt: new Date() })
+      .where(and(mine(c, userId, id), isNull(kitPapers.submittedAt)));
+  return { ...m, rules: c.rules?.(findSet(c.sets, slug)!.item.id) };
+}
+
+/** Hands the paper in. What arrives after the time is up is left out; what was saved before counts. False: no such paper. */
+export async function submitPaper(c: KitContent, userId: string, id: string, given: Record<string, string[]> = {}): Promise<boolean> {
+  const [r] = await db.select().from(kitPapers).where(mine(c, userId, id));
+  if (!r) return false;
+  if (!r.submittedAt) await finish(c, r, over(r) ? {} : clean(r, given));
+  return true;
+}
+
+async function finish(c: KitContent, r: Row, more: Record<string, string[]>) {
+  const given = { ...r.given, ...more };
+  const result: Record<string, PaperMark> = {};
+  for (const slug of r.sets) {
+    const m = r.result?.[slug] ? { mark: r.result[slug] } : await markSet(c, slug, given[slug] ?? []);
+    if (m) result[slug] = m.mark;
+  }
+  const [done] = await db.update(kitPapers).set({ given, result, submittedAt: new Date() }).where(and(eq(kitPapers.id, r.id), isNull(kitPapers.submittedAt))).returning();
+  // Handed in from another tab a moment ago: that one stands.
+  if (!done) return (await db.select().from(kitPapers).where(eq(kitPapers.id, r.id)))[0];
+  const wrote = Object.values(given).some((g) => g.some((x) => x.trim()));
+  if (wrote) await keep(c, done).catch((err) => console.error(`[papers ${c.kit.id}] progress not kept:`, err));
+  return done;
+}
+
+/** Its place in the learner's progress: the check's result, or each practice set's own. */
+async function keep(c: KitContent, r: Row) {
+  const marks = Object.entries(r.result ?? {});
+  const sum = marks.reduce((s, [, m]) => ({ right: s.right + m.right, total: s.total + m.total }), { right: 0, total: 0 });
+  if (r.ref) return recordKitLesson(c, r.userId, r.ref, { score: Math.min(50, Math.round(sum.total > 50 ? (sum.right / sum.total) * 50 : sum.right)), total: Math.min(50, sum.total), done: sum.total > 0 && sum.right / sum.total >= 0.6, id: r.id }, true);
+  const rows = marks.flatMap(([slug, m]) => {
+    const f = findSet(c.sets, slug);
+    const some = (r.given[slug] ?? []).some((x) => x.trim());
+    return f && !f.row.use && some ? [{ key: f.row.key, score: m.right, total: m.total, answers: r.given[slug] }] : [];
+  });
+  if (rows.length) await recordKitSets(c, r.userId, rows, r.id);
+}
+
+/** A rule's name, its reason and its lesson. */
+export type PartRules = Record<string, { name: string; why: string; lesson: string }>;
+/** What the browser needs of a question: how it is shown, never how it is marked. */
+export type PaperPart = {
+  slug: string;
+  item: Omit<SetItem, "module" | "name">;
+  name: string;
+  title: string;
+  marks: number;
+  /** Address of its unit, for the lessons its rules lead to. */
+  unit: string;
+  paper: SetPaper;
+  /** After it was handed in: marked, with the answers. */
+  res?: unknown;
+  /** … and where its rules are taught. */
+  rules?: PartRules;
+};
+export type PaperView = {
+  id: string;
+  kind: string;
+  ref: string | null;
+  /** A unit's check: the address of that unit. */
+  home: string | null;
+  title: string;
+  show: "end" | "each";
+  now: string;
+  startedAt: string;
+  expiresAt: string | null;
+  submittedAt: string | null;
+  given: Record<string, string[]>;
+  flags: string[];
+  result: Record<string, PaperMark> | null;
+  parts: PaperPart[];
+  /** The one before it of the same kind, to compare with. */
+  before: { score: number; marks: number; at: string } | null;
+};
+
+const partOfItem = (c: KitContent, item: Item) => {
+  const { id, each, choices, box, open, rewrite, hunt, words, marks, write, order } = item;
+  return { item: { id, each, choices, box, open, rewrite, hunt, words, marks, write, order }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
+};
+
+/** The learner's own paper. One whose time ran out while nobody looked is handed in first. */
+export async function readPaper(c: KitContent, userId: string, id: string): Promise<PaperView | null> {
+  let [r] = await db.select().from(kitPapers).where(mine(c, userId, id));
+  if (!r) return null;
+  if (!r.submittedAt && over(r)) r = await finish(c, r, {});
+  const parts = await Promise.all(
+    r.sets.map(async (slug): Promise<PaperPart | null> => {
+      const f = findSet(c.sets, slug);
+      if (!f) return null;
+      const shown = !!r.submittedAt || !!r.result?.[slug];
+      const [paper, marked] = await Promise.all([c.sets!.paper(slug), shown ? markSet(c, slug, r.given[slug] ?? []) : null]);
+      // Against the clock there are no ideas and no first sentences.
+      const write = paper.write && r.expiresAt ? { ...paper.write, ideas: [], plan: [], openers: [], phrases: [], vocab: [] } : paper.write;
+      return { slug, ...partOfItem(c, f.item), title: f.row.title, paper: { ...paper, ...(write ? { write } : {}) }, ...(marked ? { res: marked.res, rules: c.rules?.(f.item.id) } : {}) };
+    }),
+  );
+  const [last] = r.submittedAt && r.ref ? await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, r.ref), sql`${kitPapers.submittedAt} < ${r.submittedAt.toISOString()}::timestamptz`)).orderBy(desc(kitPapers.submittedAt)).limit(1) : [];
+  return {
+    id: r.id,
+    kind: r.kind,
+    ref: r.ref,
+    home: c.units.find((u) => u.n === checkChapter(r.ref ?? ""))?.slug ?? null,
+    title: r.title,
+    show: r.show === "each" ? "each" : "end",
+    now: new Date().toISOString(),
+    startedAt: r.startedAt.toISOString(),
+    expiresAt: r.expiresAt?.toISOString() ?? null,
+    submittedAt: r.submittedAt?.toISOString() ?? null,
+    given: r.given,
+    flags: r.flags,
+    result: r.result,
+    parts: parts.filter((p) => p !== null),
+    before: last ? { ...scoreOf(last.result), at: last.submittedAt!.toISOString() } : null,
+  };
+}
+
+/** Marks got and possible; writing counts with the learner's own marks, or not at all until they gave them. */
+export function scoreOf(result: Record<string, PaperMark> | null) {
+  const list = Object.values(result ?? {}).filter((m) => m.score !== null || m.self !== undefined);
+  return { score: list.reduce((n, m) => n + (m.score ?? m.self ?? 0), 0), marks: list.reduce((n, m) => n + m.marks, 0) };
+}
+
+export type PaperRow = { id: string; kind: string; ref: string | null; title: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; items: Record<string, { score: number; marks: number }> };
+/** The learner's last papers, and the ones still open. */
+export async function listPapers(c: KitContent, userId: string, ref?: string | null, most = 20): Promise<PaperRow[]> {
+  const rows = await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), ...(ref ? [eq(kitPapers.ref, ref)] : []))).orderBy(desc(kitPapers.startedAt)).limit(most);
+  return rows
+    .filter((r) => r.submittedAt || !over(r))
+    .map((r) => {
+      const items: PaperRow["items"] = {};
+      for (const [slug, m] of Object.entries(r.result ?? {})) {
+        const id = slug.replace(/-\d+$/, "");
+        const at = (items[id] ??= { score: 0, marks: 0 });
+        const got = m.score ?? m.self;
+        if (got !== undefined) Object.assign(at, { score: at.score + got, marks: at.marks + m.marks });
+      }
+      return { id: r.id, kind: r.kind, ref: r.ref, title: r.title, at: (r.submittedAt ?? r.startedAt).toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null, open: !r.submittedAt, ...scoreOf(r.result), sets: r.sets.length, items };
+    });
+}
+
+/** A unit's check in the exam hall: the next of its kept rounds. */
+export async function startCheck(c: KitContent, userId: string, n: number, timed: boolean) {
+  const rounds = checkRounds(c, n);
+  if (!rounds) return null;
+  const ref = checkKey(n, c.kit.unit);
+  const [{ had }] = await db.select({ had: count() }).from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, ref), isNotNull(kitPapers.submittedAt)));
+  const sets = rounds[had % rounds.length];
+  const marks = sets.reduce((s, slug) => s + worthOf(c, findSet(c.sets, slug)!.item), 0);
+  return startPaper(c, userId, { kind: "check", ref, title: c.units.find((u) => u.n === n)?.title, sets, minutes: timed ? minutesFor(marks) : null, show: timed ? "end" : "each" });
+}
+

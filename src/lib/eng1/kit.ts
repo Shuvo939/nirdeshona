@@ -7,6 +7,8 @@ import { getDict } from "@/lib/i18n/dict";
 import { eng1Labels } from "@/lib/i18n/eng1";
 import type { IctLabels } from "@/lib/i18n/ict";
 
+import { ORDER_RULES } from "./order-rules";
+
 const labels: Partial<Record<Locale, IctLabels>> = {};
 
 /** The paper's marks, unit by unit: foundation, questions 1 to 11 and exam strategy (docs/ENGLISH1.md), then the book, which has none of its own. */
@@ -28,6 +30,7 @@ export const ENG1: KitDef = {
     { id: "model", bn: "মডেল", en: "Model", soon: { bn: "১০০ নম্বরের পূর্ণ মডেল টেস্ট তৈরি হচ্ছে।", en: "Full model tests of 100 marks are being made." } },
     { id: "board", bn: "বোর্ড", en: "Board", soon: { bn: "আসল প্রশ্নপত্র মিলিয়ে বোর্ড প্রশ্ন যোগ করা হবে।", en: "Board questions will be added once checked against the real papers." } },
   ],
+  rules: (id) => (id === "rearrange" ? ORDER_RULES : undefined),
   views: async () => (await import("@/components/eng1/views")).ENG1_VIEWS,
 };
 

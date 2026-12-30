@@ -11,6 +11,10 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 
 - Enrol first: in every course, free or Pro, only demo lessons open without enrolling. Tick them in Admin -> Courses ("preview"); where none is ticked the first two are demo (one in a course of fewer than eight lessons), never a Pro lesson. Everyone who had already studied a course was enrolled, with all progress.
   **What it costs:** Google now sees only the start of the other lessons, so fewer people will find the course by searching for a topic. If visitors drop, tick a few of the most searched lessons of each chapter as demo.
+- ইংরেজি ২য়: প্রতি মডিউলের যাচাই এখন বোর্ডের একটি পুরো প্রশ্ন (৫ নম্বর); ৩০টি বাছাই প্রশ্নের পুরোনো ফল হারায়নি, সেরা ফলটি আনুপাতিক হিসেবে থাকে (৩০-এ ২১ মানে ১০-এ ৭), পাকা মডিউল পাকাই থাকে।
+- যাচাইয়ের জন্য প্রতি প্রশ্নধরনের শেষ ৫টি সেট (লেখায় ৩টি বিষয়) অনুশীলনের তালিকা থেকে সরিয়ে রাখা হয়েছে, যাতে আগে দেখা না থাকে। তাই তালিকায় এখন ২৫-এর জায়গায় ২০টি।
+- সময়: বোর্ডের হিসাবে প্রতি নম্বরে ১ মিনিট ৪৮ সেকেন্ড (১৮০ মিনিটে ১০০ নম্বর)।
+- লেখায় নিজে নম্বর দেওয়ার ভাগ (বিষয়বস্তু ৪০%, কাঠামো, ভাষা ও শুদ্ধতা ২০% করে) আমাদের নিজের; বোর্ডের লিখিত ভাগ পাইনি।
 
 ## Found
 - "Unused" pictures in the admin (30 Dec): 609 were quotes' share pictures; 290 of them are in use and were called unused because the library did not look at quotes, profile covers, groups, notices, circulars, ads and others. 319 are really left over; they go by themselves over a few cron runs, a day after nobody uses them.

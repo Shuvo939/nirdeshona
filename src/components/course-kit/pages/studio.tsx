@@ -3,6 +3,7 @@ import { CourseColumns } from "@/components/course-kit/course-right";
 import { SetList } from "@/components/course-kit/set-list";
 import { PageHero } from "@/components/ui/page-hero";
 import type { KitContent } from "@/lib/course-kit/content";
+import { practiceRows } from "@/lib/course-kit/sets";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
@@ -32,7 +33,7 @@ export function KitStudio({ course, lang }: { course: KitContent; lang: Locale }
           {items.map((i) => (
             <section key={i.id}>
               <GroupTitle note={marks(i.module)}>{name(i.module)}</GroupTitle>
-              <SetList rows={i.rows} base={base} locale={lang} item={i} />
+              <SetList rows={practiceRows(i)} base={base} locale={lang} item={i} />
             </section>
           ))}
           {coming.length > 0 && (

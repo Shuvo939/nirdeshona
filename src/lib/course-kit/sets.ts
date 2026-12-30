@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
 
+import type { KitContent } from "./content";
 import type { WritePaper } from "./write";
 
 /*
@@ -33,13 +34,18 @@ export type SetItem = {
   write?: true;
   /** Sentences to put in order (./order-set.ts). */
   order?: true;
+  /** What a whole question of it is worth, when that is not its unit's marks (KitDef.marks). */
+  worth?: number;
+  /** Every set of it is for the unit's check. */
+  checkOnly?: true;
 };
 /** What so many right answers are worth. A passage of marks has as many places as it has: its share of the question's marks, in halves. */
 export const setScore = (item: Pick<SetItem, "each" | "marks" | "write">, right: number, total: number) =>
   item.write ? { score: right, marks: total } :
   item.marks ? { score: total ? (Math.round((right / total) * item.each * 2) / 2) : 0, marks: item.each } : { score: right * item.each, marks: total * item.each };
 /** A set in a list: no passage, no answers. `key` is where the learner's result is kept; `n` its place in its item, from 1 (the first few are free: courses.free_sets). */
-export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number };
+export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number; /** Kept for a unit's check or a model test: never in a list of practice sets, so nobody has seen it before. */ use?: SetUse };
+export type SetUse = "check" | "model";
 /** What the browser gets of a set: the text around the gaps and the cues, never the answers. */
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
 /** A word or phrase of the box printed above a passage, with the forms it may take. */
@@ -56,11 +62,32 @@ export type KitSets = {
 export function findSet(sets: KitSets | undefined, slug: string) {
   for (const item of sets?.items ?? []) {
     const at = item.rows.findIndex((r) => r.slug === slug);
-    if (at >= 0) return { item, row: item.rows[at], next: item.rows[at + 1]?.slug ?? null };
+    if (at >= 0) return { item, row: item.rows[at], next: item.rows.slice(at + 1).find((r) => !r.use)?.slug ?? null };
   }
   return null;
 }
+/** The sets for practice. */
+export const practiceRows = (item: { rows: SetRow[] }) => item.rows.filter((r) => !r.use);
+/** The sets kept for the unit's check. */
+export const checkRows = (item: { rows: SetRow[] }) => item.rows.filter((r) => r.use === "check");
+/** A set by its own address. One kept for a check or a model test has none: it opens in the exam hall only (./papers.ts). */
+export const practiceSet = (sets: KitSets | undefined, slug: string) => {
+  const f = findSet(sets, slug);
+  return f?.row.use ? null : f;
+};
 export const itemOfUnit = (sets: KitSets | undefined, n: number) => sets?.items.find((i) => i.module === n) ?? null;
+
+/**
+ * The questions a unit's check is made of, as many rounds as sets are kept for it: whole questions of the paper, never picked bits. Null for a
+ * course or unit whose check is made of its lessons' questions (./unit-check.tsx).
+ */
+export function checkRounds(c: KitContent, n: number): string[][] | null {
+  const ids = c.checkItems?.[n];
+  const items = ids ? ids.map((id) => c.sets?.items.find((i) => i.id === id)) : [itemOfUnit(c.sets, n)];
+  const rows = items.map((i) => (i ? checkRows(i) : []));
+  if (rows.some((r) => !r.length)) return null;
+  return Array.from({ length: Math.min(...rows.map((r) => r.length)) }, (_, k) => rows.map((r) => r[k].slug));
+}
 
 /** The course's own ways of showing a part that can be Pro. */
 export type KitViews = {

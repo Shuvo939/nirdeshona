@@ -8,6 +8,7 @@ import { LETTER_TOPICS } from "./content/write-letters";
 import { COMPOSITION_TOPICS } from "./content/write-compositions";
 import { PARAGRAPH_TOPICS } from "./content/write-paragraphs";
 import { REPORT_TOPICS } from "./content/write-reports";
+import { FOUNDATION_SETS } from "./content/foundation-sets";
 import { ARTICLE_SETS } from "./content/article-sets";
 import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
@@ -40,6 +41,7 @@ export const WRITE_ITEMS: (SetItem & { sets: WriteTopic[] })[] = [
 export const writePaper = (item: SetItem, t: WriteTopic): SetPaper => ({ open: { id: t.id, title: t.title, level: t.level, marks: item.each, pieces: [t.paper.ask], cues: [] }, box: null, write: t.paper });
 
 export const SET_ITEMS: Item[] = [
+  { id: "foundation", module: 0, name: "Foundation", each: 0.5, checkOnly: true, sets: FOUNDATION_SETS },
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
   { id: "phrases", module: 3, name: "Special uses", each: 0.5, box: true, sets: PHRASE_SETS },

@@ -16,6 +16,9 @@ import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { cn, href } from "@/lib/utils";
 import type { ReactNode } from "react";
 
+import { worthOf } from "@/lib/course-kit/papers";
+import { checkRounds, findSet } from "@/lib/course-kit/sets";
+import { HALL } from "@/lib/i18n/hall";
 import { checkSize, lessonKeyIn, writtenUnits, type KitContent, type Unit } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -25,6 +28,9 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
   const units = writtenUnits(course);
   const at = units.indexOf(c);
   const base = href(lang, course.kit.path);
+  // What its check is: a whole question of the paper, or questions from its lessons.
+  const round = checkRounds(course, c.n)?.[0];
+  const checkLine = round ? HALL[lang].checkLine.replace("{n}", formatNumber(round.reduce((n, s) => n + worthOf(course, findSet(course.sets, s)!.item), 0), lang)) : L.chapterCheck.wholeText.replace("{n}", formatNumber(checkSize(c), lang));
   const lessons = c.lessons.map((l) => ({ key: lessonKeyIn(course.kit, c, l), href: `${base}/${c.slug}/${l.slug}`, title: l.title }));
   const minutes = L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((s, l) => s + l.minutes, 0), lang));
   // The course is one line: the previous chapter's check, this page, its first lesson.
@@ -97,7 +103,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                       href={`${base}/${c.slug}/${CHECK_SLUG}`}
                       lead={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background"><CircleCheck className="size-5" /></span>}
                       title={L.chapterCheck.title.replace("{n}", formatNumber(unitNo(course.kit, c.n), lang))}
-                      sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(checkSize(c), lang))}
+                      sub={checkLine}
                       trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />}
                     />
                   </AppList>
@@ -113,7 +119,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
               panel: (
                 <div className="flex flex-col gap-6">
                   <AppList>
-                    <AppRow href={`${base}/${c.slug}/${CHECK_SLUG}`} lead={<RowIcon><CircleCheck /></RowIcon>} title={L.chapterCheck.whole} sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(checkSize(c), lang))} trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />} />
+                    <AppRow href={`${base}/${c.slug}/${CHECK_SLUG}`} lead={<RowIcon><CircleCheck /></RowIcon>} title={L.chapterCheck.whole} sub={checkLine} trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />} />
                   </AppList>
                   {tests && (
                     <section>

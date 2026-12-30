@@ -1,0 +1,158 @@
+"use client";
+
+import { useState } from "react";
+
+import { OrderBoard } from "@/components/course-kit/order-board";
+import { OrderExplained } from "@/components/course-kit/order-runner";
+import { WriteChecks, WriteDisha, WriteModelsView } from "@/components/course-kit/write-runner";
+import { blankSet, filledIn, SetExplained, SetFields, WeakRules } from "@/components/eng2/set-fields";
+import type { PaperMark } from "@/lib/db/schema";
+import { packText } from "@/lib/course-kit/marks-text";
+import { letterAt, type OrderResult } from "@/lib/course-kit/order-set";
+import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
+import { wordsOf, type CheckId, type WriteResult } from "@/lib/course-kit/write";
+import type { SetResult } from "@/lib/eng2/marking";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { HALL } from "@/lib/i18n/hall";
+import { cn } from "@/lib/utils";
+
+/*
+ * One question of a paper in the exam hall (./hall.tsx): written into, and after handing in with its result. Every kind of question a
+ * course has is one of three here: a text, sentences to put in order, or a passage with answers in it.
+ */
+type Own = { part: PaperPart; given: string[]; locale: Locale };
+const orderOf = (given: string[], total: number) => given.map((l) => l.charCodeAt(0) - 97).filter((x) => x >= 0 && x < total);
+
+/** Has anything been written? */
+export function touched({ item, paper }: PaperPart, given: string[] = []) {
+  if (item.write || item.order) return given.some((x) => x.trim());
+  return filledIn(paper.open, item, given) > 0;
+}
+
+export function PartFields({ part, given, onGiven, locale }: Own & { onGiven: (given: string[]) => void }) {
+  const t = HALL[locale];
+  const n = (x: number) => formatNumber(x, locale);
+  const { item, paper } = part;
+  if (paper.write) {
+    const w = paper.write;
+    const text = given.join("");
+    return (
+      <div className="flex flex-col gap-4">
+        <p lang="en" className="text-[17px] font-semibold leading-relaxed">{w.ask}</p>
+        {w.ideas.length > 0 && (
+          <details className="rounded-2xl border border-border px-4 py-3 print:hidden">
+            <summary className="min-h-7 cursor-pointer font-semibold">{t.help}</summary>
+            <div className="mt-3 flex flex-col gap-4 text-[15px]">
+              <div><h3 className="font-bold">{t.ideas}</h3><ul className="mt-1 list-disc pl-5">{w.ideas.map((x) => <li key={x.q}>{x.q}</li>)}</ul></div>
+              <div><h3 className="font-bold">{t.plan}</h3><ol className="mt-1 list-decimal pl-5">{w.plan.map((x) => <li key={x.part}><b>{x.part}</b>: {x.say}</li>)}</ol></div>
+              <div><h3 className="font-bold">{t.phrases}</h3><ul lang="en" className="mt-1.5 flex flex-wrap gap-1.5">{w.phrases.map((x) => <li key={x} className="rounded-full bg-muted px-3 py-1 text-sm">{x}</li>)}</ul></div>
+            </div>
+          </details>
+        )}
+        <div>
+          <p className="mb-1.5 flex justify-between gap-3 text-sm print:hidden">
+            <b className="tabular-nums">{t.wordsN.replace("{n}", n(wordsOf(text).length))}</b>
+            <span className="text-muted-foreground">{t.wordsRange.replace("{a}", n(w.words[0])).replace("{b}", n(w.words[1]))}</span>
+          </p>
+          <textarea lang="en" value={text} onChange={(e) => onGiven(packText(e.target.value))} rows={16} maxLength={4800} aria-label={t.writeHere} placeholder={t.writeHere} spellCheck={false} autoCorrect="off" className="answer-lines block w-full resize-y rounded-2xl border border-border px-4 text-[17px] outline-none transition focus:border-foreground/40" />
+        </div>
+      </div>
+    );
+  }
+  if (item.order) return <OrderBoard sentences={paper.open.cues} order={orderOf(given, paper.open.cues.length)} onChange={(o) => onGiven(paper.open.cues.map((_, i) => (i < o.length ? letterAt(o[i]) : "")))} locale={locale} />;
+  return <SetFields set={paper.open} item={item} box={paper.box ?? undefined} given={given.length ? given : blankSet(paper.open, item)} onGiven={onGiven} locale={locale} />;
+}
+
+/** Marked: what was right, why the rest was not, and where that is taught. */
+export function PartResult({ part, given, mark, base, onSelf, locale }: Own & { mark: PaperMark | undefined; base: string; /** Keeps the learner's own marks for a text; none while the paper is still open. */ onSelf?: (marks: number) => void }) {
+  const t = HALL[locale];
+  const lessons = `${base}/${part.unit}`;
+  const rules = part.rules ?? {};
+  const { item, paper } = part;
+  const card = "rounded-3xl bg-card p-4 shadow-soft sm:p-5";
+  if (paper.write) {
+    const res = part.res as WriteResult;
+    const text = given.join("");
+    const links = Object.fromEntries(Object.entries(rules).map(([k, r]) => [k, r.lesson])) as Partial<Record<CheckId, string>>;
+    return (
+      <div className="flex flex-col gap-5">
+        <section className={card}>
+          <p lang="en" className="font-semibold leading-relaxed">{paper.write.ask}</p>
+          <h3 className="mt-3 text-sm font-bold text-muted-foreground">{t.mine}</h3>
+          {text.trim() ? <p lang="en" className="mt-1 whitespace-pre-line text-[17px] leading-relaxed">{text}</p> : <p className="mt-1">{t.nothing}</p>}
+        </section>
+        {res.checks.length > 0 && (
+          <section className={card}>
+            <p className="font-bold">{t.formOk.replace("{a}", formatNumber(res.right, locale)).replace("{b}", formatNumber(res.total, locale))}</p>
+            <p className="mb-2 text-sm text-muted-foreground">{t.formNote}</p>
+            {res.checks.every((c) => c.ok) ? <p>{t.allOk}</p> : <WriteChecks checks={res.checks} rules={links} lessons={lessons} locale={locale} />}
+          </section>
+        )}
+        <WriteModelsView models={res.models} locale={locale} />
+        {onSelf && text.trim() && <SelfMarks marks={part.marks} had={mark?.self} onSelf={onSelf} locale={locale} />}
+        {text.trim() && <WriteDisha paper={paper.write} text={text} marks={part.marks} locale={locale} />}
+      </div>
+    );
+  }
+  if (item.order) {
+    const res = part.res as OrderResult;
+    return (
+      <div className="flex flex-col gap-5">
+        {res.right < res.total && <section className={card}><WeakRules gaps={res.places.map((p) => ({ right: p.right, unsure: false, rule: p.line.rule }))} rules={rules} lessons={lessons} locale={locale} /></section>}
+        <OrderExplained places={res.places} rules={rules} locale={locale} />
+      </div>
+    );
+  }
+  const res = part.res as SetResult;
+  return (
+    <div className="flex flex-col gap-5">
+      <section className={card}>
+        <SetFields set={paper.open} item={item} box={paper.box ?? undefined} given={given} onGiven={() => {}} res={res} locale={locale} />
+        <WeakRules gaps={res.gaps} rules={rules} lessons={lessons} locale={locale} />
+      </section>
+      <SetExplained set={paper.open} item={item} res={res} rules={rules} lessons={lessons} locale={locale} />
+    </div>
+  );
+}
+
+const SHARES = { content: 0.4, form: 0.2, language: 0.2, accuracy: 0.2 };
+/** The learner's own marks for a text, side by side with the model. */
+function SelfMarks({ marks, had, onSelf, locale }: { marks: number; had?: number; onSelf: (marks: number) => void; locale: Locale }) {
+  const t = HALL[locale];
+  const n = (x: number) => formatNumber(x, locale);
+  const sides = Object.keys(SHARES) as (keyof typeof SHARES)[];
+  const [rate, setRate] = useState<Partial<Record<keyof typeof SHARES, number>>>({});
+  const all = sides.every((s) => rate[s] !== undefined);
+  const total = all ? Math.round(sides.reduce((sum, s) => sum + SHARES[s] * marks * (rate[s]! / 4), 0) * 2) / 2 : had;
+  const set = (s: keyof typeof SHARES, v: number) => {
+    const next = { ...rate, [s]: v };
+    setRate(next);
+    if (sides.every((x) => next[x] !== undefined)) onSelf(Math.round(sides.reduce((sum, x) => sum + SHARES[x] * marks * (next[x]! / 4), 0) * 2) / 2);
+  };
+  return (
+    <section data-self className="rounded-3xl bg-card p-4 shadow-soft print:hidden sm:p-5">
+      <div className="flex items-center gap-3">
+        <h3 className="mr-auto text-lg font-bold">{t.self}</h3>
+        {total !== undefined && <span className="shrink-0 rounded-full bg-muted px-3 py-1 font-bold tabular-nums" role="status">{n(total)}/{n(marks)}</span>}
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">{t.selfText}</p>
+      {sides.map((s) => (
+        <fieldset key={s} className="mt-3 border-t border-border pt-3">
+          <legend className="float-left mb-2 w-full"><b>{t.rubric[s][0]}</b><span className="block text-sm text-muted-foreground">{t.rubric[s][1]}</span></legend>
+          <div className="clear-both grid grid-cols-5 gap-1">
+            {t.rate.map((r, v) => (
+              <button key={r} type="button" aria-pressed={rate[s] === v} onClick={() => set(s, v)} className={cn("min-h-11 rounded-xl px-1 text-xs font-semibold leading-tight transition active:scale-95 sm:text-sm", rate[s] === v ? "bg-foreground text-background" : "bg-muted")}>{r}</button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </section>
+  );
+}
+
+/** Marks got and possible so far (the same as scoreOf on the server, which also reads the database). */
+export function totalOf(view: Pick<PaperView, "result">) {
+  const list = Object.values(view.result ?? {});
+  const known = list.filter((m) => m.score !== null || m.self !== undefined);
+  return { score: known.reduce((s, m) => s + (m.score ?? m.self ?? 0), 0), marks: known.reduce((s, m) => s + m.marks, 0), waiting: list.length - known.length };
+}
