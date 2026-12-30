@@ -162,6 +162,7 @@ export const oneWordMany: Lesson = {
     { t: "q", q: fill("The meeting was put ___ till Monday because the chairman was ill.", "off", "put off: পিছিয়ে দেওয়া। till Monday সংকেত।") },
     { t: "q", q: fill("A fire broke ___ in the slum last night.", "out", "break out: আগুন, রোগ বা যুদ্ধ হঠাৎ শুরু হওয়া।") },
     { t: "lab", lab: "preposition", props: { mode: "word", word: "look" }, caption: "যেকোনো শব্দ লিখে তার preposition দেখো" },
+    { t: "lab", lab: "words", props: { list: "prep" }, caption: "বোর্ডে যে জোড়াগুলো এসেছে, কতবার আর কোন সালে" },
     { t: "exam", items: ["look after, look for, die of, give up: ফাঁকের পরের শব্দেই অর্থ ধরা পড়ে।", "সব শেষে অনুচ্ছেদটি বাংলায় মনে মনে বলো। অর্থ না মিললে preposition বদলাও।"] },
     { t: "tricks", items: ["পরে মানুষ না জিনিস? agree, angry, apply, part-এ এটিই উত্তর।", "phrasal verb শেখার সময় একটি ছবি ভাবো: put out, বালতি দিয়ে আগুন নেভানো।", "ভুল হওয়া জোড়া খাতার এক পাতায় জমাও, পরীক্ষার আগের রাতে শুধু সেটি পড়ো।"] },
     { t: "memory", md: "**মানুষের সাথে with, প্রস্তাবে to।** agree **with** him, agree **to** his plan।" },

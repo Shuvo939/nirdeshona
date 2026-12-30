@@ -116,7 +116,8 @@ test.describe("clocks", () => {
 test.describe("clock of a member", () => {
   test.use({ storageState: authFile("student") });
   test("a finished round is in the study plan", async ({ page }) => {
-    await page.clock.install();
+    // Begun 26 minutes ago, so that it ends now: begun now, a run late in the evening would end "tomorrow".
+    await page.clock.install({ time: Date.now() - 26 * 60_000 });
     await clock(page);
     await expect(page.getByRole("switch", { name: /স্টাডি প্ল্যানে যোগ/ })).toHaveAttribute("aria-checked", "true");
     await page.getByLabel("কী পড়ছেন").fill("পোমোডোরো পরীক্ষা");
