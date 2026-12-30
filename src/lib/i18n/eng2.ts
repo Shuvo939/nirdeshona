@@ -1,19 +1,11 @@
 import { ictBn, type IctLabels } from "./ict";
 import { proText } from "./ict-pro";
+import { over, type Deep } from "./labels";
 
 /*
  * What the HSC English 2nd Paper course calls differently from the kit's own words (lib/i18n/ict.ts):
  * a "chapter" is a module, the playground is the writing studio, and the tests follow the English paper.
  */
-type Deep<T> = { [K in keyof T]?: T[K] extends readonly unknown[] ? T[K] : T[K] extends object ? Deep<T[K]> : T[K] extends string ? string : T[K] };
-
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
-function over<T>(base: T, changes: Deep<T>): T {
-  const out = { ...base } as Record<string, unknown>;
-  for (const [k, v] of Object.entries(changes)) out[k] = isObj(v) && isObj(out[k]) ? over(out[k], v) : v;
-  return out as T;
-}
-
 const bn: Deep<IctLabels> = {
   title: "HSC English 2nd",
   menuDesc: "প্রতিটি প্রশ্নের আলাদা মডিউল, ব্যাকরণ ল্যাব আর লেখার স্টুডিও",

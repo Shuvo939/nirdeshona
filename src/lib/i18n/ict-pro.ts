@@ -1,3 +1,5 @@
+import type { KitId } from "@/lib/course-kit/kit";
+
 /* The Pro gate's words. On their own so that code runners and the tutor (used across the site) don't pull the whole dictionary into the browser. */
 export const ICT_PRO = {
   bn: {
@@ -71,4 +73,4 @@ const OTHER = {
   en: "Buying the course opens every lesson, lab, the writing studio, challenges, tests and Disha AI. Pay once.",
 };
 /** What buying the course opens. */
-export const proText = (kit: "ict" | "eng2", locale: "bn" | "en"): string => (kit === "ict" ? ICT_PRO[locale].text : OTHER[locale]);
+export const proText = (kit: KitId, locale: "bn" | "en"): string => (kit === "ict" ? ICT_PRO[locale].text : OTHER[locale]);

@@ -15,7 +15,11 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 ## Found
 - "Unused" pictures in the admin (30 Dec): 609 were quotes' share pictures; 290 of them are in use and were called unused because the library did not look at quotes, profile covers, groups, notices, circulars, ads and others. 319 are really left over; they go by themselves over a few cron runs, a day after nobody uses them.
 
+- English 1st, the books (30 Dec): your copy of English For Today lacks pages 41 to 48 ("Art" and the start of "Craft"); NCTB's older copy has them. The 2026-27 edition of the book was not found anywhere: if you have it, put it in the folder. Marks agree in all sources, but no NCTB paper with them was found. Details: `docs/ENGLISH1.md`, phase 0.
+- English 1st, to see the draft: log in as admin, open `/bn/courses/hsc-english-1st`, press enrol. Nobody else can open it.
+
 ## Not verified
+- English 1st samples (30 Dec): an English teacher should read `docs/english1/*.md`; the lives in sets 05 to 08 and the exact dates were written from general knowledge, check them once before publishing.
 - Calculators (30 Dec): not tried on a real phone or with a screen reader, no printed receipt looked at on paper. Local land sizes are from Banglapedia; someone from a land office should look at the 14 areas once.
 - Tools, letters / application pack / results / text (30 Dec): not tried on a real phone, with a HEIC photo or a screen reader; the PDFs come from the browser's print window and were not opened. Universities whose grade rules were not found officially and so are not listed: BRAC, IUB, East West, National University, BTEB diploma ("own rule" works for them). APA / MLA: a teacher should look at ten examples once.
 

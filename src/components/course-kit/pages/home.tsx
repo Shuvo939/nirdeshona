@@ -3,17 +3,29 @@ import { CourseAd } from "@/components/course-kit/course-ad";
 import { ClipboardCheck, Code2, FlaskConical, PenLine, Trophy } from "@/components/icons";
 import { GoalCard } from "@/components/course-kit/course-tools";
 import { IctDashboard } from "@/components/course-kit/dashboard";
-import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
-import { ChapterCount, ChapterRing, ContinueCard, HomeShortcuts } from "@/components/course-kit/home-client";
+import { ContinueCard, HomeShortcuts } from "@/components/course-kit/home-client";
+import { UnitList, type UnitRow } from "@/components/course-kit/unit-order";
 import { LeftCard } from "@/components/course-kit/left";
 import { TutorButton } from "@/components/course-kit/tutor-button";
 import Link from "@/components/ui/link";
-import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 import { lessonKeyIn, totalsOf, writtenUnits, type KitContent } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
+
+/** The units as rows; one not written yet is named, so the whole course is seen, but is not a link. */
+export function unitRows(course: KitContent, lang: Locale): UnitRow[] {
+  const L = course.labels(lang);
+  const n = (x: number) => formatNumber(x, lang);
+  return course.units.map((c) => ({
+    n: c.n,
+    title: c.title,
+    href: c.lessons.length ? href(lang, `${course.kit.path}/${c.slug}`) : null,
+    keys: c.lessons.map((l) => lessonKeyIn(course.kit, c, l)),
+    sub: c.lessons.length ? `${L.lessonsN.replace("{n}", n(c.lessons.length))}, ${L.minutesN.replace("{n}", n(c.lessons.reduce((m, l) => m + l.minutes, 0)))}` : L.soon,
+  }));
+}
 
 /** A course's home: its units, the labs, the playground, challenges, practice and the student's own progress. */
 export function KitHome({ course, lang }: { course: KitContent; lang: Locale }) {
@@ -65,25 +77,7 @@ export function KitHome({ course, lang }: { course: KitContent; lang: Locale }) 
           <GoalCard T={L.tools} locale={lang} />
           <LeftCard T={L.left} locale={lang} />
         </div>
-        <section>
-          <GroupTitle note={L.minutesN.replace("{n}", formatNumber(totals.minutes, lang))}>{L.chapters}</GroupTitle>
-          <AppList cols>
-            {course.units.map((c) => {
-              // Not written yet: named, so the whole course is seen, but not a link.
-              if (!c.lessons.length) return <AppRow key={c.n} lead={<ChapterRing n={unitNo(course.kit, c.n)} keys={[]} locale={lang} />} title={c.title} sub={L.soon} />;
-              const keys = c.lessons.map((l) => lessonKeyIn(course.kit, c, l));
-              return (
-                <AppRow
-                  key={c.n}
-                  href={`${base}/${c.slug}`}
-                  lead={<ChapterRing n={unitNo(course.kit, c.n)} keys={keys} locale={lang} />}
-                  title={c.title}
-                  sub={<ChapterCount keys={keys} locale={lang} plain={`${L.lessonsN.replace("{n}", formatNumber(keys.length, lang))}, ${L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((m, l) => m + l.minutes, 0), lang))}`} label={L.app.doneOf} />}
-                />
-              );
-            })}
-          </AppList>
-        </section>
+        <UnitList rows={unitRows(course, lang)} title={L.chapters} note={L.minutesN.replace("{n}", formatNumber(totals.minutes, lang))} done={L.app.doneOf} locale={lang} />
 
         <IctDashboard L={L} locale={lang} />
 

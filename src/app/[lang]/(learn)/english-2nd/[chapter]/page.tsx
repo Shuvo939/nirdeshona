@@ -2,25 +2,25 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { KitUnit } from "@/components/course-kit/pages/unit";
-import { SetList } from "@/components/eng2/set-list";
-import { unitBySlug } from "@/lib/course-kit/content";
+import { SetList } from "@/components/course-kit/set-list";
 import { kitContent } from "@/lib/course-kit/all";
+import { unitBySlug } from "@/lib/course-kit/content";
 import { kitMeta } from "@/lib/course-kit/meta";
 import { itemOfUnit } from "@/lib/course-kit/sets";
 import { isLocale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
-// Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that isn't in the index is a 404.
+// Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that is not in the index is a 404.
 export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/english-2nd/[chapter]">): Promise<Metadata> {
   const { lang, chapter } = await params;
   const course = await kitContent("eng2");
   const c = unitBySlug(course, chapter);
-  return c ? kitMeta(course, lang, `/${c.slug}`, `${c.title} — HSC English 2nd Paper`, c.blurb) : {};
+  return c ? kitMeta(course, lang, `/${c.slug}`, `${c.title} — ${course.labels("en").name}`, c.blurb) : {};
 }
 
-export default async function ModulePage({ params }: PageProps<"/[lang]/english-2nd/[chapter]">) {
+export default async function EnglishUnit({ params }: PageProps<"/[lang]/english-2nd/[chapter]">) {
   const { lang, chapter } = await params;
   const course = await kitContent("eng2");
   const c = unitBySlug(course, chapter);

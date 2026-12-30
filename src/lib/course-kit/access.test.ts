@@ -56,6 +56,15 @@ describe("facts can't be read", () => {
     db.course = course("free");
     expect(await a.kitMay(KIT, "u", { lesson: "ch1/a" })).toBe("open");
   });
+  it("a course not published has no demo: outsiders read nothing, those who are in it everything", async () => {
+    db.course = { ...course("free"), status: "draft" };
+    db.lessons = [FREE, PRO, PREVIEW];
+    const a = await fresh();
+    expect(await a.kitMay(KIT, null, { lesson: "ch1/a" })).toBe("enrol");
+    expect(await a.kitMay(KIT, null, { lesson: "ch1/c" })).toBe("enrol");
+    expect(a.publicCourse(await a.kitCourse(KIT))!.previewLessons ?? []).toEqual([]);
+    expect(await a.kitMay(KIT, "u", { lesson: "ch1/a" })).toBe("open");
+  });
   it("a lesson without its row stays shut in a mixed or Pro course", async () => {
     for (const access of ["mixed", "pro"]) {
       db.course = course(access);

@@ -3,8 +3,9 @@ import type { KitId } from "@/lib/course-kit/kit";
 import type { Locale } from "./config";
 import { ICT_FEATURES, type FeatureId } from "./ict-features";
 
-/** What HSC English 2nd Paper has instead; null: not a part of that course. */
-const ENG2: Partial<Record<FeatureId, { bn: [title: string, text: string, how: string]; en: [title: string, text: string, how: string] } | null>> = {
+/** What a course has instead of HSC ICT's; null: not a part of that course. */
+type Own = Partial<Record<FeatureId, { bn: [title: string, text: string, how: string]; en: [title: string, text: string, how: string] } | null>>;
+const ENG2: Own = {
   board: null,
   written: null,
   lesson: {
@@ -49,6 +50,43 @@ const ENG2: Partial<Record<FeatureId, { bn: [title: string, text: string, how: s
   },
 };
 
+const ENG1: Own = {
+  ...ENG2,
+  lesson: {
+    bn: ["বইয়ের পাঠ ও প্রশ্নের পাঠ", "বইয়ের পাঠে মূল কথা, অংশ ধরে ব্যাখ্যা, শব্দ আর অনুশীলন। প্রশ্নের পাঠে নিয়ম, করে দেখানো উদাহরণ আর সাধারণ ভুল।", "নিচের “পরের পাঠ” চাপলে একটার পর একটা এগোও।"],
+    en: ["Lessons on the book and on the questions", "The book: the main idea, part by part, words and practice. The questions: the rule, a worked example and common mistakes.", "“Next” at the bottom opens one lesson after another."],
+  },
+  contents: {
+    bn: ["পাঠ্যক্রম", "বইয়ের ইউনিট আর পরীক্ষার প্রশ্ন, দুই ভাগে সব পাঠ এক তালিকায়। তোমার পরীক্ষার সাল বাছলে ইউনিট সেই বইয়ের ক্রমে সাজে।", "ওপরে বাঁয়ে তালিকার আইকনে চাপ দাও।"],
+    en: ["Contents", "Every lesson in two parts, the book's units and the exam's questions. Choose your exam year and the units follow your book's order.", "Tap the list icon at the top left."],
+  },
+  search: {
+    bn: ["খোঁজো", "পাঠ, শব্দ আর ল্যাব একসঙ্গে খোঁজো, বাংলা বা ইংরেজি যেকোনো শব্দে।", "ফোনে নিচের বারে, কম্পিউটারে ওপরের বারে।"],
+    en: ["Search", "Find lessons, words and labs together, in Bangla or English.", "In the bottom bar on phones, the top bar on computers."],
+  },
+  check: {
+    bn: ["পাঠের যাচাই", "প্রতি পাঠের শেষে MCQ, শূন্যস্থান, মেলানো আর সাজানোর প্রশ্ন, প্রতিটির কারণসহ।", "পাঠের একদম শেষে, আগের চেষ্টাগুলোর ফলও থাকে।"],
+    en: ["Lesson checks", "MCQs, blanks, matching and ordering after every lesson, each with its reason.", "At the end of a lesson, with the results of your earlier tries."],
+  },
+  labs: {
+    bn: ["ল্যাব", "এলোমেলো বাক্য টেনে সাজাও, তীর দেখে বোঝো কোন শব্দ কোন বাক্যকে টানে।", "নিচের বারে “ল্যাব”, অথবা পাঠের ভেতরের বোতাম।"],
+    en: ["Labs", "Drag mixed-up sentences into order and see by arrows which word pulls which.", "“Labs” in the bottom bar, or the buttons inside lessons."],
+  },
+  code: {
+    bn: ["লেখার স্টুডিও", "Summary, paragraph, গল্প, চিঠি, graph আর theme ধাপে ধাপে লেখো।", "নিচের বারে “স্টুডিও”।"],
+    en: ["Writing studio", "Summaries, paragraphs, stories, letters, graphs and themes, step by step.", "“Studio” in the bottom bar."],
+  },
+  tutor: {
+    bn: ["দিশা", "দিশা, নির্দেশনার AI শিক্ষক। শব্দ, বাক্য বা পুরো অনুচ্ছেদ, যেখানে আটকে যাও, জিজ্ঞেস করো।", "পাঠের নিচের বারে “দিশা”।"],
+    en: ["Disha", "Disha, Nirdeshona's AI teacher. Ask about a word, a sentence or a whole paragraph.", "“Disha” in a lesson's bottom bar."],
+  },
+  study: {
+    bn: ["রিভিশন", "পুরো কোর্সের শব্দ, গঠন, ফ্ল্যাশকার্ড আর মূল কথা, পরীক্ষার আগের রাতের জন্য।", "আরও → রিভিশন।"],
+    en: ["Revision", "Every word, structure, flashcard and main idea of the course, for the night before the exam.", "More → Revision."],
+  },
+};
+const OWN = { eng2: ENG2, eng1: ENG1 } satisfies Record<Exclude<KitId, "ict">, Own>;
+
 /** The features of a course and the tour's words. */
 export function featuresOf(kit: KitId, locale: Locale) {
   const F = ICT_FEATURES[locale];
@@ -56,7 +94,7 @@ export function featuresOf(kit: KitId, locale: Locale) {
   return {
     ...F,
     items: F.items.flatMap((f) => {
-      const o = ENG2[f.id];
+      const o = (OWN[kit] as Own)[f.id];
       if (o === null) return [];
       // The screen pictures are the ICT course's.
       return [{ ...f, shot: false, ...(o && { title: o[locale][0], text: o[locale][1], how: o[locale][2] }) }];

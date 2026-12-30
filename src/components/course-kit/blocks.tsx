@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, ClipboardCheck, Info, Lightbulb, ListChecks, PencilLine, Sigma, Zap } from "@/components/icons";
+import { AlertTriangle, ArrowRight, BookOpen, BookOpenCheck, Brain, ChevronDown, ClipboardCheck, Info, Lightbulb, ListChecks, PencilLine, Sigma, Zap } from "@/components/icons";
 
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 import type { Question } from "@/lib/ict/questions";
 
+import { WordCards } from "./word-cards";
 import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
 import { Figure } from "@/components/ict/figures";
 import { Picture } from "@/components/ict/pictures";
@@ -390,11 +391,25 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 </ul>
               </section>
             );
+          case "words":
+            return <WordCards title={b.title} items={b.items} locale={locale} />;
+          case "passage":
+            return (
+              <section className="not-prose rounded-3xl border border-border p-4 sm:p-5">
+                <h3 className="flex items-start gap-2 font-bold" lang="en">
+                  <BookOpen className="mt-0.5 size-5 shrink-0" /> {b.title}
+                </h3>
+                <div lang="en" className="mt-3 flex flex-col gap-3 text-[16px] leading-[1.75]">
+                  {b.paras.map((p, k) => <p key={k}>{p}</p>)}
+                </div>
+                {b.note && <p className="mt-3 text-[13px] text-muted-foreground">{b.note}</p>}
+              </section>
+            );
           case "written":
             return (
               <section className="not-prose">
                 <h3 className="mb-2 flex items-center gap-2 px-1 font-bold">
-                  <PencilLine className="size-5" /> {Q.writtenTitle}
+                  <PencilLine className="size-5" /> {b.title ?? Q.writtenTitle}
                 </h3>
                 <div className="divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
                   {b.items.map((x, k) => (
@@ -402,7 +417,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                       <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold leading-relaxed"><M>{x.q}</M></span>
-                          <span className="text-[13px] text-muted-foreground">{Q.writtenKinds[x.m - 1]}</span>
+                          <span className="text-[13px] text-muted-foreground">{x.tag ?? Q.writtenKinds[(x.m ?? 1) - 1]}</span>
                         </span>
                         <ChevronDown className="mt-1.5 size-4 shrink-0 text-muted-foreground transition group-open:rotate-180" />
                       </summary>

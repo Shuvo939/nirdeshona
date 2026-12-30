@@ -47,7 +47,7 @@ export async function enrollCourse(courseId: string): Promise<{ ok?: boolean; er
   const user = await me();
   if (!user) return { error: "unauthorized" };
   if (!Id.safeParse(courseId).success) return { error: "invalid" };
-  if (!(await enroll(user.id, courseId))) return { error: "not_found" };
+  if (!(await enroll(user.id, courseId, roleAtLeast(user.role, "editor")))) return { error: "not_found" };
   revalidatePath("/[lang]/courses/[slug]", "page");
   return { ok: true };
 }

@@ -6,7 +6,7 @@
  */
 
 /** The players' homes. Tested against lib/course-kit/kit.ts. */
-export const KIT_PATHS = ["/ict", "/english-2nd"];
+export const KIT_PATHS = ["/ict", "/english-2nd", "/english-1st"];
 
 export const isKitPage = (pathname) => {
   const p = pathname.replace(/^\/(?:bn|en)(?=\/)/, "");

@@ -7,6 +7,7 @@ import { eng2Labels } from "@/lib/i18n/eng2";
 import type { IctLabels } from "@/lib/i18n/ict";
 
 import { markOf } from "./marking";
+import { MODULE_MARKS } from "./marks";
 import type { SetSource } from "./set-text";
 
 const labels: Partial<Record<Locale, IctLabels>> = {};
@@ -22,6 +23,13 @@ export const ENG2: KitDef = {
   homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab"],
   labCount: 11,
   challenges: 0,
+  marks: MODULE_MARKS,
+  papers: [
+    { id: "grammar", bn: "ব্যাকরণ", en: "Grammar", from: 1, to: 12 },
+    { id: "writing", bn: "লেখা", en: "Writing", from: 13, to: 16 },
+    { id: "model", bn: "মডেল", en: "Model", soon: { bn: "১০০ নম্বরের পূর্ণ মডেল টেস্ট তৈরি হচ্ছে।", en: "Full model tests of 100 marks are being made." } },
+    { id: "board", bn: "বোর্ড", en: "Board", soon: { bn: "আসল প্রশ্নপত্র মিলিয়ে বোর্ড প্রশ্ন যোগ করা হবে।", en: "Board questions will be added once checked against the real papers." } },
+  ],
   views: async () => (await import("@/components/eng2/views")).ENG2_VIEWS,
 };
 

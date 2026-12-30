@@ -14,6 +14,7 @@ export const PAGE_DOORS: Record<string, Door> = {
   "[chapter]": "gate", // written questions with their answers
   "[chapter]/[lesson]": "gate",
   "[chapter]/test": "gate", // questions from the unit's lessons
+  book: "all", // names of the book's units
   challenges: "all", // names and one line each
   "challenges/[key]": "gate",
   code: "gate",

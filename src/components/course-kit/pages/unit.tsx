@@ -9,6 +9,7 @@ import { Segments } from "@/components/course-kit/segments";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
+import { UnitName } from "@/components/course-kit/unit-order";
 import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
@@ -133,7 +134,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                 {i === 0 ? <ArrowLeft className="size-5 shrink-0 text-muted-foreground" /> : <ArrowRight className="size-5 shrink-0 text-muted-foreground" />}
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-muted-foreground">
-                    {L.chapter} {formatNumber(unitNo(course.kit, x.n), lang)}
+                    <UnitName n={x.n} word={L.chapter} locale={lang} />
                   </span>
                   <span className="block truncate text-[15px] font-semibold">{x.title}</span>
                 </span>

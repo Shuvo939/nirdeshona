@@ -43,7 +43,9 @@ function courseFrom(k: KitContent, f: Facts | null): KitCourse | null {
   const rows = new Map(Object.entries(lessons).map(([key, l]) => [keyOf.get(key) ?? key, l]));
   // No demo lesson chosen: the first ones of the course, in its own order.
   const order = allLessons(k).flatMap(({ key }) => (rows.has(key) ? [key] : []));
-  for (const i of demoLessons(c.access, order.map((key) => rows.get(key)!))) rows.set(order[i], { ...rows.get(order[i])!, preview: true });
+  // A course not published yet (or taken back) has no demo lessons: only those who are in it read it, and only staff can get in (enroll).
+  if (c.status !== "published") for (const [key, l] of rows) rows.set(key, { ...l, preview: false });
+  else for (const i of demoLessons(c.access, order.map((key) => rows.get(key)!))) rows.set(order[i], { ...rows.get(order[i])!, preview: true });
   return { ...c, lessons: rows };
 }
 

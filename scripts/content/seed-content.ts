@@ -24,7 +24,7 @@ import { seedQuoteAuthors } from "./quote-authors";
 import { noQuotesYet, reviewFirstQuotes, seedQuoteBatches } from "./quotes-checked";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { addArticles, seedBlogBatch } from "./blog/seed-blog";
-import { syncEnglishCourse, syncIctCourse } from "./kit-courses";
+import { syncEnglishCourse, syncEnglishFirstCourse, syncIctCourse } from "./kit-courses";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -275,6 +275,7 @@ export async function contentParts(db: DB): Promise<Part[]> {
     { name: "courses", from: c("courses.ts"), alone: [self], run: () => courses(db, id) },
     { name: "hsc-ict", from: ["src/lib/ict/course-rows.ts"], alone: c("kit-courses.ts"), run: () => syncIctCourse(db, id) },
     { name: "hsc-english-2nd", from: ["src/lib/eng2/course-rows.ts"], alone: c("kit-courses.ts"), run: () => syncEnglishCourse(db, id) },
+    { name: "hsc-english-1st", from: ["src/lib/eng1/course-rows.ts"], alone: c("kit-courses.ts"), run: () => syncEnglishFirstCourse(db, id) },
   ];
 }
 

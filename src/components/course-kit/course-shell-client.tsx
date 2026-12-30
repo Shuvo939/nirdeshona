@@ -3,7 +3,7 @@
 import { BookmarkCheck, BookOpen, Check, ChevronDown, ListChecks, Lock, PlayCircle, Search } from "@/components/icons";
 import { HomeIcon, QaIcon } from "@/components/course-kit/course-icons";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { List as ContentsIcon } from "@/components/icons";
 import { useAccount } from "@/components/account/account-provider";
@@ -23,11 +23,11 @@ import { Overlay } from "@/components/ui/sheet";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Outline } from "@/lib/course-kit/content";
-import { unitNo } from "@/lib/course-kit/numbers";
 import { insideKit, KIT_ROOTS } from "@/lib/course-kit/kit";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
 import { useKit } from "./kit-context";
+import { useUnits } from "./unit-order";
 
 export type { Outline };
 type NavItem = { href: string; label: string; exact?: boolean };
@@ -73,6 +73,7 @@ type ContentsProps = { outline: Outline; locale: Locale; labels: IctLabels["shel
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. In the drawer, and (`side`) in the sidebar of computers. */
 function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, side, onPick = () => {} }: ContentsProps & { side?: boolean; onPick?: () => void }) {
   const kit = useKit();
+  const units = useUnits();
   const [q, setQ] = useState("");
   const path = usePathname();
   const { me, lessonLocked } = useCourseMe();
@@ -86,8 +87,10 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
   // Long lists: only the chapter being read starts open (the first one elsewhere); the others are one tap away.
   const [picked, setPicked] = useState<Record<number, boolean>>({});
   const query = q.trim().toLowerCase();
-  const soon = outline.filter((c) => c.soon);
-  const chapters = outline
+  // Part by part, in the order of the learner's book.
+  const groups = units.groups(outline);
+  const chapters = groups
+    .flatMap((g) => g.units)
     .filter((c) => !c.soon)
     .map((c) => ({ ...c, lessons: query ? c.lessons.filter((l) => l.title.toLowerCase().includes(query)) : c.lessons }))
     .filter((c) => !query || c.lessons.length > 0);
@@ -116,7 +119,10 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
         {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
         <ScrollToCurrent watch={side ? path : undefined} />
         {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}
-        {chapters.map((c) => {
+        {groups.map((g) => (
+          <Fragment key={g.part?.id ?? "all"}>
+        {g.part && chapters.some((c) => g.units.some((x) => x.n === c.n)) && <h3 className="border-b border-border bg-muted/40 px-4 py-2 text-xs font-bold text-muted-foreground">{g.part[locale].title}</h3>}
+        {chapters.filter((c) => g.units.some((x) => x.n === c.n)).map((c) => {
           const isShut = !query && !(picked[c.n] ?? c.n === (here ?? chapters[0].n));
           const cDone = c.lessons.filter((l) => done.has(l.key)).length;
           return (
@@ -127,7 +133,7 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
                 className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50"
                 aria-expanded={!isShut}
               >
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(unitNo(kit, c.n), locale)}</span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(units.no(c.n), locale)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold leading-5">{c.title}</span>
                   <span className="block text-xs leading-4 tabular-nums text-muted-foreground">
@@ -170,7 +176,7 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
                       href={`${base}/${c.slug}/${CHECK_SLUG}`}
                       icon={done.has(checkKey(c.n, kit.unit)) ? <Check className="size-3" /> : <ListChecks className="size-3" />}
                       done={done.has(checkKey(c.n, kit.unit))}
-                      label={C.check.replace("{n}", formatNumber(unitNo(kit, c.n), locale))}
+                      label={C.check.replace("{n}", formatNumber(units.no(c.n), locale))}
                       on={path === `${base}/${c.slug}/${CHECK_SLUG}`}
                       onOpen={onPick}
                     />
@@ -181,14 +187,16 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
           );
         })}
         {/* Not written yet: named, so the whole course is seen, with nothing to open. */}
-        {!query && soon.map((c) => (
+        {!query && g.units.filter((c) => c.soon).map((c) => (
           <p key={c.n} className="flex items-center gap-3 border-b border-border px-4 py-3 text-muted-foreground last:border-0">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-sm font-bold">{formatNumber(unitNo(kit, c.n), locale)}</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-sm font-bold">{formatNumber(units.no(c.n), locale)}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold leading-5">{c.title}</span>
               <span className="block text-xs leading-4">{C.soon}</span>
             </span>
           </p>
+        ))}
+          </Fragment>
         ))}
       </div>
     </div>

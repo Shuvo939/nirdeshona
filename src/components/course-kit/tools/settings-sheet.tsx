@@ -13,10 +13,13 @@ import { formatNumber } from "@/lib/i18n/config";
 import { DEFAULTS, type IctSettings } from "@/lib/ict/prefs";
 import { cn } from "@/lib/utils";
 
+import { useKit } from "../kit-context";
+import { BatchPick } from "../unit-order";
 import type { ToolProps } from "./shared";
 
 /** Everything a learner can set for the course, saved as it is changed (the account keeps it for every device). */
 export default function SettingsSheet({ locale, T, close, onClose, theme: TH, sizes }: ToolProps & { theme: ThemeLabels; sizes: ReadingSizeLabels }) {
+  const kit = useKit();
   const { settings: s, set } = useCoursePrefs();
   const { choice, set: setTheme } = useTheme();
   const [scale, setScale] = useState(storedReadScale);
@@ -44,6 +47,11 @@ export default function SettingsSheet({ locale, T, close, onClose, theme: TH, si
             <Row title={S.examDate} text={S.examDateText}>
               <input type="date" value={s.examDate ?? ""} onChange={(e) => set({ examDate: /^20\d\d-\d\d-\d\d$/.test(e.target.value) ? e.target.value : null })} aria-label={S.examDate} className="h-11 rounded-xl border border-border bg-background px-3 text-sm font-semibold" />
             </Row>
+            {kit.batches && (
+              <Row title={locale === "bn" ? "পরীক্ষার সাল" : "Exam year"} text={locale === "bn" ? "বইয়ের ইউনিট সেই সালের ক্রমে" : "The book's units in that year's order"}>
+                <BatchPick locale={locale} bare />
+              </Row>
+            )}
             <Row title={S.daily} text={S.dailyText}>
               <span className="flex items-center gap-1 rounded-full bg-muted p-1">
                 <button type="button" disabled={s.daily <= 1} onClick={() => set({ daily: s.daily - 1 })} aria-label={S.less} className="grid size-9 place-items-center rounded-full bg-card disabled:opacity-40"><Minus className="size-4" /></button>

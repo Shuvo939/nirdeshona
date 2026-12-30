@@ -177,9 +177,10 @@ export async function completedLessonIds(userId: string, courseId: string): Prom
   return new Set(rows.map((r) => r.id));
 }
 
-export async function enroll(userId: string, courseId: string) {
+/** `staff`: may also enter a course that is not published, to look at it. */
+export async function enroll(userId: string, courseId: string, staff = false) {
   const [c] = await db.select({ status: courses.status }).from(courses).where(eq(courses.id, courseId));
-  if (!c || c.status !== "published") return false;
+  if (!c || (c.status !== "published" && !staff)) return false;
   await db.insert(enrollments).values({ userId, courseId }).onConflictDoNothing();
   return true;
 }

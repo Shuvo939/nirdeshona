@@ -13,13 +13,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/english-2n
   const { lang } = await params;
   const course = await kitContent("eng2");
   const L = course.labels(isLocale(lang) ? lang : "bn");
-  return kitMeta(course, lang, "/studio", `${L.playground} — HSC English 2nd Paper`, L.playgroundText);
+  return kitMeta(course, lang, "/studio", `${L.playground} — ${L.name}`, L.playgroundText);
 }
 
 export default async function EnglishStudio({ params }: PageProps<"/[lang]/english-2nd/studio">) {
   const { lang } = await params;
-  const course = await kitContent("eng2");
   if (!isLocale(lang)) notFound();
+  const course = await kitContent("eng2");
   const L = course.labels(lang);
   return <KitSoon course={course} lang={lang} title={L.playground} text={L.playgroundText} />;
 }

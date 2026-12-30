@@ -9,7 +9,7 @@ on:
       course:
         description: Which course
         type: choice
-        options: [eng2]
+        options: [eng2, eng1]
 
 concurrency:
   group: deploy-production
