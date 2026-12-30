@@ -27,6 +27,16 @@ export const loadPdfJs = async () => {
 };
 /** Bijoy (SutonnyMJ) to Unicode and back (MIT). */
 export const loadBijoy = () => import("@kovapdf/bijoy-unicode");
+/** Makes the dots of a QR code (MIT). */
+export const loadQr = async () => {
+  const m = await import("qrcode");
+  return ("default" in m && m.default ? m.default : m) as typeof import("qrcode");
+};
+/** Reads a QR code from a picture (jsQR, Apache 2.0). */
+export const loadQrReader = async () => {
+  const m = (await import("jsqr")).default as unknown as { default?: unknown };
+  return (typeof m === "function" ? m : m.default) as typeof import("jsqr").default;
+};
 /** Tesseract, reading print from photos; its worker, core and language files are in /vendor/ocr (lib/browser/ocr.ts). */
 export const loadOcr = async () => {
   const m = await import("tesseract.js");

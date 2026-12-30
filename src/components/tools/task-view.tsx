@@ -34,7 +34,7 @@ export function TaskView({ locale, task }: { locale: Locale; task: Task }) {
         <ToolActions id={task.id} title={title} labels={T.ui} offline={d.ui.offline} />
       </header>
       {own.length > 1 && <TaskChips label={T.studios[task.studio].name} items={own.map((t) => ({ id: t.id, name: T.tasks[t.id].name, href: href(locale, taskPath(t.id)), on: t.id === task.id }))} />}
-      <div data-task={task.id}>{renderTool(task.tool, locale, d.tools, task.start)}</div>
+      <div data-task={task.id}>{renderTool(task.tool, locale, task.start)}</div>
       {/* Computers: the studio's own tasks at the left, unless the tool has a panel of its own there */}
       <nav data-desk="left" data-desk-spare aria-label={T.studios[task.studio].name} className="max-lg:hidden">
         <p className="flex shrink-0 items-center gap-2.5 border-b border-border p-3 font-bold">

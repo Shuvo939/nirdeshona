@@ -56,6 +56,8 @@ export const TASK_IDS = [
   "daily/timer",
   "daily/typing",
   "daily/qr-code",
+  "daily/qr-many",
+  "daily/qr-scan",
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
 
@@ -103,8 +105,10 @@ const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
   "calc/land": { tool: "land-converter", words: "জমি শতাংশ শতক কাঠা বিঘা একর গণ্ডা কানি মাপ শরিক অংশ বণ্টন land katha bigha acre decimal shotok jomi unit" },
   "daily/bangla-date": { tool: "bangla-date", words: "বাংলা তারিখ সাল বঙ্গাব্দ ক্যালেন্ডার পঞ্জিকা আজ হিজরি আরবি রমজান ঈদ সরকারি ছুটি তালিকা calendar bangla date bengali year tarikh ponjika hijri arabic holiday chuti" },
   "daily/timer": { tool: "stopwatch-timer", words: "স্টপওয়াচ স্টপ ওয়াচ stop watch টাইমার ঘড়ি সময় কাউন্টডাউন পোমোডোরো ফোকাস পড়ার সময় pomodoro focus stopwatch timer clock countdown ghori" },
-  "daily/typing": { tool: "typing-practice", words: "টাইপিং গতি অভ্র বিজয় কম্পিউটার অপারেটর typing speed test wpm avro bijoy practice taiping" },
-  "daily/qr-code": { tool: "qr-code-generator", words: "কিউআর কোড ওয়াইফাই লিংক qr code wifi link generator" },
+  "daily/typing": { tool: "typing-practice", words: "টাইপিং গতি অভ্র বিজয় কম্পিউটার অপারেটর typing speed test wpm avro bijoy job typing exam office assistant steno chakri অফিস সহকারী ডাটা এন্ট্রি টাইপিং পরীক্ষা দুর্বল অক্ষর practice taiping" },
+  "daily/qr-code": { tool: "qr-code-generator", words: "কিউআর কোড ওয়াইফাই লিংক লোগো ভিজিটিং কার্ড যোগাযোগ whatsapp qr code wifi link generator logo vcard contact" },
+  "daily/qr-many": { tool: "qr-code-generator", start: "many", words: "একসাথে অনেক কিউআর কোড তালিকা এক্সেল প্রিন্ট স্টিকার bulk qr code many csv excel list sheet onek" },
+  "daily/qr-scan": { tool: "qr-code-generator", start: "scan", words: "কিউআর স্ক্যান স্ক্যানার পড়া ক্যামেরা ছবি থেকে কোড qr code scanner scan reader read camera photo" },
 };
 
 export const TASKS: Task[] = TASK_IDS.map((id) => {
