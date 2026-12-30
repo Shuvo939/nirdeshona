@@ -39,7 +39,7 @@ export function KitTests({ course, lang }: { course: KitContent; lang: Locale })
           return item ? (
             <section key={u.n}>
               <GroupTitle note={marks(u.n)}>{bn ? u.title : u.en}</GroupTitle>
-              <SetList rows={item.rows} base={base} locale={lang} each={item.each} />
+              <SetList rows={item.rows} base={base} locale={lang} item={item} />
             </section>
           ) : null;
         })}
