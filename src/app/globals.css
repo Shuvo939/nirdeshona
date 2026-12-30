@@ -1220,8 +1220,10 @@ body { --page: var(--canvas); background: var(--page); }
   [data-side-shell] [data-page-hero]:not(.dash-main *) h1 { font-size: 1.625rem; }
 
 
-  [data-course-col] { padding: 1.5rem 1.5rem 0; }
-  [data-course-col] > div { padding-inline: 0; padding-top: 0; }
+  :is([data-course-col], [data-area-col]) { padding: 1.5rem 1.5rem 0; }
+  :is([data-course-col], [data-area-col]) > div { padding-inline: 0; padding-top: 0; }
+  [data-area-col] { margin-inline: auto; width: 100%; max-width: 68rem; }
+  [data-area-col] > :is(div, section, article) { max-width: none; }
   [data-course-col] > .matte { margin-bottom: 1.5rem; border: 0; border-radius: 1.25rem; }
   [data-course-col] > .matte > div { padding: 1.75rem; }
 
