@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { AlertTriangle, ArrowRight, BookOpen, BookOpenCheck, Brain, ChevronDown, ClipboardCheck, Info, Lightbulb, ListChecks, PencilLine, Sigma, Zap } from "@/components/icons";
 
 import type { IctLabels } from "@/lib/i18n/ict";
-import type { Locale } from "@/lib/i18n/config";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Block } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";
 
@@ -152,7 +152,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     <li key={k}>
                       <details className="group rounded-2xl bg-muted/50" open={k === 0}>
                         <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                          <span className="grid size-6 place-items-center rounded-full bg-foreground text-xs text-background">{k + 1}</span>
+                          <span className="grid size-6 place-items-center rounded-full bg-foreground text-xs text-background">{formatNumber(k + 1, locale)}</span>
                           <span className="flex-1"><M>{s.title}</M></span>
                           <ChevronDown className="size-4 transition group-open:rotate-180" />
                         </summary>
@@ -228,7 +228,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 <ol className="relative ml-1 flex flex-col gap-3 border-l-2 border-dashed border-border pl-5 md:hidden">
                   {b.steps.map((st, k) => (
                     <li key={k} className="relative">
-                      <span className="absolute -left-[2.05rem] top-0 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background ring-4 ring-card">{k + 1}</span>
+                      <span className="absolute -left-[2.05rem] top-0 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background ring-4 ring-card">{formatNumber(k + 1, locale)}</span>
                       <p className="text-[15px] font-bold leading-snug"><M>{st.title}</M></p>
                       {st.md && <p className="text-sm leading-snug text-muted-foreground"><M>{st.md}</M></p>}
                       {b.why?.[k] && <p className="mt-0.5 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
@@ -240,7 +240,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   {b.steps.map((st, k) => (
                     <li key={k} className="flex flex-1 items-center gap-2">
                       <div className={cn("h-full w-full flex-1 rounded-2xl border border-border bg-background p-3", !b.why && "text-center")}>
-                        <span className={cn("mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background", !b.why && "mx-auto")}>{k + 1}</span>
+                        <span className={cn("mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background", !b.why && "mx-auto")}>{formatNumber(k + 1, locale)}</span>
                         <p className="text-sm font-bold leading-snug"><M>{st.title}</M></p>
                         {st.md && <p className="mt-1 text-xs leading-relaxed text-muted-foreground"><M>{st.md}</M></p>}
                         {b.why?.[k] && <p className="mt-1 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
@@ -284,7 +284,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     <ol className="mt-1.5 flex flex-col gap-1.5">
                       {b.steps.map((st, k) => (
                         <li key={k} className="flex gap-2.5">
-                          <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-bold">{k + 1}</span>
+                          <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-bold">{formatNumber(k + 1, locale)}</span>
                           <span className="min-w-0 break-words text-[15px] leading-relaxed"><M>{st}</M></span>
                         </li>
                       ))}

@@ -200,4 +200,5 @@ export const WRITE_LESSONS: Record<string, Partial<Record<CheckId, string>>> = {
   letter: { date: "the-frame", to: "the-frame", greeting: "the-frame", closing: "the-frame", name: "the-frame", order: "the-frame", subject: "subject-and-opening", body: "three-paragraphs", length: "three-paragraphs", repeat: "polite-words", long: "polite-words", starts: "polite-words", slips: "last-check" },
   report: { headline: "headline-and-byline", byline: "headline-and-byline", facts: "the-lead", voice: "facts-not-opinion", past: "past-and-passive", body: "whole-report", length: "whole-report", repeat: "whole-report", long: "past-and-passive", starts: "whole-report", slips: "past-and-passive" },
   paragraph: { one: "one-idea", topic: "topic-sentence", links: "whole-paragraph", end: "one-idea", length: "whole-paragraph", repeat: "whole-paragraph", long: "whole-paragraph", starts: "whole-paragraph", slips: "whole-paragraph" },
+  composition: { title: "whole-composition", paras: "choose-and-plan", links: "the-body", end: "the-ending", length: "choose-and-plan", repeat: "richer-sentences", long: "richer-sentences", starts: "richer-sentences", slips: "whole-composition" },
 };

@@ -19,6 +19,7 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - English 1st, to see the draft: log in as admin, open `/bn/courses/hsc-english-1st`, press enrol. Nobody else can open it.
 
 ## Not verified
+- English 2nd (30 Dec): all 18 modules are written (145 lessons, 300 sets, 32 writing topics with three model answers each). An English teacher should read `docs/english2/*.md`, above all the 96 model answers and the splits of marks we could not find officially.
 - English 1st samples (30 Dec): an English teacher should read `docs/english1/*.md`; the lives in sets 05 to 08 and the exact dates were written from general knowledge, check them once before publishing.
 - Calculators (30 Dec): not tried on a real phone or with a screen reader, no printed receipt looked at on paper. Local land sizes are from Banglapedia; someone from a land office should look at the 14 areas once.
 - Tools, letters / application pack / results / text (30 Dec): not tried on a real phone, with a HEIC photo or a screen reader; the PDFs come from the browser's print window and were not opened. Universities whose grade rules were not found officially and so are not listed: BRAC, IUB, East West, National University, BTEB diploma ("own rule" works for them). APA / MLA: a teacher should look at ten examples once.
