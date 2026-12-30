@@ -40,6 +40,7 @@ import { DishaAttach } from "./disha-photo";
 import { DishaStart } from "./disha-start";
 import { FoundCards, MyTurn } from "./disha-turn";
 import type { DishaAsk } from "./open-sathi";
+import { insideKit, KIT_LIST } from "@/lib/course-kit/kit";
 import { useChat } from "@/components/messages/chat-dock";
 import { useStarters } from "./use-starters";
 
@@ -693,7 +694,7 @@ export function DishaChat({
                       </Link>
                     )}
                     {(m.error === "pro" || m.error === "quota") && (
-                      <Link href={m.error === "pro" ? `/${locale}/courses/hsc-ict` : `/${locale}/pricing?back=${encodeURIComponent(window.location.pathname)}#packs`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      <Link href={m.error === "pro" ? `/${locale}/courses/${(KIT_LIST.find((k) => insideKit(k, window.location.pathname)) ?? KIT_LIST[0]).slug}` : `/${locale}/pricing?back=${encodeURIComponent(window.location.pathname)}#packs`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                         <Sparkles className="size-4" /> {L.plans}
                       </Link>
                     )}

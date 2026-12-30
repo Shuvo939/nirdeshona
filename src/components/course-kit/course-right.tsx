@@ -46,8 +46,9 @@ export function CourseColumns({ course, locale, side, home, outline, step, child
     </div>
   );
   return (
-    <SideRight right={right} label={P.tools} footer={<CourseDeskBar course={course} locale={locale} step={step} />}>
-      {children}
+    <SideRight solid right={right} label={P.tools} footer={<CourseDeskBar course={course} locale={locale} step={step} />}>
+      {/* The gaps on computers are the column's, the same on every page (globals.css). */}
+      <div data-course-col className="min-w-0">{children}</div>
     </SideRight>
   );
 }

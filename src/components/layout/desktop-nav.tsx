@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
+import { activeHref } from "./active-link";
+
 /** A menu link with a glyph from GLYPHS. */
 export type LinkItem = { href: string; label: string; desc: string | null; glyph: Glyph };
 /** One column of the "More" menu. */
@@ -105,12 +107,16 @@ type Menu = "learn" | "community" | "tools" | "more";
 
 const pill = "flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 xl:px-3 text-[0.93rem] font-medium text-foreground/75 transition hover:bg-muted hover:text-foreground";
 
-function Trigger({ menu, label, open, toggle, tour }: { menu: Menu; label: string; open: Menu | null; toggle: (m: Menu) => void; tour?: string }) {
+/** `here`: the open page is one of this menu's, marked with a line under the name like the community's tabs. */
+function Trigger({ menu, label, open, here, toggle, tour }: { menu: Menu; label: string; open: Menu | null; here: boolean; toggle: (m: Menu) => void; tour?: string }) {
   return (
-    <button type="button" data-tour={tour ?? menu} aria-expanded={open === menu} aria-controls={`nav-${menu}`} onClick={() => toggle(menu)} className={cn(pill, open === menu && "bg-muted text-foreground")}>
+    <span className="relative flex h-(--header-h) items-center">
+    <button type="button" data-tour={tour ?? menu} aria-expanded={open === menu} aria-controls={`nav-${menu}`} onClick={() => toggle(menu)} data-here={here || undefined} className={cn(pill, open === menu && "bg-muted text-foreground", here && "font-semibold text-foreground")}>
       {label}
       <ChevronDown className={cn("size-3.5 opacity-60 transition", open === menu && "rotate-180")} />
     </button>
+      {here && <span aria-hidden className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-foreground" />}
+    </span>
   );
 }
 
@@ -175,12 +181,15 @@ export function DesktopNav({
     timer.current = setTimeout(() => setOpen(null), 200);
   };
   const toggle = (v: Menu) => setOpen((o) => (o === v ? null : v));
-  const glyphCard = (i: LinkItem) => ({ ...i, icon: <GlyphIcon name={i.glyph} />, tint: GLYPH_TINT[i.glyph] });
+  const all: [Menu, LinkItem[]][] = [["learn", learn], ["community", feed], ["tools", [...tools, { href: toolsHref, label: labels.allTools, desc: null, glyph: "calc" }]], ["more", more.flatMap((g) => g.links)]];
+  const at = activeHref(all.flatMap(([, l]) => l), pathname);
+  const here = all.find(([, l]) => l.some((i) => i.href === at))?.[0];
+  const glyphCard = (i: LinkItem) => ({ ...i, on: i.href === at, icon: <GlyphIcon name={i.glyph} />, tint: GLYPH_TINT[i.glyph] });
 
   return (
     <nav ref={root} aria-label="main" className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
       <div data-menu="learn" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-        <Trigger menu="learn" label={labels.learn} open={open} toggle={toggle} />
+        <Trigger menu="learn" label={labels.learn} open={open} here={here === "learn"} toggle={toggle} />
         {open === "learn" && (
           <Panel id="nav-learn">
             <div className="mx-auto grid max-w-7xl gap-8 px-6 py-7 lg:grid-cols-[1fr_19rem]">
@@ -221,7 +230,7 @@ export function DesktopNav({
 
       {feed.length > 0 && (
         <div data-menu="community" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-          <Trigger menu="community" tour="feed" label={labels.community} open={open} toggle={toggle} />
+          <Trigger menu="community" tour="feed" label={labels.community} open={open} here={here === "community"} toggle={toggle} />
           {open === "community" && (
             <Panel id="nav-community">
               <ul className="mx-auto grid max-w-5xl gap-1 px-6 py-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -238,7 +247,7 @@ export function DesktopNav({
       )}
 
       <div data-menu="tools" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-        <Trigger menu="tools" label={labels.tools} open={open} toggle={toggle} />
+        <Trigger menu="tools" label={labels.tools} open={open} here={here === "tools"} toggle={toggle} />
         {open === "tools" && (
           <Panel id="nav-tools">
             <ul className="mx-auto grid max-w-7xl gap-1 px-6 py-6 lg:grid-cols-4">
@@ -254,7 +263,7 @@ export function DesktopNav({
       </div>
 
       <div data-menu="more" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-        <Trigger menu="more" label={labels.more} open={open} toggle={toggle} />
+        <Trigger menu="more" label={labels.more} open={open} here={here === "more"} toggle={toggle} />
         {open === "more" && (
           <Panel id="nav-more">
             <div className="mx-auto grid max-w-7xl gap-x-8 px-6 py-6 lg:grid-cols-3">
@@ -289,9 +298,9 @@ function GlyphIcon({ name }: { name: Glyph }) {
 }
 
 /** One menu row: tinted icon tile, label and a short description. */
-function RowLink({ href, label, desc, icon, tint }: { href: string; label: string; desc: string | null; icon: React.ReactNode; tint: string }) {
+function RowLink({ href, label, desc, icon, tint, on }: { on: boolean; href: string; label: string; desc: string | null; icon: React.ReactNode; tint: string }) {
   return (
-    <Link href={href} className={"group/r flex items-start gap-3 rounded-2xl p-2.5 transition hover:bg-muted"}>
+    <Link href={href} aria-current={on ? "page" : undefined} className={cn("group/r flex items-start gap-3 rounded-2xl p-2.5 transition hover:bg-muted", on && "bg-muted")}>
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tint)}>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-semibold text-brand-deep group-hover/r:text-primary">

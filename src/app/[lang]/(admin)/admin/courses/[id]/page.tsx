@@ -1,4 +1,4 @@
-import { ExternalLink, Star } from "@/components/icons";
+import { ChartNoAxesColumn, ExternalLink, Star } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -17,6 +17,9 @@ import { courseNewsFresh } from "@/lib/courses/news";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "Edit course" };
+
+/** Built-in courses with a page of figures of their own. */
+const USAGE: Record<string, string> = { ict: "/ict" };
 
 export default async function EditCourse({ params }: PageProps<"/[lang]/admin/courses/[id]">) {
   const { lang, id } = await params;
@@ -38,6 +41,11 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
         action={
           <span className="flex items-center gap-2">
             <Badge value={course.status} />
+            {course.builtin && USAGE[course.builtin] && (
+              <Link href={`/${lang}/admin${USAGE[course.builtin]}`} className={btnGhost}>
+                <ChartNoAxesColumn className="size-4" /> Usage
+              </Link>
+            )}
             <Link href={`/${course.locale}/courses/${course.slug}`} className={btnGhost} target="_blank">
               <ExternalLink className="size-4" /> View
             </Link>

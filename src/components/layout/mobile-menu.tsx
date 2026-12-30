@@ -18,6 +18,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { lockScroll } from "@/lib/browser/scroll-lock";
 import { cn } from "@/lib/utils";
 
+import { activeHref } from "./active-link";
 import { GLYPH_TINT, GLYPHS, type LevelLink, type LinkItem, type MoreGroup } from "./desktop-nav";
 import { LangPills } from "./lang-switch";
 
@@ -121,7 +122,8 @@ export function MobileMenu({
   }, [open]);
 
   const close = () => setOpen(false);
-  const isActive = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
+  const at = activeHref([...learn, ...feed, ...tools, ...more.flatMap((g) => g.links)], pathname);
+  const isActive = (h: string) => h === at;
 
   /** Open on the tab that holds the current page. */
   const openMenu = () => {

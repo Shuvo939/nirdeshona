@@ -1,0 +1,56 @@
+# Better pages on computers and phones, chat, menu, courses (command of 30 Dec 2026)
+
+## The command, word for word
+
+শুনো, ডেস্কটপ মোডের UI এ অনেক ধরনের সমস্যা। সেগুলো ফিক্স করো। তারপর অসংখ্য পেজ আছে, যেগুলোর UI পারফেক্ট না। সেগুলো পারফেক্ট করো। যেমন ডান ও বাম সাইডবার ব্যবহার করো, পেজ টপ সেকশন ঠিক করো। নানান বিষয় আছে। আমি ছবি দিলাম, তুমি বুঝে নিও।
+মোবাইলেও আছে অনেক সমস্যা। সেগুলোও ফিক্স করো।
+
+আর আরেকটা বিষয় শুনো, ফেইসবুকের যে কার্ড শ্যাডো অনেক সুন্দর, আমার কার্ড UI ফেইসবুকের মতো করে দাও।
+
+আর শুনো, মোবাইলে তো ছোট স্ক্রিন, তাই সবগুলো চ্যাট একটা বাবলের ভেতর থাকে। কিন্তু ডেস্কটপের ক্ষেত্রে এটা ৫ টা পর্যন্ত একটার উপরে একটা দেখাবে। মানে বটম (পুরনো) থেকে শুরু হয়ে টপে (নতুন) যাবে। আর ৬ নম্বর থেকে বটমের সাথে মার্জ হয়ে নাম্বার সহ শো করবে ফেইসবুকের মতো। আর ডেস্কটপে যেন ড্রাগ করে নেওয়ার সিস্টেম না থাকে। আর ড্রাগ করে নিয়ে গিয়ে ক্লোজ সেকশনে যে ছাড়া হয় সেটাও যেন না থাকে। বর্তমানে যে হোবার করলে ক্লোজ আইকন আসে, এটা থাকলেই চলবে। আর শুনো, চ্যাটের সব চ্যাট পপআপে কোনো ক্লোজ আইকন নাই ডেস্কটপে, এটা ফিক্স কইরো।
+
+আর শুনো, সিংগেল চ্যাটে হরিজন্টাল থ্রি ডট না দিয়ে নামের সাথে ড্রপডাউন আইকন দিও ফেইসবুকের মতো। আর ক্লোজ আইকন আর মিনিমাইজ আইকন আরেকটু কম ফাঁকা রেখো।
+আর শুনো, মোবাইলে সিংগেল চ্যাটে হেডারের বাম পাশে ব্যাক আইকন দিও না, এটা ক্লোজ আইকনের মতোই কাজ করে, অথচ ক্লোজ আইকন ডান দিকে ইতোমধ্যেই আছে। আর দিশার ক্ষেত্রে হিস্টোরি আইকন না দিয়ে মেনু আইকন দিও, সেটাতে ক্লিক করলে চ্যাট, দিশা সেটিংস যেন থাকে।
+
+তারপর নির্দেশনা ব্লগ পেজ যতো সুন্দর, এর ক্যাটাগরি পেজও তেমন UI হতে হবে, এটার সিংগেল পোস্টও তেমন UI হতে হবে। সবকিছু পারফেক্ট হতে হবে। 
+
+তারপর শুনো, আমার টুলসগুলোর কাজ অনেক বাকি রইছে, ঐগুলো তুমি আর ধরেও দেখোনি। সেগুলো করা উচিত। আর যতটুকু কাজ করছো সেগুলোতেও অনেক ফিচারের, নিয়ন্ত্রণের, খুটিনাটি অনেক কিছুর ঘাটতি ও সমস্যা আছে, সেগুলোও ফিক্স করো।
+
+যত ধরনের পেজ আছে সাইডবার ছাড়া (অনেক ক্ষেত্রে এর পাশাপাশি ফুল উইডথ হেডার সেকশন সহ), যেমন পরীক্ষা, সার্কুলার, প্র্যাকটিস, কোর্স, পড়াশোনা, রিভিশন, প্রতিষ্ঠান, অবদানের লিডারবোর্ড, ডকুমেন্টস, নোটিশ, জরিপ, সাহায্য কেন্দ্র, ডকুমেন্টেশন, সাধারণ জিজ্ঞাসা, যোগাযোগ, আমাদের সম্পর্কে, প্লান ও দাম, আমাদের সঙ্গে কাজ করুন, ভুল জানান, ইত্যাদি, এসব পেজ ডেস্কটপে সঠিক বানাও, সাইডবার ব্যবহার করো, যেগুলো সম্ভব ডান ও বাম পাশে দাও, আর যেগুলোতে সম্ভব না সেক্ষেত্রে ডান পাশে চেষ্টা করো। তবে ফুল উইডথ হেডার সেকশনটা অনেক বাজে। আর ডেস্কটপের সামগ্রিক UI ও এই পেজগুলোতে বাজে। সব ফিক্স করো।
+
+আর ডেস্কটপের ক্ষেত্রে মেনুতে Active পেজ বুঝা যায় না, এটা ফিক্স করো।
+
+আর ডেস্কটপে যত মেনু আইটেম আছে তা যেন মোবাইলে বাদ না পড়ে। আর শুনো, HSC ICT তো হলো একটা কোর্স, এটা তো মেনুতে সরাসরি বসার কথা না, কারণ এভাবে আরো কোর্স বসাতে থাকলে তো শত শত কোর্স মেনুতে বসাতে হবে। এটা বাদ দাও। এগুলো কোর্স পেজে থাকবে। আর শুনো, HSC English 2nd Paper কোর্সের ক্ষেত্রেও একই বিষয়। আর শুনো, সকল কোর্স যেন তাদের কোর্স নাম অনুযায়ী স্লাগ দেওয়া হয়, তারপর তাদের নির্দিষ্ট ক্যাটাগরিতে যেন রাখা হয়। এবং কোর্স পেজে যেন নর্মালি শো করে। অথচ এখন যে ইংরেজি ২য় কোর্সটা আছে এইচএসসির, সেটা কিন্তু কোর্স পেজে শো করছে না। এখন বলার পর তুমি হয়তো শো করাবা, কিন্তু এভাবে বলে বলে তো আর প্রতিবার করানো যাবে না, এটা বাজে সিস্টেম। এটা ফিক্স করো।
+
+আরেকটা কথা, আমার প্রজেক্টের কাস্টম আইকনে যে সেটিংস আইকনটা ব্যবহার করা হয়েছে এটা সূর্যের মতো হয়ে গেছে, দেখলে সেটিংস মনে হয় না। এটা ফিক্স কইরো।
+
+## What the marked pictures show (his screen is 1280 × 665 CSS pixels)
+
+1. Help centre: the tall white full-width top section inside the content column. To go.
+2. Quotes: the gaps left and right of the middle column are not the same.
+3. Blog category: full-width header with a big empty orbit picture, chips in two rows, no sidebars. To be like the blog's home.
+4. Community, all posts: an empty strip above the composer (only "For you" and the filter at its right end); uneven gaps left and right.
+5. Facebook as the example: card shadow, bubbles one above another at the right edge, the name with a small arrow that opens the chat's menu, close and minimise near each other.
+6. Disha with an open tool: header icons far apart; the page behind shows through at the sides.
+7. Course tests: the top section and the tabs as two square blocks; uneven gaps; the bottom bar does not reach the right column.
+
+## Parts
+
+| Part | What | Done when | State |
+|---|---|---|---|
+| A | Menu, cards, icon, gaps, courses | cards have Facebook's shadow in light, a fitting one in dark; the open page is marked in the header menu and its drop-downs; phones have every item of the computer menu; no single course in any menu; a published course (code or not) is on the courses page by itself, under its class, address after its name; the settings icon is a cog; the gaps left and right of the middle column are equal on every page with sidebars; in courses the right column is solid too (asked for the same day) | built; tests running |
+| B | Chat | on computers up to 5 bubbles one above another, oldest at the bottom, from the 6th a number on the bottom one; no dragging and no close target there, the × on hover stays; the list of all chats has a close button; the name with an arrow opens the chat's menu, no three dots; header icons closer; no back arrow on phones; Disha's menu button holds chats and settings | |
+| C | Every page without sidebars | a sidebar left and right where there is something for it, else right; a compact top inside the column, never a full-width band; skeletons the same; 360, 390, 1280, both languages, light and dark | |
+| D | Blog category and single post | as the blog's home: same sidebars, same cards | |
+| E | Tools | what is missing or weak in the finished ones is fixed first, then the phases left in `docs/TOOLS.md` | |
+| F | Enrol first (command below) | in every course, free or Pro, only the lessons marked as demo open without enrolling; every other lesson, lab, set, test, note and tool asks to enrol (free: one tap; Pro: buy), decided on the server in the one place of the course kit and in `lib/courses`; a course with no demo lesson chosen has its first ones open; whoever already studies a course stays in it with all progress; locked pages carry only their start for search engines | |
+
+Order: A, then F, B, C, D, E.
+
+## Added the same day: enrol first (word for word)
+
+শুনো, ফ্রী কোর্স হোক আর প্রো কোর্স হোক, Enroll না করে কোর্স ফিচার ব্যবহার করা যাবে না। শুধু আনলকড লেসন ব্যবহার করা যাবে ডেমো হিসেবে দেখার জন্য, যা অন্যান্য জনপ্রিয় ওয়েবসাইটগুলো করে থাকে। আমি হয়তো বুঝাতে পারিনি। তবে তুমি বুঝে নিও৷ তবে নিজে যা বেস্ট মনে হয় তা ই কইরো।
+
+## Added the same day: the courses' right column (word for word)
+
+শুনো, কোর্সের ক্ষেত্রে ডান ডাইডবারটাও সলিড ব্যাকগ্রাউন্ডের হবে, তারপর এটার ভেতরে অন্যান্য সেকশনগুলো থাকবে, বাম পাশের মতো। নাহলে মধ্যের সারির, মানের কনটেন্ট সেকশনের বটম স্টিকি সেকশনটা ডান সাইডবারের সাথে ম্যাচ খায় না, ফাঁকা থাকে, অসামঞ্জস্য থাকে।

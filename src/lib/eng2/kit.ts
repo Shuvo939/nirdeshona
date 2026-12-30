@@ -17,8 +17,6 @@ export const ENG2: KitDef = {
   board: {},
   labels: (l) => (labels[l] ??= eng2Labels(getDict(l).ict, l)),
   maker: { path: "studio", icon: "studio" },
-  // Not announced yet: no links from the site, no search engines (docs/ENGLISH2.md, phase 8).
-  open: false,
   words: ["english", "hsc", "2nd", "second", "paper", "ইংরেজি", "এইচএসসি", "২য়", "দ্বিতীয়", "পত্র"],
   // Every lab made so far: a lab without its name here has no page.
   homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab"],

@@ -167,7 +167,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
       </div>
 
       <SideShell sidebar={<div className="-mx-3 -my-4">{sidebar}</div>} label={t.courses.contents}>
-        <SideRight right={right} label={P.tools}>
+        <SideRight solid right={right} label={P.tools}>
         <main id="main" className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 px-4 py-6 lg:px-6">
           <header>
             <p className="text-sm text-muted-foreground">

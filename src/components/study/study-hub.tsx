@@ -22,6 +22,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { coachStats } from "@/lib/coach";
 import { examFacets, levelTree, listOpenExams } from "@/lib/content/queries";
 import { listCourses, myCourses } from "@/lib/courses";
+import { builtinHome } from "@/lib/courses/builtin-home";
 import { filterCourses } from "@/lib/courses/filter";
 import { examScope, scopeTabs } from "@/lib/exam/browse";
 import { practisedSubjects } from "@/lib/exam/stats";
@@ -121,7 +122,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
   const stopped = [
     ...(my?.exam ? [{ key: my.exam.id, href: `/exams/attempt/${my.exam.id}`, title: my.exam.title, text: T.examLeft, icon: ClipboardCheck, tint: "tint-rose" }] : []),
     ...(my?.quiz ? [{ key: my.quiz.id, href: `${TOOLS.quiz.path}?run=${my.quiz.id}`, title: my.quiz.title, text: T.quizLeft, icon: ListChecks, tint: TOOLS.quiz.tint }] : []),
-    ...going.map((c) => ({ key: c.id, href: c.slug === "hsc-ict" ? "/ict" : c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`, title: c.title, text: T.courseLeft.replace("{d}", n(c.done)).replace("{t}", n(c.total)), icon: GraduationCap, tint: "tint-blue" })),
+    ...going.map((c) => ({ key: c.id, href: builtinHome(c.builtin) ?? (c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`), title: c.title, text: T.courseLeft.replace("{d}", n(c.done)).replace("{t}", n(c.total)), icon: GraduationCap, tint: "tint-blue" })),
   ].slice(0, 3);
 
   const tabs = scopeTabs(at, {

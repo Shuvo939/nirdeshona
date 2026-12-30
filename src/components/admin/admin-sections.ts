@@ -40,7 +40,6 @@ import {
   NotebookPen,
   PenLine,
   Puzzle,
-  Cpu,
   Quote,
   SearchCheck,
   Settings,
@@ -104,7 +103,6 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     under: "Learning",
     links: [
       { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate hsc ict এইচএসসি আইসিটি" },
-      { href: "/ict", label: "HSC ICT", icon: Cpu, need: "editor", keywords: "hsc ict এইচএসসি আইসিটি course labs code playground challenges students progress" },
       { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
     ],
   },

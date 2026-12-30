@@ -18,7 +18,10 @@ type DB = PostgresJsDatabase<typeof s>;
 type Built = {
   row: typeof ictCourseRow;
   subject: string;
-  /** Status and front-page place of a new row; afterwards they are the admin's. */
+  /**
+   * A new row's status and front-page place; afterwards they are the admin's. The status alone decides where a course is
+   * seen: a published one is on the course page under its class, in the sitemap and in search by itself; a draft nowhere.
+   */
   start: { status: "draft" | "published"; featured: boolean };
   modules: { builtinKey: string; title: string; sort: number }[];
   lessons: { builtinKey: string; moduleKey: string; title: string; minutes: number; sort: number; body: string }[];
@@ -26,8 +29,7 @@ type Built = {
 
 export const syncIctCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: ictCourseRow, subject: "ict", start: { status: "published", featured: true }, modules: ictModuleRows(), lessons: ictLessonRows() });
 
-/** Starts as a draft: Shuvo publishes it and sets its price in the admin (docs/ENGLISH2.md). */
-export const syncEnglishCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng2CourseRow, subject: "english", start: { status: "draft", featured: false }, modules: eng2ModuleRows(), lessons: eng2LessonRows() });
+export const syncEnglishCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng2CourseRow, subject: "english", start: { status: "published", featured: false }, modules: eng2ModuleRows(), lessons: eng2LessonRows() });
 
 async function sync(db: DB, ownerId: string | null, b: Built) {
   let [course] = await db.select({ id: s.courses.id }).from(s.courses).where(eq(s.courses.builtin, b.row.builtin));

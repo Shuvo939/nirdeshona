@@ -28,10 +28,10 @@ export function SideShell({ sidebar, label = "Sidebar", footer, children, classN
 
 /**
  * A page beside the sidebar with a right-hand column too: on wide screens that column is full height as
- * well, and the `footer` sits under the middle only. (A footer the layout gave SideShell steps aside
+ * well, and the `footer` sits under the middle only. The gaps left of the page, between the two and at the right edge are the same. (A footer the layout gave SideShell steps aside
  * for this one: globals.css, [data-side-right].)
  */
-export function SideRight({ right, label = "Related", footer, children, className }: { /** Nothing for the column: the page takes the full width, with its footer. */ right: ReactNode | null; label?: string; footer?: ReactNode; children: ReactNode; className?: string }) {
+export function SideRight({ right, label = "Related", footer, solid, children, className }: { /** The column is a panel like the left one (courses: the bar under the page then meets it cleanly). */ solid?: boolean; /** Nothing for the column: the page takes the full width, with its footer. */ right: ReactNode | null; label?: string; footer?: ReactNode; children: ReactNode; className?: string }) {
   if (!right)
     return (
       <div data-side-right className="flex min-w-0 flex-1 flex-col">
@@ -40,14 +40,15 @@ export function SideRight({ right, label = "Related", footer, children, classNam
       </div>
     );
   return (
-    <div data-side-right className={cn("flex-1 xl:grid xl:min-h-[calc(100dvh-var(--header-h))] xl:grid-cols-[minmax(0,1fr)_20rem]", className)}>
+    <div data-side-right className={cn("flex-1 xl:grid xl:min-h-[calc(100dvh-var(--header-h))] xl:grid-cols-[minmax(0,1fr)_19rem]", className)}>
       <div className="flex min-w-0 flex-col max-xl:min-h-full">
         {children}
         {footer}
       </div>
       <aside
         aria-label={label}
-        className="nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h))] flex-col gap-4 overflow-y-auto overscroll-contain border-l border-border px-4 py-6 xl:flex print:hidden"
+        data-solid={solid || undefined}
+        className={cn("nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h))] flex-col gap-4 overflow-y-auto overscroll-contain xl:flex print:hidden", solid ? "border-l border-border bg-card px-4 py-5" : "py-6 pr-6")}
       >
         {right}
       </aside>

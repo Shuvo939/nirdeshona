@@ -9,7 +9,6 @@ import { LAB_LIST } from "./labs";
 
 /** HSC ICT for the course kit. */
 export const ICT = codeCourse({ kit: KITS.ict, board: BOARD_COUNT, labels: (l) => getDict(l).ict, maker: { path: "code", icon: "code" },
-  open: true,
   words: ["ict", "hsc", "আইসিটি", "আইসিটির", "এইচএসসি"],
   homeLabs: ["number", "gates", "circuit", "boolean", "network", "web", "sql", "c", "trace", "flowchart", "python", "subnet"],
   labCount: LAB_LIST.length,
