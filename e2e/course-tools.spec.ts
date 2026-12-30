@@ -18,6 +18,7 @@ test("a bookmark's card goes by itself; removing always asks, one or several", a
     if (prefs) await fetch("/api/ict/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...prefs, marks: {} }) });
     for (const k of Object.keys(localStorage)) if (k.includes("ict")) localStorage.removeItem(k);
   });
+  await page.clock.install();
   for (const path of LESSONS) {
     await page.goto(path);
     await page.waitForResponse((r) => r.url().endsWith("/api/ict/me"));
@@ -34,7 +35,10 @@ test("a bookmark's card goes by itself; removing always asks, one or several", a
       await card.getByRole("button", { name: "বুকমার্ক সরাও" }).click();
       await page.getByRole("button", { name: "বাতিল" }).last().click();
       await expect(page.getByRole("button", { name: "বুকমার্কের লেবেল বদলাও বা সরাও" })).toBeVisible();
-    } else await expect(card).toBeHidden({ timeout: 12_000 });
+    } else {
+      await page.clock.fastForward(12_000); // it goes by itself
+      await expect(card).toBeHidden();
+    }
   }
   await page.locator("nav[data-bottom-bar]").getByRole("button", { name: "আরও" }).click();
   await expect(page.getByRole("dialog").getByText("খোঁজো", { exact: true })).toHaveCount(0);

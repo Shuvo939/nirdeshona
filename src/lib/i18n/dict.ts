@@ -660,7 +660,7 @@ const bn = {
   },
   plan: {
     title: "আমার প্ল্যান", text: "আপনার প্ল্যান, এ সময়ে কতটুকু ব্যবহার করেছেন আর কী কী পাচ্ছেন।",
-    current: "বর্তমান প্ল্যান", free: "ফ্রি", until: "{d} পর্যন্ত", noEnd: "মেয়াদ শেষ হবে না", trial: "ট্রায়াল", scholarship: "বৃত্তি", granted: "উপহার",
+    current: "বর্তমান প্ল্যান", free: "ফ্রি", freeNow: "সব ফ্রি সুবিধা আপনার জন্য খোলা।", until: "{d} পর্যন্ত", noEnd: "মেয়াদ শেষ হবে না", trial: "ট্রায়াল", scholarship: "বৃত্তি", granted: "উপহার",
     usage: "ব্যবহার", today: "আজ", month: "এই মাসে", total: "মোট", of: "{used} / {limit}", unlimited: "সীমাহীন", left: "{n}টি বাকি", none: "শেষ",
     credits: "অতিরিক্ত ক্রেডিট: {n}", resets: "প্রতিদিন রাত ১২টায় (বাংলাদেশ সময়) নতুন করে শুরু হয়।",
     plans: "প্ল্যানগুলো", perMonth: "/মাস", perYear: "/বছর", once: "এককালীন", yours: "আপনার প্ল্যান",
@@ -3642,7 +3642,7 @@ const en: Dict = {
   },
   plan: {
     title: "My plan", text: "Your plan, how much you've used this period and what's included.",
-    current: "Current plan", free: "Free", until: "Until {d}", noEnd: "No end date", trial: "Trial", scholarship: "Scholarship", granted: "Gift",
+    current: "Current plan", free: "Free", freeNow: "Everything free is open to you.", until: "Until {d}", noEnd: "No end date", trial: "Trial", scholarship: "Scholarship", granted: "Gift",
     usage: "Usage", today: "today", month: "this month", total: "in total", of: "{used} / {limit}", unlimited: "Unlimited", left: "{n} left", none: "Used up",
     credits: "Extra credits: {n}", resets: "Daily limits reset at midnight, Bangladesh time.",
     plans: "Plans", perMonth: "/month", perYear: "/year", once: "one-time", yours: "Your plan",
