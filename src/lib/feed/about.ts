@@ -32,6 +32,8 @@ const GOAL: Record<string, string[]> = {
   skills: ["skills", "technology"],
   teach: ["education-career", "skills"],
 };
+/** The feed's topics under a section of the site ("education"). */
+export const sectionTopics = (slug: string) => SECTION[slug] ?? [];
 const SECTION: Record<string, string[]> = {
   education: ["education-career", "study-abroad"],
   legal: ["land", "family-law", "police", "case", "court", "gd"],

@@ -15,7 +15,7 @@ export const SOCIAL_TABS: SocialTab[] = [
   { key: "feed", href: "/community", match: (p) => p === "/community" },
   { key: "groups", href: "/community/groups", match: (p) => p.startsWith("/community/groups") },
   // On blog.nirdeshona.com the address has no "/blog" (/bn/education): anything outside /community is the blog.
-  { key: "blog", href: "/blog", match: (p) => p === "/blog" || p.startsWith("/blog/") || !p.startsWith("/community") },
+  { key: "blog", href: "/blog", match: (p) => p === "/blog" || p.startsWith("/blog/") || !/^\/(community|u)(\/|$)/.test(p) },
 ];
 
 const under = (base: string) => (p: string) => p === base || p.startsWith(`${base}/`);

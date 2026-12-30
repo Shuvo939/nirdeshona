@@ -71,7 +71,7 @@ const bn = {
   stopped: "থামানো হয়েছে। ক্রেডিট কাটেনি।",
   attach: { open: "ছবি, PDF বা টুল", pdf: "PDF খুলুন", camera: "ছবি তুলুন", gallery: "ছবি বেছে নিন", text: "ছবি বা PDF থেকে লেখা", textNote: "আপনার ডিভাইসেই পড়া হয়, ক্রেডিট লাগে না" },
   picture: { title: "ছবি ঠিক করে নিন", hint: "কোণা টেনে শুধু প্রশ্নটুকু রাখুন, উত্তর ভালো আসবে।", rotate: "ঘোরান", blurry: "ছবিটি ঝাপসা মনে হচ্ছে। আবার তুললে উত্তর ঠিক আসার সম্ভাবনা বাড়বে।", again: "আবার তুলুন", use: "ছবিটি দিন" },
-  menu: { open: "মেনু", chats: "চ্যাট", settings: "সেটিংস", usage: "ব্যবহার ও ক্রেডিট", interests: "শ্রেণি ও আগ্রহ", alerts: "নোটিফিকেশন", trash: "মুছে ফেলা কথোপকথন", failed: "সেটিংস আনা গেল না। আবার খুলুন।" },
+  menu: { open: "মেনু", chats: "চ্যাট", settings: "সেটিংস", usage: "ব্যবহার ও ক্রেডিট", interests: "শ্রেণি ও বিষয়", alerts: "নোটিফিকেশন", trash: "মুছে ফেলা কথোপকথন", failed: "সেটিংস আনা গেল না। আবার খুলুন।" },
   chats: {
     find: "কথোপকথন খুঁজুন…", all: "সব", none: "কিছু মেলেনি।", loading: "আনছি…",
     offline: "অন্য ডিভাইসের কথোপকথন আনা গেল না। ইন্টারনেট দেখে আবার খুলুন।", gone: "কথোপকথনটি আর নেই।",
@@ -154,7 +154,7 @@ const en: typeof bn = {
   stopped: "Stopped. No credits were taken.",
   attach: { open: "Photo, PDF or a tool", pdf: "Open a PDF", camera: "Take a photo", gallery: "Choose a photo", text: "Text from a photo or PDF", textNote: "Read on your own device, no credits" },
   picture: { title: "Get the photo ready", hint: "Drag the corners to keep only the question: the answer will be better.", rotate: "Rotate", blurry: "This photo looks blurry. A new one is more likely to get a right answer.", again: "Take another", use: "Use this photo" },
-  menu: { open: "Menu", chats: "Chats", settings: "Settings", usage: "Usage and credits", interests: "Class and interests", alerts: "Notifications", trash: "Deleted conversations", failed: "Couldn't get the settings. Open this again." },
+  menu: { open: "Menu", chats: "Chats", settings: "Settings", usage: "Usage and credits", interests: "Class and subjects", alerts: "Notifications", trash: "Deleted conversations", failed: "Couldn't get the settings. Open this again." },
   chats: {
     find: "Search conversations…", all: "All", none: "Nothing matches.", loading: "Loading…",
     offline: "Couldn't get the conversations from your other devices. Check the internet and open this again.", gone: "This conversation is no longer there.",

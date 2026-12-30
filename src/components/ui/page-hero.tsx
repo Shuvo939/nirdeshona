@@ -22,7 +22,7 @@ export function Blueprint() {
 
 /**
  * The page header on every page: breadcrumb, eyebrow, title, intro, optional actions. A plain white band
- * over the grey canvas (LinkedIn / Facebook style) — no backdrop pattern, a bold title, a hairline under it.
+ * over the grey canvas (LinkedIn / Facebook style) — no backdrop pattern, a bold title, a hairline under it. It never carries a picture: the page itself starts as high as it can.
  */
 export function PageHero({
   title,
@@ -33,7 +33,6 @@ export function PageHero({
   className,
   narrow,
   compact,
-  aside,
   lang,
   titleAfter,
   innerClassName,
@@ -45,7 +44,6 @@ export function PageHero({
   innerClassName?: string;
   /** Shown inline right after the title text, e.g. a verified tick. */
   titleAfter?: ReactNode;
-  aside?: ReactNode;
   /** Language of the title and intro when it differs from the page's (content in the other language). */
   lang?: string;
   title: string;
@@ -70,8 +68,7 @@ export function PageHero({
       >
         {/* Breadcrumbs only on wider screens: on phones the header and tab bar already say where you are. */}
         {crumbs && crumbs.length > 1 && <Crumbs items={crumbs} className="page-crumbs mb-3 hidden sm:block" />}
-        <div className={cn(aside && "grid items-center gap-6 md:grid-cols-[1fr_auto] md:gap-10")}>
-          <div className="min-w-0">
+        <div className="min-w-0">
             {eyebrow && <div className="mb-2">{eyebrow}</div>}
             <div className="flex items-start justify-between gap-3">
               <h1 lang={lang} className="min-w-0 max-w-4xl text-[1.5rem] font-bold leading-[1.3] text-foreground sm:text-[2rem]">
@@ -87,8 +84,6 @@ export function PageHero({
             )}
             {children}
           </div>
-          {aside && <div data-hero-art className="hidden w-44 md:block lg:w-52">{aside}</div>}
-        </div>
       </div>
     </section>
   );

@@ -1,9 +1,13 @@
 import "server-only";
 
-import { sql, type SQL } from "drizzle-orm";
+import { inArray, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
+import { media } from "@/lib/db/schema";
+import { deleteObject } from "@/lib/storage/r2";
+
+import { MEDIA_REFS, type MediaRef } from "./media-refs";
 
 export const MEDIA_TYPES = ["all", "image", "pdf", "other"] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
@@ -28,27 +32,20 @@ export type MediaRow = {
 
 const PAGE = 48;
 
-/*
- * Where a key can be referenced. Kept as SQL so "unused" can be filtered in the database.
- * Markdown and JSON (bodies, questions, exercises, lesson resources) are matched by substring:
- * a link to the public URL or /api/media/<key> contains the key. Keys are random UUIDs, so a
- * substring match cannot hit another file. Keep this list, WHERE_USED and rewriteMediaKey in step.
- */
-const like = (col: SQL, k: SQL) => sql`${col} like '%' || ${k} || '%'`;
-function usageOf(k: SQL) {
-  return sql`array_remove(array[
-  case when exists (select 1 from articles a where a.cover_key = ${k}) then 'article cover' end,
-  case when exists (select 1 from articles a where ${like(sql`a.body`, k)}) then 'blog post' end,
-  case when exists (select 1 from documents d where d.file_key = ${k}) then 'document' end,
-  case when exists (select 1 from courses c where c.cover_key = ${k} or ${like(sql`c.description`, k)}) then 'course' end,
-  case when exists (select 1 from course_lessons l where l.file_key = ${k} or l.video_url = ${k} or ${like(sql`l.body`, k)} or ${like(sql`l.resources::text`, k)}) then 'lesson' end,
-  case when exists (select 1 from profiles p where p.avatar_key = ${k}) or exists (select 1 from users u where ${like(sql`u.image`, k)}) then 'avatar' end,
-  case when exists (select 1 from questions q where ${like(sql`q.stem`, k)} or ${like(sql`coalesce(q.explanation, '')`, k)}) then 'question' end,
-  case when exists (select 1 from exercises e where ${like(sql`e.data::text`, k)} or ${like(sql`coalesce(e.explanation, '')`, k)}) then 'exercise' end,
-  case when exists (select 1 from help_articles h where ${like(sql`h.body`, k)}) then 'help article' end,
-  case when exists (select 1 from tutor_profiles t where t.doc_key = ${k}) then 'tutor document' end
-], null)`;
-}
+const has = (r: MediaRef, k: SQL) =>
+  sql.join(
+    [
+      ...(r.key ?? []).map((c) => sql`${sql.raw(`t.${c}`)} = ${k}`),
+      ...(r.text ?? []).map((c) => sql`${sql.raw(`t.${c}`)} like '%' || ${k} || '%'`),
+      ...(r.json ?? []).map((c) => sql`${sql.raw(`t.${c}::text`)} like '%' || ${k} || '%'`),
+    ],
+    sql` or `,
+  );
+/** Where a key is used, by the list of every such place (./media-refs.ts). In SQL, so "unused" can be filtered in the database. */
+const usageOf = (k: SQL) => sql`array_remove(array[${sql.join(
+  MEDIA_REFS.map((r) => sql`case when exists (select 1 from ${sql.raw(r.table)} t where ${has(r, k)}) then ${sql.raw(`'${r.label.replace(/'/g, "''")}'`)} end`),
+  sql`, `,
+)}], null)`;
 const USAGE = usageOf(sql`m.key`);
 
 function filters(o: { q?: string; type: MediaType; bucket?: string; folder?: string; unused?: boolean }) {
@@ -148,22 +145,42 @@ export type MediaUse = { label: string; title: string; href: string };
 
 /** Every place one key is used, with a link to the admin page that edits it (at most 30). */
 export async function mediaWhere(key: string): Promise<MediaUse[]> {
-  const k = sql`${key}`;
-  const rows = await db.execute<{ label: string; title: string; href: string }>(sql`
-    (select case when a.cover_key = ${k} then 'Blog post cover' else 'Blog post' end as label, a.title, '/admin/blog/' || a.id || '/edit' as href
-       from articles a where a.cover_key = ${k} or ${like(sql`a.body`, k)} limit 10)
-    union all (select 'Document', d.title_en, '/admin/documents/' || d.id from documents d where d.file_key = ${k} limit 5)
-    union all (select 'Course', c.title, '/admin/courses/' || c.id from courses c where c.cover_key = ${k} or ${like(sql`c.description`, k)} limit 5)
-    union all (select 'Lesson', l.title, '/admin/courses/' || l.course_id || '/lessons/' || l.id from course_lessons l
-       where l.file_key = ${k} or l.video_url = ${k} or ${like(sql`l.body`, k)} or ${like(sql`l.resources::text`, k)} limit 10)
-    union all (select 'Avatar', u.name, '/admin/users/' || u.id from users u left join profiles p on p.user_id = u.id
-       where p.avatar_key = ${k} or ${like(sql`u.image`, k)} limit 5)
-    union all (select 'Question', left(regexp_replace(regexp_replace(q.stem, '![[][^]]*[]][(][^)]*[)]', '', 'g'), '[[:space:]]+', ' ', 'g'), 80), '/admin/questions/' || q.id from questions q
-       where ${like(sql`q.stem`, k)} or ${like(sql`coalesce(q.explanation, '')`, k)} limit 10)
-    union all (select 'Exercise', e.title, '/admin/exercises/' || e.id from exercises e where ${like(sql`e.data::text`, k)} or ${like(sql`coalesce(e.explanation, '')`, k)} limit 5)
-    union all (select 'Help article', h.title, '/admin/help/' || h.id from help_articles h where ${like(sql`h.body`, k)} limit 5)
-    union all (select 'Tutor document', u.name, '/admin/users/' || u.id from tutor_profiles t join users u on u.id = t.user_id where t.doc_key = ${k} limit 5)`);
-  return [...rows].slice(0, 30).map((r) => ({ label: r.label, title: r.title || "(untitled)", href: r.href }));
+  const rows = await db.execute<{ label: string; title: string; href: string }>(
+    sql.join(
+      MEDIA_REFS.map((r) => sql`(select ${r.label}::text as label, ${sql.raw(r.title)}::text as title, ${sql.raw(r.href)}::text as href from ${sql.raw(r.table)} t where ${has(r, sql`${key}`)} limit 10)`),
+      sql` union all `,
+    ),
+  );
+  return [...rows].slice(0, 30).map((r) => ({ label: r.label[0].toUpperCase() + r.label.slice(1), title: r.title || "(untitled)", href: r.href }));
+}
+
+/** One file's new key in every place but the blog posts (their translations need more: app/actions/media.ts). */
+export async function moveRefs(tx: Pick<typeof db, "execute">, from: string, to: string): Promise<void> {
+  for (const r of MEDIA_REFS) {
+    if (r.table === "articles") continue;
+    const set = [
+      ...(r.key ?? []).map((c) => sql`${sql.raw(c)} = case when ${sql.raw(`t.${c}`)} = ${from} then ${to} else ${sql.raw(`t.${c}`)} end`),
+      ...(r.text ?? []).map((c) => sql`${sql.raw(c)} = replace(${sql.raw(`t.${c}`)}, ${from}, ${to})`),
+      ...(r.json ?? []).map((c) => sql`${sql.raw(c)} = replace(${sql.raw(`t.${c}::text`)}, ${from}, ${to})::jsonb`),
+    ];
+    await tx.execute(sql`update ${sql.raw(r.table)} t set ${sql.join(set, sql`, `)} where ${has(r, sql`${from}`)}`);
+  }
+}
+
+/**
+ * Share pictures of quotes that no quote has any more: its words changed, or the drawing was cut short. They are drawn by
+ * the machine and can be drawn again, so they go by themselves a day later (cron); anything a person uploaded waits for a person.
+ */
+export async function sweepQuotePictures(limit = 100): Promise<number> {
+  const old = await db.execute<{ id: string; key: string }>(sql`
+    select m.id, m.key from media m
+    where m.key like 'quotes/%' and m.bucket = 'public' and m.mime = 'image/jpeg' and m.width = 1200 and m.height = 630
+      and m.created_at < now() - interval '1 day' and cardinality(${USAGE}) = 0
+    order by m.created_at limit ${limit}`);
+  const gone: string[] = [];
+  for (const m of old) if (await deleteObject("public", m.key).then(() => true).catch(() => false)) gone.push(m.id);
+  if (gone.length) await db.delete(media).where(inArray(media.id, gone));
+  return gone.length;
 }
 
 /** Total bytes of stored files, for the storage alert (admin home and the media page). */

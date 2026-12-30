@@ -23,7 +23,6 @@ import {
 } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { IconArt } from "@/components/illustrations/art";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";
@@ -85,11 +84,6 @@ export default async function LabsPage({
         className="max-sm:mt-0"
         title={L.labs}
         text={L.labsText}
-        aside={
-          <IconArt>
-            <FlaskConical className="size-[38%]" />
-          </IconArt>
-        }
       />
       <div className="mx-auto w-full flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-2">
         {CHAPTERS.filter((c) => LAB_LIST.some((l) => l.chapter === c.n)).map(

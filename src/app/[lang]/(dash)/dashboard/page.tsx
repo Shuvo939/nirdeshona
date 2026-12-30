@@ -16,7 +16,8 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import { requireUser } from "@/lib/auth/session";
 import { countMyComments, myRecentComments } from "@/lib/community/comments";
 import { listNotifications } from "@/lib/community/notify";
-import { getReadingTopics, listArticles, savedArticles } from "@/lib/content/queries";
+import { forYouPage } from "@/lib/blog/for-you";
+import { savedArticles } from "@/lib/content/queries";
 import { savedQuotes } from "@/lib/quotes/queries";
 import { quoteHref } from "@/components/quotes/quote-item";
 import { db } from "@/lib/db";
@@ -25,7 +26,7 @@ import { myCourses, myWishlist } from "@/lib/courses";
 import { humanDuration } from "@/lib/exam/format";
 import { myPractice } from "@/lib/exam/stats";
 import { listMyAttempts } from "@/lib/exam/view";
-import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { arrange, DEFAULT_DASH, type DashBlock } from "@/lib/prefs/defs";
 import { cn, href } from "@/lib/utils";
@@ -52,14 +53,15 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const locale: Locale = lang;
   const user = await requireUser(locale, `/${locale}/dashboard`);
   const t = getDict(locale);
-  const [attempts, saved, practice, courses, wishlist, [profile], sections, notes, myComments, commentCount] = await Promise.all([
+  const [attempts, saved, practice, courses, wishlist, [profile], blog, notes, myComments, commentCount] = await Promise.all([
     listMyAttempts(user.id),
     savedArticles(user.id),
     myPractice(user.id).catch(() => null),
     myCourses(user.id).catch(() => []),
     myWishlist(user.id).catch(() => []),
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
-    getReadingTopics(),
+    // The blog in this member's own order, still for the day (lib/blog/for-you), as on their home.
+    forYouPage({ locale, offset: 0, seed: new Date(requestTime() + 6 * 3600_000).toISOString().slice(0, 10).replace(/-/g, ""), signals: {} }, user).then((r) => r.items.slice(0, 3)).catch(() => []),
     listNotifications(user.id, 6).catch(() => []),
     myRecentComments(user.id, locale, 5).catch(() => []),
     countMyComments(user.id).catch(() => 0),
@@ -69,13 +71,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const D = t.dashboard;
   const certs = courses.filter((c) => c.serial);
 
-  // Personalisation from onboarding: chosen sections, class, and what's half done.
-  const interests = profile?.interests ?? [];
-  const chosen = sections.filter((x) => x.kind === "knowledge" && interests.includes(x.slug)).slice(0, 3);
-  const forYou = (await Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, categoryId: x.categoryId ?? undefined, limit: 3 }).catch(() => []))))
-    .flat()
-    .sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))
-    .slice(0, 3);
+  const forYou = blog.map((p) => ({ ...p, publishedAt: p.publishedAt ? new Date(p.publishedAt) : null }));
   const checks = [
     ["photo", !!(profile?.avatarKey || user.image)],
     ["bio", !!profile?.bio],
@@ -83,7 +79,6 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     // Class only matters for students.
     ["level", !!profile?.levelSlug || (!!profile?.accountType && profile.accountType !== "student")],
     ["district", !!profile?.district],
-    ["interests", interests.length > 0],
   ] as const;
   const filled = checks.filter(([, ok]) => ok).length;
   const completeness = Math.round((filled / checks.length) * 100);
@@ -187,7 +182,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 .map(([k]) => (
                   <Link
                     key={k}
-                    href={k === "interests" ? `/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}` : href(locale, "/account")}
+                    href={href(locale, "/account")}
                     className="rounded-full border border-dashed border-border px-2.5 py-1 text-xs font-medium hover:bg-muted"
                   >
                     + {t.dashboard.fields[k]}
@@ -408,23 +403,13 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     ),
     forYou: (
       <>
-        {(chosen.length > 0 || profile?.levelSlug) && (
+        {(forYou.length > 0 || profile?.levelSlug) && (
           <section>
             <Head title={t.dashboard.forYou} locale={locale} />
             <div className="mb-3 flex flex-wrap gap-2">
               {profile?.levelSlug && (
                 <Link href={`${href(locale, "/exams")}?level=${profile.levelSlug}`} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                   <ClipboardCheck className="size-4" /> {t.dashboard.forYouExams}
-                </Link>
-              )}
-              {chosen.map((x) => (
-                <Link key={x.slug} href={href(locale, x.path)} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
-                  {pick(x, "name", locale)}
-                </Link>
-              ))}
-              {interests.includes("courses") && (
-                <Link href={href(locale, "/courses")} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
-                  {t.onboarding.courses}
                 </Link>
               )}
             </div>

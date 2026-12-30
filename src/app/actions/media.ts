@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
-import { mediaUsage, mediaWhere, type MediaUse } from "@/lib/admin/media";
+import { mediaUsage, mediaWhere, moveRefs, type MediaUse } from "@/lib/admin/media";
 import { folderOf } from "@/lib/admin/media-core";
 import { logActivity } from "@/lib/audit";
 import { actionUser, type ActionState } from "@/lib/auth/action";
@@ -106,28 +106,7 @@ export async function replaceMedia(oldId: string, newId: string): Promise<Action
       if (a.translation_of) continue;
       hashes.push({ id: a.id, before: await contentHash(a.title, a.body.replaceAll(to, from)), after: await contentHash(a.title, a.body) });
     }
-    await tx.execute(sql`update documents set file_key = ${to} where file_key = ${from}`);
-    await tx.execute(sql`
-      update courses set
-        cover_key = case when cover_key = ${from} then ${to} else cover_key end,
-        description = ${swap("description")}
-      where cover_key = ${from} or ${has("description")}`);
-    await tx.execute(sql`
-      update course_lessons set
-        file_key = case when file_key = ${from} then ${to} else file_key end,
-        video_url = case when video_url = ${from} then ${to} else video_url end,
-        body = ${swap("body")},
-        resources = ${swap("resources::text")}::jsonb
-      where file_key = ${from} or video_url = ${from} or ${has("body")} or ${has("resources::text")}`);
-    await tx.execute(sql`update profiles set avatar_key = ${to} where avatar_key = ${from}`);
-    await tx.execute(sql`update users set image = ${swap("image")} where ${has("image")}`);
-    await tx.execute(sql`
-      update questions set stem = ${swap("stem")}, explanation = ${swap("explanation")}
-      where ${has("stem")} or ${has("coalesce(explanation, '')")}`);
-    await tx.execute(sql`
-      update exercises set data = ${swap("data::text")}::jsonb, explanation = ${swap("explanation")}
-      where ${has("data::text")} or ${has("coalesce(explanation, '')")}`);
-    await tx.execute(sql`update help_articles set body = ${swap("body")} where ${has("body")}`);
+    await moveRefs(tx, from, to);
     for (const h of hashes) {
       await tx.update(articles).set({ basedOnHash: h.after }).where(sql`${articles.translationOf} = ${h.id} and ${articles.basedOnHash} = ${h.before}`);
     }

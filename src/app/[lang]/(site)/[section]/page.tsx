@@ -75,7 +75,6 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
             <Icon name={section.icon} section={slug} className="size-3.5" /> {t.brand}
           </Eyebrow>
         }
-        aside={<IconArt icon={section.icon} section={slug} />}
       >
         <HeroStats
           items={[

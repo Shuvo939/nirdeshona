@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { BlogFeed } from "@/components/blog/feed";
 import { NoFooter } from "@/components/layout/no-footer";
+import { CommunityFrame } from "@/components/social/frame";
 import { AvatarMenu, CoverMenu, ViewablePhoto } from "@/components/profile/photo-menu";
 import { JoinedCard } from "@/components/profile/joined-card";
 import { ProfileBar } from "@/components/profile/profile-bar";
@@ -211,6 +212,40 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
     </>
   );
 
+  // The short "Details" list: in the left column on computers, above the posts elsewhere.
+  const details = (
+    <ul className="mt-3 flex flex-col gap-3">
+      {(p.institution || levelName) && (
+        <li className={detail}>
+          <GraduationCap className={dIcon} /> <span className="min-w-0">{[levelName, p.institution].filter(Boolean).join(" · ")}</span>
+        </li>
+      )}
+      {p.district && (
+        <li className={detail}>
+          <MapPin className={dIcon} /> {p.district}
+        </li>
+      )}
+      <li className={detail}>
+        <Users className={dIcon} /> {P.followersLine.replace("{n}", n(follows.followers))}
+      </li>
+      <li className={detail}>
+        <CalendarDays className={dIcon} /> {P.joined} {formatDate(p.createdAt, locale)}
+      </li>
+    </ul>
+  );
+  const glance = (
+    <dl className="mt-3 grid grid-cols-4 gap-y-4">
+      {statCards.map((s, i) => (
+        <div key={s.label} className="flex flex-col items-center gap-1 text-center">
+          <span className={cn("grid size-9 place-items-center rounded-xl", STAT_TINTS[i % STAT_TINTS.length])}>{s.icon}</span>
+          <dt className="order-last line-clamp-2 px-0.5 text-[11px] leading-tight text-muted-foreground sm:text-xs">{s.label}</dt>
+          <dd className="text-lg font-bold tabular-nums leading-none">{n(s.value)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const rail = "rounded-2xl bg-card p-4 shadow-soft";
+
   const about = (
     <div className="flex flex-col gap-2 sm:gap-4">
       {(p.bio || self) && (
@@ -316,17 +351,9 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
         </section>
       )}
 
-      <section className={sec}>
+      <section className={cn(sec, "xl:hidden")}>
         <h2 className={h2}>{P.glance}</h2>
-        <dl className="mt-3 grid grid-cols-4 gap-y-4">
-          {statCards.map((s, i) => (
-            <div key={s.label} className="flex flex-col items-center gap-1 text-center">
-              <span className={cn("grid size-9 place-items-center rounded-xl", STAT_TINTS[i % STAT_TINTS.length])}>{s.icon}</span>
-              <dt className="order-last line-clamp-2 px-0.5 text-[11px] leading-tight text-muted-foreground sm:text-xs">{s.label}</dt>
-              <dd className="text-lg font-bold tabular-nums leading-none">{n(s.value)}</dd>
-            </div>
-          ))}
-        </dl>
+        {glance}
       </section>
 
       {certs.length > 0 && (
@@ -406,33 +433,16 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
         <Heatmap activity={activity} now={now} labels={{ less: P.less, more: P.more }} locale={locale} />
       </section>
       {/* Phones: more people at the end of About (computers have them in the right rail). */}
-      {people.length > 0 && <section className={cn(sec, "lg:hidden")}>{peopleList}</section>}
+      {people.length > 0 && <section className={cn(sec, "xl:hidden")}>{peopleList}</section>}
     </div>
   );
 
   // Posts tab: a short "Details" card, then every post (more load as you scroll), ending with when they joined.
   const postsTab = (
     <div className="flex flex-col gap-2 sm:gap-4">
-      <section className={sec}>
+      <section className={cn(sec, "lg:hidden")}>
         <h2 className="text-lg font-bold">{P.details}</h2>
-        <ul className="mt-3 flex flex-col gap-3">
-          {(p.institution || levelName) && (
-            <li className={detail}>
-              <GraduationCap className={dIcon} /> <span className="min-w-0">{[levelName, p.institution].filter(Boolean).join(" · ")}</span>
-            </li>
-          )}
-          {p.district && (
-            <li className={detail}>
-              <MapPin className={dIcon} /> {p.district}
-            </li>
-          )}
-          <li className={detail}>
-            <Users className={dIcon} /> {P.followersLine.replace("{n}", n(follows.followers))}
-          </li>
-          <li className={detail}>
-            <CalendarDays className={dIcon} /> {P.joined} {formatDate(p.createdAt, locale)}
-          </li>
-        </ul>
+        {details}
       </section>
       {posts.length ? (
         <PostStream userId={p.id} initial={posts} locale={locale} L={L} community={t.community} end={joined} />
@@ -450,7 +460,26 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
       {p.username && <JsonLd data={profileLd({ url: profileHref(locale, p), name: p.name, username: p.username, bio: p.bio, image: p.image, joined: p.createdAt })} />}
       <NoFooter />
       <ProfileBar name={p.name} home={href(locale, "/")} backLabel={P.back} searchLabel={t.ui.search} more={moreMenu(true)} />
-      <div className={cn("mx-auto grid gap-2 pb-6 sm:gap-4 sm:px-4 sm:pt-4", people.length ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start" : "max-w-3xl")}>
+      <CommunityFrame
+        locale={locale}
+        plain
+        left={
+          <section className="border-t border-border px-2.5 pt-3">
+            <h2 className="text-sm font-semibold">{P.details}</h2>
+            {details}
+          </section>
+        }
+        right={
+          <>
+            <section className={rail}>
+              <h2 className="text-lg font-bold">{P.glance}</h2>
+              {glance}
+            </section>
+            {people.length > 0 && <section className={rail}>{peopleList}</section>}
+          </>
+        }
+      >
+        <div className="mx-auto w-full max-w-3xl pb-6 sm:px-4 sm:pt-4 lg:px-6 lg:pt-6">
         <div className="flex min-w-0 flex-col gap-2 sm:gap-4">
           {/* ── Introduction: cover, photo, name, headline, followers, actions. */}
           {/* No overflow-hidden here: the ⋯ menu must be able to open past the card. */}
@@ -542,9 +571,8 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
           />
         </div>
 
-        {/* ── More people (right rail on computers; on phones they sit at the end of About). */}
-        {people.length > 0 && <aside className={cn(sec, "hidden lg:sticky lg:top-20 lg:block")}>{peopleList}</aside>}
-      </div>
+        </div>
+      </CommunityFrame>
     </>
   );
 }

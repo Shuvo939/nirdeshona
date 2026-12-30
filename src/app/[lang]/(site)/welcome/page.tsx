@@ -3,10 +3,8 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 
 import { OnboardingForm } from "@/components/account/onboarding-form";
-import { PageHero } from "@/components/ui/page-hero";
 import { safeNextPath } from "@/lib/auth/cookies";
 import { requireUser } from "@/lib/auth/session";
-import { getReadingTopics } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { levels, profiles, subjects } from "@/lib/db/schema";
 import { isLocale, pick } from "@/lib/i18n/config";
@@ -14,7 +12,7 @@ import { getDict } from "@/lib/i18n/dict";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-/** First-run questions (who → class/group → interests); also the target after sign-up and Google. */
+/** First-run questions (who → class and group → subjects → goal); also the target after sign-up and Google. */
 export default async function WelcomePage({ params, searchParams }: PageProps<"/[lang]/welcome">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -22,10 +20,9 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
   const next = safeNextPath(sp.next, `/${lang}`);
   const user = await requireUser(lang, `/${lang}/welcome`);
   if (user.needsCode) redirect(`/${lang}/verify-login?next=${encodeURIComponent(`/${lang}/welcome?next=${encodeURIComponent(next)}`)}`);
-  const [[profile], lvls, sections] = await Promise.all([
+  const [[profile], lvls] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     db.select({ id: levels.id, slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
-    getReadingTopics(),
   ]);
   // Already answered (or skipped): straight on, unless they came here on purpose to edit.
   if (profile?.onboardedAt && sp.edit === undefined) redirect(next);
@@ -43,8 +40,10 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
   for (const l of lvls) bySlug[l.slug] = subjectRows.filter((x) => x.levelId === l.id).map((x) => ({ value: x.slug, label: pick(x, "name", lang) }));
   return (
     <>
-      <PageHero title={t.onboarding.title2} text={t.onboarding.text2} />
-      <div className="mx-auto max-w-2xl px-4 pb-4 pt-6 sm:py-10">
+      {/* One screen: a small title, the question and its buttons, with nothing to scroll for on a laptop. */}
+      <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] w-full max-w-2xl flex-col px-4 pt-4 sm:pt-6">
+        <h1 className="text-lg font-bold leading-snug">{t.onboarding.title2}</h1>
+        <p className="mb-4 mt-0.5 text-sm leading-relaxed text-muted-foreground">{t.onboarding.text2}</p>
         <OnboardingForm
           locale={lang}
           t={t.onboarding}
@@ -52,21 +51,13 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
           only={profile?.onboardedAt && (sp.only === "class" || (sp.only === "subjects" && profile.levelSlug)) ? sp.only : null}
           levels={lvls.map((l) => ({ value: l.slug, label: lang === "bn" ? l.nameBn : l.nameEn }))}
           subjects={bySlug}
-          interests={[
-            ...sections.filter((s) => s.kind === "knowledge").map((s) => ({ value: s.slug, label: pick(s, "name", lang) })),
-            { value: "exams", label: t.onboarding.exams },
-            { value: "courses", label: t.onboarding.courses },
-          ]}
           initial={{
             accountType: (profile?.accountType as "general" | "student" | "teacher" | null) ?? null,
             levelSlug: profile?.levelSlug ?? null,
             groupSlug: (profile?.groupSlug as "science" | "commerce" | "humanities" | null) ?? null,
-            interests: profile?.interests ?? [],
             subjectSlugs: profile?.subjectSlugs ?? [],
             goal: (profile?.goal as "board" | "admission" | "job" | "skills" | "explore" | "teach" | null) ?? null,
             targetExamAt: profile?.targetExamAt ?? null,
-            dailyMinutes: profile?.dailyMinutes ?? null,
-            studyTime: (profile?.studyTime as "morning" | "noon" | "evening" | "night" | null) ?? null,
           }}
         />
       </div>

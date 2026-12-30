@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  BookOpenCheck,
   Briefcase,
   CalendarClock,
   Check,
-  Clock3,
   Compass,
   GraduationCap,
   Landmark,
@@ -13,7 +11,6 @@ import {
   Presentation,
   School,
   Sparkles,
-  Target,
   type LucideIcon,
 } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
@@ -27,27 +24,25 @@ import { cn } from "@/lib/utils";
 type Type = "general" | "student" | "teacher";
 type Group = "science" | "commerce" | "humanities";
 type Goal = "board" | "admission" | "job" | "skills" | "explore" | "teach";
-type Time = "morning" | "noon" | "evening" | "night";
 type Option = { value: string; label: string };
-type Step = "who" | "level" | "subjects" | "goal" | "habits" | "interests" | "done";
+type Step = "who" | "level" | "subjects" | "goal";
 
 /** Levels where Bangladeshi students choose a group (class 9 to HSC, and admission units). */
 const hasGroups = (level: string | null) => !!level && (GROUP_LEVELS.test(level) || level.startsWith("admission"));
 
 const GOAL_ICON: Record<Goal, LucideIcon> = { board: School, admission: Landmark, job: Briefcase, skills: Lightbulb, explore: Compass, teach: Presentation };
-const MINUTES = [15, 30, 45, 60, 90, 120, 180];
 
 function stepsFor(type: Type | null): Step[] {
-  if (type === "student") return ["who", "level", "subjects", "goal", "habits", "interests", "done"];
-  if (type === "teacher") return ["who", "level", "subjects", "interests", "done"];
-  if (type === "general") return ["who", "goal", "habits", "interests", "done"];
+  if (type === "student") return ["who", "level", "subjects", "goal"];
+  if (type === "teacher") return ["who", "level", "subjects"];
+  if (type === "general") return ["who", "goal"];
   return ["who"];
 }
 
 /**
  * First-run questions, one short screen at a time (phones first): who they are, class and group,
- * the subjects to focus on, their goal and exam date, how long and when they study, and interests.
- * The last screen shows what was arranged from the answers. Every answer can be changed later.
+ * their subjects, their goal and exam date. Only what the site arranges itself by is asked; what they like
+ * is learned from what they read and do (lib/feed). On computers a whole step fits the screen with its buttons.
  */
 export function OnboardingForm({
   locale,
@@ -55,7 +50,6 @@ export function OnboardingForm({
   next,
   levels,
   subjects,
-  interests,
   initial,
   only,
 }: {
@@ -65,19 +59,15 @@ export function OnboardingForm({
   levels: Option[];
   /** Subjects per level slug (slug + name). */
   subjects: Record<string, Option[]>;
-  interests: Option[];
   /** Opened from a page to change just this: the class (with its subjects) or only the subjects. */
   only?: "class" | "subjects" | null;
   initial: {
     accountType: Type | null;
     levelSlug: string | null;
     groupSlug: Group | null;
-    interests: string[];
     subjectSlugs: string[];
     goal: Goal | null;
     targetExamAt: string | null;
-    dailyMinutes: number | null;
-    studyTime: Time | null;
   };
 }) {
   const [step, setStep] = useState<Step>(only === "class" ? "level" : only === "subjects" ? "subjects" : "who");
@@ -87,9 +77,6 @@ export function OnboardingForm({
   const [subs, setSubs] = useState<string[]>(initial.subjectSlugs);
   const [goal, setGoal] = useState<Goal | null>(initial.goal);
   const [date, setDate] = useState<string>(initial.targetExamAt ?? "");
-  const [minutes, setMinutes] = useState<number | null>(initial.dailyMinutes);
-  const [time, setTime] = useState<Time | null>(initial.studyTime);
-  const [picked, setPicked] = useState<string[]>(initial.interests);
   const [busy, setBusy] = useState(false);
 
   // This page has its own bottom bar: the site's tab bar steps aside meanwhile.
@@ -102,10 +89,10 @@ export function OnboardingForm({
   }, []);
 
   const steps: Step[] = only === "class" ? ["level", "subjects"] : only === "subjects" ? ["subjects"] : stepsFor(type);
-  const last = !!only && steps.indexOf(step) === steps.length - 1;
+  // Nobody's steps are known before they say who they are.
+  const last = (!!only || type !== null) && steps.indexOf(step) === steps.length - 1;
   const at = Math.max(0, steps.indexOf(step));
   const nf = (v: number) => v.toLocaleString(locale === "bn" ? "bn-BD" : "en-US");
-  const levelName = levels.find((l) => l.value === level)?.label ?? "";
 
   const levelSubjects = useMemo(() => {
     const list = (level && subjects[level]) || [];
@@ -127,9 +114,7 @@ export function OnboardingForm({
           ? !choices || chosen.length > 0
         : step === "goal"
           ? !!goal
-          : step === "interests"
-            ? picked.length > 0
-            : true;
+          : true;
 
   const go = (d: 1 | -1) => {
     const list = steps;
@@ -146,12 +131,9 @@ export function OnboardingForm({
       accountType: type,
       levelSlug: type === "general" ? null : level,
       groupSlug: student && hasGroups(level) ? group : null,
-      interests: picked,
       subjectSlugs: type === "general" ? [] : choices ? chosen : subs.filter((s) => levelSubjects.some((x) => x.value === s)),
       goal: type === "teacher" ? "teach" : goal,
       targetExamAt: student && date ? date : null,
-      dailyMinutes: type === "teacher" ? null : minutes,
-      studyTime: type === "teacher" ? null : time,
     }).catch(() => null);
     if (res?.ok) window.location.assign(next);
     else setBusy(false);
@@ -173,12 +155,11 @@ export function OnboardingForm({
       {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
     </div>
   );
-  const dailyLabel = (m: number) => (m >= 60 && m % 60 === 0 ? t.hours.replace("{n}", nf(m / 60)) : t.minutes.replace("{n}", nf(m)));
 
   return (
-    <div className="flex min-h-[calc(100dvh-14rem)] flex-col">
+    <div className="flex flex-1 flex-col">
       {/* Progress */}
-      <div className="mb-6 flex items-center gap-3">
+      <div className="mb-5 flex items-center gap-3 lg:mb-4">
         <div className="flex flex-1 gap-1">
           {steps.map((s, i) => (
             <span key={s} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= at ? "bg-foreground" : "bg-foreground/10")} />
@@ -329,94 +310,10 @@ export function OnboardingForm({
           </>
         )}
 
-        {step === "habits" && (
-          <>
-            {title(t.habitsTitle)}
-            <div className="grid grid-cols-4 gap-2">
-              {MINUTES.map((m) => (
-                <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={cn(chip(minutes === m), "justify-center px-1 text-sm")}>
-                  {dailyLabel(m)}
-                </button>
-              ))}
-            </div>
-            <h3 className="mt-3 flex items-center gap-2 font-semibold">
-              <Clock3 className="size-5" /> {t.timeTitle}
-            </h3>
-            <div className="grid grid-cols-4 gap-2">
-              {(Object.keys(t.times) as Time[]).map((v) => (
-                <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)} className={cn(chip(time === v), "justify-center px-1 text-sm")}>
-                  {t.times[v]}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === "interests" && (
-          <>
-            {title(t.interestsTitle, t.interestsText)}
-            <div className="flex flex-wrap gap-2">
-              {interests.map((o) => {
-                const on = picked.includes(o.value);
-                return (
-                  <button key={o.value} type="button" aria-pressed={on} onClick={() => setPicked((p) => (on ? p.filter((x) => x !== o.value) : [...p, o.value]))} className={chip(on)}>
-                    {on ? <Check className="size-4" /> : <BookOpenCheck className="size-4 opacity-50" />} {o.label}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-
-        {step === "done" && (
-          <>
-            <span className="grid size-14 place-items-center rounded-3xl bg-foreground text-background">
-              <Target className="size-7" />
-            </span>
-            {title(t.doneTitle, t.doneText)}
-            <ul className="flex flex-col gap-2">
-              {type !== "general" && levelName && (
-                <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-                  <GraduationCap className="size-5 shrink-0" />
-                  <span className="font-medium">{type === "student" && group && hasGroups(level) ? t.doneSpace.replace("{level}", levelName).replace("{group}", t.groups[group]) : levelName}</span>
-                </li>
-              )}
-              {type !== "general" && (choices ? chosen : subs).length > 0 && (
-                <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-                  <BookOpenCheck className="size-5 shrink-0" />
-                  <span className="font-medium">{t.doneSubjects.replace("{n}", nf((choices ? chosen : subs).length))}</span>
-                </li>
-              )}
-              {goal && type !== "teacher" && (
-                <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-                  <Target className="size-5 shrink-0" />
-                  <span className="font-medium">{t.doneGoal.replace("{goal}", t.goals[goal].label)}</span>
-                </li>
-              )}
-              {type === "student" && date && (
-                <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-                  <CalendarClock className="size-5 shrink-0" />
-                  <span className="font-medium">{t.doneCountdown}</span>
-                </li>
-              )}
-              {minutes && type !== "teacher" && (
-                <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-                  <Clock3 className="size-5 shrink-0" />
-                  <span className="font-medium">{t.doneDaily.replace("{m}", dailyLabel(minutes))}</span>
-                </li>
-              )}
-              <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-                <Sparkles className="size-5 shrink-0" />
-                <span className="font-medium">{t.doneInterests.replace("{n}", nf(picked.length))}</span>
-              </li>
-            </ul>
-            <p className="text-sm text-muted-foreground">{t.doneCustomize}</p>
-          </>
-        )}
       </div>
 
-      {/* Phones: the buttons stay at the bottom of the screen (thumb reach); laptops: under the step. */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:backdrop-blur-none">
+      {/* The buttons stay in sight at the bottom of the screen on every device, however long the step. */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
         {at > 0 ? (
           <button type="button" onClick={() => go(-1)} className="h-12 rounded-full px-5 text-sm font-semibold text-muted-foreground hover:bg-muted">
             {t.back}
@@ -433,9 +330,9 @@ export function OnboardingForm({
             {only ? t.back : t.skip}
           </button>
         )}
-        {step === "done" || last ? (
+        {last ? (
           <button type="button" disabled={busy || !canNext} onClick={finish} className="h-12 min-w-36 rounded-full bg-foreground px-7 font-semibold text-background disabled:opacity-50">
-            {busy ? "…" : last ? t.save : t.finish2}
+            {busy ? "…" : only ? t.save : t.finish2}
           </button>
         ) : (
           <button type="button" disabled={!canNext} onClick={() => go(1)} className="h-12 min-w-36 rounded-full bg-foreground px-7 font-semibold text-background transition disabled:opacity-40">
