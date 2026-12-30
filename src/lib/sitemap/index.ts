@@ -39,19 +39,19 @@ async function kitPages(id: KitId): Promise<string[]> {
 }
 
 async function mainPages(): Promise<SiteEntry[]> {
-  return LANGS.flatMap((l) => [
-    { url: `${base}/${l}`, changeFrequency: "daily", priority: 1 },
-    { url: `${base}/${l}/exams`, changeFrequency: "daily" },
-    ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: absoluteUrl(l, `/${s}`), changeFrequency: "weekly" })),
-    ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" })),
-    ...["/study", "/pricing", "/community", "/community/groups", "/quotes/all", "/quotes/authors", "/tools", ...STUDIO_SLUGS.filter((s) => tasksOf(s).length > 1).map(studioPath), ...STUDIO_SLUGS.flatMap((s) => tasksOf(s).map((t) => taskPath(t.id))), ...LETTERS.map((x) => letterPath(x.key))].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" })),
-    { url: `${base}/${l}/docs`, changeFrequency: "weekly" },
-    ...["/courses", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" })),
-    { url: `${base}/${l}/circulars`, changeFrequency: "daily" },
-    { url: `${base}/${l}/notices`, changeFrequency: "daily" },
-    { url: `${base}/${l}/work-with-us`, changeFrequency: "weekly" },
-    { url: `${base}/${l}/surveys`, changeFrequency: "weekly" },
-    ...DOC_SECTIONS.filter((s) => !s.team).flatMap((s) => pagesOf(l, s.id).map((p) => ({ url: `${base}/${l}/docs/${s.id}/${p.slug}`, lastModified: p.updated, changeFrequency: "monthly" }))),
+  return LANGS.flatMap((l): SiteEntry[] => [
+    { url: `${base}/${l}`, changeFrequency: "daily" as const, priority: 1 },
+    { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
+    ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: absoluteUrl(l, `/${s}`), changeFrequency: "weekly" as const })),
+    ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" as const })),
+    ...["/study", "/pricing", "/community", "/community/groups", "/quotes/all", "/quotes/authors", "/tools", ...STUDIO_SLUGS.filter((s) => tasksOf(s).length > 1).map(studioPath), ...STUDIO_SLUGS.flatMap((s) => tasksOf(s).map((t) => taskPath(t.id))), ...LETTERS.map((x) => letterPath(x.key))].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
+    { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
+    ...["/courses", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
+    { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },
+    { url: `${base}/${l}/notices`, changeFrequency: "daily" as const },
+    { url: `${base}/${l}/work-with-us`, changeFrequency: "weekly" as const },
+    { url: `${base}/${l}/surveys`, changeFrequency: "weekly" as const },
+    ...DOC_SECTIONS.filter((s) => !s.team).flatMap((s) => pagesOf(l, s.id).map((p) => ({ url: `${base}/${l}/docs/${s.id}/${p.slug}`, lastModified: p.updated, changeFrequency: "monthly" as const }))),
   ]);
 }
 
