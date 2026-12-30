@@ -48,7 +48,9 @@ export function watch(page: Page) {
   const s = { now: new Set<Request>(), last: Date.now() };
   open.set(page, s);
   page.on("request", (r) => (s.now.add(r), (s.last = Date.now())));
-  for (const e of ["requestfinished", "requestfailed"] as const) page.on(e, (r) => (s.now.delete(r), (s.last = Date.now())));
+  const over = (r: Request) => (s.now.delete(r), (s.last = Date.now()));
+  page.on("requestfinished", over);
+  page.on("requestfailed", over);
   page.on("framenavigated", (f) => f === page.mainFrame() && (s.now.clear(), (s.last = Date.now())));
 }
 /** Until the page asks for nothing more (Playwright's own "networkidle" always waits half a second, on every page). */

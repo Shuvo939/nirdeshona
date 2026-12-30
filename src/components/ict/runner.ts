@@ -7,6 +7,7 @@
  * sent to the server.
  */
 
+import { later } from "@/lib/browser/course-outbox";
 import { insideKit, KIT_LIST, KITS } from "@/lib/course-kit/kit";
 
 export type RunResult = { ok: boolean; out: string; error?: string; ms: number; timedOut?: boolean };
@@ -114,10 +115,10 @@ export class SqlSession {
   }
 }
 
-/** Counts a run for the student's dashboard (fire-and-forget; guests are ignored by the server). */
+/** Counts a run for the student's dashboard (sent with the other small things; guests are ignored by the server). */
 export function noteActivity(activity: "lab" | "run") {
   if (activity === "run") window.dispatchEvent(new Event("nd:ict-run"));
   if (!document.documentElement.dataset.account || document.documentElement.dataset.account !== "in") return;
   const api = KIT_LIST.find((k) => insideKit(k, window.location.pathname))?.api ?? KITS.ict.api;
-  void fetch(`${api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ activity }), keepalive: true }).catch(() => {});
+  later(api, { activity });
 }

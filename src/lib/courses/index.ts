@@ -263,8 +263,10 @@ export async function completeLesson(userId: string, lessonId: string, opts: { s
   await db.insert(lessonProgress).values({ userId, lessonId, courseId: lesson.courseId }).onConflictDoNothing();
 
   // Course finished? → mark the enrolment and issue the certificate once.
-  const [{ total }] = await db.select({ total: count() }).from(courseLessons).where(eq(courseLessons.courseId, lesson.courseId));
-  const [{ done }] = await db.select({ done: count() }).from(lessonProgress).where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.courseId, lesson.courseId)));
+  const [{ total, done }] = await db
+    .select({ total: count(), done: sql<number>`(select count(*)::int from ${lessonProgress} p where p.user_id = ${userId} and p.course_id = ${lesson.courseId})` })
+    .from(courseLessons)
+    .where(eq(courseLessons.courseId, lesson.courseId));
   if (total > 0 && done >= total) {
     await db.update(enrollments).set({ completedAt: sql`coalesce(${enrollments.completedAt}, now())` }).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, lesson.courseId)));
     const serial = row.certificate ? await issueCertificate(userId, lesson.courseId, row.title) : null;

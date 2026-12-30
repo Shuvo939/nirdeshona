@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { courseApi, kitOfRoute } from "@/lib/course-kit/api";
+import { stateAfter } from "@/lib/course-kit/progress-api";
 import { findSet } from "@/lib/course-kit/sets";
 import { recordKitLesson } from "@/lib/course-kit/store";
 import { ipOf, rateLimited, tooMany } from "@/lib/edge";
@@ -26,7 +27,7 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/sets">>("sets POST
   const result = await sets.mark(at.slug, p.data.given);
   // An empty paper is not an attempt.
   const saved = !!user && p.data.given.some((x) => x.trim()) && !!(await recordKitLesson(c, user.id, at.key, { score: result.right, total: result.total, answers: p.data.given }, true).catch(() => null));
-  const res = json({ ...result, saved });
+  const res = json({ ...result, saved, ...(saved ? { me: await stateAfter(c, user!) } : {}) });
   res.headers.set("cache-control", "private, no-store");
   return res;
 });

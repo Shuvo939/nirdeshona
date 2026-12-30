@@ -5,6 +5,7 @@ import { MoreIcon, QaIcon, SearchIcon, TutorIcon } from "@/components/course-kit
 import { useEffect } from "react";
 
 import Link from "@/components/ui/link";
+import { later } from "@/lib/browser/course-outbox";
 
 import { MORE_EVENT } from "./course-shell-client";
 import { openTool } from "./course-tools";
@@ -26,7 +27,7 @@ export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapte
   // The course page's "continue" opens the last lesson the learner looked at.
   useEffect(() => {
     if (!enrolled || !lesson) return;
-    void fetch(`${kit.api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
+    later(kit.api, { seen: lesson });
   }, [enrolled, lesson, kit]);
   // The middle three look like the course's tab bar: icon over its name, and the whole cell shaded while pressed.
   const cell = "group flex h-[calc(3.75rem+env(safe-area-inset-bottom))] min-w-0 flex-1 items-center justify-center pb-[env(safe-area-inset-bottom)] transition active:bg-muted";

@@ -9,6 +9,7 @@ import { ArrowRight, Check, CircleCheck, CircleHelp, CircleX, Loader2, RotateCcw
 import Link from "@/components/ui/link";
 import { normSentence } from "@/lib/course-kit/sentence";
 import { MarksBoard, MarksResult } from "@/components/eng2/marks-board";
+import type { LearnerState } from "@/lib/course-kit/learner";
 import { packText } from "@/lib/course-kit/marks-text";
 import { PronounHunt } from "@/components/eng2/pronoun-hunt";
 import { pack } from "@/lib/eng2/pronouns";
@@ -121,10 +122,10 @@ const T = {
 export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt, words, marks, base, lessons, next, locale }: { set: OpenSet & { slug: string }; /** Which question of the paper (lib/eng2/sets.ts). */ item: string; choices?: string[]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; /** Answers in the learner's own words: samples instead of one right answer. */ open?: boolean; /** Whole sentences to rewrite: written under the passage, not in it. */ rewrite?: boolean; /** Marked words, each with its field under the passage. */ words?: boolean; marks?: boolean; /** Wrong pronouns to find in the passage: nothing on the page says which. */ hunt?: boolean; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
   const t = T[locale];
   const { user, status } = useAccount();
-  const { refresh } = useCourseMe();
+  const { take } = useCourseMe();
   const draft = `eng2-set-${set.slug}`;
   const [given, setGiven] = useState<string[]>(() => set.cues.map(() => ""));
-  const [res, setRes] = useState<(SetResult & { saved: boolean }) | null>(null);
+  const [res, setRes] = useState<(SetResult & { saved: boolean; me?: LearnerState | null }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -185,7 +186,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
     setBusy(true);
     setErr(null);
     const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given: marks ? packText(text) : hunt ? pack(picked) : given }) }).catch(() => null);
-    const j = r?.ok ? ((await r.json().catch(() => null)) as (SetResult & { saved: boolean }) | null) : null;
+    const j = r?.ok ? ((await r.json().catch(() => null)) as (SetResult & { saved: boolean; me?: LearnerState | null }) | null) : null;
     setBusy(false);
     if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 403 ? ICT_PRO[locale].enrol.tool : r?.status === 503 ? ICT_PRO[locale].later : t.net);
     setRes(j);
@@ -194,7 +195,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
       localStorage.removeItem(`${draft}-p`);
       localStorage.removeItem(`${draft}-m`);
     } catch {}
-    if (j.saved) void refresh();
+    if (j.saved) take(j.me);
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
   const again = () => {

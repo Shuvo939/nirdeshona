@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAccount } from "@/components/account/account-provider";
 import { ArrowRight, Check, CircleCheck, CircleX, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
+import type { LearnerState } from "@/lib/course-kit/learner";
 import { letterAt, type OrderResult } from "@/lib/course-kit/order-set";
 import type { OpenSet } from "@/lib/course-kit/sets";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -69,11 +70,11 @@ export function OrderRunner({ set, rules, base, lessons, next, locale }: { set: 
   const t = T[locale];
   const kit = useKit();
   const { user, status } = useAccount();
-  const { refresh } = useCourseMe();
+  const { take } = useCourseMe();
   const draft = `${kit.store}.set.${set.slug}`;
   const total = set.cues.length;
   const [order, setOrder] = useState<number[]>([]);
-  const [res, setRes] = useState<(OrderResult & { saved: boolean }) | null>(null);
+  const [res, setRes] = useState<(OrderResult & { saved: boolean; me?: LearnerState | null }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -100,14 +101,14 @@ export function OrderRunner({ set, rules, base, lessons, next, locale }: { set: 
     setBusy(true);
     setErr(null);
     const r = await fetch(`${kit.api}/sets`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given: set.cues.map((_, i) => (i < order.length ? letterAt(order[i]) : "")) }) }).catch(() => null);
-    const j = r?.ok ? ((await r.json().catch(() => null)) as (OrderResult & { saved: boolean }) | null) : null;
+    const j = r?.ok ? ((await r.json().catch(() => null)) as (OrderResult & { saved: boolean; me?: LearnerState | null }) | null) : null;
     setBusy(false);
     if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 403 ? ICT_PRO[locale].enrol.tool : r?.status === 503 ? ICT_PRO[locale].later : t.net);
     setRes(j);
     try {
       localStorage.removeItem(draft);
     } catch {}
-    if (j.saved) void refresh();
+    if (j.saved) take(j.me);
     show();
   };
   const weak = res ? Object.entries(res.places.reduce<Record<string, number>>((m, p) => (p.right ? m : { ...m, [p.line.rule]: (m[p.line.rule] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
