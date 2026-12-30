@@ -160,7 +160,7 @@ export function SetRunner({ set, item, choices: fixed, box, open, rewrite, hunt,
     const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given: hunt ? pack(picked) : given }) }).catch(() => null);
     const j = r?.ok ? ((await r.json().catch(() => null)) as (SetResult & { saved: boolean }) | null) : null;
     setBusy(false);
-    if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 503 ? ICT_PRO[locale].later : t.net);
+    if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 403 ? ICT_PRO[locale].enrol.tool : r?.status === 503 ? ICT_PRO[locale].later : t.net);
     setRes(j);
     try {
       localStorage.removeItem(draft);

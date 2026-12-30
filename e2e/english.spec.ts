@@ -2,9 +2,13 @@ import { expect, test } from "@playwright/test";
 
 import { authFile } from "./global-setup";
 
-/* HSC English 2nd Paper: a module's lesson, the verb lab, and a set that is marked on the server. */
+/* HSC English 2nd Paper: a module's lesson, the verb lab, and a set that is marked on the server. An enrolled learner's
+   (without enrolling: enrol.spec.ts); what isn't a demo comes from the server after the page. */
+test.use({ storageState: authFile("student") });
+
 test("a set is marked by rules, and its answers are not in the page", async ({ page }) => {
   await page.goto("/bn/english-2nd/tests/verbs-01");
+  await expect(page.locator("form input")).toHaveCount(10, { timeout: 45_000 });
   const html = await page.content();
   expect(html).toContain("Rahima");
   expect(html).not.toContain("has been keeping");
@@ -50,7 +54,6 @@ test("a wrong answer in a lesson gives its rule", async ({ page }) => {
 });
 
 test.describe("a signed-in learner", () => {
-  test.use({ storageState: authFile("student") });
   test("keeps the result of a set, shown in the list; the browser cannot save one itself", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/bn/english-2nd/tests/verbs-02");
@@ -123,7 +126,7 @@ test("prepositions are typed, every right one counts, and the lab knows a word's
 test("special uses: phrases from the box, crossed out when used, and the second half fills itself", async ({ page }) => {
   await page.goto("/bn/english-2nd/tests/phrases-02");
   const gaps = page.locator("form select");
-  await expect(gaps).toHaveCount(10);
+  await expect(gaps).toHaveCount(10, { timeout: 40_000 });
   await expect(async () => {
     await gaps.first().selectOption("");
     await gaps.first().selectOption("was born");

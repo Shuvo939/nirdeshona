@@ -4,7 +4,7 @@
  */
 import { ICT_PRO } from "./ict-pro";
 
-type ProWords = Record<keyof typeof ICT_PRO.bn, string>;
+type ProWords = Omit<Record<keyof typeof ICT_PRO.bn, string>, "enrol"> & { enrol: Record<keyof typeof ICT_PRO.bn.enrol, string> };
 
 export const ictBn = {
   title: "HSC ICT",

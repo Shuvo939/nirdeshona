@@ -2,7 +2,6 @@ import { CourseColumns } from "@/components/course-kit/course-right";
 import { ArrowRight, BookOpen, ClipboardList, FileText } from "@/components/icons";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
-import { UnitCheck } from "@/components/course-kit/unit-check";
 import Link from "@/components/ui/link";
 import { formatNumber } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
@@ -11,18 +10,15 @@ import type { ReactNode } from "react";
 import { writtenUnits, type KitContent, type Unit } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
-import { lockedPage, openChecks } from "@/lib/course-kit/access";
+import { lockedPage } from "@/lib/course-kit/access";
 import { ProGate } from "@/components/course-kit/pro-gate";
 
 /** A unit's last step: questions from every lesson, timed tests, and the way on to the next chapter. */
 export async function KitCheck({ course, unit: c, lang, tests }: { course: KitContent; unit: Unit; lang: Locale; tests?: ReactNode }) {
   const L = course.labels(lang);
   const units = writtenUnits(course);
-  // Questions of the lessons everyone may open; with Pro lessons in the unit a Pro learner gets the whole check from the server.
-  const { course: row } = await lockedPage(course, { check: c.n });
-  const free = openChecks(course, row, c.n, "free");
-  const locked = free.length < c.lessons.length;
-  const own = free.length ? <UnitCheck course={course} n={c.n} lessons={free} locale={lang} /> : null;
+  // The questions come from the server, as far as the learner's own lessons go (parts.tsx).
+  const { locked } = await lockedPage(course, { check: c.n });
   const T = L.chapterCheck;
   const base = href(lang, course.kit.path);
   const num = (n: number) => formatNumber(n, lang);
@@ -44,7 +40,7 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
           <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{T.text}</p>
         </header>
 
-        {locked ? <ProGate part={`check:${c.n}`} locale={lang} title={ICT_PRO[lang].checkTitle} teaser={own} /> : own}
+        <ProGate part={`check:${c.n}`} why={locked ?? "enrol"} locale={lang} title={ICT_PRO[lang].checkTitle} teaser={null} />
 
         {tests && (
           <section>

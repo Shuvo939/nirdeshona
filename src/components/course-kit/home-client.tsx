@@ -8,19 +8,21 @@ import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 
 import type { IctLabels } from "@/lib/i18n/ict";
+import { ICT_PRO } from "@/lib/i18n/ict-pro";
 
 import { useCourseMe } from "./me";
+import { EnrolButton } from "./pro-gate";
 import { openSathi } from "@/components/help/open-sathi";
 
 const GO = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-go px-5 text-[15px] font-semibold text-white transition hover:opacity-90 active:scale-[0.98]";
 
 /** The course home's first card: where the learner is, and one button that opens the next lesson. */
 export function ContinueCard({ base, first, locale, labels }: { base: string; first: { href: string; title: string }; locale: Locale; labels: { start: string; continue: string; next: string; done: string } }) {
-  const { me } = useCourseMe();
+  const { me, enrolled } = useCourseMe();
   const total = me?.total ?? 0;
   const done = me?.done ?? 0;
   const pct = total ? Math.round((done / total) * 100) : 0;
-  const next = me?.next ? { href: `${base}/${me.next.chapter}/${me.next.lesson}`, title: me.next.title } : first;
+  const next = me?.next && enrolled ? { href: `${base}/${me.next.chapter}/${me.next.lesson}`, title: me.next.title } : first;
   const R = 44;
   const C = 2 * Math.PI * R;
   return (
@@ -36,8 +38,13 @@ export function ContinueCard({ base, first, locale, labels }: { base: string; fi
           <p className="mt-0.5 line-clamp-2 text-lg font-semibold leading-snug">{next.title}</p>
         </div>
       </div>
-      <Link href={next.href} className={`${GO} mt-4`}>
-        <Play className="size-[18px]" /> {done > 0 ? labels.continue : labels.start}
+      {enrolled === false && (
+        <div className="mt-4">
+          <EnrolButton locale={locale} className="h-12 w-full rounded-2xl bg-go text-[15px] text-white hover:opacity-90" />
+        </div>
+      )}
+      <Link href={next.href} className={enrolled === false ? "mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-white/10 px-5 text-[15px] font-semibold transition hover:bg-white/20" : `${GO} mt-4`}>
+        <Play className="size-[18px]" /> {enrolled === false ? ICT_PRO[locale].enrol.demoGo : done > 0 ? labels.continue : labels.start}
       </Link>
     </div>
   );

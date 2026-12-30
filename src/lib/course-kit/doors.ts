@@ -4,7 +4,7 @@
  * gate answers 500 (lib/course-kit/api.ts). New courses use the same rows; a course's page of a new kind needs one.
  *
  *   "all"   the same for everybody, or only the learner's own things: nothing Pro is in it, ever
- *   "gate"  has something that can be Pro: asks lib/course-kit/access.ts, and what is shut isn't in the HTML or RSC either
+ *   "gate"  has something only enrolled or Pro learners may have: asks lib/course-kit/access.ts, and what is shut isn't in the HTML or RSC either
  */
 export type Door = "all" | "gate";
 

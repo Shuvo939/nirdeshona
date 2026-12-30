@@ -61,7 +61,7 @@ test("a bookmark's card goes by itself; removing always asks, one or several", a
 });
 
 test("what was skipped is listed, and a tap opens the exact place", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.goto("/bn/ict/web-design-html/html-lists");
   // Finished without its test; the lessons before it in the chapter were jumped over.
   expect(await page.evaluate(async () => (await fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson: "ch4/html-lists", done: true }) })).status)).toBe(200);
@@ -73,7 +73,7 @@ test("what was skipped is listed, and a tap opens the exact place", async ({ pag
   await box.locator('a[href$="/html-lists#do-written"]').click();
   await page.waitForURL(/html-lists#do-written/);
   const written = page.locator('[data-b="written"]');
-  await expect(written).toBeInViewport();
+  await expect(written).toBeInViewport({ timeout: 40_000 });
   const sent = page.waitForRequest((r) => (r.postData() ?? "").includes('"part":"written"'));
   await written.locator("summary").first().click();
   await sent;
@@ -81,7 +81,7 @@ test("what was skipped is listed, and a tap opens the exact place", async ({ pag
 });
 
 test("search is in the bottom bar; the tour shows every feature and opens one", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.goto("/bn/ict");
   const bar = page.locator("nav[data-bottom-bar]");
   await bar.getByRole("button", { name: "খোঁজো" }).click();
@@ -134,7 +134,8 @@ test("the course page explains every feature", async ({ page }) => {
 
 test("a lesson has one test card at the end: its own questions and the board's in tabs", async ({ page }) => {
   await page.goto(LESSONS[0]);
-  await expect(page.locator("#ict-check")).toHaveCount(1);
+  // The rest of the lesson arrives after the page.
+  await expect(page.locator("#ict-check")).toHaveCount(1, { timeout: 40_000 });
   const card = page.locator('[aria-labelledby="ict-check"]');
   await expect(card.getByRole("tab", { name: /পাঠের প্রশ্ন/ })).toHaveAttribute("aria-selected", "true");
   await card.scrollIntoViewIfNeeded();

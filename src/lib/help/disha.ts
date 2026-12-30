@@ -270,7 +270,8 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   }
   if (!dry && (await rateLimited("strict", `tutor:${viewer.id}`))) return failed(lang, "slow");
   const open = course && dry?.plan !== "pro" ? await kitMay(ICT, viewer.id, { tool: "tutor" }) : "open";
-  if (open !== "open") return failed(lang, open === "pro" ? "pro" : "unavailable");
+  // (Asking her needs no enrolment, only Pro where the course has made her Pro.)
+  if (open !== "open" && open !== "enrol") return failed(lang, open === "pro" ? "pro" : "unavailable");
 
   const key = await jobKey([lang, input.mode, message, input.code, input.output, a.before, way?.form, way && history[1]?.text], input.photo);
   const price = (await creditPriceList()).tutor;

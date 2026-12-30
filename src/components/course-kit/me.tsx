@@ -26,6 +26,8 @@ type Ctx = {
   outline: Outline;
   /** A part of a lesson was tried (sent once; guests are left out). */
   did: (lesson: string, part: LessonPart) => void;
+  /** In the course? Null while that isn't known. Without enrolling only the demo lessons open. */
+  enrolled: boolean | null;
   /** Is this lesson ("ch3/conversion") locked for the learner? */
   lessonLocked: (key: string) => boolean;
   /** Is this tool ("labs", "challenges", "playground", "tests", "tutor") locked for the learner? */
@@ -44,6 +46,7 @@ const IctContext = createContext<Ctx>({
   recordFull: async () => ({ ok: false }),
   outline: [],
   did: () => {},
+  enrolled: null,
   lessonLocked: () => false,
   toolLocked: () => false,
   setLocked: () => false,
@@ -77,9 +80,11 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
     if (status !== "ready") return;
     queueMicrotask(() => void refresh());
   }, [status, uid, refresh]);
+  const now = useRef(me);
   const recordFull = useCallback(
     async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }): Promise<RecordResult> => {
-      if (!user) return { ok: false };
+      // Nothing is kept for those who haven't enrolled (the server says the same).
+      if (!user || !now.current?.enrolled) return { ok: false };
       const r = await fetch(`${kit.api}/progress`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, ...body }) }).catch(() => null);
       const j = (await r?.json().catch(() => null)) as { course?: { serial: string | null; courseDone: boolean } | null; error?: string } | null;
       if (r?.ok) void refresh();
@@ -88,14 +93,13 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
     [user, refresh, kit],
   );
   const record = useCallback(async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => (await recordFull(lesson, body)).ok, [recordFull]);
-  const now = useRef(me);
   // Tried before the progress had loaded: sent once it has.
   const early = useRef<[string, LessonPart][]>([]);
   const did = useCallback(
     (lesson: string, part: LessonPart) => {
       const m = now.current;
       if (!m) return void early.current.push([lesson, part]);
-      if (m.lessons[lesson]?.parts?.includes(part) || !outline.some((c) => c.lessons.some((l) => l.key === lesson && l.parts.includes(part)))) return;
+      if (!m.enrolled || m.lessons[lesson]?.parts?.includes(part) || !outline.some((c) => c.lessons.some((l) => l.key === lesson && l.parts.includes(part)))) return;
       const was = m.lessons[lesson] ?? { done: false, best: 0, last: 0, total: 0, tries: 0, answers: null, history: [], parts: null };
       const next = { ...m, lessons: { ...m.lessons, [lesson]: { ...was, parts: [...(was.parts ?? []), part] } } };
       now.current = next;
@@ -109,10 +113,11 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
     if (me) for (const [l, p] of early.current.splice(0)) queueMicrotask(() => did(l, p));
   }, [me, did]);
   const pro = me?.tier === "pro";
-  const lessonLocked = useCallback((key: string) => !!course && !pro && course.proLessons.includes(key), [course, pro]);
-  const toolLocked = useCallback((tool: string) => !!course && !pro && course.proTools.includes(tool), [course, pro]);
-  const setLocked = useCallback((n: number) => toolLocked("tests") && n > (course?.freeSets ?? 0), [toolLocked, course]);
-  return <IctContext.Provider value={{ me, course, loading, failed, refresh, record, recordFull, outline, did, lessonLocked, toolLocked, setLocked }}>{children}</IctContext.Provider>;
+  const enrolled = course ? !!me?.enrolled : null;
+  const lessonLocked = useCallback((key: string) => !!course && !course.previewLessons.includes(key) && (!enrolled || (!pro && course.proLessons.includes(key))), [course, pro, enrolled]);
+  const toolLocked = useCallback((tool: string) => !!course && (!enrolled || (!pro && course.proTools.includes(tool))), [course, pro, enrolled]);
+  const setLocked = useCallback((n: number) => toolLocked("tests") && (!enrolled || n > (course?.freeSets ?? 0)), [toolLocked, course, enrolled]);
+  return <IctContext.Provider value={{ me, course, loading, failed, refresh, record, recordFull, outline, did, enrolled, lessonLocked, toolLocked, setLocked }}>{children}</IctContext.Provider>;
 }
 
 export const useCourseMe = () => useContext(IctContext);

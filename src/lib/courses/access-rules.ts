@@ -19,6 +19,16 @@ export function lessonOpen(access: CourseAccess, lesson: { pro: boolean; preview
   return !lesson.pro;
 }
 
+/**
+ * Without enrolling, only demo lessons open (Admin: "free preview"). When a course has none chosen its first ones are:
+ * two of a longer course, one of a short one; never a Pro lesson or a quiz. Returns their places in the list.
+ */
+export function demoLessons(access: CourseAccess, lessons: readonly { pro: boolean; preview: boolean; quiz?: boolean }[]): number[] {
+  const chosen = lessons.flatMap((l, i) => (l.preview ? [i] : []));
+  if (chosen.length || access === "pro") return chosen;
+  return lessons.flatMap((l, i) => (l.pro || l.quiz ? [] : [i])).slice(0, lessons.length >= 8 ? 2 : 1);
+}
+
 /** Is the lesson Pro for display (a lock badge), whoever looks? */
 export function lessonIsPro(access: CourseAccess, lesson: { pro: boolean; preview: boolean }): boolean {
   return !lessonOpen(access, lesson, "free");

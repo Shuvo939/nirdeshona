@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* What happens when the course's facts, or the learner's, can't be read: nothing Pro opens, nothing free closes. */
-const db = vi.hoisted(() => ({ down: false, course: null as null | Record<string, unknown>, lessons: [] as Record<string, unknown>[], tier: "free" as "free" | "pro" | "down", tierAsked: 0 }));
+const db = vi.hoisted(() => ({ down: false, enrolled: true as boolean | "down", course: null as null | Record<string, unknown>, lessons: [] as Record<string, unknown>[], tier: "free" as "free" | "pro" | "down", tierAsked: 0 }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/courses", () => ({}));
+vi.mock("@/lib/courses", () => ({
+  getEnrollment: async () => {
+    if (db.enrolled === "down") throw new Error("database down");
+    return db.enrolled ? { userId: "u" } : null;
+  },
+}));
 vi.mock("@/lib/db", () => ({ db: {} }));
 // The file with the course's facts (facts.test.ts looks at how it is made).
 vi.mock("./facts", () => {
@@ -32,7 +37,7 @@ async function fresh() {
   vi.resetModules();
   return import("./access");
 }
-beforeEach(() => Object.assign(db, { down: false, course: course("mixed", ["labs"]), lessons: [FREE, PRO, PREVIEW], tier: "free", tierAsked: 0 }));
+beforeEach(() => Object.assign(db, { down: false, enrolled: true, course: course("mixed", ["labs"]), lessons: [FREE, PRO, PREVIEW], tier: "free", tierAsked: 0 }));
 
 describe("facts can't be read", () => {
   it("nothing opens and nobody is told to buy", async () => {
@@ -70,15 +75,62 @@ describe("facts can't be read", () => {
   });
 });
 
-describe("a free course is never shut by mistake", () => {
-  it("opens everything, also a lesson without a row, and never asks for the plan", async () => {
+describe("a free course", () => {
+  it("opens everything to whoever is enrolled, also a lesson without a row, and never asks for the plan", async () => {
     Object.assign(db, { course: course("free", ["labs", "tests"]), tier: "down" });
     const a = await fresh();
-    for (const user of [null, "u"]) {
-      for (const key of ["ch1/a", "ch1/b", "ch1/new"]) expect(await a.kitMay(KIT, user, { lesson: key })).toBe("open");
-      for (const tool of ["labs", "challenges", "playground", "tests", "tutor"] as const) expect(await a.kitMay(KIT, user, { tool: tool })).toBe("open");
-    }
+    for (const key of ["ch1/a", "ch1/b", "ch1/new"]) expect(await a.kitMay(KIT, "u", { lesson: key })).toBe("open");
+    for (const tool of ["labs", "challenges", "playground", "tests", "tutor"] as const) expect(await a.kitMay(KIT, "u", { tool })).toBe("open");
     expect(db.tierAsked).toBe(0);
+  });
+});
+
+describe("without enrolling", () => {
+  const FIRST = { lesson: "ch1/a" };
+  it("only the demo lesson opens; the rest asks to enrol, or to buy", async () => {
+    db.enrolled = false;
+    const a = await fresh();
+    for (const user of [null, "u"]) {
+      expect(await a.kitMay(KIT, user, { lesson: "ch1/c" })).toBe("open");
+      expect(await a.kitMay(KIT, user, FIRST)).toBe("enrol");
+      expect(await a.kitMay(KIT, user, { lesson: "ch1/b" })).toBe("pro");
+      expect(await a.kitMay(KIT, user, { tool: "tests" })).toBe("enrol");
+      expect(await a.kitMay(KIT, user, { tool: "labs" })).toBe("pro");
+      expect(await a.kitMay(KIT, user, { set: 1 })).toBe("enrol");
+      expect(await a.kitMay(KIT, user, { check: 1 })).toBe("enrol");
+    }
+  });
+  it("nothing is kept, not even from a demo lesson", async () => {
+    db.enrolled = false;
+    let a = await fresh();
+    expect(await a.kitMay(KIT, "u", a.askOf("ch1/c"))).toBe("enrol");
+    db.enrolled = true;
+    a = await fresh();
+    expect(await a.kitMay(KIT, "u", a.askOf("ch1/c"))).toBe("open");
+    expect(await a.kitMay(KIT, "u", a.askOf("ch1/b"))).toBe("pro");
+  });
+  it("bought but not enrolled: asked to enrol, not to buy again", async () => {
+    Object.assign(db, { enrolled: false, tier: "pro" });
+    const a = await fresh();
+    expect(await a.kitMay(KIT, "u", { lesson: "ch1/b" })).toBe("enrol");
+    expect(await a.kitMay(KIT, "u", { tool: "labs" })).toBe("enrol");
+  });
+  it("no demo lesson chosen: the first one is, never a Pro one", async () => {
+    db.lessons = [{ ...PRO, key: "ch1/a" }, { ...FREE, key: "ch1/b" }, { ...FREE, key: "ch1/c" }];
+    let a = await fresh();
+    expect(await a.kitMay(KIT, null, FIRST)).toBe("pro");
+    expect(await a.kitMay(KIT, null, { lesson: "ch1/b" })).toBe("open");
+    expect(await a.kitMay(KIT, null, { lesson: "ch1/c" })).toBe("enrol");
+    db.course = course("pro");
+    a = await fresh();
+    expect(await a.kitMay(KIT, null, { lesson: "ch1/b" })).toBe("pro");
+  });
+  it("whether they are enrolled can't be read: shut, without the word enrol", async () => {
+    Object.assign(db, { enrolled: "down", course: course("free") });
+    const a = await fresh();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await a.kitMay(KIT, "u", { lesson: "ch1/b" })).toBe("unknown");
+    expect(await a.kitMay(KIT, "u", { lesson: "ch1/c" })).toBe("open");
   });
 });
 
@@ -97,6 +149,7 @@ describe("facts are there", () => {
   it("answers: 402 for Pro, 503 when not known, none when open", async () => {
     const { closedBy } = await import("./api");
     expect(closedBy("open")).toBeNull();
+    expect(closedBy("enrol")!.status).toBe(403);
     expect(closedBy("pro")!.status).toBe(402);
     expect(closedBy("unknown")!.status).toBe(503);
     expect(await closedBy("unknown")!.json()).toEqual({ error: "unavailable" });
@@ -108,8 +161,8 @@ describe("practice sets and a unit's check", () => {
     for (const [access, tools, third] of [["pro", [], "pro"], ["mixed", ["tests"], "pro"], ["mixed", ["labs"], "open"], ["free", ["tests"], "open"]] as const) {
       db.course = course(access, [...tools]);
       const a = await fresh();
-      expect(await a.kitMay(KIT, null, { set: 1 })).toBe("open");
-      expect(await a.kitMay(KIT, null, { set: 2 })).toBe("open");
+      expect(await a.kitMay(KIT, "u", { set: 1 })).toBe("open");
+      expect(await a.kitMay(KIT, "u", { set: 2 })).toBe("open");
       expect(await a.kitMay(KIT, "u", { set: 3 }), `${access} ${tools}`).toBe(third);
     }
     db.course = { ...course("pro"), freeSets: 0 };
@@ -127,15 +180,15 @@ describe("practice sets and a unit's check", () => {
     expect(slugs(1, "free", c)).toEqual(["a", "c"]);
     expect(slugs(1, "pro", c)).toEqual(["a", "b", "c"]);
     expect(slugs(1, "pro", null)).toEqual([]);
-    expect(await a.kitMay(KIT, null, a.askOf("ch1/test"))).toBe("open");
+    expect(await a.kitMay(KIT, "u", a.askOf("ch1/test"))).toBe("open");
     // Its lesson has no row: not known, so not opened.
-    expect(await a.kitMay(KIT, null, a.askOf("ch2/test"))).toBe("unknown");
+    expect(await a.kitMay(KIT, "u", a.askOf("ch2/test"))).toBe("unknown");
     db.course = course("pro");
     db.lessons = [FREE, PRO];
     db.lessons.push({ id: "4", key: "ch1/c", pro: false, preview: false });
     a = await fresh();
     expect(await a.kitMay(KIT, "u", a.askOf("ch1/test"))).toBe("pro");
-    expect(a.askOf("ch1/a")).toEqual({ lesson: "ch1/a" });
+    expect(a.askOf("ch1/a")).toEqual({ keep: "ch1/a" });
   });
   it("an API that forgets to ask the gate gives an error, not the answer", async () => {
     const { courseApi } = await import("./api");

@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 
 import { completeLesson, enroll, getEnrollment, touchLesson } from "@/lib/courses";
-import { courseTier, lessonOpen, toolOpen, type CourseAccess, type ProTool, type Tier } from "@/lib/courses/access";
+import { courseTier, demoLessons, lessonOpen, toolOpen, type CourseAccess, type ProTool, type Tier } from "@/lib/courses/access";
 import { db } from "@/lib/db";
 import { certificates } from "@/lib/db/schema";
 import { checkChapter } from "@/lib/ict/chapter-check";
@@ -40,7 +40,11 @@ function courseFrom(k: KitContent, f: Facts | null): KitCourse | null {
   const { v: _v, lessons, ...c } = f;
   // A renamed lesson keeps its old row.
   const keyOf = new Map(allLessons(k).map((x) => [rowKeyIn(k.kit, x.chapter, x.lesson), x.key]));
-  return { ...c, lessons: new Map(Object.entries(lessons).map(([key, l]) => [keyOf.get(key) ?? key, l])) };
+  const rows = new Map(Object.entries(lessons).map(([key, l]) => [keyOf.get(key) ?? key, l]));
+  // No demo lesson chosen: the first ones of the course, in its own order.
+  const order = allLessons(k).flatMap(({ key }) => (rows.has(key) ? [key] : []));
+  for (const i of demoLessons(c.access, order.map((key) => rows.get(key)!))) rows.set(order[i], { ...rows.get(order[i])!, preview: true });
+  return { ...c, lessons: rows };
 }
 
 const memory = new Map<string, { at: number; facts: Facts }>();
@@ -74,30 +78,41 @@ export async function kitTier(userId: string | null | undefined, c: KitCourse | 
   return courseTier(userId, c.id);
 }
 
+/** Whoever asks: "guest" = not enrolled in the course (signed in or not), else what the enrolled learner has. */
+export type Reader = "guest" | Tier;
+
 /**
- * May it be opened? "unknown" = the course's facts are missing (couldn't be read, no row yet): nothing Pro may go out then, and
- * nobody is told to buy either; pages fail (the last good one stays), APIs say "try again" (closedBy). A course known to be free is never closed.
+ * May it be opened? "enrol" = open to everyone who enrols (docs/DESKTOP_UI.md, part F: without enrolling only the demo lessons open, in a free course too). "unknown" = the course's facts are missing (couldn't be read, no row yet): nothing Pro may go out then, and
+ * nobody is told to buy either; pages fail (the last good one stays), APIs say "try again" (closedBy).
  */
-export type Verdict = "open" | "pro" | "unknown";
+export type Verdict = "open" | "enrol" | "pro" | "unknown";
 
 /** What is asked for. Every entrance of every course (lib/course-kit/doors.ts) asks with one of these; no course has a check of its own. */
 export type Ask =
   | { lesson: string }
+  /** To keep something the learner did in a lesson (progress, answers): enrolled learners only, also in a demo lesson. */
+  | { keep: string }
   | { tool: ProTool }
   /** A practice set, by its place in its item (1 = the first). */
   | { set: number }
   /** The check at a unit's end: open when some of the unit's lessons are; its questions come from those only (openChecks). */
   | { check: number };
 
-/** What a lesson's or a unit check's key asks for ("ch3/conversion", "ch3/test"). */
+/** What saving the progress of a lesson or a unit check asks for ("ch3/conversion", "ch3/test"). */
 export function askOf(key: string): Ask {
   const n = checkChapter(key);
-  return n === null ? { lesson: key } : { check: n };
+  return n === null ? { keep: key } : { check: n };
 }
 
 /** The one place where it is decided. */
-export function kitVerdict(k: KitContent, c: KitCourse | null, ask: Ask, tier: Tier): Verdict {
+export function kitVerdict(k: KitContent, c: KitCourse | null, ask: Ask, tier: Reader): Verdict {
   if (!c) return "unknown";
+  if (tier === "guest") {
+    if ("lesson" in ask && c.lessons.get(ask.lesson)?.preview) return "open";
+    const v = kitVerdict(k, c, ask, "free");
+    return v === "open" ? "enrol" : v;
+  }
+  if ("keep" in ask) return kitVerdict(k, c, { lesson: ask.keep }, tier);
   if (c.access === "free" || tier === "pro") return "open";
   if ("tool" in ask) return toolOpen(c.access, c.proTools, ask.tool, tier) ? "open" : "pro";
   // The first few of each item are open to everyone; the rest go with the course's tests.
@@ -110,29 +125,35 @@ export function kitVerdict(k: KitContent, c: KitCourse | null, ask: Ask, tier: T
   return !l ? "unknown" : lessonOpen(c.access, l, tier) ? "open" : "pro";
 }
 
-const unitVerdicts = (k: KitContent, c: KitCourse, n: number, tier: Tier) => (k.units.find((u) => u.n === n)?.lessons ?? []).map((l) => kitVerdict(k, c, { lesson: `${k.kit.unit}${n}/${l.slug}` }, tier));
+const unitVerdicts = (k: KitContent, c: KitCourse, n: number, tier: Reader) => (k.units.find((u) => u.n === n)?.lessons ?? []).map((l) => kitVerdict(k, c, { lesson: `${k.kit.unit}${n}/${l.slug}` }, tier));
 
 /** The lessons of a unit whose questions may be shown at this tier. */
-export function openChecks(k: KitContent, c: KitCourse | null, n: number, tier: Tier) {
+export function openChecks(k: KitContent, c: KitCourse | null, n: number, tier: Reader) {
   const lessons = k.units.find((u) => u.n === n)?.lessons ?? [];
   return lessons.filter((l) => kitVerdict(k, c, { lesson: `${k.kit.unit}${n}/${l.slug}` }, tier) === "open");
 }
 
-export type Asked = { verdict: Verdict; course: KitCourse | null; tier: Tier };
+export type Asked = { verdict: Verdict; course: KitCourse | null; tier: Reader };
 
-/** The same for one learner: reads the course and, only when it matters, their tier; a failed read is "unknown". */
+/** The same for one learner: reads the course and, only when it matters, their place in it and their tier; a failed read is "unknown". */
 export async function kitAsk(k: KitContent, userId: string | null | undefined, ask: Ask): Promise<Asked> {
   try {
     const course = await kitCourse(k);
-    if (!course) return { verdict: "unknown", course, tier: "free" };
+    const guest = kitVerdict(k, course, ask, "guest");
+    // Nothing is known of the course, or it is open to everyone: no need to know who asks.
+    if (!course || guest === "open" || !userId) return { verdict: guest, course, tier: "guest" };
+    const enrolled = !!(await getEnrollment(userId, course.id));
+    if (!enrolled && guest === "enrol") return { verdict: guest, course, tier: "guest" };
     const free = kitVerdict(k, course, ask, "free");
-    // Open to everyone: no need to know who asks. (A unit's check may still be longer for a Pro learner.)
-    if ((free === "open" && !("check" in ask && openChecks(k, course, ask.check, "free").length < openChecks(k, course, ask.check, "pro").length)) || !userId) return { verdict: free, course, tier: "free" };
+    // (A unit's check may still be longer for a Pro learner.)
+    if (enrolled && free === "open" && !("check" in ask && openChecks(k, course, ask.check, "free").length < openChecks(k, course, ask.check, "pro").length)) return { verdict: free, course, tier: "free" };
     const tier = await kitTier(userId, course);
+    // Bought, but not in the course yet: enrol, not buy.
+    if (!enrolled) return { verdict: kitVerdict(k, course, ask, tier) === "open" ? "enrol" : guest, course, tier: "guest" };
     return { verdict: kitVerdict(k, course, ask, tier), course, tier };
   } catch (err) {
     console.error(`[course ${k.kit.id}] access unknown:`, err instanceof Error ? err.message : err);
-    return { verdict: "unknown", course: null, tier: "free" };
+    return { verdict: "unknown", course: null, tier: "guest" };
   }
 }
 export const kitMay = async (k: KitContent, userId: string | null | undefined, ask: Ask): Promise<Verdict> => (await kitAsk(k, userId, ask)).verdict;
@@ -140,12 +161,14 @@ export const kitMay = async (k: KitContent, userId: string | null | undefined, a
 /** The facts as they are this moment, for what is made once and kept. */
 export const kitCourseNow = async (k: KitContent) => courseFrom(k, await pageFacts(k.kit.id));
 
-/** For a page made the same for everyone: is it Pro for free learners? Facts that can't be read fail the page, so its last good copy stays. */
-export async function lockedPage(k: KitContent, ask: Ask): Promise<{ locked: boolean; course: KitCourse }> {
+/** Why a part isn't in the page itself: it opens by enrolling, or by buying. */
+export type Lock = "enrol" | "pro";
+/** For a page made the same for everyone: what must it leave out for those not enrolled? Null = nothing. Facts that can't be read fail the page, so its last good copy stays. */
+export async function lockedPage(k: KitContent, ask: Ask): Promise<{ locked: Lock | null; course: KitCourse }> {
   const course = await kitCourseNow(k);
-  const v = kitVerdict(k, course, ask, "free");
+  const v = kitVerdict(k, course, ask, "guest");
   if (!course || v === "unknown") throw new Error(`${k.kit.id}: who may open ${JSON.stringify(ask)} is not known`);
-  return { locked: v === "pro", course };
+  return { locked: v === "open" ? null : v, course };
 }
 
 /** The learner's place in the course: enrolled?, certificate serial. */
@@ -158,7 +181,7 @@ export async function kitEnrolment(userId: string, c: KitCourse | null) {
   return { enrolled: !!e, completed: !!e?.completedAt, serial: cert?.serial ?? null };
 }
 
-/** A finished lesson counts in the course system too: enrol on first use, mark it, issue the certificate at the end. */
+/** A finished lesson counts in the course system too: mark it, issue the certificate at the end. (Only enrolled learners get here; the enrolment is made sure of.) */
 export async function kitCompleteLesson(k: KitContent, userId: string, key: string) {
   const c = await kitCourse(k);
   const l = c?.lessons.get(key);

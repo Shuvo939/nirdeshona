@@ -16,12 +16,12 @@ import { sentBy } from "./walk";
  * Every course of the kit, tried from outside: signed out, a free member, one who bought it, an empty paper, the database down.
  * It goes by KIT_LIST and by the files that are there, so a new course, page, set or API is tried the moment it exists.
  */
-type Who = "guest" | "free" | "paid" | "unsure";
+type Who = "guest" | /** Signed in, not in the course. */ "outside" | "free" | "paid" | "unsure";
 const world = vi.hoisted(() => ({ kit: null as null | { id: string; course: Record<string, unknown>; lessons: Record<string, unknown>[] }, /** The bucket with the courses' files doesn't answer. */ filesDown: false, /** The database doesn't answer. */ down: false, queries: 0, read: [] as string[], who: "guest" as string }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); }, redirect: () => { throw new Error("redirect"); }, permanentRedirect: () => { throw new Error("moved"); } }));
-vi.mock("@/lib/courses", () => ({ getCourse: async () => null, enroll: async () => {}, completeLesson: async () => ({ ok: false }), touchLesson: async () => {}, getEnrollment: async () => null }));
+vi.mock("@/lib/courses", () => ({ getCourse: async () => null, enroll: async () => {}, completeLesson: async () => ({ ok: false }), touchLesson: async () => {}, getEnrollment: async () => (world.who === "outside" ? null : { userId: "u" }) }));
 vi.mock("@/lib/settings", () => ({ setting: async () => (world.queries++, 0), settings: async () => (world.queries++, {}) }));
 // The texts are the real files; who may open what is as the test has set it.
 vi.mock("./files", async (real) => {
@@ -205,14 +205,25 @@ for (const kit of KIT_LIST)
       expect(leaks.slice(0, 5)).toEqual([]);
     });
 
-    it("a free course: everything is in its pages, as before", async () => {
+    it("a free course: the demo lessons are in their pages, the rest comes after enrolling", async () => {
       set(k, "free");
-      for (const p of pages.filter((x) => ["tests/[set]", "challenges/[key]", "[chapter]", "[chapter]/test"].includes(x.place))) {
-        const q = p.params[p.params.length - 1];
-        const sent = await make(p, q);
-        const n = k.units.find((u) => u.slug === q.chapter)?.n;
-        const name = q.set ? `set:${q.set}` : q.key ? `challenge:${q.key}` : p.place === "[chapter]" ? parts.units.find((x) => x === `cq:${n}` || x === `short:${n}`) : `check:${n}`;
-        if (name) for (const s of await textsOf(k, name)) expect(sent.has(s), `${p.place}: ${s.slice(0, 60)}`).toBe(true);
+      const page = pages.find((x) => x.place === "[chapter]/[lesson]")!;
+      const texts = await Promise.all(parts.lessons.map((name) => textsOf(k, name)));
+      const seen = await open(k, pages);
+      for (const s of [...texts[0], ...texts[1]]) seen.add(s);
+      for (const [i, { chapter, lesson }] of allLessons(k).entries()) {
+        const sent = await make(page, { lang: "bn", chapter: chapter.slug, lesson: lesson.slug });
+        if (i < 2) for (const s of texts[i]) expect(sent.has(s), `${lesson.slug}: ${s.slice(0, 60)}`).toBe(true);
+        else expect(texts[i].filter((s) => !seen.has(s) && sent.has(s)), lesson.slug).toEqual([]);
+      }
+      for (const name of [parts.lessons[2], ...locked.slice(parts.lessons.length, parts.lessons.length + 2)]) {
+        for (const who of ["guest", "outside"] as const) {
+          world.who = who;
+          expect(await loadProPart("bn", kit.id, name), name).toBeNull();
+        }
+        world.who = "free";
+        const got = await loadProPart("bn", kit.id, name);
+        expect(got && got !== "later", name).toBe(true);
       }
     });
 
@@ -308,6 +319,10 @@ for (const kit of KIT_LIST)
           continue;
         }
         expect((await go("guest")).status, `${door} signed out`).toBe(401);
+        set(k, "free");
+        const out = await go("outside");
+        expect([out.status, await out.json()], `${door} not enrolled`).toEqual([403, { error: "enrol" }]);
+        set(k, "pro");
         const no = await go("free");
         expect([no.status, await no.json()], `${door} free member`).toEqual([402, { error: "pro" }]);
         expect((await go("unsure")).status, `${door} plan can't be read`).toBe(503);
@@ -328,7 +343,7 @@ for (const kit of KIT_LIST)
         for (const who of ["guest", "free"] as const) {
           world.who = who;
           const r = await hand(s.slug);
-          if (s.n <= 2) expect(r.status, `${s.slug} is one of the free ones`).toBe(200);
+          if (s.n <= 2) expect(r.status, `${s.slug} is one of the free ones`).toBe(who === "free" ? 200 : 403);
           else expect([r.status, r.body], s.slug).toEqual([402, { error: "pro" }]);
         }
         world.who = "paid";
@@ -345,6 +360,9 @@ for (const kit of KIT_LIST)
       // A mixed course whose tests are free, and a free course: all open. The number of free ones is the course's own.
       for (const access of ["mixed", "free"] as const) {
         set(k, access);
+        world.who = "guest";
+        expect(await hand(shut)).toMatchObject({ status: 403, body: { error: "enrol" } });
+        world.who = "free";
         expect((await hand(shut)).status).toBe(200);
       }
       set(k, "pro");

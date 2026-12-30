@@ -12,7 +12,7 @@ export async function myNoteTexts(): Promise<(Material & { id: string; course: s
 }
 
 export async function textOfLink(link: string): Promise<Material | null> {
-  await actionUser();
+  const user = await actionUser();
   const p = z.string().trim().min(5).max(500).safeParse(link);
-  return p.success ? siteText(p.data) : null;
+  return p.success ? siteText(p.data, user.id) : null;
 }
