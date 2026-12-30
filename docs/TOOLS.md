@@ -14,8 +14,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | live (#469) |
 | 5a | Letters (`letters-studio`): 74 ready letters in both languages, each with an address of its own; assignment cover pages in 8 designs; PDF and Word | live (#503) |
 | 5b | The application pack (`application-pack`): checklist, sizes from the circular, one ZIP | built |
-| 6 | Results | next |
-| 7 | Text Studio | to do |
+| 6 | Results (`results-studio`): the group's own subjects, universities' own grade rules, every semester, "what do I need", chart, result card and PDF | built |
+| 7 | Text Studio | next |
 | 8 | Calculators | to do |
 | 9 | Everyday: calendar, focus timer, typing lab, QR studio | to do |
 | 10 | Last check of everything | to do |
@@ -163,6 +163,16 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 
 **Where we are behind:** far fewer cover designs than a design program, no letterhead or logo on a letter, letters are not kept in the account (CVs are). From general knowledge, not from trying the others today.
 **Checked:** 11 browser tests at 1280 and 390, 360 dark and 1280 light looked at, all 8 covers, Word files well formed. **Not checked:** the files in Microsoft Word itself, the AI draft with a real answer, a real phone, a screen reader.
+
+**Phase 6, Results** (`lib/tools/results/`, `components/tools/results/`)
+- SSC and HSC start with the subjects of the group (`lib/syllabus/choices`, the lists used all over the site); the elective and the fourth subject are chosen from the same list. Marks count out of the subject's own total (two papers 200, ICT at SSC 50), which can be changed.
+- "What do I need" for a board GPA is worked out, not guessed: the fewest extra marks over all subjects (a small table of half points, `wayTo`). A test puts each answer back into the GPA sum. While subjects are still empty it says what the rest must bring.
+- A university's rule is listed only after its own page was read, with the day (UGC rule from Rajshahi University, NSU, AIUB twice, UIU; 30 Dec 2026). BRAC, IUB, East West and the diploma rules were **not** found on an official page, so they are not listed: "set my own rule" does it.
+- F: counted in the CGPA unless switched off, because universities differ (BUET's CSE page says it is left out until passed). A course taken again can be marked so that the old one no longer counts.
+- What is needed is rounded up, never down. The old calculators' saved numbers open in the new ones once; their keys are not changed.
+- The card and the PDF always carry "worked out by myself; not a result issued by a board or university".
+
+**Where we are behind:** no reading of a marksheet from a photo, results are not kept in the account, Dakhil / Alim and vocational have no subject lists of their own (subjects can be typed), and the separate pass marks of written, MCQ and practical parts are only mentioned.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.
