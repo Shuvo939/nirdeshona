@@ -30,7 +30,7 @@ export function DeskBar({ label, items, step }: { /** The course's name. */ labe
             const on = i.exact ? path === i.href : path.startsWith(i.href);
             return (
               <li key={i.href} className="flex">
-                <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex min-w-24 flex-col items-center justify-center gap-0.5 px-3 text-xs transition hover:bg-muted active:bg-muted lg:min-w-28", on ? "bg-muted font-bold text-foreground" : "font-semibold text-muted-foreground hover:text-foreground")}>
+                <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex min-w-24 flex-col items-center justify-center gap-0.5 px-3 text-xs transition hover:bg-muted active:bg-muted 2xl:min-w-28", on ? "bg-muted font-bold text-foreground" : "font-semibold text-muted-foreground hover:text-foreground")}>
                   {i.icon}
                   <span className="max-w-full truncate">{i.label}</span>
                 </Link>

@@ -2,6 +2,7 @@ import { Check, ChevronDown, Lock } from "@/components/icons";
 import { KIND_ICON } from "@/components/course/course-card";
 import Link from "@/components/ui/link";
 import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
+import { moduleName } from "@/lib/course-kit/numbers";
 import type { Curriculum } from "@/lib/courses";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -22,10 +23,10 @@ export function CurriculumList({ curriculum, current, here: at, done, locked, le
       {curriculum.map((m, mi) => (
         <details key={m.id} data-module open={!long || mi === here} className="group border-b border-border last:border-0">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(mi + 1, locale)}</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(mi + 1, locale)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold leading-snug">{m.title}</span>
-              <span className="text-xs tabular-nums text-muted-foreground">
+              <span className="block text-sm font-semibold leading-5">{moduleName(m.title)}</span>
+              <span className="block text-xs leading-4 tabular-nums text-muted-foreground">
                 {formatNumber(m.lessons.filter((l) => done.has(l.id)).length, locale)}/{formatNumber(m.lessons.length, locale)}
               </span>
             </span>

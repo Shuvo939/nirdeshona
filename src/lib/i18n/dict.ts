@@ -2810,8 +2810,8 @@ const bn = {
     wishlist: "সংরক্ষিত কোর্স",
     myProgress: "আমার অগ্রগতি",
     tabs: { label: "কোর্সের অংশ", mine: "আমার পড়া", about: "পরিচিতি", content: "বিষয়বস্তু", features: "ফিচার", news: "ঘোষণা", reviews: "রিভিউ" },
-    chapterPage: "অধ্যায়ের পাতা",
-    chapterCheck: "অধ্যায় যাচাই",
+    chapterPage: "মডিউলের পাতা",
+    chapterCheck: "মডিউল যাচাই",
     me: {
       home: "কোর্স হোম",
       qa: "প্রশ্নোত্তর",
@@ -6023,8 +6023,8 @@ const en: Dict = {
     wishlist: "Saved courses",
     myProgress: "My progress",
     tabs: { label: "Parts of the course", mine: "My learning", about: "About", content: "Content", features: "Features", news: "News", reviews: "Reviews" },
-    chapterPage: "Chapter page",
-    chapterCheck: "Chapter check",
+    chapterPage: "Module page",
+    chapterCheck: "Module check",
     me: {
       home: "Course home",
       qa: "Q&A",

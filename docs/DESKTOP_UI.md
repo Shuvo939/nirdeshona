@@ -47,6 +47,7 @@
 | G | Added 30 Dec: course details | no arrow or icon at the right of a module's own rows in the contents; no breadcrumb trail on any course page (`course-kit/no-crumbs.test.ts`); search and messages in the header of a course's page on phones | live (#499) |
 | H | Added 30 Dec: tops, profile, home, posts | no page's hero has a large picture (labs, challenges, code and the like: a plain title); "set up your Nirdeshona" is compact and its buttons are on screen at 1280 x 665; the public profile has both sidebars; every block of the home page looked at again, "useful tools" at the right replaced by something that serves the person; the author card under a post does not repeat the posts below it | built: `home/at-hand.tsx`, `onboarding-form.tsx` (4 questions, interests gone), `u/[slug]` in `CommunityFrame`, post page `beside`; live (#500) |
 | I | Added 30 Dec: unused pictures | the admin's "Unused" counts every place a picture can be used (profile covers and the rest); what is really unused is deleted, after a list of it is kept | built: one list of places, `lib/admin/media-refs.ts` (a test compares it with the schema); replaced share pictures of quotes go by cron, 100 a run; live (#500) |
+| J | Added 30 Dec: course numbers and layout | no course shows a module 0; a module's page and check are set like its lessons; lists number the modules, their names don't; tile and text the same height; nothing over a lesson's title says where it belongs; computers: side columns can be dragged wider, hidden, the text can take the full width, or only the page shows; the choice stays in the browser | built: `lib/course-kit/numbers.ts` (saved keys keep their numbers, so no progress changes), `course-kit/course-view.tsx`, `lib/prefs/course-view.ts`; tests `no-crumbs.test.ts`, `e2e/course-view.spec.ts` |
 
 Order: A, then F, B, C, D, E.
 
@@ -72,3 +73,10 @@ Order: A, then F, B, C, D, E.
 > তারপর ইউজারের কভার পেজ হয়তো কোথাও ব্যবহার করা হয় না, বা হলেও এগুলো এডমিন প্যানেলে Unused শো করে। আরো ৬০০+ ছবি আছে যা এডমিন প্যানেলে Unused শো করতেছে, সেগুলো যদি সত্যি ই Unused হয়ে থাকে তাহলে ডিলিট করে দাও, আর কোনো ত্রুটি থাকলে তা সমাধান করো।
 >
 > আর শুনো, আপনার নির্দেশনাকে সাজিয়ে নিন সেকশনের হেডার হিরো সেকশনটা আমার পছন্দ হয়নি, এতো মোটা আর এতো জায়গা নষ্ট আমার ভালো লাগেনি। আর এই পেজের পুরো কনটেন্ট যেন ডিসপ্লেতে আসে, এটার নিচের বাটনগুলোও যেন আছে, এগুলো ফিক্স করো ডেস্কটপ ডিভাইসের ক্ষেত্রে। মোবাইলেও কিছু করার প্রয়োজন হলে কইরো।
+
+
+## Added on 30 December, course numbers and layout (word for word)
+
+> শুনো, কোনো কোর্সে মডিউল ০ থাকবে না। ১ থেকে শুরু হবে। আর শুনো, চাপ্টারের শুরুতে যে মডিউল পাতা আছে, সেটা যেন চাপ্টারের লেসন টেক্সটগুলোর মতোই হয়, আর আইকনও যেন মানানসই সাইজের হয়।
+> আর শুনো, সিংগেল কোর্স পেজে, মানে যেখান থেকে কোর্সে ঢুকা হয়, সেটাতে মডিউলের নামের সাথে "মডিউল ০:" এভাবে সবগুলো চাপ্টারের আগে ব্যবহার করা হয়। এগুলো বাদ দিবা, যেহেতু ইতোমধ্যেই ১, ২, ৩ এভাবে সিরিয়াল আছে। আর শুনো, মডিউল নাম আর নিচে লেসন সংখ্যা এর মাঝে ফাঁকা কমিয়ে সিরিয়ালের যে ব্যাকগ্রাউন্ড উচ্চতা আছে, সেটার সমান করবা।
+> আর শুনো, ডেস্কটপ মোডে আরো কিছু ফিচার রাখা যেতে পারে, যেমন ডান সাইডবারের প্রস্থ ড্রাগ করে বাড়ানো কমানো, তারপর লেসন কনটেন্ট পার্টটা ফুল উইডথ করা বাটনের সাহায্যে, সাথে যদি আরো কিছু বাটন থাকে, তাহলে তাও করা যায়। তোমার উপর এই বিষয়টা ছেড়ে দিলাম। আর তোমারে আগেই বলছিলাম কোর্সের কোনো পেজেই যেন Breadcrumb navigation না থাকে। এগুলো পুরোপুরি বাদ দাও।

@@ -1,6 +1,7 @@
 import { checkChapter, checkDue, checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import type { LessonPart } from "@/lib/ict/left";
 import type { IctPrefs } from "@/lib/ict/prefs";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 
 import { allLessons, byKeyIn, lessonKeyIn, writtenUnits, type KitContent } from "./content";
@@ -51,7 +52,7 @@ export function summarise(course: KitContent, { rows, passes, days, projects, pr
   // A finished chapter's check comes before the next chapter.
   const due = weak[0] ? null : checkDue(units.map((c) => ({ n: c.n, keys: c.lessons.map((l) => lessonKeyIn(course.kit, c, l)) })), lesson?.key ?? null, isDone, (k) => byLesson.has(k));
   const dueIn = due ? units.find((c) => c.n === due) : null;
-  const nextLesson = dueIn ? { key: checkKey(dueIn.n, course.kit.unit), title: `${course.labels("bn").chapter} ${formatNumber(dueIn.n, "bn")} যাচাই`, chapter: dueIn.slug, chapterTitle: dueIn.title, lesson: CHECK_SLUG } : lesson;
+  const nextLesson = dueIn ? { key: checkKey(dueIn.n, course.kit.unit), title: `${course.labels("bn").chapter} ${formatNumber(unitNo(course.kit, dueIn.n), "bn")} যাচাই`, chapter: dueIn.slug, chapterTitle: dueIn.title, lesson: CHECK_SLUG } : lesson;
 
   const activeDays = [...new Set(days.filter((d) => d.count > 0).map((d) => d.day))].sort().reverse();
   const streak = streakOf(activeDays);

@@ -37,8 +37,7 @@ export type IctModuleRow = { builtinKey: string; title: string; sort: number };
 export type IctLessonRow = { builtinKey: string; moduleKey: string; title: string; minutes: number; sort: number; body: string };
 
 export function ictModuleRows(): IctModuleRow[] {
-  const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
-  return CHAPTERS.map((c, i) => ({ builtinKey: `ch${c.n}`, title: `অধ্যায় ${bn(c.n)}: ${c.title}`, sort: i }));
+  return CHAPTERS.map((c, i) => ({ builtinKey: `ch${c.n}`, title: c.title, sort: i }));
 }
 
 export function ictLessonRows(): IctLessonRow[] {

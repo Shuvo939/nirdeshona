@@ -59,6 +59,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   kind under the content column only; never put a full-width footer or a floating sidebar card there. A page with a right-hand column too uses `SideRight` (same file): full height on both sides, footer under the middle only.
   Course pages: the course's sections and lessons at the left, page parts, progress and tools at the right (ICT: `CourseColumns`, others: `CurriculumList` + `PanelTiles`); header buttons the right column repeats go in `[data-course-dup]`. A course's right column is a solid panel like the left one (`SideRight solid`).
   The main site's pages get their sidebars from `AreaShell` by address: a new public page goes into `lib/nav/areas.ts` (`ownRight` when it brings its own right column), never a full-width page.
+  Modules are shown from 1 (`unitNo`, `lib/course-kit/numbers.ts`; keys may start at 0) and never named "Module 3: …" in a list that numbers them; no line over a title says where a course page belongs.
+  How wide the course columns are, hidden columns and full width are the learner's (`CourseView`, rules in globals.css "Course view").
   Beside a sidebar a page starts with its plain title on the canvas, never a white band (globals.css); the gaps left and right of the middle column are equal.
   No single course in any menu, search list or page list: a course is seen by its row's status alone (published = on `/courses` under its class, sitemap, search).
   Course rooms on tablets and laptops: never in the left sidebar. `DeskBar` (`course-kit/desk-bar.tsx`) stays at the bottom of the page column: previous · course home, labs, playground or studio · next; challenges, tests and progress are in the header (`HeaderRooms`).

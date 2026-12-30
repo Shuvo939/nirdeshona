@@ -26,9 +26,7 @@ export const eng2CourseRow = {
   difficulty: "intermediate" as const,
 };
 
-const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
-
-export const eng2ModuleRows = () => written.map((c) => ({ builtinKey: `m${c.n}`, title: `মডিউল ${bn(c.n)}: ${c.title}`, sort: c.n }));
+export const eng2ModuleRows = () => written.map((c) => ({ builtinKey: `m${c.n}`, title: c.title, sort: c.n }));
 
 export const eng2LessonRows = () =>
   written.flatMap((c) =>

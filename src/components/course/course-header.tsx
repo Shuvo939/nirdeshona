@@ -4,6 +4,7 @@ import { HeaderAccount } from "@/components/layout/header-account";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import type { Locale } from "@/lib/i18n/config";
 
+import { CourseView } from "@/components/course-kit/course-view";
 import { CourseTopBar } from "./course-top-bar";
 
 /** The header of a course's own page and its progress page: back, share, search, messages, bell and account, on phones too (there is no tab bar here). */
@@ -17,6 +18,7 @@ export async function CourseHead({ title, back, locale }: { title: string; back:
         labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }}
         account={
           <>
+            <CourseView locale={locale} />
             <SearchButton label={t.ui.search} />
             <HeaderAccount locale={locale} labels={accountLabels(locale)} messages />
           </>

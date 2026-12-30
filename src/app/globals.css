@@ -1330,8 +1330,27 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 /* Course player (HSC ICT and every lesson player): the site's own cards on the grey canvas. */
 /* Header buttons that the right column has as tiles step aside there. */
 @media (min-width: 80rem) {
-  body:has([data-side-right] > aside) [data-course-dup] { display: none; }
+  html:not([data-cl-right], [data-cl-focus]) body:has([data-side-right] > aside) [data-course-dup] { display: none; }
 }
+/* Course view (course-kit/course-view.tsx): on computers the learner sets how wide the side columns are, hides them,
+   or lets the page take the full width. Only pages with [data-course-view]; the page always keeps 35rem. */
+@media (min-width: 64rem) {
+  body:has([data-course-view]) { --side-left: var(--cl-l, 17rem); --side-right: min(var(--cl-r, 19rem), 100vw - var(--side-left) - 35rem); }
+  html:is([data-cl-left], [data-cl-focus]) body:has([data-course-view]) { --side-left: 0px; }
+  html:is([data-cl-left], [data-cl-focus]) body:has([data-course-view]) [data-side-shell] > aside { visibility: hidden; padding: 0; border: 0; }
+  body:has([data-course-view]) [data-grip="left"] { display: block; left: calc(var(--side-left) - 0.375rem); }
+  html[data-cl-focus] body:has([data-course-view]) { --header-h: 0rem !important; }
+  html[data-cl-focus] body:has([data-course-view]) [data-site-header] { display: none; }
+  html[data-cl-wide] body:has([data-course-view]) main:is(.max-w-3xl),
+  html[data-cl-wide] body:has([data-course-view]) :is([data-course-col] > .max-w-3xl, [data-desk-bar] > div) { max-width: none; }
+  html[data-cl-drag], html[data-cl-drag] * { cursor: col-resize !important; user-select: none !important; }
+}
+@media (min-width: 80rem) {
+  body:has([data-course-view]):has([data-side-right] > aside) [data-grip="right"] { display: block; right: calc(var(--side-right) - 0.375rem); }
+  html:is([data-cl-right], [data-cl-focus]) body:has([data-course-view]) { --side-right: 0px; }
+  html:is([data-cl-right], [data-cl-focus]) body:has([data-course-view]) [data-side-right] > aside { visibility: hidden; padding: 0; border: 0; }
+}
+html[data-cl-left] [data-grip="left"], html[data-cl-right] [data-grip="right"], html[data-cl-focus] [data-grip] { display: none !important; }
 /* The course's bar under the page (course-kit/desk-bar.tsx): a page with a right-hand column brings its own,
    under the middle only; chat bubbles stand above it. */
 [data-side-shell]:has([data-side-right] [data-desk-bar]) > div > [data-desk-bar] { display: none; }
