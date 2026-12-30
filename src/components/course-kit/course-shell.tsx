@@ -17,6 +17,7 @@ import { href } from "@/lib/utils";
 
 import { CourseContents, CourseMore, CourseProgress, CourseSide, CourseTabBar, HeaderNext, LessonScroll, MoreButton, NewsHeaderButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem } from "./course-shell-client";
 import { DeskBar, HeaderRooms, type DeskStep } from "./desk-bar";
+import { CourseView } from "./course-view";
 import { TutorButton } from "./tutor-button";
 
 const sections = (locale: Locale, course: KitContent) => {
@@ -123,10 +124,11 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
             <ToolButton id="search" label={L.tools.search} className="flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.07] text-sm text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden xl:w-40 xl:justify-start xl:px-4 min-[1400px]:w-64 2xl:w-80">
               <SearchIcon className="size-5 shrink-0" /> <span className="truncate max-xl:sr-only">{S.searchLessons}</span>
             </ToolButton>
+            <CourseView locale={locale} />
             {/* In the right column where a page has one (globals.css, [data-course-dup]). */}
             <span data-course-dup className="contents">
             <QaHeaderButton label={S.qa} />
-            <TutorButton label={L.tutor} className="h-10 bg-foreground/[0.07] px-3 text-muted-foreground hover:text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
+            <TutorButton label={L.tutor} className="h-10 bg-foreground/[0.07] px-3 text-muted-foreground hover:text-foreground max-sm:hidden" labelClass="max-[1400px]:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground max-sm:hidden">
               <MoreIcon className="size-[22px]" />
             </MoreButton>

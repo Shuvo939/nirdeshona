@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, ClipboardList, FileText } from "@/components/icon
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import Link from "@/components/ui/link";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 import type { ReactNode } from "react";
@@ -24,10 +25,10 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
   const [{ locked }, has] = await Promise.all([lockedPage(course, { check: c.n }), partOf(course, part)]);
   const T = L.chapterCheck;
   const base = href(lang, course.kit.path);
-  const num = (n: number) => formatNumber(n, lang);
+  const no = (u: { n: number }) => formatNumber(unitNo(course.kit, u.n), lang);
   const next = units[units.indexOf(c) + 1] ?? null;
   const nextHref = next ? `${base}/${next.slug}/${next.lessons[0].slug}` : `${base}/tests`;
-  const nextLabel = next ? T.startNext.replace("{n}", num(next.n)) : T.lastGo;
+  const nextLabel = next ? T.startNext.replace("{n}", no(next)) : T.lastGo;
   const step = {
     prev: `${base}/${c.slug}/${c.lessons[c.lessons.length - 1].slug}`,
     next: nextHref,
@@ -38,8 +39,7 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
       <div className="mt-3 flex flex-col gap-6">
         <header>
-          <p className="text-sm font-semibold text-muted-foreground">{c.title}</p>
-          <h1 className="mt-1 font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{T.title.replace("{n}", num(c.n))}</h1>
+          <h1 className="font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{T.title.replace("{n}", no(c))}</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{T.text}</p>
         </header>
 
@@ -57,12 +57,12 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
           <AppList>
             {c.cq > 0 && <AppRow href={`${base}/${c.slug}#cq`} lead={<RowIcon><FileText /></RowIcon>} title={L.bank.cqTitle} />}
             {c.short > 0 && <AppRow href={`${base}/${c.slug}#short`} lead={<RowIcon><ClipboardList /></RowIcon>} title={L.bank.shortTitle} />}
-            <AppRow href={`${base}/${c.slug}`} lead={<RowIcon><BookOpen /></RowIcon>} title={`${L.homeChapterPage}: ${L.chapter} ${num(c.n)}`} />
+            <AppRow href={`${base}/${c.slug}`} lead={<RowIcon><BookOpen /></RowIcon>} title={`${L.homeChapterPage}: ${c.title}`} />
           </AppList>
         </section>
 
         <section className="rounded-3xl bg-foreground p-5 text-background sm:p-6">
-          <p className="text-sm font-semibold opacity-75">{next ? T.nextTitle.replace("{n}", num(next.n)) : T.lastTitle}</p>
+          <p className="text-sm font-semibold opacity-75">{next ? T.nextTitle.replace("{n}", no(next)) : T.lastTitle}</p>
           <p className="mt-1 text-xl font-bold leading-snug">{next ? next.title : T.lastText}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href={nextHref} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-go px-5 text-[15px] font-semibold text-white transition hover:opacity-90 active:scale-95">

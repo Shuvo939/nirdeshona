@@ -9,6 +9,7 @@ import { Segments } from "@/components/course-kit/segments";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { cn, href } from "@/lib/utils";
@@ -53,7 +54,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
   const step = {
     prev: before ? `${base}/${before.slug}/${CHECK_SLUG}` : base,
     next: lessons[0].href,
-    labels: { prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(before.n, lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
+    labels: { prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(unitNo(course.kit, before.n), lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
   };
   return (
     <CourseColumns step={step} course={course} locale={lang} side={side}>
@@ -64,7 +65,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
         text={c.intro}
         eyebrow={
           <span className="text-sm font-semibold text-muted-foreground">
-            {L.chapter} {formatNumber(c.n, lang)}, {L.lessonsN.replace("{n}", formatNumber(c.lessons.length, lang))}, {minutes}
+            {L.lessonsN.replace("{n}", formatNumber(c.lessons.length, lang))}, {minutes}
           </span>
         }
       >
@@ -94,7 +95,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                     <AppRow
                       href={`${base}/${c.slug}/${CHECK_SLUG}`}
                       lead={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background"><CircleCheck className="size-5" /></span>}
-                      title={L.chapterCheck.title.replace("{n}", formatNumber(c.n, lang))}
+                      title={L.chapterCheck.title.replace("{n}", formatNumber(unitNo(course.kit, c.n), lang))}
                       sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(checkSize(c), lang))}
                       trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />}
                     />
@@ -132,7 +133,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                 {i === 0 ? <ArrowLeft className="size-5 shrink-0 text-muted-foreground" /> : <ArrowRight className="size-5 shrink-0 text-muted-foreground" />}
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-muted-foreground">
-                    {L.chapter} {formatNumber(x.n, lang)}
+                    {L.chapter} {formatNumber(unitNo(course.kit, x.n), lang)}
                   </span>
                   <span className="block truncate text-[15px] font-semibold">{x.title}</span>
                 </span>

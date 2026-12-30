@@ -18,6 +18,8 @@ Update this table after every module and every phase.
 Order: starts when part 5 of Disha (8f) is live. Phases 0 to 4 in one go (after module 5 a stop for Shuvo's yes), then the earlier
 order of steps goes on, with phases 5 to 8 in between.
 
+**Numbers:** in the code, the keys and this document modules run from 0 (foundation) to 17; learners see them one higher, from 1 (`unitNo`). Never write a module's number into a lesson's text.
+
 ## The course kit (phase 0)
 
 `lib/course-kit` and `components/course-kit` hold everything the ICT player had: header, bars, lessons, checks, popups, search, revision,

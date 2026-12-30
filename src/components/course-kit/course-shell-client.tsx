@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkCheck, BookOpen, Check, ChevronDown, CircleCheck, Lock, PlayCircle, Search } from "@/components/icons";
+import { BookmarkCheck, BookOpen, Check, ChevronDown, ListChecks, Lock, PlayCircle, Search } from "@/components/icons";
 import { HomeIcon, QaIcon } from "@/components/course-kit/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -23,6 +23,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Outline } from "@/lib/course-kit/content";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { insideKit, KIT_ROOTS } from "@/lib/course-kit/kit";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
@@ -55,13 +56,13 @@ export function CourseProgress({ label, locale }: { label: string; locale: Local
   );
 }
 
-/** A chapter's own two rows in the contents, around its lessons: its page above, its check below. */
-function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: ReactNode; label: string; on: boolean; onOpen: () => void }) {
+/** A chapter's own two rows in the contents, around its lessons and set like them: its page above, its check below. */
+function ChapterRow({ href, icon, label, on, done, onOpen }: { href: string; icon: ReactNode; label: string; on: boolean; done?: boolean; onOpen: () => void }) {
   return (
     <li>
-      <Link href={href} onClick={onOpen} aria-current={on ? "page" : undefined} className={cn("flex min-h-11 items-center gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm font-semibold transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}>
-        {icon}
-        <span className="min-w-0 flex-1 leading-snug">{label}</span>
+      <Link href={href} onClick={onOpen} aria-current={on ? "page" : undefined} className={cn("flex min-h-10 items-center gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}>
+        <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border", done ? "border-success bg-success text-background" : "border-border text-muted-foreground")}>{icon}</span>
+        <span className={cn("min-w-0 flex-1 leading-snug", on && "font-semibold")}>{label}</span>
       </Link>
     </li>
   );
@@ -126,10 +127,10 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
                 className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50"
                 aria-expanded={!isShut}
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(c.n, locale)}</span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(unitNo(kit, c.n), locale)}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold leading-snug">{c.title}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
+                  <span className="block text-sm font-semibold leading-5">{c.title}</span>
+                  <span className="block text-xs leading-4 tabular-nums text-muted-foreground">
                     {formatNumber(cDone, locale)}/{formatNumber(c.lessons.length, locale)}
                   </span>
                 </span>
@@ -137,7 +138,7 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
               </button>
               {!isShut && (
                 <ul className="pb-2">
-                  {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-5 shrink-0" />} label={C.page} on={path === `${base}/${c.slug}`} onOpen={onPick} />}
+                  {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-3" />} label={C.page} on={path === `${base}/${c.slug}`} onOpen={onPick} />}
                   {c.lessons.map((l, i) => {
                     const on = current?.l.key === l.key;
                     const isDone = done.has(l.key);
@@ -167,8 +168,9 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
                   {!query && (
                     <ChapterRow
                       href={`${base}/${c.slug}/${CHECK_SLUG}`}
-                      icon={<CircleCheck className={cn("size-5 shrink-0", done.has(checkKey(c.n, kit.unit)) && "text-success")} />}
-                      label={C.check.replace("{n}", formatNumber(c.n, locale))}
+                      icon={done.has(checkKey(c.n, kit.unit)) ? <Check className="size-3" /> : <ListChecks className="size-3" />}
+                      done={done.has(checkKey(c.n, kit.unit))}
+                      label={C.check.replace("{n}", formatNumber(unitNo(kit, c.n), locale))}
                       on={path === `${base}/${c.slug}/${CHECK_SLUG}`}
                       onOpen={onPick}
                     />
@@ -181,10 +183,10 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
         {/* Not written yet: named, so the whole course is seen, with nothing to open. */}
         {!query && soon.map((c) => (
           <p key={c.n} className="flex items-center gap-3 border-b border-border px-4 py-3 text-muted-foreground last:border-0">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-sm font-bold">{formatNumber(c.n, locale)}</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-sm font-bold">{formatNumber(unitNo(kit, c.n), locale)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold leading-snug">{c.title}</span>
-              <span className="text-xs">{C.soon}</span>
+              <span className="block text-sm font-semibold leading-5">{c.title}</span>
+              <span className="block text-xs leading-4">{C.soon}</span>
             </span>
           </p>
         ))}
@@ -379,7 +381,7 @@ export function QaHeaderButton({ label }: { label: string }) {
   if (talk.old && !(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
     <button type="button" onClick={() => talk.open("qa")} aria-label={label} title={label} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground/[0.07] px-2.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground max-sm:hidden lg:px-3">
-      <QaIcon className="size-5" /> <span className="max-lg:hidden">{label}</span>
+      <QaIcon className="size-5" /> <span className="max-[1400px]:hidden">{label}</span>
     </button>
   );
 }

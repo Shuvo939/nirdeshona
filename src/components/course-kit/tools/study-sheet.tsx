@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 import { termMatches, useStudySheet, type ToolProps } from "./shared";
 import { insideKit } from "@/lib/course-kit/kit";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { useKit } from "../kit-context";
 
 /** Every unit together. */
@@ -50,7 +51,7 @@ export default function StudySheet({ locale, T, close, onClose }: ToolProps) {
         <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto" role="group" aria-label={T.chapter}>
           {[ALL, ...kit.units.map((_, i) => i + kit.first)].map((c) => (
             <button key={c} type="button" aria-pressed={ch === c} onClick={() => setPicked(c)} className={cn("h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold", ch === c ? "bg-foreground text-background" : "bg-card")}>
-              {c !== ALL ? T.chapterN.replace("{n}", n(c)) : T.all}
+              {c !== ALL ? T.chapterN.replace("{n}", n(unitNo(kit, c))) : T.all}
             </button>
           ))}
         </div>

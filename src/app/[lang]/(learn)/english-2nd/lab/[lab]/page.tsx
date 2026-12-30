@@ -31,7 +31,7 @@ export default async function EnglishLab({ params }: PageProps<"/[lang]/english-
   const base = href(lang, course.kit.path);
   const uses = course.units.flatMap((u) => u.lessons.filter((l) => l.labs.includes(id)).map((l) => ({ u, l })));
   return (
-    <>
+    <div data-course-col>
       <PageHero compact title={L.labNames[id]} text={L.labText[id]} />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-12 pt-2">
         <ToolGate course={course} tool="labs" locale={lang}>
@@ -46,6 +46,6 @@ export default async function EnglishLab({ params }: PageProps<"/[lang]/english-
           </AppList>
         </section>
       </div>
-    </>
+    </div>
   );
 }

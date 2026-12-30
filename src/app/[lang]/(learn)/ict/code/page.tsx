@@ -23,13 +23,13 @@ export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">
   const t = getDict(lang);
   const L = t.ict;
   return (
-    <>
+    <div data-course-col>
       <PageHero compact className="max-sm:mt-0" title={L.playground} text={L.playgroundText} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2">
         <ToolGate course={ICT} tool="playground" locale={lang}>
           <ProjectsHome locale={lang} L={L} />
         </ToolGate>
       </div>
-    </>
+    </div>
   );
 }

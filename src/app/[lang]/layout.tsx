@@ -12,6 +12,7 @@ import { LoginDialog } from "@/components/auth/login-dialog";
 import { ModerationLabels } from "@/components/moderation/text-hint";
 import { ReportDialog } from "@/components/report/report-dialog";
 import { themeInitScript } from "@/components/theme/init-script";
+import { courseViewScript } from "@/lib/prefs/course-view";
 import { uiInitScript } from "@/lib/prefs/defs";
 import { site } from "@/config/site";
 import { accountInitScript } from "@/lib/auth/cookies";
@@ -56,7 +57,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={lang} className="h-full antialiased" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + accountInitScript + uiInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + accountInitScript + uiInitScript + courseViewScript }} />
       </head>
       <body className="flex min-h-full flex-col">
         <AccountProvider>
