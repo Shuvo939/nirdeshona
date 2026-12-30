@@ -1,11 +1,13 @@
-import type { Locator, Page, Request } from "@playwright/test";
+import { expect, type Locator, type Page, type Request } from "@playwright/test";
 
 /* What tests wait for instead of a fixed time: something that has really happened. */
 
 /** Until this device has kept `text` (localStorage or IndexedDB): the tool's own delay before saving is over. */
 export async function kept(page: Page, text: string) {
-  await page.waitForFunction(
-    async (t) => {
+  // (`waitForFunction` would take the promise itself for a yes.)
+  await expect
+    .poll(
+      () => page.evaluate(async (t) => {
       if (Object.values({ ...localStorage }).some((v) => v.includes(t))) return true;
       for (const { name } of await indexedDB.databases()) {
         const db = await new Promise<IDBDatabase | null>((done) => {
@@ -29,10 +31,10 @@ export async function kept(page: Page, text: string) {
         }
       }
       return false;
-    },
-    text,
-    { polling: 100, timeout: 15_000 },
-  );
+      }, text),
+      { message: `kept on the device: ${text}`, intervals: [100], timeout: 15_000 },
+    )
+    .toBe(true);
 }
 
 /** Until it stands still (a window has slid in), so that it can be measured. */

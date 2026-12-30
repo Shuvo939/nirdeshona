@@ -121,7 +121,10 @@ export async function duplicateReport(limit = 100) {
     where parent_id is null and text_hash is not null and text_hash <> '' and status <> 'rejected'
     group by text_hash having count(*) > 1
     order by count(*) desc limit ${limit}`);
-  const pairs = await db.execute<{ a: string; b: string; a_stem: string; b_stem: string; a_status: string; b_status: string; sim: number }>(sql`
+  // `%` looks at everything 30% alike unless told better: with our own limit the index leaves far fewer pairs to compare.
+  const pairs = await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('pg_trgm.similarity_threshold', ${String(NEAR)}, true)`);
+    return tx.execute<{ a: string; b: string; a_stem: string; b_stem: string; a_status: string; b_status: string; sim: number }>(sql`
     select a.id::text as a, b.id::text as b, left(a.stem, 300) as a_stem, left(b.stem, 300) as b_stem,
       a.status::text as a_status, b.status::text as b_status, similarity(a.stem, b.stem)::float as sim
     from questions a
@@ -130,6 +133,7 @@ export async function duplicateReport(limit = 100) {
       and length(a.stem) >= ${NEAR_MIN_LENGTH} and length(b.stem) >= ${NEAR_MIN_LENGTH}
       and a.text_hash is distinct from b.text_hash and similarity(a.stem, b.stem) >= ${NEAR}
     order by sim desc limit ${limit}`);
+  });
   return { groups: [...groups], pairs: [...pairs] };
 }
 

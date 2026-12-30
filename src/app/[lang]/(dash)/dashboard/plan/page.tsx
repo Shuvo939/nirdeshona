@@ -45,7 +45,7 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
                 {tag && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
-                {sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : ((bn ? plan?.descriptionBn : plan?.descriptionEn) ?? "")}
+                {sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : !plan || plan.slug === "free" ? L.freeNow : ((bn ? plan?.descriptionBn : plan?.descriptionEn) ?? "")}
               </p>
             </div>
             <Link href={href(lang, "/pricing")} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
