@@ -28,6 +28,8 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 | 6 | Disha and motivation | own lessons, words and strategies in the store (`docs/DISHA_DATA.md`), Pro text never in the public part; challenges, badges, Q&A, certificate, one-page notes, video place from the kit | |
 | 7 | Publishing | all modules of part B and 6 or more units; free and Pro as listed; both papers can be bought together; PR 5b, 4, 6, 7 live; repo private reminder; only on Shuvo's word | |
 
+What the boards asked in 2017–2024, question by question, and what came most: `docs/english1/board-2017-2024.md`. Topics of lessons, sets and models are chosen by it.
+
 ## Phase 0: what was found (30 Dec 2026)
 
 **The eight books** (read only; nothing of them is in the repo, on R2 or on the site):

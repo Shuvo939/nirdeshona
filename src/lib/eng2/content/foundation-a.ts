@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /*
  * Module 0, foundation, lessons 1–5: the sentence, nouns and pronouns, be, do, the jobs of words.
@@ -31,9 +31,9 @@ export const theSentence: Lesson = {
   ],
   mistakes: ["He good → He is good", "I rice eat → I eat rice", "My father a farmer → My father is a farmer"],
   checks: [
-    { q: "\"The dog barks at night.\" এর subject কোনটি?", options: ["barks", "The dog", "night", "at"], a: 1, why: "কে ডাকে? The dog।" },
+    fill("“The dog barks at night.” এর subject হলো ___।", "The dog", "কে ডাকে? The dog।", "কে ডাকে, দুই শব্দে"),
     { q: "\"Rain falls.\" কথাটি কি পুরো বাক্য?", options: ["হ্যাঁ, subject আর verb আছে", "না, শব্দ কম", "না, object নেই", "না, সময় বলা নেই"], a: 0, why: "Rain subject, falls verb। এতেই বাক্য হয়।" },
-    { q: "\"The girl in the red dress sings well.\" এর verb কোনটি?", options: ["red", "dress", "sings", "well"], a: 2, why: "কী করে? গায়: sings।" },
+    fill("“The girl in the red dress sings well.” এর verb হলো ___।", "sings", "কী করে? গায়: sings।"),
     fill("My mother ___ a teacher. (\"হয়\" অর্থের শব্দ)", "is", "বাংলায় লুকানো \"হয়\", ইংরেজিতে is।"),
     fill("The boys ___ hungry. (is / are)", "are", "boys একাধিক: are।"),
     { kind: "order", q: "\"রহিম আম ভালোবাসে\" ইংরেজিতে সাজাও।", items: ["Rahim", "loves", "mangoes."], why: "কে, কাজ, কী।" },
@@ -42,7 +42,7 @@ export const theSentence: Lesson = {
     { kind: "tf", q: "Subject কয়েকটি শব্দ মিলেও হতে পারে।", a: true, why: "The old man in the white shirt পুরোটাই একটি subject।" },
     { kind: "match", q: "\"Karim sells fish in the market.\" শব্দের কাজ মেলাও।", pairs: [["Karim", "কে"], ["sells", "কী করে"], ["fish", "কী বেচে"], ["in the market", "কোথায়"]], why: "প্রতিটি অংশ একটি প্রশ্নের উত্তর।" },
     { kind: "multi", q: "কোনগুলো পুরো বাক্য?", options: ["The baby cries.", "A big house near the pond.", "She is ill.", "In the morning.", "Fish swim."], a: [0, 2, 4], why: "বাকি দুটিতে verb নেই।" },
-    { q: "কোন বাক্যটি ঠিক?", options: ["The tea hot.", "The tea is hot.", "Is the tea hot is.", "Hot the tea."], a: 1, why: "subject, is, তারপর কেমন।" },
+    turn("The tea hot.", "শুদ্ধ করে লেখো", "The tea is hot.", "subject, is, তারপর কেমন।"),
   ],
 };
 
@@ -79,10 +79,10 @@ export const nounsPronouns: Lesson = {
     fill("We love ___ country. (we)", "our", "কার দেশ, পরে noun: our।"),
     fill("This umbrella is not yours. It is ___. (she)", "hers", "পরে noun নেই: hers।"),
     fill("Please sit beside ___. (I)", "me", "beside একটি preposition, তাই me।"),
-    { q: "\"The dog wagged ___ tail.\"", options: ["it's", "its", "it", "his's"], a: 1, why: "তার লেজ: its। it's মানে it is।" },
+    fill("The dog wagged ___ tail. (it)", "its", "তার লেজ: its। it's মানে it is।"),
     { kind: "multi", q: "কোনগুলো noun?", options: ["village", "beautiful", "honesty", "run", "Jamuna"], a: [0, 2, 4], why: "জায়গা, ভাব আর নদীর নাম।" },
     { kind: "match", q: "verb-এর আগে আর পরের রূপ মেলাও।", pairs: [["he", "him"], ["they", "them"], ["we", "us"], ["she", "her"]], why: "আগেরটি কাজ করে, পরেরটির ওপর কাজ হয়।" },
-    { kind: "tf", q: "\"advices\" একটি ঠিক শব্দ।", a: false, why: "advice গোনা যায় না, তাই s বসে না।" },
+    fill("He gave me some good ___. (advices, শুদ্ধ করো)", "advice", "advice গোনা যায় না, তাই s বসে না।"),
   ],
 };
 
@@ -117,11 +117,11 @@ export const beVerbs: Lesson = {
     fill("___ you at the fair yesterday? (be)", "Were", "you + yesterday: Were, আর প্রশ্ন বলে আগে।"),
     fill("Milk ___ good for children. (be)", "is", "milk গোনা যায় না, একবচনের মতো: is।"),
     fill("The two friends ___ happy after the match. They hugged. (be)", "were", "hugged অতীত, friends একাধিক: were।"),
-    { q: "\"He is a farmer.\" না-বোধক করো।", options: ["He not is a farmer.", "He is not a farmer.", "He does not a farmer.", "He no is a farmer."], a: 1, why: "is-এর পরে not।" },
-    { kind: "tf", q: "\"You is late\" ঠিক, কারণ তুমি একজন।", a: false, why: "you একজন হলেও are।" },
+    turn("He is a farmer.", "না-বোধক করো", "He is not a farmer.|He isn't a farmer.|He's not a farmer.", "is-এর পরে not।"),
+    fill("You ___ late today. (be)", "are", "you একজন হলেও are।"),
     { kind: "match", q: "subject-এর সাথে be মেলাও: এখনকার কথা।", pairs: [["I", "am"], ["The cow", "is"], ["The cows", "are"]], why: "একটি গরু is, অনেক গরু are।" },
     { kind: "order", q: "\"ঘরটি কি পরিষ্কার?\" ইংরেজিতে সাজাও।", items: ["Is", "the room", "clean?"], why: "প্রশ্নে be আগে।" },
-    { q: "\"Rahim and Karim ___ absent today.\"", options: ["is", "am", "are", "was"], a: 2, why: "দুজন, আজ: are।" },
+    fill("Rahim and Karim ___ absent today. (be)", "are", "দুজন, আজ: are।"),
     { kind: "multi", q: "কোন বাক্যগুলো শুদ্ধ?", options: ["She was ill.", "We was ill.", "Are they ill?", "I am not ill.", "He are ill."], a: [0, 2, 3], why: "We were আর He is হবে।" },
   ],
 };
@@ -157,8 +157,8 @@ export const doVerbs: Lesson = {
     fill("___ your sister speak English? (do)", "Does", "sister একজন: Does।"),
     fill("We did not ___ him there. (see)", "see", "did-এর পরে base form।"),
     fill("The shop ___ at nine every day. (open)", "opens", "shop একটি, every day: opens।"),
-    { q: "\"He likes tea.\" প্রশ্ন করলে কী হবে?", options: ["Does he likes tea?", "Do he like tea?", "Does he like tea?", "Is he like tea?"], a: 2, why: "Does-এ s চলে গেছে, তাই like।" },
-    { q: "\"She can cook.\" না-বোধক করলে?", options: ["She does not can cook.", "She cannot cook.", "She cans not cook.", "She not can cook."], a: 1, why: "can থাকলে do লাগে না: cannot।" },
+    turn("He likes tea.", "প্রশ্ন করো", "Does he like tea?", "Does-এ s চলে গেছে, তাই like।"),
+    turn("She can cook.", "না-বোধক করো", "She cannot cook.|She can not cook.|She can't cook.", "can থাকলে do লাগে না: cannot।"),
     { kind: "tf", q: "verb-এ s মানে অনেকজন কাজটি করে।", a: false, why: "উল্টো। verb-এ s মানে একজন।" },
     { kind: "match", q: "প্রশ্নের শুরু মেলাও: Do, Does, Did, Is।", pairs: [["___ you like fish?", "Do"], ["___ he like fish?", "Does"], ["___ she come yesterday?", "Did"], ["___ it cold today?", "Is"]], why: "you Do, he Does, yesterday Did, আর cold অবস্থা, তাই Is।" },
     { kind: "order", q: "\"সে কাল আসেনি\" ইংরেজিতে সাজাও।", items: ["He", "did not", "come", "yesterday."], why: "did not + base form, শেষে সময়।" },
@@ -197,11 +197,11 @@ export const wordJobs: Lesson = {
     fill("Our team played ___ and won. (good / well)", "well", "played কীভাবে: well।"),
     fill("___ is the best policy. (honest)", "Honesty", "is-এর আগে subject, তাই noun: Honesty।"),
     { q: "\"The old bridge fell down.\" old কী?", options: ["noun", "verb", "adjective", "adverb"], a: 2, why: "bridge কেমন, তাই adjective।" },
-    { q: "\"I was tired but happy.\" but কী?", options: ["preposition", "conjunction", "adverb", "pronoun"], a: 1, why: "tired আর happy জুড়েছে।" },
-    { q: "\"He hid behind the door.\" behind কী?", options: ["preposition", "adjective", "verb", "noun"], a: 0, why: "the door-এর আগে, কোথায় বলছে।" },
+    fill("“I was tired but happy.” এখানে but একটি ___। (parts of speech-এর নাম)", "conjunction", "tired আর happy জুড়েছে।"),
+    fill("“He hid behind the door.” এখানে behind একটি ___। (parts of speech-এর নাম)", "preposition", "the door-এর আগে, কোথায় বলছে।"),
     { q: "\"Can you hand me the pen?\" hand কী?", options: ["noun", "verb", "adjective", "adverb"], a: 1, why: "এখানে হাত নয়, এগিয়ে দেওয়া: verb।" },
     { kind: "match", q: "শব্দের শেষ দেখে parts of speech মেলাও।", pairs: [["kindness", "noun"], ["dangerous", "adjective"], ["easily", "adverb"], ["simplify", "verb"]], why: "-ness noun, -ous adjective, -ly adverb, -fy verb।" },
-    { kind: "tf", q: "friendly একটি adverb, কারণ শেষে -ly আছে।", a: false, why: "a friendly man: noun-এর কথা বলছে, তাই adjective।" },
+    fill("“a friendly man”: friendly শব্দটি শেষে -ly থাকলেও ___। (parts of speech-এর নাম)", "adjective|an adjective", "man, একটি noun-এর কথা বলছে, তাই adjective।"),
     { kind: "multi", q: "কোনগুলো adverb?", options: ["soon", "clever", "very", "loudly", "river"], a: [0, 2, 3], why: "কখন, কত আর কীভাবে। clever adjective, river noun।" },
     { kind: "tf", q: "একটি শব্দের parts of speech সব বাক্যে একই থাকে।", a: false, why: "water এক বাক্যে noun, আরেক বাক্যে verb।" },
   ],

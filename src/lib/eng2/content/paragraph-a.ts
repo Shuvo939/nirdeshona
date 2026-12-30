@@ -33,7 +33,7 @@ export const topicSentence: Lesson = {
     fill("মূল কথার প্রমাণ দাও: Our science teacher never gave us an answer before we ___ tried.", "had", "never gave, তার আগে চেষ্টা: had + past participle।"),
     { kind: "match", q: "বিষয় আর মানানসই কথা মেলাও।", pairs: [["Morning walk", "keeps the body light"], ["Honesty", "earns the trust of others"], ["Load shedding", "stops a small factory"], ["A rainy day", "keeps the children indoors"]], why: "বিষয়ের সঙ্গে একটি কথা জুড়লেই topic sentence।" },
     turn("This paragraph is about a tea stall.", "A tea stall is দিয়ে, newspaper ও village শব্দ দুটি রেখে লেখো", "A tea stall is [the/a/like the/like a] newspaper of [a/the/our/every/any] village|A tea stall is a village newspaper|A tea stall is the newspaper of the villagers", "শুধু বিষয় নয়, বিষয় নিয়ে একটি কথা।"),
-    fill("Trees protect a river bank ___ (good) than stones.", "better", "than আছে: good-এর comparative better।"),
+    fill("Trees protect a river bank ___ than stones. (good)", "better", "than আছে: good-এর comparative better।"),
     { kind: "multi", q: "কোন দুটি ঠিক মাপের?", options: ["Trees protect a river bank better than stones.", "The universe is very large.", "A tea stall is the newspaper of a village.", "I ate rice at two."], a: [0, 2], why: "দুটিই ১৫০ শব্দে বোঝানো যায়।" },
     { kind: "order", q: "topic sentence-এর টুকরাগুলো সাজাও।", items: ["A school magazine", "gives", "every shy student", "a voice"], why: "বিষয়, কাজ, কাকে, কী।" },
     fill("Discipline ___ the key to success. (be শব্দটির present)", "is", "Discipline একবচন, is।"),

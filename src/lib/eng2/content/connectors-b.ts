@@ -38,7 +38,7 @@ export const purposeAlike: Lesson = {
     turn("He works hard. He wants to buy a house.", "Start: He works hard so that he can …", "He works hard so that he can buy a house", "উদ্দেশ্য: so that + can।"),
     turn("The sum was very hard. Nobody could do it.", "Start: The sum was so …", "The sum was so hard that nobody could do it", "so + adjective + that + ফল।"),
     turn("Tie the goat so that it may not run away.", "Start: Tie the goat lest it …", "Tie the goat lest it should run away", "lest নিজেই না-বোধক।"),
-    { q: "\"He came to Dhaka with a view to ___ a job.\" কোনটি?", options: ["get", "getting", "got", "gets"], a: 1, why: "with a view to + V-ing।" },
+    fill("He came to Dhaka with a view to ___ a job. (get)", "getting", "with a view to + V-ing।"),
     { q: "\"Iron rusts in water. ___, our skill rusts without practice.\" কোনটি?", options: ["However", "Similarly", "Otherwise", "At last"], a: 1, why: "দুটি একইভাবে ঘটে।" },
     { kind: "tf", q: "lest-এর পরে not বসে।", a: false, why: "lest মানেই যাতে না।" },
     { kind: "match", q: "ফাঁকের পরের অংশ মেলাও।", pairs: [["so that", "he can see"], ["in order to", "see"], ["with a view to", "seeing"]], why: "clause, মূল রূপ, V-ing।" },

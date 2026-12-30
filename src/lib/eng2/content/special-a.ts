@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /*
  * Module 3, special uses, lessons 1–5: how the box works, was born, have to, would rather and had better, let alone.
@@ -29,11 +29,11 @@ export const pickFromTheBox: Lesson = {
   ],
   mistakes: ["as soon as he came, → As soon as he came,", "She have to go → She has to go", "I had better die than beg → I would rather die than beg"],
   checks: [
-    { q: "\"My grandmother ___ in 1948.\"", options: ["has to", "was born", "would rather", "there"], a: 1, why: "সাল দিয়ে জন্মের কথা: was born।" },
-    { q: "\"He spends money ___ he were a rich man.\"", options: ["as soon as", "let alone", "as if", "what if"], a: 2, why: "আসলে ধনী নয়, he were তার প্রমাণ: as if।" },
-    { q: "\"___ the ferry does not come tonight?\"", options: ["What if", "As soon as", "There", "Had better"], a: 0, why: "এক ফাঁক আর শেষে প্রশ্নচিহ্ন, খারাপ কিছুর ভয়: What if।" },
-    { q: "\"You ___ carry some water, or you will be thirsty.\"", options: ["would rather", "was born", "had better", "let alone"], a: 2, why: "or-এর পরে না মানার ফল: had better।" },
-    { q: "\"I ___ sell my watch than borrow money.\"", options: ["had better", "would rather", "has to", "as if"], a: 1, why: "than দিয়ে দুটি পছন্দ: would rather।" },
+    fill("My grandmother ___ in 1948. (has to / was born / would rather / there)", "was born", "সাল দিয়ে জন্মের কথা: was born।"),
+    fill("He spends money ___ he were a rich man. (as soon as / let alone / as if / what if)", "as if", "আসলে ধনী নয়, he were তার প্রমাণ: as if।"),
+    fill("___ the ferry does not come tonight? (what if / as soon as / there / had better)", "What if", "এক ফাঁক আর শেষে প্রশ্নচিহ্ন, খারাপ কিছুর ভয়: What if।"),
+    fill("You ___ carry some water, or you will be thirsty. (would rather / was born / had better / let alone)", "had better", "or-এর পরে না মানার ফল: had better।"),
+    fill("I ___ sell my watch than borrow money. (had better / would rather / has to / as if)", "would rather", "than দিয়ে দুটি পছন্দ: would rather।"),
     { kind: "match", q: "সংকেতের সাথে বাক্যাংশ মেলাও।", pairs: [["… than …", "would rather"], ["…, or you will …", "had better"], ["cannot …, … ", "let alone"], ["… he were a bird", "as if"]], why: "than, or, cannot আর were, চারটিই নির্ভরযোগ্য সংকেত।" },
     { kind: "match", q: "বাংলা অর্থের সাথে মেলাও।", pairs: [["দূরের কথা", "let alone"], ["করতেই হবে", "have to"], ["হতেই", "as soon as"], ["দেখতে কেমন", "what does … look like"]], why: "অর্থ জানা থাকলে বাক্য পড়েই ফাঁক ভরে যায়।" },
     fill("___ is nine o'clock. (it / there)", "It", "ঘড়ির সময়: It।"),
@@ -73,13 +73,13 @@ export const wasBorn: Lesson = {
     fill("Where ___ you born? (was / were)", "were", "you-এর সাথে were।"),
     fill("My teacher was born ___ Gaibandha.", "in", "জেলার নামের আগে in।"),
     fill("The calf was ___ last night. (bear)", "born", "জন্ম বোঝাতে bear-এর রূপ born: was born।"),
-    { q: "কোন বাক্যটি ঠিক?", options: ["My sister is born in 2015.", "My sister born in 2015.", "My sister was born in 2015.", "My sister has born in 2015."], a: 2, why: "জন্ম অতীতের ঘটনা, আর born-এর আগে was লাগে।" },
-    { q: "\"Thousands of babies ___ in our country every day.\"", options: ["are born", "was born", "is born", "born"], a: 0, why: "every day আছে, সাধারণ সত্য; babies বহুবচন: are born।" },
-    { q: "\"He was born ___ poor parents.\"", options: ["on", "to", "at", "from"], a: 1, why: "কার সন্তান, তা বলতে to।" },
+    turn("My sister born in 2015.", "শুদ্ধ করে লেখো", "My sister was born in 2015.", "জন্ম অতীতের ঘটনা, আর born-এর আগে was লাগে।"),
+    fill("Thousands of babies ___ born in our country every day. (be)", "are", "every day আছে, সাধারণ সত্য; babies বহুবচন: are born।"),
+    fill("He was born ___ poor parents. (preposition)", "to", "কার সন্তান, তা বলতে to।"),
     { kind: "tf", q: "\"I was borned in Dhaka\" বাক্যটি ঠিক।", a: false, why: "born নিজেই ঠিক রূপ। -ed লাগে না।" },
     { q: "\"Rafiq ___ born ___ a small island. His two sisters ___ born in the town.\"", options: ["was, in, was", "was, on, were", "were, on, were", "is, at, are"], a: 1, why: "Rafiq একজন: was। দ্বীপে on। দুই বোন: were।" },
     { kind: "match", q: "born-এর পরে মেলাও।", pairs: [["2001", "in"], ["Friday", "on"], ["a rich family", "into"], ["Karim and Salma", "to"]], why: "বছরে in, দিনে on, পরিবারের ধরনে into, বাবা-মায়ের নামে to।" },
-    { q: "\"Nobody knows where the old singer ___.\"", options: ["was born", "had better", "as if", "would rather"], a: 0, why: "where-এর পরে subject আর জন্মের কথা: was born।" },
+    fill("Nobody knows where the old singer ___. (was born / had better / as if / would rather)", "was born", "where-এর পরে subject আর জন্মের কথা: was born।"),
   ],
 };
 
@@ -116,7 +116,7 @@ export const haveTo: Lesson = {
     fill("A nurse ___ to stay awake at night. (have)", "has", "A nurse একজন: has to।"),
     { q: "\"It's free. You ___ buy a ticket.\"", options: ["must not", "don't have to", "has to", "had to"], a: 1, why: "বিনা পয়সায়, কেনার দরকার নেই।" },
     { q: "\"This water is dirty. You ___ drink it.\"", options: ["don't have to", "have to", "must not", "has to"], a: 2, why: "ক্ষতি হবে, তাই নিষেধ: must not।" },
-    { q: "কোন বাক্যটি ঠিক?", options: ["Does she has to go?", "Does she have to go?", "Has she to went?", "Do she have to go?"], a: 1, why: "she-র সাথে Does, তারপর base form have to।" },
+    turn("Does she has to go?", "শুদ্ধ করে লেখো", "Does she have to go?", "Does থাকলে পরে base form: have to।"),
     { kind: "tf", q: "\"don't have to\" মানে নিষেধ।", a: false, why: "এর মানে দরকার নেই। নিষেধ হলে must not।" },
     { q: "\"When I was ten, I ___ to walk three miles. Now my sister ___ to walk only one. Soon she will not ___ to walk at all.\"", options: ["had, has, have", "have, has, have", "had, have, has", "has, had, have"], a: 0, why: "was দেখে অতীত had; sister একজন has; will not-এর পরে have।" },
     { kind: "multi", q: "কোন ফাঁকগুলোতে have to বসবে?", options: ["We ___ go.", "He ___ go.", "Did you ___ go?", "She may ___ go.", "Yesterday I ___ go."], a: [0, 2, 3], why: "We, Did আর may-এর সাথে have to। He নেয় has to, Yesterday-তে had to।" },
@@ -153,9 +153,9 @@ export const rather: Lesson = {
     fill("I would rather you ___ a little later. (come)", "came", "would rather-এর পরে অন্য কেউ (you), তাই past form।"),
     fill("He would rather break ___ bend.", "than", "দুই পছন্দের মাঝে than।"),
     fill("It is late. We had better ___ now. (leave)", "leave", "had better-এর পরে base form।"),
-    { q: "\"You ___ apologise at once, or he will complain.\"", options: ["would rather", "had better", "let alone", "as if"], a: 1, why: "or-এর পরে ক্ষতির কথা, পরামর্শ: had better।" },
-    { q: "\"I ___ lose the match than cheat.\"", options: ["had better", "has to", "would rather", "what if"], a: 2, why: "than দিয়ে দুই পছন্দ: would rather।" },
-    { q: "কোন বাক্যটি ঠিক?", options: ["You had better not drive tonight.", "You had not better drive tonight.", "You had better don't drive tonight.", "You had better not to drive tonight."], a: 0, why: "not বসে better-এর পরে, তারপর to ছাড়া base form।" },
+    fill("You ___ apologise at once, or he will complain. (would rather / had better / let alone / as if)", "had better", "or-এর পরে ক্ষতির কথা, পরামর্শ: had better।"),
+    fill("I ___ lose the match than cheat. (had better / has to / would rather / what if)", "would rather", "than দিয়ে দুই পছন্দ: would rather।"),
+    turn("You had not better drive tonight.", "শুদ্ধ করে লেখো", "You had better not drive tonight.|You'd better not drive tonight.", "not বসে better-এর পরে, তারপর to ছাড়া base form।"),
     { kind: "tf", q: "had better অতীতের কাজ বোঝায়।", a: false, why: "had থাকলেও অর্থ এখন বা ভবিষ্যৎ: You had better go now।" },
     { q: "\"I would rather ___ at home than ___ that food. You had better ___ the date first.\"", options: ["cook, to eat, check", "cooking, eating, checking", "cook, eat, check", "to cook, eat, to check"], a: 2, why: "তিন জায়গাতেই base form।" },
     { kind: "match", q: "পরামর্শ আর পছন্দের বাক্য শেষ করো, মেলাও।", pairs: [["You had better hurry,", "or you will miss the show."], ["I would rather starve", "than steal."], ["We had better not go out,", "for a storm is coming."], ["I would rather you", "told me the truth."]], why: "better-এর পরে or বা for দিয়ে কারণ, rather-এর পরে than বা অন্য কেউ + past।" },
@@ -199,6 +199,6 @@ export const letAlone: Lesson = {
     { kind: "tf", q: "let alone-এর আগের অংশে সাধারণত না-বোধক কিছু থাকে।", a: true, why: "cannot, never, no, hardly-র মতো শব্দ থাকে।" },
     { kind: "order", q: "let alone দিয়ে বাক্যটি সাজাও।", items: ["The baby", "cannot", "say \"Ma\",", "let alone", "a whole word."], why: "না-বোধক আর সহজটি আগে, let alone-এর পরে কঠিনটি।" },
     { kind: "match", q: "আগের অংশের সাথে মেলাও।", pairs: [["I can't lift this chair, let alone", "that table"], ["He can't boil water, let alone", "cook biryani"], ["She has no pen, let alone", "a laptop"], ["We can't walk a mile, let alone", "run ten"]], why: "প্রতিটিতে পরেরটি একই ধরনের, কিন্তু আরও কঠিন, ভারী বা দামি।" },
-    { q: "\"There was no light in the hall, ___ a fan.\"", options: ["let alone", "as soon as", "would rather", "as if"], a: 0, why: "no light না-বোধক, পরে শুধু noun: let alone।" },
+    fill("There was no light in the hall, ___ a fan. (let alone / as soon as / would rather / as if)", "let alone", "no light না-বোধক, পরে শুধু noun: let alone।"),
   ],
 };

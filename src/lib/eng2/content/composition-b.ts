@@ -111,7 +111,7 @@ const wholeComposition: Lesson = {
   checks: [
     { q: "১৪ নম্বরের রচনায় কত মিনিট রাখবে?", options: ["১০", "৩৫-এর মতো", "৬০", "৫"], a: 1, why: "বাকি ৮৬ নম্বরের জন্যও সময় লাগবে।" },
     fill("One of my uncles ___ (sell) tea near the ferry ghat, and he taught me patience.", "sells", "one of … একবচন। নিজের দেখা মানুষ লেখাকে আলাদা করে।"),
-    fill("He is one of the best ___ (student) in our class.", "students", "one of the + বহুবচন।"),
+    fill("He is one of the best ___ in our class. (student)", "students", "one of the + বহুবচন।"),
     fill("Time and tide ___ (wait) for none.", "wait", "দুটি subject, তাই verb-এ s নেই।"),
     { q: "শেষ চার মিনিটে কী করবে না?", options: ["শিরোনাম দেখা", "verb মেলানো", "নতুন একটি বড় অনুচ্ছেদ শুরু", "বানান দেখা"], a: 2, why: "অসম্পূর্ণ অনুচ্ছেদ লেখাকে দুর্বল করে।" },
     { kind: "order", q: "৩৫ মিনিটের কাজ সাজাও।", items: ["ছক আর শেষ বাক্য", "শুরুর অনুচ্ছেদ", "তিনটি মাঝের অনুচ্ছেদ", "শেষ অনুচ্ছেদ", "পড়ে দেখা"], why: "শেষ বাক্য আগে জানা থাকলে পথ হারায় না।" },

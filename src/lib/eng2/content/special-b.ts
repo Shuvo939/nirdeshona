@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 3, special uses, lessons 6–9: as soon as and what if, as if, what … like, there and it. All sentences are our own. */
 export const soonAndWhatIf: Lesson = {
@@ -34,9 +34,9 @@ export const soonAndWhatIf: Lesson = {
     fill("What ___ nobody comes to the meeting?", "if", "যদি কেউ না আসে, এই ভয়: What if।"),
     fill("As soon as Mother comes home, she ___ the lamp. It is her habit. (light)", "lights", "অভ্যাসের কথা, she একজন: lights।"),
     fill("What if you ___ the Prime Minister for a day? (be)", "were", "কল্পনা, তাই were।"),
-    { q: "\"___ she heard the news, she burst into tears.\"", options: ["What if", "As soon as", "As if", "Let alone"], a: 1, why: "শোনা আর কান্না পরপর: As soon as।" },
+    fill("___ she heard the news, she burst into tears. (what if / as soon as / as if / let alone)", "As soon as", "শোনা আর কান্না পরপর: As soon as।"),
     { q: "\"___ the shop is closed?\"", options: ["As soon as", "There", "What if", "It"], a: 2, why: "প্রশ্নচিহ্ন, সমস্যার ভয়: What if।" },
-    { q: "কোন বাক্যটি ঠিক?", options: ["I will pay as soon as I will get my salary.", "I will pay as soon as I get my salary.", "I pay as soon as I will get my salary.", "I will pay as soon I get my salary."], a: 1, why: "আসল বাক্যে will, as soon as-এর পরে present।" },
+    fill("I will pay as soon as I ___ my salary. (get)", "get", "আসল বাক্যে will, as soon as-এর পরে present।"),
     { kind: "tf", q: "\"What if we meet at five?\" একটি প্রস্তাব হতে পারে।", a: true, why: "পাঁচটায় দেখা করলে কেমন হয়, এমন প্রস্তাবও what if দিয়ে করা যায়।" },
     { kind: "match", q: "tense দেখে বাক্যের দুই অংশ মেলাও।", pairs: [["As soon as it is dark,", "we light the lamps."], ["As soon as it was dark,", "we lit the lamps."], ["As soon as it gets dark tomorrow,", "we will light the lamps."], ["What if it is dark", "before we arrive?"]], why: "present-এর সাথে present, past-এর সাথে past, ভবিষ্যতে আসল বাক্যে will।" },
     { kind: "order", q: "as soon as দিয়ে বাক্যটি সাজাও।", items: ["As soon as", "the train", "stopped,", "we", "got off."], why: "as soon as + subject + verb, কমা, তারপর আসল বাক্য।" },
@@ -73,8 +73,8 @@ export const asIf: Lesson = {
     fill("The wind cried as ___ it were a lost child.", "if|though", "as if, বাতাস আসলে শিশু নয়। as though-ও ঠিক।"),
     fill("You look as if you ___ a snake a minute ago. (see)", "had seen", "a minute ago, আগের ঘটনা, আর আসলে দেখোনি: had seen।"),
     fill("The parrot talks as though it ___ a human being. (be)", "were", "as though-এর পরেও be হলে were।"),
-    { q: "\"He ate ___ he had not eaten for days.\"", options: ["as soon as", "as if", "let alone", "what if"], a: 1, why: "যেন কয়েক দিন খায়নি: as if।" },
-    { q: "কোন বাক্যটি ঠিক?", options: ["She sings as if she were a bird.", "She sings as if she be a bird.", "She sings as she were a bird.", "She sings as if a bird were."], a: 0, why: "as if + subject + were।" },
+    fill("He ate ___ he had not eaten for days. (as soon as / as if / let alone / what if)", "as if", "যেন কয়েক দিন খায়নি: as if।"),
+    fill("She sings as if she ___ a bird. (be)", "were", "as if + subject + were।"),
     { kind: "tf", q: "\"He talks as if he were a doctor\" মানে সে সত্যিই ডাক্তার।", a: false, why: "were দিয়ে বোঝানো হয়েছে সে ডাক্তার নয়।" },
     { kind: "tf", q: "as if-এর জায়গায় as though বসালে অর্থ বদলে যায়।", a: false, why: "দুটির অর্থ একই। পরীক্ষায় বাক্সে যেটি আছে সেটি লিখবে।" },
     { q: "\"The clerk behaves as if he ___ the owner. Yesterday he shouted at me as if I ___ something.\"", options: ["is, steal", "were, had stolen", "were, have stolen", "had been, steal"], a: 1, why: "মালিক নয়: were। চুরির কথা আগের, আর করিনি: had stolen।" },
@@ -114,7 +114,7 @@ export const whatLike: Lesson = {
     fill("What ___ your brother look like? (do)", "does", "brother একজন, বর্তমান: does।"),
     { q: "\"What's your headmaster like?\" ঠিক উত্তর কোনটি?", options: ["He likes tea.", "He is strict but fair.", "He looks like tall.", "He is fifty kilos."], a: 1, why: "কেমন মানুষ, স্বভাবের কথা।" },
     { q: "\"What does your headmaster like?\" ঠিক উত্তর কোনটি?", options: ["He is strict.", "He is tall.", "He likes gardening.", "He is like a tree."], a: 2, why: "look নেই, does আছে: পছন্দ জানতে চাওয়া।" },
-    { q: "কোন বাক্যটি ঠিক?", options: ["What does she looks like?", "What is she look like?", "What does she look like?", "How does she looks like?"], a: 2, why: "does-এর পরে base form look, শুরুতে What।" },
+    turn("What does she looks like?", "শুদ্ধ করে লেখো", "What does she look like?", "does-এর পরে base form: look।"),
     { kind: "match", q: "উত্তর দেখে প্রশ্ন মেলাও।", pairs: [["She has long hair.", "What does she look like?"], ["She is very patient.", "What is she like?"], ["She likes mangoes.", "What does she like?"]], why: "চেহারা, স্বভাব আর পছন্দ, তিনটি আলাদা প্রশ্ন।" },
     { kind: "multi", q: "কোনগুলো \"What's … like?\"-এর উত্তর হতে পারে?", options: ["It is hot and humid.", "It is square and red.", "He is honest.", "He has a beard.", "It was tiring."], a: [0, 2, 4], why: "আবহাওয়া, স্বভাব আর অভিজ্ঞতা। square, red, beard চোখে দেখা চেহারা।" },
     { kind: "tf", q: "\"How is the weather like?\" শুদ্ধ।", a: false, why: "like থাকলে What: What is the weather like? অথবা How is the weather?" },
@@ -154,8 +154,8 @@ export const thereAndIt: Lesson = {
     fill("___ are sixty seconds in a minute. (it / there)", "There", "কোথায় কতগুলো আছে: There।"),
     fill("There ___ a lot of noise in the hall yesterday. (be)", "was", "noise গোনা যায় না, yesterday অতীত: was।"),
     fill("There ___ three bridges on the river last year. (be)", "were", "bridges বহুবচন, last year অতীত: were।"),
-    { q: "কোন বাক্যটি ঠিক?", options: ["There is a long way to my school.", "It is a long way to my school.", "It has a long way to my school.", "There has a long way to my school."], a: 1, why: "দূরত্বের কথা: It is a long way।" },
-    { q: "\"___ nothing in the box.\"", options: ["It is", "There is", "They are", "It has"], a: 1, why: "বাক্সে কিছু নেই, অস্তিত্বের খবর: There is।" },
+    turn("There is a long way to my school.", "শুদ্ধ করে লেখো", "It is a long way to my school.|It's a long way to my school.", "দূরত্বের কথা: It is a long way।"),
+    fill("___ is nothing in the box. (there / it / they)", "There", "বাক্সে কিছু নেই, অস্তিত্বের খবর: There is।"),
     { kind: "tf", q: "\"There is a mosque near my house\"-এ there মানে সেখানে।", a: false, why: "এখানে there শুধু বাক্য শুরু করে। কোথায়, সেটি near my house বলছে।" },
     { q: "\"___ was midnight. ___ was nobody on the road. ___ was so quiet that I heard my own steps.\"", options: ["There, It, It", "It, There, It", "It, It, There", "There, There, It"], a: 1, why: "সময়: It। কেউ ছিল না: There। অবস্থা + that: It।" },
     { kind: "match", q: "শুরুর শব্দের সাথে মেলাও।", pairs: [["Friday today", "It is"], ["many fish in this river", "There are"], ["a letter for you", "There is"], ["heavy rain last night", "There was"]], why: "দিন: It is। noun-এর সংখ্যা আর সময় দেখে There are, is, was।" },

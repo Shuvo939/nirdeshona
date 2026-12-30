@@ -1,3 +1,4 @@
+import type { Question } from "@/lib/ict/questions";
 import type { Chapter } from "@/lib/ict/types";
 import { stripMarks } from "@/lib/course-kit/marks-text";
 import type { WriteTopic } from "@/lib/course-kit/write";
@@ -28,7 +29,14 @@ import { openSet, parseSet, type SetSource } from "./set-text";
  * The texts of HSC English 2nd Paper: what its files are made from (scripts/courses/build.ts). Never imported by the site itself:
  * a page or an API reads the files (lib/course-kit/file-course.ts), and lib/course-kit/files.test.ts fails otherwise.
  */
-export const ENG2_UNITS: Chapter[] = MODULES;
+export const ENG2_UNITS: Chapter[] = MODULES.map((u) => ({ ...u, lessons: u.lessons.map((l) => ({ ...l, checks: writtenLast(l.checks) })) }));
+
+/** The board has answers written, so a lesson's last three questions are written ones; the rest keep their order. */
+function writtenLast(checks: Question[]): Question[] {
+  const written = (q: Question) => ["fill", "number", "order"].includes(q.kind ?? "mcq");
+  const last = checks.filter(written).slice(-3);
+  return [...checks.filter((q) => !last.includes(q)), ...last];
+}
 
 type Item = SetItem & { sets: SetSource[] };
 /** The writing studio: questions 13 to 16. Each topic is a set of its question; its model answers come after the learner's own text is handed in. */
