@@ -12,7 +12,7 @@ import type { Lang } from "@/lib/tools/cv/model";
 import { Area, Field, Input, softBtn } from "../base/parts";
 
 /** What is asked of the AI, and where the words go when the person takes them. */
-export type Ask = { job: "polish"; about: string; headline: string; text: string; lang: Lang; apply: (text: string) => void } | { job: "letter"; cv: string; post: string; company: string; lang: Lang; apply: (text: string) => void };
+export type Ask = { job: "polish"; about: string; headline: string; text: string; lang: Lang; apply: (text: string) => void } | { job: "letter"; cv: string; post: string; company: string; lang: Lang; apply: (text: string) => void } | { job: "application"; about: string; to: string; lang: Lang; apply: (text: string) => void };
 
 const AskContext = createContext<((a: Ask) => void) | null>(null);
 export const AskProvider = AskContext.Provider;
@@ -37,12 +37,23 @@ export function DraftButton({ T, ...ask }: Omit<Extract<Ask, { job: "letter" }>,
   );
 }
 
+export function ApplicationButton({ T, ...ask }: Omit<Extract<Ask, { job: "application" }>, "job"> & { T: CvText }) {
+  const open = useContext(AskContext);
+  if (!open) return null;
+  return (
+    <button type="button" onClick={() => open({ job: "application", ...ask })} className={`${softBtn} self-start`}>
+      <Sparkles className="size-4" /> {T.ai.draft}
+    </button>
+  );
+}
+
 /** The window where the AI's words are read and changed before they go anywhere. */
 export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: Ask; onClose: () => void; signedIn: boolean; loginHref: string; locale: Locale; T: CvText }) {
   const A = T.ai;
   const [credits, setCredits] = useState<ToolCredits | null>(null);
   const [post, setPost] = useState(ask.job === "letter" ? ask.post : "");
   const [company, setCompany] = useState(ask.job === "letter" ? ask.company : "");
+  const [about, setAbout] = useState(ask.job === "application" ? ask.about : "");
   const [points, setPoints] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,11 +70,11 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
     };
   }, [signedIn]);
 
-  const few = ask.job === "letter" && (post.trim().length < 2 || ask.cv.length + points.trim().length < 20);
+  const few = (ask.job === "letter" && (post.trim().length < 2 || ask.cv.length + points.trim().length < 20)) || (ask.job === "application" && (about.trim().length < 3 || points.trim().length < 15));
   const run = async () => {
     setBusy(true);
     setError("");
-    const body = ask.job === "polish" ? { job: "polish", lang: ask.lang, about: ask.about, headline: ask.headline.slice(0, 200), text: ask.text.slice(0, 3000) } : { job: "letter", lang: ask.lang, post, company, points, cv: ask.cv };
+    const body = ask.job === "polish" ? { job: "polish", lang: ask.lang, about: ask.about, headline: ask.headline.slice(0, 200), text: ask.text.slice(0, 3000) } : ask.job === "application" ? { job: "application", lang: ask.lang, about, to: ask.to.slice(0, 200), points } : { job: "letter", lang: ask.lang, post, company, points, cv: ask.cv };
     try {
       const r = await fetch("/api/tools/cv-write", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const got = (await r.json()) as { ok?: boolean; text?: string; remaining?: number | null; error?: string };
@@ -107,6 +118,12 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
                 <Field label={A.post}><Input value={post} maxLength={200} onChange={(e) => setPost(e.target.value)} /></Field>
                 <Field label={A.company}><Input value={company} maxLength={200} onChange={(e) => setCompany(e.target.value)} /></Field>
                 <Field label={A.points} hint={ask.cv ? A.fromCv : A.noCv}><Area className="min-h-20" maxLength={1000} value={points} onChange={(e) => setPoints(e.target.value)} /></Field>
+              </>
+            )}
+            {ask.job === "application" && !text && (
+              <>
+                <Field label={A.about}><Input value={about} maxLength={300} onChange={(e) => setAbout(e.target.value)} /></Field>
+                <Field label={A.say} hint={A.sayHint}><Area className="min-h-28" maxLength={1500} value={points} onChange={(e) => setPoints(e.target.value)} /></Field>
               </>
             )}
             {ask.job === "polish" && (

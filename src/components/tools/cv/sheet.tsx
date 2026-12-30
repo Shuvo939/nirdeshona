@@ -26,11 +26,11 @@ export const FONT: Record<FontId, string> = {
 };
 const MM = 96 / 25.4;
 /** Room above and below the words on every page, in mm. */
-const pads = (t: Template) => (t.border ? { top: 17, bottom: 17, side: 19 } : { top: 13, bottom: 13, side: 15 });
+const pads = (t: Template) => (t.head === "none" ? { top: 22, bottom: 20, side: 24 } : t.border ? { top: 17, bottom: 17, side: 19 } : { top: 13, bottom: 13, side: 15 });
 
 function paper(d: Doc, t: Template) {
   const p = pads(t);
-  const style = { "--c": d.look.color || t.color, "--gap": (d.look.gap / 100) * (t.dense ? 0.7 : 1), "--side": `${p.side}mm`, fontFamily: FONT[d.look.font], fontSize: `${((t.dense ? 9.7 : 10.5) * d.look.size) / 100}pt` } as CSSProperties;
+  const style = { "--c": d.look.color || t.color, "--gap": (d.look.gap / 100) * (t.dense ? 0.7 : 1), "--side": `${p.side}mm`, fontFamily: FONT[d.look.font], fontSize: `${((t.dense ? 9.7 : t.head === "none" ? 12 : 10.5) * d.look.size) / 100}pt` } as CSSProperties;
   return { style, "data-side": t.side, "data-head": t.head, "data-mark": t.mark, lang: d.lang };
 }
 
@@ -91,8 +91,11 @@ function letterPieces(d: Doc): Piece[] {
   add("subject", l.subject.trim() && <p><b>{PRINT[d.lang].subject}: {l.subject}</b></p>, "part");
   add("hello", l.hello.trim() && <p>{l.hello}</p>, "part");
   paragraphs(l.body).forEach((x, i) => add(`b${i}`, <p>{x}</p>, "entry"));
-  add("bye", l.bye.trim() && <p>{l.bye}</p>, "part", true);
-  add("name", d.person.name.trim() && <p style={{ paddingTop: "12mm" }}><b>{d.person.name}</b></p>);
+  // The signature goes between the closing words and the name, which may be written with them.
+  const [bye, ...under] = l.bye.trim().split("\n");
+  add("bye", bye && <p>{bye}</p>, "part", true);
+  if (under.length) add("name", <p style={{ paddingTop: "11mm" }}>{under.join("\n")}</p>);
+  else add("name", d.person.name.trim() && <p style={{ paddingTop: "12mm" }}><b>{d.person.name}</b></p>);
   return out;
 }
 

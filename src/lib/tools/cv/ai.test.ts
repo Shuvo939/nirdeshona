@@ -24,6 +24,13 @@ describe("AI help with a CV", () => {
     const letter: WriteJob = { job: "letter", lang: "en", post: "Accounts officer", company: "", points: "", cv: "Intern, kept the cash book" };
     expect(codes(letter, `Dear Sir, ${"I kept the cash book as an intern. ".repeat(12)}`)).toContain("frame");
   });
+  it("an application keeps to the person's own reason and dates", () => {
+    const leave: WriteJob = { job: "application", lang: "en", about: "leave", to: "The Manager", points: "My sister's wedding is on 12 January, I need 3 days" };
+    const good = "I would like to ask for 3 days of leave. My sister's wedding is on 12 January, and I have to be at home to help my family with it. I would be grateful if you would grant me this leave.";
+    expect(codes(leave, good)).toEqual([]);
+    expect(codes(leave, good.replace("3 days", "5 days"))).toContain("invented-number");
+    expect(cvUser(leave)).toContain("The Manager");
+  });
   it("reads the reply and drops bullets the model added", () => {
     expect(readCvText('```json\n{"text":"- এক\\n• দুই\\n3. তিন"}\n```')).toBe("এক\nদুই\nতিন");
     expect(readCvText("sorry")).toBeNull();

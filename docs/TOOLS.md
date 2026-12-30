@@ -12,7 +12,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 3 | Photo Studio (`photo-studio`): size and KB, passport photo and print sheet, background, signature, many at once, HEIC | live (#467) |
 | 4a | PDF Studio (`pdf-studio`): join, split, arrange, under a size, photos ↔ PDF, numbers, watermark, password on and off | live (#468) |
 | 4b | PDF Studio: camera scanner (corners, shadows), signature and words on a page, then the comparison table | live (#469) |
-| 5 | Letters, then the application pack | to do |
+| 5a | Letters (`letters-studio`): 74 ready letters in both languages, each with an address of its own; assignment cover pages in 8 designs; PDF and Word | built |
+| 5b | The application pack: checklist, sizes from the circular, one ZIP | next |
 | 6 | Results | to do |
 | 7 | Text Studio | to do |
 | 8 | Calculators | to do |
@@ -134,6 +135,25 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 **Where we are behind:** text of a scan can't be searched, no PDF to Word, no digital certificates or asking others to sign, form fields are written over and not filled in, no changing of words already in a PDF. From their pages and reviews, not from trying them.
 
 **Checked (4b):** a drawn 12-megapixel photo of a slanted page on a wooden desk, half in shadow (straight, white, no thread of the desk); two photos in a row; corners by keyboard; words, date and signature put on, turned and found again in the saved file. At a quarter of this PC's speed a photo opens in about 12 s and a page is made in about 10 s: slow, better in a worker later. **Not checked:** a real phone camera, a white page on a white table, Safari.
+
+**Phase 5a, Letters** (`lib/tools/letters`, `components/tools/letters`)
+- 74 ready letters and "write your own" in six groups (school, job, police and council, bank, personal, other), each in Bangla and English. Their words are `public/_letters/letters.json`, not code: the pages are made at build and carry only their own letter.
+  A new letter is one entry there and one line in `letters/index.ts`; tests compare the two, the blanks and both languages. Whom it goes to and how it ends come from its frame (`frames.ts`).
+- **Its own address for each** (`/tools/letters/<key>`): people search for "টিসির আবেদন", not for a letter tool. Found from the site's search, the tools' home, Disha and the site map.
+- What is typed once fills all of them, kept by language because a name is written differently in each. The name, phone and address of the CV made here come along. An old saved letter is read once and left in place.
+- "Change the whole text" makes a version of one's own; undo and "back to the ready text" bring the ready one back. The paper and the Word file are the CV Studio's.
+- AI (only when asked, usual credits): improves a sentence, or drafts the body from the person's own points; a number or a name not given is stopped by code (`cv.v2`).
+- Cover pages: 8 designs, logo from the device, group members, both languages. The Word file has the same words in one plain design, without the logo.
+- The words are our own, written for this site. General diary and heir certificate letters are only requests to an office, not legal advice.
+
+| Free use, 30 Dec 2026 | Nirdeshona | Sample sites and guide books | Canva |
+|---|---|---|---|
+| Ready Bangla letters | 74, filled in for you | many, copied by hand | not looked at |
+| Details typed once for all | yes | no | no |
+| Cover pages | 8 designs from one form | Word files to edit | **far more designs, free placing of anything** |
+
+**Where we are behind:** far fewer cover designs than a design program, no letterhead or logo on a letter, letters are not kept in the account (CVs are). From general knowledge, not from trying the others today.
+**Checked:** 11 browser tests at 1280 and 390, 360 dark and 1280 light looked at, all 8 covers, Word files well formed. **Not checked:** the files in Microsoft Word itself, the AI draft with a real answer, a real phone, a screen reader.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.

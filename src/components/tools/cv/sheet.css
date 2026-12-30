@@ -45,6 +45,7 @@
 .cvx[data-head="band"] .cvx-head { margin: 0 0 1.4em; padding: 9mm var(--side) 8mm; background: var(--c); }
 .cvx[data-head="band"] .cvx-head :is(h1, p) { color: #fff !important; }
 .cvx[data-head="band"] .cvx-photo { border: 0.8mm solid #fff; }
+.cvx[data-head="none"] .cvx-head { display: none; margin: 0; }
 .cvx[data-head="split"] .cvx-head { align-items: flex-end; border-left: 1.6mm solid var(--c); padding-left: 4mm; }
 
 /* ---- headings */

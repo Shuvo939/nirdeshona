@@ -14,20 +14,9 @@ const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g
 type Run = { b?: boolean; i?: boolean; color?: string; /** Half points. */ size?: number };
 type Para = { align?: "center" | "right" | "both"; before?: number; after?: number; bullet?: boolean; keep?: boolean; line?: string; rightTab?: number; style?: string };
 
-const PAGE = { w: 11906, h: 16838, side: 1000, top: 900 } as const;
-const WIDE = PAGE.w - 2 * PAGE.side;
 
-export function docxFiles(d: Doc): ZipEntry[] {
-  const t = templateOf(d.look.template, d.kind);
-  const color = (d.look.color || t.color).slice(1).toUpperCase();
-  const P = PRINT[d.lang];
-  const base = Math.round((t.dense ? 20 : 21) * (d.look.size / 100));
-  const gap = d.look.gap / 100;
-  const serif = d.look.font === "tiro" || d.look.font === "serif";
-  const latin = serif ? "Cambria" : "Calibri";
-  // Nirmala UI comes with Windows; elsewhere Word picks the system's own Bangla font.
-  const bangla = "Nirmala UI";
-
+/** Words, paragraphs and tables in Word's own language. `base`: the letter size in half points; `gap`: 1 is the usual space. */
+export function wordKit(base: number, gap = 1) {
   const run = (text: string, r: Run = {}) => {
     const size = r.size ?? base;
     const props = `${r.b ? "<w:b/><w:bCs/>" : ""}${r.i ? "<w:i/><w:iCs/>" : ""}${r.color ? `<w:color w:val="${r.color}"/>` : ""}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`;
@@ -38,6 +27,45 @@ export function docxFiles(d: Doc): ZipEntry[] {
   const cell = (w: number, inner: string, shade = "") => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ""}</w:tcPr>${inner}</w:tc>`;
   const table = (widths: number[], rows: string[], lined: boolean) =>
     `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/>${lined ? `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="A3A3A3"/>`).join("")}</w:tblBorders>` : ""}<w:tblLayout w:type="fixed"/>${lined ? '<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>' : ""}</w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.map((r) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${r}</w:tr>`).join("")}</w:tbl>`;
+  return { run, para, cell, table };
+}
+
+type Pack = { base: number; latin: string; bangla: string; page: { w: number; h: number; side: number; top: number }; photo: { ext: "png" | "jpeg"; /** Base64. */ data: string } | null };
+/** The parts of a .docx round its words. */
+export function pack(body: string, { base, latin, bangla, page, photo }: Pack): ZipEntry[] {
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const ext = photo?.ext ?? "jpeg";
+  const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const files: ZipEntry[] = [
+    { name: "[Content_Types].xml", data: `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="${ext}" ContentType="image/${ext}"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
+    { name: "_rels/.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>` },
+    { name: "word/_rels/document.xml.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${REL}/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/><Relationship Id="rIdSet" Type="${REL}/settings" Target="settings.xml"/>${photo ? `<Relationship Id="rIdPhoto" Type="${REL}/image" Target="media/photo.${ext}"/>` : ""}</Relationships>` },
+    // Without this Word opens it in its old "compatibility mode".
+    { name: "word/settings.xml", data: `${XML}<w:settings ${NS}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>` },
+    { name: "word/styles.xml", data: `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${latin}" w:hAnsi="${latin}" w:eastAsia="${latin}" w:cs="${bangla}"/><w:sz w:val="${base}"/><w:szCs w:val="${base}"/><w:lang w:val="en-GB" w:eastAsia="en-GB" w:bidi="bn-BD"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>` },
+    { name: "word/numbering.xml", data: `${XML}<w:numbering ${NS}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>` },
+    { name: "word/document.xml", data: `${XML}<w:document ${NS}><w:body>${body}<w:sectPr><w:pgSz w:w="${page.w}" w:h="${page.h}"/><w:pgMar w:top="${page.top}" w:right="${page.side}" w:bottom="${page.top}" w:left="${page.side}" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>` },
+  ];
+  if (photo) files.push({ name: `word/media/photo.${ext}`, data: Uint8Array.from(atob(photo.data), (c) => c.charCodeAt(0)) });
+  return files;
+}
+
+export function docxFiles(d: Doc): ZipEntry[] {
+  const t = templateOf(d.look.template, d.kind);
+  const bare = t.head === "none";
+  const PAGE = { w: 11906, h: 16838, side: bare ? 1360 : 1000, top: bare ? 1240 : 900 };
+  const WIDE = PAGE.w - 2 * PAGE.side;
+  const color = (d.look.color || t.color).slice(1).toUpperCase();
+  const P = PRINT[d.lang];
+  const base = Math.round((t.dense ? 20 : bare ? 24 : 21) * (d.look.size / 100));
+  const gap = d.look.gap / 100;
+  const serif = d.look.font === "tiro" || d.look.font === "serif";
+  const latin = serif ? "Cambria" : "Calibri";
+  // Nirmala UI comes with Windows; elsewhere Word picks the system's own Bangla font.
+  const bangla = "Nirmala UI";
+
+  const { run, para, cell, table } = wordKit(base, gap);
 
   const body: string[] = [];
   const p = d.person;
@@ -54,9 +82,10 @@ export function docxFiles(d: Doc): ZipEntry[] {
     p.headline.trim() ? para(run(p.headline, { size: base + 3, color: "404040" }), { align, after: 40 }) : "",
     contact.length ? para(run(contact.join("  |  "), { size: base - 1, color: "404040" }), { align, after: 40 }) : "",
   ].join("");
-  if (pic) body.push(table([WIDE - 1900, 1900], [cell(WIDE - 1900, who) + cell(1900, para(pic, { align: "right" }))], false));
+  if (bare) body.length = 0;
+  else if (pic) body.push(table([WIDE - 1900, 1900], [cell(WIDE - 1900, who) + cell(1900, para(pic, { align: "right" }))], false));
   else body.push(who);
-  body.push(para("", { line: color, after: 60 }));
+  if (!bare) body.push(para("", { line: color, after: 60 }));
 
   const heading = (s: Section) => {
     const title = headOf(s, d.lang);
@@ -75,8 +104,10 @@ export function docxFiles(d: Doc): ZipEntry[] {
     if (l.subject.trim()) body.push(para(run(`${P.subject}: ${l.subject}`, { b: true }), { before: 200, after: 160 }));
     if (l.hello.trim()) each(l.hello, { after: 120 });
     l.body.split(/\n+/).filter((x) => x.trim()).forEach((x) => body.push(para(run(x.trim()), { after: 140, align: "both" })));
-    if (l.bye.trim()) body.push(para(run(l.bye), { before: 160, after: 500 }));
-    body.push(para(run(p.name, { b: true })));
+    const [bye, ...under] = l.bye.trim().split("\n");
+    if (bye) body.push(para(run(bye), { before: 160, after: 500, keep: true }));
+    if (under.length) each(under.join("\n"));
+    else body.push(para(run(p.name, { b: true })));
   }
 
   for (const s of shownSections(d)) {
@@ -110,22 +141,7 @@ export function docxFiles(d: Doc): ZipEntry[] {
   // Word wants a paragraph after the last table.
   if (body.at(-1)?.startsWith("<w:tbl>")) body.push(para(""));
 
-  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
-  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-  const ext = photo?.[1] === "png" ? "png" : "jpeg";
-  const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-  const files: ZipEntry[] = [
-    { name: "[Content_Types].xml", data: `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="${ext}" ContentType="image/${ext}"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
-    { name: "_rels/.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>` },
-    { name: "word/_rels/document.xml.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${REL}/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/><Relationship Id="rIdSet" Type="${REL}/settings" Target="settings.xml"/>${photo ? `<Relationship Id="rIdPhoto" Type="${REL}/image" Target="media/photo.${ext}"/>` : ""}</Relationships>` },
-    // Without this Word opens it in its old "compatibility mode".
-    { name: "word/settings.xml", data: `${XML}<w:settings ${NS}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>` },
-    { name: "word/styles.xml", data: `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${latin}" w:hAnsi="${latin}" w:eastAsia="${latin}" w:cs="${bangla}"/><w:sz w:val="${base}"/><w:szCs w:val="${base}"/><w:lang w:val="en-GB" w:eastAsia="en-GB" w:bidi="bn-BD"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>` },
-    { name: "word/numbering.xml", data: `${XML}<w:numbering ${NS}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>` },
-    { name: "word/document.xml", data: `${XML}<w:document ${NS}><w:body>${body.join("")}<w:sectPr><w:pgSz w:w="${PAGE.w}" w:h="${PAGE.h}"/><w:pgMar w:top="${PAGE.top}" w:right="${PAGE.side}" w:bottom="${PAGE.top}" w:left="${PAGE.side}" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>` },
-  ];
-  if (photo) files.push({ name: `word/media/photo.${ext}`, data: Uint8Array.from(atob(photo[2]), (c) => c.charCodeAt(0)) });
-  return files;
+  return pack(body.join(""), { base, latin, bangla, page: PAGE, photo: photo ? { ext: photo[1] === "png" ? "png" : "jpeg", data: photo[2] } : null });
 }
 
 export const docx = (d: Doc) => zip(docxFiles(d));

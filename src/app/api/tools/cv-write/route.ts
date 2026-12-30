@@ -11,6 +11,7 @@ import { CV_CONTRACT, CV_MAX, cvSystem, cvUser, POLISH_MAX, readCvText, type Wri
 const Body = z.discriminatedUnion("job", [
   z.object({ job: z.literal("polish"), lang: z.enum(["bn", "en"]), about: z.string().max(40), headline: z.string().max(200), text: z.string().trim().min(15).max(POLISH_MAX) }),
   z.object({ job: z.literal("letter"), lang: z.enum(["bn", "en"]), post: z.string().trim().min(2).max(200), company: z.string().trim().max(200), points: z.string().trim().max(1000), cv: z.string().trim().max(CV_MAX) }).refine((b) => b.cv.length + b.points.length >= 20),
+  z.object({ job: z.literal("application"), lang: z.enum(["bn", "en"]), about: z.string().trim().min(3).max(300), to: z.string().trim().max(200), points: z.string().trim().min(15).max(1500) }),
 ]);
 
 /** What it costs and what is left, for the line beside the button. */

@@ -1,0 +1,1106 @@
+{
+ "sick-leave": {
+  "bn": {
+   "subject": "অসুস্থতার কারণে ছুটির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} এ কারণে আমি {from} থেকে {till} পর্যন্ত মোট {days} দিন ক্লাসে উপস্থিত থাকতে পারিনি।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, উক্ত {days} দিনের ছুটি মঞ্জুর করে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for sick leave",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} For this reason I could not attend class for {days} days, from {from} to {till}.\n\nI would therefore be grateful if you would kindly grant me leave for these {days} days."
+  }
+ },
+ "family-leave": {
+  "bn": {
+   "subject": "অগ্রিম ছুটির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} তাই {from} থেকে {till} পর্যন্ত মোট {days} দিন আমার পক্ষে ক্লাসে উপস্থিত থাকা সম্ভব হবে না। এই কয় দিনের পড়া আমি নিজ দায়িত্বে শেষ করে নেব।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে উক্ত {days} দিনের অগ্রিম ছুটি দিয়ে বাধিত করবেন।",
+   "hints": {
+    "reason": "আগামী ১২ জানুয়ারি আমার বড় বোনের বিয়ে।"
+   }
+  },
+  "en": {
+   "subject": "Application for leave in advance",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} So I will not be able to attend class for {days} days, from {from} to {till}. I will catch up on the lessons on my own.\n\nI would therefore be grateful if you would kindly grant me leave in advance for these {days} days.",
+   "hints": {
+    "reason": "My elder sister's wedding is on 12 January."
+   }
+  }
+ },
+ "half-day": {
+  "bn": {
+   "subject": "নির্ধারিত সময়ের আগে ছুটির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। আজ সকালে সুস্থ অবস্থায় ক্লাসে এসেছিলাম। {reason} এ অবস্থায় আমার পক্ষে বাকি ক্লাসগুলো করা সম্ভব হচ্ছে না।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে আজ {period} ঘণ্টার পর বাড়ি যাওয়ার অনুমতি দিয়ে বাধিত করবেন।",
+   "hints": {
+    "reason": "দ্বিতীয় ঘণ্টা থেকে আমার প্রচণ্ড মাথাব্যথা শুরু হয়েছে।",
+    "period": "চতুর্থ"
+   }
+  },
+  "en": {
+   "subject": "Application for leave before the last period",
+   "body": "With due respect, I am a regular student of class {class} at your institution. I came to class in good health this morning. {reason} I am therefore unable to attend the remaining classes.\n\nI would therefore be grateful if you would kindly allow me to go home today after period {period}.",
+   "hints": {
+    "reason": "I have had a severe headache since the second period.",
+    "period": "4"
+   }
+  }
+ },
+ "tc": {
+  "bn": {
+   "subject": "ছাড়পত্রের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} তাই এই প্রতিষ্ঠানে আমার পড়াশোনা চালিয়ে যাওয়া সম্ভব হচ্ছে না। প্রতিষ্ঠানের সব পাওনা আমি পরিশোধ করেছি।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি ছাড়পত্র দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for a transfer certificate",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} So it is no longer possible for me to continue my studies here. I have paid all the dues of the institution.\n\nI would therefore be grateful if you would kindly issue me a transfer certificate."
+  }
+ },
+ "testimonial": {
+  "bn": {
+   "subject": "প্রশংসাপত্রের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠান থেকে {year} সালে {exam} পরীক্ষায় অংশ নিয়ে {result} পেয়ে উত্তীর্ণ হয়েছি। পরবর্তী শ্রেণিতে ভর্তির জন্য আমার একটি প্রশংসাপত্র প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি প্রশংসাপত্র দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for a testimonial",
+   "body": "With due respect, I passed the {exam} examination of {year} from your institution with {result}. I need a testimonial for admission to the next level.\n\nI would therefore be grateful if you would kindly issue me a testimonial."
+  }
+ },
+ "fee-waiver": {
+  "bn": {
+   "subject": "বিনা বেতনে অধ্যয়নের সুযোগের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} এই আয়ে সংসারের খরচ চালিয়ে আমার পড়াশোনার ব্যয় বহন করা আমার অভিভাবকের পক্ষে খুবই কষ্টকর। গত বার্ষিক পরীক্ষায় আমার ফলাফল ছিল {result}।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে বিনা বেতনে পড়ার সুযোগ দিয়ে আমার পড়াশোনা চালিয়ে যেতে সাহায্য করবেন।",
+   "hints": {
+    "reason": "আমার বাবা একজন কৃষক, মাসিক আয় প্রায় ১২,০০০ টাকা। আমরা তিন ভাই-বোন পড়াশোনা করি।"
+   }
+  },
+  "en": {
+   "subject": "Application for a full free studentship",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} With this income it is very hard for my guardian to run the family and bear the cost of my studies. My result in the last annual examination was {result}.\n\nI would therefore be grateful if you would kindly grant me a full free studentship, so that I can continue my studies.",
+   "hints": {
+    "reason": "My father is a farmer and earns about Tk 12,000 a month. Three of us are studying."
+   }
+  }
+ },
+ "poor-fund": {
+  "bn": {
+   "subject": "দরিদ্র তহবিল থেকে আর্থিক সাহায্যের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} এ কারণে আমার বই, খাতা ও অন্যান্য শিক্ষা উপকরণ কেনা সম্ভব হচ্ছে না।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, প্রতিষ্ঠানের দরিদ্র তহবিল থেকে আমাকে {amount} টাকা সাহায্য দিয়ে বাধিত করবেন।",
+   "hints": {
+    "reason": "আমার বাবা দীর্ঘদিন অসুস্থ, তাই পরিবারের আয় বন্ধ হয়ে গেছে।"
+   }
+  },
+  "en": {
+   "subject": "Application for help from the poor fund",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} For this reason I cannot buy my books and other things I need for my studies.\n\nI would therefore be grateful if you would kindly grant me Tk {amount} from the poor fund of the institution.",
+   "hints": {
+    "reason": "My father has been ill for a long time, so the family has no income."
+   }
+  }
+ },
+ "fine-waiver": {
+  "bn": {
+   "subject": "জরিমানা মওকুফের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} এ কারণে আমি {months} মাসের বেতন নির্দিষ্ট সময়ে দিতে পারিনি, ফলে আমার {amount} টাকা জরিমানা হয়েছে। বকেয়া বেতন আমি এখন পরিশোধ করতে চাই।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, জরিমানা মওকুফ করে শুধু বেতন জমা দেওয়ার অনুমতি দিয়ে বাধিত করবেন।",
+   "hints": {
+    "months": "জুলাই ও আগস্ট"
+   }
+  },
+  "en": {
+   "subject": "Application for remission of a fine",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} For this reason I could not pay the tuition fee of {months} in time, and a fine of Tk {amount} has been charged. I would like to pay the unpaid fee now.\n\nI would therefore be grateful if you would kindly remit the fine and allow me to pay the tuition fee only.",
+   "hints": {
+    "months": "July and August"
+   }
+  }
+ },
+ "missed-exam": {
+  "bn": {
+   "subject": "বাদ পড়া পরীক্ষায় অংশ নেওয়ার অনুমতির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {reason} এ কারণে আমি {exam} পরীক্ষার {course} বিষয়ে অংশ নিতে পারিনি। প্রয়োজনীয় প্রমাণপত্র এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে ওই বিষয়ের পরীক্ষায় অংশ নেওয়ার আরেকটি সুযোগ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for permission to sit a missed examination",
+   "body": "With due respect, I am a regular student of class {class} at your institution. {reason} For this reason I could not sit the {course} paper of the {exam} examination. The necessary proof is attached with this application.\n\nI would therefore be grateful if you would kindly give me another chance to sit that paper."
+  }
+ },
+ "section-change": {
+  "bn": {
+   "subject": "শাখা পরিবর্তনের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। বর্তমানে আমি {section} শাখায় আছি। {reason}\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে {section} শাখা থেকে {new} শাখায় স্থানান্তর করে বাধিত করবেন।",
+   "hints": {
+    "reason": "খ শাখার ক্লাস আমার যাতায়াতের সময়ের সঙ্গে মেলে।",
+    "new": "খ"
+   }
+  },
+  "en": {
+   "subject": "Application for a change of section",
+   "body": "With due respect, I am a regular student of class {class} at your institution. I am now in section {section}. {reason}\n\nI would therefore be grateful if you would kindly move me from section {section} to section {new}.",
+   "hints": {
+    "reason": "The hours of section B suit the time I need for travelling.",
+    "new": "B"
+   }
+  }
+ },
+ "subject-change": {
+  "bn": {
+   "subject": "{old} পরিবর্তন করে {new} নেওয়ার জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। ভর্তির সময় আমি {old} নিয়েছিলাম। {reason}\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, {old}-এর বদলে আমাকে {new} নিয়ে পড়ার অনুমতি দিয়ে বাধিত করবেন।",
+   "hints": {
+    "old": "উচ্চতর গণিত",
+    "new": "কৃষিশিক্ষা"
+   }
+  },
+  "en": {
+   "subject": "Application to change from {old} to {new}",
+   "body": "With due respect, I am a regular student of class {class} at your institution. I took {old} at the time of admission. {reason}\n\nI would therefore be grateful if you would kindly allow me to take {new} in place of {old}.",
+   "hints": {
+    "old": "Higher Mathematics",
+    "new": "Agriculture Studies"
+   }
+  }
+ },
+ "readmission": {
+  "bn": {
+   "subject": "পুনঃভর্তির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির শিক্ষার্থী ছিলাম। {reason} এ কারণে দীর্ঘদিন অনুপস্থিত থাকায় হাজিরা খাতা থেকে আমার নাম কাটা গেছে। এখন আমি আবার নিয়মিত পড়াশোনা করতে চাই।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে {class} শ্রেণিতে পুনরায় ভর্তির সুযোগ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for re-admission",
+   "body": "With due respect, I was a student of class {class} at your institution. {reason} Because of my long absence my name was struck off the register. I would now like to study regularly again.\n\nI would therefore be grateful if you would kindly allow me to be re-admitted to class {class}."
+  }
+ },
+ "id-card": {
+  "bn": {
+   "subject": "নতুন পরিচয়পত্রের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। গত {when} {where} আমার পরিচয়পত্রটি হারিয়ে গেছে। অনেক খুঁজেও সেটি পাইনি।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি নতুন পরিচয়পত্র দিয়ে বাধিত করবেন। এর জন্য নির্ধারিত ফি দিতে আমি প্রস্তুত আছি।"
+  },
+  "en": {
+   "subject": "Application for a new identity card",
+   "body": "With due respect, I am a regular student of class {class} at your institution. I lost my identity card on {when} at {where}. I have searched for it everywhere but could not find it.\n\nI would therefore be grateful if you would kindly issue me a new identity card. I am ready to pay the fee for it."
+  }
+ },
+ "study-certificate": {
+  "bn": {
+   "subject": "প্রত্যয়নপত্রের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। {purpose} আমার একটি প্রত্যয়নপত্র প্রয়োজন, যেখানে উল্লেখ থাকবে যে আমি এই প্রতিষ্ঠানে বর্তমানে অধ্যয়নরত আছি।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি প্রত্যয়নপত্র দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for a certificate of studentship",
+   "body": "With due respect, I am a regular student of class {class} at your institution. I need a certificate stating that I am at present studying at this institution. It is needed {purpose}.\n\nI would therefore be grateful if you would kindly issue me this certificate."
+  }
+ },
+ "name-correction": {
+  "bn": {
+   "subject": "{thing} সংশোধনের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। প্রতিষ্ঠানের নথিতে আমার {thing} ভুলভাবে “{old}” লেখা হয়েছে। সঠিক তথ্য হলো “{new}”। প্রমাণ হিসেবে জন্ম নিবন্ধন সনদের অনুলিপি এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, প্রতিষ্ঠানের নথিতে তথ্যটি সংশোধন করে বাধিত করবেন।",
+   "hints": {
+    "thing": "পিতার নাম",
+    "old": "মোঃ করিম",
+    "new": "মোঃ আবদুল করিম"
+   }
+  },
+  "en": {
+   "subject": "Application for the correction of {thing}",
+   "body": "With due respect, I am a regular student of class {class} at your institution. In the records of the institution my {thing} is wrongly written as “{old}”. The correct one is “{new}”. A copy of my birth registration certificate is attached as proof.\n\nI would therefore be grateful if you would kindly correct it in the records.",
+   "hints": {
+    "thing": "father's name",
+    "old": "Md Karim",
+    "new": "Md Abdul Karim"
+   }
+  }
+ },
+ "hostel-seat": {
+  "bn": {
+   "subject": "ছাত্রাবাসে একটি সিটের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনার প্রতিষ্ঠানের {class} শ্রেণির একজন নিয়মিত শিক্ষার্থী। আমার বাড়ি প্রতিষ্ঠান থেকে অনেক দূরে, {address}। {reason} প্রতিদিন যাতায়াতে অনেক সময় নষ্ট হয়, এতে আমার পড়াশোনার ক্ষতি হচ্ছে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে ছাত্রাবাসে একটি সিট বরাদ্দ দিয়ে বাধিত করবেন। আমি ছাত্রাবাসের সব নিয়ম মেনে চলব।"
+  },
+  "en": {
+   "subject": "Application for a seat in the hostel",
+   "body": "With due respect, I am a regular student of class {class} at your institution. My home is far from the institution, at {address}. {reason} Travelling every day takes a lot of time and my studies are suffering.\n\nI would therefore be grateful if you would kindly allot me a seat in the hostel. I will follow all its rules."
+  }
+ },
+ "study-tour": {
+  "bn": {
+   "subject": "শিক্ষাসফরে যাওয়ার অনুমতি ও সহায়তার জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমরা আপনার প্রতিষ্ঠানের {class} শ্রেণির শিক্ষার্থীরা {when} তারিখে {where} শিক্ষাসফরে যেতে চাই। বইয়ে পড়া বিষয় নিজের চোখে দেখলে শেখাটা আরও সহজ ও স্থায়ী হয়। আমাদের মোট {number} জন শিক্ষার্থী এতে অংশ নিতে আগ্রহী।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাদের শিক্ষাসফরের অনুমতি, একজন শিক্ষকের সঙ্গ ও প্রয়োজনীয় আর্থিক সহায়তা দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for permission to go on a study tour",
+   "body": "With due respect, we, the students of class {class}, would like to go on a study tour to {where} on {when}. Seeing with our own eyes what we read in books makes learning easier and more lasting. {number} students are interested in joining.\n\nWe would therefore be grateful if you would give us permission, a teacher to go with us and the necessary financial help."
+  }
+ },
+ "library-books": {
+  "bn": {
+   "subject": "পাঠাগারে প্রয়োজনীয় বই সরবরাহের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমাদের প্রতিষ্ঠানে একটি পাঠাগার থাকলেও সেখানে প্রয়োজনের তুলনায় বই খুব কম। বিশেষ করে {thing} বই প্রায় নেই। ফলে শিক্ষার্থীরা পাঠ্যবইয়ের বাইরে জানার সুযোগ থেকে বঞ্চিত হচ্ছে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, পাঠাগারে প্রয়োজনীয় বই সরবরাহের ব্যবস্থা করে বাধিত করবেন।",
+   "hints": {
+    "thing": "বিজ্ঞান, সাহিত্য ও সাধারণ জ্ঞানের"
+   }
+  },
+  "en": {
+   "subject": "Application for more books in the library",
+   "body": "With due respect, our institution has a library, but it has far fewer books than we need. There are hardly any books on {thing}. So the students have little chance to learn beyond their textbooks.\n\nWe would therefore be grateful if you would arrange the necessary books for the library.",
+   "hints": {
+    "thing": "science, literature and general knowledge"
+   }
+  }
+ },
+ "common-need": {
+  "bn": {
+   "subject": "প্রতিষ্ঠানে {thing} ব্যবস্থার জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমাদের প্রতিষ্ঠানে প্রায় {number} জন শিক্ষার্থী পড়াশোনা করে, কিন্তু এখানে {thing} কোনো ভালো ব্যবস্থা নেই। {reason} এতে শিক্ষার্থীদের প্রতিদিন অসুবিধায় পড়তে হচ্ছে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, দ্রুত {thing} ব্যবস্থা করে আমাদের অসুবিধা দূর করবেন।",
+   "hints": {
+    "thing": "বিশুদ্ধ খাবার পানির",
+    "number": "৬০০",
+    "reason": "একমাত্র নলকূপটি তিন মাস ধরে নষ্ট।"
+   }
+  },
+  "en": {
+   "subject": "Application for {thing} at the institution",
+   "body": "With due respect, about {number} students study at our institution, but there is no proper arrangement for {thing}. {reason} The students face difficulties every day because of this.\n\nWe would therefore be grateful if you would arrange {thing} soon.",
+   "hints": {
+    "thing": "safe drinking water",
+    "number": "600",
+    "reason": "The only tube-well has been out of order for three months."
+   }
+  }
+ },
+ "sports-goods": {
+  "bn": {
+   "subject": "খেলার সরঞ্জাম সরবরাহের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমাদের প্রতিষ্ঠানে খেলার মাঠ আছে, কিন্তু প্রয়োজনীয় খেলার সরঞ্জাম নেই। সামনে {event} অনুষ্ঠিত হবে। নিয়মিত অনুশীলনের জন্য আমাদের {thing} দরকার।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, খেলার প্রয়োজনীয় সরঞ্জাম সরবরাহ করে বাধিত করবেন।",
+   "hints": {
+    "event": "আন্তঃস্কুল ফুটবল প্রতিযোগিতা",
+    "thing": "ফুটবল, জার্সি ও গোলপোস্টের জাল"
+   }
+  },
+  "en": {
+   "subject": "Application for sports equipment",
+   "body": "With due respect, our institution has a playground but not the equipment we need. {event} will be held soon. To practise regularly we need {thing}.\n\nWe would therefore be grateful if you would provide the necessary sports equipment.",
+   "hints": {
+    "event": "The inter-school football competition",
+    "thing": "footballs, jerseys and goal nets"
+   }
+  }
+ },
+ "extra-class": {
+  "bn": {
+   "subject": "{course} বিষয়ে অতিরিক্ত ক্লাসের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমরা আপনার প্রতিষ্ঠানের {class} শ্রেণির শিক্ষার্থী। আমাদের {exam} পরীক্ষা শুরু হবে {when}। কিন্তু {course} বিষয়ের সিলেবাস এখনো শেষ হয়নি এবং কয়েকটি অধ্যায় আমাদের কাছে কঠিন লাগছে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, পরীক্ষার আগে {course} বিষয়ে কয়েকটি অতিরিক্ত ক্লাসের ব্যবস্থা করে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for extra classes in {course}",
+   "body": "With due respect, we are students of class {class}. Our {exam} examination begins on {when}, but the {course} syllabus is not finished yet and we find some chapters difficult.\n\nWe would therefore be grateful if you would arrange some extra classes in {course} before the examination."
+  }
+ },
+ "marksheet": {
+  "bn": {
+   "subject": "{thing} উত্তোলনের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি {year} সালের {exam} পরীক্ষায় আপনার প্রতিষ্ঠান থেকে অংশ নিয়ে উত্তীর্ণ হয়েছি। {purpose} আমার {thing} প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে {thing} দেওয়ার ব্যবস্থা করে বাধিত করবেন।",
+   "hints": {
+    "thing": "এসএসসির মূল সনদ"
+   }
+  },
+  "en": {
+   "subject": "Application to collect my {thing}",
+   "body": "With due respect, I sat the {exam} examination of {year} from your institution and passed. I need my {thing} {purpose}.\n\nI would therefore be grateful if you would kindly arrange for me to receive it.",
+   "hints": {
+    "thing": "original SSC certificate"
+   }
+  }
+ },
+ "job": {
+  "bn": {
+   "subject": "“{post}” পদে চাকরির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, {source} প্রকাশিত বিজ্ঞপ্তি থেকে জানতে পারলাম, আপনার প্রতিষ্ঠানে “{post}” পদে লোক নিয়োগ করা হবে। আমি এই পদের একজন প্রার্থী হিসেবে আবেদন করছি।\n\n{qualification}\n\nআমার জীবনবৃত্তান্ত ও প্রয়োজনীয় কাগজপত্রের অনুলিপি এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে সাক্ষাৎকারের সুযোগ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for the post of {post}",
+   "body": "I learned from {source} that your organisation is recruiting for the post of {post}. I would like to apply for this post.\n\n{qualification}\n\nMy CV and copies of the necessary papers are attached.\n\nI would be grateful for the opportunity of an interview."
+  }
+ },
+ "internship": {
+  "bn": {
+   "subject": "ইন্টার্নশিপের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি {school}-এ {class} অধ্যয়নরত। পড়াশোনার অংশ হিসেবে আমাকে {days} দিনের ইন্টার্নশিপ করতে হবে। আপনার প্রতিষ্ঠানের {department} বিভাগে কাজ শেখার সুযোগ পেলে আমি বিশেষভাবে উপকৃত হব।\n\n{qualification}\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে {from} থেকে ইন্টার্ন হিসেবে কাজ করার সুযোগ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for an internship",
+   "body": "I am studying {class} at {school}. As part of my course I have to complete an internship of {days} days, and I would very much like to learn in the {department} department of your organisation.\n\n{qualification}\n\nI would therefore be grateful if you would kindly allow me to work as an intern from {from}."
+  }
+ },
+ "office-leave": {
+  "bn": {
+   "subject": "{days} দিনের ছুটির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {reason} এ কারণে আমার {from} থেকে {till} পর্যন্ত মোট {days} দিনের ছুটি প্রয়োজন। আমার অনুপস্থিতিতে দায়িত্বগুলো যেন ঠিকমতো চলে, সে ব্যবস্থা করে যাব।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, উক্ত দিনগুলোর ছুটি মঞ্জুর করে বাধিত করবেন।",
+   "hints": {
+    "reason": "গ্রামের বাড়িতে জরুরি পারিবারিক কাজ আছে।"
+   }
+  },
+  "en": {
+   "subject": "Application for {days} days' leave",
+   "body": "I am working in this organisation as {designation}. {reason} For this reason I need leave for {days} days, from {from} to {till}. I will make sure that my work is looked after while I am away.\n\nI would therefore be grateful if you would kindly grant me leave for these days.",
+   "hints": {
+    "reason": "I have urgent family business in my village home."
+   }
+  }
+ },
+ "office-sick": {
+  "bn": {
+   "subject": "অসুস্থতার কারণে ছুটির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {reason} চিকিৎসক আমাকে বিশ্রামে থাকার পরামর্শ দিয়েছেন। এ কারণে {from} থেকে {till} পর্যন্ত মোট {days} দিন আমার পক্ষে অফিসে উপস্থিত থাকা সম্ভব নয়। চিকিৎসার কাগজপত্র এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, উক্ত {days} দিনের চিকিৎসা ছুটি মঞ্জুর করে বাধিত করবেন।",
+   "hints": {
+    "reason": "গতকাল থেকে আমি তীব্র জ্বরে ভুগছি।"
+   }
+  },
+  "en": {
+   "subject": "Application for sick leave",
+   "body": "I am working in this organisation as {designation}. {reason} The doctor has advised me to rest. For this reason I cannot attend office for {days} days, from {from} to {till}. The medical papers are attached.\n\nI would therefore be grateful if you would kindly grant me sick leave for these {days} days.",
+   "hints": {
+    "reason": "I have had a high fever since yesterday."
+   }
+  }
+ },
+ "maternity-leave": {
+  "bn": {
+   "subject": "মাতৃত্বকালীন ছুটির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। চিকিৎসকের হিসাব অনুযায়ী আমার সন্তান প্রসবের সম্ভাব্য তারিখ {when}। এ কারণে {from} থেকে আমার মাতৃত্বকালীন ছুটি প্রয়োজন। চিকিৎসকের সনদ এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, প্রতিষ্ঠানের নিয়ম অনুযায়ী {from} থেকে {till} পর্যন্ত আমার মাতৃত্বকালীন ছুটি মঞ্জুর করে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for maternity leave",
+   "body": "I am working in this organisation as {designation}. According to my doctor, my expected date of delivery is {when}. I therefore need maternity leave from {from}. The doctor's certificate is attached.\n\nI would therefore be grateful if you would kindly grant me maternity leave from {from} to {till}, as the rules of the organisation allow."
+  }
+ },
+ "absence-reason": {
+  "bn": {
+   "subject": "অনুপস্থিতির কারণ জানিয়ে আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। গত {from} থেকে {till} পর্যন্ত মোট {days} দিন আমি অফিসে উপস্থিত থাকতে পারিনি। {reason} পরিস্থিতির কারণে আগে থেকে জানানো সম্ভব হয়নি, এ জন্য আমি আন্তরিকভাবে দুঃখিত।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, বিষয়টি সহানুভূতির সঙ্গে বিবেচনা করে উক্ত দিনগুলো ছুটি হিসেবে গণ্য করবেন।"
+  },
+  "en": {
+   "subject": "Explanation of my absence",
+   "body": "I am working in this organisation as {designation}. I was absent from office for {days} days, from {from} to {till}. {reason} The situation did not allow me to inform you beforehand, and I am sincerely sorry for that.\n\nI would therefore be grateful if you would kindly consider the matter kindly and count these days as leave."
+  }
+ },
+ "show-cause": {
+  "bn": {
+   "subject": "কারণ দর্শানোর নোটিশের জবাব",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। গত {when} তারিখের নোটিশে আমার কাছে {thing} বিষয়ে ব্যাখ্যা চাওয়া হয়েছে। এ বিষয়ে আমার বক্তব্য নিচে তুলে ধরলাম।\n\n{reason}\n\nপ্রতিষ্ঠানের নিয়মের প্রতি আমি শ্রদ্ধাশীল। ভবিষ্যতে যেন এমন পরিস্থিতি না হয়, সে ব্যাপারে সতর্ক থাকব।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার ব্যাখ্যা বিবেচনা করে আমাকে অভিযোগ থেকে অব্যাহতি দিয়ে বাধিত করবেন।",
+   "hints": {
+    "thing": "পরপর তিন দিন দেরিতে উপস্থিতির"
+   }
+  },
+  "en": {
+   "subject": "Reply to the show-cause notice",
+   "body": "I am working in this organisation as {designation}. The notice of {when} asked me to explain {thing}. My statement is as follows.\n\n{reason}\n\nI respect the rules of the organisation and will take care that such a situation does not arise again.\n\nI would therefore be grateful if you would kindly consider my explanation and relieve me of the charge.",
+   "hints": {
+    "thing": "coming late on three days running"
+   }
+  }
+ },
+ "resignation": {
+  "bn": {
+   "subject": "“{designation}” পদ থেকে অব্যাহতির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {reason} তাই আমি {from} তারিখ থেকে এই দায়িত্ব থেকে অব্যাহতি নিতে চাই। এর মধ্যে আমার হাতে থাকা সব কাজ ও কাগজপত্র বুঝিয়ে দেব।\n\nএই প্রতিষ্ঠানে কাজ করে আমি অনেক কিছু শিখেছি। সহযোগিতার জন্য আপনার ও সব সহকর্মীর কাছে আমি কৃতজ্ঞ।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার অব্যাহতিপত্র গ্রহণ করে বাধিত করবেন।",
+   "hints": {
+    "reason": "উচ্চশিক্ষার জন্য আমি অন্য শহরে চলে যাচ্ছি।"
+   }
+  },
+  "en": {
+   "subject": "Resignation from the post of {designation}",
+   "body": "I am working in this organisation as {designation}. {reason} I would therefore like to resign from my post with effect from {from}. Before that date I will hand over all my work and papers.\n\nI have learned a great deal here, and I am grateful to you and all my colleagues for your support.\n\nI would therefore be grateful if you would kindly accept my resignation.",
+   "hints": {
+    "reason": "I am moving to another city for higher studies."
+   }
+  }
+ },
+ "experience-certificate": {
+  "bn": {
+   "subject": "অভিজ্ঞতার সনদের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি {from} থেকে {till} পর্যন্ত আপনার প্রতিষ্ঠানে {designation} পদে কর্মরত ছিলাম। {purpose} আমার একটি অভিজ্ঞতার সনদ প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার পদ ও কর্মকাল উল্লেখ করে একটি অভিজ্ঞতার সনদ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for an experience certificate",
+   "body": "I worked at your organisation as {designation} from {from} to {till}. I need an experience certificate {purpose}.\n\nI would therefore be grateful if you would kindly issue me a certificate stating my post and period of service."
+  }
+ },
+ "salary-certificate": {
+  "bn": {
+   "subject": "বেতনের সনদের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {purpose} আমার বর্তমান বেতন ও ভাতা উল্লেখ করা একটি সনদ প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি বেতনের সনদ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for a salary certificate",
+   "body": "I am working in this organisation as {designation}. I need a certificate stating my present salary and allowances {purpose}.\n\nI would therefore be grateful if you would kindly issue me a salary certificate."
+  }
+ },
+ "salary-raise": {
+  "bn": {
+   "subject": "বেতন বৃদ্ধির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {from} থেকে আমি এই দায়িত্ব পালন করছি। এই সময়ে আমার কাজের কিছু উল্লেখযোগ্য দিক নিচে তুলে ধরলাম।\n\n{qualification}\n\nদায়িত্ব ও জীবনযাত্রার ব্যয় দুটোই বেড়েছে, কিন্তু আমার বেতন {amount} টাকাই রয়ে গেছে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার কাজের মূল্যায়ন করে বেতন বৃদ্ধির বিষয়টি বিবেচনা করবেন।",
+   "hints": {
+    "qualification": "গত বছর আমার দায়িত্বে থাকা বিভাগের বিক্রি বেড়েছে ও নতুন তিনজনকে কাজ শিখিয়েছি।"
+   }
+  },
+  "en": {
+   "subject": "Application for a salary increase",
+   "body": "I am working in this organisation as {designation}. I have held this post since {from}. Some of my work in this time is given below.\n\n{qualification}\n\nBoth my duties and the cost of living have grown, but my salary is still Tk {amount}.\n\nI would therefore be grateful if you would kindly review my work and consider an increase in my salary.",
+   "hints": {
+    "qualification": "Last year the sales of my section grew, and I trained three new colleagues."
+   }
+  }
+ },
+ "salary-advance": {
+  "bn": {
+   "subject": "অগ্রিম বেতনের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {reason} এ কারণে জরুরি ভিত্তিতে আমার {amount} টাকা প্রয়োজন। এই টাকা {months} মাসের বেতন থেকে সমান কিস্তিতে কেটে নেওয়া যেতে পারে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে {amount} টাকা অগ্রিম বেতন দিয়ে বাধিত করবেন।",
+   "hints": {
+    "reason": "আমার মায়ের জরুরি অস্ত্রোপচার করাতে হবে।"
+   }
+  },
+  "en": {
+   "subject": "Application for a salary advance",
+   "body": "I am working in this organisation as {designation}. {reason} For this reason I urgently need Tk {amount}. It may be deducted in equal instalments from my salary over {months} months.\n\nI would therefore be grateful if you would kindly grant me a salary advance of Tk {amount}.",
+   "hints": {
+    "reason": "My mother needs an urgent operation."
+   }
+  }
+ },
+ "transfer": {
+  "bn": {
+   "subject": "বদলির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। বর্তমানে আমার কর্মস্থল {old}। {reason}\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে {old} থেকে {new}-এ বদলির ব্যবস্থা করে বাধিত করবেন।",
+   "hints": {
+    "old": "রাজশাহী শাখা",
+    "new": "ঢাকা প্রধান কার্যালয়",
+    "reason": "আমার মা-বাবা অসুস্থ, তাঁদের দেখাশোনার জন্য কাছে থাকা দরকার।"
+   }
+  },
+  "en": {
+   "subject": "Application for a transfer",
+   "body": "I am working in this organisation as {designation}. My present place of work is {old}. {reason}\n\nI would therefore be grateful if you would kindly transfer me from {old} to {new}.",
+   "hints": {
+    "old": "the Rajshahi branch",
+    "new": "the head office in Dhaka",
+    "reason": "My parents are ill and I need to be near them."
+   }
+  }
+ },
+ "joining-letter": {
+  "bn": {
+   "subject": "“{post}” পদে যোগদানপত্র",
+   "body": "বিনীত নিবেদন এই যে, আপনার প্রতিষ্ঠানের {when} তারিখের নিয়োগপত্র অনুযায়ী আমি “{post}” পদে নিয়োগ পেয়েছি। নিয়োগপত্রের সব শর্ত মেনে আমি আজ {from} তারিখ {part} উক্ত পদে যোগদান করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার যোগদানপত্র গ্রহণ করে বাধিত করবেন।",
+   "hints": {
+    "part": "পূর্বাহ্ণে"
+   }
+  },
+  "en": {
+   "subject": "Joining letter for the post of {post}",
+   "body": "With reference to your appointment letter of {when}, I have been appointed to the post of {post}. I accept all its terms and join the post today, {from}, in the {part}.\n\nI would be grateful if you would accept my joining letter.",
+   "hints": {
+    "part": "forenoon"
+   }
+  }
+ },
+ "noc": {
+  "bn": {
+   "subject": "অনাপত্তিপত্রের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি এই প্রতিষ্ঠানে {designation} পদে কর্মরত আছি। {purpose} কর্তৃপক্ষের একটি অনাপত্তিপত্র প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি অনাপত্তিপত্র দিয়ে বাধিত করবেন।",
+   "hints": {
+    "purpose": "পাসপোর্ট করার জন্য"
+   }
+  },
+  "en": {
+   "subject": "Application for a no objection certificate",
+   "body": "I am working in this organisation as {designation}. I need a no objection certificate from the authority {purpose}.\n\nI would therefore be grateful if you would kindly issue me this certificate.",
+   "hints": {
+    "purpose": "to apply for a passport"
+   }
+  }
+ },
+ "gd-lost": {
+  "bn": {
+   "subject": "{thing} হারানোর বিষয়ে সাধারণ ডায়েরি করার আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি নিচে স্বাক্ষরকারী {name}, পিতা: {father}, ঠিকানা: {address}। গত {when} তারিখ আনুমানিক {time} {where} আমার {thing} হারিয়ে গেছে। অনেক খোঁজাখুঁজি করেও সেটি পাইনি।\n\nহারানো জিনিসের বিবরণ: {details}\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, বিষয়টি সাধারণ ডায়েরি হিসেবে নথিভুক্ত করে বাধিত করবেন।",
+   "hints": {
+    "thing": "জাতীয় পরিচয়পত্র",
+    "details": "পরিচয়পত্র নম্বর, মোবাইলের মডেল ও আইএমইআই, সিম নম্বর …"
+   }
+  },
+  "en": {
+   "subject": "Request to record a general diary for a lost {thing}",
+   "body": "I, {name}, son / daughter of {father}, of {address}, lost my {thing} on {when} at about {time}, at {where}. I have searched for it but could not find it.\n\nDescription of the lost item: {details}\n\nI would be grateful if you would record this as a general diary.",
+   "hints": {
+    "thing": "national ID card",
+    "details": "ID number, phone model and IMEI, SIM number …"
+   }
+  }
+ },
+ "gd-threat": {
+  "bn": {
+   "subject": "হুমকির বিষয়ে সাধারণ ডায়েরি করার আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি নিচে স্বাক্ষরকারী {name}, পিতা: {father}, ঠিকানা: {address}। গত {when} তারিখ আনুমানিক {time} {where} নিচের ঘটনাটি ঘটে।\n\n{details}\n\nএ ঘটনায় আমি ও আমার পরিবার নিরাপত্তাহীনতায় ভুগছি।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, বিষয়টি সাধারণ ডায়েরি হিসেবে নথিভুক্ত করে প্রয়োজনীয় আইনগত ব্যবস্থা নিয়ে বাধিত করবেন।",
+   "hints": {
+    "details": "কে বা কারা, কীভাবে, কী বলেছে বা করেছে, কেউ দেখেছে কি না"
+   }
+  },
+  "en": {
+   "subject": "Request to record a general diary about a threat",
+   "body": "I, {name}, son / daughter of {father}, of {address}, state that the following took place on {when} at about {time}, at {where}.\n\n{details}\n\nSince then my family and I have not felt safe.\n\nI would be grateful if you would record this as a general diary and take the necessary legal steps.",
+   "hints": {
+    "details": "Who, how, what was said or done, and whether anyone saw it"
+   }
+  }
+ },
+ "citizen-certificate": {
+  "bn": {
+   "subject": "নাগরিকত্ব সনদের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি {name}, পিতা: {father}, আপনার এলাকার {area}-এর একজন স্থায়ী বাসিন্দা এবং জন্মসূত্রে বাংলাদেশের নাগরিক। {purpose} আমার একটি নাগরিকত্ব সনদ প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি নাগরিকত্ব সনদ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for a citizenship certificate",
+   "body": "I, {name}, son / daughter of {father}, am a permanent resident of {area} in your locality and a citizen of Bangladesh by birth. I need a citizenship certificate {purpose}.\n\nI would therefore be grateful if you would kindly issue me this certificate."
+  }
+ },
+ "character-certificate": {
+  "bn": {
+   "subject": "চারিত্রিক সনদের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি {name}, পিতা: {father}, আপনার এলাকার {area}-এর একজন স্থায়ী বাসিন্দা। {purpose} আমার একটি চারিত্রিক সনদ প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি চারিত্রিক সনদ দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application for a character certificate",
+   "body": "I, {name}, son / daughter of {father}, am a permanent resident of {area} in your locality. I need a character certificate {purpose}.\n\nI would therefore be grateful if you would kindly issue me this certificate."
+  }
+ },
+ "heir-certificate": {
+  "bn": {
+   "subject": "ওয়ারিশ সনদের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, {person}, আমার {relation}, আপনার এলাকার {area}-এর স্থায়ী বাসিন্দা ছিলেন। তিনি {when} তারিখে মৃত্যুবরণ করেছেন। মৃত্যুকালে তিনি নিচের ওয়ারিশদের রেখে গেছেন।\n\n{details}\n\nমৃত্যু নিবন্ধন সনদ ও ওয়ারিশদের পরিচয়পত্রের অনুলিপি এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, একটি ওয়ারিশ সনদ দিয়ে বাধিত করবেন।",
+   "hints": {
+    "details": "১. নাম, সম্পর্ক, বয়স",
+    "relation": "পিতা",
+    "person": "মরহুম / প্রয়াত …"
+   }
+  },
+  "en": {
+   "subject": "Application for an heir certificate",
+   "body": "{person}, my {relation}, was a permanent resident of {area} in your locality and died on {when}, leaving the following heirs.\n\n{details}\n\nThe death registration certificate and copies of the heirs' identity papers are attached.\n\nI would therefore be grateful if you would kindly issue an heir certificate.",
+   "hints": {
+    "details": "1. Name, relation, age",
+    "relation": "father",
+    "person": "The late …"
+   }
+  }
+ },
+ "birth-correction": {
+  "bn": {
+   "subject": "জন্ম নিবন্ধনে {thing} সংশোধনের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমার জন্ম নিবন্ধন নম্বর {number}। সেখানে {thing} ভুলভাবে “{old}” লেখা হয়েছে। সঠিক তথ্য হলো “{new}”। প্রমাণ হিসেবে প্রয়োজনীয় কাগজের অনুলিপি এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, তথ্যটি সংশোধনের ব্যবস্থা করে বাধিত করবেন।",
+   "hints": {
+    "thing": "মাতার নাম",
+    "old": "রহিমা",
+    "new": "রহিমা বেগম",
+    "number": "১৭ অঙ্কের নম্বর"
+   }
+  },
+  "en": {
+   "subject": "Application to correct {thing} in a birth registration",
+   "body": "My birth registration number is {number}. In it {thing} is wrongly written as “{old}”. The correct one is “{new}”. Copies of the necessary papers are attached as proof.\n\nI would therefore be grateful if you would kindly arrange for it to be corrected.",
+   "hints": {
+    "thing": "my mother's name",
+    "old": "Rahima",
+    "new": "Rahima Begum",
+    "number": "17-digit number"
+   }
+  }
+ },
+ "road-repair": {
+  "bn": {
+   "subject": "{where} রাস্তা মেরামতের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমরা {area}-এর বাসিন্দা। {where} রাস্তাটি দীর্ঘদিন ধরে ভাঙা অবস্থায় আছে। {reason} প্রতিদিন শিক্ষার্থী, রোগী ও সাধারণ মানুষকে কষ্ট করে চলাচল করতে হয়, দুর্ঘটনাও ঘটছে।\n\nঅতএব, মহোদয়ের কাছে এলাকাবাসীর পক্ষে বিনীত আবেদন, দ্রুত রাস্তাটি মেরামতের ব্যবস্থা নিয়ে বাধিত করবেন।",
+   "hints": {
+    "where": "বাজার থেকে প্রাথমিক বিদ্যালয় পর্যন্ত"
+   }
+  },
+  "en": {
+   "subject": "Application for the repair of the road at {where}",
+   "body": "We are residents of {area}. The road at {where} has been broken for a long time. {reason} Students, patients and other people suffer every day, and accidents happen too.\n\nOn behalf of the local people, we would be grateful if you would have the road repaired soon.",
+   "hints": {
+    "where": "the stretch from the market to the primary school"
+   }
+  }
+ },
+ "tubewell": {
+  "bn": {
+   "subject": "বিশুদ্ধ পানির জন্য নলকূপ স্থাপনের আবেদন",
+   "body": "বিনীত নিবেদন এই যে, {area}-এ প্রায় {number} জন মানুষ বাস করে, কিন্তু এখানে বিশুদ্ধ খাবার পানির ভালো ব্যবস্থা নেই। {reason} মানুষ দূর থেকে পানি আনতে বাধ্য হয়, অনেকে পানিবাহিত রোগে ভোগে।\n\nঅতএব, মহোদয়ের কাছে এলাকাবাসীর পক্ষে বিনীত আবেদন, {where} একটি গভীর নলকূপ স্থাপনের ব্যবস্থা করে বাধিত করবেন।",
+   "hints": {
+    "where": "জামে মসজিদের পাশে"
+   }
+  },
+  "en": {
+   "subject": "Application for a tube-well for safe water",
+   "body": "About {number} people live in {area}, but there is no good source of safe drinking water. {reason} People have to carry water from far away, and many suffer from water-borne diseases.\n\nOn behalf of the local people, we would be grateful if you would have a deep tube-well set up at {where}.",
+   "hints": {
+    "where": "the side of the mosque"
+   }
+  }
+ },
+ "waste-mosquito": {
+  "bn": {
+   "subject": "এলাকায় {thing} সমস্যা সমাধানের আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমরা {area}-এর বাসিন্দা। কিছুদিন ধরে এখানে {thing} সমস্যা খুব বেড়ে গেছে। {reason} এতে মানুষের স্বাস্থ্যের ঝুঁকি বাড়ছে।\n\nঅতএব, মহোদয়ের কাছে এলাকাবাসীর পক্ষে বিনীত আবেদন, দ্রুত প্রয়োজনীয় ব্যবস্থা নিয়ে বাধিত করবেন।",
+   "hints": {
+    "thing": "মশার"
+   }
+  },
+  "en": {
+   "subject": "Application to solve the problem of {thing} in our area",
+   "body": "We are residents of {area}. For some time the problem of {thing} has grown here. {reason} It is a risk to people's health.\n\nOn behalf of the local people, we would be grateful if you would take the necessary steps soon.",
+   "hints": {
+    "thing": "mosquitoes"
+   }
+  }
+ },
+ "electricity": {
+  "bn": {
+   "subject": "{thing} বিষয়ে আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমি আপনাদের এলাকার একজন গ্রাহক। আমার গ্রাহক নম্বর {number}। {reason}\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, বিষয়টি দেখে দ্রুত প্রয়োজনীয় ব্যবস্থা নিয়ে বাধিত করবেন।",
+   "hints": {
+    "thing": "বিদ্যুৎ বিল সংশোধন",
+    "reason": "নভেম্বর মাসে আমার বিল এসেছে স্বাভাবিকের তিন গুণ, অথচ ব্যবহার আগের মতোই ছিল।"
+   }
+  },
+  "en": {
+   "subject": "Application about {thing}",
+   "body": "I am a customer in your area. My customer number is {number}. {reason}\n\nI would therefore be grateful if you would kindly look into the matter and take the necessary steps soon.",
+   "hints": {
+    "thing": "the correction of my electricity bill",
+    "reason": "My November bill is three times the usual, though I used no more than before."
+   }
+  }
+ },
+ "relief": {
+  "bn": {
+   "subject": "ক্ষতিগ্রস্ত মানুষের জন্য ত্রাণ সাহায্যের আবেদন",
+   "body": "বিনীত নিবেদন এই যে, গত {when} তারিখের {event}-এ {area}-এর প্রায় {number}টি পরিবার ক্ষতিগ্রস্ত হয়েছে। {reason} তাদের জন্য এখন জরুরি ভিত্তিতে {thing} প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে এলাকাবাসীর পক্ষে বিনীত আবেদন, দ্রুত ত্রাণ সাহায্যের ব্যবস্থা করে বাধিত করবেন।",
+   "hints": {
+    "event": "বন্যা",
+    "thing": "শুকনা খাবার, বিশুদ্ধ পানি ও ওষুধ"
+   }
+  },
+  "en": {
+   "subject": "Application for relief for affected people",
+   "body": "In the {event} of {when}, about {number} families of {area} were affected. {reason} They now urgently need {thing}.\n\nOn behalf of the local people, we would be grateful if you would arrange relief soon.",
+   "hints": {
+    "event": "flood",
+    "thing": "dry food, safe water and medicine"
+   }
+  }
+ },
+ "editor-letter": {
+  "bn": {
+   "subject": "চিঠিটি প্রকাশের জন্য অনুরোধ",
+   "body": "আপনার বহুল প্রচারিত “{org}” পত্রিকার চিঠিপত্র বিভাগে নিচের লেখাটি প্রকাশ করলে বাধিত হব।\n\n{subject}\n\n{body}\n\nআশা করি, যথাযথ কর্তৃপক্ষ বিষয়টির দিকে দ্রুত নজর দেবেন।",
+   "hints": {
+    "subject": "শব্দদূষণ রোধে ব্যবস্থা চাই"
+   }
+  },
+  "en": {
+   "subject": "Request to publish a letter",
+   "body": "I would be grateful if you would publish the following letter in your newspaper, {org}.\n\n{subject}\n\n{body}\n\nI hope the authorities concerned will soon pay attention to the matter.",
+   "hints": {
+    "subject": "We want action against noise pollution"
+   }
+  }
+ },
+ "consumer-complaint": {
+  "bn": {
+   "subject": "{thing} নিয়ে অভিযোগ",
+   "body": "আমি গত {when} তারিখে {where} থেকে {amount} টাকা দিয়ে {thing} কিনেছি / নিয়েছি। {reason}\n\nরসিদের অনুলিপি ও প্রয়োজনীয় প্রমাণ এই চিঠির সঙ্গে যুক্ত করলাম।\n\nঅতএব, অনুরোধ করছি, অভিযোগটি যাচাই করে দ্রুত ন্যায্য সমাধানের ব্যবস্থা করবেন।",
+   "hints": {
+    "thing": "একটি মোবাইল ফোন",
+    "reason": "দুই দিন পর থেকেই ফোনটি চালু হচ্ছে না, দোকান বদলে দিতে রাজি হয়নি।"
+   }
+  },
+  "en": {
+   "subject": "Complaint about {thing}",
+   "body": "On {when} I bought {thing} from {where} for Tk {amount}. {reason}\n\nA copy of the receipt and the necessary proof are attached.\n\nPlease look into my complaint and arrange a fair solution soon.",
+   "hints": {
+    "thing": "a mobile phone",
+    "reason": "It stopped working after two days, and the shop refused to replace it."
+   }
+  }
+ },
+ "account-close": {
+  "bn": {
+   "subject": "ব্যাংক হিসাব বন্ধ করার জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। {reason} তাই হিসাবটি আর চালু রাখতে চাই না। অব্যবহৃত চেকের পাতা ও কার্ড এই আবেদনের সঙ্গে জমা দিলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, হিসাবটি বন্ধ করে জমা থাকা টাকা আমাকে বুঝিয়ে দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Application to close my bank account",
+   "body": "I have an account at your branch, number {account}. {reason} So I do not wish to keep it any more. The unused cheque leaves and the card are returned with this application.\n\nI would therefore be grateful if you would kindly close the account and pay me the remaining balance."
+  }
+ },
+ "bank-statement": {
+  "bn": {
+   "subject": "হিসাব বিবরণীর জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। {purpose} {from} থেকে {till} পর্যন্ত সময়ের হিসাব বিবরণী প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, উক্ত সময়ের হিসাব বিবরণী দিয়ে বাধিত করবেন। এর নির্ধারিত ফি আমার হিসাব থেকে কেটে নিতে পারেন।",
+   "hints": {
+    "purpose": "ভিসার আবেদনের জন্য"
+   }
+  },
+  "en": {
+   "subject": "Application for a bank statement",
+   "body": "I have an account at your branch, number {account}. I need a statement for the period from {from} to {till} {purpose}.\n\nI would therefore be grateful if you would kindly give me the statement. You may deduct the fee from my account.",
+   "hints": {
+    "purpose": "for a visa application"
+   }
+  }
+ },
+ "solvency": {
+  "bn": {
+   "subject": "আর্থিক সচ্ছলতার সনদের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। {purpose} আমার একটি আর্থিক সচ্ছলতার সনদ প্রয়োজন।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাকে একটি সচ্ছলতার সনদ দিয়ে বাধিত করবেন। এর নির্ধারিত ফি আমার হিসাব থেকে কেটে নিতে পারেন।",
+   "hints": {
+    "purpose": "বিদেশে উচ্চশিক্ষার আবেদনের জন্য"
+   }
+  },
+  "en": {
+   "subject": "Application for a bank solvency certificate",
+   "body": "I have an account at your branch, number {account}. I need a solvency certificate {purpose}.\n\nI would therefore be grateful if you would kindly issue me this certificate. You may deduct the fee from my account.",
+   "hints": {
+    "purpose": "for my application to study abroad"
+   }
+  }
+ },
+ "cheque-lost": {
+  "bn": {
+   "subject": "হারানো চেকের লেনদেন বন্ধ রাখার আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। গত {when} তারিখে ওই হিসাবের {number} নম্বর চেক হারিয়ে গেছে। এ বিষয়ে থানায় সাধারণ ডায়েরি করা হলে তার অনুলিপি জমা দেব।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, উক্ত চেকের বিপরীতে সব লেনদেন অবিলম্বে বন্ধ রেখে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Request to stop payment of a lost cheque",
+   "body": "I have an account at your branch, number {account}. On {when} I lost cheque number {number} of this account. If a general diary is recorded with the police, I will submit a copy.\n\nI would therefore be grateful if you would kindly stop all payment against this cheque at once."
+  }
+ },
+ "card-lost": {
+  "bn": {
+   "subject": "হারানো কার্ড বন্ধ করে নতুন কার্ড দেওয়ার আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। গত {when} তারিখে {where} ওই হিসাবের কার্ডটি হারিয়ে গেছে।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, হারানো কার্ডটি বন্ধ করে আমাকে একটি নতুন কার্ড দিয়ে বাধিত করবেন।"
+  },
+  "en": {
+   "subject": "Request to block a lost card and issue a new one",
+   "body": "I have an account at your branch, number {account}. I lost the card of this account on {when} at {where}.\n\nI would therefore be grateful if you would kindly block the lost card and issue me a new one."
+  }
+ },
+ "bank-details-change": {
+  "bn": {
+   "subject": "{thing} পরিবর্তনের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। হিসাবে আমার {thing} দেওয়া আছে “{old}”। বর্তমানে এটি বদলে হয়েছে “{new}”। জাতীয় পরিচয়পত্রের অনুলিপি এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার হিসাবে তথ্যটি হালনাগাদ করে বাধিত করবেন।",
+   "hints": {
+    "thing": "মোবাইল নম্বর"
+   }
+  },
+  "en": {
+   "subject": "Application to change my {thing}",
+   "body": "I have an account at your branch, number {account}. My {thing} is recorded there as “{old}”. It is now “{new}”. A copy of my national ID card is attached.\n\nI would therefore be grateful if you would kindly update it in my account.",
+   "hints": {
+    "thing": "mobile number"
+   }
+  }
+ },
+ "loan": {
+  "bn": {
+   "subject": "{amount} টাকা ঋণের জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আপনার শাখায় আমার একটি হিসাব আছে, নম্বর {account}। {purpose} আমার {amount} টাকা ঋণ প্রয়োজন।\n\n{qualification}\n\nব্যাংকের নিয়ম মেনে {months} মাসে কিস্তিতে এই ঋণ পরিশোধ করব। প্রয়োজনীয় কাগজপত্র এই আবেদনের সঙ্গে যুক্ত করলাম।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমার আবেদনটি বিবেচনা করে ঋণ মঞ্জুর করবেন।",
+   "hints": {
+    "purpose": "মুদি দোকান বড় করার জন্য"
+   }
+  },
+  "en": {
+   "subject": "Application for a loan of Tk {amount}",
+   "body": "I have an account at your branch, number {account}. I need a loan of Tk {amount} {purpose}.\n\n{qualification}\n\nI will repay it in instalments over {months} months, following the rules of the bank. The necessary papers are attached.\n\nI would therefore be grateful if you would kindly consider my application and grant me the loan.",
+   "hints": {
+    "purpose": "to expand my grocery shop"
+   }
+  }
+ },
+ "father-money": {
+  "bn": {
+   "subject": "",
+   "body": "আসসালামু আলাইকুম / আদাব। আশা করি, বাড়ির সবাই ভালো আছেন। আমিও ভালো আছি। আমার পড়াশোনা ভালোই চলছে।\n\n{reason} এ জন্য আমার {amount} টাকা প্রয়োজন। সম্ভব হলে {when} তারিখের মধ্যে পাঠাবেন।\n\nমাকে আমার সালাম / প্রণাম ও ছোটদের স্নেহ জানাবেন। আমার জন্য দোয়া / আশীর্বাদ করবেন।",
+   "hello": "শ্রদ্ধেয় বাবা,",
+   "hints": {
+    "reason": "আগামী মাসে আমাদের পরীক্ষা, ফরম পূরণের ফি দিতে হবে ও কয়েকটা বই কিনতে হবে।"
+   }
+  },
+  "en": {
+   "subject": "",
+   "body": "I hope everyone at home is well. I am fine too, and my studies are going well.\n\n{reason} For this I need Tk {amount}. Please send it by {when} if you can.\n\nGive my regards to Mother and my love to the younger ones. Please pray for me.",
+   "hello": "Dear Father,",
+   "hints": {
+    "reason": "Our examination is next month; I have to pay the form fee and buy some books."
+   }
+  }
+ },
+ "brother-advice": {
+  "bn": {
+   "subject": "",
+   "body": "আদর নিও। তোমার চিঠি পেয়েছি। জানলাম, সামনে তোমার {exam} পরীক্ষা। তাই কয়েকটা কথা লিখছি।\n\nপ্রতিদিন অল্প হলেও নিয়ম করে পড়বে, কোনো দিন জমিয়ে রাখবে না। যা পড়বে বুঝে পড়বে, পরে না দেখে লিখে মিলিয়ে নেবে। মোবাইলে সময় নষ্ট না করে সেই সময়টা খেলাধুলা ও ঘুমকে দেবে, শরীর ভালো থাকলে মনও ভালো থাকে।\n\n{body}\n\nমা-বাবার কথা শুনবে। কোনো কিছু বুঝতে অসুবিধা হলে আমাকে লিখবে।"
+  },
+  "en": {
+   "subject": "",
+   "body": "I got your letter and learned that your {exam} examination is near. So here are a few words from me.\n\nStudy a little every day and never let the work pile up. Understand what you read, then write it from memory and check it. Do not waste time on the phone; give that time to games and sleep, because a healthy body keeps the mind fresh.\n\n{body}\n\nListen to our parents, and write to me whenever you find something hard."
+  }
+ },
+ "friend-invite": {
+  "bn": {
+   "subject": "",
+   "body": "অনেক দিন তোমার কোনো খবর পাই না। আশা করি ভালো আছ। একটা খুশির খবর দিতে লিখছি।\n\nআগামী {when} তারিখে {where} {event}। ওই দিন তোমাকে আমাদের মধ্যে চাই। {body}\n\nএক দিন আগেই চলে এসো, একসঙ্গে অনেক গল্প হবে। চাচা-চাচিকে আমার সালাম / নমস্কার দিও। তোমার আসার অপেক্ষায় রইলাম।",
+   "hints": {
+    "event": "আমার বড় বোনের বিয়ে"
+   }
+  },
+  "en": {
+   "subject": "",
+   "body": "I have not heard from you for a long time. I hope you are well. I am writing with some happy news.\n\n{event} will be held at {where} on {when}, and I want you to be with us that day. {body}\n\nCome a day early, so that we can talk as long as we like. Give my regards to your parents. I am waiting for you.",
+   "hints": {
+    "event": "My elder sister's wedding"
+   }
+  }
+ },
+ "friend-congrats": {
+  "bn": {
+   "subject": "",
+   "body": "তোমার চিঠি পেয়ে খুব খুশি হলাম। {event}, এই খবরে আমার আনন্দের সীমা নেই। আমার আন্তরিক অভিনন্দন নিও।\n\nএই সাফল্য তোমার পরিশ্রমের ফল। {body}\n\nসামনের দিনগুলোতেও তুমি এভাবেই এগিয়ে যাবে, এই কামনা করি। বাড়ির সবাইকে আমার শুভেচ্ছা দিও।",
+   "hints": {
+    "event": "তুমি এসএসসিতে জিপিএ ৫ পেয়েছ"
+   }
+  },
+  "en": {
+   "subject": "",
+   "body": "I was so happy to get your letter. {event}: I cannot tell you how glad this news made me. My warmest congratulations!\n\nThis success is the fruit of your hard work. {body}\n\nI wish you the same success in the days to come. Give my good wishes to everyone at home.",
+   "hints": {
+    "event": "You have got GPA 5 in the SSC examination"
+   }
+  }
+ },
+ "friend-condolence": {
+  "bn": {
+   "subject": "",
+   "body": "তোমার {relation}-এর মৃত্যুর খবর শুনে আমি স্তব্ধ হয়ে গেছি। এমন সময়ে কোনো কথাই যথেষ্ট নয়, তবু বলি, আমি তোমার পাশে আছি।\n\n{body}\n\nএই কঠিন সময়ে নিজের ও বাড়ির সবার খেয়াল রেখো। তোমার {relation}-এর আত্মার শান্তি কামনা করি। যেকোনো প্রয়োজনে আমাকে জানিও, আমি শিগগিরই তোমার কাছে আসব।",
+   "hints": {
+    "relation": "দাদু"
+   }
+  },
+  "en": {
+   "subject": "",
+   "body": "I was shocked to hear of the death of your {relation}. No words are enough at such a time, but I want you to know that I am with you.\n\n{body}\n\nPlease look after yourself and everyone at home in these hard days. May your {relation} rest in peace. Tell me if you need anything at all; I will come to see you soon.",
+   "hints": {
+    "relation": "grandfather"
+   }
+  }
+ },
+ "friend-description": {
+  "bn": {
+   "subject": "",
+   "body": "তোমার চিঠি পেয়েছি। তুমি {event} সম্পর্কে জানতে চেয়েছিলে, তাই আজ সে কথাই লিখছি।\n\n{body}\n\nসব মিলিয়ে দিনটা আমার অনেক দিন মনে থাকবে। তুমি সঙ্গে থাকলে আরও ভালো লাগত। তোমার খবর লিখে জানিও।",
+   "hints": {
+    "event": "আমাদের শিক্ষাসফর"
+   }
+  },
+  "en": {
+   "subject": "",
+   "body": "I got your letter. You wanted to know about {event}, so I am writing about it today.\n\n{body}\n\nI will remember it for a long time. It would have been even better with you. Write and tell me your news.",
+   "hints": {
+    "event": "our study tour"
+   }
+  }
+ },
+ "teacher-thanks": {
+  "bn": {
+   "subject": "",
+   "body": "আমার সালাম / প্রণাম নেবেন। আশা করি ভালো আছেন। আপনাকে একটি খবর জানাতে লিখছি: {event}।\n\nএর পেছনে আপনার অবদান অনেক। {body} আপনার ধৈর্য ও উৎসাহ না পেলে আমি এত দূর আসতে পারতাম না।\n\nআপনার কাছে আমি চিরকৃতজ্ঞ। আমার জন্য দোয়া / আশীর্বাদ করবেন, যেন আপনার শিক্ষা কাজে লাগাতে পারি।",
+   "hints": {
+    "event": "আমি বিশ্ববিদ্যালয়ে ভর্তির সুযোগ পেয়েছি"
+   }
+  },
+  "en": {
+   "subject": "",
+   "body": "I hope you are well. I am writing to give you some news: {event}.\n\nI owe a great deal of it to you. {body} Without your patience and encouragement I could not have come this far.\n\nI will always be grateful to you. Please wish me well, so that I can make good use of what you taught me.",
+   "hints": {
+    "event": "I have got a place at a university"
+   }
+  }
+ },
+ "apology": {
+  "bn": {
+   "subject": "",
+   "body": "গত {when} তারিখের ঘটনার জন্য আমি আন্তরিকভাবে দুঃখিত। {reason}\n\nআমি বুঝতে পেরেছি, আমার আচরণ ঠিক হয়নি এবং এতে আপনি কষ্ট পেয়েছেন। ভবিষ্যতে এমন ভুল আর হবে না, এই কথা দিচ্ছি।\n\nআশা করি, আমাকে ক্ষমা করবেন।"
+  },
+  "en": {
+   "subject": "",
+   "body": "I am sincerely sorry for what happened on {when}. {reason}\n\nI understand that what I did was not right and that it hurt you. I promise that it will not happen again.\n\nI hope you will forgive me."
+  }
+ },
+ "authorisation": {
+  "bn": {
+   "subject": "প্রতিনিধিকে {thing} গ্রহণের ক্ষমতা দেওয়া প্রসঙ্গে",
+   "body": "আমি {name}, {reason} তাই নিজে উপস্থিত হয়ে আমার {thing} গ্রহণ করতে পারছি না। আমার পক্ষে এটি গ্রহণ করার জন্য {person}-কে ক্ষমতা দিলাম। তিনি আমার {relation}।\n\nআমার ও প্রতিনিধির পরিচয়পত্রের অনুলিপি এই চিঠির সঙ্গে যুক্ত করলাম।\n\nঅতএব, অনুরোধ করছি, আমার {thing} তাঁর কাছে দিয়ে বাধিত করবেন।\n\nপ্রতিনিধির স্বাক্ষর: ……………………",
+   "hints": {
+    "thing": "মূল সনদ",
+    "relation": "ছোট ভাই",
+    "reason": "চাকরির কারণে আমি এখন অন্য জেলায় আছি,"
+   }
+  },
+  "en": {
+   "subject": "Authorisation to collect my {thing}",
+   "body": "I, {name}, cannot come in person to collect my {thing}. {reason} I therefore authorise {person}, my {relation}, to collect it on my behalf.\n\nCopies of my identity card and that of my representative are attached.\n\nI would be grateful if you would hand over my {thing} to this person.\n\nSignature of the representative: ……………………",
+   "hints": {
+    "thing": "original certificate",
+    "relation": "younger brother",
+    "reason": "I am now in another district because of my job."
+   }
+  }
+ },
+ "undertaking": {
+  "bn": {
+   "subject": "{subject} বিষয়ে অঙ্গীকারনামা",
+   "body": "আমি {name}, পিতা: {father}, ঠিকানা: {address}, এই মর্মে অঙ্গীকার করছি যে,\n\n{body}\n\nওপরের অঙ্গীকার আমি নিজের ইচ্ছায়, বুঝে ও সুস্থ মস্তিষ্কে করলাম। এর কোনো অংশ না মানলে কর্তৃপক্ষ নিয়ম অনুযায়ী যে ব্যবস্থা নেবে, আমি তা মেনে নেব।",
+   "hints": {
+    "subject": "হোস্টেলের নিয়ম মেনে চলা",
+    "body": "১. আমি …\n২. আমি …"
+   }
+  },
+  "en": {
+   "subject": "Undertaking about {subject}",
+   "body": "I, {name}, son / daughter of {father}, of {address}, undertake that:\n\n{body}\n\nI give this undertaking of my own free will and with full understanding. If I fail to keep any part of it, I will accept the action the authority takes under its rules.",
+   "hints": {
+    "subject": "keeping the hostel rules",
+    "body": "1. I will …\n2. I will …"
+   }
+  }
+ },
+ "house-leave": {
+  "bn": {
+   "subject": "বাসা ছেড়ে দেওয়া প্রসঙ্গে",
+   "body": "আমি আপনার {house} ঠিকানার বাসার একজন ভাড়াটে। {reason} তাই {when} তারিখে আমি বাসাটি ছেড়ে দেব।\n\nএর মধ্যে সব ভাড়া ও বিল পরিশোধ করব। বাসা বুঝে নিয়ে আমার জমা রাখা {amount} টাকা ফেরত দেওয়ার অনুরোধ করছি।"
+  },
+  "en": {
+   "subject": "Notice of leaving the house",
+   "body": "I am a tenant of your house at {house}. {reason} I will therefore leave the house on {when}.\n\nI will pay all rent and bills before that. Please take back the house and return my deposit of Tk {amount}."
+  }
+ },
+ "house-repair": {
+  "bn": {
+   "subject": "বাসার {thing} মেরামতের অনুরোধ",
+   "body": "আমি আপনার {house} ঠিকানার বাসার একজন ভাড়াটে। গত {when} থেকে বাসার {thing} নষ্ট হয়ে আছে। {reason}\n\nদ্রুত এটি মেরামতের ব্যবস্থা করলে বাধিত হব।",
+   "hints": {
+    "thing": "পানির পাম্প"
+   }
+  },
+  "en": {
+   "subject": "Request to repair {thing}",
+   "body": "I am a tenant of your house at {house}. The {thing} in the house has been out of order since {when}. {reason}\n\nI would be grateful if you would have it repaired soon.",
+   "hints": {
+    "thing": "water pump"
+   }
+  }
+ },
+ "chief-guest": {
+  "bn": {
+   "subject": "{event}-এ প্রধান অতিথি হিসেবে উপস্থিত থাকার আমন্ত্রণ",
+   "body": "আনন্দের সঙ্গে জানাচ্ছি যে, আগামী {when} তারিখ {time} {where} আমরা {event} আয়োজন করতে যাচ্ছি। {body}\n\nঅনুষ্ঠানে প্রধান অতিথি হিসেবে আপনার উপস্থিতি আমাদের অনুপ্রাণিত করবে।\n\nআপনার মূল্যবান সময় থেকে কিছুটা আমাদের দিলে কৃতজ্ঞ থাকব। আপনার সম্মতির অপেক্ষায় রইলাম।",
+   "hints": {
+    "event": "বার্ষিক ক্রীড়া প্রতিযোগিতা"
+   }
+  },
+  "en": {
+   "subject": "Invitation to be the chief guest at {event}",
+   "body": "We are happy to inform you that {event} will be held at {where} on {when} at {time}. {body}\n\nYour presence as the chief guest would inspire us all.\n\nWe would be grateful if you could give us some of your valuable time, and we look forward to your consent.",
+   "hints": {
+    "event": "the annual sports competition"
+   }
+  }
+ },
+ "sponsorship": {
+  "bn": {
+   "subject": "{event}-এ পৃষ্ঠপোষকতার জন্য আবেদন",
+   "body": "আমরা আগামী {when} তারিখে {where} {event} আয়োজন করতে যাচ্ছি। এতে প্রায় {number} জন অংশ নেবেন। {body}\n\nআয়োজনটি সফল করতে আমাদের {amount} টাকা প্রয়োজন। পৃষ্ঠপোষক হিসেবে আপনার প্রতিষ্ঠানের নাম অনুষ্ঠানের ব্যানার ও প্রচারে থাকবে।\n\nঅতএব, আপনার প্রতিষ্ঠানের সহযোগিতা পেলে আমরা কৃতজ্ঞ থাকব।",
+   "hints": {
+    "event": "আন্তঃকলেজ বিতর্ক প্রতিযোগিতা"
+   }
+  },
+  "en": {
+   "subject": "Request to sponsor {event}",
+   "body": "We are going to hold {event} at {where} on {when}. About {number} people will take part. {body}\n\nWe need Tk {amount} to make it a success. The name of your organisation would appear on our banners and in our publicity.\n\nWe would be grateful for the support of your organisation.",
+   "hints": {
+    "event": "the inter-college debate competition"
+   }
+  }
+ },
+ "venue-booking": {
+  "bn": {
+   "subject": "{where} ব্যবহারের অনুমতির জন্য আবেদন",
+   "body": "বিনীত নিবেদন এই যে, আমরা আগামী {when} তারিখ {time} {event} আয়োজন করতে চাই। এ জন্য {where} ব্যবহার করা প্রয়োজন। এতে প্রায় {number} জন উপস্থিত থাকবেন।\n\nব্যবহারের পর জায়গাটি পরিষ্কার করে আগের অবস্থায় বুঝিয়ে দেব এবং আপনাদের সব নিয়ম মেনে চলব।\n\nঅতএব, মহোদয়ের কাছে বিনীত আবেদন, আমাদের উক্ত দিনে {where} ব্যবহারের অনুমতি দিয়ে বাধিত করবেন।",
+   "hints": {
+    "event": "একটি বিজ্ঞান মেলা",
+    "where": "স্কুলের মিলনায়তন"
+   }
+  },
+  "en": {
+   "subject": "Application for permission to use {where}",
+   "body": "We would like to hold {event} on {when} at {time}, and need to use {where} for it. About {number} people will be present.\n\nWe will clean the place afterwards, return it as we found it and follow all your rules.\n\nI would therefore be grateful if you would kindly allow us to use {where} on that day.",
+   "hints": {
+    "event": "a science fair",
+    "where": "the school hall"
+   }
+  }
+ },
+ "meeting-notice": {
+  "bn": {
+   "subject": "{event}-এর নোটিশ",
+   "body": "এতদ্বারা সংশ্লিষ্ট সবাইকে জানানো যাচ্ছে যে, আগামী {when} তারিখ {time} {where} {event} অনুষ্ঠিত হবে। সভায় নিচের বিষয়গুলো নিয়ে আলোচনা হবে।\n\n{body}\n\nসবাইকে যথাসময়ে উপস্থিত থাকার জন্য অনুরোধ করা হলো।",
+   "hints": {
+    "event": "কার্যনির্বাহী কমিটির সভা",
+    "body": "১. গত সভার কার্যবিবরণী অনুমোদন\n২. বার্ষিক হিসাব\n৩. বিবিধ"
+   }
+  },
+  "en": {
+   "subject": "Notice of {event}",
+   "body": "This is to inform all concerned that {event} will be held on {when} at {time}, at {where}. The following will be discussed.\n\n{body}\n\nEveryone is requested to be present in time.",
+   "hints": {
+    "event": "the executive committee meeting",
+    "body": "1. Approval of the last minutes\n2. Yearly accounts\n3. Any other business"
+   }
+  }
+ },
+ "quotation": {
+  "bn": {
+   "subject": "{thing}-এর মূল্যতালিকা চেয়ে অনুরোধ",
+   "body": "আমাদের {number}টি {thing} প্রয়োজন। {details}\n\nপ্রতিটির দাম, ভ্যাট ও পরিবহন খরচ, সরবরাহের সময় ও মূল্য পরিশোধের শর্ত উল্লেখ করে {when} তারিখের মধ্যে একটি মূল্যতালিকা পাঠানোর অনুরোধ করছি।",
+   "hints": {
+    "thing": "অফিস চেয়ার",
+    "number": "২০",
+    "details": "চাকাসহ, হাতলসহ, কালো রঙের।"
+   }
+  },
+  "en": {
+   "subject": "Request for a quotation for {thing}",
+   "body": "We need {number} {thing}. {details}\n\nPlease send us a quotation by {when}, stating the price of each, VAT and delivery cost, delivery time and terms of payment.",
+   "hints": {
+    "thing": "office chairs",
+    "number": "20",
+    "details": "With wheels and arms, in black."
+   }
+  }
+ },
+ "blank": {
+  "bn": {
+   "subject": "{subject}",
+   "body": "{body}"
+  },
+  "en": {
+   "subject": "{subject}",
+   "body": "{body}"
+  }
+ }
+}

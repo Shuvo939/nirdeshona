@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { articles, categories, circulars, courses, documents, exams, forumGroups, forumThreads, notices, openings, sections, surveys, users } from "@/lib/db/schema";
 import { studioText } from "@/lib/i18n/studios";
 import { findTools } from "@/lib/tools/find";
+import { letterPath, LETTERS } from "@/lib/tools/letters";
 import { taskPath, TASKS } from "@/lib/tools/studios";
 import { browseQuotes } from "@/lib/quotes/queries";
 import { dhakaToday } from "@/lib/circulars/rules";
@@ -221,7 +222,9 @@ export async function searchIn(scope: SearchScope, rawQuery: string, locale: Loc
 export function findToolHits(q: string, locale: Locale, limit: number): SearchHit[] {
   const [T, other] = [studioText(locale), studioText(locale === "bn" ? "en" : "bn")];
   const items = TASKS.map((t) => ({ id: t.id, name: `${T.tasks[t.id].name} ${other.tasks[t.id].name}`, text: T.tasks[t.id].text, words: t.words }));
-  return findTools(q, items, limit).map(({ id }) => ({ kind: "tool" as const, id, title: T.tasks[id].title, snippet: T.tasks[id].text, path: taskPath(id), lang: locale }));
+  const tasks = findTools(q, items, limit).map(({ id }) => ({ kind: "tool" as const, id, title: T.tasks[id].title, snippet: T.tasks[id].text, path: taskPath(id), lang: locale }));
+  const letters = findTools(q, LETTERS.map((x) => ({ ...x, name: `${x.bn} ${x.en}`, text: "" })), 3).map((x) => ({ kind: "tool" as const, id: `letter:${x.key}`, title: x[locale], snippet: T.tasks["letters/write"].title, path: letterPath(x.key), lang: locale }));
+  return [...tasks, ...letters].slice(0, limit);
 }
 
 const short = (t: string, n = 160) => (t.length > n ? `${t.slice(0, n).trimEnd()}…` : t) || null;
