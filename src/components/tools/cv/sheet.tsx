@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { Award, BookOpen, Briefcase, Contact, FileText, FlaskConical, FolderKanban, Globe, GraduationCap, Heart, HeartHandshake, House, Languages, Lightbulb, Link2, Mail, MapPin, Monitor, Phone, Quote, Star, Target, UserRound, Users, Wrench } from "@/components/icons";
+import { Award, BookOpen, Briefcase, Contact, FileText, FlaskConical, FolderKanban, Globe, GraduationCap, Heart, HeartHandshake, House, Languages, Lightbulb, Link2, Mail, MapPin, Monitor, Phone, Quote, Star, Target, UserRound, Wrench } from "@/components/icons";
 import { ink, over } from "@/lib/tools/cv/color";
 import { lines, shownSections, tagsOf, usedFact, usedItem, type Doc, type FontId, type Section, type SectionType } from "@/lib/tools/cv/model";
 import { paginate, type Block } from "@/lib/tools/cv/pages";
