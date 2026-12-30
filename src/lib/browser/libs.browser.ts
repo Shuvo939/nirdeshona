@@ -25,6 +25,8 @@ export const loadPdfJs = async () => {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
   return pdfjs;
 };
+/** Bijoy (SutonnyMJ) to Unicode and back (MIT). */
+export const loadBijoy = () => import("@kovapdf/bijoy-unicode");
 /** Tesseract, reading print from photos; its worker, core and language files are in /vendor/ocr (lib/browser/ocr.ts). */
 export const loadOcr = async () => {
   const m = await import("tesseract.js");
