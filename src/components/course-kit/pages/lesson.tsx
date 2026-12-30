@@ -19,7 +19,7 @@ import type { Locale } from "@/lib/i18n/config";
 
 /** One lesson: objectives, the three-level explanation, labs and runnable code inside it, common mistakes, a task and a knowledge check. */
 export async function KitLesson({ course, found: f, lang }: { course: KitContent; found: Found; lang: Locale }) {
-  const { chapter: c, lesson: l, index, prev, next } = f;
+  const { chapter: c, lesson: l, prev, next } = f;
   const t = getDict(lang);
   const L = course.labels(lang);
   const base = href(lang, course.kit.path);
@@ -41,11 +41,8 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="ict-lesson mt-3 flex flex-col gap-6">
         <header>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-            {L.chapter} {formatNumber(c.n, lang)} · {L.lessons} {formatNumber(index + 1, lang)}/{formatNumber(c.lessons.length, lang)}
-            {l.extra && <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 normal-case tracking-normal text-foreground">{L.extra}</span>}
-          </p>
-          <h1 className="mt-2 font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{l.title}</h1>
+          {l.extra && <p className="mb-2"><span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold">{L.extra}</span></p>}
+          <h1 className="font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{l.title}</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">{l.en}</p>
           <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
@@ -97,7 +94,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
           <LessonTalk
             title={l.title}
             preview={row.lessons.get(key)?.preview ?? false}
-            module={`${course.labels("bn").chapter} ${formatNumber(c.n, "bn")}: ${c.title}`}
+            module={c.title}
             lessonKey={rowKeyIn(course.kit, c, l)}
             lessonId={lessonRowId}
             courseId={row.id}

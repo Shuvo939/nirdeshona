@@ -5,6 +5,7 @@ import { KitCheck } from "@/components/course-kit/pages/check";
 import { unitBySlug } from "@/lib/course-kit/content";
 import { kitContent } from "@/lib/course-kit/all";
 import { kitMeta } from "@/lib/course-kit/meta";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 
 // Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that isn't in the index is a 404.
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/english-2n
   const c = unitBySlug(course, chapter);
   if (!c || !isLocale(lang)) return {};
   const T = course.labels(lang).chapterCheck;
-  return kitMeta(course, lang, `/${c.slug}/test`, `${T.title.replace("{n}", formatNumber(c.n, lang))}: ${c.title} — HSC English 2nd Paper`, T.text);
+  return kitMeta(course, lang, `/${c.slug}/test`, `${T.title.replace("{n}", formatNumber(unitNo(course.kit, c.n), lang))}: ${c.title} — HSC English 2nd Paper`, T.text);
 }
 
 export default async function ModuleCheckPage({ params }: PageProps<"/[lang]/english-2nd/[chapter]/test">) {

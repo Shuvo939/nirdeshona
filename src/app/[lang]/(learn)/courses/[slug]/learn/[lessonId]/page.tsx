@@ -30,6 +30,7 @@ import { builtinLessonPath } from "@/lib/courses/builtin";
 import { newestNews } from "@/lib/courses/news";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { setting } from "@/lib/settings";
+import { CourseView } from "@/components/course-kit/course-view";
 import { AppMark } from "@/components/layout/brand";
 import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -162,6 +163,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
             <Megaphone className="size-5" />
           </PanelButton>
           </span>
+          <CourseView locale={locale} />
           <HeaderAccount locale={locale} labels={accountLabels(locale)} />
         </div>
       </div>
@@ -170,10 +172,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
         <SideRight solid right={right} label={P.tools}>
         <main id="main" className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 px-4 py-6 lg:px-6">
           <header>
-            <p className="text-sm text-muted-foreground">
-              {lesson.moduleTitle} · {t.courses.lessonOf} {formatNumber(idx + 1, locale)}/{formatNumber(lessons.length, locale)}
-            </p>
-            <h1 className="mt-1 text-[1.75rem] leading-snug text-brand-deep sm:text-3xl">{lesson.title}</h1>
+            <h1 className="text-[1.75rem] leading-snug text-brand-deep sm:text-3xl">{lesson.title}</h1>
             <p className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <I className="size-4 text-primary" /> {t.courses.kinds[lesson.kind]}
@@ -181,6 +180,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
               <span className="inline-flex items-center gap-1">
                 <Clock className="size-4" /> {formatNumber(lesson.minutes, locale)} {t.courses.minutes}
               </span>
+              <span>{t.courses.lessonOf} {formatNumber(idx + 1, locale)}/{formatNumber(lessons.length, locale)}</span>
             </p>
           </header>
 

@@ -8,6 +8,7 @@ import { ChapterCount, ChapterRing, ContinueCard, HomeShortcuts } from "@/compon
 import { LeftCard } from "@/components/course-kit/left";
 import { TutorButton } from "@/components/course-kit/tutor-button";
 import Link from "@/components/ui/link";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -69,13 +70,13 @@ export function KitHome({ course, lang }: { course: KitContent; lang: Locale }) 
           <AppList cols>
             {course.units.map((c) => {
               // Not written yet: named, so the whole course is seen, but not a link.
-              if (!c.lessons.length) return <AppRow key={c.n} lead={<ChapterRing n={c.n} keys={[]} locale={lang} />} title={c.title} sub={L.soon} />;
+              if (!c.lessons.length) return <AppRow key={c.n} lead={<ChapterRing n={unitNo(course.kit, c.n)} keys={[]} locale={lang} />} title={c.title} sub={L.soon} />;
               const keys = c.lessons.map((l) => lessonKeyIn(course.kit, c, l));
               return (
                 <AppRow
                   key={c.n}
                   href={`${base}/${c.slug}`}
-                  lead={<ChapterRing n={c.n} keys={keys} locale={lang} />}
+                  lead={<ChapterRing n={unitNo(course.kit, c.n)} keys={keys} locale={lang} />}
                   title={c.title}
                   sub={<ChapterCount keys={keys} locale={lang} plain={`${L.lessonsN.replace("{n}", formatNumber(keys.length, lang))}, ${L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((m, l) => m + l.minutes, 0), lang))}`} label={L.app.doneOf} />}
                 />

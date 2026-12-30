@@ -27,13 +27,13 @@ export default async function ChallengePage({ params }: PageProps<"/[lang]/ict/c
   if (!isLocale(lang) || !c) notFound();
   const L = getDict(lang).ict;
   return (
-    <>
+    <div data-course-col>
       <PageHero compact title={c.title} eyebrow={<span className="text-xs font-bold text-muted-foreground">{L.level[c.level]} · {c.lang.toUpperCase()}</span>}>
         <IctMarkdown className="prose-nd mt-2 max-w-none">{c.md}</IctMarkdown>
       </PageHero>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-2">
         <PartGate course={ICT} part={`challenge:${c.key}`} locale={lang} title={ICT_PRO[lang].toolTitle} />
       </div>
-    </>
+    </div>
   );
 }

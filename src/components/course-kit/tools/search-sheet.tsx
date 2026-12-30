@@ -9,6 +9,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { formatNumber } from "@/lib/i18n/config";
 
 import { termMatches, useStudySheet, type ToolProps } from "./shared";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { useKit } from "../kit-context";
 
 type Hit = { id: string; kind: "lesson" | "lab" | "challenge"; chapter: number; title: string; head: string | null; path: string };
@@ -85,9 +86,9 @@ export default function SearchSheet({ locale, T, close, onClose }: ToolProps) {
                   <AppRow
                     key={h.id}
                     href={`/${locale}${h.path}`}
-                    lead={<RowIcon>{kind === "lesson" ? <span className="font-bold">{formatNumber(h.chapter, locale)}</span> : kind === "lab" ? <FlaskConical className="size-5" /> : <Trophy className="size-5" />}</RowIcon>}
+                    lead={<RowIcon>{kind === "lesson" ? <span className="font-bold">{formatNumber(unitNo(kit, h.chapter), locale)}</span> : kind === "lab" ? <FlaskConical className="size-5" /> : <Trophy className="size-5" />}</RowIcon>}
                     title={h.title}
-                    sub={h.head ? <M>{h.head}</M> : T.chapterN.replace("{n}", formatNumber(h.chapter, locale))}
+                    sub={h.head ? <M>{h.head}</M> : T.chapterN.replace("{n}", formatNumber(unitNo(kit, h.chapter), locale))}
                     wrap
                   />
                 ))}

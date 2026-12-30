@@ -8,6 +8,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
+import { unitNo } from "@/lib/course-kit/numbers";
 import { useKit } from "../kit-context";
 
 /** Everything the learner skipped, by chapter: lessons jumped over, parts of finished lessons and chapter checks, each a link to the exact place. */
@@ -28,7 +29,7 @@ export default function LeftSheet({ locale, T, close, onClose }: { locale: Local
           <p className="px-1 text-[15px] leading-relaxed text-muted-foreground">{leftSummary(count, T, locale)}। {T.hint}</p>
           {groups.map((g) => (
             <section key={g.n}>
-              <GroupTitle>{formatNumber(g.n, locale)}. {g.title}</GroupTitle>
+              <GroupTitle>{formatNumber(unitNo(kit, g.n), locale)}. {g.title}</GroupTitle>
               <ul className="divide-y divide-border rounded-2xl bg-card shadow-soft">
                 {g.items.map((i) => (
                   <li key={i.key} className="px-4 py-3">

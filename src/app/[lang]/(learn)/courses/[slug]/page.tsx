@@ -4,7 +4,7 @@ import { CurriculumSearch } from "@/components/course/player-client";
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock, Code2, FlaskConical, GraduationCap, Infinity as InfinityIcon, ListChecks, Lock, MessageSquareText, Smartphone, Star, Users } from "@/components/icons";
+import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Code2, FlaskConical, GraduationCap, Infinity as InfinityIcon, ListChecks, Lock, MessageSquareText, Smartphone, Star, Users } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -38,6 +38,7 @@ import { kitContent } from "@/lib/course-kit/all";
 import { totalsOf } from "@/lib/course-kit/content";
 import { isKitId, lessonPathOf } from "@/lib/course-kit/kit";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
+import { moduleName } from "@/lib/course-kit/numbers";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ICT_FEATURES } from "@/lib/i18n/ict-features";
@@ -48,10 +49,9 @@ import { cn, href } from "@/lib/utils";
 function ChapterRow({ href: to, icon, label }: { href: string; icon: ReactNode; label: string }) {
   return (
     <li className="border-b border-border last:border-0">
-      <Link href={to} className="flex min-h-12 items-center gap-3 px-5 py-2.5 text-[0.95rem] font-semibold hover:bg-muted/60">
+      <Link href={to} className="flex min-h-12 items-center gap-3 px-5 py-2.5 text-[0.95rem] hover:bg-muted/60">
         {icon}
         <span className="min-w-0 flex-1">{label}</span>
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
       </Link>
     </li>
   );
@@ -370,10 +370,10 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             return (
               <details key={m.id} open={mi === openModule} className="group overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
                 <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary font-semibold text-primary">{formatNumber(mi + 1, locale)}</span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary font-semibold text-primary">{formatNumber(mi + 1, locale)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{m.title}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="block font-semibold leading-6">{moduleName(m.title)}</span>
+                    <span className="block text-xs leading-4 text-muted-foreground">
                       {formatNumber(m.lessons.length, locale)} {t.courses.lessons} · {minutesLabel(mMin, locale)}
                       {enrollment && ` · ${formatNumber(mDone, locale)}/${formatNumber(m.lessons.length, locale)}`}
                     </span>
@@ -381,7 +381,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                   <ChevronDown className="size-5 shrink-0 text-muted-foreground transition group-open:rotate-180" />
                 </summary>
                 <ul className="border-t border-border">
-                  {chapterOf(m) && <ChapterRow href={href(locale, chapterOf(m)!)} icon={<BookOpen className="size-5 shrink-0" />} label={t.courses.chapterPage} />}
+                  {chapterOf(m) && <ChapterRow href={href(locale, chapterOf(m)!)} icon={<BookOpen className="size-5 shrink-0 text-primary/70" />} label={t.courses.chapterPage} />}
                   {m.lessons.map((l) => {
                     const I = KIND_ICON[l.kind];
                     const isPro = lessonIsPro(course.access, l);
@@ -413,7 +413,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                       </li>
                     );
                   })}
-                  {chapterOf(m) && <ChapterRow href={href(locale, `${chapterOf(m)}/${CHECK_SLUG}`)} icon={<ListChecks className="size-5 shrink-0" />} label={t.courses.chapterCheck} />}
+                  {chapterOf(m) && <ChapterRow href={href(locale, `${chapterOf(m)}/${CHECK_SLUG}`)} icon={<ListChecks className="size-5 shrink-0 text-primary/70" />} label={t.courses.chapterCheck} />}
                 </ul>
               </details>
             );

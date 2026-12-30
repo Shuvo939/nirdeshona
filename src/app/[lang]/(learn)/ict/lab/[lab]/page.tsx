@@ -10,7 +10,7 @@ import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";
 import { isLab, LAB_LIST } from "@/lib/ict/labs";
-import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
+import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -35,7 +35,7 @@ export default async function LabPage({ params }: PageProps<"/[lang]/ict/lab/[la
   const chapter = CHAPTERS.find((c) => c.n === ch)!;
   const uses = CHAPTERS.flatMap((c) => c.lessons.filter((l) => l.blocks.some((b) => b.t === "lab" && b.lab === lab) || l.task?.lab === lab).map((l) => ({ c, l })));
   return (
-    <>
+    <div data-course-col>
       <PageHero
         compact
         title={L.labNames[lab]}
@@ -48,7 +48,7 @@ export default async function LabPage({ params }: PageProps<"/[lang]/ict/lab/[la
         </ToolGate>
         <section className="rounded-3xl bg-card p-4 shadow-soft">
           <h2 className="mb-2 text-sm font-bold">
-            {L.chapter} {formatNumber(chapter.n, lang)} · {chapter.title}
+            {L.lessons}: {chapter.title}
           </h2>
           <ul className="flex flex-col">
             {(uses.length ? uses : chapter.lessons.slice(0, 3).map((l) => ({ c: chapter, l }))).map(({ c, l }) => (
@@ -62,6 +62,6 @@ export default async function LabPage({ params }: PageProps<"/[lang]/ict/lab/[la
           </ul>
         </section>
       </div>
-    </>
+    </div>
   );
 }
