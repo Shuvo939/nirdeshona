@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 16, composition (question 16, 14 marks), lessons 1–3: choosing and planning, the opening, the body. All sentences are our own. */
 export const chooseAndPlan: Lesson = {
@@ -27,14 +27,14 @@ export const chooseAndPlan: Lesson = {
   mistakes: ["পরিকল্পনা ছাড়া শুরু: দ্বিতীয় পাতায় একই কথা আবার আসে।", "মুখস্থ রচনার নাম বদলে লেখা: বিষয়ের সঙ্গে মেলে না।"],
   checks: [
     { q: "বিষয় বাছার সবচেয়ে ভালো কারণ কোনটি?", options: ["নামটি সুন্দর", "নিজের দেখা কিছু আছে", "বন্ধুও এটি নিয়েছে", "সবচেয়ে ছোট নাম"], a: 1, why: "নিজের দেখা জিনিসে ছবি ও শব্দ আসে।" },
-    { q: "“Unemployment” বিষয়ে তিন ভাগ কোনটি ভালো?", options: ["রং, মাপ, দাম", "সকাল, দুপুর, রাত", "নাম, ঠিকানা, ফোন", "কারণ, ফল, সমাধান"], a: 3, why: "এটি একটি সমস্যা।" },
+    fill("Unemployment একটি সমস্যা। তিন ভাগ: causes, ___ and solutions (ফল)", "effects|results|consequences|impacts", "সমস্যার বিষয়ে কারণ, ফল, সমাধান।"),
     { q: "পরিকল্পনায় কত সময় দেবে?", options: ["৫ মিনিটের মতো", "২০ মিনিট", "১০ সেকেন্ড", "একেবারেই না"], a: 0, why: "এটুকুতেই পাঁচ লাইনের ছক হয়।" },
-    { q: "“Internet” রচনার কোন কথাটি তৃতীয় অনুচ্ছেদে ভালো মানায়?", options: ["শিরোনাম আবার", "লেখকের পরিচয়", "ঠিক ব্যবহার কীভাবে", "একটি চিঠি"], a: 2, why: "ভালো আর খারাপ বলার পরে পথ।" },
-    { q: "ছকের ঘরে noun রাখলে কী সুবিধা?", options: ["বানান ভুল হয় না", "ছবি আর উদাহরণ সহজে আসে", "শব্দ গুনতে হয় না", "ছক সুন্দর দেখায়"], a: 1, why: "ferry শব্দটিই একটি ঘটনা মনে করায়।" },
+    fill("Internet: ভালো, খারাপ, তারপর পথ। We should learn ___ to use it wisely.", "how", "how to + verb: কীভাবে।"),
+    fill("ছকের noun থেকে ছবি: The ferry ___ (be) late, and my father kept looking at his watch.", "was", "পুরো ঘটনা past tense-এ।"),
     { kind: "match", q: "বিষয় আর ধরন মেলাও।", pairs: [["Traffic jam", "সমস্যা"], ["Mobile phone", "জিনিস"], ["Patriotism", "গুণ"], ["My childhood", "নিজের কথা"]], why: "ধরন জানলেই তিন ভাগ পাওয়া যায়।" },
     { kind: "order", q: "রচনার ছক সাজাও (বিষয়: Honesty)।", items: ["শিরোনাম", "এক রিকশাচালক ব্যাগ ফেরত দিলেন", "honesty মানে কী", "সবাই অসৎ হলে কী হতো", "ব্যাগের মালিক এখনো তাঁর খোঁজ নেন"], why: "ছবি দিয়ে শুরু, শেষে সেই ছবিতে ফেরা।" },
-    { kind: "tf", q: "অচেনা বিষয়ে রচনা লেখা অসম্ভব।", a: false, why: "ধরন চিনলে তিন ভাগ সব বিষয়েই করা যায়।" },
-    { kind: "tf", q: "A plan may be written in Bangla in the margin.", a: true, why: "ছক তোমার নিজের জন্য, পরে কেটে দাও।" },
+    fill("অচেনা বিষয়েও প্রথম বাক্য হয়: Let us first ___ (ask) what the word means.", "ask", "let us + মূল verb।"),
+    fill("River erosion takes away not only land ___ also homes.", "but", "not only … but also।"),
     { kind: "multi", q: "কোন দুটি “সমস্যা” ধরনের বিষয়?", options: ["River erosion", "A moonlit night", "Food adulteration", "My favourite book"], a: [0, 2], why: "কারণ, ফল, সমাধান দিয়ে লেখা যায়।" },
     fill("A composition ___ of several paragraphs. (consist শব্দটির রূপ)", "consists", "A composition একবচন, consists of।"),
     fill("Before writing, make a ___ of five lines. (পরিকল্পনা)", "plan", "plan = ছক।"),
@@ -66,15 +66,15 @@ export const theOpening: Lesson = {
   ],
   mistakes: ["Now I am writing about village life. → Our village wakes before its roosters.", "As we know that time is valuable → As we know, time is valuable"],
   checks: [
-    { q: "শুরুর অনুচ্ছেদের শেষ বাক্যে কী থাকে?", options: ["রচনার মূল কথা", "নতুন একটি বিষয়", "তারিখ", "ধন্যবাদ"], a: 0, why: "পাঠক জানেন বাকি লেখা কী নিয়ে।" },
-    { q: "কোনটি “উল্টো কথা” দিয়ে শুরু?", options: ["Last year I went to Kuakata.", "What is honesty?", "Honesty is good.", "Honest people are not always liked."], a: 3, why: "চেনা ধারণার বিপরীত, তাই কৌতূহল জাগে।" },
+    fill("শুরুর শেষ বাক্যে মূল কথা: This is ___ honesty is worth its price. (কেন)", "why", "পাঠক জানেন বাকি লেখা কী নিয়ে।"),
+    fill("উল্টো কথা দিয়ে শুরু: Honest people are ___ always liked.", "not", "চেনা ধারণার বিপরীত, তাই কৌতূহল জাগে।"),
     { q: "উদ্ধৃতির মালিক কে নিশ্চিত নও। কী করবে?", options: ["বিখ্যাত একটি নাম বসাব", "নিজের বাক্য দিয়ে শুরু করব", "“a great man” লিখব", "নাম কাটাকাটি করব"], a: 1, why: "ভুল নাম দিলে তথ্য ভুল হয়।" },
-    { q: "“Village fair” নিয়ে কোনটি ছবি দিয়ে শুরু?", options: ["Fairs are of many kinds.", "Do you like fairs?", "A clay horse with one ear stands on my desk.", "A fair is necessary."], a: 2, why: "একটি জিনিস চোখের সামনে আসে।" },
+    fill("ছবি দিয়ে শুরু: A clay horse with one ear ___ (stand) on my desk.", "stands", "A clay horse একবচন, এখনকার কথা।"),
     { q: "শুরুটি কত বড় হওয়া ভালো?", options: ["আধা পাতা", "দুই থেকে চার বাক্য", "এক শব্দ", "পুরো রচনার অর্ধেক"], a: 1, why: "বেশি বড় হলে আসল কথার জায়গা কমে।" },
     { kind: "match", q: "শুরু আর ধরন মেলাও।", pairs: [["Who owns the river?", "প্রশ্ন"], ["The bus left without us.", "ঘটনা"], ["A blue door stands in an empty field.", "ছবি"], ["Failure is a good teacher.", "উল্টো কথা"]], why: "চারটিই পাঠককে পরের বাক্যে টানে।" },
     { kind: "order", q: "শুরুর অনুচ্ছেদটি সাজাও।", items: ["My grandfather never went to school.", "Yet he could read the sky better than any radio.", "From him I learnt that education is wider than a classroom."], why: "ছবি, উল্টো কথা, মূল কথা।" },
-    { kind: "tf", q: "“In this composition I will discuss” দিয়ে শুরু করলে পাঠক আগ্রহ পান।", a: false, why: "এতে নতুন কিছু জানা যায় না।" },
-    { kind: "tf", q: "নিজের ছোট একটি ঘটনা যেকোনো বড় বিষয়ের দরজা হতে পারে।", a: true, why: "ফেরি থেকে সময়ের মূল্য।" },
+    turn("In this composition I will discuss honesty.", "প্রশ্ন দিয়ে শুরু করো: What is …", "What is honesty[/?]", "প্রশ্ন পাঠককে ভাবায়।"),
+    fill("Rain ___ (wake) me at four that morning.", "woke", "wake, woke, woken।"),
     { kind: "multi", q: "কোন দুটি মুখস্থ ধরনের শুরু?", options: ["Man is a social being.", "The goat would not leave our field.", "It is needless to say that health is wealth.", "Rain woke me at four."], a: [0, 2], why: "এ দুটি অসংখ্য খাতায় থাকে।" },
     fill("I shall always ___ the night the river came into our yard. (মনে রাখা)", "remember", "remember = মনে রাখা।"),
     fill("How ___ would you pay for one more hour?", "much", "টাকার পরিমাণ জানতে how much।"),
@@ -107,13 +107,13 @@ export const theBody: Lesson = {
   mistakes: ["80% people of our country … (কোথা থেকে জানো?) → Most people in our country …", "Despite of the problems → Despite the problems", "Although there are problems, but … → Although there are problems, …"],
   checks: [
     { q: "মাঝের অনুচ্ছেদের প্রথম বাক্যটি কী?", options: ["শিরোনাম", "উদাহরণ", "সেই অনুচ্ছেদের topic sentence", "উপসংহার"], a: 2, why: "এক অনুচ্ছেদ, এক কথা, শুরুতেই।" },
-    { q: "“Despite” এর পরে কোনটি ঠিক?", options: ["Despite of the rain", "Despite the rain", "Despite it was raining", "Despite to rain"], a: 1, why: "despite + noun, of ছাড়া।" },
-    { q: "নিশ্চিত সংখ্যা জানা নেই। কোনটি লিখবে?", options: ["Exactly 73 percent", "One billion", "Many families in our village", "99.9%"], a: 2, why: "সৎ আর যথেষ্ট নির্দিষ্ট।" },
-    { q: "“What, then, should we do?” বাক্যটি কোথায় বসে?", options: ["সমাধানের অনুচ্ছেদের শুরুতে", "শিরোনামে", "শেষ বাক্যের পরে", "উদাহরণের মাঝে"], a: 0, why: "প্রশ্নটিই সমাধানে নিয়ে যায়।" },
-    { q: "“It is true that …” লিখলে এর পরে সাধারণত কী আসে?", options: ["শিরোনাম", "but দিয়ে নিজের উত্তর", "একটি কবিতা", "চিঠির শেষ"], a: 1, why: "অন্যের কথা মেনে তারপর নিজের কথা।" },
+    turn("Despite of the rain, we went out.", "ভুলটি ঠিক করে লেখো", "Despite the rain, we went out|In spite of the rain, we went out", "despite + noun, of ছাড়া।"),
+    fill("ঠিক সংখ্যা জানা নেই, তাই সৎভাবে: ___ families in our village have no toilet. (অনেক)", "Many|Several|A lot of|Lots of|A number of", "সৎ আর যথেষ্ট নির্দিষ্ট।"),
+    fill("সমাধানের দিকে মোড়: What, then, ___ we do?", "should|can|could|shall|must", "প্রশ্নটিই সমাধানে নিয়ে যায়।"),
+    fill("অন্যের কথা মেনে নিজের উত্তর: It is true that phones waste time, ___ they also save lives.", "but|yet", "মেনে নেওয়া, তারপর but।"),
     { kind: "order", q: "অনুচ্ছেদটি সাজাও।", items: ["A garden also teaches patience.", "This is because no seed obeys an order.", "My brother dug up his bean three times to see if it was growing.", "The fourth time he waited, and we had beans in June."], why: "কথা, কেন, যেমন, তাই।" },
     { kind: "match", q: "আগের শেষ বাক্য আর পরের শুরু মেলাও।", pairs: [["… and so the city is full of chances.", "These chances, however, are not shared equally."], ["… the soil is washed away.", "The river has to carry this soil."], ["… he learnt to read at sixty.", "His story shows that it is never too late."], ["… nobody obeys the signal.", "What, then, should we do?"]], why: "পরের বাক্য আগের শেষ শব্দটি ধরে।" },
-    { kind: "tf", q: "উল্টো মত আনলে লেখা দুর্বল হয়।", a: false, why: "উত্তর দিতে পারলে লেখা আরও জোরালো হয়।" },
+    fill("___ some people disagree, the facts are clear. (যদিও)", "Although|Though|Even though|While", "উল্টো মত এনে উত্তর দিলে লেখা জোরালো হয়।"),
     { kind: "tf", q: "সেতুর জন্য আগের অনুচ্ছেদের একটি শব্দ আবার আনা যায়।", a: true, why: "This access, these chances: চেনা শব্দেই সেতু।" },
     { kind: "multi", q: "কোন দুটি মোড় নেওয়ার শব্দ?", options: ["Nevertheless", "Moreover", "On the other hand", "Similarly"], a: [0, 2], why: "দুটিই উল্টো কথা আনে।" },
     fill("In ___ of the heat, the farmers went on working.", "spite", "in spite of = সত্ত্বেও।"),

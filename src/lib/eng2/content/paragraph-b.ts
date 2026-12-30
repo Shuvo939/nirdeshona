@@ -1,7 +1,7 @@
 import type { Chapter, Lesson } from "@/lib/ict/types";
 
 import { listingParagraph, oneIdea, storyParagraph, topicSentence } from "./paragraph-a";
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 15, lessons 5–7: compare and contrast, cause and effect, the whole paragraph. */
 const compareParagraph: Lesson = {
@@ -30,13 +30,13 @@ const compareParagraph: Lesson = {
   mistakes: ["The city is noisy than the village. → The city is noisier than the village.", "Although it is small, but it is clean. → Although it is small, it is clean.", "In the other hand → On the other hand"],
   checks: [
     { q: "comparison অনুচ্ছেদ কীভাবে সাজানো ভালো?", options: ["যেমন মনে আসে", "দিক ধরে, দুটিকে পাশাপাশি", "শুধু প্রথমটির কথা", "সময়ের ক্রমে"], a: 1, why: "একই দিকে দুটিকে রাখলে তুলনা স্পষ্ট হয়।" },
-    { q: "Similarly কী বোঝায়?", options: ["একইভাবে", "অন্যদিকে", "ফলে", "প্রথমত"], a: 0, why: "similar = একই রকম।" },
-    { q: "কোন বাক্যটি নির্ভুল?", options: ["Tea is cheap than coffee.", "Tea is more cheaper than coffee.", "Tea is cheaper then coffee.", "Tea is cheaper than coffee."], a: 3, why: "cheaper + than, more ছাড়া।" },
-    { q: "“Both the farmer ___ the fisherman depend on rain.”", options: ["or", "but", "and", "with"], a: 2, why: "both … and …।" },
-    { q: "নতুন বাক্যের শুরুতে উল্টো কথা আনতে কোনটি?", options: ["Whereas,", "However,", "Because,", "Similarly,"], a: 1, why: "However + কমা, নতুন বাক্যে।" },
+    fill("A teacher shows the way. ___, a good book guides the reader. (একইভাবে)", "Similarly|Likewise|In the same way", "similar = একই রকম।"),
+    turn("Tea is more cheaper than coffee.", "ভুলটি ঠিক করে লেখো", "Tea is [/much ]cheaper than coffee", "cheaper নিজেই তুলনা, more লাগে না।"),
+    fill("Both the farmer ___ the fisherman depend on rain.", "and", "both … and …।"),
+    fill("The city has more doctors. ___, the village has cleaner air. (উল্টো কথা)", "However|On the other hand|But|Nevertheless|In contrast|By contrast|Yet", "নতুন বাক্যের শুরুতে However, তারপর কমা।"),
     { kind: "match", q: "দুই পাশ মেলাও।", pairs: [["A river moves,", "while a pond stands still."], ["Gold is rare,", "while iron is common."], ["Youth is quick,", "while age is careful."], ["A letter takes days,", "while an e-mail takes seconds."]], why: "প্রতিটিতে একই দিকের উল্টো পাশ।" },
     { kind: "order", q: "comparison অনুচ্ছেদটি সাজাও।", items: ["A shop and an online store sell the same shirt in different ways.", "In the shop we can touch the cloth, whereas on the screen we can only trust the picture.", "However, the online store is open at midnight.", "A careful buyer uses both."], why: "মূল কথা, এক দিক, উল্টো দিক, সিদ্ধান্ত।" },
-    { kind: "tf", q: "whereas দিয়ে এক বাক্যে দুটি উল্টো কথা জোড়া যায়।", a: true, why: "এর কাজই তা।" },
+    fill("A tiger lives alone, ___ a lion lives in a group. (এক বাক্যে দুটি উল্টো কথা)", "whereas|while|but", "whereas-এর কাজই তা।"),
     { kind: "tf", q: "তুলনার অনুচ্ছেদে একটির দোষ আর অন্যটির গুণ বললেই হয়।", a: false, why: "দুটিরই দুই দিক দেখাতে হয়।" },
     { kind: "multi", q: "কোন দুটি মিল বোঝায়?", options: ["Both", "Unlike", "Similarly", "In contrast"], a: [0, 2], why: "Unlike আর In contrast অমিল।" },
     fill("A bicycle is not as fast ___ a motorbike.", "as", "not as … as।"),
@@ -69,15 +69,15 @@ const causeParagraph: Lesson = {
   ],
   mistakes: ["Because of it was raining → Because it was raining", "Smoke effects our lungs. → Smoke affects our lungs.", "It leads to die → It leads to death"],
   checks: [
-    { q: "“Due to” এর পরে কোনটি ঠিক?", options: ["due to he was ill", "due to illness", "due to being was ill", "due to ill"], a: 1, why: "due to + noun।" },
+    turn("The match was cancelled due to it rained.", "due to রেখে ঠিক করে লেখো", "The match was cancelled due to [/the /heavy ]rain", "due to + noun।"),
     { q: "কোনটি ফল?", options: ["The driver was sleepy.", "The road was wet.", "Five passengers were hurt.", "The brakes were old."], a: 2, why: "বাকি তিনটি কারণ।" },
-    { q: "“Noise ___ our hearing.” কোনটি বসবে?", options: ["affects", "effects", "effect", "affection"], a: 0, why: "verb লাগবে: affects।" },
-    { q: "that is why কোথায় বসে?", options: ["কারণের আগে", "উদাহরণের আগে", "তুলনার মাঝে", "ফলের আগে"], a: 3, why: "It was dark. That is why we lost the way." },
+    fill("Noise ___ our hearing. (affect না effect, ঠিক রূপে)", "affects", "verb লাগবে: affects।"),
+    fill("It was dark. ___ is why we lost the way.", "That|This", "that is why ফল আনে।"),
     { q: "“Water pollution” অনুচ্ছেদের কোন সমাধান কারণটিকে ধরে?", options: ["We should be good.", "Everyone should think.", "Factories must clean their waste before it reaches the river.", "Water is life."], a: 2, why: "বর্জ্যই কারণ, সমাধান সেখানেই।" },
     { kind: "order", q: "শিকলটি সাজাও।", items: ["The canal was filled up for shops.", "Rain water had nowhere to go.", "The streets stayed under water for days.", "Mosquitoes bred in the standing water."], why: "প্রতিটি আগেরটির ফল।" },
     { kind: "match", q: "কারণ আর ফল মেলাও।", pairs: [["He skipped breakfast.", "He felt weak by ten."], ["The well dried up.", "Women walked two miles for water."], ["The bulb was broken.", "The room was dark."], ["She saved every week.", "She bought a sewing machine."]], why: "প্রতিটি ফল সরাসরি তার কারণ থেকে।" },
-    { kind: "tf", q: "because of-এর পরে পুরো বাক্য বসে।", a: false, why: "noun বা verb-ing বসে।" },
-    { kind: "tf", q: "একটি ফল আবার আরেকটি ঘটনার কারণ হতে পারে।", a: true, why: "এভাবেই শিকল তৈরি হয়।" },
+    turn("We stayed home because of it was raining.", "ভুলটি ঠিক করে লেখো", "We stayed home because it was raining|We stayed home because of [/the ]rain|We stayed home because of the raining", "because-এর পরে বাক্য, because of-এর পরে noun।"),
+    fill("The river is dirty; ___, the fish are dying. (ফলে)", "consequently|as a result|therefore|so|thus|hence", "একটি ঘটনার ফল আরেকটি ঘটনা।"),
     { kind: "multi", q: "কোন দুটি শব্দ ফল আনে?", options: ["Consequently", "Since", "As a result", "Due to"], a: [0, 2], why: "Since আর due to কারণ আনে।" },
     fill("Smoking has a harmful ___ on the lungs. (affect না effect?)", "effect", "a harmful-এর পরে noun: effect।"),
     fill("The crops failed ___ of the long drought.", "because", "because of + noun।"),
@@ -110,14 +110,14 @@ const wholeParagraph: Lesson = {
   task: { title: "চার ধরনের একটি করে", md: "লেখার স্টুডিওতে Paragraph-এর প্রতিটি ধরন থেকে একটি বিষয় নাও। চার দিনে চারটি।" },
   checks: [
     { q: "“Write a paragraph on the merits of early rising.” কোন ধরন?", options: ["listing", "story", "compare", "cause and effect"], a: 0, why: "merits = গুণ বা সুবিধার তালিকা।" },
-    { q: "একই মাপের তিনটি বাক্যের পরে কী করবে?", options: ["আরও তিনটি একই মাপের", "একটি ছোট বা একটি জোড়া বাক্য", "নতুন অনুচ্ছেদ", "শিরোনাম"], a: 1, why: "মাপ বদলালে ছন্দ আসে।" },
-    { q: "চারটির মধ্যে কোনটি নির্ভুল?", options: ["Everybody love music.", "Everybody are happy.", "Everybody were there", "Everybody loves music."], a: 3, why: "everybody একবচন।" },
-    { q: "“Nowadays” কীভাবে লেখা হয়?", options: ["Now a days", "Now-a-day", "Nowadays", "Nowaday"], a: 2, why: "এক শব্দে।" },
+    fill("লম্বা বাক্যের পরে ছোট বাক্য জোর আনে: We waited for three hours. Nobody ___ (come).", "came", "ঘটনা past, তাই came।"),
+    turn("Everybody love music.", "ভুলটি ঠিক করে লেখো", "Everybody loves music", "everybody একবচন।"),
+    turn("Now a days people read less.", "বানান ঠিক করে লেখো", "Nowadays people read less", "Nowadays এক শব্দ।"),
     { q: "২০ মিনিটের প্রথম তিন মিনিটে কী করবে?", options: ["শেষ বাক্য লিখব", "ধরন আর তিন কথা ঠিক করব", "শব্দ গুনব", "পরের প্রশ্ন পড়ব"], a: 1, why: "পরিকল্পনা থাকলে মাঝপথে থামতে হয় না।" },
     { kind: "match", q: "প্রশ্নের শব্দ আর ধরন মেলাও।", pairs: [["uses of", "listing"], ["a journey by", "story"], ["differences between", "compare"], ["why … happens", "cause and effect"]], why: "প্রশ্নই ধরন বলে দেয়।" },
     { kind: "order", q: "কাজের ক্রম সাজাও।", items: ["প্রশ্ন পড়ে ধরন ঠিক করা", "তিনটি কথা টুকে রাখা", "topic sentence লেখা", "কথা আর প্রমাণ লেখা", "চার প্রশ্নে যাচাই"], why: "ভাবা, লেখা, দেখা।" },
-    { kind: "tf", q: "paragraph-এ শিরোনাম দিলে তার নিচে তিনটি আলাদা অনুচ্ছেদ লেখা যায়।", a: false, why: "অনুচ্ছেদ একটিই থাকবে।" },
-    { kind: "tf", q: "ছোট বাক্য কথায় জোর দিতে পারে।", a: true, why: "লম্বা বাক্যের পরে ছোটটি চোখে পড়ে।" },
+    fill("প্রশ্ন: the merits of early rising. শুরু করো: Early rising ___ (have) many merits.", "has", "early rising একবচন।"),
+    fill("The boy, as well as his sisters, ___ (help) in the field every day.", "helps", "as well as-এর আগের subject ধরে verb: The boy helps।"),
     { kind: "multi", q: "শেষ দেখায় কোন দুটি খুঁজবে?", options: ["একই শব্দে পরপর শুরু", "কাগজের রং", "verb-এ s বাদ গেছে কি না", "কলমের দাগ"], a: [0, 2], why: "দুটিই নম্বরে প্রভাব ফেলে।" },
     fill("Neither the boys nor the girl ___ absent. (be শব্দটির past)", "was", "কাছের subject the girl একবচন।"),
     fill("Our village has ___ many ponds that children learn to swim early.", "so", "so many … that = এত … যে।"),

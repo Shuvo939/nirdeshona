@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/ict/types";
 
-import { fill } from "./say";
+import { fill, turn } from "./say";
 
 /* Module 13, lessons 4–6: polite words, the e-mail, the last check. Names, shops and addresses are made up. */
 export const politeWords: Lesson = {
@@ -29,14 +29,14 @@ export const politeWords: Lesson = {
   ],
   mistakes: ["I would be greatful → I would be grateful", "I want to request you → I would like to request you", "Kindly please allow us → Kindly allow us"],
   checks: [
-    { q: "I can’t attend-এর formal রূপ কোনটি?", options: ["I cant attend", "I ain’t attending", "I no attend", "I cannot attend"], a: 3, why: "পুরো রূপ cannot, এক শব্দে।" },
-    { q: "“You must help us.” ভদ্রভাবে কোনটি?", options: ["We would be grateful for your help.", "Help us or else.", "You have to help us.", "Why don’t you help?"], a: 0, why: "দাবি নয়, কৃতজ্ঞতার সুর।" },
+    turn("I can’t attend the class.", "formal চিঠির মতো পুরো রূপে লেখো", "I cannot attend the class|I am unable to attend the class|I will not be able to attend the class", "formal লেখায় cannot, এক শব্দে।"),
+    fill("“You must help us.” ভদ্রভাবে: We would be ___ for your help.", "grateful|thankful", "দাবি নয়, কৃতজ্ঞতার সুর। বানানে great নেই।"),
     { q: "কোন শব্দটি চিঠিতে মানায় না?", options: ["therefore", "guys", "request", "inform"], a: 1, why: "guys মুখের ভাষা।" },
-    { q: "“I would like ___ inform you” ফাঁকে কী বসবে?", options: ["for", "that", "to", "of"], a: 2, why: "would like to + মূল verb।" },
-    { q: "“as soon as possible” কথাটি আরও ভদ্রভাবে কীভাবে বলা যায়?", options: ["at your earliest convenience", "right now", "without any excuse", "hurry up"], a: 0, why: "সময়টি পাঠকের সুবিধায় ছাড়া হয়।" },
+    fill("I would like ___ inform you that our fan is out of order.", "to", "would like to + মূল verb।"),
+    fill("“as soon as possible” আরও ভদ্রভাবে: at your earliest ___", "convenience", "সময়টি পাঠকের সুবিধায় ছাড়া হয়।"),
     { kind: "match", q: "মুখের আর চিঠির ভাষা মেলাও।", pairs: [["I want", "I would like"], ["Tell me", "Please let me know"], ["Sorry", "I apologise"], ["Thanks", "Thank you"]], why: "অর্থ এক, সুর আলাদা।" },
     { kind: "order", q: "কম ভদ্র থেকে বেশি ভদ্র সাজাও।", items: ["Open the lab.", "Please open the lab.", "Could you please open the lab?", "I would be grateful if you would open the lab."], why: "অনুরোধ যত নরম, তত ভদ্র।" },
-    { kind: "tf", q: "formal চিঠিতে কঠিন শব্দ যত বেশি, নম্বর তত বেশি।", a: false, why: "পরিষ্কার আর ঠিক শব্দই ভালো।" },
+    turn("Reply me quickly.", "Please দিয়ে শুরু করে শুদ্ধ করে লেখো", "Please reply to me quickly|Please reply quickly|Please reply to my letter quickly|Please reply to me as soon as possible|Please reply to us quickly", "reply-এর পরে to। Please দিলে আদেশ অনুরোধ হয়।"),
     { kind: "tf", q: "grateful বানানে great নেই।", a: true, why: "grate + ful।" },
     { kind: "multi", q: "কোন বাক্য দুটি চিঠিতে চলবে?", options: ["I look forward to your reply.", "Reply me fast.", "I apologise for the delay.", "Ok, bye."], a: [0, 2], why: "ভদ্র ও পুরো বাক্য।" },
     fill("We look forward to ___ from you. (hear শব্দটির রূপ)", "hearing", "look forward to-এর পরে verb-ing।"),
@@ -69,15 +69,15 @@ export const formalEmail: Lesson = {
   ],
   mistakes: ["I have attach my photo. → I have attached my photo.", "Best regard, → Best regards,", "Pls inform me ur price. → Please let me know the price."],
   checks: [
-    { q: "ইমেইলের কোন অংশ ইনবক্সে সবার আগে চোখে পড়ে?", options: ["শেষ বাক্য", "ফোন নম্বর", "Subject", "ঠিকানা"], a: 2, why: "না খুলেও Subject দেখা যায়।" },
-    { q: "একটি formal ইমেইলের শেষে কোনটি মানায়?", options: ["Love you,", "Best regards,", "See ya,", "Bye bye,"], a: 1, why: "ভদ্র ও কাজের বিদায়।" },
-    { q: "ফাইল জুড়ে দিলে কী লিখবে?", options: ["I have attached my result sheet.", "I am attach my result sheet.", "My result sheet attaching.", "Take my result sheet."], a: 0, why: "have + attached।" },
+    fill("ইমেইলে To-র পরে যে লাইনটি ইনবক্সে সবার আগে চোখে পড়ে: ___", "Subject|the subject|subject line", "না খুলেও Subject দেখা যায়।"),
+    fill("formal ইমেইলের বিদায়: Best ___,", "regards|wishes", "Best regards, ভদ্র ও কাজের বিদায়।"),
+    turn("I am attach my result sheet.", "ভুলটি ঠিক করে লেখো", "I [am attaching/have attached/attach/attached] my result sheet", "am + attaching, বা have + attached।"),
     { q: "অনলাইনে কেনা ঘড়ি ভাঙা এসেছে। কোন Subject সবচেয়ে কাজের?", options: ["Problem", "Very urgent!!!", "Your watch", "Broken watch received, order 318"], a: 3, why: "কী হয়েছে আর কোন অর্ডার, দুটিই আছে।" },
     { q: "প্রশ্ন: “Write an e-mail to the manager.” প্রথম লাইনে কী লিখবে?", options: ["The Manager, 12 Lake Road", "To: আর তাঁর ইমেইল ঠিকানা", "Yours faithfully,", "তারিখ আর জায়গা"], a: 1, why: "ইমেইল To দিয়ে শুরু।" },
     { kind: "order", q: "ইমেইলের অংশ সাজাও।", items: ["To", "Subject", "Dear Sir or Madam,", "কী হয়েছে, কী চাও", "Best regards,", "নাম ও ফোন"], why: "উপর থেকে নিচে এই ক্রম।" },
     { kind: "match", q: "ইংরেজি আর অর্থ মেলাও।", pairs: [["attach", "জুড়ে দেওয়া"], ["regarding", "বিষয়ে"], ["confirm", "নিশ্চিত করা"], ["refund", "টাকা ফেরত"]], why: "ইমেইলে এগুলো বারবার লাগে।" },
-    { kind: "tf", q: "ইমেইলে u আর pls লেখা formal।", a: false, why: "পুরো শব্দ you, please লিখতে হয়।" },
-    { kind: "tf", q: "ইমেইল সাধারণত চিঠির চেয়ে ছোট হয়।", a: true, why: "পর্দায় ছোট লেখা পড়া সহজ।" },
+    turn("pls tell me when u will send it", "পুরো বানানে, formal করে লেখো", "Please tell me when you will send it", "pls আর u মুখের লেখা। ইমেইলে পুরো শব্দ।"),
+    fill("ভাঙা ঘড়ি পেয়েছ। Subject: Broken watch ___ (receive), order 318", "received", "কী হয়েছে, আর কোন অর্ডার: দুটিই আছে।"),
     { kind: "multi", q: "কোন দুটি শুধু চিঠিতে লাগে?", options: ["প্রাপকের ডাক ঠিকানা", "Subject", "উপরে লেখা তারিখ", "নিজের নাম"], a: [0, 2], why: "ইমেইলে এ দুটি আলাদা করে লিখতে হয় না।" },
     fill("I am writing ___ regard to your advertisement.", "with|in", "with regard to বা in regard to = বিষয়ে।"),
     fill("Please let me ___ if you need anything else.", "know", "let me know = আমাকে জানাবেন।"),
@@ -111,15 +111,15 @@ export const lastCheck: Lesson = {
   mistakes: ["We have been suffering since three months. → We have been suffering for three months.", "Please give me some advices. → Please give me some advice.", "I requested for a seat. → I requested a seat."],
   task: { title: "একটি চিঠি ১৫ মিনিটে", md: "লেখার স্টুডিও খোলো, প্রথম বিষয়টি নাও। ঘড়ি দেখে লেখো, জমা দেওয়ার আগে চার ধাপে দেখো।" },
   checks: [
-    { q: "কোনটি ঠিক?", options: ["The villagers needs a bridge.", "The villagers is needing a bridge.", "The villagers need a bridge.", "The villagers needing a bridge."], a: 2, why: "villagers বহুবচন, need।" },
+    turn("The villagers needs a bridge.", "ভুলটি ঠিক করে লেখো", "The villagers need a bridge", "villagers বহুবচন, তাই need।"),
     { q: "১৫ মিনিটের শেষ দুই মিনিটে কী করবে?", options: ["চার ধাপে দেখব", "নতুন একটি অনুচ্ছেদ লিখব", "Subject প্রথমবার লিখব", "পরের প্রশ্ন পড়ব"], a: 0, why: "লেখা শেষ, এবার ভুল ধরা।" },
-    { q: "“We have no electricity ___ three days.” কোনটি বসবে?", options: ["since", "from", "at", "for"], a: 3, why: "তিন দিন সময়ের দৈর্ঘ্য, তাই for।" },
-    { q: "কোন শব্দটির শেষে কখনো s বসে না?", options: ["request", "advice", "letter", "reason"], a: 1, why: "advice গোনা যায় না: some advice।" },
-    { q: "“We discussed ___ the problem.” ফাঁকে কী বসবে?", options: ["about", "on", "কিছুই না", "for"], a: 2, why: "discuss-এর পরে সরাসরি বিষয়টি।" },
+    fill("We have had no electricity ___ three days.", "for", "তিন দিন সময়ের দৈর্ঘ্য, তাই for।"),
+    turn("He gave me many advices.", "ভুলটি ঠিক করে লেখো", "He gave me [much/some/a lot of/lots of/many pieces of/plenty of] advice", "advice গোনা যায় না, শেষে s বসে না।"),
+    turn("We discussed about the problem.", "ভুলটি ঠিক করে লেখো", "We discussed the problem|We talked about the problem", "discuss-এর পরে সরাসরি বিষয়টি।"),
     { kind: "order", q: "দেখার চার ধাপ সাজাও।", items: ["কাঠামোর আট অংশ", "প্রশ্নের সব কথা", "verb আর সংখ্যা", "বড় হাতের অক্ষর ও চিহ্ন"], why: "বড় ভুল আগে, ছোট ভুল পরে।" },
     { kind: "match", q: "ভুল আর ঠিক মেলাও।", pairs: [["informations", "information"], ["discuss about", "discuss"], ["Your’s", "Yours"], ["greatful", "grateful"]], why: "চারটিই চিঠিতে খুব দেখা যায়।" },
     { kind: "tf", q: "সময় কম থাকলে Yours faithfully বাদ দেওয়া যায়।", a: false, why: "তিন শব্দের এই অংশেই কাঠামোর নম্বর।" },
-    { kind: "tf", q: "since-এর পরে সময়ের শুরুটি বসে, যেমন since Monday।", a: true, why: "শুরু জানা থাকলে since।" },
+    fill("The tube well has been broken ___ Monday.", "since", "শুরুর সময় জানা, তাই since।"),
     { kind: "multi", q: "কোন বাক্য দুটি নির্ভুল?", options: ["We need some information about the camp.", "Each student have a card.", "The office opens at nine.", "There is many shops."], a: [0, 2], why: "Each student has, There are many shops।" },
     fill("The students have ___ facing this problem for a month.", "been", "have been + verb-ing: আগে শুরু, এখনো চলছে।"),
     fill("Each of the rooms ___ a broken window. (have শব্দটির রূপ)", "has", "Each একবচন, তাই has।"),
