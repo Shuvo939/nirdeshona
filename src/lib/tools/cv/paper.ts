@@ -27,6 +27,8 @@ export function marginOf(l: Look, t: Template): Margin {
   const k = Math.min(1, sheetOf(l).w / 210);
   const of = (n: number) => Math.round(n * k * 10) / 10;
   if (t.head === "none") return { top: of(22), right: of(24), bottom: of(20), left: of(24) };
+  // Drawings that reach further in from the corners.
+  if (t.border && ["flower", "star", "kalka", "wave"].includes(t.border)) return { top: of(19), right: of(20), bottom: of(21), left: of(20) };
   if (t.border) return { top: of(17), right: of(19), bottom: of(17), left: of(19) };
   return { top: of(13), right: of(15), bottom: of(13), left: of(15) };
 }

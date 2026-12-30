@@ -1,5 +1,6 @@
 import { parseCv, type Cv } from "./old";
 import { MARGIN, OWN_H, OWN_W, PAPER_IDS, SIDES, type Margin, type PaperId } from "./paper";
+import { MARKS, SIDES_OF, type Mark, type SideOf } from "./templates";
 
 /*
  * What the CV Studio keeps: one document (a CV, a marriage biodata or a cover letter) is a person, a list
@@ -22,7 +23,7 @@ export type SectionType =
 export type Section = { id: string; type: SectionType; kind: SectionKind; /** The person's own heading; empty: the usual one. */ title: string; hidden: boolean; text: string; items: Item[]; facts: Fact[] };
 
 export type Letter = { date: string; to: string; subject: string; hello: string; body: string; bye: string };
-export type Look = { template: string; /** "": the template's own. */ color: string; font: FontId; /** Percent of the usual size. */ size: number; /** Percent of the usual space. */ gap: number } & Sheet;
+export type Look = { template: string; /** "": the template's own. */ color: string; /** "": the template's own. */ font: FontId | ""; /** Headings drawn another way than the template does. */ mark: Mark | ""; /** One column, or a narrow one at the left or right. */ side: SideOf | ""; /** Percent of the usual size. */ size: number; /** Percent of the usual space. */ gap: number } & Sheet;
 /** The sheet and what stands round the words. */
 export type Sheet = { paper: PaperId; /** Width and height in mm, for a size of one's own. */ own: [number, number]; /** null: what suits the template. */ margin: Margin | null; photo: PhotoShape; /** Percent of the usual size. */ photoSize: number; foot: Foot };
 export const PHOTO_SHAPES = ["auto", "square", "soft", "circle", "none"] as const;
@@ -92,7 +93,7 @@ export function newDoc(kind: DocKind, lang: Lang, person?: Person): Doc {
   return {
     id: uid(), kind, title: "", lang, at: 0, person: person ?? emptyPerson(), letter: emptyLetter(),
     sections: kind === "letter" ? [] : START[kind].map((t) => newSection(t, lang, kind)),
-    look: { template: kind === "biodata" ? "border" : kind === "letter" ? "letter" : "classic", color: "", font: "hind", size: 100, gap: 100, ...newSheet() },
+    look: { template: kind === "biodata" ? "border" : kind === "letter" ? "letter" : "classic", color: "", font: "", mark: "", side: "", size: 100, gap: 100, ...newSheet() },
   };
 }
 
@@ -136,7 +137,7 @@ export function parseDoc(raw: unknown): Doc | null {
       };
     }),
     letter: { date: str(l.date, 60), to: str(l.to, 600), subject: str(l.subject), hello: str(l.hello, 120), body: str(l.body, MAX.text), bye: str(l.bye, 120) },
-    look: { template: str(look.template, 30), color: /^#[0-9a-f]{6}$/i.test(str(look.color, 9)) ? str(look.color, 9) : "", font: (FONT_IDS as readonly unknown[]).includes(look.font) ? (look.font as FontId) : "hind", size: num(look.size, SIZE), gap: num(look.gap, GAP), ...sheet(look) },
+    look: { template: str(look.template, 30), color: /^#[0-9a-f]{6}$/i.test(str(look.color, 9)) ? str(look.color, 9) : "", font: oneOf(["", ...FONT_IDS], look.font, ""), mark: oneOf(["", ...MARKS], look.mark, ""), side: oneOf(["", ...SIDES_OF], look.side, ""), size: num(look.size, SIZE), gap: num(look.gap, GAP), ...sheet(look) },
   };
 }
 

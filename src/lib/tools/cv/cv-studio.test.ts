@@ -27,7 +27,7 @@ describe("documents", () => {
     const d = parseDoc({ kind: "cv", person: { photo: "javascript:alert(1)", name: 5 }, sections: [{ type: "constructor" }, { type: "skills", kind: "facts", text: "a" }, { type: "custom", kind: "sign" }], look: { color: "red", size: 900, gap: "x", font: "comic" } })!;
     expect(d.person).toMatchObject({ photo: "", name: "" });
     expect(d.sections.map((s) => s.kind)).toEqual(["tags", "text"]);
-    expect(d.look).toMatchObject({ color: "", size: 135, gap: 100, font: "hind" });
+    expect(d.look).toMatchObject({ color: "", size: 135, gap: 100, font: "" });
   });
   it("start blank, whatever is filled in for everyone", () => {
     for (const kind of KINDS) expect(isBlank(newDoc(kind, "bn"))).toBe(true);
@@ -106,8 +106,14 @@ describe("kept in the account", () => {
 });
 
 describe("templates", () => {
-  it("are at least twelve for a CV, each with a name of its own and a colour dark enough for white words", () => {
-    expect(templatesFor("cv").length).toBeGreaterThanOrEqual(12);
+  it("are forty and more for a CV, ten for a biodata, eight for a letter, each with a name of its own and a colour dark enough for white words", () => {
+    expect(templatesFor("cv").length).toBeGreaterThanOrEqual(40);
+    expect(templatesFor("biodata").length).toBeGreaterThanOrEqual(10);
+    expect(templatesFor("letter").length).toBeGreaterThanOrEqual(8);
+    // Really different: no two are built alike, whatever their colours.
+    const built = TEMPLATES.map((t) => JSON.stringify([t.for, t.side, t.fill, t.head, t.mark, t.hang, t.list, t.table, t.lined, t.border, t.tags]));
+    expect(new Set(built).size).toBe(built.length);
+    for (const t of TEMPLATES) if (t.head === "side") expect(t.side, t.id).not.toBe("none");
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     for (const t of TEMPLATES) {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(t.color.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
