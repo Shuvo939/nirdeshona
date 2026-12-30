@@ -18,6 +18,7 @@ import { MOST_WRITINGS, nameOf, newWriting, readWritings, TEXT_KEY, type Writing
 import { cn } from "@/lib/utils";
 
 import { footBtn, StudioFoot } from "../base/foot";
+import { DeskSide } from "../base/desk";
 import { field, fill, iconBtn, softBtn } from "../base/parts";
 import { Counts } from "./counts";
 import { card, Paper, Pick, SaveText, useTextFile } from "./parts";
@@ -220,7 +221,7 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
 
   return (
     <div data-text-studio data-ready={!!id || undefined} onKeyDown={keys}>
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div>
         <section className={cn(card, "min-w-0", file.over && "ring-2 ring-foreground/40")} {...file.drop}>
           <div className="flex items-center gap-1 border-b border-border p-2">
             <input value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} placeholder={name || E.untitled} aria-label={E.title} className="h-10 min-w-0 flex-1 truncate rounded-xl bg-transparent px-2.5 text-base font-semibold outline-none placeholder:text-muted-foreground focus:bg-muted" />
@@ -292,10 +293,10 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
           )}
           <p className="border-t border-border px-4 py-2.5 text-xs text-muted-foreground sm:px-6">{E.saved}</p>
         </section>
-        <aside className="hidden min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-3xl">
+        <DeskSide at="right" label={L.words} className="max-lg:hidden" body="flex flex-col gap-4">
           <button type="button" data-save-text disabled={!text.trim()} onClick={() => setSheet("save")} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-40"><Download className="size-4" /> {L.save}</button>
           {counts}
-        </aside>
+        </DeskSide>
       </div>
 
       <StudioFoot label={L.words}>

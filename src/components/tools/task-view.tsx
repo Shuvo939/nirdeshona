@@ -1,4 +1,4 @@
-import { ShieldCheck } from "@/components/icons";
+import { LayoutGrid, ShieldCheck } from "@/components/icons";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -34,14 +34,34 @@ export function TaskView({ locale, task }: { locale: Locale; task: Task }) {
         <ToolActions id={task.id} title={title} labels={T.ui} offline={d.ui.offline} />
       </header>
       {own.length > 1 && <TaskChips label={T.studios[task.studio].name} items={own.map((t) => ({ id: t.id, name: T.tasks[t.id].name, href: href(locale, taskPath(t.id)), on: t.id === task.id }))} />}
-      <div data-task={task.id}>{renderTool(task.tool, locale, d.tools, task.start)}</div>
-      <div className="mt-6 lg:hidden">
+      <div data-task={task.id}>{renderTool(task.tool, locale, task.start)}</div>
+      {/* Computers: the studio's own tasks at the left, unless the tool has a panel of its own there */}
+      <nav data-desk="left" data-desk-spare aria-label={T.studios[task.studio].name} className="max-lg:hidden">
+        <p className="flex shrink-0 items-center gap-2.5 border-b border-border p-3 font-bold">
+          <span className={cn("grid size-9 place-items-center rounded-xl", tint)}><Icon className="size-5" /></span> {T.studios[task.studio].name}
+        </p>
+        <ul className="nd-scroll-thin flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-2">
+          {own.map((t) => {
+            const I = TASK_ICON[t.id];
+            return (
+              <li key={t.id}>
+                <Link href={href(locale, taskPath(t.id))} aria-current={t.id === task.id ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium leading-snug hover:bg-muted aria-[current]:bg-muted aria-[current]:font-semibold">
+                  <I className={cn("size-5 shrink-0", t.id !== task.id && "text-muted-foreground")} /> {T.tasks[t.id].name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <Link href={href(locale, "/tools")} className="flex shrink-0 items-center gap-3 border-t border-border px-5 py-3.5 text-sm font-semibold hover:bg-muted"><LayoutGrid className="size-5 text-muted-foreground" /> {T.home}</Link>
+      </nav>
+      {/* Phones: under the work. Computers: at the right, unless the tool has a panel of its own there */}
+      <aside data-desk="right" data-desk-spare aria-label={T.ui.more} className="mt-6 lg:mt-0 lg:overflow-y-auto lg:p-4 lg:*:shrink-0">
         <p className="text-sm leading-relaxed text-muted-foreground sm:hidden">{text}</p>
-        <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+        <p className="mt-2 flex items-start gap-2 text-sm lg:order-last lg:mt-4 lg:text-xs lg:leading-relaxed text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /> {T.ui.privacy}
         </p>
-        <h2 className="mb-2 mt-5 font-semibold">{T.ui.more}</h2>
-        <ul className="grid grid-cols-2 gap-2">
+        <h2 className="mb-2 mt-5 font-semibold lg:mt-0">{T.ui.more}</h2>
+        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-1">
           {more.map((id) => {
             const I = TASK_ICON[id];
             return (
@@ -53,7 +73,7 @@ export function TaskView({ locale, task }: { locale: Locale; task: Task }) {
             );
           })}
         </ul>
-      </div>
+      </aside>
     </>
   );
 }

@@ -22,7 +22,7 @@ continues from the first step that is not done.
 | 8b | Every AI tool inside Disha (new request, 28 Dec) | done |
 | 8a+ | Exams page: tab card, sorts of paper, load on scroll (new request, 28 Dec) | done |
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | done, live (#445) |
-| **8j** | Desktop and phone UI, chat, menu, courses, enrol first (`docs/DESKTOP_UI.md`) | all live but E (tools phases 5–10), in work |
+| **8j** | Desktop and phone UI, chat, menu, courses, enrol first (`docs/DESKTOP_UI.md`) | all live but E (tools): phases 1–9 live, 10 (last check) in work |
 | **8i** | HSC English 1st Paper (`docs/ENGLISH1.md`) | command kept; phase 0 after 8j part D |
 | **8h** | Smaller code, faster deploys, safe Pro content (`docs/SCALE_BUILD.md`), before anything new | PR 1a, 2, 3, 3b (one gate for every course) live; 1b put aside; 5a (english-2nd as files) live; next 5b (ICT) |
 | 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) live (#471); part 2 (registry) live (#472); part 3 (answers on the CDN, found in the browser) live (#473); 4b (store filled beforehand) live (#474): after the first 200 Shuvo decides; 5 live (#475, with #476) |

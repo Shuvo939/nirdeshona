@@ -14,6 +14,7 @@ import type { ResultToolText } from "@/lib/i18n/result-tools";
 import { cn } from "@/lib/utils";
 
 import { SaveRow } from "../base/make-bar";
+import { DeskSide } from "../base/desk";
 import { Field, iconBtn, Input, softBtn } from "../base/parts";
 
 export const card = "rounded-3xl bg-card shadow-soft";
@@ -87,7 +88,7 @@ export function ResultFrame({ L, work, onReset, result, data, choices, children,
           <div className="pdf-foot"><span>{now.note}</span><span>nirdeshona.com</span></div>
         </PdfDocument>
       )}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div>
         <div className="flex min-w-0 flex-col gap-4">
           <div className={cn(card, "flex flex-wrap items-center gap-2 p-2.5")}>
             {choices}
@@ -99,11 +100,11 @@ export function ResultFrame({ L, work, onReset, result, data, choices, children,
           </div>
           {children}
         </div>
-        <aside className="mt-4 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mt-0 lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-3xl">
+        <DeskSide at="right" label={L.save} className="max-lg:mt-4" body="flex flex-col gap-4">
           {aside}
           <button type="button" data-save-result disabled={!data} onClick={() => setSaving(true)} className={cn(softBtn, "shrink-0 bg-card max-lg:hidden")}><Download className="size-4" /> {L.save}</button>
           <p className="px-1 text-xs text-muted-foreground">{L.saved}</p>
-        </aside>
+        </DeskSide>
       </div>
       <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
       <nav data-studio-bar aria-label={L.save} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1fr_auto] border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] lg:hidden">

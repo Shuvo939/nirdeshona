@@ -17,7 +17,8 @@ import { today } from "@/lib/tools/letters/build";
 import { COVER_COLORS, COVER_KEY, coverBlank, DESIGN_NAME, DESIGNS, newCover, parseCover, type Cover, type CoverField } from "@/lib/tools/letters/cover";
 import { cn } from "@/lib/utils";
 
-import { MakeBar, MakeTabs, PaperLang, SaveRow, type MakeView } from "../base/make-bar";
+import { DeskSide, useDesk } from "../base/desk";
+import { MakeBar, PaperLang, SaveRow, type MakeView } from "../base/make-bar";
 import { Area, chip, Field, fill, iconBtn, Input, Slider, softBtn } from "../base/parts";
 import { Fit, FONT } from "../cv/sheet";
 import { CoverSheet } from "./cover-sheet";
@@ -32,6 +33,7 @@ export function CoverStudio({ locale, kinds, T, C }: { locale: Locale; /** The u
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<"" | "saved" | "failed">("");
   const [view, setView] = useState<MakeView>("write");
+  const wide = useDesk();
   const [saving, setSaving] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -132,52 +134,13 @@ export function CoverStudio({ locale, kinds, T, C }: { locale: Locale; /** The u
         </button>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_25rem]">
+      <div>
         <section aria-label={C.preview} className={cn("relative min-w-0", view === "write" && "max-lg:hidden", view === "design" && "max-lg:mx-auto max-lg:mb-4 max-lg:w-[72%]")}>
           <Fit className="overflow-hidden rounded-md shadow-[0_1px_6px_rgb(0_0_0/0.14)]"><CoverSheet cover={c} kind={kind} /></Fit>
           {blank && loaded && <p className="absolute inset-x-6 top-[12%] rounded-xl bg-white/90 p-3 text-center text-sm text-zinc-600">{L.empty}</p>}
         </section>
 
-        <div className={cn("min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft", view === "page" && "max-lg:hidden")}>
-          <MakeTabs view={view} setView={setView} tabs={T.tabs} />
-          <div className="max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-4">
-            {view === "design" ? (
-              <div className="flex flex-col gap-5">
-                <section aria-label={L.designs}>
-                  <h2 className={h2}>{L.designs}</h2>
-                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3">
-                    {DESIGNS.map((d) => (
-                      <li key={d}>
-                        <button type="button" aria-pressed={c.design === d} data-design-pick={d} onClick={() => set({ design: d })} className="group block w-full text-left">
-                          <span className={cn("block overflow-hidden rounded-lg border bg-white", c.design === d ? "border-foreground ring-2 ring-foreground" : "border-border group-hover:border-foreground/40")}>
-                            <span aria-hidden className="pointer-events-none block"><Fit><CoverSheet cover={{ ...small, design: d }} kind={kind} /></Fit></span>
-                          </span>
-                          <span className="mt-1 block text-xs font-semibold leading-snug">{DESIGN_NAME[d][locale]}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section aria-label={L.color}>
-                  <h2 className={h2}>{L.color}</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {COVER_COLORS.map((x, i) => (
-                      <button key={x} type="button" aria-pressed={c.color === x} aria-label={fill(L.colorOf, { n: i + 1 })} onClick={() => set({ color: x })} className={cn("grid size-10 place-items-center rounded-full border-2 transition", c.color === x ? "border-foreground" : "border-transparent hover:border-border")}>
-                        <span className="size-7 rounded-full border border-black/10" style={{ background: x }} />
-                      </button>
-                    ))}
-                  </div>
-                </section>
-                <section aria-label={T.font} className="grid grid-cols-2 gap-2">
-                  {FONT_IDS.map((f) => (
-                    <button key={f} type="button" aria-pressed={c.font === f} onClick={() => set({ font: f })} className="min-h-12 rounded-xl border border-border px-3 text-left text-base transition hover:bg-muted aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground" style={{ fontFamily: FONT[f] }}>
-                      {C.look.fonts[f]}
-                    </button>
-                  ))}
-                </section>
-                <Slider label={T.size} value={c.size} range={SIZE} rest={100} shown={`${new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(c.size)}%`} onChange={(size) => set({ size }, "size")} reset={T.usual} />
-              </div>
-            ) : (
+        <DeskSide at="left" label={T.tabs.write} className={cn(view !== "write" && "max-lg:hidden")} body="max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-4">
               <div className="flex flex-col gap-5">
                 <PaperLang label={T.langCover} lang={c.lang} onChange={setLang} />
                 <section aria-label={L.kind}>
@@ -237,9 +200,46 @@ export function CoverStudio({ locale, kinds, T, C }: { locale: Locale; /** The u
                   </div>
                 </section>
               </div>
-            )}
-          </div>
-        </div>
+        </DeskSide>
+        <DeskSide at="right" label={T.tabs.design} className={cn(view !== "design" && "max-lg:hidden")} body="max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-4">
+          {(wide || view === "design") && (
+              <div className="flex flex-col gap-5">
+                <section aria-label={L.designs}>
+                  <h2 className={h2}>{L.designs}</h2>
+                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3">
+                    {DESIGNS.map((d) => (
+                      <li key={d}>
+                        <button type="button" aria-pressed={c.design === d} data-design-pick={d} onClick={() => set({ design: d })} className="group block w-full text-left">
+                          <span className={cn("block overflow-hidden rounded-lg border bg-white", c.design === d ? "border-foreground ring-2 ring-foreground" : "border-border group-hover:border-foreground/40")}>
+                            <span aria-hidden className="pointer-events-none block"><Fit><CoverSheet cover={{ ...small, design: d }} kind={kind} /></Fit></span>
+                          </span>
+                          <span className="mt-1 block text-xs font-semibold leading-snug">{DESIGN_NAME[d][locale]}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section aria-label={L.color}>
+                  <h2 className={h2}>{L.color}</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {COVER_COLORS.map((x, i) => (
+                      <button key={x} type="button" aria-pressed={c.color === x} aria-label={fill(L.colorOf, { n: i + 1 })} onClick={() => set({ color: x })} className={cn("grid size-10 place-items-center rounded-full border-2 transition", c.color === x ? "border-foreground" : "border-transparent hover:border-border")}>
+                        <span className="size-7 rounded-full border border-black/10" style={{ background: x }} />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section aria-label={T.font} className="grid grid-cols-2 gap-2">
+                  {FONT_IDS.map((f) => (
+                    <button key={f} type="button" aria-pressed={c.font === f} onClick={() => set({ font: f })} className="min-h-12 rounded-xl border border-border px-3 text-left text-base transition hover:bg-muted aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground" style={{ fontFamily: FONT[f] }}>
+                      {C.look.fonts[f]}
+                    </button>
+                  ))}
+                </section>
+                <Slider label={T.size} value={c.size} range={SIZE} rest={100} shown={`${new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(c.size)}%`} onChange={(size) => set({ size }, "size")} reset={T.usual} />
+              </div>
+          )}
+        </DeskSide>
       </div>
 
       <MakeBar view={view} setView={setView} onSave={() => setSaving(true)} tabs={T.tabs} label={C.preview} />

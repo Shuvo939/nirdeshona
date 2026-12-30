@@ -20,6 +20,7 @@ import { clampView, coverView, headNow, wholeView } from "@/lib/tools/photo/view
 import { taskPath, type TaskId } from "@/lib/tools/studios";
 import { cn } from "@/lib/utils";
 
+import { DeskSide } from "../base/desk";
 import { fill, iconBtn, softBtn } from "../base/parts";
 import { BackPanel, InkPanel, LightPanel, SheetPanel, SizePanel } from "./panels";
 import { Stage, type Brush } from "./stage";
@@ -355,7 +356,7 @@ export function PhotoStudio({ job, locale, T }: { job: Job; locale: Locale; T: P
         </button>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4">
+      <div>
         {/* The photo */}
         <section ref={stageBox} className="z-20 max-lg:sticky max-lg:top-(--header-h) max-lg:-mx-4 max-lg:mb-3 max-lg:bg-(--canvas) max-lg:px-4 max-lg:pb-2">
           <div className="relative h-[36dvh] rounded-2xl bg-muted/70 p-3 lg:h-[calc(100dvh-var(--header-h)-15rem)] lg:min-h-80 lg:rounded-3xl lg:p-6">
@@ -394,15 +395,16 @@ export function PhotoStudio({ job, locale, T }: { job: Job; locale: Locale; T: P
         </section>
 
         {/* The settings */}
-        <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft">
-          <div role="tablist" className="hidden shrink-0 gap-1 border-b border-border p-2 lg:flex">
+        <DeskSide at="right" label={T.stage.label} head={
+          <div role="tablist" className="flex gap-1">
             {TABS[job].map((v) => (
               <button key={v} type="button" role="tab" data-tab={v} aria-selected={tab === v} onClick={() => setTab(v)} className="h-9 flex-1 rounded-xl px-1 text-sm font-semibold text-muted-foreground transition hover:bg-muted aria-selected:bg-foreground aria-selected:text-background">{T.tabs[v]}</button>
             ))}
           </div>
-          <div className="max-lg:rounded-2xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-4">{panels[tab]}</div>
+        }>
+          <div className="max-lg:rounded-2xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-1">{panels[tab]}</div>
           {!noInk && (
-            <div className="shrink-0 max-lg:mt-3 lg:border-t lg:border-border lg:p-3">
+            <div className="mt-3 lg:mt-5 lg:border-t lg:border-border lg:pt-3">
               <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">{T.save.also}</p>
               <div className="flex flex-wrap gap-2">
                 {also.map((id) => {
@@ -412,7 +414,7 @@ export function PhotoStudio({ job, locale, T }: { job: Job; locale: Locale; T: P
               </div>
             </div>
           )}
-        </div>
+        </DeskSide>
       </div>
 
       {/* Phones: the studio's own bar, in the place of the site's */}

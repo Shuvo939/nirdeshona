@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 import { footBtn, StudioFoot } from "../base/foot";
 import { PaperLang } from "../base/make-bar";
+import { DeskSide } from "../base/desk";
 import { Area, Field, fill, iconBtn, Input, softBtn } from "../base/parts";
 import { todayDhaka } from "../ui";
 import { BillSheet } from "./bill-sheet";
@@ -87,7 +88,7 @@ export function BillTool({ locale, L }: Props) {
   return (
     <div data-calc data-ready={ready || undefined}>
       {printing && <PdfDocument filename={`${W[b.kind]} ${b.no}${b.to ? ` - ${b.to}` : ""}`} onDone={() => setPrinting(false)}><BillSheet bill={b} shop={all.shop} /></PdfDocument>}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+      <div>
         <div className="flex min-w-0 flex-col gap-4">
           <div className={cn(card, "flex flex-wrap items-center gap-2 p-2")}>
             <div className="nd-scroll-thin min-w-0 flex-1 overflow-x-auto"><Pick label={T.kind} value={b.kind} options={BILL_KINDS.map((k) => [k, T[k]] as const)} onChange={(kind) => set({ kind, no: nextNo(all.docs.filter((d) => d.id !== b.id), kind) })} /></div>
@@ -163,7 +164,7 @@ export function BillTool({ locale, L }: Props) {
             <PaperLang label={T.lang} lang={b.lang} onChange={(lang) => set({ lang })} />
           </section>
         </div>
-        <aside className="mt-4 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mt-0 lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-3xl">
+        <DeskSide at="right" roomy label={T.preview} className="max-lg:mt-4" body="flex flex-col gap-4">
           <section aria-label={T.preview} className={cn(card, "shrink-0 overflow-x-auto bg-white p-5 dark:bg-white")}><BillSheet bill={b} shop={all.shop} /></section>
           <button type="button" data-save disabled={!can} onClick={pdf} className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground disabled:opacity-40 max-lg:hidden"><FileDown className="size-5" /> {T.save}</button>
           {(all.docs.length > 1 || can) && (
@@ -181,7 +182,7 @@ export function BillTool({ locale, L }: Props) {
             </section>
           )}
           <p className="px-1 text-xs text-muted-foreground">{L.saved}</p>
-        </aside>
+        </DeskSide>
       </div>
       <StudioFoot label={T.save}>
         <p className="flex h-15 min-w-0 flex-col justify-center px-4"><span className="truncate text-xs text-muted-foreground">{b.kind === "challan" ? T.challan : T.total}</span><span data-total className="truncate text-xl font-bold leading-tight tabular-nums">{b.kind === "challan" ? b.no : tk(sum.total)}</span></p>

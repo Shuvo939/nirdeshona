@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Award, Banknote, BookOpen, Cake, CalcIcon, Calculator, CalendarDays, Camera, ClipboardList, Combine, CvStudioIcon, DailyIcon, Droplets, FileImage, FileUser, GitCompare, GraduationCap, Hash, Heart, IdCard, ImageDown, Images, Keyboard, Landmark, LandPlot, Languages, LayoutGrid, LettersStudioIcon, LockKeyhole, LockKeyholeOpen, type LucideIcon, Mail, MailOpen, Minimize2, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, Quote, Receipt, ResultsIcon, ScanText, Scissors, TextCursorInput, TextStudioIcon, Timer, TrendingUp } from "@/components/icons";
+import { ArrowLeftRight, Award, Banknote, BookOpen, Cake, CalcIcon, Calculator, CalendarDays, Camera, ClipboardList, Combine, CvStudioIcon, DailyIcon, Droplets, FileImage, FileUser, GitCompare, GraduationCap, Hash, Heart, IdCard, ImageDown, Images, Keyboard, Landmark, LandPlot, Languages, LayoutGrid, LettersStudioIcon, LockKeyhole, LockKeyholeOpen, type LucideIcon, Mail, MailOpen, Minimize2, Palette, PdfStudioIcon, PenLine, Percent, PhotoStudioIcon, QrCode, ScanLine, Rows3, Quote, Receipt, ResultsIcon, ScanText, Scissors, TextCursorInput, TextStudioIcon, Timer, TrendingUp } from "@/components/icons";
 import type { StudioSlug, TaskId } from "@/lib/tools/studios";
 
 /** Each studio's own quiet colour and drawing. Client-safe: no tool code. */
@@ -57,4 +57,6 @@ export const TASK_ICON: Record<TaskId, LucideIcon> = {
   "daily/timer": Timer,
   "daily/typing": Keyboard,
   "daily/qr-code": QrCode,
+  "daily/qr-many": Rows3,
+  "daily/qr-scan": ScanLine,
 };

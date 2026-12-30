@@ -15,4 +15,6 @@ export const loadPdfJs = async (): Promise<typeof import("pdfjs-dist")> => brows
 export const loadKatex = async (): Promise<typeof import("katex").default> => browserOnly();
 export const loadMathLive = async (): Promise<typeof import("mathlive")> => browserOnly();
 export const loadBijoy = async (): Promise<typeof import("@kovapdf/bijoy-unicode")> => browserOnly();
+export const loadQr = async (): Promise<typeof import("qrcode")> => browserOnly();
+export const loadQrReader = async (): Promise<typeof import("jsqr").default> => browserOnly();
 export const loadOcr = async (): Promise<typeof import("tesseract.js")> => browserOnly();

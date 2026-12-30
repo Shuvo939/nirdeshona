@@ -97,7 +97,7 @@ export function LettersHome({ locale, T }: { locale: Locale; T: LetterText }) {
           {!group && (
             <section aria-label={T.wanted}>
               <h2 className={h2}>{T.wanted}</h2>
-              <ul className={cn(grid, "xl:grid-cols-4")}>{WANTED.map((k) => row(findLetter(k)!))}</ul>
+              <ul className={cn(grid, "2xl:grid-cols-4")}>{WANTED.map((k) => row(findLetter(k)!))}</ul>
             </section>
           )}
           {shown.map((g) => {

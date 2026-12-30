@@ -14,6 +14,7 @@ import { dateIn, dayFrom, dayOf, gregorian, ics, lengthOf, LIST, MOON, monthOf, 
 import { cn } from "@/lib/utils";
 
 import { footBtn, StudioFoot } from "../base/foot";
+import { DeskSide } from "../base/desk";
 import { fill, iconBtn, Input, softBtn } from "../base/parts";
 import { card, cell, Pick } from "../results/frame";
 import { todayDhaka, useStored } from "../ui";
@@ -210,7 +211,7 @@ export function CalendarTool({ locale, L }: { locale: Locale; L: DailyText }) {
           <div className="pdf-foot"><span /><span>nirdeshona.com</span></div>
         </PdfDocument>
       )}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div>
           <section className={cn(card, "min-w-0 p-3 sm:p-4", today === null && "invisible")}>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -276,7 +277,7 @@ export function CalendarTool({ locale, L }: { locale: Locale; L: DailyText }) {
             </div>
           </section>
 
-        <aside className={cn("mt-4 flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:mt-0", today === null && "invisible")}>
+        <DeskSide at="right" label={T.day} className="max-lg:mt-4" body={cn("flex flex-col gap-4", today === null && "invisible")}>
           <section data-day className={cn(card, "p-5")} aria-live="polite">
             <p className="flex justify-between gap-2 text-sm font-medium text-muted-foreground"><span>{days[weekday(sel)]}</span><span data-gap>{gap(sel)}</span></p>
             <p className="mt-1 font-display text-2xl font-bold leading-tight">{say(lead, sel)}</p>
@@ -343,9 +344,9 @@ export function CalendarTool({ locale, L }: { locale: Locale; L: DailyText }) {
             <p className="mb-3 text-xs text-muted-foreground">{T.moonText}</p>
             <Pick label={T.moonIs} value={String(moon)} options={[["-2", T.less], ["-1", T.usual], ["0", T.more]]} onChange={(k) => setMoon(+k)} />
           </section>
-        </aside>
+        </DeskSide>
 
-          <section className={cn(card, "mt-4 min-w-0 p-4 sm:p-5 lg:col-start-1 lg:row-start-2 lg:mt-0")} data-holidays>
+          <section className={cn(card, "mt-4 min-w-0 p-4 sm:p-5")} data-holidays>
             <div className="flex items-center gap-1">
               <h2 className="min-w-0 flex-1 text-lg font-bold">{fill(T.list, { y: num(year) })}</h2>
               <button type="button" disabled={year <= YEARS.en[0]} onClick={() => setYear(year - 1)} aria-label={T.prevYear} title={T.prevYear} className={iconBtn}><ChevronLeft className="size-5" /></button>

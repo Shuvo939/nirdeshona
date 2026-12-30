@@ -44,7 +44,6 @@ test("a cover page is made in any design", async ({ page }) => {
   await page.locator("[data-cover-studio][data-ready]").waitFor();
   await page.locator("[data-cover=name]").fill("রাফি আহমেদ");
   await page.locator("[data-cover=title]").fill("নবায়নযোগ্য শক্তি");
-  await page.getByRole("tab", { name: "সাজান" }).click();
   await page.locator("[data-design-pick=band]").click();
   const paper = page.locator('section [data-design="band"]').first();
   await expect(paper).toContainText("রাফি আহমেদ");

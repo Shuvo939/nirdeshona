@@ -1185,13 +1185,22 @@ body { --page: var(--canvas); background: var(--page); }
 [data-filter-bar][data-busy] ~ *, :has(> [data-filter-bar][data-busy]) ~ * { opacity: 0.45; }
 
 /* Studios (components/tools/base/desk.tsx): the tool's own panels at both sides, from the header to the bottom
-   of the screen; the menu of the tools steps aside while they are there. */
+   of the screen; the menu of the tools steps aside while they are there. The task page's spare panels
+   (task-view.tsx) stand where the tool has none of its own. */
 @media (min-width: 64rem) {
-  [data-side-shell]:has([data-desk]) { --desk: clamp(17rem, 25vw, 23rem); display: block; padding-inline: var(--desk); }
+  [data-side-shell]:has([data-desk]) { --desk: clamp(17rem, 25vw, 23rem); --desk-l: 15rem; --desk-r: var(--desk); display: block; padding-inline: var(--desk-l) var(--desk-r); }
+  [data-side-shell]:has([data-desk="left"]:not([data-desk-spare])) { --desk-l: var(--desk); }
+  [data-side-shell]:has([data-desk="right"][data-desk-spare]) { --desk-r: 17rem; }
+  [data-side-shell]:has([data-desk="right"]:not([data-desk-spare])) { --desk-r: var(--desk); }
+  [data-side-shell]:has([data-desk][data-roomy]) { --desk-r: clamp(20rem, 33vw, 31rem); }
   [data-side-shell]:has([data-desk]) > aside { display: none; }
-  [data-desk] { position: fixed; top: var(--header-h); bottom: 0; z-index: 30; display: flex; flex-direction: column; width: var(--desk); background: var(--card); }
-  [data-desk="left"] { left: 0; border-right: 1px solid var(--border); }
-  [data-desk="right"] { right: 0; border-left: 1px solid var(--border); }
+  /* A short task still fills the screen, with the footer at its bottom. */
+  [data-side-shell]:has([data-desk]) > div { min-height: calc(100dvh - var(--header-h)); }
+  [data-side-shell]:has([data-desk="left"]:not([data-desk-spare])) [data-desk="left"][data-desk-spare],
+  [data-side-shell]:has([data-desk="right"]:not([data-desk-spare])) [data-desk="right"][data-desk-spare] { display: none; }
+  [data-desk] { position: fixed; top: var(--header-h); bottom: 0; z-index: 30; display: flex; flex-direction: column; background: var(--card); }
+  [data-desk="left"] { left: 0; width: var(--desk-l); border-right: 1px solid var(--border); }
+  [data-desk="right"] { right: 0; width: var(--desk-r); border-left: 1px solid var(--border); }
   [data-side-shell]:has([data-desk]) [data-task-says] { display: none; }
   [data-cv-studio][data-full] { padding-inline: calc(var(--desk) + 1.5rem); }
 }
@@ -1446,6 +1455,10 @@ html[data-cl-left] [data-grip="left"], html[data-cl-right] [data-grip="right"], 
 }
 :is(.bg-card, .glass-card) :is(.shadow-soft.border-border, .glass-card, .bg-card:is(.shadow-soft, .shadow-sm, .shadow-md):not([class*="border-"])):not(.absolute, .fixed) {
   border: 1px solid var(--border);
+}
+@media (min-width: 64rem) {
+  [data-desk] :is(.shadow-soft, .shadow-sm, .shadow-md) { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000); }
+  [data-desk] .bg-card.shadow-soft { border: 1px solid var(--border); }
 }
 
 /* What Disha is doing, while she works: light runs over the words. */

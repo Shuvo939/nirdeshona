@@ -13,6 +13,7 @@ import { CalcError } from "@/lib/tools/calc/expr";
 import { taskPath } from "@/lib/tools/studios";
 import { cn, href } from "@/lib/utils";
 
+import { DeskSide } from "../base/desk";
 import { iconBtn, softBtn } from "../base/parts";
 import { todayDhaka, useStored } from "../ui";
 import { card, copyText, type Props } from "./parts";
@@ -97,7 +98,7 @@ export function CalculatorTool({ locale, L }: Props) {
   const S = studioText(locale);
 
   return (
-    <div data-calc data-ready={ready || undefined} className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div data-calc data-ready={ready || undefined}>
       <div className="flex min-w-0 flex-col gap-4">
         <section className={cn(card, "p-4 sm:p-5")}>
           <textarea
@@ -138,13 +139,13 @@ export function CalculatorTool({ locale, L }: Props) {
           <div className="grid grid-cols-4 gap-2">{BASE.map(key)}</div>
         </section>
       </div>
-      <aside className={cn(card, "mt-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mt-0")}>
+      <DeskSide at="right" label={T.history} className="mt-4 rounded-3xl bg-card max-lg:shadow-soft lg:mt-0 lg:rounded-none" body="lg:p-0">
         <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-4 py-1">
           <h2 className="font-semibold">{T.history}</h2>
           {kept.length > 0 && <button type="button" onClick={() => { const old = kept; setKept([]); toast(T.cleared, 6000, { label: L.undo, run: () => setKept(old) }); }} className="h-9 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">{T.clearAll}</button>}
         </div>
         {kept.length ? (
-          <ul data-history className="nd-scroll-thin max-h-96 overflow-y-auto overscroll-contain lg:max-h-[calc(100dvh-var(--header-h)-6rem)]">
+          <ul data-history className="nd-scroll-thin max-h-96 overflow-y-auto overscroll-contain lg:max-h-none">
             {kept.map((k) => (
               <li key={k.id} className="flex items-center border-t border-border first:border-t-0">
                 <button type="button" title={T.use} onClick={() => { write(k.q); box.current?.focus({ preventScroll: true }); }} className="min-w-0 flex-1 px-4 py-2.5 text-left hover:bg-muted/60">
@@ -158,7 +159,7 @@ export function CalculatorTool({ locale, L }: Props) {
         ) : (
           <p className="p-4 text-sm leading-relaxed text-muted-foreground">{T.noHistory}</p>
         )}
-      </aside>
+      </DeskSide>
     </div>
   );
 }

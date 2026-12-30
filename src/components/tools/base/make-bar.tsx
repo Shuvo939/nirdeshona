@@ -23,19 +23,6 @@ export function MakeBar({ view, setView, onSave, tabs, label }: { view: MakeView
   );
 }
 
-/** Computers: writing and design are two sides of one panel. */
-export function MakeTabs({ view, setView, tabs }: { view: MakeView; setView: (v: MakeView) => void; tabs: { write: string; design: string } }) {
-  return (
-    <div role="tablist" className="hidden shrink-0 gap-1 border-b border-border p-2 lg:flex">
-      {(["write", "design"] as const).map((v) => (
-        <button key={v} type="button" role="tab" aria-selected={v === "write" ? view !== "design" : view === "design"} onClick={() => setView(v)} className="h-9 flex-1 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted aria-selected:bg-foreground aria-selected:text-background">
-          {tabs[v]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** One way of taking the work home, in the window that asks how. */
 export function SaveRow({ icon: Icon, name, text, onClick, busy }: { icon: typeof FileDown; name: string; text: string; onClick: () => void; busy?: boolean }) {
   return (
