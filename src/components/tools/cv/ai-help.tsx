@@ -70,7 +70,7 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
     };
   }, [signedIn]);
 
-  const few = (ask.job === "letter" && (post.trim().length < 2 || ask.cv.length + points.trim().length < 20) || (ask.job === "application" && (about.trim().length < 3 || points.trim().length < 15));
+  const few = (ask.job === "letter" && (post.trim().length < 2 || ask.cv.length + points.trim().length < 20)) || (ask.job === "application" && (about.trim().length < 3 || points.trim().length < 15));
   const run = async () => {
     setBusy(true);
     setError("");

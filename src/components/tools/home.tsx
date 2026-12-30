@@ -9,24 +9,27 @@ import Link from "@/components/ui/link";
 import { VoiceButton } from "@/components/ui/voice-button";
 import { useAccount } from "@/components/account/account-provider";
 import { handFiles } from "@/lib/browser/draft";
+import type { Locale } from "@/lib/i18n/config";
 import type { StudioText } from "@/lib/i18n/studios";
 import { findTools, type Findable } from "@/lib/tools/find";
 import { goingWork, type Going } from "@/lib/tools/going";
 import type { FileKind, StudioSlug, TaskId } from "@/lib/tools/studios";
-import { cn } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 import { favourites, onPrefs, recents } from "./prefs";
 import { StudioArt } from "./studio-art";
 import { STUDIO_LOOK, TASK_ICON } from "./studio-look";
 
 export type HomeTask = Findable & { id: TaskId; studio: StudioSlug; label: string; href: string; takes?: FileKind };
+/** Pages under a task (each ready letter): only found by asking. */
+export type HomeExtra = Findable & { key: string; of: TaskId; label: string; href: string };
 export type HomeStudio = { slug: StudioSlug; name: string; text: string; href: string };
 
 const kindOf = (f: File): FileKind | null => (f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name) ? "image" : f.type === "application/pdf" || /\.pdf$/i.test(f.name) ? "pdf" : null);
 const h2 = "mb-2.5 flex items-center gap-2 text-lg font-bold";
 
 /** The tools' home: say or drop what you have, then what is under way, one's own tools, the studios and what most people use. */
-export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tasks: HomeTask[]; studios: HomeStudio[]; popular: TaskId[]; /** Where a PDF can be asked about (the study tool). */ pdfTalk: string; labels: StudioText["ui"] }) {
+export function ToolsHome({ tasks, extra, studios, popular, pdfTalk, labels: L, locale }: { tasks: HomeTask[]; extra: HomeExtra[]; studios: HomeStudio[]; popular: TaskId[]; /** Where a PDF can be asked about (the study tool). */ pdfTalk: string; labels: StudioText["ui"]; locale: Locale }) {
   const router = useRouter();
   const me = useAccount().user?.id;
   const [q, setQ] = useState("");
@@ -54,6 +57,8 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
   }, [me]);
 
   const found = q.trim() ? findTools(q, tasks, 8) : [];
+  const under = q.trim() ? findTools(q, extra, found.length > 4 ? 3 : 6) : [];
+  const first = found[0]?.href ?? under[0]?.href;
   const kind = files.length ? kindOf(files[0]) : null;
 
   function add(list: FileList | null) {
@@ -75,10 +80,10 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
     onDrop: (e: DragEvent) => (e.preventDefault(), setOver(false), add(e.dataTransfer.files)),
   };
 
-  const line = (t: HomeTask) => {
+  const line = (t: HomeTask, key: string = t.id) => {
     const I = TASK_ICON[t.id];
     return (
-      <li key={t.id}>
+      <li key={key}>
         <Link href={t.href} className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-foreground/[0.05]">
           <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", STUDIO_LOOK[t.studio].tint)}>
             <I className="size-5" />
@@ -116,7 +121,7 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
             <label className="relative block">
               <span className="mb-2 block px-1 text-lg font-bold sm:text-2xl">{L.ask}</span>
               <Search className="pointer-events-none absolute bottom-[1.05rem] left-4 size-5 text-muted-foreground" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && found[0] && router.push(found[0].href)} placeholder={L.askHint} className="h-14 w-full rounded-2xl bg-muted pl-12 pr-24 text-base outline-none transition focus:ring-2 focus:ring-foreground/20 [&::-webkit-search-cancel-button]:hidden" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && first && router.push(first)} placeholder={L.askHint} className="h-14 w-full rounded-2xl bg-muted pl-12 pr-24 text-base outline-none transition focus:ring-2 focus:ring-foreground/20 [&::-webkit-search-cancel-button]:hidden" />
               <VoiceButton onText={setQ} className={cn("absolute bottom-2", q ? "right-12" : "right-2")} />
               {q && (
                 <button type="button" onClick={() => setQ("")} aria-label={L.clear} className="absolute bottom-2 right-2 grid size-10 place-items-center rounded-full hover:bg-foreground/[0.06]">
@@ -126,7 +131,7 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
             </label>
             {q.trim() ? (
               <div className="mt-2" aria-live="polite">
-                {found.length ? <ul aria-label={L.results}>{found.map(line)}</ul> : <p className="px-1 py-4 text-muted-foreground">{L.none}</p>}
+                {first ? <ul aria-label={L.results}>{found.map((t) => line(t))}{under.map((x) => line({ ...byId.get(x.of)!, label: x.label, href: x.href, text: byId.get(x.of)!.label }, x.key))}</ul> : <p className="px-1 py-4 text-muted-foreground">{L.none}</p>}
               </div>
             ) : (
               <button type="button" onClick={() => pick.current?.click()} className={cn("mt-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed p-3 text-left transition sm:justify-center sm:p-6", over ? "border-foreground bg-foreground/[0.04]" : "border-border hover:border-foreground/30")}>
@@ -178,7 +183,7 @@ export function ToolsHome({ tasks, studios, popular, pdfTalk, labels: L }: { tas
               const I = TASK_ICON[g.id];
               return (
                 <li key={g.id}>
-                  <Link href={t.href} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-soft transition hover:shadow-hover">
+                  <Link href={g.path ? href(locale, g.path) : t.href} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-soft transition hover:shadow-hover">
                     <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", STUDIO_LOOK[t.studio].tint)}>
                       <I className="size-5" />
                     </span>

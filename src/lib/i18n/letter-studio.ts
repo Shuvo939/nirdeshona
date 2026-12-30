@@ -5,6 +5,8 @@ import type { Locale } from "./config";
 /* Words of the letters studio: the list, the editor and the cover pages. */
 const bn = {
   groups: { school: "স্কুল ও কলেজ", job: "চাকরি ও অফিস", citizen: "থানা, ইউনিয়ন ও এলাকা", bank: "ব্যাংক", letter: "ব্যক্তিগত চিঠি", other: "অন্যান্য" } as Record<LetterGroup, string>,
+  /** After a letter's name, in the title of its page. */
+  sample: "নমুনা, PDF ও Word",
   all: "সব",
   search: "কোন দরখাস্ত লাগবে?",
   searchHint: "যেমন: ছুটি, টিসি, জিডি",
@@ -83,6 +85,7 @@ export type LetterText = typeof bn;
 
 const en: LetterText = {
   groups: { school: "School and college", job: "Job and office", citizen: "Police, council, area", bank: "Bank", letter: "Personal letters", other: "Other" },
+  sample: "sample, PDF and Word",
   all: "All",
   search: "Which letter do you need?",
   searchHint: "e.g. leave, TC, police diary",

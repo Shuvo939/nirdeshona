@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
-import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, Download, Eye, FileDown, FileText, FolderOpen, Lightbulb, Loader2, Palette, Pencil, Redo2, Sparkles, Undo2 } from "@/components/icons";
+import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, FileDown, FileText, FolderOpen, Lightbulb, Loader2, Redo2, Sparkles, Undo2 } from "@/components/icons";
 import { PdfDocument } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { AiHelp, AskProvider, type Ask } from "./ai-help";
 import { DesignPanel } from "./design";
 import { docName, FilesSheet, versionName } from "./files";
+import { MakeBar, MakeTabs, PaperLang, SaveRow } from "../base/make-bar";
 import { fill, iconBtn, softBtn } from "../base/parts";
 import { Fit, usePages } from "./sheet";
 import { photoUrl, WritePanel } from "./write";
@@ -443,24 +444,13 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
 
         {/* Writing and design */}
         <div inert={!!example || undefined} className={cn("min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft", example && "opacity-50", view === "page" && "max-lg:hidden")}>
-          <div role="tablist" className="hidden shrink-0 gap-1 border-b border-border p-2 lg:flex">
-            {(["write", "design"] as const).map((v) => (
-              <button key={v} type="button" role="tab" aria-selected={v === "write" ? view !== "design" : view === "design"} onClick={() => setView(v)} className="h-9 flex-1 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted aria-selected:bg-foreground aria-selected:text-background">{T.tabs[v]}</button>
-            ))}
-          </div>
+          <MakeTabs view={view} setView={setView} tabs={T.tabs} />
           <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-3">
             {view === "design" ? (
               <DesignPanel doc={doc} change={change} locale={locale} T={T} />
             ) : (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="mr-auto text-sm font-medium text-muted-foreground lg:text-xs">{langLabel}</span>
-                  <span className="flex rounded-xl border border-border bg-card p-0.5">
-                    {(["bn", "en"] as Lang[]).map((l) => (
-                      <button key={l} type="button" aria-pressed={doc.lang === l} onClick={() => change((d) => ({ ...d, lang: l }))} className="h-10 rounded-[0.6rem] px-3.5 text-sm font-semibold text-muted-foreground transition aria-pressed:bg-foreground aria-pressed:text-background lg:h-8">{l === "bn" ? "বাংলা" : "English"}</button>
-                    ))}
-                  </span>
-                </div>
+                <PaperLang label={langLabel} lang={doc.lang} onChange={(lang) => change((d) => ({ ...d, lang }))} />
                 {blank && !example && loaded && (
                   <button type="button" onClick={() => (setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections })), setView("page"))} className={cn(softBtn, "bg-card lg:hidden")}><Sparkles className="size-4" /> {T.bar.sample}</button>
                 )}
@@ -472,18 +462,7 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
         </div>
       </div>
 
-      {/* Phones: the studio's own bar, in the place of the site's */}
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
-      <nav data-studio-bar aria-label={T.preview} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        {([["write", Pencil], ["design", Palette], ["page", Eye]] as const).map(([v, Icon]) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => (setView(v), window.scrollTo({ top: 0 }))} className="flex h-15 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground aria-pressed:bg-foreground/[0.07] aria-pressed:text-foreground">
-            <Icon className="size-5" /> {T.tabs[v]}
-          </button>
-        ))}
-        <button type="button" onClick={() => setSheet("save")} className="flex h-15 flex-col items-center justify-center gap-0.5 bg-primary text-xs font-semibold text-primary-foreground">
-          <Download className="size-5" /> {T.tabs.save}
-        </button>
-      </nav>
+      <MakeBar view={view} setView={setView} onSave={() => setSheet("save")} tabs={T.tabs} label={T.preview} />
 
       <Overlay open={sheet === "save"} onClose={() => setSheet("")} side="bottom" title={T.save.title} closeLabel={T.bar.close}>
         <div className="flex flex-col gap-2 p-4">
@@ -495,15 +474,6 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
       {ask && <AiHelp ask={ask} onClose={() => setAsk(null)} signedIn={!!me} loginHref={`/${locale}/login?next=${encodeURIComponent(`/${locale}${PATH[kind]}`)}`} locale={locale} T={T} />}
     </div>
     </AskProvider>
-  );
-}
-
-function SaveRow({ icon: Icon, name, text, onClick, busy }: { icon: typeof FileDown; name: string; text: string; onClick: () => void; busy?: boolean }) {
-  return (
-    <button type="button" onClick={onClick} disabled={busy} className="flex items-center gap-3 rounded-2xl border border-border p-4 text-left hover:bg-muted disabled:opacity-60">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted">{busy ? <Loader2 className="size-5 animate-spin" /> : <Icon className="size-5" />}</span>
-      <span><span className="block font-semibold">{name}</span><span className="block text-sm leading-snug text-muted-foreground">{text}</span></span>
-    </button>
   );
 }
 

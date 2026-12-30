@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { cvText } from "@/lib/i18n/cv-studio";
 import type { Dict } from "@/lib/i18n/dict";
+import { letterText } from "@/lib/i18n/letter-studio";
 import { pdfText } from "@/lib/i18n/pdf-studio";
 import { photoText } from "@/lib/i18n/photo-studio";
 import type { ToolSlug } from "@/lib/tools/slugs";
@@ -14,7 +15,8 @@ import { BoardGpa } from "./board-gpa";
 import { CgpaCalculator } from "./cgpa";
 import { CvStudio } from "./cv/cv-studio";
 import { LandConverter } from "./land-converter";
-import { LetterMaker } from "./letter-maker";
+import { CoverStudio } from "./letters/cover-studio";
+import { LettersHome } from "./letters/letters-home";
 import { PdfStudio, type PdfJob } from "./pdf/pdf-studio";
 import { PercentCalculator } from "./percent-calculator";
 import { ManyPhotos } from "./photo/many-photos";
@@ -39,7 +41,7 @@ const RENDER: Record<ToolSlug, Render> = {
       <PhotoStudio job={start === "passport" || start === "signature" || start === "background" ? start : "resize"} locale={l} T={photoText(l)} key={start ?? "resize"} />
     ),
   "cv-maker": (l, _, start) => <CvStudio kind={start === "biodata" || start === "letter" ? start : "cv"} locale={l} T={cvText(l)} key={start ?? "cv"} />,
-  "letter-maker": (l, t) => <LetterMaker locale={l} t={t} />,
+  "letter-maker": (l, _, start) => (start === "cover" ? <CoverStudio locale={l} kinds={{ bn: letterText("bn").c.kinds, en: letterText("en").c.kinds }} T={letterText(l)} C={cvText(l)} /> : <LettersHome locale={l} T={letterText(l)} />),
   "age-calculator": (l, t) => <AgeCalculator locale={l} t={t} />,
   "taka-in-words": (l, t) => <AmountWords locale={l} t={t} />,
   "land-converter": (l, t) => <LandConverter locale={l} t={t} />,
