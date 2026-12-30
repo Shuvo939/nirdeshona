@@ -40,6 +40,7 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
   const pct = s?.answered ? Math.round((s.correct / s.answered) * 100) : null;
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {/* The other two ask a guest to log in and then go on (never decided here: for a moment nobody knows who it is). */}
       <Link href={href(locale, "/exams/practice")} className={cn(quickTile, "bg-primary text-primary-foreground")}>
         <span className={cn(quickTileIcon, "bg-white/15")}>
           <Shuffle className="size-[18px]" />
@@ -49,7 +50,7 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
           <span className="block truncate text-xs opacity-75">{L.quizText}</span>
         </span>
       </Link>
-      <Link href={href(locale, user ? "/dashboard/saved?tab=questions" : "/login")} className={quickTile}>
+      <Link href={href(locale, "/dashboard/saved?tab=questions")} className={quickTile}>
         <span className={cn(quickTileIcon, "bg-accent-soft text-accent")}>
           <Bookmark className="size-[18px]" />
         </span>
@@ -58,7 +59,7 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
           <span className="block truncate text-xs text-muted-foreground">{L.savedText}</span>
         </span>
       </Link>
-      <Link href={href(locale, user ? "/dashboard/results" : "/login")} className={quickTile}>
+      <Link href={href(locale, "/dashboard/results")} className={quickTile}>
         <span className={cn(quickTileIcon, "bg-muted text-foreground")}>
           <ChartNoAxesColumn className="size-[18px]" />
         </span>

@@ -136,7 +136,7 @@ test.describe("a reader's own part", () => {
     await page.goto("/bn/quotes/all");
     const text = (await page.locator(main).locator("[data-quotes-feed] blockquote").first().textContent())!.trim();
     await page.goto("/bn/quotes/new");
-    const form = page.locator("[data-send-quote]");
+    const form = page.locator("[data-send-quote]").locator("visible=true"); // a hidden copy can be there while the page streams in
     await form.getByLabel("বাণী", { exact: true }).fill(text);
     await form.getByLabel("কে বলেছেন").fill("কেউ একজন");
     await form.getByRole("button", { name: "পাঠান" }).click();
