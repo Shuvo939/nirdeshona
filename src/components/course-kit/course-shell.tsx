@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { ArrowLeft } from "@/components/icons";
 import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, PenIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/course-kit/course-icons";
 
@@ -34,14 +36,29 @@ const sections = (locale: Locale, course: KitContent) => {
   ];
 };
 
+/** The rooms of the bottom bar: a course with a part of its own (the book) has it there, and its challenges under "more". */
+const rooms = (locale: Locale, course: KitContent, size: string) => {
+  const [home, labs, maker, challenges] = sections(locale, course);
+  const Maker = MAKER[course.maker.icon];
+  const part = course.kit.parts?.find((p) => p.page);
+  return {
+    part: !!part,
+    items: [
+      { ...home, icon: <HomeIcon className={size} /> },
+      ...(part ? [{ href: `${home.href}/${part.id}`, label: part[locale].short, exact: false, icon: <StudyIcon className={size} /> }] : []),
+      { ...labs, icon: <LabIcon className={size} /> },
+      { ...maker, icon: <Maker className={size} /> },
+      ...(part ? [] : [{ ...challenges, icon: <ChallengeIcon className={size} /> }]),
+    ],
+  };
+};
+
 const MAKER = { code: CodeIcon, studio: PenIcon };
 
 /** The bar at the bottom of the page's column on tablets and computers (./desk-bar.tsx). */
 export function CourseDeskBar({ course, locale, step }: { course: KitContent; locale: Locale; step?: DeskStep }) {
-  const Maker = MAKER[course.maker.icon];
-  const [home, labs, maker] = sections(locale, course);
-  const i = "size-[22px]";
-  return <DeskBar label={course.labels(locale).title} step={step} items={[{ ...home, icon: <HomeIcon className={i} /> }, { ...labs, icon: <LabIcon className={i} /> }, { ...maker, icon: <Maker className={i} /> }]} />;
+  const { part, items } = rooms(locale, course, "size-[22px]");
+  return <DeskBar label={course.labels(locale).title} step={step} items={part ? items : items.slice(0, 3)} />;
 }
 
 /** Computers: the left sidebar of every page of the course (ui/side-shell.tsx): search and the lessons, nothing else. */
@@ -72,12 +89,13 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
   const nav = sections(locale, course);
   const Maker = MAKER[course.maker.icon];
   const i = "size-5";
+  const bar = rooms(locale, course, "size-6");
   const more: MoreItem[] = [
     { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true, onlyOnLesson: true },
     // The course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: course.maker.path, label: S.code, icon: <Maker className={i} />, onlyOnLesson: true },
-    { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
+    { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: !bar.part },
     { event: "qa", label: S.qa, icon: <QaIcon className={i} />, notOnLesson: true },
     { event: "chat", label: t.messages.title, icon: <ChatIcon className={i} /> },
     { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
@@ -150,8 +168,8 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
       </header>
       <CourseTabBar
         label={L.title}
-        items={[nav[0], nav[1], nav[2], nav[3]]}
-        icons={[<HomeIcon key="h" className="size-6" />, <LabIcon key="l" className="size-6" />, <Maker key="c" className="size-6" />, <ChallengeIcon key="x" className="size-6" />]}
+        items={bar.items.map(({ href, label, exact }) => ({ href, label, exact }))}
+        icons={bar.items.map((x) => <Fragment key={x.href}>{x.icon}</Fragment>)}
         search={{ label: L.tools.search, icon: <SearchIcon className="size-6" /> }}
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
       />

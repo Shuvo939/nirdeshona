@@ -45,6 +45,10 @@ export type KitDef = {
   homeLabs: LabId[];
   labCount: number;
   challenges: number;
+  /** What each unit's question is worth in the paper, unit by unit (0: none). */
+  marks?: readonly number[];
+  /** The tests page's tabs: the sets of these units, or what is still being made. */
+  papers?: readonly ({ id: string; bn: string; en: string } & ({ from: number; to: number } | { soon: { bn: string; en: string } }))[];
   /** How its own Pro parts are shown (components/course-kit/parts.tsx). */
   views?: () => Promise<KitViews>;
 };

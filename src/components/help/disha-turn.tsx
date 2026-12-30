@@ -96,7 +96,7 @@ export function MyTurn({ m, locale, labels: L, last, onEdit }: { m: Extract<Dish
 }
 
 const KINDS: [RegExp, typeof FileText][] = [
-  [/\/(courses|ict|english-2nd)(\/|$)/, GraduationCap],
+  [/\/(courses|ict|english-2nd|english-1st)(\/|$)/, GraduationCap],
   [/\/(exams|questions|results)(\/|$)/, FileCheck2],
   [/\/quotes(\/|$)/, Quote],
   [/\/(blog|articles)(\/|$)/, Newspaper],

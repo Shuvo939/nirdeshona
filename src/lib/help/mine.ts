@@ -50,7 +50,7 @@ export async function mineOf(userId: string) {
       const s = names.find((x) => x.id === w.subjectId);
       return s ? [{ level: s.level, subject: s.slug, chapter: w.chapterId ?? null }] : [];
     }),
-    courses: running.flatMap((c) => (c.builtin === "ict" ? [{ level: "hsc", subject: "ict" }] : c.builtin === "eng2" ? [{ level: "hsc", subject: "english" }] : c.subject ? [{ level: c.level, subject: c.subject }] : [])),
+    courses: running.flatMap((c) => (c.builtin === "ict" ? [{ level: "hsc", subject: "ict" }] : c.builtin === "eng2" || c.builtin === "eng1" ? [{ level: "hsc", subject: "english" }] : c.subject ? [{ level: c.level, subject: c.subject }] : [])),
     examUntil: exam,
   };
 }

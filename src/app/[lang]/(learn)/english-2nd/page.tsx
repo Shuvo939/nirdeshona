@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/english-2n
 
 export default async function EnglishHome({ params }: PageProps<"/[lang]/english-2nd">) {
   const { lang } = await params;
-  const course = await kitContent("eng2");
   if (!isLocale(lang)) notFound();
+  const course = await kitContent("eng2");
   return <KitHome course={course} lang={lang} />;
 }

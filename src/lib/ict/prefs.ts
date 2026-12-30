@@ -28,8 +28,10 @@ export type IctSettings = {
   /** The day of the exam (YYYY-MM-DD) and the lessons planned for a day. */
   examDate: string | null;
   daily: number;
+  /** The exam year, in a course whose book differs by year (Kit.batches); null: not chosen. */
+  batch: string | null;
 };
-export const DEFAULTS: IctSettings = { spacing: "normal", paper: "plain", motion: true, mode: "full", board: true, practice: true, autoNext: false, vibrate: false, examDate: null, daily: 2 };
+export const DEFAULTS: IctSettings = { spacing: "normal", paper: "plain", motion: true, mode: "full", board: true, practice: true, autoNext: false, vibrate: false, examDate: null, daily: 2, batch: null };
 export type IctPrefs = { settings: IctSettings; marks: Marks };
 
 /** Whole days from `today` to `date` (both YYYY-MM-DD); negative when it has passed. */

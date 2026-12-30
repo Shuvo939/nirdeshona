@@ -3,7 +3,20 @@
  * between them, as plain values. Safe for the browser: no lesson text here. A new course needs a row here,
  * its content (lib/course-kit/content.ts) and its thin route files.
  */
-export type KitId = "ict" | "eng2";
+export type KitId = "ict" | "eng2" | "eng1";
+
+/** A course in more than one part ("the book" and "the exam's questions"): each part counts its units from 1. */
+export type KitPart = {
+  id: string;
+  /** The numbers of its units, first and last. */
+  from: number;
+  to: number;
+  /** `unit`: what one unit of it is called. */
+  bn: { title: string; short: string; text: string; unit: string };
+  en: { title: string; short: string; text: string; unit: string };
+  /** Has a page of its own under the course ("/book") and a place in the bottom bar. */
+  page?: true;
+};
 
 export type Kit = {
   id: KitId;
@@ -21,6 +34,10 @@ export type Kit = {
   first: number;
   /** The units' addresses, in order. */
   units: readonly string[];
+  /** In the order they are shown. */
+  parts?: readonly KitPart[];
+  /** Exam years whose book has another order: the units' numbers in that year's order (units not named keep their place after them). The first is what a new learner gets. */
+  batches?: readonly { id: string; order: readonly number[] }[];
 };
 
 export const KITS: Record<KitId, Kit> = {
@@ -63,13 +80,72 @@ export const KITS: Record<KitId, Kit> = {
       "exam-strategy",
     ],
   },
+  eng1: {
+    id: "eng1",
+    path: "/english-1st",
+    slug: "hsc-english-1st",
+    api: "/api/course/eng1",
+    store: "nd.eng1",
+    unit: "u",
+    first: 0,
+    units: [
+      "foundation",
+      "mcq-short-questions",
+      "information-transfer",
+      "summary",
+      "cloze-with-clues",
+      "cloze-without-clues",
+      "rearranging",
+      "paragraph",
+      "completing-story",
+      "informal-letter-email",
+      "graph-chart",
+      "theme",
+      "exam-strategy",
+      "education-and-life",
+      "art-and-craft",
+      "myths-and-literature",
+      "history",
+      "human-rights",
+      "dreams",
+      "youthful-achievers",
+      "relationships",
+      "adolescence",
+      "lifestyle",
+      "peace-and-conflict",
+      "environment-and-nature",
+      "reading-for-pleasure",
+    ],
+    parts: [
+      {
+        id: "book",
+        from: 13,
+        to: 25,
+        bn: { title: "বইয়ের পাঠ", short: "বই", text: "English For Today-র প্রতিটি পাঠ: মূল কথা, অনুচ্ছেদ ধরে ব্যাখ্যা, শব্দ আর অনুশীলন।", unit: "ইউনিট" },
+        en: { title: "The book", short: "Book", text: "Every lesson of English For Today: the main idea, paragraph by paragraph, words and practice.", unit: "Unit" },
+        page: true,
+      },
+      {
+        id: "exam",
+        from: 0,
+        to: 12,
+        bn: { title: "পরীক্ষার প্রশ্ন", short: "প্রশ্ন", text: "বোর্ডের ১১টি প্রশ্নের প্রতিটির আলাদা মডিউল, সাথে ভিত্তি আর পরীক্ষার কৌশল।", unit: "মডিউল" },
+        en: { title: "Exam questions", short: "Questions", text: "A module for each of the board's 11 questions, with a foundation and exam strategy.", unit: "Module" },
+      },
+    ],
+    // English For Today, revised editions (docs/ENGLISH1.md): the same lessons, the units in another order.
+    batches: [
+      { id: "2027", order: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24] },
+      { id: "2028", order: [15, 13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 23] },
+    ],
+  },
 };
 export const KIT_LIST = Object.values(KITS);
 
 export const isKitId = (x: string): x is KitId => Object.hasOwn(KITS, x);
 
 /** Pages of a course that are not a unit. */
-export const KIT_ROOTS = ["lab", "code", "studio", "challenges", "tests", "progress"];
+export const KIT_ROOTS = ["lab", "code", "studio", "challenges", "tests", "progress", "book"];
 
 /** The address inside the course, in parts: "/bn/ict/web-design-html/tables" gives ["web-design-html", "tables"]; null outside it. */
 export function insideKit(kit: Kit, path: string): string[] | null {

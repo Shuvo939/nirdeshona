@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 import { termMatches, useStudySheet, type ToolProps } from "./shared";
 import { insideKit } from "@/lib/course-kit/kit";
-import { unitNo } from "@/lib/course-kit/numbers";
+import { useUnits } from "../unit-order";
 import { useKit } from "../kit-context";
 
 /** Every unit together. */
@@ -31,6 +31,7 @@ const readKnown = (KNOWN: string): string[] => {
 /** Quick revision over any page: all terms, flashcards, formulas, and each lesson's key points, tricks and memory aids, by chapter. */
 export default function StudySheet({ locale, T, close, onClose }: ToolProps) {
   const kit = useKit();
+  const units = useUnits();
   const sheet = useStudySheet();
   const unit = insideKit(kit, location.pathname)?.[0];
   const here = Object.values(sheet?.lessons ?? {}).find((l) => l.path.split("/")[2] === unit)?.c ?? ALL;
@@ -49,9 +50,9 @@ export default function StudySheet({ locale, T, close, onClose }: ToolProps) {
           ))}
         </div>
         <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto" role="group" aria-label={T.chapter}>
-          {[ALL, ...kit.units.map((_, i) => i + kit.first)].map((c) => (
+          {[ALL, ...units.groups(kit.units.map((_, i) => ({ n: i + kit.first }))).flatMap((g) => g.units.map((x) => x.n))].map((c) => (
             <button key={c} type="button" aria-pressed={ch === c} onClick={() => setPicked(c)} className={cn("h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold", ch === c ? "bg-foreground text-background" : "bg-card")}>
-              {c !== ALL ? T.chapterN.replace("{n}", n(unitNo(kit, c))) : T.all}
+              {c !== ALL ? (units.name(c, locale) ?? T.chapterN.replace("{n}", n(units.no(c)))) : T.all}
             </button>
           ))}
         </div>

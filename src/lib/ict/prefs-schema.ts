@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { readKey } from "@/lib/course-kit/kit";
+
 import { DEFAULTS as D, MARK_TAGS, MAX_MARKS } from "./prefs";
 
 /** A saved or posted row: a missing or wrong setting falls back to its default. */
@@ -15,6 +17,7 @@ export const PrefsBody = z.object({
     vibrate: z.boolean().catch(D.vibrate),
     examDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().catch(D.examDate),
     daily: z.number().int().min(1).max(6).catch(D.daily),
+    batch: z.string().regex(/^20\d\d$/).nullable().catch(D.batch),
   }),
-  marks: z.record(z.string().regex(/^(ch|m)\d{1,2}\/[a-z0-9-]{2,60}$/), z.object({ tag: z.enum(MARK_TAGS), at: z.string().max(40) })).refine((m) => Object.keys(m).length <= MAX_MARKS),
+  marks: z.record(z.string().refine((k) => !!readKey(k)), z.object({ tag: z.enum(MARK_TAGS), at: z.string().max(40) })).refine((m) => Object.keys(m).length <= MAX_MARKS),
 });
