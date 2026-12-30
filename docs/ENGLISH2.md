@@ -45,6 +45,8 @@ stays out of the course page, search engines and the sitemap; publishing it in t
 - **Words the boards asked** (`/english-2nd/lab/words`, `components/eng2/words-lab.tsx`): the answers of question 2 and the words of question 11 of every
   paper we could read stand in `lib/eng2/board-words.ts`, one line a paper, facts only (no passage). Counts, years and boards come from there. A new paper is one more
   line; a word or pair it asks that our lists lack turns `board-words.test.ts` red until it is written in `prepositions.ts` or `vocab.ts` (own meaning, own sentence).
+  30 Dec 2026: compared with the preposition handout Shuvo gave (words A to F only): 277 pairs and 55 words that were missing were added, meanings and sentences our own;
+  its slips ("absent form", "complement on", "enter into" a room) were not taken over. The same for G to Z needs a file that has them.
 - Lab: `components/eng2/verb-lab.tsx` on the kit's bench; the rules are in `lib/eng2/verbs.ts`. A verb outside the lists is marked as a guess.
 - Sets: a passage with its gaps in place, `{cue|answer|also right#rule@signal}` (`content/verb-sets.ts`); `source.ts` lists the items, `marking.ts` marks,
   `/english-2nd/tests/<item>-<nn>` shows one, `POST /api/course/eng2/sets` marks it. Results: `kit_progress`, key `set5/verbs-01`.
