@@ -47,6 +47,6 @@ test("favourites and work from before the studios are still there", async ({ pag
   await expect(page.getByRole("region", { name: "আপনার টুল" }).getByRole("link", { name: "জমির মাপ" })).toBeVisible();
   const going = page.getByRole("region", { name: "চলমান কাজ" }).getByRole("link", { name: /রাফি আহমেদ/ });
   await going.click();
-  await expect(page).toHaveURL(/\/tools\/cv\/make$/);
+  await expect(page).toHaveURL(/\/tools\/cv$/);
   await expect(page.getByLabel("পুরো নাম").first()).toHaveValue("রাফি আহমেদ");
 });
