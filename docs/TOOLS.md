@@ -20,8 +20,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 2c | CV Studio, second round (`docs/CV_STUDIO.md` parts 1–6) | live (#510, #511, #512) |
 | 9a | Everyday (`daily-studio`): calendar in English, Bangla and Hijri with the government's holidays; focus clock that counts in the study plan, stopwatch, timer | live (#513) |
 | 2d | CV Studio, third round: parts 7–11 of `docs/CV_STUDIO.md` | live (#514) |
-| 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`); a tool with nothing for a side gets the task page's spare panel there | built |
-| 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | after 2e |
+| 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`); a tool with nothing for a side gets the task page's spare panel there | live with 9b |
+| 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | built |
 | 10 | Last check of everything | to do |
 
 ## Done when

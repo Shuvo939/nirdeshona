@@ -228,8 +228,10 @@ export function readList(s: string): Item[] {
     for (let i = 0; i < line.length; i++) {
       const c = line[i];
       if (c === '"' && (q || !out[out.length - 1].trim())) {
-        if (q && line[i + 1] === '"') (out[out.length - 1] += '"'), i++;
-        else q = !q;
+        if (q && line[i + 1] === '"') {
+          out[out.length - 1] += '"';
+          i++;
+        } else q = !q;
       } else if (c === by && !q) out.push("");
       else out[out.length - 1] += c;
     }

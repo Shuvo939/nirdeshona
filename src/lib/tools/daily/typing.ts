@@ -231,8 +231,9 @@ export function avro(word: string): string {
     const c = cs[i];
     if (c === "্") {
       const next = cs[i + 1];
-      if (next === "য") (out += "y"), i++;
-      else if (next === "ব" && cs[i - 1] !== "ম") (out += "w"), i++;
+      const phola = next === "য" ? "y" : next === "ব" && cs[i - 1] !== "ম" ? "w" : "";
+      out += phola;
+      if (phola) i++;
       continue;
     }
     const joined = cs[i - 1] === "্";

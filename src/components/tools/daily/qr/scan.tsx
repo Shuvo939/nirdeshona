@@ -50,7 +50,9 @@ export function ScanCodes({ T, onUse }: { T: T; onUse: (kind: QrKind, f: QrField
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
       const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith("image/"));
-      if (f) (e.preventDefault(), void photoRef.current(f));
+      if (!f) return;
+      e.preventDefault();
+      void photoRef.current(f);
     };
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
@@ -65,8 +67,9 @@ export function ScanCodes({ T, onUse }: { T: T; onUse: (kind: QrKind, f: QrField
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
       } catch {
-        if (live) (setOn(false), toast(T.noCamera));
-        return;
+        if (!live) return;
+        setOn(false);
+        return toast(T.noCamera);
       }
       const v = video.current;
       if (!live || !v) return stream.getTracks().forEach((t) => t.stop());
@@ -78,8 +81,12 @@ export function ScanCodes({ T, onUse }: { T: T; onUse: (kind: QrKind, f: QrField
         let raw = "";
         if (v.videoWidth) raw = own ? await own.detect(v).then((x) => x[0]?.rawValue ?? "", () => "") : await readFrom(v, v.videoWidth, v.videoHeight, 720).catch(() => "");
         if (!live) return;
-        if (raw) (add(raw), setOn(false));
-        else timer = window.setTimeout(() => void look(), 180);
+        if (!raw) {
+          timer = window.setTimeout(() => void look(), 180);
+          return;
+        }
+        add(raw);
+        setOn(false);
       };
       void look();
     };
