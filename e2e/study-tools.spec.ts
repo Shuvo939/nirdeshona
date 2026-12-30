@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 
 import { ACCOUNTS, authFile } from "./global-setup";
+import { kept } from "./wait";
 
 /*
  * The study tools around their AI call (which is answered here by a seeded result): a guest's free
@@ -78,7 +79,7 @@ test("text from a photo is read on the device and lands in the box", async ({ pa
   await page.locator("[data-photo-use]").click();
   await expect(page.locator("#q-text")).toHaveValue(/Chlorophyll absorbs the light/);
   // It is still there after a reload.
-  await page.waitForTimeout(600);
+  await kept(page, "Oxygen is given off");
   await page.reload();
   await expect(page.locator("#q-text")).toHaveValue(/Oxygen is given off/);
 });
@@ -247,7 +248,6 @@ test("quiz: history, play, mistakes to revision, share and its end, delete and r
 test("someone else's result never opens", async ({ browser, baseURL }) => {
   const page = await (await browser.newContext({ storageState: authFile("teacherA"), baseURL })).newPage();
   await page.goto(`/bn/study/writing?run=${WRITING}`);
-  // While a page streams in, React may leave its first copy hidden beside the one on screen: the visible one is what counts.
-  await expect(page.locator("#w-question").locator("visible=true")).toHaveCount(1);
+  await expect(page.locator("#w-question")).toBeVisible();
   expect(await page.content()).not.toContain("নদী আমাদের");
 });

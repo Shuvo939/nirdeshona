@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { still } from "./wait";
 
 const open = async (page: Page, path = "/bn/tools/cv") => {
   await page.goto(path);
@@ -54,7 +55,7 @@ for (const width of [1280, 390])
       await page.locator("[data-sign-edit]").click();
       const pad = page.locator("[data-sign-pad]");
       await expect.poll(async () => (await pad.boundingBox())?.width ?? 0).toBeGreaterThan(200);
-      await page.waitForTimeout(600); // the window has come to rest
+      await still(pad);
       const b = (await pad.boundingBox())!;
       await page.mouse.move(b.x + 40, b.y + b.height / 2);
       await page.mouse.down();

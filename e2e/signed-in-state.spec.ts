@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { authFile } from "./global-setup";
+import { quiet, watch } from "./wait";
 
 /*
  * A member is never asked to log in or to open an account, and no page shows a raw value. Fixed
@@ -43,13 +44,14 @@ test.describe("a member is not treated as a guest", () => {
     for (const [name, paths] of Object.entries(GROUPS))
       test(`${name} (${lang})`, async ({ page }) => {
         test.setTimeout(180_000);
+        watch(page);
         const shapes = new Set<string>();
         const more: string[] = [];
         const visit = async (path: string, follow: boolean) => {
           const res = await page.goto(`/${lang}${path}`, { waitUntil: "load" });
           expect.soft(res?.status(), `/${lang}${path}`).toBeLessThan(500);
           await expect.soft(page.locator("html"), `/${lang}${path} knows its member`).toHaveAttribute("data-account", "in");
-          await page.waitForLoadState("networkidle").catch(() => {});
+          await quiet(page);
           expect.soft(await wrong(page), `/${lang}${path}`).toEqual([]);
           if (!follow) return;
           const links = await page.$$eval("main a[href]", (all) => all.map((a) => (a as HTMLAnchorElement).pathname));
@@ -74,12 +76,15 @@ test.describe("a member is not treated as a guest", () => {
   });
 
   test("a hiccup of the account check does not sign the page out", async ({ page }) => {
+    watch(page);
     await page.goto("/bn/pricing");
     await expect(page.locator("html")).toHaveAttribute("data-account", "in");
     await page.waitForLoadState("networkidle").catch(() => {});
     await page.route("**/api/me", (r) => r.fulfill({ status: 503, body: "{}" }));
+    const refused = page.waitForResponse("**/api/me");
     await page.reload();
-    await page.waitForTimeout(2500);
+    await refused;
+    await quiet(page);
     await expect(page.locator("html")).toHaveAttribute("data-account", "in");
     await expect(page.locator('main a[href*="/signup"]:visible')).toHaveCount(0);
   });

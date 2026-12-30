@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { kept } from "./wait";
 
 const open = async (page: Page, task: string, lang = "bn") => {
   await page.goto(`/${lang}/tools/calc/${task}`);
@@ -30,7 +31,7 @@ test("Calculator: a question in words, the keys, and what was counted before", a
   await expect(page.getByText("এটা বুঝতে পারিনি")).toBeVisible();
   await page.locator("[data-example]").first().click();
   await expect(value).toHaveText("৭৫");
-  await page.waitForTimeout(400);
+  await kept(page, "৭৫");
   await page.reload();
   await expect(page.locator("[data-history] li")).toHaveCount(2);
   await page.getByRole("button", { name: "সব মুছুন" }).click();
@@ -123,7 +124,7 @@ test("Taka in words goes on to a receipt; an invoice adds up, is kept and printe
   await expect(page.locator("[data-kept] li")).toHaveCount(2);
   await page.locator("[data-save]").click();
   await expect(page.locator("html")).toHaveAttribute("data-printed", /রহিম/);
-  await page.waitForTimeout(500);
+  await kept(page, "রহিম");
   await page.reload();
   await expect(page.locator("[data-in=to]")).toHaveValue("রহিম");
 });

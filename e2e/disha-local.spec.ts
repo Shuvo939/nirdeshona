@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { authFile } from "./global-setup";
+import { quiet, watch } from "./wait";
 
 /*
  * Disha on the reader's own device (docs/DISHA.md, part 3): a plain question is answered from the public files
@@ -16,11 +17,12 @@ async function open(page: Page) {
     if (/^\/api\/help\/(agent|starters|mine|chats)/.test(pathname)) asked.push(pathname);
   });
   const files = page.waitForResponse((r) => /\/api\/disha\/[\w-]{22}\.json$/.test(r.url()), { timeout: 60_000 });
+  watch(page);
   await page.goto("/bn/study/tutor");
   const log = page.getByRole("log", { name: "দিশা" });
   await expect(log).toBeVisible({ timeout: 30_000 });
   await files;
-  await page.waitForTimeout(1500);
+  await quiet(page, 400);
   return { log, asked };
 }
 const send = async (page: Page, q: string) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "@/components/icons";
-import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { lockScroll } from "@/lib/browser/scroll-lock";
@@ -25,7 +25,8 @@ function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.Re
   useEffect(() => {
     closeRef.current = onClose;
   });
-  useEffect(() => {
+  // Before the first paint: a sheet that can be seen already answers Escape.
+  useLayoutEffect(() => {
     if (!open) return;
     const prevFocus = document.activeElement as HTMLElement | null;
     const me = {};

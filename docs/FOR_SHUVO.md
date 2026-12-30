@@ -31,3 +31,9 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - QR (30 Dec): read back with our own reader only; try a printed one with a phone. The live camera wasn't tried (no camera here); photos were. Our pages may now ask for the camera (`Permissions-Policy`), the browser still asks the person.
 
 ## Only Shuvo can do
+
+## GitHub Actions: মিনিট ও খরচ (PR ৪)
+- এখন repo public, তাই মিনিটের কোনো খরচ নেই। **private করলে** সীমা থাকবে: Free প্ল্যানে মাসে ২,০০০ মিনিট, Pro-তে ৩,০০০। এরপর প্রতি মিনিট $0.006। টাকা দেওয়ার ব্যবস্থা যোগ না থাকলে সীমা শেষে সব টেস্ট ও ডিপ্লয় থেমে যাবে।
+- ২৭–২৯ ডিসেম্বরের গোনা মিনিট: দিনে গড়ে প্রায় ৯১০। এই গতিতে মাসে প্রায় ২৭,০০০ মিনিট, অর্থাৎ প্রায় $১৬০।
+- এখন প্রতি PR-এর যাচাই ১৮–১৯ মিনিটের বদলে প্রায় ১৪ মিনিট খায়, আর শুধু ডক্সের PR-এ কিছুই লাগে না। একই গতিতে মাসে প্রায় ২৩,০০০ মিনিট ($১৩০-এর মতো); দিনে ৫টা PR হলে প্রায় ৫,৫০০ মিনিট ($২০–২৫)। এগুলো হিসাব, আসল বিল নয়।
+- private repo-র মেশিন অর্ধেক শক্তির (২ CPU), তাই মিনিট এর চেয়ে বেশি লাগতে পারে। কত বেশি, private করার আগে মাপা যায় না।

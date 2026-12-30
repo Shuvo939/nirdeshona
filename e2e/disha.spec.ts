@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 
 import { ACCOUNTS, authFile } from "./global-setup";
+import { drawn } from "./wait";
 
 /*
  * Disha's own window: what to do first, hints in maths, the steps while waiting, Stop, a photo cut before
@@ -126,7 +127,7 @@ test.describe("signed in", () => {
     await page.getByRole("button", { name: "থামান" }).tap();
     await expect(box(page)).toHaveValue("e2e থামানোর প্রশ্ন");
     // Stopping is not sending.
-    await page.waitForTimeout(500);
+    await drawn(page);
     await expect(log.locator("[data-disha-step]")).toHaveCount(0);
 
     await page.unroute("**/api/help/agent");
@@ -220,7 +221,7 @@ test.describe("on a computer", () => {
     await open(page);
     await page.mouse.move(100, 500);
     await page.mouse.wheel(0, 600);
-    await page.waitForTimeout(300);
+    await drawn(page);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await box(page).fill(ASK);
     await page.locator("form button[type=submit]").last().click();

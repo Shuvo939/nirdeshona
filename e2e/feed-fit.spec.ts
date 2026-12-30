@@ -12,7 +12,8 @@ test("pausing keeps what was learned, and there is no start over", async ({ page
   expect(await interests()).toContain("sub:physics");
 
   await page.goto("/bn/community");
-  await page.getByRole("button", { name: "ফিড সাজান" }).click();
+  // By its title: the card that asks for a class has a button of the same name.
+  await page.locator('button[title="ফিড সাজান"]:visible').click();
   const sheet = page.getByRole("dialog").first();
   const learning = sheet.getByRole("switch");
   await expect(learning).toHaveAttribute("aria-checked", "true");

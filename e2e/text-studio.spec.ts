@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
+import { kept } from "./wait";
 
 const open = async (page: Page, task: string, ready: string) => {
   await page.goto(`/bn/tools/text/${task}`);
@@ -41,7 +42,7 @@ test("Editor: counts, find and replace, tidying one part, several texts, Word fi
   await expect(page.locator("[data-counts]:visible [data-words]")).toHaveText("৪");
   await page.getByRole("button", { name: "পাতা", exact: true }).click();
   await expect(page.locator("[data-page] strong")).toHaveText("মোটা");
-  await page.waitForTimeout(600);
+  await kept(page, "মোটা");
   await page.reload();
   await page.locator("[data-text-studio][data-ready]").waitFor();
   await expect(area).toHaveValue(/মোটা/);
@@ -107,7 +108,7 @@ test("References: filled from a DOI, both styles, in order, with what is missing
   await expect(page.locator("[data-ref] i").filter({ hasText: "Nature" })).toHaveCount(1);
   await page.getByRole("button", { name: "MLA 9" }).click();
   await expect(page.locator("[data-ref-list]")).toContainText("Watson, J. D., and F. H. C. Crick. “Molecular Structure of Nucleic Acids.” Nature, vol. 171");
-  await page.waitForTimeout(500);
+  await kept(page, "An atlas of rivers");
   await page.reload();
   await expect(page.locator("[data-ref]")).toHaveCount(2);
 });

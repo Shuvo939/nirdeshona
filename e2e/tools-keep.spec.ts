@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { authFile } from "./global-setup";
+import { kept } from "./wait";
 
 /* A tool's work in the member's account: only when asked, on the next device by itself, never over newer work. */
 const KEY = "nd.mine.percent.v1";
@@ -19,10 +20,12 @@ test.describe("work kept in the account", () => {
 
   test("asked first, on another device by itself, two different works are asked about, taken out again", async ({ page, browser, baseURL }) => {
     test.setTimeout(120_000);
+    await page.clock.install();
     await page.goto(PAGE);
     await box(page).fill("321");
     await expect(cloud(page)).toHaveAttribute("data-keep", "off");
-    await page.waitForTimeout(600);
+    await kept(page, "321");
+    await page.clock.fastForward(5000); // longer than any wait before sending
     expect(await api(page)).toBeNull();
     await cloud(page).click();
     await popup(page, "রাখুন").click();

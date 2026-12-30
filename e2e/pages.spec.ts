@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { authFile } from "./global-setup";
+import { quiet, watch } from "./wait";
 
 /*
  * Page sweep, at desktop and phone width: every page opens, has its heading, throws no script
@@ -101,10 +102,11 @@ const ADMIN = [
 async function check(page: Page, path: string) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  watch(page);
   const res = await page.goto(path, { waitUntil: "load" });
   expect(res?.status(), `${path} status`).toBeLessThan(400);
   await expect(page.locator("h1").first()).toBeVisible();
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await quiet(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(1);
   // Phone full-width cards (globals.css `.nd-phone-edge`): a card may reach the screen edge, never past it.

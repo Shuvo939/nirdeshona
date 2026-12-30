@@ -14,11 +14,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  // As many as the runner has processors: 4 on a public repository, 2 on a private one.
+  workers: process.env.CI ? "100%" : undefined,
   timeout: 60_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure", locale: "bn-BD", timezoneId: "Asia/Dhaka" },
+  use: { baseURL, trace: process.env.CI ? "on-first-retry" : "retain-on-failure", screenshot: "only-on-failure", locale: "bn-BD", timezoneId: "Asia/Dhaka" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
     // Phones: only the page sweep (layout overflow, errors) runs here.

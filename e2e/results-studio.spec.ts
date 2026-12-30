@@ -8,6 +8,7 @@ const open = async (page: Page, task: "gpa" | "cgpa") => {
 };
 
 test("SSC and HSC: marks out of each subject's total, the fourth subject, and the way to a wished GPA", async ({ page }) => {
+  await page.clock.install();
   await open(page, "gpa");
   await page.getByRole("button", { name: "HSC", exact: true }).click();
   await expect(page.locator("[data-subject]")).toHaveCount(7);
@@ -26,7 +27,7 @@ test("SSC and HSC: marks out of each subject's total, the fourth subject, and th
   await expect(page.getByText("মোট নম্বরের চেয়ে বেশি")).toBeVisible();
   await page.locator("[data-subject=ict] [data-mark]").fill("80");
   await expect(page.locator("[data-result]")).toContainText("৪.৮৩");
-  await page.waitForTimeout(500);
+  await page.clock.fastForward(2000); // longer than the save delay
   await page.reload();
   await expect(page.locator("[data-result]")).toContainText("৪.৮৩");
   await page.locator("[data-save-result]").click();
