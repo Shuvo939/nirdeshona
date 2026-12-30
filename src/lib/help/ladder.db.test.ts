@@ -321,7 +321,7 @@ describe.runIf(process.env.ITEST)("Disha's ladder (local Postgres, AI pretended)
       expect(o.text).toContain("রাত ১২টার পর");
       // The post changed: the answer is checked again.
       await db.update(s.articles).set({ updatedAt: new Date(Date.now() + 5000) }).where(eq(s.articles.id, post!.id));
-      await l.basisUpkeep(() => null);
+      await l.basisUpkeep(async () => null);
       expect(await l.getLearned(r.of!)).toMatchObject({ checking: "want" });
     } finally {
       await db.delete(s.articles).where(eq(s.articles.id, post!.id));

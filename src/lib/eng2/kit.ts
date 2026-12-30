@@ -16,14 +16,12 @@ const labels: Partial<Record<Locale, IctLabels>> = {};
 /** HSC English 2nd Paper for the course kit: its settings. The texts are files (./source.ts, lib/course-kit/format.ts). */
 export const ENG2: KitDef = {
   kit: KITS.eng2,
-  board: {},
   labels: (l) => (labels[l] ??= eng2Labels(getDict(l).ict, l)),
   maker: { path: "studio", icon: "studio" },
   words: ["english", "hsc", "2nd", "second", "paper", "ইংরেজি", "এইচএসসি", "২য়", "দ্বিতীয়", "পত্র"],
   // Every lab made so far: a lab without its name here has no page.
   homeLabs: ["sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab", "marks"],
   labCount: 12,
-  challenges: 0,
   marks: MODULE_MARKS,
   papers: [
     { id: "grammar", bn: "ব্যাকরণ", en: "Grammar", from: 1, to: 12 },

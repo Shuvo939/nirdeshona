@@ -92,7 +92,7 @@ Tables, cards, comparisons and process steps in all six chapters carry plain-wor
 All 152 lessons are rebuilt with at least 8 practice questions each (extra ones for chapters 1-3 in `content/practice/`), modern
 practice types, figures that fit a 360 px phone, and the board-question system (CSV columns `chapter, exam, board, year,
 paper_ref`; only questions ticked as checked against the paper count as board questions).
-Site search covers every lesson, lab and challenge (`lib/ict/find-index.ts`), in any word order and with Bangla endings.
+Site search covers every lesson, lab and challenge (`lib/ict/find.ts`), in any word order and with Bangla endings.
 
 Later the same day: all six chapters deepened; Q&A and notes in one popup (this lesson, whole course) and announcements; every chapter ends
 with its check (`/ict/<chapter>/test`) and leads to the next; the course page is tabs; search in the bars, bookmark card with select and
@@ -105,7 +105,7 @@ delete, feature tour and "features" tab. How each works: `docs/ICT.md`.
 3. ICT question types in graded exams (code writing, SQL output): see `docs/ICT.md` §8.
 
 ### How content is built (read before adding a lesson)
-- Lessons are code: `src/lib/ict/content/chN/*.ts`, typed by `src/lib/ict/types.ts`. Blocks: md, note, tip, warn, def,
+- Lessons are written in `src/lib/ict/content/chN/*.ts` (files for the site, `docs/COURSE_FILES.md`), typed by `src/lib/ict/types.ts`. Blocks: md, note, tip, warn, def,
   keys, formula, flow, steps, compare, table, levels, tabs, reveal, cards, example, timeline, memory, code, lab, figure,
   **pics** (gallery of drawings) and **q** (practice). Avoid tabs used only to save space.
 - A lesson's `row` keeps the old DB course row (progress persists, old URL 308s). The content seed upserts by `builtinKey`.

@@ -1,10 +1,9 @@
 /*
- * The real board MCQs of each HSC ICT lesson, from the board packs and content/ict/board-map.txt:
- *   public/vendor/ict-board/<chapter>-<lesson>.json   what the lesson's "asked in board exams" deck fetches
- *   src/lib/ict/content/board.ts               how many each lesson has
+ * The real board MCQs of each HSC ICT lesson, from the board packs and content/ict/board-map.txt. They are part of the course's private
+ * files (scripts/courses/sources.ts takes them from here); by itself this writes src/lib/ict/content/board.ts, how many each lesson has.
  * Run after changing a board pack or the map: node scripts/ict/board.mjs
  */
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const PACKS = "content/packs/hsc/ict";
 const BOARD = { dhaka: "ঢাকা", rajshahi: "রাজশাহী", cumilla: "কুমিল্লা", jashore: "যশোর", chattogram: "চট্টগ্রাম", barishal: "বরিশাল", sylhet: "সিলেট", dinajpur: "দিনাজপুর", mymensingh: "ময়মনসিংহ" };
@@ -48,11 +47,7 @@ export function build() {
 
 if (process.argv[1]?.endsWith("board.mjs")) {
   const files = build();
-  const dir = "public/vendor/ict-board";
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
-  for (const [k, v] of Object.entries(files)) writeFileSync(`${dir}/${k.replace("/", "-")}.json`, JSON.stringify(v));
   const rows = Object.entries(files).map(([k, v]) => `  "${k}": ${v.length},`);
-  writeFileSync("src/lib/ict/content/board.ts", `// Written by scripts/ict/board.mjs: how many real board MCQs each lesson has (the questions are in public/vendor/ict-board).\nexport const BOARD_COUNT: Record<string, number> = {\n${rows.join("\n")}\n};\n`);
+  writeFileSync("src/lib/ict/content/board.ts", `// Written by scripts/ict/board.mjs: how many real board MCQs each lesson has (the questions come from the board packs).\nexport const BOARD_COUNT: Record<string, number> = {\n${rows.join("\n")}\n};\n`);
   console.log(Object.keys(files).length, "lessons,", Object.values(files).flat().length, "questions");
 }

@@ -7,8 +7,6 @@ import { kitContent } from "@/lib/course-kit/all";
 import { writtenUnits } from "@/lib/course-kit/content";
 import { isKitId, type KitId } from "@/lib/course-kit/kit";
 import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
-import { CHALLENGES } from "@/lib/ict/challenges";
-import { LAB_LIST } from "@/lib/ict/labs";
 import { letterPath, LETTERS } from "@/lib/tools/letters";
 import { STUDIO_SLUGS, studioPath, taskPath, tasksOf } from "@/lib/tools/studios";
 import { articles, categories, circulars, courses, exams, helpArticles, sections } from "@/lib/db/schema";
@@ -21,13 +19,10 @@ import { absoluteUrl } from "@/lib/utils";
 // Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
 export const revalidate = 3600;
 
-/** Pages a course has beside its own list of units, lessons and labs. */
-const EXTRA: Partial<Record<KitId, string[]>> = { ict: [...LAB_LIST.map((x) => `/lab/${x.id}`), "/challenges", ...CHALLENGES.map((x) => `/challenges/${x.key}`)] };
-
 /** Every page of a course whose lessons are the site's own (lib/course-kit), from the course itself: a new course needs no line here. */
 async function kitPages(id: KitId): Promise<string[]> {
   const c = await kitContent(id);
-  const inside = ["", "/lab", `/${c.maker.path}`, ...c.homeLabs.map((x) => `/lab/${x}`), ...(c.sets ? ["/tests"] : []), ...writtenUnits(c).flatMap((u) => [`/${u.slug}`, `/${u.slug}/test`, ...u.lessons.map((l) => `/${u.slug}/${l.slug}`)]), ...(EXTRA[id] ?? [])];
+  const inside = ["", "/lab", `/${c.maker.path}`, ...(c.labs?.map((x) => x.id) ?? c.homeLabs).map((x) => `/lab/${x}`), ...(c.sets || c.kit.bank ? ["/tests"] : []), ...writtenUnits(c).flatMap((u) => [`/${u.slug}`, `/${u.slug}/test`, ...u.lessons.map((l) => `/${u.slug}/${l.slug}`)]), ...(c.challenges.length ? ["/challenges", ...c.challenges.map((x) => `/challenges/${x.key}`)] : [])];
   return [...new Set(inside)].map((p) => `${c.kit.path}${p}`);
 }
 

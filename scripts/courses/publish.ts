@@ -13,6 +13,7 @@
 import { factsNow } from "@/lib/course-kit/facts";
 import { FORMAT, pointerName, type Pointer } from "@/lib/course-kit/format";
 import { isKitId, KIT_LIST } from "@/lib/course-kit/kit";
+import { testsName, testsNow } from "@/lib/course-kit/tests-file";
 
 import { build } from "./build";
 
@@ -77,6 +78,8 @@ async function facts() {
     const now = await factsNow(id);
     if (now) await put(`${id}/facts.v1.json`, JSON.stringify(now));
     console.log(now ? `✓ ${id}: who may open what (${Object.keys(now.lessons).length} lessons, ${now.access})` : `– ${id}: no course row`);
+    const tests = await testsNow(id);
+    if (tests) await put(testsName(id), JSON.stringify(tests));
   }
 }
 

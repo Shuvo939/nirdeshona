@@ -1,15 +1,15 @@
 import { ToolGate } from "@/components/course-kit/tool-gate";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProjectsHome } from "@/components/ict/projects-home";
 import { PageHero } from "@/components/ui/page-hero";
-import { isLocale, LOCALES } from "@/lib/i18n/config";
+import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
+// The English address is made when it is first opened, like the lessons.
+export const generateStaticParams = () => [{ lang: "bn" }];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/code">): Promise<Metadata> {
   const { lang } = await params;
@@ -26,7 +26,7 @@ export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">
     <div data-course-col>
       <PageHero compact className="max-sm:mt-0" title={L.playground} text={L.playgroundText} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2">
-        <ToolGate course={ICT} tool="playground" locale={lang}>
+        <ToolGate course={await kitContent("ict")} tool="playground" locale={lang}>
           <ProjectsHome locale={lang} L={L} />
         </ToolGate>
       </div>

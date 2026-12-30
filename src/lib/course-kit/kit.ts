@@ -34,6 +34,8 @@ export type Kit = {
   first: number;
   /** The units' addresses, in order. */
   units: readonly string[];
+  /** Its subject in the question bank (the levels' and subjects' addresses), for timed tests inside the course. */
+  bank?: { level: string; subject: string };
   /** In the order they are shown. */
   parts?: readonly KitPart[];
   /** Exam years whose book has another order: the units' numbers in that year's order (units not named keep their place after them). The first is what a new learner gets. */
@@ -50,6 +52,7 @@ export const KITS: Record<KitId, Kit> = {
     unit: "ch",
     first: 1,
     units: ["ict-world-bangladesh", "communication-networking", "number-system-digital-device", "web-design-html", "programming-language", "database-management"],
+    bank: { level: "hsc", subject: "ict" },
   },
   eng2: {
     id: "eng2",

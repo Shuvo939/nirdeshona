@@ -1,4 +1,4 @@
-import type { Block, Chapter, LabId, Lesson } from "@/lib/ict/types";
+import type { Block, BoardQ, Challenge, Chapter, LabId, Lesson } from "@/lib/ict/types";
 import { partsOf, type LessonPart } from "@/lib/ict/left";
 import { CHECK_MAX } from "@/lib/ict/chapter-check";
 import type { Locale } from "@/lib/i18n/config";
@@ -11,7 +11,7 @@ import type { SheetPiece } from "./sheet";
 
 /*
  * A course of the kit, as the server works with it: names and numbers of its units and lessons, which are always at hand, and
- * the texts, which are read when asked for (lib/course-kit/file-course.ts: from the course's files; HSC ICT still from its code).
+ * the texts, which are read when asked for (lib/course-kit/file-course.ts: from the course's files).
  * (The lesson model is the one the ICT course began with, lib/ict/types.ts.)
  */
 /** A lesson without its text: what menus, lists, locks and progress need. */
@@ -22,7 +22,11 @@ export type SlimLesson = Pick<Lesson, "slug" | "row" | "title" | "en" | "minutes
   parts: LessonPart[];
   /** Labs used inside it. */
   labs: LabId[];
+  /** How many real board questions it has. */
+  board?: number;
 };
+/** A challenge in a list: the task everybody may read, not its tests, hints or answer. */
+export type SlimChallenge = Pick<Challenge, "key" | "chapter" | "lang" | "level" | "title" | "md">;
 export type Unit = Omit<Chapter, "lessons" | "cq" | "short"> & { lessons: SlimLesson[]; /** How many written questions. */ cq: number; short: number };
 
 export type LessonText = Pick<Lesson, "objectives" | "blocks" | "mistakes" | "task">;
@@ -33,18 +37,17 @@ export type SheetPieces = Record<string, SheetPiece>;
 /** What a course says of itself in code: settings, no text of any lesson. */
 export type KitDef = {
   kit: Kit;
-  /** How many real board questions a lesson has (its key). */
-  board: Record<string, number>;
   /** The player's words: the kit's own, with what this course calls differently. */
   labels: (locale: Locale) => IctLabels;
   /** The course's own place for making things: the code playground or the writing studio. */
   maker: { path: "code" | "studio"; icon: "code" | "studio" };
   /** Words that only name the course, left out of a search inside it. */
   words: string[];
-  /** Labs on the course home, how many there are in all, and how many challenges. */
+  /** Labs on the course home, and how many there are in all. */
   homeLabs: LabId[];
   labCount: number;
-  challenges: number;
+  /** Every lab with its unit, when the home shows only some of them. */
+  labs?: readonly { id: LabId; chapter: number }[];
   /** What each unit's question is worth in the paper, unit by unit (0: none). */
   marks?: readonly number[];
   /** The tests page's tabs: the sets of these units, or what is still being made. */
@@ -55,10 +58,15 @@ export type KitDef = {
 
 export type KitContent = KitDef & {
   units: Unit[];
+  challenges: SlimChallenge[];
   /** The texts, one file at a time. Each throws when it can't be read; ask only for what is known to exist. */
   lesson: (key: string) => Promise<LessonText>;
   /** The knowledge check of a lesson, with its answers. Only for lessons that are open to whoever asks. */
   checks: (key: string) => Promise<Lesson["checks"]>;
+  /** The real board questions of a lesson, with their answers. As its checks: only for whoever may open the lesson. */
+  board: (key: string) => Promise<BoardQ[]>;
+  /** A challenge whole: its tests, hints and answer too. */
+  challenge: (key: string) => Promise<Challenge>;
   bank: (n: number) => Promise<Bank>;
   entries: () => Promise<CourseEntry[]>;
   sheet: () => Promise<SheetPieces>;
@@ -75,7 +83,7 @@ export const lessonKeyIn = (kit: Kit, c: { n: number }, l: { slug: string }) => 
 export const rowKeyIn = (kit: Kit, c: { n: number }, l: { slug: string; row?: string }) => `${unitKey(kit, c.n)}/${l.row ?? l.slug}`;
 
 /** Units without the lessons' texts. */
-export const slimUnits = (kit: Kit, units: Chapter[], board: Record<string, number>): Unit[] =>
+export const slimUnits = (kit: Kit, units: Chapter[], board: Record<string, BoardQ[]> = {}): Unit[] =>
   units.map(({ lessons, cq, short, ...u }) => ({
     ...u,
     cq: cq?.length ?? 0,
@@ -91,10 +99,13 @@ export const slimUnits = (kit: Kit, units: Chapter[], board: Record<string, numb
       ...(l.extra ? { extra: true } : {}),
       checks: l.checks.length,
       inSyllabus: l.checks.filter((q) => !q.beyond).length,
-      parts: partsOf(l.blocks as Block[], board[lessonKeyIn(kit, u, l)] ?? 0),
-      labs: [...new Set(l.blocks.flatMap((b) => (b.t === "lab" ? [b.lab] : [])))],
+      parts: partsOf(l.blocks as Block[], board[lessonKeyIn(kit, u, l)]?.length ?? 0),
+      labs: [...new Set([...l.blocks.flatMap((b) => (b.t === "lab" ? [b.lab] : [])), ...(l.task?.lab ? [l.task.lab] : [])])],
+      ...(board[lessonKeyIn(kit, u, l)]?.length ? { board: board[lessonKeyIn(kit, u, l)].length } : {}),
     })),
   }));
+
+export const slimChallenge = ({ key, chapter, lang, level, title, md }: Challenge): SlimChallenge => ({ key, chapter, lang, level, title, md });
 
 const outlines = new WeakMap<Unit[], Outline>();
 /** The units and lessons, slim (titles and keys only). One object, so a page carries it once however many parts use it. */
@@ -120,6 +131,12 @@ export function findIn(c: KitContent, unitSlug: string, lessonSlug: string): Fou
   const index = chapter?.lessons.findIndex((l) => l.slug === lessonSlug) ?? -1;
   if (!chapter || index < 0) return null;
   return { chapter, lesson: chapter.lessons[index], index, prev: chapter.lessons[index - 1] ?? null, next: chapter.lessons[index + 1] ?? null };
+}
+/** A lesson reached by its old address (it was split or renamed and kept its row): the lesson that lives there now. */
+export function movedIn(c: KitContent, unitSlug: string, oldSlug: string) {
+  const chapter = unitBySlug(c, unitSlug);
+  const lesson = chapter?.lessons.find((l) => l.row === oldSlug && l.slug !== oldSlug);
+  return chapter && lesson ? { chapter, lesson } : null;
 }
 export function byKeyIn(c: KitContent, key: string) {
   const [u, l] = key.split("/");

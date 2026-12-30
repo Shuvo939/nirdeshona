@@ -4,8 +4,8 @@ import { AdminHeader, Card, Numbers, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { requireRole } from "@/lib/auth/session";
 import { ictBank } from "@/lib/ict/bank";
-import { CHALLENGES } from "@/lib/ict/challenges";
-import { ALL_LESSONS, totals } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { allLessons } from "@/lib/course-kit/content";
 import { ictAdminStats } from "@/lib/ict/progress";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 
@@ -20,7 +20,8 @@ export default async function IctAdmin({ params }: PageProps<"/[lang]/admin/ict"
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "editor");
-  const [s, bank] = await Promise.all([ictAdminStats(), ictBank()]);
+  const [s, bank, course] = await Promise.all([ictAdminStats(), ictBank(), kitContent("ict", true)]);
+  const lessons = allLessons(course);
   const n = (v: number | null | undefined) => formatNumber(v ?? 0, "en");
   const act = Object.fromEntries(s.activity.map((a) => [a.kind, a]));
   const byLesson = new Map(s.perLesson.map((r) => [r.lesson, r]));
@@ -28,7 +29,7 @@ export default async function IctAdmin({ params }: PageProps<"/[lang]/admin/ict"
     <>
       <AdminHeader
         title="HSC ICT"
-        text="The course lives in code (src/lib/ict/content, reviewed in pull requests); this page shows how students use it. Student code runs only in their browsers."
+        text="The course is written in the repository (src/lib/ict/content, reviewed in pull requests); this page shows how students use it. Student code runs only in their browsers."
         action={
           <Link href={`/${lang}/ict`} className="text-sm font-semibold underline" target="_blank">
             Open course ↗
@@ -56,9 +57,9 @@ export default async function IctAdmin({ params }: PageProps<"/[lang]/admin/ict"
         </div>
         <p className="mt-2 text-xs text-muted-foreground">AI tutor calls count towards each member&apos;s own allowance and appear in Usage under &ldquo;tutor&rdquo;.</p>
       </Card>
-      <h2 className="mb-2 font-bold">Lessons ({n(totals.lessons)})</h2>
+      <h2 className="mb-2 font-bold">Lessons ({n(lessons.length)})</h2>
       <Table head={["Lesson", "Readers", "Finished", "Check accuracy"]}>
-        {ALL_LESSONS.map(({ key, lesson, chapter }) => {
+        {lessons.map(({ key, lesson, chapter }) => {
           const r = byLesson.get(key);
           return (
             <tr key={key} className="border-t border-border">
@@ -78,7 +79,7 @@ export default async function IctAdmin({ params }: PageProps<"/[lang]/admin/ict"
         <Card>
           <h2 className="font-bold">Challenges</h2>
           <ul className="mt-2 flex flex-col divide-y divide-border text-sm">
-            {CHALLENGES.map((c) => (
+            {course.challenges.map((c) => (
               <li key={c.key} className="flex justify-between py-1.5">
                 <span>{c.title}</span>
                 <span className="font-mono">{n(s.passes.find((p) => p.challenge === c.key)?.n)}</span>

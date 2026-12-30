@@ -1,4 +1,5 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
+import { posix } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { build } from "../../../scripts/courses/build";
@@ -30,8 +31,11 @@ describe.each(kits)("the files of %s", (id) => {
     for (const { key } of allLessons(own)) {
       expect(await c.lesson(key), key).toEqual(json(await own.lesson(key)));
       expect(await c.checks(key), key).toEqual(json(await own.checks(key)));
+      expect(await c.board(key), key).toEqual(json(await own.board(key)));
     }
     for (const u of own.units) expect(await c.bank(u.n)).toEqual(json(await own.bank(u.n)));
+    expect(c.challenges).toEqual(json(own.challenges));
+    for (const { key } of own.challenges) expect(await c.challenge(key), key).toEqual(json(await own.challenge(key)));
     expect(await c.sheet()).toEqual(json(await own.sheet()));
     expect((await c.entries()).map((e) => [e.id, e.title, e.path, e.heads, e.text.title, e.text.heads])).toEqual((await own.entries()).map((e) => [e.id, e.title, e.path, e.heads, e.text.title, e.text.heads]));
     expect(c.sets?.items.flatMap((i) => i.rows.map((r) => r.slug)) ?? []).toEqual(source.items.flatMap((i) => i.sets.map((s) => s.slug)));
@@ -41,7 +45,9 @@ describe.each(kits)("the files of %s", (id) => {
   it("a paper names no answer; the index and the list carry neither texts nor hashes further", async () => {
     const c = await kitContent(id);
     for (const i of c.sets?.items ?? []) for (const r of i.rows) expect(Object.keys(r).sort(), r.slug).toEqual(["key", "level", "n", "slug", "title"]);
-    expect(JSON.stringify(c.units)).not.toMatch(/"(text|q|bank)":/);
+    expect(JSON.stringify(c.units)).not.toMatch(/"(text|q|bank|past)":/);
+    // A challenge in the list is its task, not its tests, hints or answer.
+    for (const x of c.challenges) expect(Object.keys(x).sort(), x.key).toEqual(["chapter", "key", "lang", "level", "md", "title"]);
   });
 
   it("the same texts give the same names, a changed one another", async () => {
@@ -69,6 +75,8 @@ describe.each(kits)("the files of %s", (id) => {
     expect(edit(() => {})).toEqual([]);
     expect(edit((x) => void (x.units[at].lessons[1].text = "new"))).toEqual([page]);
     expect(edit((x) => void (x.units[at].lessons[1].q = "new"))).toEqual([page, `${kit.path}/${u.slug}/test`]);
+    expect(edit((x) => void (x.units[at].lessons[1].past = "new"))).toEqual([page]);
+    if (was.challenges) expect(edit((x) => void (x.challenges![0].file = "new"))).toEqual([`${kit.path}/challenges/${was.challenges[0].key}`]);
     expect(edit((x) => void (x.units[at].lessons[1].title = "new"))).toBe("all");
     expect(edit((x) => void x.units[at].lessons.reverse())).toBe("all");
     if (was.items.length) {
@@ -93,12 +101,16 @@ describe("a file that isn't what was asked for", () => {
 
 describe("the site's own code", () => {
   it("imports no course's texts: they are files", () => {
-    const own = /^src\/lib\/(?:eng[12]\/(?:content\/|source\.ts|course-rows\.ts))/;
+    const own = /^src\/lib\/(?:eng[12]|ict)\/(?:content\/|source\.ts|course-rows\.ts)/;
     const app = globSync("src/{app,components,lib}/**/*.{ts,tsx}").map((f) => f.replaceAll("\\", "/")).filter((f) => !/\.test\.tsx?$/.test(f) && !own.test(f));
-    const texts = app.filter((f) => /from "(?:@\/lib\/eng[12]|\.\.?)\/(?:content|source)(?:\/[\w-]+)?"/.test(readFileSync(f, "utf8")) && (/^src\/lib\/eng[12]\//.test(f) || /eng[12]\/(?:content|source)/.test(readFileSync(f, "utf8"))));
+    // Any import that ends in a course's texts, however it is written.
+    const texts = app.filter((f) => [...readFileSync(f, "utf8").matchAll(/(?:from|import\()\s*"([^"]+)"/g)].some(([, from]) => {
+      const to = from.startsWith("@/") ? `src/${from.slice(2)}` : from.startsWith(".") ? posix.join(posix.dirname(f), from) : "";
+      return own.test(`${to}/`) || own.test(`${to}.ts`);
+    }));
     expect(texts).toEqual([]);
     // Also not by way of something else.
-    expect(filesOf(["src/lib/course-kit/all.ts", "src/components/course-kit/parts.tsx", ...globSync("src/app/?lang?/(learn)/english-*/**/page.tsx")]).filter((f) => own.test(f))).toEqual([]);
+    expect(filesOf(["src/lib/course-kit/all.ts", "src/components/course-kit/parts.tsx", ...KIT_LIST.flatMap((k) => globSync(`src/app/?lang?/(learn)${k.path}/**/page.tsx`))]).filter((f) => own.test(f))).toEqual([]);
   });
 });
 

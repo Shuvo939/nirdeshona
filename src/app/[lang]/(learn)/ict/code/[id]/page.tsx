@@ -1,5 +1,5 @@
 import { ToolGate } from "@/components/course-kit/tool-gate";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -23,7 +23,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/ict/cod
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-4">
       <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
-        <ToolGate course={ICT} tool="playground" locale={lang}>
+        <ToolGate course={await kitContent("ict")} tool="playground" locale={lang}>
           <Workspace locale={lang} L={L} project={{ id: p.id, title: p.title, kind: p.kind as CodeLang, files: p.files }} />
         </ToolGate>
       </div>

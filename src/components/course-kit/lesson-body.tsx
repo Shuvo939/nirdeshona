@@ -20,7 +20,7 @@ export async function LessonBody({ course, chapterSlug, lessonSlug, locale }: { 
   const L = course.labels(locale);
   const base = href(locale, course.kit.path);
   const key = lessonKeyIn(course.kit, c, f.lesson);
-  const [l, checks] = await Promise.all([course.lesson(key), course.checks(key)]);
+  const [l, checks, board] = await Promise.all([course.lesson(key), course.checks(key), course.board(key)]);
   return (
     <>
           <PracticeWatch lesson={key}>
@@ -68,7 +68,7 @@ export async function LessonBody({ course, chapterSlug, lessonSlug, locale }: { 
             </section>
           )}
 
-          <LessonTests checks={checks} lesson={key} board={course.board[key] ?? 0} L={L} locale={lang} />
+          <LessonTests checks={checks} lesson={key} board={board} L={L} locale={lang} />
 
           <LessonLeft lesson={key} T={L.left} locale={lang} />
 

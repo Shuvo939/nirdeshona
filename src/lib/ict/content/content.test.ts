@@ -1,7 +1,7 @@
 import { questionProblems } from "../questions";
 import { describe, expect, it } from "vitest";
 
-import { CHALLENGES } from "../challenges";
+import { CHALLENGES } from "./challenges";
 import { FLOWS } from "../flowcharts";
 import { ALL_LESSONS, byKey, CHAPTERS } from "./index";
 

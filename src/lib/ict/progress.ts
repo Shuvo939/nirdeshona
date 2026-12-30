@@ -5,13 +5,12 @@ import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects } from "@/lib/db/schema";
 
-import { CHALLENGES } from "./challenges";
+import { kitContent } from "@/lib/course-kit/all";
+import { byKeyIn } from "@/lib/course-kit/content";
 import { dhakaDay, summarise } from "@/lib/course-kit/summary";
 
 import { checkChapter } from "./chapter-check";
-import { byKey } from "./content";
 import { ictCompleteLesson } from "./course";
-import { ICT } from "./kit";
 import type { LessonPart } from "./left";
 import type { IctPrefs } from "./prefs";
 import { PrefsBody } from "./prefs-schema";
@@ -40,7 +39,7 @@ export async function bumpActivity(userId: string, kind: ActivityKind, by = 1) {
 
 /** Saves a lesson visit, completion or knowledge-check result (also a chapter's own check, "ch1/test"). */
 export async function recordLesson(userId: string, key: string, input: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) {
-  const n = byKey(key)?.chapter.n ?? checkChapter(key);
+  const n = byKeyIn(await kitContent("ict", true), key)?.chapter.n ?? checkChapter(key);
   if (!n) return null;
   const chapter = `ch${n}`;
   const total = Math.max(0, Math.min(50, input.total ?? 0));
@@ -78,7 +77,7 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
 
 /** Remembers that a part of a lesson (a lab, a run, a written question…) was tried, once. */
 export async function recordPart(userId: string, key: string, part: LessonPart) {
-  const n = byKey(key)?.chapter.n;
+  const n = byKeyIn(await kitContent("ict", true), key)?.chapter.n;
   if (!n) return false;
   const one = JSON.stringify([part]);
   await db
@@ -92,7 +91,7 @@ export async function recordPart(userId: string, key: string, part: LessonPart) 
 }
 
 export async function passChallenge(userId: string, key: string, code: string) {
-  if (!CHALLENGES.some((c) => c.key === key)) return false;
+  if (!(await kitContent("ict", true)).challenges.some((c) => c.key === key)) return false;
   await db
     .insert(ictChallengePasses)
     .values({ userId, challenge: key, code: code.slice(0, FILE_BYTES) })
@@ -184,7 +183,7 @@ export async function ictSummary(userId: string) {
     db.select({ settings: ictPrefs.settings, marks: ictPrefs.marks }).from(ictPrefs).where(eq(ictPrefs.userId, userId)).limit(1),
   ]);
   const prefs = prefRows[0] ? PrefsBody.safeParse(prefRows[0]) : null;
-  return summarise(ICT, { rows, passes: passes.map((p) => p.challenge), days, projects: projects[0]?.n ?? 0, prefs: prefs?.success ? prefs.data : null });
+  return summarise(await kitContent("ict", true), { rows, passes: passes.map((p) => p.challenge), days, projects: projects[0]?.n ?? 0, prefs: prefs?.success ? prefs.data : null });
 }
 
 /* ---------- admin ---------- */

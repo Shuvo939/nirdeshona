@@ -11,7 +11,10 @@ export async function kitContent(id: KitId, ofApi = false): Promise<KitContent> 
 
 /** Where each course's texts come from. A new course is one more line, with its settings (KitDef) and its rules for marking sets. */
 const COURSES: Record<KitId, (ofApi: boolean) => Promise<KitContent>> = {
-  ict: async () => (await import("@/lib/ict/kit")).ICT,
+  ict: async (ofApi) => {
+    const [{ fileCourse }, { ICT }] = await Promise.all([import("./file-course"), import("@/lib/ict/kit")]);
+    return fileCourse(ICT, null, ofApi);
+  },
   eng2: async (ofApi) => {
     const [{ fileCourse }, { ENG2, markEng2 }] = await Promise.all([import("./file-course"), import("@/lib/eng2/kit")]);
     return fileCourse(ENG2, markEng2, ofApi);

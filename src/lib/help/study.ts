@@ -7,10 +7,10 @@ import type { FreeTurn } from "@/lib/ai/free-use";
 import { db } from "@/lib/db";
 import { sathiAnswers } from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { byKey, lessonKey, findLesson } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { byKeyIn } from "@/lib/course-kit/content";
 import { ictCourse, ictTier } from "@/lib/ict/course";
 import { kitVerdict } from "@/lib/course-kit/access";
-import { ICT } from "@/lib/ict/kit";
 import { lessonFor } from "@/lib/ict/lesson-find";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { findPassages, type TutorSource } from "@/lib/tutor";
@@ -47,15 +47,17 @@ export async function pageText(place: Place, viewer: string | null, tier?: "pro"
   return ictText(place.lesson, viewer, tier);
 }
 async function ictText(key: string, viewer: string | null, tier?: "pro"): Promise<{ here?: Passage; access: string | null; locked?: boolean }> {
-  const found = byKey(key);
+  const ict = await kitContent("ict", true);
+  const found = byKeyIn(ict, key);
   if (!found) return { access: null };
   const c = await ictCourse().catch(() => null);
-  const open = kitVerdict(ICT, c, { lesson: key }, "free");
+  const open = kitVerdict(ict, c, { lesson: key }, "free");
   // Not known whether it is Pro: treated as closed.
   if (!c || open === "unknown") return { access: null, locked: true };
   const pro = open === "pro";
   if (pro && (tier ?? (await ictTier(viewer, c).catch(() => "free"))) !== "pro") return { access: null, locked: true };
-  return { here: { title: found.lesson.title, path: `/bn/ict/${found.chapter.slug}/${found.lesson.slug}`, text: lessonText(found.lesson.blocks), ref: markedRef(`ict:${key}`, lessonText(found.lesson.blocks)) }, access: pro ? `course:${c.id}` : null };
+  const text = lessonText((await ict.lesson(key)).blocks);
+  return { here: { title: found.lesson.title, path: `/bn/ict/${found.chapter.slug}/${found.lesson.slug}`, text, ref: markedRef(`ict:${key}`, text) }, access: pro ? `course:${c.id}` : null };
 }
 
 /** Is there enough in these texts to answer from? The words asked about must be there, not just one common one. */
@@ -174,10 +176,8 @@ export async function studyWithoutCredits(a: StudyAsk): Promise<StudyFound | Stu
 }
 
 async function ownLesson(question: string, viewer: string | null, dry?: boolean) {
-  const l = lessonFor(question);
-  const [, , chapter, slug] = l?.path.split("/") ?? [];
-  const found = chapter && slug ? findLesson(chapter, slug) : null;
-  return found ? ictText(lessonKey(found.chapter, found.lesson), viewer, dry ? "pro" : undefined) : null;
+  const l = await lessonFor(question);
+  return l ? ictText(l.key, viewer, dry ? "pro" : undefined) : null;
 }
 
 /** The last answer told another way by the free model, from that answer alone. Null = it couldn't. */

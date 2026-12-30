@@ -4,7 +4,8 @@ import { runForUser, type RunStep } from "@/lib/ai/run";
 import { ICT_TUTOR_CONTRACT } from "@/lib/tutor/contract";
 import type { ToKeep } from "@/lib/tutor/keep";
 
-import { byKey } from "./content";
+import { kitContent } from "@/lib/course-kit/all";
+import { byKeyIn } from "@/lib/course-kit/content";
 import { bumpActivity } from "./progress";
 import { lessonText, parseAnswer, systemPrompt, unsigned, userPrompt, type Turn, type TutorMode } from "./tutor-rules";
 
@@ -16,6 +17,10 @@ import { lessonText, parseAnswer, systemPrompt, unsigned, userPrompt, type Turn,
 export type IctTutorResult = { ok: true; answer: string; remaining: number | null; model: string; version: string; receipt: string; keep: ToKeep } | { ok: false; error: "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "rejected" };
 
 export async function askIctTutor(input: { userId: string; onStep?: (s: RunStep) => void; stopped?: AbortSignal; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer; manner?: string; trial?: boolean; /** lib/ai/run: the same question again isn't paid twice. */ key?: string; again?: () => Promise<boolean> }): Promise<IctTutorResult> {
+  const ict = input.lesson ? await kitContent("ict", true).catch(() => null) : null;
+  const found = ict && input.lesson ? byKeyIn(ict, input.lesson) : null;
+  // A text that can't be read just now: she still answers, only without the lesson.
+  const own = found ? await ict!.lesson(input.lesson!).catch(() => null) : null;
   const r = await runForUser({
     userId: input.userId,
     action: "tutor",
@@ -28,8 +33,7 @@ export async function askIctTutor(input: { userId: string; onStep?: (s: RunStep)
     onStep: input.onStep,
     stopped: input.stopped,
     request: () => {
-      const found = input.lesson ? byKey(input.lesson) : null;
-      const lesson = found ? { title: found.lesson.title, text: lessonText(found.lesson.blocks) } : null;
+      const lesson = found && own ? { title: found.lesson.title, text: lessonText(own.blocks) } : null;
       return { system: systemPrompt(input.mode, lesson, !!input.photo, input.manner), user: userPrompt({ ...input, photo: !!input.photo }) };
     },
     parse: parseAnswer,

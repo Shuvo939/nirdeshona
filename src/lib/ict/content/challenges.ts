@@ -1,4 +1,4 @@
-import type { Challenge } from "./types";
+import type { Challenge } from "../types";
 
 /*
  * Coding challenges. Tests run in the student's browser (the same runners as the lessons), so a
@@ -178,17 +178,3 @@ export const CHALLENGES: Challenge[] = [
     explain: "GROUP BY দিয়ে শাখা অনুযায়ী দল বানিয়ে প্রতিটি দলে COUNT ও AVG হিসাব হয়।",
   },
 ];
-
-export const challengeByKey = (k: string) => CHALLENGES.find((c) => c.key === k) ?? null;
-
-/** Output matches when every line matches with trailing spaces ignored and trailing blank lines dropped. */
-export function sameOutput(a: string, b: string): boolean {
-  const norm = (s: string) =>
-    s
-      .replace(/\r/g, "")
-      .split("\n")
-      .map((l) => l.replace(/\s+$/, ""))
-      .join("\n")
-      .replace(/\n+$/, "");
-  return norm(a) === norm(b);
-}

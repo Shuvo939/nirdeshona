@@ -1,6 +1,6 @@
 import { AppList, AppRow } from "@/components/course-kit/app-list";
 import { StartTest } from "@/components/course-kit/start-test";
-import { ictBank } from "@/lib/ict/bank";
+import { kitTests } from "@/lib/course-kit/tests-file";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { href } from "@/lib/utils";
@@ -8,7 +8,7 @@ import { href } from "@/lib/utils";
 /** A chapter's timed tests from the question bank; they start and finish inside the course. */
 export async function ChapterTests({ chapter, locale, L }: { chapter: number; locale: Locale; L: IctLabels }) {
   const T = L.testsPage;
-  const board = (await ictBank())?.chapters[chapter]?.board ?? 0;
+  const board = (await kitTests("ict")).chapters[chapter]?.board ?? 0;
   return (
     <AppList>
       <AppRow title={T.chapterTest} sub={T.chapterTestMeta} trail={<StartTest kind="chapter" chapter={chapter} locale={locale} L={T} />} />

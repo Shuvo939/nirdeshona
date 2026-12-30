@@ -6,14 +6,13 @@ import { AppList, AppRow } from "@/components/course-kit/app-list";
 import { ChallengeTick } from "@/components/course-kit/home-client";
 import { Segments } from "@/components/course-kit/segments";
 import { PageHero } from "@/components/ui/page-hero";
-import { CHALLENGES } from "@/lib/ict/challenges";
-import { isLocale, LOCALES } from "@/lib/i18n/config";
+import { kitContent } from "@/lib/course-kit/all";
+import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
-import { ICT } from "@/lib/ict/kit";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
+// The English address is made when it is first opened, like the lessons.
+export const generateStaticParams = () => [{ lang: "bn" }];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/challenges">): Promise<Metadata> {
   const { lang } = await params;
@@ -29,8 +28,9 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
   const t = getDict(lang);
   const L = t.ict;
   const base = href(lang, "/ict");
+  const course = await kitContent("ict");
   return (
-    <CourseColumns course={ICT} locale={lang}>
+    <CourseColumns course={course} locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={L.challenges} text={L.challengesText} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <Segments
@@ -40,7 +40,7 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
             label: L.level[lv],
             panel: (
               <AppList cols>
-                {CHALLENGES.filter((c) => c.level === lv).map((c) => (
+                {course.challenges.filter((c) => c.level === lv).map((c) => (
                   <AppRow
                     key={c.key}
                     href={`${base}/challenges/${c.key}`}

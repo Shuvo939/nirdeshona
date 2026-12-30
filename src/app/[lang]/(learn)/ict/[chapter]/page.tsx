@@ -3,19 +3,17 @@ import { notFound } from "next/navigation";
 
 import { ChapterTests } from "@/components/course-kit/chapter-tests";
 import { KitUnit } from "@/components/course-kit/pages/unit";
-import { isLocale, LOCALES } from "@/lib/i18n/config";
-import { chapterBySlug, CHAPTERS } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { isLocale } from "@/lib/i18n/config";
 import { unitBySlug } from "@/lib/course-kit/content";
-import { ICT } from "@/lib/ict/kit";
 
-export const dynamicParams = false;
-// As lessons: a page made just before staff changed who may open it heals by itself.
-export const revalidate = 300;
-export const generateStaticParams = () => LOCALES.flatMap((lang) => CHAPTERS.map((c) => ({ lang, chapter: c.slug })));
+// Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that is not in the index is a 404.
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapter]">): Promise<Metadata> {
   const { lang, chapter } = await params;
-  const c = chapterBySlug(chapter);
+  const course = await kitContent("ict");
+  const c = unitBySlug(course, chapter);
   if (!c) return {};
   return { title: `${c.title} — HSC ICT অধ্যায় ${c.n}`, description: c.blurb, alternates: { canonical: `/${lang}/ict/${c.slug}` } };
 }
@@ -23,7 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapt
 export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[chapter]">) {
   const { lang, chapter } = await params;
   if (!isLocale(lang)) notFound();
-  const c = chapterBySlug(chapter);
+  const course = await kitContent("ict");
+  const c = unitBySlug(course, chapter);
   if (!c) notFound();
-  return <KitUnit course={ICT} unit={unitBySlug(ICT, c.slug)!} lang={lang} tests={<ChapterTests chapter={c.n} locale={lang} L={ICT.labels(lang)} />} />;
+  return <KitUnit course={course} unit={c} lang={lang} tests={<ChapterTests chapter={c.n} locale={lang} L={course.labels(lang)} />} />;
 }

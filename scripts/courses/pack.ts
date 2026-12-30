@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { lessonKeyIn, slimUnits, unitKey } from "../../src/lib/course-kit/content";
+import { lessonKeyIn, slimChallenge, slimUnits, unitKey } from "../../src/lib/course-kit/content";
 import { fileName, wrap, type FileKind, type Index } from "../../src/lib/course-kit/format";
 import { written, type Source } from "./sources";
 
@@ -19,7 +19,7 @@ export async function pack(source: Source): Promise<{ files: Map<string, string>
     return hash;
   };
   const units: Index["units"] = [];
-  for (const [i, u] of slimUnits(kit, source.units, source.def.board).entries()) {
+  for (const [i, u] of slimUnits(kit, source.units, source.board).entries()) {
     const raw = source.units[i];
     units.push({
       ...u,
@@ -27,7 +27,8 @@ export async function pack(source: Source): Promise<{ files: Map<string, string>
       lessons: await Promise.all(
         u.lessons.map(async (l, at) => {
           const key = lessonKeyIn(kit, raw, raw.lessons[at]);
-          return { ...l, text: put("lesson", key, await course.lesson(key)), q: put("checks", key, await course.checks(key)) };
+          const past = source.board?.[key];
+          return { ...l, ...(past?.length ? { past: put("board", key, past) } : {}), text: put("lesson", key, await course.lesson(key)), q: put("checks", key, await course.checks(key)) };
         }),
       ),
     });
@@ -39,6 +40,7 @@ export async function pack(source: Source): Promise<{ files: Map<string, string>
     rows: sets.map(({ slug, key, title, level, paper, answers }, i) => ({ slug, key, title, level, n: i + 1, paper: put("set", slug, paper), answers: put("answers", slug, answers) })),
   }));
   const entries = (await course.entries()).map((e) => ({ ...e, text: { ...e.text, body: words(e.text.body) } }));
-  const index: Index = { units, items, search: put("search", "all", entries), sheet: put("sheet", "all", await course.sheet()) };
+  const challenges = source.challenges?.map((c) => ({ ...slimChallenge(c), file: put("challenge", c.key, c) }));
+  const index: Index = { units, items, ...(challenges ? { challenges } : {}), search: put("search", "all", entries), sheet: put("sheet", "all", await course.sheet()) };
   return { files, index: put("index", "all", index) };
 }

@@ -1,5 +1,5 @@
 import { courseApi } from "@/lib/course-kit/api";
-import { ICT } from "@/lib/ict/kit";
+import { kitContent } from "@/lib/course-kit/all";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -28,7 +28,7 @@ export const PATCH = courseApi<RouteContext<"/api/ict/projects/[id]">>("projects
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   if (await rateLimited("normal", `ict-save:${user.id}`)) return tooMany();
-  const closed = await gate.ask(ICT, user.id, { tool: "playground" });
+  const closed = await gate.ask(await kitContent("ict", true), user.id, { tool: "playground" });
   if (closed) return closed;
   const p = Patch.safeParse(await req.json().catch(() => null));
   const files = p.success && p.data.files ? cleanFiles(p.data.files) : undefined;

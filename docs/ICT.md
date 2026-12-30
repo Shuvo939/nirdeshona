@@ -80,8 +80,8 @@ Migration `0080` (additive):
 - Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
   each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks
   (`src/lib/ict/content/bank/board-cq/`). `cq-source.test.ts` fails when they are out of step. Raise the pack in `VERSIONS` after a change that is live.
-- Real board MCQs inside lessons: `content/ict/board-map.txt` says which lesson each one belongs to; `node scripts/ict/board.mjs` (also in `predev`/`prebuild`)
-  writes one git-ignored JSON per lesson (`public/vendor/ict-board`, fetched when the tab is opened) and the counts in `content/board.ts`. They are the second tab of the one test card at the end of a lesson (`lesson-tests.tsx`); a lesson without any has no tabs.
+- Real board MCQs inside lessons: `content/ict/board-map.txt` says which lesson each one belongs to; `node scripts/ict/board.mjs` 
+  writes the counts in `content/board.ts`; the questions themselves are private files of the course (`docs/COURSE_FILES.md`) and come with the lesson. They are the second tab of the one test card at the end of a lesson (`lesson-tests.tsx`); a lesson without any has no tabs.
 - The deeper part of each lesson (explanation, worked examples, tips, how the exam asks it, written answers) is plain text in `content/ict/deep/ch<N>.txt`;
   after an edit run `node scripts/ict/deep.mjs` (the markers are explained at its top). `withMore` puts it after the lesson's own blocks; `deep.test.ts` guards both.
 - Our own creative questions use the same text format in `content/ict/cq/`: `ch<n>.txt` (chapter bank + site pack `cq-chapter-<n>.json`) and
@@ -92,8 +92,8 @@ Migration `0080` (additive):
 - Tests run inside the course: `/ict/tests/<attemptId>` (runner and result); nothing sends the learner to `/exams`.
 - `ict_activity (user_id, day, kind)` — daily counts for the dashboard (lesson, check, lab, run, challenge, tutor)
 
-Lessons, labs and challenges live in code, so content changes go through pull requests and every
-page is static HTML (SSG) cached for everyone; a signed-in student's progress loads from
+Lessons and challenges are written in git (`src/lib/ict/content`), so changes go through pull requests, but they are not part of the
+site's code: they are the course's private files (`docs/COURSE_FILES.md`), read with `kitContent("ict")`. A page is made at its first visit and kept, the same for everyone; a signed-in student's progress loads from
 `/api/ict/me`. Cascade deletes follow the user. Nothing about the code a student runs is stored
 unless they save a project or pass a challenge.
 
@@ -150,7 +150,7 @@ one moves the numbers: `plain.test.ts` fails when a count no longer fits.
 - Database use: question lists and announcements come from the shared cache (`lib/shared-cache.ts`, tags `course-qa:<id>`, `course-news:<id>`) and are cleared
   when something changes; the browser keeps an opened list for five minutes and the learner's notes for the visit.
 - The old way (Q&A under each lesson, a read-only notes list) is kept: Admin → Settings → Courses → "Course Q&A and notes in a popup" = 0.
-- Client files must not import `lib/ict/content` or `course-rows.ts` (every chapter's text would go to the browser): use `lib/ict/lesson-path.ts`. A test guards it.
+- Client files must not import `lib/ict/content` or `course-rows.ts` (nor may anything else of the site: texts are files): use `lib/ict/lesson-path.ts`, `renamed.ts` or `kitContent("ict")`. Tests guard it.
 
 ### Course popups and settings
 - `components/course-kit/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings" | "tour" | "left")`.
@@ -166,7 +166,7 @@ one moves the numbers: `plain.test.ts` fails when a count no longer fits.
 - Settings and bookmarks: `components/course-kit/prefs.tsx` (`useCoursePrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`
   (read with `/api/ict/me`, written by `POST /api/ict/prefs`). A guest's choices join the account at sign-in. The look is applied as `data-ict-*` on `<html>`
   and the rules are in `globals.css`; every lesson block has `data-b="<type>"`, so a setting can hide a kind of block (revision mode, practice, board questions).
-- The revision popup reads `/api/ict/terms`, one static file built from the lessons' own def, formula, keys, memory and tricks blocks (`lib/ict/study-sheet.ts`).
+- The revision popup reads `/api/ict/terms`, one kept answer made from the lessons' own def, formula, keys, memory and tricks blocks (`lib/ict/study-sheet.ts`).
 
 ## 7. Cost
 

@@ -1,4 +1,4 @@
-// Written by scripts/ict/board.mjs: how many real board MCQs each lesson has (the questions are in public/vendor/ict-board).
+// Written by scripts/ict/board.mjs: how many real board MCQs each lesson has (the questions come from the board packs).
 export const BOARD_COUNT: Record<string, number> = {
   "ch1/ict-concept": 1,
   "ch1/global-village": 4,

@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { CHALLENGES } from "./challenges";
+import { CHALLENGES } from "./content/challenges";
 import { CHAPTERS } from "./content";
 import { cq6Setup } from "./content/bank/ch6";
 import { cq6 } from "./content/bank/cq/ch6";

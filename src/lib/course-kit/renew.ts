@@ -10,7 +10,7 @@ import { writeFacts } from "./facts";
 import { readIndex, readPointer } from "./file-course";
 import { readFile, writeFile } from "./files";
 import { pointerName } from "./format";
-import { isKitId, KIT_LIST, KITS, type Kit } from "./kit";
+import { isKitId, KIT_LIST, KITS, type Kit, type KitId } from "./kit";
 
 /*
  * Pages of a course are made once and kept; this says which ones are to be made again. Two reasons:
@@ -50,6 +50,14 @@ export async function tellPages(builtin: string | null | undefined, what: { row:
     });
   return true;
 }
+/** The question bank has other tests for this course than its pages say (./tests-file.ts): the pages that list them are made again, the old ones stay until then. */
+export function renewTests(id: KitId): void {
+  const kit = KITS[id];
+  twice(() => {
+    for (const p of [`${kit.path}/tests`, ...kit.units.flatMap((u) => [`${kit.path}/${u}`, `${kit.path}/${u}/test`])]) for (const path of both(p)) revalidateTag(`_N_T_${path}`, "max");
+  });
+}
+
 export const NOT_TOLD = "Saved, but the course pages could not be updated just now: they still go by the old settings. Save again in a minute (it is also tried by itself every 3 hours).";
 
 const APPLIED = (kit: string) => pointerName(kit).replace("/now.", "/applied.");

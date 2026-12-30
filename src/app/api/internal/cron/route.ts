@@ -7,9 +7,11 @@ import { purgeClearedMemory } from "@/lib/feed/learn";
 import { nightlyPriorities } from "@/lib/quotes/nightly";
 import { liveConfig } from "@/lib/help/config";
 import { factsUpkeep } from "@/lib/course-kit/facts";
-import { tellPages } from "@/lib/course-kit/renew";
+import { renewTests, tellPages } from "@/lib/course-kit/renew";
+import { testsUpkeep } from "@/lib/course-kit/tests-file";
 import { sendDishaWeek } from "@/lib/help/insights";
-import { byKey } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { byKeyIn } from "@/lib/course-kit/content";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { basisUpkeep, keysUpkeep } from "@/lib/help/learned";
 import { fillRun } from "@/lib/help/fill";
@@ -53,9 +55,9 @@ export async function POST(req: Request) {
   const disha = await purgeReplies((await liveConfig()).settings.keepDays).catch((e: unknown) => String(e).slice(0, 200));
   // Answers asked for again are checked a second time, in a batch at half the price (lib/help/second-check).
   await keysUpkeep().catch((e: unknown) => console.error("[disha keys]", e));
-  const ictText = (key: string) => {
-    const l = byKey(key);
-    return l ? lessonText(l.lesson.blocks) : null;
+  const ictText = async (key: string) => {
+    const ict = await kitContent("ict", true);
+    return byKeyIn(ict, key) ? lessonText((await ict.lesson(key)).blocks) : null;
   };
   await basisUpkeep(ictText).catch((e: unknown) => console.error("[disha basis]", e));
   const dishaChecks = await secondChecks().catch((e: unknown) => String(e).slice(0, 200));
@@ -71,6 +73,10 @@ export async function POST(req: Request) {
       return ids;
     })
     .catch((e: unknown) => String(e).slice(0, 200));
+  // What the question bank has for the courses' test pages (lib/course-kit/tests-file).
+  const courseTests = await testsUpkeep()
+    .then((ids) => (ids.forEach(renewTests), ids))
+    .catch((e: unknown) => String(e).slice(0, 200));
   // Share pictures no quote has any more (lib/admin/media).
   const pictures = await sweepQuotePictures().catch((e: unknown) => String(e).slice(0, 200));
   // Content filter log: 180 days (lib/moderation).
@@ -81,5 +87,5 @@ export async function POST(req: Request) {
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, pictures });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, courseTests, pictures });
 }

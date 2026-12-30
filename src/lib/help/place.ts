@@ -6,7 +6,8 @@ import { db } from "@/lib/db";
 import { articles, courses, courseLessons as lessons } from "@/lib/db/schema";
 import { getEnrollment } from "@/lib/courses";
 import { courseTier, lessonIsPro, lessonOpen } from "@/lib/courses/access";
-import { findLesson, lessonKey } from "@/lib/ict/content";
+import { kitContent } from "@/lib/course-kit/all";
+import { findIn, lessonKeyIn } from "@/lib/course-kit/content";
 
 import type { Lang } from "./agent-core";
 import { markedRef } from "./learned";
@@ -28,8 +29,9 @@ export async function placeOf(path: string | undefined, userId: string | null): 
   const [locale, a, b, c, d] = path.split(/[?#]/)[0].split("/").filter(Boolean).map(safe);
   if (locale !== "bn" && locale !== "en") return PAGE;
   if (a === "ict") {
-    const found = b && c ? findLesson(b, c) : null;
-    return { kind: "ict", lesson: found ? lessonKey(found.chapter, found.lesson) : undefined };
+    const course = b && c ? await kitContent("ict", true).catch(() => null) : null;
+    const found = course && findIn(course, b, c);
+    return { kind: "ict", lesson: found ? lessonKeyIn(course.kit, found.chapter, found.lesson) : undefined };
   }
   if (a === "courses" && c === "learn" && d && UUID.test(d)) return lessonPlace(b, d, locale, userId);
   const slug = a === "blog" ? b : c;

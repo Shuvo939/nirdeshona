@@ -25,15 +25,14 @@ import { notFound } from "next/navigation";
 
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { PageHero } from "@/components/ui/page-hero";
-import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
-import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
+import { kitContent } from "@/lib/course-kit/all";
+import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
-import { ICT } from "@/lib/ict/kit";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
+// The English address is made when it is first opened, like the lessons.
+export const generateStaticParams = () => [{ lang: "bn" }];
 
 export async function generateMetadata({
   params,
@@ -77,8 +76,9 @@ export default async function LabsPage({
   const t = getDict(lang);
   const L = t.ict;
   const base = href(lang, "/ict");
+  const course = await kitContent("ict");
   return (
-    <CourseColumns course={ICT} locale={lang}>
+    <CourseColumns course={course} locale={lang}>
       <PageHero
         compact
         className="max-sm:mt-0"
@@ -86,7 +86,7 @@ export default async function LabsPage({
         text={L.labsText}
       />
       <div className="mx-auto w-full flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-2">
-        {CHAPTERS.filter((c) => LAB_LIST.some((l) => l.chapter === c.n)).map(
+        {course.units.filter((c) => LAB_LIST.some((l) => l.chapter === c.n)).map(
           (c) => (
             <section key={c.n}>
               <GroupTitle>
