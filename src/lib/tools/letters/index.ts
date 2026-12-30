@@ -1,0 +1,92 @@
+import type { FrameId } from "./frames";
+
+/* The list of ready letters: what the search, the site map and the letters' home need. Their words: ./server.ts. */
+export const GROUPS = ["school", "job", "citizen", "bank", "letter", "other"] as const;
+export type LetterGroup = (typeof GROUPS)[number];
+export type LetterInfo = { key: string; group: LetterGroup; frame: FrameId; bn: string; en: string; words: string };
+
+const l = (key: string, group: LetterGroup, frame: FrameId, bn: string, en: string, words: string): LetterInfo => ({ key, group, frame, bn, en, words: `${words} দরখাস্ত আবেদন আবেদনপত্র চিঠি নমুনা application letter dorkhasto abedon chithi` });
+
+export const LETTERS: LetterInfo[] = [
+  l("sick-leave", "school", "student", "অসুস্থতার জন্য ছুটির আবেদন", "Sick leave from school", "অসুখ জ্বর অনুপস্থিত sick absent fever oshustho chuti"),
+  l("family-leave", "school", "student", "পারিবারিক কারণে অগ্রিম ছুটি", "Leave in advance for a family matter", "বিয়ে অনুষ্ঠান গ্রামের বাড়ি অগ্রিম advance leave wedding biye ogrim chuti"),
+  l("half-day", "school", "student", "শেষ ঘণ্টার আগে ছুটি", "Leave before the last period", "আধা দিন টিফিনের পর আগে ছুটি half day early leave"),
+  l("tc", "school", "student", "ছাড়পত্র (টিসি) চেয়ে আবেদন", "Transfer certificate (TC)", "টিসি বদলি স্কুল পরিবর্তন transfer tc charpotro"),
+  l("testimonial", "school", "student", "প্রশংসাপত্রের জন্য আবেদন", "Testimonial", "প্রশংসাপত্র চারিত্রিক সনদ testimonial proshongsapotro"),
+  l("fee-waiver", "school", "student", "বিনা বেতনে পড়ার আবেদন", "Full free studentship", "ফুল ফ্রি হাফ ফ্রি বেতন মওকুফ দরিদ্র free studentship tuition waiver beton mokuf"),
+  l("poor-fund", "school", "student", "দরিদ্র তহবিল থেকে সাহায্যের আবেদন", "Help from the poor fund", "আর্থিক সাহায্য অনুদান poor fund financial aid sahajjo"),
+  l("fine-waiver", "school", "student", "জরিমানা মওকুফের আবেদন", "Remission of a fine", "বিলম্ব ফি জরিমানা বেতন দেরি fine late fee jorimana"),
+  l("missed-exam", "school", "student", "পরীক্ষা দিতে না পারায় আবার নেওয়ার আবেদন", "Permission to sit a missed exam", "পরীক্ষা অনুপস্থিত আবার পরীক্ষা missed exam retake porikkha"),
+  l("section-change", "school", "student", "শাখা পরিবর্তনের আবেদন", "Change of section", "শাখা বদল section change shakha"),
+  l("subject-change", "school", "student", "বিষয় বা বিভাগ পরিবর্তনের আবেদন", "Change of subject or group", "বিষয় বদল গ্রুপ বিজ্ঞান মানবিক subject group change bishoy"),
+  l("readmission", "school", "student", "পুনঃভর্তির আবেদন", "Re-admission", "পুনঃভর্তি আবার ভর্তি readmission punovorti"),
+  l("id-card", "school", "student", "পরিচয়পত্র হারানোর আবেদন", "Lost student ID card", "আইডি কার্ড হারিয়ে id card lost porichoypotro harano"),
+  l("study-certificate", "school", "student", "অধ্যয়ন সনদ (প্রত্যয়নপত্র) চেয়ে আবেদন", "Certificate of studentship", "প্রত্যয়নপত্র অধ্যয়নরত সনদ studentship certificate prottoyon"),
+  l("name-correction", "school", "student", "নাম বা তথ্য সংশোধনের আবেদন", "Correction of name or details", "নাম ভুল সংশোধন জন্ম তারিখ name correction songshodhon"),
+  l("hostel-seat", "school", "student", "ছাত্রাবাসে সিটের আবেদন", "Seat in the hostel", "হোস্টেল হল সিট ছাত্রাবাস hostel hall seat"),
+  l("study-tour", "school", "students", "শিক্ষাসফরের অনুমতি চেয়ে আবেদন", "Permission for a study tour", "শিক্ষাসফর পিকনিক ভ্রমণ study tour picnic shikkhasofor"),
+  l("library-books", "school", "students", "পাঠাগারে বই বাড়ানোর আবেদন", "More books for the library", "লাইব্রেরি পাঠাগার বই library books pathagar"),
+  l("common-need", "school", "students", "প্রতিষ্ঠানে কোনো সুবিধা চেয়ে আবেদন (পানি, ক্যান্টিন, ল্যাব)", "A facility at school (water, canteen, lab)", "নলকূপ বিশুদ্ধ পানি ক্যান্টিন কমনরুম কম্পিউটার ল্যাব টয়লেট tubewell water canteen common room"),
+  l("sports-goods", "school", "students", "খেলার সরঞ্জাম চেয়ে আবেদন", "Sports equipment", "খেলাধুলা ক্রিকেট ফুটবল sports goods khela"),
+  l("extra-class", "school", "students", "অতিরিক্ত ক্লাসের আবেদন", "Extra classes", "বাড়তি ক্লাস কোচিং extra class"),
+  l("marksheet", "school", "student", "নম্বরপত্র বা সনদ তোলার আবেদন", "Collecting a mark sheet or certificate", "মার্কশিট সার্টিফিকেট নম্বরপত্র সনদ marksheet certificate transcript"),
+  l("job", "job", "citizen", "চাকরির আবেদনপত্র", "Job application", "চাকরি নিয়োগ আবেদন job application chakri"),
+  l("internship", "job", "citizen", "ইন্টার্নশিপের আবেদন", "Internship", "ইন্টার্ন শিক্ষানবিশ intern internship"),
+  l("office-leave", "job", "office", "অফিসে ছুটির আবেদন", "Leave from work", "নৈমিত্তিক ছুটি অফিস office casual leave chuti"),
+  l("office-sick", "job", "office", "অফিসে অসুস্থতার ছুটি", "Sick leave from work", "চিকিৎসা ছুটি মেডিকেল medical sick leave office"),
+  l("maternity-leave", "job", "office", "মাতৃত্বকালীন ছুটির আবেদন", "Maternity leave", "মাতৃত্ব ছুটি maternity matritto"),
+  l("absence-reason", "job", "office", "বিনা অনুমতিতে অনুপস্থিতির কৈফিয়ত", "Explaining an absence", "অনুপস্থিত কারণ দর্শানো কৈফিয়ত absence explanation show cause"),
+  l("show-cause", "job", "office", "কারণ দর্শানোর নোটিশের জবাব", "Reply to a show-cause notice", "শোকজ নোটিশ জবাব show cause reply"),
+  l("resignation", "job", "office", "চাকরি থেকে অব্যাহতিপত্র", "Resignation", "পদত্যাগ রিজাইন অব্যাহতি resign resignation podotyag"),
+  l("experience-certificate", "job", "office", "অভিজ্ঞতার সনদের আবেদন", "Experience certificate", "অভিজ্ঞতা সনদ experience certificate obhiggota"),
+  l("salary-certificate", "job", "office", "বেতনের সনদের আবেদন", "Salary certificate", "বেতন সনদ স্যালারি salary certificate beton"),
+  l("salary-raise", "job", "office", "বেতন বাড়ানোর আবেদন", "Salary increase", "বেতন বৃদ্ধি ইনক্রিমেন্ট increment raise beton briddhi"),
+  l("salary-advance", "job", "office", "অগ্রিম বেতনের আবেদন", "Salary advance", "অগ্রিম বেতন advance salary ogrim beton"),
+  l("transfer", "job", "office", "বদলির আবেদন", "Transfer to another place", "বদলি কর্মস্থল transfer bodli"),
+  l("joining-letter", "job", "office", "যোগদানপত্র", "Joining letter", "যোগদান জয়েনিং joining jogdan"),
+  l("noc", "job", "office", "অনাপত্তিপত্রের (এনওসি) আবেদন", "No objection certificate (NOC)", "এনওসি অনাপত্তি পাসপোর্ট বিদেশ noc passport onapotti"),
+  l("gd-lost", "citizen", "police", "হারানো জিনিসের জিডি", "General diary for a lost item", "জিডি থানা হারানো মোবাইল এনআইডি সনদ gd police lost mobile nid"),
+  l("gd-threat", "citizen", "police", "হুমকি বা হয়রানির জিডি", "General diary for a threat", "হুমকি ভয় হয়রানি থানা জিডি threat harassment gd humki"),
+  l("citizen-certificate", "citizen", "chairman", "নাগরিকত্ব সনদের আবেদন", "Citizenship certificate", "নাগরিক সনদ চেয়ারম্যান সার্টিফিকেট ইউনিয়ন পৌরসভা nagorik certificate union"),
+  l("character-certificate", "citizen", "chairman", "চারিত্রিক সনদের আবেদন", "Character certificate", "চারিত্রিক সনদ character certificate charitrik"),
+  l("heir-certificate", "citizen", "chairman", "ওয়ারিশ সনদের আবেদন", "Heir certificate", "ওয়ারিশান উত্তরাধিকার warish heir succession"),
+  l("birth-correction", "citizen", "chairman", "জন্ম নিবন্ধনের তথ্য সংশোধনের আবেদন", "Correction of a birth registration", "জন্ম নিবন্ধন সংশোধন birth registration correction jonmo nibondhon"),
+  l("road-repair", "citizen", "locals", "রাস্তা মেরামতের আবেদন", "Road repair", "রাস্তা সংস্কার সেতু কালভার্ট ভাঙা road repair rasta meramot"),
+  l("tubewell", "citizen", "locals", "এলাকায় নলকূপ বা পানির ব্যবস্থার আবেদন", "Tube-well or water supply", "নলকূপ বিশুদ্ধ পানি আর্সেনিক tubewell water nolkup"),
+  l("waste-mosquito", "citizen", "locals", "মশা, ময়লা বা জলাবদ্ধতা দূর করার আবেদন", "Mosquitoes, waste or waterlogging", "মশা ডেঙ্গু ড্রেন জলাবদ্ধতা ময়লা mosquito dengue waste drain mosha"),
+  l("electricity", "citizen", "citizen", "বিদ্যুতের সংযোগ বা সমস্যার আবেদন", "Electricity connection or problem", "বিদ্যুৎ মিটার বিল লোডশেডিং পল্লী বিদ্যুৎ electricity meter bill biddut"),
+  l("relief", "citizen", "locals", "ত্রাণ বা দুর্যোগে সাহায্যের আবেদন", "Relief after a disaster", "ত্রাণ বন্যা ঘূর্ণিঝড় শীতবস্ত্র relief flood cyclone tran"),
+  l("editor-letter", "citizen", "editor", "সংবাদপত্রে প্রকাশের জন্য চিঠি", "Letter to a newspaper editor", "পত্রিকা সম্পাদক চিঠিপত্র newspaper editor potrika"),
+  l("consumer-complaint", "citizen", "citizen", "পণ্য বা সেবা নিয়ে অভিযোগ", "Complaint about a product or service", "অভিযোগ ভোক্তা প্রতারণা রিফান্ড complaint refund consumer obhijog"),
+  l("account-close", "bank", "bank", "ব্যাংক হিসাব বন্ধের আবেদন", "Closing a bank account", "অ্যাকাউন্ট বন্ধ ব্যাংক bank account close bondho"),
+  l("bank-statement", "bank", "bank", "ব্যাংক স্টেটমেন্টের আবেদন", "Bank statement", "স্টেটমেন্ট বিবরণী হিসাব bank statement biboroni"),
+  l("solvency", "bank", "bank", "আর্থিক সচ্ছলতার সনদের আবেদন", "Bank solvency certificate", "সলভেন্সি সচ্ছলতা সনদ ভিসা solvency certificate visa"),
+  l("cheque-lost", "bank", "bank", "চেক হারানোর আবেদন", "Lost cheque", "চেক বই হারানো পেমেন্ট বন্ধ cheque lost stop payment"),
+  l("card-lost", "bank", "bank", "এটিএম কার্ড হারানোর আবেদন", "Lost ATM card", "কার্ড ব্লক এটিএম ডেবিট atm debit card lost block"),
+  l("bank-details-change", "bank", "bank", "ব্যাংকে মোবাইল নম্বর বা ঠিকানা বদলের আবেদন", "Change of mobile number or address at a bank", "মোবাইল নম্বর ঠিকানা পরিবর্তন হালনাগাদ change mobile number address bank"),
+  l("loan", "bank", "bank", "ঋণের জন্য আবেদন", "Loan", "ঋণ লোন ব্যবসা কৃষি loan rin"),
+  l("father-money", "letter", "elder", "বাবার কাছে টাকা চেয়ে চিঠি", "To father, asking for money", "বাবা টাকা চিঠি father money letter baba"),
+  l("brother-advice", "letter", "younger", "ছোট ভাই বা বোনকে পড়াশোনার উপদেশ", "Advice to a younger brother or sister", "ছোট ভাই উপদেশ পড়াশোনা advice brother study"),
+  l("friend-invite", "letter", "friend", "বন্ধুকে আমন্ত্রণ জানিয়ে চিঠি", "Inviting a friend", "বন্ধু আমন্ত্রণ দাওয়াত বেড়াতে invite friend bondhu"),
+  l("friend-congrats", "letter", "friend", "বন্ধুকে অভিনন্দন জানিয়ে চিঠি", "Congratulating a friend", "অভিনন্দন সাফল্য রেজাল্ট congratulate friend obhinondon"),
+  l("friend-condolence", "letter", "friend", "বন্ধুকে সমবেদনা জানিয়ে চিঠি", "Condolence to a friend", "শোক সমবেদনা মৃত্যু condolence shok"),
+  l("friend-description", "letter", "friend", "বন্ধুকে কোনো অভিজ্ঞতা জানিয়ে চিঠি", "Telling a friend about an experience", "ভ্রমণ অভিজ্ঞতা বর্ণনা travel experience friend"),
+  l("teacher-thanks", "letter", "teacher", "শিক্ষককে কৃতজ্ঞতা জানিয়ে চিঠি", "Thanking a teacher", "শিক্ষক ধন্যবাদ কৃতজ্ঞতা thank teacher"),
+  l("apology", "letter", "teacher", "ভুলের জন্য ক্ষমা চেয়ে চিঠি", "Apology", "ক্ষমা দুঃখিত ভুল sorry apology khoma"),
+  l("authorisation", "other", "citizen", "ক্ষমতাপত্র (আমার হয়ে কাগজ তোলা)", "Authorisation letter", "ক্ষমতা অর্পণ প্রতিনিধি সনদ তোলা authorization authorise khomota"),
+  l("undertaking", "other", "citizen", "অঙ্গীকারনামা", "Undertaking", "অঙ্গীকার মুচলেকা undertaking ongikar"),
+  l("house-leave", "other", "landlord", "বাসা ছাড়ার নোটিশ", "Notice of leaving a rented house", "বাসা ভাড়া ছাড়া বাড়িওয়ালা house rent leave notice basa"),
+  l("house-repair", "other", "landlord", "বাড়িওয়ালাকে মেরামতের অনুরোধ", "Asking the landlord for a repair", "মেরামত পানি লিফট বাড়িওয়ালা landlord repair"),
+  l("chief-guest", "other", "citizen", "প্রধান অতিথির আমন্ত্রণপত্র", "Inviting a chief guest", "প্রধান অতিথি আমন্ত্রণ অনুষ্ঠান chief guest invitation otithi"),
+  l("sponsorship", "other", "citizen", "অনুষ্ঠানে পৃষ্ঠপোষকতার আবেদন", "Sponsorship for an event", "স্পনসর অনুদান চাঁদা sponsor sponsorship"),
+  l("venue-booking", "other", "citizen", "হল বা মাঠ ব্যবহারের অনুমতি", "Use of a hall or field", "মিলনায়তন মাঠ বুকিং অনুমতি hall field booking venue"),
+  l("meeting-notice", "other", "notice", "সভার নোটিশ", "Notice of a meeting", "সভা নোটিশ মিটিং আলোচ্যসূচি meeting notice agenda shobha"),
+  l("quotation", "other", "citizen", "দরপত্র বা মূল্যতালিকা চেয়ে চিঠি", "Asking for a quotation", "কোটেশন দরপত্র মূল্য quotation price dorpotro"),
+  l("blank", "other", "citizen", "নিজের মতো লিখুন", "Write your own", "নিজে খালি যেকোনো blank own custom"),
+];
+
+export const findLetter = (key: string) => LETTERS.find((x) => x.key === key);
+export const letterPath = (key: string) => `/tools/letters/${key}`;
+
+/** What most people write, for the top of the list. */
+export const WANTED = ["sick-leave", "tc", "job", "office-leave", "fee-waiver", "gd-lost", "testimonial", "resignation"];

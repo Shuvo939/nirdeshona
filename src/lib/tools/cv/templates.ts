@@ -15,7 +15,7 @@ export type Template = {
   /** One column, or a narrow second one holding contact, skills, languages and personal details. */
   side: "none" | "left" | "right";
   /** The person's part: names in the CSS. */
-  head: "line" | "center" | "band" | "split" | "plain" | "frame";
+  head: "line" | "center" | "band" | "split" | "plain" | "frame" | /** No name on top: an application. */ "none";
   /** Section headings. */
   mark: "rule" | "bar" | "box" | "caps" | "dot" | "ribbon";
   /** Education in a table, as government forms and offices like it. */
@@ -50,6 +50,7 @@ export const TEMPLATES: Template[] = [
   { ...t("letter", "সাধারণ চিঠি", "Plain letter", "যেকোনো আবেদন", "Any application", "none", "line", "rule", "#111827"), for: "letter" },
   { ...t("letterBand", "রঙিন শিরোনাম", "Coloured head", "করপোরেট", "Companies", "none", "band", "rule", "#1e3a5f"), for: "letter" },
   { ...t("letterCenter", "মাঝখানে নাম", "Centred name", "শিক্ষা ও প্রশাসন", "Education, administration", "none", "center", "rule", "#14532d"), for: "letter" },
+  { ...t("application", "দরখাস্তের মতো", "Application", "ওপরে নাম ছাড়া", "No name on top", "none", "none", "rule", "#111827"), for: "letter" },
 ];
 export const templatesFor = (k: DocKind) => TEMPLATES.filter((x) => x.for === k);
 /** A template that is gone or belongs to another kind of document: the first of its kind. */

@@ -29,7 +29,7 @@ const bn = {
   },
   ai: {
     polish: "AI দিয়ে গুছিয়ে নিন", draft: "AI দিয়ে খসড়া করুন", run: "গুছিয়ে দিন", runDraft: "খসড়া লিখুন", working: "লেখা হচ্ছে", again: "আরেকবার", use: "বসিয়ে দিন", yours: "আপনার লেখা", result: "নতুন লেখা (চাইলে বদলান)",
-    check: "বসানোর আগে পড়ে নিন। কোনো তথ্য ভুল থাকলে ঠিক করুন।", post: "কোন পদ", company: "প্রতিষ্ঠান", points: "বিশেষ কিছু বলতে চান? (না দিলেও হয়)", fromCv: "আপনার সিভির শিক্ষা, কাজ ও দক্ষতা থেকে লেখা হবে।", noCv: "সিভি এখনো নেই, তাই আপনার যোগ্যতার কথা এখানে দুই লাইনে লিখুন।",
+    check: "বসানোর আগে পড়ে নিন। কোনো তথ্য ভুল থাকলে ঠিক করুন।", post: "কোন পদ", company: "প্রতিষ্ঠান", points: "বিশেষ কিছু বলতে চান? (না দিলেও হয়)", about: "কী বিষয়ে", say: "কী কী বলতে চান", sayHint: "কারণ, তারিখ ও কী চান, দুই-তিন লাইনে লিখুন। এখানে যা নেই, AI তা বানিয়ে লিখবে না।", fromCv: "আপনার সিভির শিক্ষা, কাজ ও দক্ষতা থেকে লেখা হবে।", noCv: "সিভি এখনো নেই, তাই আপনার যোগ্যতার কথা এখানে দুই লাইনে লিখুন।",
     privacy: "AI-এর কাছে শুধু এই লেখার জন্য দরকারি অংশটুকু যায়। আপনার নাম, ফোন, ঠিকানা, ছবি, পরিবার ও ধর্মের ঘর যায় না। আপনি যা লেখেননি এমন নাম বা সংখ্যা এলে তা আটকে দেওয়া হয়।",
     login: "AI দিয়ে লেখা গোছাতে অ্যাকাউন্ট লাগে, প্রতি মাসে ফ্রি ক্রেডিট থাকে। সিভি বানানো ও নামানো অ্যাকাউন্ট ছাড়াই ফ্রি।", loginGo: "লগইন করুন", exam: "পরীক্ষা চলার সময় AI বন্ধ থাকে।", limit: "নিজের জন্য যে ক্রেডিট-সীমা ঠিক করেছেন, তা শেষ। অ্যাকাউন্টের ব্যবহার পাতায় সীমা বদলানো যায়।", quota: "ক্রেডিট শেষ।", wait: "একটু পরে আবার চেষ্টা করুন।", failed: "এবার হলো না, ক্রেডিট কাটেনি। আবার চেষ্টা করুন।",
   },
@@ -71,7 +71,7 @@ const en: CvText = {
   },
   ai: {
     polish: "Improve with AI", draft: "Draft with AI", run: "Improve it", runDraft: "Write a draft", working: "Writing", again: "Once more", use: "Use this", yours: "What you wrote", result: "New text (change it if you like)",
-    check: "Read it before you use it, and correct anything that isn't true.", post: "Which post", company: "Organisation", points: "Anything special to say? (optional)", fromCv: "It will be written from the education, work and skills in your CV.", noCv: "You have no CV here yet, so say in two lines what you have done and can do.",
+    check: "Read it before you use it, and correct anything that isn't true.", post: "Which post", company: "Organisation", points: "Anything special to say? (optional)", about: "What it is about", say: "What you want to say", sayHint: "The reason, the dates and what you ask for, in two or three lines. The AI does not make up anything that is not here.", fromCv: "It will be written from the education, work and skills in your CV.", noCv: "You have no CV here yet, so say in two lines what you have done and can do.",
     privacy: "Only the part needed for this text goes to the AI. The fields for your name, phone, address, photo, family and religion do not. A name or number you did not write is stopped.",
     login: "Improving text with AI needs an account; there are free credits every month. Making and saving a CV is free without one.", loginGo: "Log in", exam: "AI is off while you have an exam running.", limit: "You have reached the credit limit you set for yourself. Change it in Account → Usage.", quota: "You are out of credits.", wait: "Please try again in a moment.", failed: "That didn't work, and no credits were used. Please try again.",
   },

@@ -8,7 +8,8 @@ import { hasWords, tagsOf, usedItem, type Doc, type Lang } from "./model";
  */
 export type WriteJob =
   | { job: "polish"; lang: Lang; /** What the text is: "objective", "details" … */ about: string; headline: string; text: string }
-  | { job: "letter"; lang: Lang; post: string; company: string; points: string; /** The CV's own facts, without name, contact or family. */ cv: string };
+  | { job: "letter"; lang: Lang; post: string; company: string; points: string; /** The CV's own facts, without name, contact or family. */ cv: string }
+  | { job: "application"; lang: Lang; /** What it is about. */ about: string; /** The post of the one who gets it. */ to: string; points: string };
 export type CvCtx = { req: WriteJob };
 
 export const POLISH_MAX = 3000;
@@ -18,7 +19,7 @@ const LANG = { bn: "natural, formal Bangla as used in job applications in Bangla
 
 export function cvSystem(job: WriteJob["job"], lang: Lang): string {
   const common = [
-    "You help a person in Bangladesh with the wording of their own CV or job application letter.",
+    "You help a person in Bangladesh with the wording of their own CV, letter or application.",
     `Write in ${LANG[lang]}.`,
     "Use only facts that are in the data below. Never add or guess a qualification, skill, tool, employer, duty, result, number, date, award or length of experience. If something is missing, leave it out; never write a placeholder such as [name].",
     "Do not add a detail to a fact either: \"built a website\" stays that, not \"a responsive website\"; a degree is only a degree, not what was learned in it; \"know Tally\" is not \"strong Tally skills\". Do not say where the post was seen or what the employer wants unless the data says so.",
@@ -28,17 +29,20 @@ export function cvSystem(job: WriteJob["job"], lang: Lang): string {
   const task =
     job === "polish"
       ? ["Rewrite the text so that it is correct, short and professional: formal words in place of spoken ones, in every line. Keep every fact and its meaning, in the first person where the text is.", "If the text has one point on each line, keep one point on each line, the same number of lines, each starting with a verb or an action noun, without bullets or numbers in front.", "Keep the length about the same or shorter."]
+      : job === "application"
+      ? ["Write the body of a formal application or letter: two or three short paragraphs separated by an empty line, 50 to 160 words in all.", "Say what it is about, then the reason in the person's own facts, then one polite request.", "No date, address, subject line, greeting, closing words or name: those are already on the page."]
       : ["Write the body of a cover letter: three or four short paragraphs separated by an empty line, 90 to 180 words in all.", "Say which post it is for, then what in the CV fits it, then ask politely for an interview.", "No greeting, no subject line, no closing words and no name: those are already on the page."];
   return [...common, ...task, 'Answer with JSON: {"text": "..."}'].join("\n");
 }
 
 export function cvUser(r: WriteJob): string {
-  const data = r.job === "polish" ? { kind: r.about, position: r.headline, text: r.text } : { post: r.post, organisation: r.company, wants_to_say: r.points, cv: r.cv };
+  const data = r.job === "polish" ? { kind: r.about, position: r.headline, text: r.text } 
+    : r.job === "application" ? { about: r.about, addressed_to: r.to, wants_to_say: r.points } : { post: r.post, organisation: r.company, wants_to_say: r.points, cv: r.cv };
   return `Data (JSON):\n${JSON.stringify(data)}`;
 }
 
 /** Everything the person gave: what the answer may draw from. */
-const given = (r: WriteJob) => (r.job === "polish" ? `${r.text}\n${r.headline}` : `${r.post}\n${r.company}\n${r.points}\n${r.cv}`);
+const given = (r: WriteJob) => (r.job === "polish" ? `${r.text}\n${r.headline}` : r.job === "application" ? `${r.about}\n${r.to}\n${r.points}` : `${r.post}\n${r.company}\n${r.points}\n${r.cv}`);
 
 /** Words in Latin letters that look like a name or an abbreviation and were not in what the person wrote. */
 export function newNames(text: string, source: string, lang: Lang): string[] {
@@ -63,7 +67,7 @@ export const CV_CONTRACT: Contract<string, CvCtx> = {
   id: "cv.v1",
   budget: "cv",
   temperature: 0.3,
-  maxOutputTokens: (c) => (c.req.job === "letter" ? 2000 : 1600),
+  maxOutputTokens: (c) => (c.req.job === "polish" ? 1600 : 2000),
   schema: shape({ text: STRING }),
   check(value, { req }) {
     if (!value) return [];
@@ -80,7 +84,8 @@ export const CV_CONTRACT: Contract<string, CvCtx> = {
       if (pointsOf(req.text) > 1 && pointsOf(value) !== pointsOf(req.text)) out.push({ code: "points", say: `Keep one point on each line, ${pointsOf(req.text)} lines.`, minor: true });
     } else {
       const words = value.split(/\s+/).length;
-      if (words < 50 || words > 300) out.push({ code: "length", say: "Write 90 to 180 words." });
+      const short = req.job === "application";
+      if (words < (short ? 25 : 50) || words > (short ? 260 : 300)) out.push({ code: "length", say: short ? "Write 50 to 160 words." : "Write 90 to 180 words." });
       if (/^\s*(dear|জনাব|মহোদয়|subject|বিষয়)\b/iu.test(value)) out.push({ code: "frame", say: "Start with the first paragraph: no greeting and no subject." });
     }
     return out;

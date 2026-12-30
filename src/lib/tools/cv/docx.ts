@@ -14,14 +14,15 @@ const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g
 type Run = { b?: boolean; i?: boolean; color?: string; /** Half points. */ size?: number };
 type Para = { align?: "center" | "right" | "both"; before?: number; after?: number; bullet?: boolean; keep?: boolean; line?: string; rightTab?: number; style?: string };
 
-const PAGE = { w: 11906, h: 16838, side: 1000, top: 900 } as const;
-const WIDE = PAGE.w - 2 * PAGE.side;
 
 export function docxFiles(d: Doc): ZipEntry[] {
   const t = templateOf(d.look.template, d.kind);
+  const bare = t.head === "none";
+  const PAGE = { w: 11906, h: 16838, side: bare ? 1360 : 1000, top: bare ? 1240 : 900 };
+  const WIDE = PAGE.w - 2 * PAGE.side;
   const color = (d.look.color || t.color).slice(1).toUpperCase();
   const P = PRINT[d.lang];
-  const base = Math.round((t.dense ? 20 : 21) * (d.look.size / 100));
+  const base = Math.round((t.dense ? 20 : bare ? 24 : 21) * (d.look.size / 100));
   const gap = d.look.gap / 100;
   const serif = d.look.font === "tiro" || d.look.font === "serif";
   const latin = serif ? "Cambria" : "Calibri";
@@ -54,9 +55,10 @@ export function docxFiles(d: Doc): ZipEntry[] {
     p.headline.trim() ? para(run(p.headline, { size: base + 3, color: "404040" }), { align, after: 40 }) : "",
     contact.length ? para(run(contact.join("  |  "), { size: base - 1, color: "404040" }), { align, after: 40 }) : "",
   ].join("");
-  if (pic) body.push(table([WIDE - 1900, 1900], [cell(WIDE - 1900, who) + cell(1900, para(pic, { align: "right" }))], false));
+  if (bare) body.length = 0;
+  else if (pic) body.push(table([WIDE - 1900, 1900], [cell(WIDE - 1900, who) + cell(1900, para(pic, { align: "right" }))], false));
   else body.push(who);
-  body.push(para("", { line: color, after: 60 }));
+  if (!bare) body.push(para("", { line: color, after: 60 }));
 
   const heading = (s: Section) => {
     const title = headOf(s, d.lang);
@@ -75,8 +77,10 @@ export function docxFiles(d: Doc): ZipEntry[] {
     if (l.subject.trim()) body.push(para(run(`${P.subject}: ${l.subject}`, { b: true }), { before: 200, after: 160 }));
     if (l.hello.trim()) each(l.hello, { after: 120 });
     l.body.split(/\n+/).filter((x) => x.trim()).forEach((x) => body.push(para(run(x.trim()), { after: 140, align: "both" })));
-    if (l.bye.trim()) body.push(para(run(l.bye), { before: 160, after: 500 }));
-    body.push(para(run(p.name, { b: true })));
+    const [bye, ...under] = l.bye.trim().split("\n");
+    if (bye) body.push(para(run(bye), { before: 160, after: 500, keep: true }));
+    if (under.length) each(under.join("\n"));
+    else body.push(para(run(p.name, { b: true })));
   }
 
   for (const s of shownSections(d)) {
