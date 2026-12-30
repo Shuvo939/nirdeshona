@@ -135,6 +135,7 @@ test.describe("a member", () => {
 test("somebody else's saved result doesn't open", async ({ browser }) => {
   const page = await (await browser.newContext({ storageState: authFile("teacherA") })).newPage();
   await page.goto(`/bn/study/pdf?run=${RUN}`);
-  await expect(page.locator("[data-pdf-start]")).toBeVisible();
+  // While a page streams in, React may leave its first copy hidden beside the one on screen: the visible one is what counts.
+  await expect(page.locator("[data-pdf-start]").locator("visible=true")).toHaveCount(1);
   await page.context().close();
 });

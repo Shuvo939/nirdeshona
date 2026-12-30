@@ -247,6 +247,7 @@ test("quiz: history, play, mistakes to revision, share and its end, delete and r
 test("someone else's result never opens", async ({ browser, baseURL }) => {
   const page = await (await browser.newContext({ storageState: authFile("teacherA"), baseURL })).newPage();
   await page.goto(`/bn/study/writing?run=${WRITING}`);
-  await expect(page.locator("#w-question")).toBeVisible();
+  // While a page streams in, React may leave its first copy hidden beside the one on screen: the visible one is what counts.
+  await expect(page.locator("#w-question").locator("visible=true")).toHaveCount(1);
   expect(await page.content()).not.toContain("নদী আমাদের");
 });
