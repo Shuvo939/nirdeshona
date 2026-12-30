@@ -26,7 +26,7 @@ type Labels = {
  * The page itself is cached for everyone; the account arrives from /api/me.
  * Before that, CSS (html[data-account]) picks the login button or a placeholder, so nothing jumps.
  */
-export function HeaderAccount({ locale, labels, beforeAvatar }: { locale: Locale; labels: Labels; beforeAvatar?: ReactNode }) {
+export function HeaderAccount({ locale, labels, beforeAvatar, messages }: { locale: Locale; labels: Labels; beforeAvatar?: ReactNode; /** The page has no bottom tab bar: phones get the messages button here too. */ messages?: boolean }) {
   const { status, user } = useAccount();
   const base = `/${locale}`;
 
@@ -35,7 +35,7 @@ export function HeaderAccount({ locale, labels, beforeAvatar }: { locale: Locale
       <>
         <NotificationBell key={user.id} locale={locale} unread={user.unread} labels={labels.notifications} />
         {/* Phones have messages in the bottom bar; the language switch is inside the avatar menu. */}
-        <span className="hidden md:contents">
+        <span className={messages ? "contents" : "hidden md:contents"}>
           <MessagesButton locale={locale} label={labels.messages} />
         </span>
         {/* A page's own menu (docs, help, dashboard) goes here, so the account always sits at the far right. */}
@@ -53,7 +53,7 @@ export function HeaderAccount({ locale, labels, beforeAvatar }: { locale: Locale
           <span aria-hidden className={`${HEADER_BTN} hidden [html[data-account=in]_&]:grid`}>
             <Bell className={HEADER_ICON} />
           </span>
-          <span aria-hidden className={`${HEADER_BTN} hidden md:[html[data-account=in]_&]:grid`}>
+          <span aria-hidden className={`${HEADER_BTN} hidden ${messages ? "[html[data-account=in]_&]:grid" : "md:[html[data-account=in]_&]:grid"}`}>
             <MessageCircle className={HEADER_ICON} />
           </span>
         </>

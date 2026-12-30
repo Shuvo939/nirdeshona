@@ -515,6 +515,7 @@ export async function myCourses(userId: string) {
       id: courses.id,
       slug: courses.slug,
       title: courses.title,
+      builtin: courses.builtin,
       coverKey: courses.coverKey,
       category: courses.category,
       lastLessonId: enrollments.lastLessonId,

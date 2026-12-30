@@ -4,7 +4,6 @@ import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/ap
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { UnitCheck } from "@/components/course-kit/unit-check";
 import Link from "@/components/ui/link";
-import { Crumbs } from "@/components/ui/page-hero";
 import { formatNumber } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 import type { ReactNode } from "react";
@@ -38,7 +37,6 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
   return (
     <CourseColumns step={step} course={course} locale={lang}>
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
-      <Crumbs items={[{ label: L.title, href: base }, { label: `${L.chapter} ${num(c.n)}`, href: `${base}/${c.slug}` }, { label: L.assessShort }]} className="max-sm:hidden" />
       <div className="mt-3 flex flex-col gap-6">
         <header>
           <p className="text-sm font-semibold text-muted-foreground">{c.title}</p>

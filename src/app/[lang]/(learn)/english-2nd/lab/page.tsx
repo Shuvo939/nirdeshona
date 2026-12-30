@@ -30,7 +30,7 @@ export default async function EnglishLabs({ params }: PageProps<"/[lang]/english
   return (
     <CourseColumns course={course} locale={lang}>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
-        <PageHero compact className="max-sm:mt-0" title={L.labs} text={L.labsText} crumbs={[{ label: L.title, href: base }, { label: L.labs }]} />
+        <PageHero compact className="max-sm:mt-0" title={L.labs} text={L.labsText} />
         <AppList>
           {course.homeLabs.map((id) => (
             <AppRow key={id} href={`${base}/lab/${id}`} lead={<RowIcon><FlaskConical /></RowIcon>} title={L.labNames[id]} sub={L.labText[id]} wrap />

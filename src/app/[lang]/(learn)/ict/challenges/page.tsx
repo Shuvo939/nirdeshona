@@ -33,7 +33,7 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
   const base = href(lang, "/ict");
   return (
     <CourseColumns course={ICT} locale={lang}>
-      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={L.challenges} text={L.challengesText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: L.challenges }]} aside={<IconArt><Trophy className="size-[38%]" /></IconArt>} />
+      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={L.challenges} text={L.challengesText} aside={<IconArt><Trophy className="size-[38%]" /></IconArt>} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <Segments
           label={L.challenges}

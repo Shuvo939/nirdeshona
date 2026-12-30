@@ -1,16 +1,18 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { chooseCredits, creditBalance, creditHistory } from "@/lib/credits";
+import { chooseCredits, creditBalance, creditChoice, creditHistory } from "@/lib/credits";
 import { rateLimited } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 
-/** The signed-in person's balance (account menu), or with `?page=` a page of their history. Never what a credit costs us. */
+/** The signed-in person's balance (account menu), with `?choice` their own rules, or with `?page=` a page of their history. Never what a credit costs us. */
 export async function GET(req: Request) {
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   const q = new URL(req.url).searchParams;
   const page = Number(q.get("page"));
+  // Disha's settings inside the chat.
+  if (q.has("choice")) return json((await creditChoice(user.id)) ?? { upTo: 0, perDay: null, perMonth: null });
   if (!q.has("page")) return json({ left: (await creditBalance(user.id)).total });
   if (!Number.isInteger(page) || page < 1 || page > 5000) return json({ error: "invalid" }, 400);
   const only = q.get("only");

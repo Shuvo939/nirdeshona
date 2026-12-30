@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Ban, BadgeCheck, Check, CheckCheck, EyeOff, Flag, Loader2, MoreVertical, SendHorizontal, ShieldCheck, UserRound } from "@/components/icons";
+import { Ban, BadgeCheck, ChevronDown, Check, CheckCheck, EyeOff, Flag, Loader2, SendHorizontal, ShieldCheck, UserRound } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -43,7 +43,7 @@ const merge = (a: Msg[], b: Msg[]) => {
 /**
  * One conversation, Messenger-style. `page`: the right pane of /messages on wide
  * screens. `sheet` and `window`: inside the chat popup (chat-dock.tsx) — full screen on phones, a docked
- * window on computers; `onBack` / `onClose` / `onChanged` replace page navigation there.
+ * window on computers; `onClose` / `onChanged` replace page navigation there.
  * New messages, "seen" and typing arrive over the live socket; without it the thread polls slowly.
  */
 export function ChatThread({
@@ -59,7 +59,6 @@ export function ChatThread({
   locale,
   L,
   variant = "page",
-  onBack,
   onClose,
   onChanged,
   actions,
@@ -76,7 +75,6 @@ export function ChatThread({
   locale: Locale;
   L: L;
   variant?: "page" | "sheet" | "window";
-  onBack?: () => void;
   onClose?: () => void;
   onChanged?: () => void;
   actions?: ReactNode;
@@ -214,29 +212,25 @@ export function ChatThread({
     >
       {/* Top bar */}
       <header className={cn("flex items-center gap-1.5 border-b border-border", variant === "window" ? "px-1.5 py-1.5" : "px-2 py-2 sm:px-3")}>
-        {onBack && (
-          <button type="button" onClick={onBack} aria-label={L.back} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted">
-            <ArrowLeft className="size-5" />
-          </button>
-        )}
-        <Link href={profileHref} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-1.5 py-1 hover:bg-muted/60">
-          <UserAvatar name={other.name} image={other.image} className={variant === "window" ? "size-9" : "size-10"} />
-          <span className="min-w-0">
-            <span className="flex items-center gap-1 truncate font-bold leading-tight">
-              <span className="truncate">{other.name}</span>
-              {other.staff && <BadgeCheck className="size-4 shrink-0 text-verified" aria-hidden />}
+        {/* The name opens the chat's menu, the picture the profile. */}
+        <div className="relative flex min-w-0 flex-1 items-center gap-1">
+          <Link href={profileHref} aria-label={L.profile} className="shrink-0 rounded-full p-1">
+            <UserAvatar name={other.name} image={other.image} className={variant === "window" ? "size-9" : "size-10"} />
+          </Link>
+          <button type="button" onClick={() => setMenu((v) => !v)} aria-label={`${other.name}: ${L.more}`} aria-expanded={menu} className="flex min-h-10 min-w-0 items-center gap-1 rounded-xl px-1.5 text-left transition hover:bg-muted">
+            <span className="min-w-0">
+              <span className="flex items-center gap-1 font-bold leading-tight">
+                <span className="truncate">{other.name}</span>
+                {other.staff && <BadgeCheck className="size-4 shrink-0 text-verified" aria-hidden />}
+              </span>
+              {status && <span className={cn("block truncate text-xs", typing ? "font-medium text-success" : "text-muted-foreground")}>{status}</span>}
             </span>
-            {status && <span className={cn("block truncate text-xs", typing ? "font-medium text-success" : "text-muted-foreground")}>{status}</span>}
-          </span>
-        </Link>
-        <div className="relative">
-          <button type="button" onClick={() => setMenu((v) => !v)} aria-label={L.more} aria-expanded={menu} className="grid size-10 place-items-center rounded-full hover:bg-muted">
-            <MoreVertical className="size-5" />
+            <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition", menu && "rotate-180")} aria-hidden />
           </button>
           {menu && (
             <>
               <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />
-              <div className="animate-menu-in absolute right-0 top-11 z-20 w-60 rounded-2xl border border-border bg-card p-1.5 shadow-float">
+              <div className="animate-menu-in absolute left-1 top-12 z-20 w-60 rounded-2xl border border-border bg-card p-1.5 shadow-float">
                 <Link href={profileHref} className={menuItem}>
                   <UserRound className="size-4" /> {L.profile}
                 </Link>
@@ -273,7 +267,7 @@ export function ChatThread({
             </>
           )}
         </div>
-        {actions}
+        {actions && <span className="flex shrink-0 items-center">{actions}</span>}
       </header>
 
       {/* Messages */}

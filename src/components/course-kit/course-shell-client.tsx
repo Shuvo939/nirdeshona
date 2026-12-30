@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkCheck, BookOpen, Check, ChevronDown, ChevronRight, CircleCheck, Lock, PlayCircle, Search } from "@/components/icons";
+import { BookmarkCheck, BookOpen, Check, ChevronDown, CircleCheck, Lock, PlayCircle, Search } from "@/components/icons";
 import { HomeIcon, QaIcon } from "@/components/course-kit/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -62,7 +62,6 @@ function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: Rea
       <Link href={href} onClick={onOpen} aria-current={on ? "page" : undefined} className={cn("flex min-h-11 items-center gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm font-semibold transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}>
         {icon}
         <span className="min-w-0 flex-1 leading-snug">{label}</span>
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
       </Link>
     </li>
   );

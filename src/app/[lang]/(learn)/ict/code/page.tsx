@@ -9,7 +9,6 @@ import { ProjectsHome } from "@/components/ict/projects-home";
 import { PageHero } from "@/components/ui/page-hero";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -27,7 +26,7 @@ export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">
   const L = t.ict;
   return (
     <>
-      <PageHero compact className="max-sm:mt-0" title={L.playground} text={L.playgroundText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: href(lang, "/ict") }, { label: L.playground }]} aside={<IconArt><Code2 className="size-[38%]" /></IconArt>} />
+      <PageHero compact className="max-sm:mt-0" title={L.playground} text={L.playgroundText} aside={<IconArt><Code2 className="size-[38%]" /></IconArt>} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2">
         <ToolGate course={ICT} tool="playground" locale={lang}>
           <ProjectsHome locale={lang} L={L} />

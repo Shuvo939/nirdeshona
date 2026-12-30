@@ -19,9 +19,7 @@ import { CourseReviews } from "@/components/course/reviews";
 import { CoursePersonal } from "@/components/course/course-personal";
 import { FeatureGuide } from "@/components/course-kit/features";
 import { Segments } from "@/components/course-kit/segments";
-import { CourseTopBar } from "@/components/course/course-top-bar";
-import { accountLabels } from "@/components/layout/account-labels";
-import { HeaderAccount } from "@/components/layout/header-account";
+import { CourseHead } from "@/components/course/course-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
 import { courseLd } from "@/lib/seo/json-ld";
@@ -469,7 +467,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           })}
         />
       )}
-      <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels(locale)} />} />
+      <CourseHead title={course.title} back={href(locale, "/courses")} locale={locale} />
       <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} newsHash={false} />
       <SideShell
         label={t.courses.contents}
@@ -488,10 +486,6 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         <div className="pointer-events-none absolute -left-24 bottom-[-6rem] size-72 rounded-full border-[36px] border-white/5" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:px-6 min-[1536px]:grid-cols-[minmax(0,1fr)_20rem] min-[1536px]:items-center">
           <div className="min-w-0">
-          <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold opacity-70" aria-label="breadcrumb">
-            <Link href={href(locale, "/courses")} className="hover:underline">{t.courses.title}</Link>
-            {course.category && <><span>›</span><Link href={href(locale, `/courses?cat=${course.category}`)} className="hover:underline">{t.courses.shelves[course.category as keyof typeof t.courses.shelves]}</Link></>}
-          </nav>
           <p className="flex flex-wrap gap-1.5 text-xs font-bold">
             <span className="rounded-full bg-white/15 px-2.5 py-1">{t.courses.difficulty[course.difficulty]}</span>
             <span className={cn("rounded-full px-2.5 py-1", course.access === "free" ? "bg-success text-white" : "bg-white text-neutral-900")}>{accessLabel}</span>

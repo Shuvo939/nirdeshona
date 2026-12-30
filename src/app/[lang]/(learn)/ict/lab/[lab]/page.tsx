@@ -40,7 +40,6 @@ export default async function LabPage({ params }: PageProps<"/[lang]/ict/lab/[la
         compact
         title={L.labNames[lab]}
         text={L.labText[lab]}
-        crumbs={[{ label: L.title, href: base }, { label: L.labs, href: `${base}/lab` }, { label: L.labNames[lab] }]}
         actions={<TutorButton label={L.tutor} className="h-9 bg-muted px-3 text-foreground" />}
       />
       <div className="mx-auto w-full flex max-w-6xl flex-col gap-6 px-4 pb-12 pt-2">

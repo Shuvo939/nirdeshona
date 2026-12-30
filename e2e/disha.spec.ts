@@ -72,12 +72,12 @@ test.describe("signed in", () => {
     try {
       const pc = await other.newPage();
       await open(pc);
-      await pc.getByRole("button", { name: "আগের কথোপকথন" }).click();
+      await pc.getByRole("button", { name: "মেনু", exact: true }).click();
       const row = pc.locator("[data-disha-chat]").filter({ hasText: "সরল সুদ" });
       await expect(row).toContainText("গণিত");
       await row.getByRole("button").first().click();
       await expect(pc.getByRole("log", { name: "দিশা" })).toContainText(ASK);
-      await pc.getByRole("button", { name: "আগের কথোপকথন" }).click();
+      await pc.getByRole("button", { name: "মেনু", exact: true }).click();
       await row.getByRole("button", { name: /মুছে ফেলুন/ }).click();
       await pc.getByRole("button", { name: "মুছে ফেলুন", exact: true }).last().click();
       await expect(row).toHaveCount(0);
@@ -99,7 +99,7 @@ test.describe("signed in", () => {
     const kept = page.waitForResponse((r) => r.url().endsWith("/api/help/chats") && r.request().method() === "PUT");
     await open(page);
     expect((await kept).status()).toBe(200);
-    await page.getByRole("button", { name: "আগের কথোপকথন" }).tap();
+    await page.getByRole("button", { name: "মেনু", exact: true }).tap();
     const row = page.locator("[data-disha-chat]").filter({ hasText: "e2e পুরোনো কথা" });
     await expect(row).toBeVisible();
     await expect(row).not.toContainText("এই ডিভাইসে");
