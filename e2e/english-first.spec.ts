@@ -11,7 +11,12 @@ test.describe("while it is a draft", () => {
   test("a visitor finds it nowhere and reads no lesson", async ({ page, request }) => {
     expect((await request.get("/bn/courses/hsc-english-1st")).status()).toBe(404);
     expect(await (await request.get("/bn/courses")).text()).not.toContain("hsc-english-1st");
-    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/bn/english-1st");
+    const files = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>[^<]*?(\/sitemap\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(files.length).toBeGreaterThan(4);
+    const maps = await Promise.all(files.map(async (f) => (await request.get(f)).text()));
+    expect(maps.join()).toContain("/bn/english-2nd");
+    expect(maps.join()).not.toContain("/bn/english-1st");
+    expect((await request.get("/sitemap/blog-99.xml")).status()).toBe(404);
     const html = await (await request.get("/bn/english-1st/lifestyle/consumerism")).text();
     expect(html).toContain("noindex");
     // Of our own passage, deep in the lesson.

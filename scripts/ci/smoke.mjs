@@ -69,8 +69,10 @@ try {
   }
 
   if (latest[0]) {
-    const map = await get("/sitemap.xml");
-    check(map.status === 200 && map.text.includes(latest[0].slug), `sitemap lists the newest article (${map.status})`);
+    const index = await get("/sitemap.xml");
+    const files = [...index.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname).filter((p) => p.includes("/blog-"));
+    const maps = await Promise.all(files.map(get));
+    check(maps.some((m) => m.status === 200 && m.text.includes(encodeURIComponent(latest[0].slug))), `sitemap lists the newest article (${index.status}, ${files.length} blog files)`);
   }
   const me = await get("/api/me");
   check(me.status === 200 && me.text.includes('"user"'), `/api/me answers (${me.status})`);

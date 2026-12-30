@@ -7,6 +7,7 @@ import { CourseForm } from "@/components/admin/forms/course-form";
 import { CurriculumEditor } from "@/components/admin/forms/course-curriculum";
 import { NewsManager } from "@/components/course/news-manager";
 import { AdminHeader, Badge, btnGhost, Card } from "@/components/admin/ui";
+import { repoSeen } from "@/lib/admin/repo";
 import { courseGrantsAdmin, curriculum, getCourseAdmin } from "@/lib/admin/queries";
 import { CourseGrants } from "@/components/admin/forms/course-grants";
 import { roleAtLeast } from "@/lib/auth/session";
@@ -31,6 +32,7 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
   const { course, modules, students, finished, reviews } = data;
   const isAdmin = roleAtLeast(user.role, "admin");
   const [stats, news, grants] = await Promise.all([courseAnalytics(course.id, course.passPercent), courseNewsFresh(course.id), isAdmin ? courseGrantsAdmin(course.id) : Promise.resolve([])]);
+  const repo = course.builtin && isAdmin ? await repoSeen() : undefined;
   const rate = (x: number) => (stats.enrolled ? Math.round((x / stats.enrolled) * 100) : 0);
   const base = `/${lang}/admin/courses`;
   return (
@@ -124,7 +126,7 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
         <CurriculumEditor courseId={course.id} modules={modules} lessonBase={`${base}/${course.id}/lessons`} />
       )}
       {isAdmin && <CourseGrants courseId={course.id} grants={grants} />}
-      <CourseForm course={course} levels={levels} base={base} />
+      <CourseForm course={course} levels={levels} base={base} repo={repo} />
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand-deep">Reviews ({reviews.length})</h2>
         {reviews.length === 0 ? (

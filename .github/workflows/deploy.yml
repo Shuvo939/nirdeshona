@@ -24,12 +24,15 @@ permissions:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # what changed since the code that is live? (scripts/courses/what.ts)
 
       - uses: actions/setup-node@v5
         with:
@@ -43,16 +46,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      - name: Which Cloudflare account
+        run: node scripts/ci/cloudflare.mjs account
+
+      # MODE=texts: only lesson texts changed since the code that is live. Then no build, no migration and no new Worker: the texts'
+      # rows go into the database, their files to the bucket, and the pages are made again (docs/SCALE_BUILD.md, PR 7).
+      - name: The whole site, or only lesson texts?
+        run: npx tsx scripts/courses/what.ts
+        env:
+          COURSES_R2_KEY: ${{ secrets.COURSES_R2_KEY }}
+          COURSES_R2_SECRET: ${{ secrets.COURSES_R2_SECRET }}
+
       - name: Unit tests
         if: env.CODE_CHECKED != '1'
-        run: npm test
+        run: ${{ env.MODE == 'texts' && 'npx vitest run src/lib/course-kit src/lib/ict src/lib/eng1 src/lib/eng2 src/lib/content' || 'npm test' }}
 
       - name: Queues and database connection (Hyperdrive)
+        if: env.MODE != 'texts'
         run: node scripts/ci/cloudflare.mjs prepare
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       - name: Database migrations
+        if: env.MODE != 'texts'
         run: npm run db:migrate
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
@@ -70,10 +86,13 @@ jobs:
       - name: Course files up
         run: npx tsx --conditions=react-server scripts/courses/publish.ts files
         env:
+          COURSES_R2_KEY: ${{ secrets.COURSES_R2_KEY }}
+          COURSES_R2_SECRET: ${{ secrets.COURSES_R2_SECRET }}
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       # Static pages are prerendered at build time, so the build reads the database.
       - name: Build
+        if: env.MODE != 'texts'
         run: npm run cf:build
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
@@ -83,6 +102,7 @@ jobs:
       # retried, up to four more times with a growing pause; anything else fails at once, and a
       # bundle that is really too slow still fails all five tries.
       - name: Deploy Worker
+        if: env.MODE != 'texts'
         run: |
           for try in 1 2 3 4 5; do
             if npx opennextjs-cloudflare deploy 2>&1 | tee deploy.log; [ "${PIPESTATUS[0]}" -eq 0 ]; then exit 0; fi
@@ -92,13 +112,23 @@ jobs:
           done
           exit 1
 
+      - name: Remember which code is live
+        if: env.MODE != 'texts'
+        run: npx tsx scripts/courses/what.ts done
+        env:
+          COURSES_R2_KEY: ${{ secrets.COURSES_R2_KEY }}
+          COURSES_R2_SECRET: ${{ secrets.COURSES_R2_SECRET }}
+
       # Only now, with the Worker that knows them, do the new texts become live: one small file changes.
       - name: Course files live
         run: npx tsx --conditions=react-server scripts/courses/publish.ts live
         env:
+          COURSES_R2_KEY: ${{ secrets.COURSES_R2_KEY }}
+          COURSES_R2_SECRET: ${{ secrets.COURSES_R2_SECRET }}
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       - name: Worker secrets
+        if: env.MODE != 'texts'
         run: node scripts/ci/cloudflare.mjs secrets
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -111,6 +141,7 @@ jobs:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
 
       - name: Domains
+        if: env.MODE != 'texts'
         run: node scripts/ci/cloudflare.mjs domains
 
       # What this release changed is brought into what Disha knows (docs/DISHA_DATA.md): rows of the content seed, and content
@@ -127,3 +158,15 @@ jobs:
         env:
           SITE_URL: https://nirdeshona.com
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+
+      # A new build starts with no kept pages but the ones made in it. The hundred most read are asked for once, two at a time,
+      # so that no reader waits for them. Never a page of an older build: kept pages belong to one build only.
+      - name: Popular pages ready
+        if: env.MODE != 'texts'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: node scripts/ci/warm.mjs
+        env:
+          SITE_URL: https://nirdeshona.com
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
