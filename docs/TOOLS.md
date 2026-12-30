@@ -22,7 +22,7 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 2d | CV Studio, third round: parts 7–11 of `docs/CV_STUDIO.md` | live (#514) |
 | 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`); a tool with nothing for a side gets the task page's spare panel there | live (#515) |
 | 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | live (#515) |
-| 10 | Last check: every tool's work can be kept in the account, every page walked at 360 px | with this PR |
+| 10 | Last check: every tool's work can be kept in the account, every page walked at 360 px | live (#516) |
 
 ## Done when
 

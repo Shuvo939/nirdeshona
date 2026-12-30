@@ -116,8 +116,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   A Pro lesson's static page carries only its start; Pro learners get the body from `actions/course-part.tsx`. Who may open what is decided in one place for every course (`lib/course-kit/access.ts`);
   every page, API and action of a course is named in `lib/course-kit/doors.ts` (all / gate), APIs are made with `courseApi`, Pro parts go through `PartGate`. Tests are red otherwise.
   The course player is `(learn)/ict` with its own header (`components/course-kit/course-shell.tsx`) and the `.course-ui` card style.
-- The player itself is the **course kit** (`lib/course-kit`, `components/course-kit`), shared with HSC English 2nd Paper (`/english-2nd`, `lib/eng2`, docs/ENGLISH2.md): never copy it for a new course; content, a `KITS` row and thin routes are enough.
-  Its texts are files, never code (docs/COURSE_FILES.md): `lib/eng2/content` and `source.ts` may be imported only by `scripts/courses` and tests; pages use `kitContent("eng2")`, never the database. `ict_*` tables are ICT's only; other courses use `kit_*`.
+- The player itself is the **course kit** (`lib/course-kit`, `components/course-kit`), shared with HSC English 2nd Paper (`/english-2nd`, `lib/eng2`, docs/ENGLISH2.md) and 1st Paper (`/english-1st`, `lib/eng1`, a draft, docs/ENGLISH1.md); a new course starts with docs/COURSES.md: never copy it for a new course; content, a `KITS` row and thin routes are enough.
+  Its texts are files, never code (docs/COURSE_FILES.md): `lib/<course>/content` and `source.ts` may be imported only by `scripts/courses` and tests; pages use `kitContent("eng2")`, never the database. `ict_*` tables are ICT's only; other courses use `kit_*`.
 - Student code runs only in the browser: Web Workers in `public/vendor/ict` (C via JSCPP, Python via Pyodide, SQL via sql.js) and a sandboxed iframe for HTML — built by `scripts/ict/build.mjs` in `prebuild`, git-ignored. Never run student code on the server or against the main database.
 - UI strings live in `src/lib/i18n/ict.ts` (spread into dict.ts as `ict`). Verify every new C example/challenge runs in the C worker.
 

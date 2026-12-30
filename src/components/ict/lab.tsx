@@ -35,6 +35,7 @@ const Link = dynamic(() => import("@/components/eng2/link-lab").then((m) => m.Li
 const Narration = dynamic(() => import("@/components/eng2/narration-lab").then((m) => m.NarrationLab), { ssr: false, loading: skeleton });
 const Sentence = dynamic(() => import("@/components/eng2/sentence-lab").then((m) => m.SentenceLab), { ssr: false, loading: skeleton });
 const Tense = dynamic(() => import("@/components/eng2/tense-lab").then((m) => m.TenseLab), { ssr: false, loading: skeleton });
+const Order = dynamic(() => import("@/components/eng1/order-lab").then((m) => m.OrderLab), { ssr: false, loading: skeleton });
 const Verb = dynamic(() => import("@/components/eng2/verb-lab").then((m) => m.VerbLab), { ssr: false, loading: skeleton });
 const Runner = dynamic(() => import("./code-runner").then((m) => m.CodeRunner), { ssr: false, loading: skeleton });
 
@@ -105,6 +106,8 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
       return <Sentence {...p} />;
     case "tense":
       return <Tense {...p} />;
+    case "order":
+      return <Order {...p} />;
     case "verb":
       return <Verb {...p} />;
     case "c":

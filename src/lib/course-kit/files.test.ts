@@ -47,8 +47,9 @@ describe.each(kits)("the files of %s", (id) => {
   it("the same texts give the same names, a changed one another", async () => {
     const [a, b] = await Promise.all([pack(source), pack(SOURCES[id]!())]);
     expect(b.index).toBe(a.index);
-    const l = source.units[0].lessons[0];
-    const other = await pack({ ...source, units: [{ ...source.units[0], lessons: [{ ...l, objectives: [...l.objectives, "x"] }, ...source.units[0].lessons.slice(1)] }, ...source.units.slice(1)] });
+    const at = source.units.findIndex((u) => u.lessons.length);
+    const l = source.units[at].lessons[0];
+    const other = await pack({ ...source, units: source.units.with(at, { ...source.units[at], lessons: [{ ...l, objectives: [...l.objectives, "x"] }, ...source.units[at].lessons.slice(1)] }) });
     // The lesson, the search and the index: nothing else is new.
     expect([...other.files.keys()].filter((f) => !a.files.has(f)).map((f) => f.split("/")[1]).sort()).toEqual(["index", "lesson", "search"]);
   });
@@ -92,12 +93,12 @@ describe("a file that isn't what was asked for", () => {
 
 describe("the site's own code", () => {
   it("imports no course's texts: they are files", () => {
-    const own = /^src\/lib\/(?:eng2\/(?:content\/|source\.ts|course-rows\.ts))/;
+    const own = /^src\/lib\/(?:eng[12]\/(?:content\/|source\.ts|course-rows\.ts))/;
     const app = globSync("src/{app,components,lib}/**/*.{ts,tsx}").map((f) => f.replaceAll("\\", "/")).filter((f) => !/\.test\.tsx?$/.test(f) && !own.test(f));
-    const texts = app.filter((f) => /from "(?:@\/lib\/eng2|\.\.?)\/(?:content|source)(?:\/[\w-]+)?"/.test(readFileSync(f, "utf8")) && (f.startsWith("src/lib/eng2/") || readFileSync(f, "utf8").includes("eng2/content") || readFileSync(f, "utf8").includes("eng2/source")));
+    const texts = app.filter((f) => /from "(?:@\/lib\/eng[12]|\.\.?)\/(?:content|source)(?:\/[\w-]+)?"/.test(readFileSync(f, "utf8")) && (/^src\/lib\/eng[12]\//.test(f) || /eng[12]\/(?:content|source)/.test(readFileSync(f, "utf8"))));
     expect(texts).toEqual([]);
     // Also not by way of something else.
-    expect(filesOf(["src/lib/course-kit/all.ts", "src/components/course-kit/parts.tsx", ...globSync("src/app/?lang?/(learn)/english-2nd/**/page.tsx")]).filter((f) => own.test(f))).toEqual([]);
+    expect(filesOf(["src/lib/course-kit/all.ts", "src/components/course-kit/parts.tsx", ...globSync("src/app/?lang?/(learn)/english-*/**/page.tsx")]).filter((f) => own.test(f))).toEqual([]);
   });
 });
 

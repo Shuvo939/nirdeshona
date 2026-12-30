@@ -28,6 +28,39 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 | 6 | Disha and motivation | own lessons, words and strategies in the store (`docs/DISHA_DATA.md`), Pro text never in the public part; challenges, badges, Q&A, certificate, one-page notes, video place from the kit | |
 | 7 | Publishing | all modules of part B and 6 or more units; free and Pro as listed; both papers can be bought together; PR 5b, 4, 6, 7 live; repo private reminder; only on Shuvo's word | |
 
+## Phase 0: what was found (30 Dec 2026)
+
+**The eight books** (read only; nothing of them is in the repo, on R2 or on the site):
+
+| # | Book | Pages | Used for |
+|---|---|---|---|
+| 1 | Notes for 1st Paper (text PDF) | 121 | topics asked |
+| 2 | **English For Today XI-XII, NCTB, revised for 2025-2026** (3rd revised ed., Sept 2025) = HSC 2027 | 285 | the texts. **Book pages 41 to 48 are missing in this copy** (all of "Art", the start of "Craft") |
+| 3 | A 60-day guide, Feb 2025 | 191 | pattern |
+| 4 | College test papers 2025, 31 papers of 1st Paper | 212 | marks, what is asked |
+| 5 | Question bank HSC 2026, Oct 2025 (scan) | 334 | marks, board questions |
+| 6 | Question patterns HSC 2026, 3rd ed. Feb 2026 (scan) | 291 | order of the questions |
+| 7 | Parallel text HSC 2027, May 2025 (scan) | 566 | marks |
+| 8 | Question bank HSC 2027, board questions up to 2026 (scan) | 335 | marks, rearranging of 2026 |
+
+NCTB's own copy for 2024-2025 (revised 2nd ed., Oct 2024) has the missing pages; its History unit differs from the newer book.
+
+**Marks, the same in books 4 to 8 and in an All Boards question of 2026.** Reading 60: MCQ 1x5 = 5, short questions 2x5 = 10, information transfer or flow chart 10, summary 10, cloze with clues 0.5x10 = 5, cloze without clues 1x10 = 10, rearranging 1x10 = 10. Writing 40: paragraph 10, completing story 7, informal letter or e-mail 5, graph or chart 10, theme 8.
+
+**Syllabus.** HSC 2028: [NCTB syllabus 2026-27](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-nctb/2026/9/82c3294f-8f1d-4ab0-a85f-993766ded7bb.pdf), signed 28 Sept 2026, found through [nctbbook.bd](https://nctbbook.bd/hsc-syllabus/). Lessons are the same for both batches; the order of units differs: 2028 starts with Myths, Education, Art, and has Environment before Peace. The course shows the learner's own order (`Kit.batches`).
+
+**What did not match, or was not found**
+- No NCTB paper with the distribution of marks was found; the marks above come from the books and real papers.
+- No official rule for part marks in rearranging. We mark each right place and say so on the page.
+- A flow chart of 5 marks with 15 for short questions was looked for: no source has it, all have 10 and 10.
+- The 2026-27 edition of the book itself was not found, so whether its texts changed is unknown.
+
+## Samples: state (30 Dec 2026)
+- **Module 6 Rearranging**: 4 lessons, 49 check questions, lab with 4 texts and arrows, 20 sets marked on the server. For the teacher: `docs/english1/rearranging.md`.
+- **Lifestyle**: 5 lessons, 72 words, 5 passages of our own. For the teacher: `docs/english1/lifestyle.md`.
+- The exam's modules carry the numbers of the paper's questions (rearranging is 6): the foundation is a part of its own.
+- Still open: "next unit" after a unit's check follows the 2027 order for HSC 2028 learners too; the sets were not solved from print by another person; the six reading packs on the site (`exams/hsc-english-1st-reading-*`) are still to be compared with these marks; comparison with other big courses' public pages.
+
 ## The command, word for word (30 Dec 2026)
 
 নতুন কোর্স: HSC English 1st Paper (কোড ১০৭)। লক্ষ্য: বইয়ের প্রতিটি পাঠ বোঝা আর বোর্ডের প্রতিটি প্রশ্ন লিখতে পারা, দুটোই এক কোর্সে। যা পড়লে আলাদা গাইড বা কোচিং না লাগে।

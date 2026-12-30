@@ -25,6 +25,8 @@ export type SetItem = {
   hunt?: true;
   /** Marked words of the passage: a synonym or antonym for each, written under it. */
   words?: true;
+  /** Sentences to put in order (./order-set.ts). */
+  order?: true;
 };
 /** A set in a list: no passage, no answers. `key` is where the learner's result is kept; `n` its place in its item, from 1 (the first few are free: courses.free_sets). */
 export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number };

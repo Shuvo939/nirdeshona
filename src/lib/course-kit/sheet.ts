@@ -7,6 +7,7 @@ export function sheetPiece(blocks: Block[]): SheetPiece {
   const out: SheetPiece = { terms: [], parts: [] };
   for (const b of blocks) {
     if (b.t === "def") out.terms.push({ t: b.term, e: b.en ?? "", d: b.md });
+    if (b.t === "words") out.terms.push(...b.items.map((w) => ({ t: w.w, e: w.pos, d: w.bn })));
     if (b.t === "formula") out.parts.push({ kind: "formula", title: b.title, items: [b.expr] });
     if (b.t === "keys") out.parts.push({ kind: "keys", title: b.title ?? "", items: b.items });
     if (b.t === "memory") out.parts.push({ kind: "memory", title: "", items: [b.md] });

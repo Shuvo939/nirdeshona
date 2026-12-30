@@ -2,6 +2,8 @@ import { codeCourse } from "../../src/lib/course-kit/code-course";
 import type { KitDef } from "../../src/lib/course-kit/content";
 import type { KitId } from "../../src/lib/course-kit/kit";
 import type { SetItem, SetPaper } from "../../src/lib/course-kit/sets";
+import { ENG1 } from "../../src/lib/eng1/kit";
+import { ENG1_ITEMS, ENG1_UNITS, orderPaper } from "../../src/lib/eng1/source";
 import { ENG2 } from "../../src/lib/eng2/kit";
 import { ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug } from "../../src/lib/eng2/source";
 import type { SetSource } from "../../src/lib/eng2/set-text";
@@ -22,6 +24,11 @@ const eng2Set = (item: SetItem, s: SetSource) => ({ slug: setSlug(item, s), key:
 export const SOURCES: Partial<Record<KitId, () => Source>> = {
   // HSC ICT joins here in PR 5b (docs/SCALE_BUILD.md).
   eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s) => eng2Set(item, s)) })) }),
+  eng1: () => ({
+    def: ENG1,
+    units: ENG1_UNITS,
+    items: ENG1_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s) => ({ slug: `${item.id}-${s.id}`, key: `set${item.module}/${item.id}-${s.id}`, title: s.title, level: s.level, paper: orderPaper(item, s), answers: s })) })),
+  }),
 };
 
 /** The course as it would be if its texts were in the code: what its files are made from, and what they are compared with in tests. */

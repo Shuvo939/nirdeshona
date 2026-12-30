@@ -2,7 +2,7 @@ import type { Question } from "./questions";
 
 /* The HSC ICT course model. Lessons are written in code (content/ch*.ts) so they are reviewed in PRs. */
 
-export type LabId = "number" | "arith" | "encoding" | "gates" | "circuit" | "boolean" | "network" | "subnet" | "transfer" | "web" | "sql" | "c" | "python" | "trace" | "flowchart" | "cipher" | "dbdesign" | "verb" | "article" | "preposition" | "sentence" | "tense" | "change" | "narration" | "link" | "modifier" | "connector" | "vocab";
+export type LabId = "number" | "arith" | "encoding" | "gates" | "circuit" | "boolean" | "network" | "subnet" | "transfer" | "web" | "sql" | "c" | "python" | "trace" | "flowchart" | "cipher" | "dbdesign" | "order" | "verb" | "article" | "preposition" | "sentence" | "tense" | "change" | "narration" | "link" | "modifier" | "connector" | "vocab";
 export type CodeLang = "c" | "python" | "web" | "sql";
 
 /** `beyond`: this part is outside the syllabus (content/beyond.ts) and is marked so. */
@@ -52,8 +52,15 @@ type BlockKind =
   /** How the board asks it: what comes, and how to write it for full marks. */
   | { t: "exam"; items: string[] }
   /** Written questions with answers at the length the marks ask for. */
-  | { t: "written"; items: { q: string; a: string; m: 1 | 2 | 3 | 4 }[] }
+  | { t: "written"; title?: string; items: { q: string; a: string; m?: 1 | 2 | 3 | 4; /** What kind it is, when it is none of the four of the ICT paper ("ছোট প্রশ্ন, ২ নম্বর"). */ tag?: string }[] }
+  /** Words of a text, each heard, explained and used: a few open at a time. */
+  | { t: "words"; title?: string; items: Word[] }
+  /** A text to read, in English; `note` says whose it is. */
+  | { t: "passage"; title: string; paras: string[]; note?: string }
   | { t: "pics"; title?: string; items: { pic: string; label: string; sub?: string }[] };
+
+/** `say`: how it sounds, in Bangla letters; `bn`: what it means in this text; `eg`: a sentence of our own. */
+export type Word = { w: string; pos: string; say: string; bn: string; syn?: string; ant?: string; eg: string };
 
 /** A real board MCQ; `from` is the paper as shown ("ঢাকা বোর্ড ২০১৯"). */
 export type BoardQ = { q: string; options: string[]; a: number; why: string; from: string[] };

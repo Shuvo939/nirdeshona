@@ -125,12 +125,20 @@ export const KITS: Record<KitId, Kit> = {
         en: { title: "The book", short: "Book", text: "Every lesson of English For Today: the main idea, paragraph by paragraph, words and practice.", unit: "Unit" },
         page: true,
       },
+      // Alone, so that the exam's modules carry the numbers of the paper's questions.
+      {
+        id: "base",
+        from: 0,
+        to: 0,
+        bn: { title: "ভিত্তি", short: "ভিত্তি", text: "ইংরেজি কঠিন লাগলে আগে এটি। passage পড়া আর ছোট শুদ্ধ বাক্য লেখা।", unit: "মডিউল" },
+        en: { title: "Foundation", short: "Basics", text: "Start here if English feels hard: reading a passage and writing short correct sentences.", unit: "Module" },
+      },
       {
         id: "exam",
-        from: 0,
+        from: 1,
         to: 12,
-        bn: { title: "পরীক্ষার প্রশ্ন", short: "প্রশ্ন", text: "বোর্ডের ১১টি প্রশ্নের প্রতিটির আলাদা মডিউল, সাথে ভিত্তি আর পরীক্ষার কৌশল।", unit: "মডিউল" },
-        en: { title: "Exam questions", short: "Questions", text: "A module for each of the board's 11 questions, with a foundation and exam strategy.", unit: "Module" },
+        bn: { title: "পরীক্ষার প্রশ্ন", short: "প্রশ্ন", text: "বোর্ডের ১১টি প্রশ্নের প্রতিটির আলাদা মডিউল, সাথে পরীক্ষার কৌশল।", unit: "মডিউল" },
+        en: { title: "Exam questions", short: "Questions", text: "A module for each of the board's 11 questions, and exam strategy.", unit: "Module" },
       },
     ],
     // English For Today, revised editions (docs/ENGLISH1.md): the same lessons, the units in another order.

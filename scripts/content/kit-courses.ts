@@ -1,5 +1,5 @@
 /*
- * Keeps the rows of the built-in courses in step with their lessons in code (src/lib/ict, src/lib/eng2). Runs with the content
+ * Keeps the rows of the built-in courses in step with their lessons in code (src/lib/ict, src/lib/eng2, src/lib/eng1). Runs with the content
  * seed on every deploy. The course row is created once and then left to the admin (status, access,
  * price, Pro tools, cover); modules and lessons follow the code (title, minutes, order) but keep
  * their admin settings (pro, preview). A lesson removed from the code stays, so progress is kept.
@@ -10,6 +10,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "../../src/lib/db/schema";
+import { eng1CourseRow, eng1LessonRows, eng1ModuleRows } from "../../src/lib/eng1/course-rows";
 import { eng2CourseRow, eng2LessonRows, eng2ModuleRows } from "../../src/lib/eng2/course-rows";
 import { ictCourseRow, ictLessonRows, ictModuleRows } from "../../src/lib/ict/course-rows";
 
@@ -30,6 +31,9 @@ type Built = {
 export const syncIctCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: ictCourseRow, subject: "ict", start: { status: "published", featured: true }, modules: ictModuleRows(), lessons: ictLessonRows() });
 
 export const syncEnglishCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng2CourseRow, subject: "english", start: { status: "published", featured: false }, modules: eng2ModuleRows(), lessons: eng2LessonRows() });
+
+/** A draft until Shuvo publishes it (docs/ENGLISH1.md). */
+export const syncEnglishFirstCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng1CourseRow, subject: "english", start: { status: "draft", featured: false }, modules: eng1ModuleRows(), lessons: eng1LessonRows() });
 
 async function sync(db: DB, ownerId: string | null, b: Built) {
   let [course] = await db.select({ id: s.courses.id }).from(s.courses).where(eq(s.courses.builtin, b.row.builtin));

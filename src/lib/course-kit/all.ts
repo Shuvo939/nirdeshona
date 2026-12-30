@@ -16,4 +16,8 @@ const COURSES: Record<KitId, (ofApi: boolean) => Promise<KitContent>> = {
     const [{ fileCourse }, { ENG2, markEng2 }] = await Promise.all([import("./file-course"), import("@/lib/eng2/kit")]);
     return fileCourse(ENG2, markEng2, ofApi);
   },
+  eng1: async (ofApi) => {
+    const [{ fileCourse }, { ENG1, markEng1 }] = await Promise.all([import("./file-course"), import("@/lib/eng1/kit")]);
+    return fileCourse(ENG1, markEng1, ofApi);
+  },
 };
