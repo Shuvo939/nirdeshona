@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /** Looking at the example must never cost anyone the CV they wrote. */
 test("the CV example leaves the person's own writing alone", async ({ page }) => {
-  await page.goto("/bn/tools/cv/make");
+  await page.goto("/bn/tools/cv");
   await page.locator("[data-cv-studio][data-ready]").waitFor();
   const name = page.locator("#main input[autocomplete=name]").first();
   await expect(async () => {

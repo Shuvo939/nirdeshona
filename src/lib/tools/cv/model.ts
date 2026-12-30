@@ -1,4 +1,5 @@
 import { parseCv, type Cv } from "./old";
+import { MARGIN, OWN_H, OWN_W, PAPER_IDS, SIDES, type Margin, type PaperId } from "./paper";
 
 /*
  * What the CV Studio keeps: one document (a CV, a marriage biodata or a cover letter) is a person, a list
@@ -21,14 +22,23 @@ export type SectionType =
 export type Section = { id: string; type: SectionType; kind: SectionKind; /** The person's own heading; empty: the usual one. */ title: string; hidden: boolean; text: string; items: Item[]; facts: Fact[] };
 
 export type Letter = { date: string; to: string; subject: string; hello: string; body: string; bye: string };
-export type Look = { template: string; /** "": the template's own. */ color: string; font: FontId; /** Percent of the usual size. */ size: number; /** Percent of the usual space. */ gap: number };
+export type Look = { template: string; /** "": the template's own. */ color: string; font: FontId; /** Percent of the usual size. */ size: number; /** Percent of the usual space. */ gap: number } & Sheet;
+/** The sheet and what stands round the words. */
+export type Sheet = { paper: PaperId; /** Width and height in mm, for a size of one's own. */ own: [number, number]; /** null: what suits the template. */ margin: Margin | null; photo: PhotoShape; /** Percent of the usual size. */ photoSize: number; foot: Foot };
+export const PHOTO_SHAPES = ["auto", "square", "soft", "circle", "none"] as const;
+export type PhotoShape = (typeof PHOTO_SHAPES)[number];
+/** The line at the foot with the name and page number: when there is more than one page, always, or never. */
+export const FOOTS = ["auto", "all", "none"] as const;
+export type Foot = (typeof FOOTS)[number];
+export const newSheet = (): Sheet => ({ paper: "a4", own: [210, 297], margin: null, photo: "auto", photoSize: 100, foot: "auto" });
 export type Doc = { id: string; kind: DocKind; title: string; lang: Lang; at: number; person: Person; sections: Section[]; letter: Letter; look: Look };
 
 export const FONT_IDS = ["hind", "tiro", "serif", "baloo"] as const;
 export type FontId = (typeof FONT_IDS)[number];
 
 export const MAX = { text: 6000, short: 2000, sections: 24, items: 20, facts: 24, photo: 160_000, docs: 20 } as const;
-export const SIZE = [85, 115] as const;
+export const SIZE = [70, 135] as const;
+export const PHOTO_SIZE = [70, 150] as const;
 export const GAP = [60, 150] as const;
 
 const KIND: Record<SectionType, SectionKind> = {
@@ -82,7 +92,7 @@ export function newDoc(kind: DocKind, lang: Lang, person?: Person): Doc {
   return {
     id: uid(), kind, title: "", lang, at: 0, person: person ?? emptyPerson(), letter: emptyLetter(),
     sections: kind === "letter" ? [] : START[kind].map((t) => newSection(t, lang, kind)),
-    look: { template: kind === "biodata" ? "border" : kind === "letter" ? "letter" : "classic", color: "", font: "hind", size: 100, gap: 100 },
+    look: { template: kind === "biodata" ? "border" : kind === "letter" ? "letter" : "classic", color: "", font: "hind", size: 100, gap: 100, ...newSheet() },
   };
 }
 
@@ -91,6 +101,18 @@ const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object"
 const str = (v: unknown, max: number = MAX.short) => (typeof v === "string" ? v.slice(0, max) : "");
 const list = (v: unknown, max: number) => (Array.isArray(v) ? v.slice(0, max).map(obj) : []);
 const num = (v: unknown, [lo, hi]: readonly [number, number]) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : 100);
+const mm = (v: unknown, [lo, hi]: readonly [number, number], or: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 10) / 10)) : or);
+const oneOf = <T extends string>(all: readonly T[], v: unknown, or: T) => (all.includes(v as T) ? (v as T) : or);
+/** Files from before there was a choice of paper are on A4 with the template's own margins. */
+function sheet(l: Record<string, unknown>): Sheet {
+  const own = Array.isArray(l.own) ? l.own : [];
+  const m = obj(l.margin);
+  return {
+    paper: oneOf(PAPER_IDS, l.paper, "a4"), own: [mm(own[0], OWN_W, 210), mm(own[1], OWN_H, 297)],
+    margin: SIDES.every((s) => typeof m[s] === "number") ? (Object.fromEntries(SIDES.map((s) => [s, mm(m[s], MARGIN, 15)])) as Margin) : null,
+    photo: oneOf(PHOTO_SHAPES, l.photo, "auto"), photoSize: num(l.photoSize, PHOTO_SIZE), foot: oneOf(FOOTS, l.foot, "auto"),
+  };
+}
 const photoOk = (v: unknown) => (typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= MAX.photo ? v : "");
 
 export function parseDoc(raw: unknown): Doc | null {
@@ -114,7 +136,7 @@ export function parseDoc(raw: unknown): Doc | null {
       };
     }),
     letter: { date: str(l.date, 60), to: str(l.to, 600), subject: str(l.subject), hello: str(l.hello, 120), body: str(l.body, MAX.text), bye: str(l.bye, 120) },
-    look: { template: str(look.template, 30), color: /^#[0-9a-f]{6}$/i.test(str(look.color, 9)) ? str(look.color, 9) : "", font: (FONT_IDS as readonly unknown[]).includes(look.font) ? (look.font as FontId) : "hind", size: num(look.size, SIZE), gap: num(look.gap, GAP) },
+    look: { template: str(look.template, 30), color: /^#[0-9a-f]{6}$/i.test(str(look.color, 9)) ? str(look.color, 9) : "", font: (FONT_IDS as readonly unknown[]).includes(look.font) ? (look.font as FontId) : "hind", size: num(look.size, SIZE), gap: num(look.gap, GAP), ...sheet(look) },
   };
 }
 

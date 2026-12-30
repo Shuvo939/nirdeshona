@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CloudCheck, CloudUpload, CopyPlus, FileText, FileUser, Heart, Mail, Pencil, Plus, Trash2 } from "@/components/icons";
+import { CloudCheck, CloudOff, CloudUpload, CopyPlus, FileText, FileUser, Heart, Mail, MoreHorizontal, Pencil, Trash2 } from "@/components/icons";
 import { Overlay } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
@@ -11,68 +11,86 @@ import { cn } from "@/lib/utils";
 
 import { fill, iconBtn, Input } from "../base/parts";
 
-export const docName = (d: Doc, T: CvText) => d.title.trim() || d.person.name.trim() || T.docs.untitled;
-const ICON: Record<DocKind, typeof FileText> = { cv: FileUser, biodata: Heart, letter: Mail };
+export const KIND_ICON: Record<DocKind, typeof FileText> = { cv: FileUser, biodata: Heart, letter: Mail };
+/** Its own name, the person's, or "New CV". */
+export const docName = (d: Doc, T: CvText) => d.title.trim() || d.person.name.trim() || T.docs.names[d.kind];
 
-/** Every CV, biodata and letter on this device: open, make new, copy as a version, rename, delete. */
+/** Every CV, biodata and letter on this device: open, make new, copy as a version, rename, delete. Every button says what it does. */
 export function FilesSheet({ open, onClose, docs, now, onOpen, onNew, onCopy, onRename, onRemove, kept, onKeep, locale, T }: { open: boolean; onClose: () => void; docs: Doc[]; now: string; onOpen: (d: Doc) => void; onNew: (k: DocKind) => void; onCopy: (d: Doc) => void; onRename: (d: Doc, title: string) => void; onRemove: (d: Doc) => void; kept: string[]; /** Missing for a guest. */ onKeep?: (d: Doc) => void; locale: Locale; T: CvText }) {
   const D = T.docs;
   const [naming, setNaming] = useState("");
+  /** The file whose actions are shown. */
+  const [acts, setActs] = useState("");
   const when = (at: number) => (at ? new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(at) : "");
+  const act = "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium transition hover:bg-foreground/[0.06]";
   return (
     <Overlay open={open} onClose={onClose} side="bottom" title={D.title} closeLabel={T.bar.close}>
-      <div className="flex flex-col gap-4 p-4">
-        <div className="grid grid-cols-3 gap-2">
-          {([["cv", D.newCv], ["biodata", D.newBiodata], ["letter", D.newLetter]] as const).map(([k, name]) => (
-            <button key={k} type="button" onClick={() => onNew(k)} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-foreground/25 p-2 text-center text-sm font-semibold leading-tight hover:bg-muted">
-              <Plus className="size-4" /> {name}
-            </button>
-          ))}
-        </div>
-        {docs.length > 0 && (
-          <ul className="flex flex-col gap-1" data-cv-files>
+      <div className="flex flex-col gap-5 p-4">
+        <section aria-labelledby="cv-new">
+          <h3 id="cv-new" className="mb-2 text-sm font-semibold text-muted-foreground">{D.fresh}</h3>
+          <div className="grid grid-cols-3 gap-2">
+            {(["cv", "biodata", "letter"] as const).map((k) => {
+              const Icon = KIND_ICON[k];
+              return (
+                <button key={k} type="button" onClick={() => onNew(k)} className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border border-border p-2 text-center text-sm font-semibold leading-tight transition hover:border-foreground/40 hover:bg-muted">
+                  <Icon className="size-5" /> {D.kinds[k]}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+        <section aria-labelledby="cv-mine">
+          <h3 id="cv-mine" className="mb-2 text-sm font-semibold text-muted-foreground">{D.mine}</h3>
+          {docs.length === 0 && <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{D.none}</p>}
+          <ul className="flex flex-col gap-1.5" data-cv-files>
             {[...docs].sort((a, b) => b.at - a.at).map((d) => {
-              const Icon = ICON[d.kind];
+              const Icon = KIND_ICON[d.kind];
               const name = docName(d, T);
-              if (naming === d.id)
-                return (
-                  <li key={d.id}>
+              const inAccount = kept.includes(d.id);
+              const more = acts === d.id;
+              return (
+                <li key={d.id} className={cn("rounded-2xl border border-border", d.id === now && "border-foreground/50 bg-muted/60")}>
+                  {naming === d.id ? (
                     <form
-                      className="flex gap-2 py-1"
+                      className="flex gap-2 p-2"
                       onSubmit={(e) => {
                         e.preventDefault();
-                        onRename(d, String(new FormData(e.currentTarget).get("name")).slice(0, 80));
+                        onRename(d, String(new FormData(e.currentTarget).get("name")).trim().slice(0, 80));
                         setNaming("");
                       }}
                     >
                       <Input name="name" aria-label={D.nameLabel} defaultValue={d.title || name} maxLength={80} autoFocus onFocus={(e) => e.target.select()} />
                       <button className="shrink-0 rounded-xl bg-foreground px-4 text-sm font-semibold text-background">{D.ok}</button>
                     </form>
-                  </li>
-                );
-              return (
-                <li key={d.id} className={cn("flex items-center rounded-2xl", d.id === now ? "bg-muted" : "hover:bg-muted/60")}>
-                  <button type="button" aria-current={d.id === now || undefined} onClick={() => onOpen(d)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 text-left">
-                    <Icon className="size-5 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">{name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{when(d.at)}</span>
-                    </span>
-                  </button>
-                  {onKeep && (
-                    <button type="button" aria-pressed={kept.includes(d.id)} className={cn(iconBtn, "w-9 aria-pressed:text-success")} aria-label={`${kept.includes(d.id) ? T.cloud.kept : T.cloud.keep}: ${name}`} title={kept.includes(d.id) ? T.cloud.kept : T.cloud.keep} onClick={() => onKeep(d)}>
-                      {kept.includes(d.id) ? <CloudCheck className="size-4" /> : <CloudUpload className="size-4" />}
-                    </button>
+                  ) : (
+                    <div className="flex items-center">
+                      <button type="button" aria-current={d.id === now || undefined} onClick={() => onOpen(d)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 text-left hover:bg-muted/60">
+                        <Icon className="size-5 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold">{name}</span>
+                          <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                            {inAccount && <CloudCheck className="size-3.5 shrink-0 text-success" aria-label={T.cloud.kept} />}
+                            <span className="truncate">{D.kinds[d.kind]} · {d.id === now ? D.openNow : when(d.at)}</span>
+                          </span>
+                        </span>
+                      </button>
+                      <button type="button" aria-expanded={more} aria-label={`${D.more}: ${name}`} title={D.more} onClick={() => setActs(more ? "" : d.id)} className={cn(iconBtn, "mr-1.5 aria-expanded:bg-foreground aria-expanded:text-background lg:size-10")}><MoreHorizontal className="size-5" /></button>
+                    </div>
                   )}
-                  <button type="button" className={cn(iconBtn, "w-9")} aria-label={`${D.copy}: ${name}`} title={D.copy} onClick={() => onCopy(d)}><CopyPlus className="size-4" /></button>
-                  <button type="button" className={cn(iconBtn, "w-9")} aria-label={`${D.rename}: ${name}`} title={D.rename} onClick={() => setNaming(d.id)}><Pencil className="size-4" /></button>
-                  <button type="button" className={cn(iconBtn, "w-9 hover:text-danger")} aria-label={`${D.remove}: ${name}`} title={D.remove} onClick={() => onRemove(d)}><Trash2 className="size-4" /></button>
+                  {more && naming !== d.id && (
+                    <div className="grid grid-cols-2 gap-1 border-t border-border p-1.5">
+                      <button type="button" className={act} onClick={() => setNaming(d.id)}><Pencil className="size-4" /> {D.rename}</button>
+                      <button type="button" className={act} onClick={() => onCopy(d)}><CopyPlus className="size-4" /> {D.copy}</button>
+                      {onKeep && <button type="button" aria-pressed={inAccount} className={act} onClick={() => onKeep(d)}>{inAccount ? <CloudOff className="size-4" /> : <CloudUpload className="size-4" />} {inAccount ? T.cloud.offShort : T.cloud.keep}</button>}
+                      <button type="button" className={cn(act, "text-danger")} onClick={() => onRemove(d)}><Trash2 className="size-4" /> {D.remove}</button>
+                    </div>
+                  )}
                 </li>
               );
             })}
           </ul>
-        )}
-        {docs.length > 0 && <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground"><CloudUpload className="mt-0.5 size-3.5 shrink-0" /> {onKeep ? T.cloud.hint : T.cloud.login}</p>}
+        </section>
+        <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground"><CloudUpload className="mt-0.5 size-3.5 shrink-0" /> {onKeep ? T.cloud.hint : T.cloud.login}</p>
       </div>
     </Overlay>
   );

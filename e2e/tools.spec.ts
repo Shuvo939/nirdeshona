@@ -30,7 +30,7 @@ test("a photo given on the home is already in the tool that opens", async ({ pag
 });
 
 test("old addresses move for good; what does not exist is 404", async ({ request }) => {
-  for (const [from, to] of [["cv-maker", "cv/make"], ["photo-resizer", "photo/resize"], ["stopwatch-timer", "daily/timer"], ["land-converter", "calc/land"]]) {
+  for (const [from, to] of [["cv-maker", "cv"], ["cv/make", "cv"], ["photo-resizer", "photo/resize"], ["stopwatch-timer", "daily/timer"], ["land-converter", "calc/land"]]) {
     const r = await request.get(`/bn/tools/${from}?a=1`, { maxRedirects: 0 });
     expect(r.status(), from).toBe(301);
     expect(r.headers().location, from).toMatch(new RegExp(`/bn/tools/${to}\\?a=1$`));
@@ -47,6 +47,6 @@ test("favourites and work from before the studios are still there", async ({ pag
   await expect(page.getByRole("region", { name: "আপনার টুল" }).getByRole("link", { name: "জমির মাপ" })).toBeVisible();
   const going = page.getByRole("region", { name: "চলমান কাজ" }).getByRole("link", { name: /রাফি আহমেদ/ });
   await going.click();
-  await expect(page).toHaveURL(/\/tools\/cv\/make$/);
+  await expect(page).toHaveURL(/\/tools\/cv$/);
   await expect(page.getByLabel("পুরো নাম").first()).toHaveValue("রাফি আহমেদ");
 });

@@ -66,7 +66,7 @@ const bn: StudioText = {
     daily: { name: "দৈনন্দিন", text: "তারিখ, ঘড়ি, টাইপিং, কিউআর" },
   },
   tasks: {
-    "cv/make": { name: "সিভি বানান", title: "সিভি বানান", text: "১২টা টেমপ্লেট, পাশেই A4 পাতা, শেষে PDF বা Word। বাংলা ও ইংরেজি।" },
+    "cv/make": { name: "সিভি বানান", title: "সিভি স্টুডিও", text: "সিভি, বিয়ের বায়োডাটা ও কভার লেটার এক জায়গায়। পাশেই পাতা, শেষে PDF বা Word।" },
     "cv/biodata": { name: "বিয়ের বায়োডাটা", title: "বিয়ের বায়োডাটা বানান", text: "নিজের ও পরিবারের তথ্য দিন, সুন্দর বর্ডারের পাতায় PDF বা Word নামান।" },
     "cv/cover-letter": { name: "কভার লেটার", title: "চাকরির কভার লেটার লিখুন", text: "সিভির নাম ও ঠিকানা নিজে বসে যায়, আপনি শুধু মূল কথা লিখুন।" },
     "photo/resize": { name: "ছবির মাপ ও KB", title: "ছবির মাপ ও KB ঠিক করুন", text: "আবেদনের ফর্মে যে মাপ আর যত KB চায়, ছবিটা ঠিক তেমন করে নিন।" },
@@ -130,7 +130,7 @@ const en: StudioText = {
     daily: { name: "Everyday", text: "Dates, clocks, typing, QR" },
   },
   tasks: {
-    "cv/make": { name: "Make a CV", title: "Make a CV", text: "Twelve templates, the A4 page beside you, PDF or Word at the end. Bangla or English." },
+    "cv/make": { name: "Make a CV", title: "CV Studio", text: "CV, marriage biodata and cover letter in one place. The page is beside you; PDF or Word at the end." },
     "cv/biodata": { name: "Marriage biodata", title: "Make a marriage biodata", text: "Fill in your own and family details, save a page with a fine border as PDF or Word." },
     "cv/cover-letter": { name: "Cover letter", title: "Write a cover letter", text: "Your name and address come from your CV; you only write what matters." },
     "photo/resize": { name: "Photo size and KB", title: "Resize a photo to an exact size and KB", text: "The size and file limit an application form asks for." },

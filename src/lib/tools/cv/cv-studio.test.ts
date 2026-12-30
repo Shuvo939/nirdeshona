@@ -6,7 +6,8 @@ import { advice } from "./advice";
 import { docxFiles } from "./docx";
 import { EXTRA, fromOldCv, hasWords, isBlank, move, newDoc, newSection, parseDoc, shownSections, type DocKind } from "./model";
 import { paginate, type Block } from "./pages";
-import { accountShelfKey, dropDoc, keepDoc, mergeCloud, openDoc, putDoc, readShelf, SHELF_KEY, writeShelf } from "./store";
+import { marginSet, sheetOf } from "./paper";
+import { accountShelfKey, dropDoc, keepDoc, mergeCloud, nextTitle, openDoc, putDoc, readShelf, SHELF_KEY, writeShelf } from "./store";
 import { TEMPLATES, templateOf, templatesFor } from "./templates";
 import { sample } from "./words";
 
@@ -26,7 +27,7 @@ describe("documents", () => {
     const d = parseDoc({ kind: "cv", person: { photo: "javascript:alert(1)", name: 5 }, sections: [{ type: "constructor" }, { type: "skills", kind: "facts", text: "a" }, { type: "custom", kind: "sign" }], look: { color: "red", size: 900, gap: "x", font: "comic" } })!;
     expect(d.person).toMatchObject({ photo: "", name: "" });
     expect(d.sections.map((s) => s.kind)).toEqual(["tags", "text"]);
-    expect(d.look).toMatchObject({ color: "", size: 115, gap: 100, font: "hind" });
+    expect(d.look).toMatchObject({ color: "", size: 135, gap: 100, font: "hind" });
   });
   it("start blank, whatever is filled in for everyone", () => {
     for (const kind of KINDS) expect(isBlank(newDoc(kind, "bn"))).toBe(true);
@@ -187,5 +188,43 @@ describe("zip and Word", () => {
         expect(xml.match(/<\/w:p>/g)!.length).toBe(open);
         for (const s of d.sections.filter(hasWords)) if (s.kind === "facts") for (const f of s.facts) if (f.value) expect(xml).toContain(f.value);
       }
+  });
+});
+
+describe("the paper", () => {
+  it("is A4 for every new file and for those from before there was a choice", () => {
+    const old = JSON.parse(JSON.stringify(newDoc("cv", "bn")));
+    for (const k of ["paper", "own", "margin", "photo", "photoSize", "foot"]) delete old.look[k];
+    expect(parseDoc(old)!.look).toEqual(newDoc("cv", "bn").look);
+    expect(sheetOf(parseDoc(old)!.look)).toEqual({ w: 210, h: 297 });
+  });
+  it("takes no size or margin that cannot be", () => {
+    const look = (l: object) => parseDoc({ kind: "cv", look: l })!.look;
+    expect(look({ paper: "a0", own: [5, 9000], margin: { top: 1, right: 99, bottom: 20, left: 20.04 } })).toMatchObject({ paper: "a4", own: [100, 594], margin: { top: 5, right: 50, bottom: 20, left: 20 } });
+    expect(look({ margin: { top: 10 } }).margin).toBeNull();
+  });
+  it("knows the ready margins", () => {
+    expect([marginSet(null), marginSet({ top: 19, right: 19, bottom: 19, left: 19 }), marginSet({ top: 19, right: 19, bottom: 19, left: 20 })]).toEqual(["usual", "normal", "own"]);
+  });
+  it("goes into Word with its size, margins and page number", () => {
+    const d = sample(newDoc("cv", "en"));
+    d.look = { ...d.look, paper: "letter", margin: { top: 25.4, right: 12.7, bottom: 25.4, left: 50 }, foot: "all" };
+    const files = docxFiles(d);
+    const xml = String(files.find((f) => f.name === "word/document.xml")!.data);
+    expect(xml).toContain('<w:pgSz w:w="12240" w:h="15840"/>');
+    expect(xml).toContain('w:top="1440" w:right="720" w:bottom="1440" w:left="2835"');
+    expect(files.some((f) => f.name === "word/footer1.xml")).toBe(true);
+  });
+});
+
+describe("names of new files", () => {
+  it("never two alike", () => {
+    const num = String;
+    let shelf = putDoc({ open: {}, docs: [], kept: [] }, newDoc("cv", "bn"));
+    expect(nextTitle({ open: {}, docs: [], kept: [] }, "cv", "CV", num)).toBe("");
+    shelf = putDoc(shelf, { ...newDoc("cv", "bn"), title: nextTitle(shelf, "cv", "CV", num) });
+    shelf = dropDoc(shelf, shelf.docs[1].id);
+    expect(nextTitle(shelf, "cv", "CV", num)).toBe("CV 3");
+    expect(nextTitle(shelf, "letter", "Letter", num)).toBe("");
   });
 });

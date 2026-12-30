@@ -1,6 +1,7 @@
 import { zip, type ZipEntry } from "@/lib/browser/zip";
 
 import { lines, shownSections, tagsOf, usedFact, usedItem, type Doc, type Section } from "./model";
+import { marginOf, sheetOf } from "./paper";
 import { templateOf } from "./templates";
 import { headOf, PRINT } from "./words";
 
@@ -30,23 +31,24 @@ export function wordKit(base: number, gap = 1) {
   return { run, para, cell, table };
 }
 
-type Pack = { base: number; latin: string; bangla: string; page: { w: number; h: number; side: number; top: number }; photo: { ext: "png" | "jpeg"; /** Base64. */ data: string } | null };
+type Pack = { base: number; latin: string; bangla: string; page: { w: number; h: number; side: number; top: number; /** Where the four are not two alike. */ right?: number; bottom?: number }; /** A number at the foot of every page. */ foot?: boolean; photo: { ext: "png" | "jpeg"; /** Base64. */ data: string } | null };
 /** The parts of a .docx round its words. */
-export function pack(body: string, { base, latin, bangla, page, photo }: Pack): ZipEntry[] {
+export function pack(body: string, { base, latin, bangla, page, photo, foot }: Pack): ZipEntry[] {
   const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
   const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const ext = photo?.ext ?? "jpeg";
   const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const files: ZipEntry[] = [
-    { name: "[Content_Types].xml", data: `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="${ext}" ContentType="image/${ext}"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
+    { name: "[Content_Types].xml", data: `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="${ext}" ContentType="image/${ext}"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>${foot ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}</Types>` },
     { name: "_rels/.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>` },
-    { name: "word/_rels/document.xml.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${REL}/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/><Relationship Id="rIdSet" Type="${REL}/settings" Target="settings.xml"/>${photo ? `<Relationship Id="rIdPhoto" Type="${REL}/image" Target="media/photo.${ext}"/>` : ""}</Relationships>` },
+    { name: "word/_rels/document.xml.rels", data: `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${REL}/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="${REL}/numbering" Target="numbering.xml"/><Relationship Id="rIdSet" Type="${REL}/settings" Target="settings.xml"/>${photo ? `<Relationship Id="rIdPhoto" Type="${REL}/image" Target="media/photo.${ext}"/>` : ""}${foot ? `<Relationship Id="rIdFoot" Type="${REL}/footer" Target="footer1.xml"/>` : ""}</Relationships>` },
     // Without this Word opens it in its old "compatibility mode".
     { name: "word/settings.xml", data: `${XML}<w:settings ${NS}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>` },
     { name: "word/styles.xml", data: `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${latin}" w:hAnsi="${latin}" w:eastAsia="${latin}" w:cs="${bangla}"/><w:sz w:val="${base}"/><w:szCs w:val="${base}"/><w:lang w:val="en-GB" w:eastAsia="en-GB" w:bidi="bn-BD"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>` },
     { name: "word/numbering.xml", data: `${XML}<w:numbering ${NS}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>` },
-    { name: "word/document.xml", data: `${XML}<w:document ${NS}><w:body>${body}<w:sectPr><w:pgSz w:w="${page.w}" w:h="${page.h}"/><w:pgMar w:top="${page.top}" w:right="${page.side}" w:bottom="${page.top}" w:left="${page.side}" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>` },
+    { name: "word/document.xml", data: `${XML}<w:document ${NS}><w:body>${body}<w:sectPr>${foot ? '<w:footerReference w:type="default" r:id="rIdFoot"/>' : ""}<w:pgSz w:w="${page.w}" w:h="${page.h}"/><w:pgMar w:top="${page.top}" w:right="${page.right ?? page.side}" w:bottom="${page.bottom ?? page.top}" w:left="${page.side}" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>` },
   ];
+  if (foot) files.push({ name: "word/footer1.xml", data: `${XML}<w:ftr ${NS}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>` });
   if (photo) files.push({ name: `word/media/photo.${ext}`, data: Uint8Array.from(atob(photo.data), (c) => c.charCodeAt(0)) });
   return files;
 }
@@ -54,8 +56,11 @@ export function pack(body: string, { base, latin, bangla, page, photo }: Pack): 
 export function docxFiles(d: Doc): ZipEntry[] {
   const t = templateOf(d.look.template, d.kind);
   const bare = t.head === "none";
-  const PAGE = { w: 11906, h: 16838, side: bare ? 1360 : 1000, top: bare ? 1240 : 900 };
-  const WIDE = PAGE.w - 2 * PAGE.side;
+  const twips = (mm: number) => Math.round((mm / 25.4) * 1440);
+  const sheet = sheetOf(d.look);
+  const m = marginOf(d.look, t);
+  const PAGE = { w: twips(sheet.w), h: twips(sheet.h), side: twips(m.left), right: twips(m.right), top: twips(m.top), bottom: twips(m.bottom) };
+  const WIDE = PAGE.w - PAGE.side - PAGE.right;
   const color = (d.look.color || t.color).slice(1).toUpperCase();
   const P = PRINT[d.lang];
   const base = Math.round((t.dense ? 20 : bare ? 24 : 21) * (d.look.size / 100));
@@ -71,9 +76,15 @@ export function docxFiles(d: Doc): ZipEntry[] {
   const p = d.person;
   const center = t.head === "center" || t.head === "frame";
   const align = center ? ("center" as const) : undefined;
-  const photo = /^data:image\/(jpeg|png);base64,(.+)$/.exec(p.photo);
+  // Word cuts the picture itself: a circle out of the middle of the upright photo.
+  const round = d.look.photo === "circle";
+  const [pw, ph] = (round ? [28, 28] : [25, 30]).map((n) => Math.round(n * 36000 * (d.look.photoSize / 100)));
+  const cut = Math.round(100_000 * (1 - 360 / 432));
+  const crop = round ? `<a:srcRect t="${Math.round(cut * 0.25)}" b="${Math.round(cut * 0.75)}"/>` : "";
+  const shape = round ? "ellipse" : d.look.photo === "soft" ? "roundRect" : "rect";
+  const photo = d.look.photo === "none" ? null : /^data:image\/(jpeg|png);base64,(.+)$/.exec(p.photo);
   const pic = photo
-    ? `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1008000" cy="1209600"/><wp:docPr id="1" name="Photo" descr="${esc(p.name)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="Photo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdPhoto"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1008000" cy="1209600"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+    ? `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${pw}" cy="${ph}"/><wp:docPr id="1" name="Photo" descr="${esc(p.name)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="Photo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdPhoto"/>${crop}<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${pw}" cy="${ph}"/></a:xfrm><a:prstGeom prst="${shape}"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
     : "";
   const contact = [p.phone, p.email, p.address, p.link].map((x) => x.trim()).filter(Boolean);
   const who = [
@@ -82,8 +93,9 @@ export function docxFiles(d: Doc): ZipEntry[] {
     p.headline.trim() ? para(run(p.headline, { size: base + 3, color: "404040" }), { align, after: 40 }) : "",
     contact.length ? para(run(contact.join("  |  "), { size: base - 1, color: "404040" }), { align, after: 40 }) : "",
   ].join("");
+  const side = Math.round(pw / 635) + 320;
   if (bare) body.length = 0;
-  else if (pic) body.push(table([WIDE - 1900, 1900], [cell(WIDE - 1900, who) + cell(1900, para(pic, { align: "right" }))], false));
+  else if (pic) body.push(table([WIDE - side, side], [cell(WIDE - side, who) + cell(side, para(pic, { align: "right" }))], false));
   else body.push(who);
   if (!bare) body.push(para("", { line: color, after: 60 }));
 
@@ -141,7 +153,7 @@ export function docxFiles(d: Doc): ZipEntry[] {
   // Word wants a paragraph after the last table.
   if (body.at(-1)?.startsWith("<w:tbl>")) body.push(para(""));
 
-  return pack(body.join(""), { base, latin, bangla, page: PAGE, photo: photo ? { ext: photo[1] === "png" ? "png" : "jpeg", data: photo[2] } : null });
+  return pack(body.join(""), { base, latin, bangla, page: PAGE, foot: d.look.foot === "all", photo: photo ? { ext: photo[1] === "png" ? "png" : "jpeg", data: photo[2] } : null });
 }
 
 export const docx = (d: Doc) => zip(docxFiles(d));

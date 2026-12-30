@@ -9,14 +9,13 @@ import { letterText } from "@/lib/i18n/letter-studio";
 import { studioText } from "@/lib/i18n/studios";
 import { findLetter, letterPath, LETTERS } from "@/lib/tools/letters";
 import { readyLetter } from "@/lib/tools/letters/server";
-import { findTask, taskPath, TASKS } from "@/lib/tools/studios";
-import { absoluteUrl } from "@/lib/utils";
+import { findTask, STUDIO_SLUGS, taskPath, tasksOf } from "@/lib/tools/studios";
 
 /** Each ready letter has an address of its own beside the tasks of its studio. */
 const letterOf = (studio: string, key: string) => (studio === "letters" ? findLetter(key) : undefined);
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((lang) => [...TASKS.map((t) => ({ lang, studio: t.studio, task: t.slug })), ...LETTERS.map((l) => ({ lang, studio: "letters", task: l.key }))]);
+  return LOCALES.flatMap((lang) => [...STUDIO_SLUGS.flatMap(tasksOf).filter((t) => findTask(t.studio, t.slug)).map((t) => ({ lang, studio: t.studio, task: t.slug })), ...LETTERS.map((l) => ({ lang, studio: "letters", task: l.key }))]);
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tools/[studio]/[task]">): Promise<Metadata> {
@@ -47,11 +46,8 @@ export default async function TaskPage({ params }: PageProps<"/[lang]/tools/[stu
     );
   const t = findTask(studio, task);
   if (!isLocale(lang) || !t) notFound();
-  const { title, text } = studioText(lang).tasks[t.id];
-  const app = { "@context": "https://schema.org", "@type": "WebApplication", name: title, description: text, url: absoluteUrl(lang, taskPath(t.id)), applicationCategory: "UtilitiesApplication", operatingSystem: "Any", inLanguage: lang, isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "BDT" } };
   return (
     <ToolsFrame locale={lang}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(app).replace(/</g, "\\u003c") }} />
       <TaskView locale={lang} task={t} />
     </ToolsFrame>
   );
