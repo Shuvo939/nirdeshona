@@ -41,12 +41,12 @@ describe("contracts", () => {
       [COACH_CONTRACT.id]: coachPrompt("bn") + coachPrompt("en"),
       [WRITING_CONTRACT.id]: writingPrompt("bn", 10, "hsc") + writingPrompt("en", 5, null) + writingPrompt("bn", 10, "ssc", { parts: 4, criteria: true, key: true }),
       [SCAN_CONTRACT.id]: scanPrompt(false) + scanPrompt(true),
-      [CV_CONTRACT.id]: cvSystem("polish", "bn") + cvSystem("polish", "en") + cvSystem("letter", "bn") + cvSystem("letter", "en"),
+      [CV_CONTRACT.id]: cvSystem("polish", "bn") + cvSystem("polish", "en") + cvSystem("letter", "bn") + cvSystem("letter", "en") + cvSystem("application", "bn") + cvSystem("application", "en"),
     };
     expect(Object.fromEntries(Object.entries(prompts).map(([id, p]) => [id, textHash(p, "en")]))).toMatchInlineSnapshot(`
       {
         "coach.v2": "a3a898a25693fd05",
-        "cv.v1": "80b730465571cbaa",
+        "cv.v2": "afcaaccdbbe5c931",
         "ict-tutor.v5": "5fa765bd613b17e6",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",

@@ -64,7 +64,7 @@ export function newNames(text: string, source: string, lang: Lang): string[] {
 const pointsOf = (s: string) => s.split("\n").filter((x) => x.trim()).length;
 
 export const CV_CONTRACT: Contract<string, CvCtx> = {
-  id: "cv.v1",
+  id: "cv.v2",
   budget: "cv",
   temperature: 0.3,
   maxOutputTokens: (c) => (c.req.job === "polish" ? 1600 : 2000),

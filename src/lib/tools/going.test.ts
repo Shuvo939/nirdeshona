@@ -5,9 +5,9 @@ import { goingWork } from "./going";
 const from = (o: Record<string, string>) => goingWork((k) => o[k] ?? null);
 
 it("shows a CV, a letter and a text left on the device", () => {
-  expect(from({ "nd.cv.v1": '{"name":" রাফি  আহমেদ "}', "nd.letter.v1": '{"tpl":"leave","values":{"to":"","school":"ঢাকা কলেজ"}}', "nd.tools.words.v1": '"আমার লেখা"' })).toEqual([
+  expect(from({ "nd.cv.v1": '{"name":" রাফি  আহমেদ "}', "nd.letter.v1": '{"tpl":"sickLeave","values":{"to":"","school":"ঢাকা কলেজ"}}', "nd.tools.words.v1": '"আমার লেখা"' })).toEqual([
     { id: "cv/make", title: "রাফি আহমেদ" },
-    { id: "letters/write", title: "ঢাকা কলেজ" },
+    { id: "letters/write", title: "অসুস্থতার জন্য ছুটির আবেদন", path: "/tools/letters/sick-leave" },
     { id: "text/count", title: "আমার লেখা" },
   ]);
 });
