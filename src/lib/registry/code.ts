@@ -12,7 +12,7 @@ import { CHALLENGES } from "@/lib/ict/challenges";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { CHAPTER_SLUGS } from "@/lib/ict/lesson-path";
 import { letterPath, LETTERS } from "@/lib/tools/letters";
-import { studioPath, STUDIO_SLUGS, taskPath, TASKS } from "@/lib/tools/studios";
+import { studioPath, STUDIO_SLUGS, taskPath, TASKS, tasksOf } from "@/lib/tools/studios";
 
 import { PAGES } from "./pages";
 import type { Connector, Doc } from "./types";
@@ -30,7 +30,7 @@ const tool: Connector = {
       [
         ...TASKS.flatMap((t) => both((l) => ({ ref: t.id, access: "all", title: studioText(l).tasks[t.id].name, sub: studioText(l).tasks[t.id].text, body: t.words, path: taskPath(t.id) }))),
         ...LETTERS.flatMap((x) => both((l) => ({ ref: `letter:${x.key}`, access: "all", title: x[l], sub: studioText(l).tasks["letters/write"].name, body: x.words, path: letterPath(x.key) }))),
-        ...STUDIO_SLUGS.flatMap((s) => both((l) => ({ ref: `studio:${s}`, access: "all", title: studioText(l).studios[s].name, sub: studioText(l).studios[s].text, path: studioPath(s) }))),
+        ...STUDIO_SLUGS.filter((s) => tasksOf(s).length > 1).flatMap((s) => both((l) => ({ ref: `studio:${s}`, access: "all", title: studioText(l).studios[s].name, sub: studioText(l).studios[s].text, path: studioPath(s) }))),
       ],
       refs,
     ),

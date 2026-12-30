@@ -4,6 +4,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSPr
 
 import { lines, shownSections, tagsOf, usedFact, usedItem, type Doc, type FontId, type Section } from "@/lib/tools/cv/model";
 import { paginate, type Block } from "@/lib/tools/cv/pages";
+import { marginOf, sheetOf } from "@/lib/tools/cv/paper";
 import { SIDE_TYPES, templateOf, type Template } from "@/lib/tools/cv/templates";
 import { headOf, PRINT } from "@/lib/tools/cv/words";
 
@@ -25,13 +26,14 @@ export const FONT: Record<FontId, string> = {
   baloo: '"CV Baloo", "Hind Siliguri", sans-serif',
 };
 const MM = 96 / 25.4;
-/** Room above and below the words on every page, in mm. */
-const pads = (t: Template) => (t.head === "none" ? { top: 22, bottom: 20, side: 24 } : t.border ? { top: 17, bottom: 17, side: 19 } : { top: 13, bottom: 13, side: 15 });
+/** A hair less than the sheet, or a browser adds an empty page after each one. */
+const tallOf = (d: Doc) => sheetOf(d.look).h - 0.1;
 
 function paper(d: Doc, t: Template) {
-  const p = pads(t);
-  const style = { "--c": d.look.color || t.color, "--gap": (d.look.gap / 100) * (t.dense ? 0.7 : 1), "--side": `${p.side}mm`, fontFamily: FONT[d.look.font], fontSize: `${((t.dense ? 9.7 : t.head === "none" ? 12 : 10.5) * d.look.size) / 100}pt` } as CSSProperties;
-  return { style, "data-side": t.side, "data-head": t.head, "data-mark": t.mark, lang: d.lang };
+  const p = marginOf(d.look, t);
+  const { w } = sheetOf(d.look);
+  const style = { "--w": `${w}mm`, "--h": `${tallOf(d)}mm`, "--col": `${Math.round((58 * w) / 21) / 10}mm`, "--ml": `${p.left}mm`, "--mr": `${p.right}mm`, "--photo": d.look.photoSize / 100, "--c": d.look.color || t.color, "--gap": (d.look.gap / 100) * (t.dense ? 0.7 : 1), fontFamily: FONT[d.look.font], fontSize: `${((t.dense ? 9.7 : t.head === "none" ? 12 : 10.5) * d.look.size) / 100}pt` } as CSSProperties;
+  return { style, "data-side": t.side, "data-head": t.head, "data-mark": t.mark, "data-photo": d.look.photo, lang: d.lang };
 }
 
 /** A very long paragraph is cut at the ends of its sentences, so it can go over to the next page. */
@@ -104,7 +106,7 @@ function pieces(d: Doc, t: Template) {
   const two = t.side !== "none";
   const contact = [p.phone, p.email, p.address, p.link].map((x) => x.trim()).filter(Boolean);
   // eslint-disable-next-line @next/next/no-img-element
-  const photo = p.photo && <img src={p.photo} alt="" className="cvx-photo" />;
+  const photo = p.photo && d.look.photo !== "none" && <img src={p.photo} alt="" className="cvx-photo" />;
   const head = (
     <header className="cvx-head" data-part="person">
       <div className="cvx-who">
@@ -156,10 +158,12 @@ function Edge({ kind }: { kind: NonNullable<Template["border"]> }) {
 
 /** One page as it is on paper. Drawn again only when something on it changed. */
 const Page = memo(function Page({ doc: d, t, parts, cut, no, total, live, now }: { doc: Doc; t: Template; parts: ReturnType<typeof pieces>; cut: Cut[number] | null; no: number; total: number; live?: boolean; now?: string }) {
-  const p = pads(t);
+  const p = marginOf(d.look, t);
   const pick = (list: Piece[], ids?: number[]) => (ids ? ids.map((i) => list[i]).filter(Boolean) : list);
   const { style, ...marks } = paper(d, t);
   const banded = no === 0 && t.head === "band";
+  const digits = new Intl.NumberFormat(d.lang === "bn" ? "bn-BD" : "en-GB");
+  const foot = d.look.foot === "all" || (d.look.foot === "auto" && total > 1);
   return (
     <article className={live ? "cvx cvx-page cvx-live" : "cvx cvx-page"} {...marks} style={{ ...style, paddingTop: banded ? 0 : `${p.top}mm`, paddingBottom: `${p.bottom}mm` }}>
       {t.border && <Edge kind={t.border} />}
@@ -168,7 +172,7 @@ const Page = memo(function Page({ doc: d, t, parts, cut, no, total, live, now }:
         {t.side !== "none" && <div className="cvx-side"><Pieces list={pick(parts.side, cut?.side)} now={now} /></div>}
         <div className="cvx-main"><Pieces list={pick(parts.main, cut?.main)} now={now} /></div>
       </div>
-      {total > 1 && <p className="cvx-foot"><span>{d.person.name}</span><span>{new Intl.NumberFormat(d.lang === "bn" ? "bn-BD" : "en-GB").format(no + 1)} / {new Intl.NumberFormat(d.lang === "bn" ? "bn-BD" : "en-GB").format(total)}</span></p>}
+      {foot && <p className="cvx-foot"><span>{d.person.name}</span><span>{digits.format(no + 1)} / {digits.format(total)}</span></p>}
     </article>
   );
 });
@@ -205,8 +209,8 @@ export function usePages(doc: Doc) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const p = pads(t);
-    const tall = (296.9 - p.top - p.bottom) * MM;
+    const p = marginOf(d.look, t);
+    const tall = (tallOf(d) - p.top - p.bottom) * MM;
     const head = el.querySelector<HTMLElement>(".cvx-head")!;
     const after = parseFloat(getComputedStyle(head).marginBottom);
     const first = tall - head.getBoundingClientRect().height - after + (t.head === "band" ? p.top * MM : 0);
@@ -224,7 +228,7 @@ export function usePages(doc: Doc) {
     const { style, ...marks } = paper(d, t);
     return (
     <div aria-hidden inert style={{ position: "absolute", height: 0, width: 0, overflow: "hidden", visibility: "hidden" }}>
-      <div ref={box} className="cvx" {...marks} style={{ ...style, width: "210mm" }}>
+      <div ref={box} className="cvx" {...marks} style={{ ...style, width: "var(--w)" }}>
         {parts.head}
         <div className="cvx-cols" style={{ alignItems: "flex-start" }}>
           {t.side !== "none" && <div className="cvx-side"><Pieces list={parts.side} all /></div>}
@@ -246,21 +250,21 @@ export function usePages(doc: Doc) {
 }
 
 /** Pages made as small as the room there is. */
-export function Fit({ children, className }: { children: ReactNode; className?: string }) {
+export function Fit({ children, className, wide = 210 }: { children: ReactNode; className?: string; /** How wide a page is, in mm. */ wide?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0);
   useLayoutEffect(() => {
     const el = ref.current!;
-    const size = () => setK(el.clientWidth / (210 * MM));
+    const size = () => setK(el.clientWidth / (wide * MM));
     size();
     const ro = new ResizeObserver(size);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [wide]);
   return (
     <div ref={ref} className={className}>
       {/* `zoom` keeps the layout box in step with what is seen, unlike a transform. */}
-      <div style={{ zoom: k || 0.4, visibility: k ? undefined : "hidden", width: "210mm" }}>{children}</div>
+      <div style={{ zoom: k || 0.4, visibility: k ? undefined : "hidden", width: `${wide}mm` }}>{children}</div>
     </div>
   );
 }

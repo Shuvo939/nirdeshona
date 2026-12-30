@@ -1,4 +1,4 @@
-import { fromOldCv, MAX, newDoc, parseDoc, type Doc, type DocKind, type Lang } from "./model";
+import { fromOldCv, newDoc, parseDoc, type Doc, type DocKind, type Lang } from "./model";
 
 /** Everything the studio keeps on this device. */
 export type Shelf = { /** The document last open, of each kind. */ open: Partial<Record<DocKind, string>>; docs: Doc[]; /** Ids of those the signed-in person keeps in the account. */ kept: string[] };
@@ -18,7 +18,7 @@ const json = (get: Get, key: string): unknown => {
   }
 };
 
-const docsIn = (raw: unknown): Doc[] => (Array.isArray(raw) ? raw.slice(0, MAX.docs).map(parseDoc).filter((d) => d !== null) : []);
+const docsIn = (raw: unknown): Doc[] => (Array.isArray(raw) ? raw.map(parseDoc).filter((d) => d !== null) : []);
 
 export function readShelf(get: Get, userId?: string | null): Shelf {
   const here = readDevice(get);
@@ -64,6 +64,14 @@ export function openDoc(shelf: Shelf, kind: DocKind, lang: Lang): Doc {
 export function putDoc(shelf: Shelf, doc: Doc): Shelf {
   const there = shelf.docs.some((d) => d.id === doc.id);
   return { ...shelf, open: { ...shelf.open, [doc.kind]: doc.id }, docs: there ? shelf.docs.map((d) => (d.id === doc.id ? doc : d)) : [doc, ...shelf.docs] };
+}
+/** A name for one more file of a kind: "CV 2" when there is one already; the first goes by the person's name. */
+export function nextTitle(shelf: Shelf, kind: DocKind, name: string, num: (n: number) => string): string {
+  const same = shelf.docs.filter((d) => d.kind === kind);
+  if (!same.length) return "";
+  let n = same.length + 1;
+  while (same.some((d) => d.title === `${name} ${num(n)}`)) n++;
+  return `${name} ${num(n)}`;
 }
 export function dropDoc(shelf: Shelf, id: string): Shelf {
   const docs = shelf.docs.filter((d) => d.id !== id);

@@ -59,12 +59,12 @@ export const TASK_IDS = [
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
 
-export type Task = { id: TaskId; studio: StudioSlug; slug: string; tool: ToolSlug; /** Which of the tool's settings it opens with. */ start?: string; takes?: FileKind; words: string };
+export type Task = { id: TaskId; studio: StudioSlug; slug: string; tool: ToolSlug; /** Which of the tool's settings it opens with. */ start?: string; takes?: FileKind; /** It opens inside the page of its studio's first task, with this after the address. */ inside?: string; words: string };
 
 const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
   "cv/make": { tool: "cv-maker", words: "সিভি জীবনবৃত্তান্ত বায়োডাটা রেজুমে রিজিউম চাকরি cv resume biodata curriculum vitae job chakri jibonbrittanto template ats word" },
-  "cv/biodata": { tool: "cv-maker", start: "biodata", words: "বিয়ের বায়োডাটা বিবাহ পাত্র পাত্রী ঘটক বিয়ে marriage biodata wedding matrimonial biye biyer patro patri" },
-  "cv/cover-letter": { tool: "cv-maker", start: "letter", words: "কভার লেটার চাকরির আবেদনপত্র cover letter job application chakrir abedon motivation" },
+  "cv/biodata": { tool: "cv-maker", start: "biodata", inside: "?kind=biodata", words: "বিয়ের বায়োডাটা বিবাহ পাত্র পাত্রী ঘটক বিয়ে marriage biodata wedding matrimonial biye biyer patro patri" },
+  "cv/cover-letter": { tool: "cv-maker", start: "letter", inside: "?kind=letter", words: "কভার লেটার চাকরির আবেদনপত্র cover letter job application chakrir abedon motivation" },
   "photo/resize": { tool: "photo-resizer", takes: "image", words: "ছবি ফটো মাপ সাইজ রিসাইজ ছোট KB কেবি কমানো কম্প্রেস টেলিটক photo picture image size resize compress reduce kilobyte chobi choto komano teletalk pixel" },
   "photo/passport": { tool: "photo-resizer", start: "passport", takes: "image", words: "পাসপোর্ট সাইজ ছবি ফটো passport size photo chobi 45x57" },
   "photo/signature": { tool: "photo-resizer", start: "signature", takes: "image", words: "স্বাক্ষর সই সিগনেচার ৩০০x৮০ signature sign shakkhor soi teletalk 300x80" },
@@ -113,15 +113,23 @@ export const TASKS: Task[] = TASK_IDS.map((id) => {
   return { id, studio, slug, ...t, words: studio === "calc" || studio === "results" ? `${t.words} হিসাব ক্যালকুলেটর calculator hisab` : t.words };
 });
 
-export const taskPath = (id: TaskId) => `/tools/${id}`;
+/** Every CV, biodata and cover letter is made on one page: the studio's own. */
+export const taskPath = (id: TaskId) => (id === "cv/make" ? "/tools/cv" : TASK[id].inside ? `/tools/${id.split("/")[0]}${TASK[id].inside}` : `/tools/${id}`);
 export const studioPath = (s: StudioSlug) => `/tools/${s}`;
+/** The tasks that have a page of their own. */
+export const tasksOf = (s: string) => TASKS.filter((t) => t.studio === s && !t.inside);
 /** A studio opens on the list of its tasks; one with a single task opens straight on it. */
 export const studioHref = (locale: string, s: StudioSlug) => {
-  const own = TASKS.filter((t) => t.studio === s);
+  const own = tasksOf(s);
   return `/${locale}${own.length === 1 ? taskPath(own[0].id) : studioPath(s)}`;
 };
-export const tasksOf = (s: string) => TASKS.filter((t) => t.studio === s);
-export const findTask = (studio: string, slug: string) => TASKS.find((t) => t.studio === studio && t.slug === slug);
+/** The task whose page stands at /tools/<studio>/<slug>. */
+export const findTask = (studio: string, slug: string) => TASKS.find((t) => t.studio === studio && t.slug === slug && taskPath(t.id) === `/tools/${studio}/${slug}`);
+/** A task that once had a page of its own: where it is now. */
+export const movedTask = (studio: string, slug: string) => {
+  const t = TASKS.find((x) => x.studio === studio && x.slug === slug);
+  return t && taskPath(t.id) !== `/tools/${t.id}` ? taskPath(t.id) : null;
+};
 export const isStudio = (s: string): s is StudioSlug => (STUDIO_SLUGS as readonly string[]).includes(s);
 
 /** What most people come for, most wanted first. */

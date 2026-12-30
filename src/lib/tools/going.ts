@@ -1,4 +1,4 @@
-import type { DocKind } from "./cv/model";
+import { isBlank, type DocKind } from "./cv/model";
 import { readShelf } from "./cv/store";
 import { findLetter, letterPath } from "./letters";
 import { lettersKept, readLetters } from "./letters/build";
@@ -25,7 +25,7 @@ export function goingWork(get: (key: string) => string | null, userId?: string |
   const shelf = readShelf(get, userId);
   for (const [kind, id] of [["cv", "cv/make"], ["biodata", "cv/biodata"], ["letter", "cv/cover-letter"]] as [DocKind, TaskId][]) {
     const doc = shelf.docs.find((d) => d.kind === kind && d.id === shelf.open[kind]);
-    if (doc) out.push({ id, title: text(doc.title || doc.letter.subject || doc.person.name || doc.person.headline) });
+    if (doc && !isBlank(doc)) out.push({ id, title: text(doc.title || doc.letter.subject || doc.person.name || doc.person.headline) });
   }
   const letters = readLetters(get);
   const [last] = lettersKept(letters);

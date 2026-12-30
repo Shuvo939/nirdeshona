@@ -2,11 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { authFile } from "./global-setup";
 
-const open = async (page: Page, path = "/bn/tools/cv/make") => {
+const open = async (page: Page, path = "/bn/tools/cv") => {
   await page.goto(path);
   await page.locator("[data-cv-studio][data-ready]").waitFor();
 };
-const files = (page: Page) => page.getByRole("button", { name: /সংরক্ষিত|এখনো যায়নি/ }).first();
+const files = (page: Page) => page.locator("[data-cv-shelf]");
+const more = (page: Page, name: string) => page.getByRole("button", { name: `আর কী করা যায়: ${name}` }).click();
 /** What the account holds, removed ones left out. */
 const inAccount = async (page: Page) => ((await (await page.request.get("/api/tools/docs")).json()) as { docs: { id: string; doc: { person: { name: string; photo: string } } | null }[] }).docs.filter((d) => d.doc);
 
@@ -26,9 +27,10 @@ test.describe("a member's CV", () => {
     expect(await here()).toEqual([]);
 
     await files(page).click();
-    await page.getByRole("button", { name: `অ্যাকাউন্টে রাখুন: ${name}` }).click();
+    await more(page, name);
+    await page.getByRole("button", { name: "অ্যাকাউন্টে রাখুন" }).click();
     await page.getByRole("button", { name: "রাখুন", exact: true }).click();
-    await expect(page.getByRole("button", { name: `অ্যাকাউন্টে আছে: ${name}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: "অ্যাকাউন্ট থেকে সরান" })).toBeVisible();
     expect(await here()).toHaveLength(1);
     await page.keyboard.press("Escape");
     await page.getByLabel("পুরো নাম").fill(`${name} খান`);
@@ -39,9 +41,11 @@ test.describe("a member's CV", () => {
     await expect(other.getByLabel("পুরো নাম")).toHaveValue(`${name} খান`);
 
     await files(page).click();
-    await page.getByRole("button", { name: `অ্যাকাউন্টে আছে: ${name} খান` }).click();
+    const out = page.getByRole("button", { name: "অ্যাকাউন্ট থেকে সরান" });
+    if (!(await out.isVisible())) await more(page, `${name} খান`);
+    await out.click();
     await page.getByRole("button", { name: "সরান", exact: true }).click();
-    await expect(page.getByRole("button", { name: `অ্যাকাউন্টে রাখুন: ${name} খান` })).toBeVisible();
+    await expect(page.getByRole("button", { name: "অ্যাকাউন্টে রাখুন" })).toBeVisible();
     expect(await here()).toEqual([]);
     await other.reload();
     await other.locator("[data-cv-studio][data-ready]").waitFor();
@@ -79,7 +83,9 @@ test("a guest's CV has no account button, and the server gives nothing without a
   await expect(page.getByText("এই ডিভাইসে সংরক্ষিত")).toBeVisible();
   await files(page).click();
   await expect(page.locator("[data-cv-files]")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^অ্যাকাউন্টে রাখুন/ })).toHaveCount(0);
+  await more(page, "অতিথি");
+  await expect(page.getByRole("button", { name: "কপি করুন" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "অ্যাকাউন্টে রাখুন" })).toHaveCount(0);
   expect((await page.request.get("/api/tools/docs")).status()).toBe(401);
   expect((await page.request.get("/api/tools/cv-write")).status()).toBe(401);
 });

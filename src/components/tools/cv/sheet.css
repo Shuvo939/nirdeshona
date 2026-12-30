@@ -14,35 +14,38 @@
 .cvx *, .cvx *::before, .cvx *::after { box-sizing: border-box; }
 .cvx :is(h1, h2, p, ul, dl, dd, dt) { margin: 0; padding: 0; font-family: inherit; color: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; font-weight: inherit; }
 .cvx b { font-weight: 700; }
-.cvx-page { position: relative; width: 210mm; height: 296.9mm; overflow: hidden; display: flex; flex-direction: column; }
-.cvx-cols { display: flex; flex: 1; min-height: 0; padding: 0 var(--side); gap: 7mm; }
+.cvx-page { position: relative; width: var(--w, 210mm); height: var(--h, 296.9mm); overflow: hidden; display: flex; flex-direction: column; }
+.cvx-cols { display: flex; flex: 1; min-height: 0; padding: 0 var(--mr) 0 var(--ml); gap: 7mm; }
 .cvx-main { flex: 1; min-width: 0; }
-.cvx-side { width: 58mm; flex: none; }
+.cvx-side { width: var(--col); flex: none; }
 .cvx[data-side="right"] .cvx-side { order: 2; }
 /* A tinted column down the whole page behind the narrow part. */
-.cvx-page:is([data-side="left"], [data-side="right"])::before { content: ""; position: absolute; top: 0; bottom: 0; width: calc(58mm + var(--side) + 3.5mm); background: color-mix(in srgb, var(--c) 7%, #fff); }
+.cvx-page:is([data-side="left"], [data-side="right"])::before { content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--col) + var(--ml) + 3.5mm); background: color-mix(in srgb, var(--c) 7%, #fff); }
 .cvx-page[data-side="left"]::before { left: 0; }
-.cvx-page[data-side="right"]::before { right: 0; }
+.cvx-page[data-side="right"]::before { right: 0; width: calc(var(--col) + var(--mr) + 3.5mm); }
 .cvx-page > * { position: relative; }
-.cvx-foot { position: absolute !important; bottom: 5mm; left: var(--side); right: var(--side); display: flex; justify-content: space-between; font-size: 0.8em; color: #71717a; }
+.cvx-foot { position: absolute !important; bottom: 5mm; left: var(--ml); right: var(--mr); display: flex; justify-content: space-between; font-size: 0.8em; color: #71717a; }
 /* The corners of a drawn border are taken: only the number, in the middle. */
 .cvx-edge ~ .cvx-foot { justify-content: center; bottom: 10mm; }
 .cvx-edge ~ .cvx-foot span:first-child { display: none; }
 
 /* ---- the person */
-.cvx-head { display: flex; align-items: center; gap: 6mm; margin: 0 var(--side) 1.1em; }
+.cvx-head { display: flex; align-items: center; gap: 6mm; margin: 0 var(--mr) 1.1em var(--ml); }
 .cvx-who { flex: 1; min-width: 0; }
 .cvx h1 { font-size: 2.3em; line-height: 1.25; font-weight: 700; color: var(--c); }
 .cvx-headline { font-size: 1.15em !important; color: #3f3f46 !important; }
 .cvx-contact { display: flex; flex-wrap: wrap; gap: 0 1.4em; margin-top: 0.35em !important; color: #3f3f46 !important; font-size: 0.95em !important; }
-.cvx-photo { width: 25mm; height: 30mm; object-fit: cover; flex: none; border-radius: 1mm; display: block; }
+.cvx-photo { width: calc(25mm * var(--photo, 1)); height: calc(30mm * var(--photo, 1)); object-fit: cover; object-position: 50% 25%; flex: none; border-radius: 1mm; display: block; }
+.cvx[data-photo="square"] .cvx-photo { border-radius: 0; }
+.cvx[data-photo="soft"] .cvx-photo { border-radius: 4mm; }
+.cvx[data-photo="circle"] .cvx-photo { height: calc(28mm * var(--photo, 1)); width: calc(28mm * var(--photo, 1)); border-radius: 50%; }
 .cvx-kind { font-weight: 700 !important; color: var(--c) !important; font-size: 1.15em !important; }
 .cvx[data-head="line"] .cvx-head { border-bottom: 0.7mm solid var(--c); padding-bottom: 0.9em; }
 .cvx[data-head="center"] .cvx-head { text-align: center; border-bottom: 0.3mm solid var(--c); padding-bottom: 0.9em; }
 .cvx[data-head="center"] .cvx-contact { justify-content: center; }
 /* Centred names stay in the middle of the page with a photo beside them. */
-.cvx[data-head="center"] .cvx-head:has(.cvx-photo)::before { content: ""; width: 25mm; flex: none; }
-.cvx[data-head="band"] .cvx-head { margin: 0 0 1.4em; padding: 9mm var(--side) 8mm; background: var(--c); }
+.cvx[data-head="center"] .cvx-head:has(.cvx-photo)::before { content: ""; width: calc(25mm * var(--photo, 1)); flex: none; }
+.cvx[data-head="band"] .cvx-head { margin: 0 0 1.4em; padding: 9mm var(--mr) 8mm var(--ml); background: var(--c); }
 .cvx[data-head="band"] .cvx-head :is(h1, p) { color: #fff !important; }
 .cvx[data-head="band"] .cvx-photo { border: 0.8mm solid #fff; }
 .cvx[data-head="none"] .cvx-head { display: none; margin: 0; }

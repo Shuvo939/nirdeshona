@@ -72,7 +72,7 @@ describe("what is kept", () => {
   it("reads its own, and nothing harmful from a broken one", () => {
     const s = from({ [LETTERS_KEY]: { values: { bn: { name: "ক", evil: "x" } }, look: { size: 900, font: "x" }, docs: { tc: { lang: "bn", own: { body: "খ" }, at: 5 } } }, "nd.letter.v1": { tpl: "job", values: { name: "old" } } });
     expect(s.values.bn).toEqual({ name: "ক" });
-    expect(s.look).toEqual({ font: "hind", size: 115, gap: 100 });
+    expect(s.look).toEqual({ font: "hind", size: 135, gap: 100 });
     expect(s.docs.tc.own).toEqual({ to: "", subject: "", hello: "", body: "খ", bye: "" });
     expect(from({}).docs).toEqual({});
     expect(readLetters(() => "{oops").docs).toEqual({});

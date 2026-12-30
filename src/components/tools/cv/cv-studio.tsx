@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
@@ -18,22 +18,36 @@ import { advice } from "@/lib/tools/cv/advice";
 import { factsOf } from "@/lib/tools/cv/ai";
 import { fileName, isBlank, MAX, newDoc, uid, type Doc, type DocKind, type Lang } from "@/lib/tools/cv/model";
 import { TIGHTER } from "@/lib/tools/cv/pages";
-import { dropDoc, keepDoc, mergeCloud, openDoc, putDoc, readShelf, writeShelf, type Shelf } from "@/lib/tools/cv/store";
+import { pageCss, sheetOf } from "@/lib/tools/cv/paper";
+import { accountShelfKey, dropDoc, keepDoc, mergeCloud, nextTitle, openDoc, putDoc, readShelf, SHELF_KEY, writeShelf, type Shelf } from "@/lib/tools/cv/store";
 import { sample } from "@/lib/tools/cv/words";
 import { taskPath } from "@/lib/tools/studios";
 import { cn } from "@/lib/utils";
 
 import { AiHelp, AskProvider, type Ask } from "./ai-help";
 import { DesignPanel } from "./design";
-import { docName, FilesSheet, versionName } from "./files";
+import { docName, FilesSheet, KIND_ICON, versionName } from "./files";
 import { MakeBar, MakeTabs, PaperLang, SaveRow } from "../base/make-bar";
 import { fill, iconBtn, softBtn } from "../base/parts";
 import { Fit, usePages } from "./sheet";
 import { photoUrl, WritePanel } from "./write";
 
 const PATH = { cv: taskPath("cv/make"), biodata: taskPath("cv/biodata"), letter: taskPath("cv/cover-letter") } as const;
-/** The preview's page size is the page's: no margins of the printer's own. */
-const PAGE_CSS = "@media print{@page{size:A4;margin:0}}";
+const KINDS = ["cv", "biodata", "letter"] as const;
+const kindIn = (query: string): DocKind => {
+  const k = new URLSearchParams(query).get("kind");
+  return k === "biodata" || k === "letter" ? k : "cv";
+};
+/** A link inside the site to another kind (the menu, a search) comes to this same open page. */
+function KindInAddress({ onKind }: { onKind: (k: DocKind) => void }) {
+  const kind = kindIn(useSearchParams().toString());
+  const tell = useRef(onKind);
+  useEffect(() => {
+    tell.current = onKind;
+  });
+  useEffect(() => tell.current(kind), [kind]);
+  return null;
+}
 
 /** A letter starts with today's date and the usual words round it. */
 function fresh(kind: DocKind, lang: Lang, base = newDoc(kind, lang)): Doc {
@@ -52,13 +66,15 @@ function placeholder(kind: DocKind, lang: Lang): Doc {
 }
 
 /**
- * CVs, marriage biodata and cover letters. Computers: the page in the middle, writing and design at the right.
- * Phones: one of them at a time, chosen in the bar at the bottom. Kept on this device as it is typed.
+ * CVs, marriage biodata and cover letters, all on one page: a file knows what it is. Computers: the paper in the
+ * middle, writing and design at the right. Phones: one of them at a time, chosen in the bar at the bottom.
+ * Every change is kept on this device by itself; the shelf is read again before each writing, so two open tabs
+ * do not write over each other's files.
  */
-export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T: CvText }) {
-  const router = useRouter();
-  const work = useHistory<Doc>(() => placeholder(kind, locale));
+export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
+  const work = useHistory<Doc>(() => placeholder("cv", locale));
   const doc = work.now;
+  const kind = doc.kind;
   const shelf = useRef<Shelf>({ open: {}, docs: [], kept: [] });
   const [docs, setDocs] = useState<Doc[]>([]);
   const [kept, setKept] = useState<string[]>([]);
@@ -81,12 +97,27 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   const [busy, setBusy] = useState(false);
   const paper = useRef<HTMLDivElement>(null);
 
+  const num = (n: number) => new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(n);
   const shown = example ?? doc;
   const pages = usePages(shown);
   const blank = isBlank(doc);
 
   /* ---- keeping */
-  const write = (next: Shelf) => {
+  const got = (k: string) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  };
+  /** The shelf as it is on the device this moment: another tab may have changed it. */
+  const onDevice = (): Shelf => {
+    // What could not be written is only here.
+    if (status === "failed" || got(SHELF_KEY) === null) return shelf.current;
+    return { ...readShelf(got, owner.current), open: shelf.current.open };
+  };
+  const write = (to: (s: Shelf) => Shelf) => {
+    const next = to(onDevice());
     shelf.current = next;
     setDocs(next.docs);
     setKept(next.kept);
@@ -100,9 +131,7 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     }
   };
   const keep = (d: Doc) => {
-    // An untouched page is not worth a place on the shelf.
-    if (isBlank(d) && !shelf.current.docs.some((x) => x.id === d.id)) return;
-    write(putDoc(shelf.current, stamped(d)));
+    write((s) => putDoc(s, stamped(d)));
     if (shelf.current.kept.includes(d.id)) sendSoon(d.id);
   };
 
@@ -129,7 +158,18 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(sendAll, 2500);
   };
-  const last = useRef<{ doc: Doc; saved: Doc | null }>({ doc, saved: null });
+  const last = useRef<{ doc: Doc; saved: Doc | null }>({ doc, saved: doc });
+  /** The file last open of a kind, or a clean one. */
+  const blankOr = (k: DocKind) => {
+    const d = openDoc(shelf.current, k, locale);
+    return shelf.current.docs.includes(d) ? d : fresh(k, locale, d);
+  };
+  /** Lays a document on the table. */
+  const put = (d: Doc) => {
+    last.current = { doc: d, saved: d };
+    work.open(d);
+    setStatus((s) => (s === "failed" ? s : shelf.current.docs.some((x) => x.id === d.id) ? "saved" : ""));
+  };
   const flush = () => {
     if (last.current.doc === last.current.saved) return;
     last.current.saved = last.current.doc;
@@ -152,16 +192,15 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     mergeRef.current = (docs) => {
       flush();
       const was = shelf.current.docs.find((d) => d.id === doc.id);
-      const { shelf: next, send: up } = mergeCloud(shelf.current, docs);
-      if (next !== shelf.current) write(next);
+      const { shelf: next, send: up } = mergeCloud(onDevice(), docs);
+      if (next !== shelf.current) write(() => next);
       const now = next.docs.find((d) => d.id === doc.id);
       // The one on the screen was changed or removed on another device, or this device had nothing of its own yet.
       if (now ? now !== was : was || isBlank(doc)) {
         const other = now ?? openDoc(next, kind, locale);
         const first = next.docs.includes(other) ? other : fresh(kind, locale, other);
         if (now || was || next.docs.includes(other)) {
-          last.current = { doc: first, saved: first };
-          work.open(first);
+          put(first);
         }
       }
       up.forEach((d) => sendSoon(d.id));
@@ -193,17 +232,20 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
       }, me);
       setDocs(shelf.current.docs);
       setKept(shelf.current.kept);
-      const d = openDoc(shelf.current, kind, locale);
-      const first = shelf.current.docs.includes(d) ? d : fresh(kind, locale, d);
+      const k = kindIn(window.location.search);
+      const d = openDoc(shelf.current, k, locale);
+      const there = shelf.current.docs.includes(d);
+      const first = there ? d : fresh(k, locale, d);
       last.current = { doc: first, saved: first };
       openRef.current(first);
-      if (kind === "letter" && first.person.name) setPart("letter");
+      setStatus(there ? "saved" : "");
+      if (k === "letter" && first.person.name) setPart("letter");
       setLoaded(true);
     });
     return () => {
       gone = true;
     };
-  }, [kind, locale, known, me]);
+  }, [locale, known, me]);
   // A photo made in the Photo Studio comes along.
   const setRef = useRef(work.set);
   useEffect(() => {
@@ -219,24 +261,56 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   }, [doc, loaded]);
   useEffect(() => {
     const now = () => flushRef.current();
+    // A phone may close a page it has put aside without another word.
+    const aside = () => document.visibilityState === "hidden" && autosave.current();
     window.addEventListener("pagehide", now);
+    document.addEventListener("visibilitychange", aside);
     return () => {
       window.removeEventListener("pagehide", now);
+      document.removeEventListener("visibilitychange", aside);
       now();
     };
+  }, []);
+
+  /* ---- the same shelf in another tab */
+  const elsewhere = useRef(() => {});
+  useEffect(() => {
+    elsewhere.current = () => {
+      const was = shelf.current.docs.find((d) => d.id === doc.id);
+      const next = onDevice();
+      shelf.current = next;
+      setDocs(next.docs);
+      setKept(next.kept);
+      // Something typed here and not yet kept goes first: it is written in a moment.
+      if (!was || last.current.doc !== last.current.saved) return;
+      const now = next.docs.find((d) => d.id === doc.id);
+      if (now?.at !== was.at) put(now ?? blankOr(kind));
+    };
+  });
+  useEffect(() => {
+    const on = (e: StorageEvent) => (e.key === SHELF_KEY || (owner.current && e.key === accountShelfKey(owner.current))) && elsewhere.current();
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
   }, []);
 
   /* ---- files */
   const show = (d: Doc) => {
     flush();
     setExample(null);
-    last.current = { doc: d, saved: d };
-    write(shelf.current.docs.some((x) => x.id === d.id) ? { ...shelf.current, open: { ...shelf.current.open, [d.kind]: d.id } } : shelf.current);
     setSheet("");
-    if (d.kind !== kind) return router.push(`/${locale}${PATH[d.kind]}`);
-    work.open(d);
-    setPart("person");
+    // Its newest words, if it was changed since the list was drawn.
+    const now = shelf.current.docs.find((x) => x.id === d.id);
+    if (now) write((s) => ({ ...s, open: { ...s.open, [d.kind]: d.id } }));
+    put(now ?? d);
+    setPart(d.kind === "letter" && d.person.name ? "letter" : "person");
     setView("write");
+    // The address says which kind is open, so a reload comes back to it.
+    if (kindIn(window.location.search) !== d.kind) window.history.replaceState(null, "", `/${locale}${PATH[d.kind]}`);
+  };
+  const toKind = (k: DocKind) => {
+    if (k === kind) return;
+    flush();
+    show(blankOr(k));
   };
   const room = () => {
     if (shelf.current.docs.length < MAX.docs) return true;
@@ -247,9 +321,10 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     if (!room()) return;
     flush();
     const known = k === "letter" ? openDoc({ ...shelf.current, open: {} }, "letter", locale) : null;
-    const d = known && !shelf.current.docs.includes(known) ? fresh(k, locale, known) : fresh(k, locale);
-    // Of another kind: it opens on that kind's own page, so it has to be on the shelf first.
-    if (k !== kind) write(putDoc(shelf.current, { ...d, at: Date.now() }));
+    const made = known && !shelf.current.docs.includes(known) ? fresh(k, locale, known) : fresh(k, locale);
+    const d = stamped({ ...made, title: nextTitle(shelf.current, k, T.docs.names[k], num) });
+    // On the shelf at once: a file that was asked for is there, written in or not.
+    write((s) => putDoc(s, d));
     show(d);
   };
   const copy = (d: Doc) => {
@@ -257,30 +332,47 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     flush();
     const from = shelf.current.docs.find((x) => x.id === d.id) ?? d;
     const next = { ...from, id: uid(), title: versionName(from, shelf.current.docs, T, locale), at: Date.now() };
-    write(putDoc(shelf.current, next));
+    write((s) => putDoc(s, next));
     show(next);
+    toast(fill(T.docs.copied, { name: next.title }));
   };
   const rename = (d: Doc, title: string) => {
     if (d.id === doc.id) work.set((x) => ({ ...x, title }));
-    else write({ ...shelf.current, docs: shelf.current.docs.map((x) => (x.id === d.id ? { ...x, title } : x)) });
+    else {
+      write((s) => ({ ...s, docs: s.docs.map((x) => (x.id === d.id ? stamped({ ...x, title }) : x)) }));
+      if (shelf.current.kept.includes(d.id)) sendSoon(d.id);
+    }
   };
   const remove = async (d: Doc) => {
-    if (!(await confirmNow({ title: fill(T.docs.removeAsk, { name: docName(d, T) }), text: shelf.current.kept.includes(d.id) ? T.cloud.removeText : T.docs.removeText, mode: "forever", confirmLabel: T.docs.remove }, locale))) return;
+    if (!(await confirmNow({ title: fill(T.docs.removeAsk, { name: docName(d, T) }), text: shelf.current.kept.includes(d.id) ? T.cloud.removeText : T.docs.removeText, confirmLabel: T.docs.remove }, locale))) return;
     // What is still waiting to be saved must not bring it back.
-    if (d.id === doc.id) last.current.saved = last.current.doc;
-    if (shelf.current.kept.includes(d.id)) {
+    if (d.id === doc.id) flush();
+    const gone = shelf.current.docs.find((x) => x.id === d.id);
+    const wasKept = shelf.current.kept.includes(d.id);
+    if (wasKept) {
       const r = await cloud({ op: "drop", id: d.id }).catch(() => null);
       // Offline: left alone, or it would come back from the account by itself.
       if (!r?.ok) return toast(T.cloud.wait);
       waiting.current.delete(d.id);
     }
-    write(dropDoc(shelf.current, d.id));
-    if (d.id !== doc.id) return;
-    const next = openDoc(shelf.current, kind, locale);
-    const first = shelf.current.docs.includes(next) ? next : fresh(kind, locale, next);
-    last.current = { doc: first, saved: first };
-    work.open(first);
+    write((s) => dropDoc(s, d.id));
+    if (d.id === doc.id) put(blankOr(kind));
+    if (!gone) return;
+    toast(fill(T.docs.removed, { name: docName(gone, T) }), 9000, {
+      label: T.docs.back,
+      run: () => {
+        const again = stamped(gone);
+        write((s) => putDoc(s, again));
+        showRef.current(again);
+        if (wasKept) void send(again.id, true).then((ok) => ok && write((s) => keepDoc(s, again.id, true)));
+      },
+    });
   };
+  // The button of a message outlives the drawing it was made in.
+  const showRef = useRef(show);
+  useEffect(() => {
+    showRef.current = show;
+  });
 
   const keepIn = async (d: Doc) => {
     const name = docName(d, T);
@@ -290,11 +382,11 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
       const r = await cloud({ op: "drop", id: d.id }).catch(() => null);
       if (!r?.ok) return toast(T.cloud.wait);
       waiting.current.delete(d.id);
-      write(keepDoc(shelf.current, d.id, false));
+      write((s) => keepDoc(s, d.id, false));
       return setSent(waiting.current.size === 0);
     }
     if (!(await confirmNow({ title: fill(T.cloud.askTitle, { name }), text: T.cloud.askText, confirmLabel: T.cloud.yes, icon: <CloudUpload className="size-5" /> }, locale))) return;
-    if (await send(d.id, true)) write(keepDoc(shelf.current, d.id, true));
+    if (await send(d.id, true)) write((s) => keepDoc(s, d.id, true));
     else toast(T.cloud.wait);
   };
 
@@ -370,7 +462,6 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   };
 
   const { tips, percent } = advice(shown, pages.count);
-  const num = (n: number) => new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-GB").format(n);
   const change: typeof work.set = (to, tag) => work.set(to, tag);
   const useSample = () => {
     work.set((d) => sample({ ...d, sections: newDoc(kind, d.lang).sections }));
@@ -378,7 +469,7 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   };
   const langLabel = kind === "letter" ? T.bar.langLetter : kind === "biodata" ? T.bar.langBiodata : T.bar.lang;
   const saved =
-    status === "failed" ? <span role="alert" className="flex items-center gap-1 text-danger"><CircleAlert className="size-3.5" /> {T.bar.failed}</span> : status ? <span className="flex items-center gap-1">{status === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-success" />} {status === "saving" ? T.bar.saving : !kept.includes(doc.id) ? T.bar.saved : sent ? T.cloud.saved : T.cloud.wait}</span> : null;
+    status === "failed" ? <span role="alert" className="flex items-center gap-1 text-danger"><CircleAlert className="size-3.5" /> {T.bar.failed}</span> : status ? <span className="flex items-center gap-1">{status === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-success" />} {status === "saving" ? T.bar.saving : !kept.includes(doc.id) ? T.bar.saved : sent ? T.cloud.saved : T.cloud.wait}</span> : T.docs.auto;
 
   /** A letter is drafted from the CV written on last. */
   const cv = () => {
@@ -387,29 +478,37 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
   };
   return (
     <AskProvider value={setAsk}>
-    <div data-cv-studio data-ready={loaded || undefined}>
+    <div data-cv-studio data-ready={loaded || undefined} data-kind={kind}>
+      {loaded && <Suspense fallback={null}><KindInAddress onKind={toKind} /></Suspense>}
       {pages.ruler}
       {printing && (
         <PdfDocument filename={fileName(shown)} onDone={() => setPrinting(false)}>
-          <style>{PAGE_CSS}</style>
+          <style>{pageCss(shown)}</style>
           {pages.draw()}
         </PdfDocument>
       )}
 
       {/* The file open now, and what can be done with it */}
+      <div role="group" aria-label={T.docs.what} className="mb-3 grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-soft lg:hidden">
+        <Kinds kind={kind} onPick={toKind} T={T} />
+      </div>
       <div className="mb-3 flex items-center gap-1 rounded-2xl bg-card p-1.5 shadow-soft lg:mb-4">
-        <button type="button" onClick={() => setSheet("files")} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 text-left hover:bg-muted lg:flex-none lg:max-w-[45%]">
-          <FolderOpen className="size-5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0">
-            <span className="flex items-center gap-1 text-sm font-semibold"><span className="truncate">{docName(doc, T)}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></span>
-            <span className="block truncate text-xs text-muted-foreground">{saved}</span>
-          </span>
+        <button type="button" onClick={() => setSheet("files")} data-cv-shelf className="flex h-11 shrink-0 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold hover:bg-muted lg:h-10" aria-label={T.docs.title} title={T.docs.title}>
+          <FolderOpen className="size-5 shrink-0" />
+          <span className="max-xl:sr-only">{T.docs.title}</span>
+          {docs.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1 text-xs tabular-nums text-muted-foreground">{num(docs.length)}</span>}
         </button>
-        <span className="hidden flex-1 lg:block" />
+        <span className="min-w-0 flex-1 border-l border-border pl-2 lg:max-w-72">
+          <input value={doc.title} disabled={!!example || !loaded} maxLength={80} placeholder={docName({ ...doc, title: "" }, T)} aria-label={T.docs.nameLabel} title={T.docs.rename} onChange={(e) => change((d) => ({ ...d, title: e.target.value }), "title")} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="block w-full truncate rounded-lg bg-transparent px-1.5 text-base font-semibold leading-snug outline-none placeholder:text-foreground hover:bg-muted focus:bg-muted lg:text-sm" />
+          <span className="block truncate px-1.5 text-xs text-muted-foreground" data-cv-status={status || "new"}>{saved}</span>
+        </span>
+        <span role="group" aria-label={T.docs.what} className="mx-auto hidden gap-0.5 rounded-xl bg-muted p-1 lg:flex">
+          <Kinds kind={kind} onPick={toKind} T={T} />
+        </span>
         <button type="button" className={iconBtn} disabled={!work.canUndo || !!example} onClick={work.undo} aria-label={T.bar.undo} title={`${T.bar.undo} (Ctrl+Z)`}><Undo2 className="size-5" /></button>
         <button type="button" className={iconBtn} disabled={!work.canRedo || !!example} onClick={work.redo} aria-label={T.bar.redo} title={`${T.bar.redo} (Ctrl+Y)`}><Redo2 className="size-5" /></button>
-        {!example && <button type="button" className={cn(softBtn, "border-0 px-3 max-lg:hidden")} onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))}><Sparkles className="size-4" /> {T.bar.sample}</button>}
-        <button type="button" className={cn(softBtn, "max-lg:hidden")} disabled={busy} onClick={() => void word()}><FileText className="size-4" /> {T.bar.word}</button>
+        {!example && <button type="button" className={cn(iconBtn, "max-lg:hidden")} aria-label={T.bar.sample} title={T.bar.sample} onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))}><Sparkles className="size-5" /></button>}
+        <button type="button" className={cn(softBtn, "max-lg:hidden")} aria-label={T.bar.word} title={T.bar.word} disabled={busy} onClick={() => void word()}><FileText className="size-4" /> {T.bar.wordShort}</button>
         <button type="button" className="hidden h-10 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 lg:inline-flex" disabled={printing} onClick={pdf}>
           {printing ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />} {T.bar.pdf}
         </button>
@@ -433,7 +532,7 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
                 <button type="button" onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><Sparkles className="size-4" /> {T.bar.sample}</button>
               </div>
             )}
-            <Fit>
+            <Fit wide={sheetOf(shown.look).w}>
               <div className="flex flex-col gap-[6mm] [&>article]:rounded-[1.5mm] [&>article]:shadow-[0_1px_6px_rgb(0_0_0/0.14)]">{pages.draw(!example, view === "write" && !example ? part : undefined)}</div>
             </Fit>
           </section>
@@ -475,6 +574,18 @@ export function CvStudio({ kind, locale, T }: { kind: DocKind; locale: Locale; T
     </div>
     </AskProvider>
   );
+}
+
+/** What is being made: the other kinds are one press away, each with its own files. */
+function Kinds({ kind, onPick, T }: { kind: DocKind; onPick: (k: DocKind) => void; T: CvText }) {
+  return KINDS.map((k) => {
+    const Icon = KIND_ICON[k];
+    return (
+      <button key={k} type="button" aria-pressed={k === kind} onClick={() => onPick(k)} className="flex h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background lg:h-8 lg:rounded-lg lg:px-3 lg:text-xs xl:text-sm">
+        <Icon className="size-4 shrink-0" /> <span className="truncate">{T.docs.kinds[k]}</span>
+      </button>
+    );
+  });
 }
 
 /** How far it has come, and what would make it better; each piece of advice opens its place. */

@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { studioText } from "@/lib/i18n/studios";
 import { POPULAR, taskPath, tasksOf, type Task } from "@/lib/tools/studios";
-import { cn, href } from "@/lib/utils";
+import { absoluteUrl, cn, href } from "@/lib/utils";
 
 import { renderTool } from "./registry";
 import { STUDIO_LOOK, TASK_ICON } from "./studio-look";
@@ -19,8 +19,10 @@ export function TaskView({ locale, task }: { locale: Locale; task: Task }) {
   const { title, text } = T.tasks[task.id];
   const { icon: Icon, tint } = STUDIO_LOOK[task.studio];
   const more = POPULAR.filter((id) => !id.startsWith(`${task.studio}/`)).slice(0, 4);
+  const app = { "@context": "https://schema.org", "@type": "WebApplication", name: title, description: text, url: absoluteUrl(locale, taskPath(task.id)), applicationCategory: "UtilitiesApplication", operatingSystem: "Any", inLanguage: locale, isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "BDT" } };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(app).replace(/</g, "\\u003c") }} />
       <header className="mb-3 flex items-center gap-3 sm:mb-4">
         <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tint)}>
           <Icon className="size-6" />

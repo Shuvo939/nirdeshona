@@ -154,7 +154,7 @@ describe("skills and tools", () => {
   it.each([
     ["দুইটা পিডিএফ জোড়া লাগাব কীভাবে", "/bn/tools/pdf/join"],
     ["পাসপোর্ট সাইজের ছবি বানাব", "/bn/tools/photo/passport"],
-    ["সিভি বানাতে চাই", "/bn/tools/cv/make"],
+    ["সিভি বানাতে চাই", "/bn/tools/cv"],
     ["জিপিএ হিসাব করব", "/bn/tools/results/gpa"],
     ["ছবির ব্যাকগ্রাউন্ড সাদা করতে চাই", "/bn/tools/photo/background"],
   ])("%s", (q, href) => expect(toolsFor(q, "bn").map((c) => c.href)).toContain(href));

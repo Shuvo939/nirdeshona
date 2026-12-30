@@ -56,7 +56,7 @@ const RENDER: Record<ToolSlug, Render> = {
     ) : (
       <PhotoStudio job={start === "passport" || start === "signature" || start === "background" ? start : "resize"} locale={l} T={photoText(l)} key={start ?? "resize"} />
     ),
-  "cv-maker": (l, _, start) => <CvStudio kind={start === "biodata" || start === "letter" ? start : "cv"} locale={l} T={cvText(l)} key={start ?? "cv"} />,
+  "cv-maker": (l) => <CvStudio locale={l} T={cvText(l)} />,
   "letter-maker": (l, _, start) => (start === "pack" ? <PackStudio locale={l} L={packText(l)} /> : start === "cover" ? <CoverStudio locale={l} kinds={{ bn: letterText("bn").c.kinds, en: letterText("en").c.kinds }} T={letterText(l)} C={cvText(l)} /> : <LettersHome locale={l} T={letterText(l)} />),
   "age-calculator": (l) => <AgeTool locale={l} L={calcText(l)} />,
   "taka-in-words": (l, _, start) => (start === "bill" ? <BillTool locale={l} L={calcText(l)} /> : <WordsTool locale={l} L={calcText(l)} />),

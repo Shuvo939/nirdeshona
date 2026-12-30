@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const open = async (page: Page, path = "/bn/tools/cv/make") => {
+const open = async (page: Page, path = "/bn/tools/cv") => {
   await page.goto(path);
   await page.locator("[data-cv-studio][data-ready]").waitFor();
 };
@@ -55,11 +55,13 @@ for (const width of [1280, 390])
       }
 
       await page.waitForTimeout(700);
-      await page.getByRole("button", { name: /রাফি.*সংরক্ষিত/ }).click();
-      await page.getByRole("button", { name: "আরেকটা সংস্করণ: রাফি" }).click();
+      await page.locator("[data-cv-shelf]").click();
+      await page.getByRole("button", { name: "আর কী করা যায়: রাফি" }).click();
+      await page.getByRole("button", { name: "কপি করুন" }).click();
       await page.getByLabel("পুরো নাম").fill("রাফি দুই");
       await page.waitForTimeout(700);
-      await page.getByRole("button", { name: /সংস্করণ ২.*সংরক্ষিত/ }).click();
+      await expect(page.getByLabel("ফাইলের নাম")).toHaveValue(/সংস্করণ ২/);
+      await page.locator("[data-cv-shelf]").click();
       await page.locator("[data-cv-files] li").filter({ hasNotText: "সংস্করণ" }).getByRole("button").first().click();
       await expect(page.getByLabel("পুরো নাম")).toHaveValue("রাফি");
     });
@@ -91,7 +93,7 @@ for (const width of [1280, 390])
       await open(page);
       await page.getByLabel("পুরো নাম").fill("রাফি আহমেদ");
       await page.waitForTimeout(700);
-      await open(page, "/bn/tools/cv/cover-letter");
+      await open(page, "/bn/tools/cv?kind=letter");
       await page.getByRole("textbox", { name: "বিষয়" }).fill("হিসাবরক্ষক পদের আবেদন");
       await expect(paper(page)).toContainText("রাফি আহমেদ");
       await expect(paper(page)).toContainText("বিষয়: হিসাবরক্ষক পদের আবেদন");
