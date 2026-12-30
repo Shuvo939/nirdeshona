@@ -16,6 +16,7 @@ import type { PdfText } from "@/lib/i18n/pdf-studio";
 import { A4, cleanName, copyPages, dropPages, emptyDesk, movePages, pageId, splitPages, turnPages, type Desk, type Item, type Page, type Source } from "@/lib/tools/pdf/model";
 import { cn } from "@/lib/utils";
 
+import { DeskSide } from "../base/desk";
 import { fill, iconBtn, softBtn } from "../base/parts";
 import { PageGrid } from "./page-grid";
 import { PageWriter } from "./page-writer";
@@ -372,7 +373,7 @@ export function PdfStudio({ job, locale, T }: { job: PdfJob; locale: Locale; T: 
     </>
   );
   const tabs = (
-    <div role="tablist" className="flex shrink-0 gap-1 border-b border-border p-2">
+    <div role="tablist" className="flex shrink-0 gap-1 max-lg:border-b max-lg:border-border max-lg:p-2">
       {TABS.map((v) => <button key={v} type="button" role="tab" data-tab={v} aria-selected={tab === v} onClick={() => setTab(v)} className="h-11 flex-1 rounded-xl px-1 text-sm font-semibold text-muted-foreground transition hover:bg-muted aria-selected:bg-foreground aria-selected:text-background lg:h-9">{T.tabs[v]}</button>)}
     </div>
   );
@@ -424,7 +425,7 @@ export function PdfStudio({ job, locale, T }: { job: PdfJob; locale: Locale; T: 
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4">
+      <div>
         <section className="rounded-3xl bg-card p-2.5 shadow-soft sm:p-4">
           <div className="mb-2 flex min-h-11 items-center justify-between gap-2 px-1.5 text-sm">
             <span className="font-semibold tabular-nums" aria-live="polite">{picked.size ? fill(T.pages.chosen, { n: n(picked.size) }) : ""}</span>
@@ -438,10 +439,7 @@ export function PdfStudio({ job, locale, T }: { job: PdfJob; locale: Locale; T: 
             </div>
           )}
         </section>
-        <aside className="hidden lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft">
-          {tabs}
-          <div className="min-h-0 overflow-y-auto overscroll-contain p-4">{!sheet && panel}</div>
-        </aside>
+        <DeskSide at="right" label={T.bar.settings} className="max-lg:hidden" head={tabs}>{!sheet && panel}</DeskSide>
       </div>
 
       <Overlay open={sheet} onClose={() => setSheet(false)} side="bottom" title={T.bar.settings} closeLabel={T.bar.close} hideFrom="lg" footer={<button type="button" data-save onClick={() => void make(desk.pages)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground"><Download className="size-5" /> {save}</button>}>

@@ -15,6 +15,7 @@ import { dayFrom, weekday, ymdOf } from "@/lib/tools/daily/calendar";
 import { after, begin, face, faceLeft, goOn, hold, laps, LIMITS, perDay, planOf, PLANS, spent, type Done, type Focus, type Phase, type Plan, type PlanKey, type Run } from "@/lib/tools/daily/clock";
 import { cn } from "@/lib/utils";
 
+import { DeskSide } from "../base/desk";
 import { chip, fill, Input } from "../base/parts";
 import { card, cell, Pick } from "../results/frame";
 import { todayDhaka, useStored } from "../ui";
@@ -277,7 +278,7 @@ export function ClockTool({ locale, L }: { locale: Locale; L: DailyText }) {
   const go = (on: boolean, held: boolean) => (on ? main(T.pause, <Pause className="size-5" />, press[tab]) : main(held ? T.resume : T.start, <Play className="size-5" />, press[tab]));
 
   return (
-    <div data-clock data-ready={ready || undefined} className={cn(tab !== "watch" && "lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]")}>
+    <div data-clock data-ready={ready || undefined}>
       <section ref={box} className={cn(card, "min-w-0 p-3 sm:p-4 [&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:rounded-none", !ready && "invisible")}>
         <div className="flex items-center gap-2">
           <div className="flex-1"><Pick label={T.tabs} value={tab} options={[["focus", T.focus], ["watch", T.watch], ["timer", T.timer]]} onChange={(k) => setS((o) => ({ ...o, tab: k }))} /></div>
@@ -357,7 +358,7 @@ export function ClockTool({ locale, L }: { locale: Locale; L: DailyText }) {
         <p className="pb-1 text-center text-xs leading-relaxed text-muted-foreground"><span className="max-lg:hidden">{T.keys}<br /></span>{T.safe}</p>
       </section>
 
-      <aside className={cn("mt-4 flex min-w-0 flex-col gap-4 lg:mt-0", !ready && "invisible")}>
+      {tab !== "watch" && <DeskSide at="right" label={T.settings} className="max-lg:mt-4" body={cn("flex flex-col gap-4", !ready && "invisible")}>
         {tab === "focus" && (
           <section data-today className={cn(card, "p-5")}>
             <h2 className="text-sm font-medium text-muted-foreground">{T.todayIs}</h2>
@@ -411,7 +412,6 @@ export function ClockTool({ locale, L }: { locale: Locale; L: DailyText }) {
             )}
           </section>
         )}
-        {tab !== "watch" && (
           <section data-settings className={cn(card, "flex flex-col gap-3 p-5")}>
             <h2 className="font-bold">{T.settings}</h2>
             {tab === "focus" ? <Switch on={s.auto} label={T.auto} onChange={(auto) => setS((o) => ({ ...o, auto }))} /> : <Switch on={timer.warn} label={T.warn} onChange={(warn) => setTimer({ warn })} />}
@@ -419,8 +419,7 @@ export function ClockTool({ locale, L }: { locale: Locale; L: DailyText }) {
             <div><p className="mb-1.5 text-sm font-medium">{T.sound}</p><Pick label={T.sound} value={s.bell} options={[["bell", T.bell], ["beep", T.beep], ["none", T.none]]} onChange={(bell) => { setS((o) => ({ ...o, bell })); ring(bell, 1); }} /></div>
             {tab === "focus" && <div><p className="mb-1.5 text-sm font-medium">{T.hush}</p><Pick label={T.hush} value={s.hush} options={[["none", T.none], ["soft", T.soft], ["deep", T.deep_]]} onChange={(k) => { wake(); setS((o) => ({ ...o, hush: k })); }} /></div>}
           </section>
-        )}
-      </aside>
+      </DeskSide>}
     </div>
   );
 }

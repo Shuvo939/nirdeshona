@@ -19,8 +19,8 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 8 | Calculators (`calc-studio`): sums in plain words, percent, profit, loans and savings, age and dates, receipts, land by area and shares | live (#509) |
 | 2c | CV Studio, second round (`docs/CV_STUDIO.md` parts 1–6) | live (#510, #511, #512) |
 | 9a | Everyday (`daily-studio`): calendar in English, Bangla and Hijri with the government's holidays; focus clock that counts in the study plan, stopwatch, timer | live (#513) |
-| 2d | CV Studio, third round: parts 7–11 of `docs/CV_STUDIO.md` | built |
-| 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`) | next |
+| 2d | CV Studio, third round: parts 7–11 of `docs/CV_STUDIO.md` | live (#514) |
+| 2e | Every studio on a computer: no menu of tools at the side, the tool's own panels at both sides (`DeskSide`, `useDesk` in `components/tools/base/desk.tsx`); a tool with nothing for a side gets the task page's spare panel there | built |
 | 9b | Everyday: typing lab, QR studio, the comparison table of phase 9 | after 2e |
 | 10 | Last check of everything | to do |
 
@@ -205,6 +205,22 @@ A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and
 - **Calendar** (`lib/tools/daily/calendar.ts`). A day is a number, so no time zone can move it. The Bangla one is the 2019 revision; the Hijri one is Umm al-Qura from the browser less a day, which matches the government's dates for 2027, and the person can move it a day after a moon sighting. Holidays of 2027 are the notice of 5 November 2026 as reported by three papers. **7 November stands in one report only** and only with it do the general holidays add up to 15. Each November: replace `LIST`, `LISTED`. A year without a list says so and shows fixed days and worked-out moon days.
 - **Clocks** (`lib/tools/daily/clock.ts`). Everything goes by the wall clock and is kept on the device, so a reload or a locked phone loses nothing. A finished stretch of study of a minute or more goes to the study plan (`focusAction`, table `study_focus`) when the person is signed in and the switch is on; not sent for want of internet, it is tried again the same or the next day. A guest's rounds stay on the device and are never handed to whoever logs in later. Sounds are made in the browser (`lib/browser/sounds.ts`).
 - Checked in Chromium at 360, 390, 1280, light and dark, bn and en; the printed month is one A4 page. Not on a real phone; the .ics file was not opened in a phone's calendar; the sounds were not listened to.
+- **Typing lab** (`lib/tools/daily/typing.ts`, words and texts in `typing-words.ts`). Five strokes are a word in both languages. A word left out or put in doesn't spoil the ones after it (`match`). Joined letters (ক্ষ, ন্দ্র, র্ম) count as one piece when weak letters are found; old mistakes fade. The job test goes by schedules 4 and 5 of the Bangladesh Secretariat recruitment rules, 2006 (S.R.O. 286): ten minutes a language, 20/20 words for office assistants and data entry, 25 Bangla / 30 English for steno-typists and computer operators, more than 5% mistakes is no speed. Read on bdservicerules.info, 30 Dec 2026, not in the gazette itself; other offices have rules of their own, so both speeds can be changed. Wrong words don't count towards the speed here (the rule doesn't say). Bangla keys are shown in Avro's way only: Bijoy's layout is somebody's property.
+- **QR studio** (`lib/tools/daily/qr.ts`, `lib/browser/qr.ts`). We draw the dots ourselves from `qrcode`'s table; every look is read back with jsQR (Apache 2.0) before it says it can be read. A picture in the middle takes at most 11.5% of the code, with the strongest repair. Many: 300 lines at once, ZIP or A4. Scanner: the phone's own reader or jsQR, on the device; nothing opens by itself and only http(s), tel, mailto and sms can be opened. What is written isn't kept (it may be a password), only the look. `Permissions-Policy` now lets our own pages ask for the camera.
+
+#### Compared (looked up 30 Dec 2026; "?" = not found, not a no)
+
+| | Nirdeshona | Best known elsewhere |
+|---|---|---|
+| Three calendars, government holidays, printed month | yes | no single one found |
+| Focus rounds counted in a study plan | yes, free | [Pomofocus](https://pomofocus.io/llms.txt): reports free, projects and yearly totals paid, [prices differ by source](https://toolradar.com/tools/pomofocus) |
+| Lessons from one's weak letters | yes, Bangla joined letters too | [keybr](https://github.com/reem/keybr.com): yes, by speed for each key, finer than ours; Bangla ? |
+| Bangla typing | yes | [Monkeytype](https://github.com/monkeytypegame/monkeytype/issues/4468): yes, with a report that ড় and য় go wrong |
+| Government typing test by the rules | yes, 10 minutes, 5% limit | ? |
+| Modes, themes, races with others | few, none, none: **behind** | Monkeytype, 10FastFingers: many |
+| QR without a trial or a link in between | yes, all of it | [several give static codes free](https://dupple.com/learn/best-free-qr-code-generators) |
+| Many QR codes from a list | yes, free, 300 | [often a paid part](https://dupple.com/learn/best-free-qr-code-generators) |
+| Counting who scanned, changing the link later | **no**, on purpose: it needs a link of ours in between | paid in most |
 
 ## The command
 

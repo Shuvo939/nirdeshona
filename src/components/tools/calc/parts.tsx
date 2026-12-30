@@ -11,6 +11,7 @@ import { showNumber } from "@/lib/tools/calc/ask";
 import { cn } from "@/lib/utils";
 
 import { footBtn, StudioFoot } from "../base/foot";
+import { DeskSide } from "../base/desk";
 import { softBtn } from "../base/parts";
 import { card, cell } from "../results/frame";
 
@@ -82,16 +83,16 @@ export function Frame({ L, choices, children, result, aside, wide, ready = true,
   const text = result && (copy ?? resultText(result));
   return (
     <div data-calc data-ready={ready || undefined}>
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div>
         <div className="flex min-w-0 flex-col gap-4">
           {choices && <div className={cn(card, "nd-scroll-thin overflow-x-auto p-2")}>{choices}</div>}
           {children}
         </div>
-        <aside className="mt-4 flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mt-0">
+        <DeskSide at="right" label={L.copy} className="max-lg:mt-4" body="flex flex-col gap-4">
           <Answer r={result} L={L} />
           {aside}
           <button type="button" disabled={!text} onClick={() => copyText(text!, L)} className={cn(softBtn, "bg-card max-lg:hidden")}><Copy className="size-4" /> {L.copy}</button>
-        </aside>
+        </DeskSide>
       </div>
       {wide && <div className="mt-4">{wide}</div>}
       <StudioFoot label={L.copy}>

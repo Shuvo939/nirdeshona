@@ -50,3 +50,17 @@ test("favourites and work from before the studios are still there", async ({ pag
   await expect(page).toHaveURL(/\/tools\/cv$/);
   await expect(page.getByLabel("পুরো নাম").first()).toHaveValue("রাফি আহমেদ");
 });
+
+test("on a computer every studio has its own panels at both sides, and no menu of tools", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const at of ["photo/passport", "pdf/join", "letters/write", "letters/cover", "letters/pack", "results/gpa", "text/count", "text/compare", "calc/loan", "calc/receipt", "daily/bangla-date", "daily/qr-code"]) {
+    await page.goto(`/bn/tools/${at}`);
+    for (const side of ["left", "right"]) await expect(page.locator(`[data-desk="${side}"]:visible`), `${at} ${side}`).toHaveCount(1);
+    await expect(page.locator("[data-side-shell] > aside"), at).toBeHidden();
+    const box = async (side: string) => (await page.locator(`[data-desk="${side}"]:visible`).boundingBox())!;
+    const [left, right, work] = [await box("left"), await box("right"), (await page.getByRole("heading", { level: 1 }).first().boundingBox())!];
+    expect(work.x, at).toBeGreaterThanOrEqual(left.x + left.width);
+    expect(work.x + work.width, at).toBeLessThanOrEqual(right.x);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
+  }
+});

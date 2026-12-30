@@ -19,6 +19,7 @@ import { cleanWant, MAX_ITEMS, MAX_PACKS, newId, newPack, problemsOf, readyCount
 import { taskPath } from "@/lib/tools/studios";
 import { cn, href } from "@/lib/utils";
 
+import { DeskSide } from "../base/desk";
 import { Field, fill, iconBtn, Input, softBtn } from "../base/parts";
 import { fillFrom } from "./pack-link";
 import { sizeText } from "./size-text";
@@ -284,7 +285,7 @@ export function PackStudio({ locale, L }: { locale: Locale; L: PackText }) {
     </>
   );
   return (
-    <div data-pack-studio className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-4">
+    <div data-pack-studio>
       <section aria-label={p.name} className="min-w-0 rounded-3xl bg-card shadow-soft">
         <div className="border-b border-border p-4 sm:p-5">
           <input
@@ -318,12 +319,16 @@ export function PackStudio({ locale, L }: { locale: Locale; L: PackText }) {
         )}
       </section>
 
-      <aside className="mt-4 flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mt-0">
+      <DeskSide at="right" label={L.zip} className="max-lg:mt-4" body="flex flex-col gap-4">
         <div className="rounded-3xl bg-card p-5 shadow-soft max-lg:hidden">
           {progress}
           <button type="button" data-pack-zip disabled={busy || !have} onClick={() => void download()} className={cn(main, "mt-4 w-full lg:h-11")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} {zipName}</button>
         </div>
         {p.applyUrl && <a href={p.applyUrl} target="_blank" rel="noopener noreferrer nofollow" className={cn(softBtn, "bg-card")}>{L.apply} <ExternalLink className="size-4" /></a>}
+        <p className="max-lg:hidden px-1 text-xs leading-relaxed text-muted-foreground">{L.device}</p>
+      </DeskSide>
+
+      <DeskSide at="left" label={L.mine} className="max-lg:mt-4">
         <div className="rounded-3xl bg-card p-4 shadow-soft">
           <h2 className="px-1 font-semibold">{L.mine}</h2>
           <ul className="mt-2 flex flex-col gap-1">
@@ -341,8 +346,8 @@ export function PackStudio({ locale, L }: { locale: Locale; L: PackText }) {
             <button type="button" onClick={() => void removePack()} aria-label={L.removePack} title={L.removePack} className={cn(iconBtn, "hover:text-danger")}><Trash2 className="size-4" /></button>
           </div>
         </div>
-        <p className="px-1 text-xs leading-relaxed text-muted-foreground">{L.device}</p>
-      </aside>
+        <p className="mt-3 lg:hidden px-1 text-xs leading-relaxed text-muted-foreground">{L.device}</p>
+      </DeskSide>
 
       <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
       <nav data-studio-bar aria-label={L.zip} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] lg:hidden">

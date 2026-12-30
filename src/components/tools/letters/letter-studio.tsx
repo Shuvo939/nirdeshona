@@ -20,7 +20,8 @@ import { FIELDS, type FrameId } from "@/lib/tools/letters/frames";
 import { letterPath } from "@/lib/tools/letters";
 import { cn } from "@/lib/utils";
 
-import { MakeBar, MakeTabs, PaperLang, SaveRow, type MakeView } from "../base/make-bar";
+import { DeskSide, useDesk } from "../base/desk";
+import { MakeBar, PaperLang, SaveRow, type MakeView } from "../base/make-bar";
 import { Area, Field, iconBtn, Input, Slider, softBtn } from "../base/parts";
 import { AiHelp, ApplicationButton, AskProvider, PolishButton, type Ask } from "../cv/ai-help";
 import { Fit, FONT, usePages } from "../cv/sheet";
@@ -39,6 +40,7 @@ export function LetterStudio({ id, name, ready, frame, locale, T, C }: { id: str
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<"" | "saved" | "failed">("");
   const [view, setView] = useState<MakeView>("write");
+  const wide = useDesk();
   const [saving, setSaving] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -191,29 +193,14 @@ export function LetterStudio({ id, name, ready, frame, locale, T, C }: { id: str
           </button>
         </div>
 
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <div>
           <section aria-label={C.preview} data-letter-pages={pages.count} className={cn("min-w-0", view === "write" && "max-lg:hidden", view === "design" && "max-lg:mx-auto max-lg:mb-4 max-lg:w-[72%]")}>
             <Fit>
               <div className="flex flex-col gap-[6mm] [&>article]:rounded-[1.5mm] [&>article]:shadow-[0_1px_6px_rgb(0_0_0/0.14)]">{pages.draw()}</div>
             </Fit>
           </section>
 
-          <div className={cn("min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:flex lg:max-h-[calc(100dvh-var(--header-h)-2rem)] lg:flex-col lg:rounded-3xl lg:bg-card lg:shadow-soft", view === "page" && "max-lg:hidden")}>
-            <MakeTabs view={view} setView={setView} tabs={T.tabs} />
-            <div className="max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-4">
-              {view === "design" ? (
-                <div className="flex flex-col gap-5">
-                  <section aria-label={T.font} className="grid grid-cols-2 gap-2">
-                    {FONT_IDS.map((f) => (
-                      <button key={f} type="button" aria-pressed={look.font === f} onClick={() => setLook({ font: f })} className="min-h-12 rounded-xl border border-border px-3 text-left text-base transition hover:bg-muted aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground" style={{ fontFamily: FONT[f] }}>
-                        {C.look.fonts[f]}
-                      </button>
-                    ))}
-                  </section>
-                  <Slider label={T.size} value={look.size} range={SIZE} rest={100} shown={percent(look.size)} onChange={(size) => setLook({ size }, "size")} reset={T.usual} />
-                  <Slider label={T.gap} value={look.gap} range={GAP} step={5} rest={100} shown={percent(look.gap)} onChange={(gap) => setLook({ gap }, "gap")} reset={T.usual} />
-                </div>
-              ) : (
+          <DeskSide at="left" label={T.tabs.write} className={cn(view !== "write" && "max-lg:hidden")} body="max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-4">
                 <div className="flex flex-col gap-5">
                   <PaperLang label={T.lang} lang={lang} onChange={(l) => void askLang(l)} />
                   {own ? (
@@ -261,9 +248,22 @@ export function LetterStudio({ id, name, ready, frame, locale, T, C }: { id: str
                     </>
                   )}
                 </div>
-              )}
-            </div>
-          </div>
+          </DeskSide>
+          <DeskSide at="right" label={T.tabs.design} className={cn(view !== "design" && "max-lg:hidden")} body="max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-4">
+            {(wide || view === "design") && (
+                <div className="flex flex-col gap-5">
+                  <section aria-label={T.font} className="grid grid-cols-2 gap-2">
+                    {FONT_IDS.map((f) => (
+                      <button key={f} type="button" aria-pressed={look.font === f} onClick={() => setLook({ font: f })} className="min-h-12 rounded-xl border border-border px-3 text-left text-base transition hover:bg-muted aria-pressed:border-foreground aria-pressed:ring-1 aria-pressed:ring-foreground" style={{ fontFamily: FONT[f] }}>
+                        {C.look.fonts[f]}
+                      </button>
+                    ))}
+                  </section>
+                  <Slider label={T.size} value={look.size} range={SIZE} rest={100} shown={percent(look.size)} onChange={(size) => setLook({ size }, "size")} reset={T.usual} />
+                  <Slider label={T.gap} value={look.gap} range={GAP} step={5} rest={100} shown={percent(look.gap)} onChange={(gap) => setLook({ gap }, "gap")} reset={T.usual} />
+                </div>
+            )}
+          </DeskSide>
         </div>
 
         <MakeBar view={view} setView={setView} onSave={() => setSaving(true)} tabs={T.tabs} label={C.preview} />

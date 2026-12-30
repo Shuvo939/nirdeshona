@@ -84,8 +84,8 @@ for (const width of [1280, 390])
 
 test("a computer shows the tool at both sides, no menu of tools, and the whole display on a press", async ({ page }) => {
   await open(page);
-  await expect(page.locator('[data-desk="left"]')).toBeVisible();
-  await expect(page.locator('[data-desk="right"]')).toBeVisible();
+  await expect(page.locator('[data-desk="left"]:visible')).toBeVisible();
+  await expect(page.locator('[data-desk="right"]:visible')).toBeVisible();
   await page.locator("[data-cv-full]").click();
   await expect(page.locator("[data-cv-studio]")).toHaveAttribute("data-full", "true");
   expect((await page.locator("[data-cv-studio]").boundingBox())!.width).toBeGreaterThan(1250);

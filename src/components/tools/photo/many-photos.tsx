@@ -13,6 +13,7 @@ import { KB } from "@/lib/tools/photo/kb";
 import { wholeView } from "@/lib/tools/photo/view";
 import { cn } from "@/lib/utils";
 
+import { DeskSide } from "../base/desk";
 import { chip, fill, iconBtn, softBtn } from "../base/parts";
 import { Group, Kind, Limit } from "./panels";
 
@@ -113,7 +114,7 @@ export function ManyPhotos({ start, locale, T }: { start: "convert" | "many"; lo
   );
 
   return (
-    <div data-many onDragOver={(e) => e.preventDefault()} onDrop={(e) => (e.preventDefault(), add(e.dataTransfer.files))} className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4">
+    <div data-many onDragOver={(e) => e.preventDefault()} onDrop={(e) => (e.preventDefault(), add(e.dataTransfer.files))}>
       <input ref={pick} type="file" accept={PHOTO_TYPES} multiple hidden onChange={(e) => (add(e.target.files), (e.target.value = ""))} />
       {!rows.length ? (
         <button type="button" onClick={() => pick.current?.click()} className="flex min-h-[44dvh] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-foreground/20 bg-card p-6 text-center hover:bg-muted/50">
@@ -150,7 +151,7 @@ export function ManyPhotos({ start, locale, T }: { start: "convert" | "many"; lo
           </ul>
         </section>
       )}
-      <aside className={cn("flex flex-col gap-5 rounded-3xl bg-card p-4 shadow-soft max-lg:mt-3 lg:sticky lg:top-[calc(var(--header-h)+1rem)]", running && "pointer-events-none opacity-60")}>
+      <DeskSide at="right" label={T.stage.label} className="max-lg:mt-3" body={cn("flex flex-col gap-5 max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-4", running && "pointer-events-none opacity-60")} foot={rows.length > 0 && action}>
         <Kind title={M.type} value={how.type} onChange={(type) => change({ type })} extra={M.same} />
         <Group title={M.side}>
           <div className="flex flex-wrap gap-2">
@@ -159,8 +160,7 @@ export function ManyPhotos({ start, locale, T }: { start: "convert" | "many"; lo
           </div>
         </Group>
         <Limit title={M.kb} value={how.maxKb} onChange={(maxKb) => change({ maxKb })} T={T} locale={locale} />
-        <div className="pointer-events-auto max-lg:hidden">{action}</div>
-      </aside>
+      </DeskSide>
       <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden" />
       <div data-studio-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">{action}</div>
     </div>

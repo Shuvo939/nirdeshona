@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { DeskSide } from "./base/desk";
 import { cn } from "@/lib/utils";
 
 import { field, Label, panel, Segmented } from "./ui";
@@ -73,7 +74,7 @@ export function QrGenerator({ t }: { locale: Locale; t: Dict["tools"] }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid gap-6">
       <section className={cn(panel, "flex flex-col gap-4")}>
         <Segmented label={Q.content} value={kind} onChange={setKind} options={(Object.keys(Q.kinds) as Kind[]).map((k) => ({ id: k, label: Q.kinds[k] }))} />
         {kind === "wifi" ? (
@@ -115,7 +116,7 @@ export function QrGenerator({ t }: { locale: Locale; t: Dict["tools"] }) {
           <Segmented label={Q.level} value={level} onChange={setLevel} options={(["L", "M", "Q", "H"] as Level[]).map((l) => ({ id: l, label: l }))} />
         </div>
       </section>
-      <section className={cn(panel, "flex flex-col items-center gap-4 lg:sticky lg:top-20 lg:self-start")} aria-live="polite">
+      <DeskSide at="right" label="QR" body={cn("flex flex-col items-center gap-4 max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-soft lg:p-4")}>
         <div className="grid aspect-square w-full max-w-72 place-items-center overflow-hidden rounded-2xl border border-border bg-muted/40">
           {png ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -135,7 +136,7 @@ export function QrGenerator({ t }: { locale: Locale; t: Dict["tools"] }) {
           </button>
         </div>
         <p className="text-xs text-muted-foreground">{Q.tip}</p>
-      </section>
+      </DeskSide>
     </div>
   );
 }
