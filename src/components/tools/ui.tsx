@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "@/components/icons";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -90,14 +90,27 @@ export function useStored<T>(key: string, initial: T | (() => T), valid: (v: unk
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+  // Written once it has rested a moment; at once when the page or the tool closes before that.
+  const due = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!ready) return;
-    const id = setTimeout(() => {
+    const write = () => {
+      due.current = null;
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch {}
-    }, 250);
+    };
+    due.current = write;
+    const id = setTimeout(write, 250);
     return () => clearTimeout(id);
   }, [key, value, ready]);
+  useEffect(() => {
+    const now = () => due.current?.();
+    window.addEventListener("pagehide", now);
+    return () => {
+      window.removeEventListener("pagehide", now);
+      now();
+    };
+  }, []);
   return [value, setValue, ready];
 }
