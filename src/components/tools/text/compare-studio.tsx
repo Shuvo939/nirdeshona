@@ -36,7 +36,10 @@ export function CompareStudio({ locale, L }: { locale: Locale; L: TextStudioText
   const fileA = useTextFile(L, (o) => setPair((p) => ({ ...p, a: o.text })));
   const fileB = useTextFile(L, (o) => setPair((p) => ({ ...p, b: o.text })));
   const clear = async () => {
-    if (await confirmNow({ title: D.clearAsk, confirmLabel: L.clear }, locale)) (setPair({ a: "", b: "" }), setAt(-1));
+    if (await confirmNow({ title: D.clearAsk, confirmLabel: L.clear }, locale)) {
+      setPair({ a: "", b: "" });
+      setAt(-1);
+    }
   };
   /** Each part with the number of its change; a word taken for another is one. */
   const shown = useMemo(() => {

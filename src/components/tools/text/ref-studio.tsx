@@ -52,7 +52,10 @@ export function RefStudio({ locale, L }: { locale: Locale; L: TextStudioText }) 
   const name = R.list[style];
   const keep = (r: Ref) => (setKept((k) => ({ ...k, refs: k.refs.some((x) => x.id === r.id) ? k.refs.map((x) => (x.id === r.id ? r : x)) : [...k.refs, r] })), setEdit(null));
   const ask = async (title: string, go: () => void) => {
-    if (await confirmNow({ title, confirmLabel: R.remove }, locale)) (go(), toast(R.removed));
+    if (await confirmNow({ title, confirmLabel: R.remove }, locale)) {
+      go();
+      toast(R.removed);
+    }
   };
   const add = () => setEdit(emptyRef(crypto.randomUUID()));
   const close = (fn: () => void) => () => (fn(), setSaving(false));
@@ -218,7 +221,7 @@ function RefForm({ start, style, R, L, onKeep, onClose, onRemove }: { start: Ref
       closeLabel={L.close}
       className="lg:w-[30rem]"
       footer={
-        <div className="border-t border-border p-3">
+        <div>
           <p data-ref-now className="mb-3 max-h-28 overflow-y-auto rounded-xl bg-muted p-3 text-sm leading-relaxed [overflow-wrap:anywhere]">{r.title || r.people.some((p) => p.last || p.first) ? <Runs runs={now} /> : R.emptyText}</p>
           <div className="flex gap-2">
             {onRemove && <button type="button" onClick={onRemove} className={softBtn}><Trash2 className="size-4" /> {R.remove}</button>}

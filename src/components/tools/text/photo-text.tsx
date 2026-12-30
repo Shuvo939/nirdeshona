@@ -116,7 +116,9 @@ export function PhotoText({ locale, L }: { locale: Locale; L: TextStudioText }) 
     const t = setTimeout(() => void first.current(takeFiles("image/")), 0);
     const paste = (e: ClipboardEvent) => {
       const files = [...(e.clipboardData?.files ?? [])];
-      if (files.length) (e.preventDefault(), void first.current(files));
+      if (!files.length) return;
+      e.preventDefault();
+      void first.current(files);
     };
     window.addEventListener("paste", paste);
     return () => {

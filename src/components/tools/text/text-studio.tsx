@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import { toast } from "@/components/community/toast";
-import { Bold, ChevronDown, ChevronUp, Download, Heading, Italic, List, Plus, Redo2, Search, Trash2, Undo2, Wand2, X } from "@/components/icons";
+import { Bold, ChevronDown, ChevronUp, Download, Eye, Heading, Italic, List, Plus, Redo2, Search, Trash2, Undo2, Wand2, X } from "@/components/icons";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
 import { takeOver } from "@/lib/browser/draft";
@@ -40,7 +40,11 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
   const n = (v: number) => formatNumber(v, locale);
 
   /* ---- kept on this device */
+  const loaded = useRef(false);
   useEffect(() => {
+    // Once: what another tool handed over is there for the first reader only.
+    if (loaded.current) return;
+    loaded.current = true;
     queueMicrotask(() => {
       const kept = readWritings((k) => localStorage.getItem(k));
       const given = takeOver("text");
@@ -116,6 +120,15 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
   });
 
   /* ---- changing a part */
+  useEffect(() => {
+    // Phones move the handles of a selection without a key or a mouse.
+    const look = () => {
+      const el = area.current;
+      if (el && document.activeElement === el) setPart((p) => (p[0] === el.selectionStart && p[1] === el.selectionEnd ? p : [el.selectionStart, el.selectionEnd]));
+    };
+    document.addEventListener("selectionchange", look);
+    return () => document.removeEventListener("selectionchange", look);
+  }, []);
   const [from, to] = part[1] > part[0] ? part : [0, text.length];
   const put = (next: string, a: number, b: number, tag?: string) => {
     work.set(() => next, tag);
@@ -203,11 +216,6 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
   const words = useMemo(() => countText(clean).words, [clean]);
   const own = part[1] > part[0] ? bare(text.slice(...part)) : "";
   const name = nameOf({ title, text });
-  const tool = (label: string, Icon: typeof Bold, run: () => void, more: { off?: boolean; on?: boolean; className?: string } = {}) => (
-    <button type="button" className={cn(iconBtn, "aria-pressed:bg-muted aria-pressed:text-foreground", more.className)} disabled={more.off} aria-pressed={more.on} onMouseDown={(e) => e.preventDefault()} onClick={run} aria-label={label} title={label}>
-      <Icon className="size-5" />
-    </button>
-  );
   const counts = <Counts text={clean} selected={own} L={L} locale={locale} />;
 
   return (
@@ -217,26 +225,27 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
           <div className="flex items-center gap-1 border-b border-border p-2">
             <input value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} placeholder={name || E.untitled} aria-label={E.title} className="h-10 min-w-0 flex-1 truncate rounded-xl bg-transparent px-2.5 text-base font-semibold outline-none placeholder:text-muted-foreground focus:bg-muted" />
             {docs.length > 1 && <button type="button" data-mine onClick={() => (setDocs(all()), setSheet("mine"))} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold hover:bg-muted">{E.mine} <span className="tabular-nums text-muted-foreground">{n(docs.length)}</span></button>}
-            {tool(E.add, Plus, () => add())}
+            <Tool label={E.add} icon={Plus} run={() => add()} />
             {file.button}
           </div>
           <div className="sticky top-(--header-h) z-10 border-b border-border bg-card">
             <div role="toolbar" aria-label={E.tidy} className="nd-scroll-thin flex items-center overflow-x-auto p-1.5">
-              {tool(L.undo, Undo2, work.undo, { off: !work.canUndo })}
-              {tool(L.redo, Redo2, work.redo, { off: !work.canRedo })}
-              <span className="mx-1 h-6 w-px shrink-0 bg-border" />
+              <Tool label={L.undo} icon={Undo2} run={work.undo} off={!work.canUndo} />
+              <Tool label={L.redo} icon={Redo2} run={work.redo} off={!work.canRedo} className="max-sm:hidden" />
+              <span className="mx-1 h-6 w-px shrink-0 bg-border max-sm:hidden" />
               {view === "write" && (
                 <>
-                  {tool(E.bold, Bold, () => wrap("**"))}
-                  {tool(E.italic, Italic, () => wrap("*"), { className: "max-sm:hidden" })}
-                  {tool(E.head, Heading, () => lines("# "))}
-                  {tool(E.list, List, () => lines("- "))}
-                  <span className="mx-1 h-6 w-px shrink-0 bg-border" />
-                  {tool(E.find, Search, finding ? closeFind : openFind, { on: finding })}
-                  <button type="button" data-tidy disabled={!text.trim()} onMouseDown={(e) => e.preventDefault()} onClick={() => setSheet("tidy")} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold hover:bg-muted disabled:opacity-40 lg:h-9"><Wand2 className="size-5" /> {E.tidy}</button>
+                  <Tool label={E.bold} icon={Bold} run={() => wrap("**")} />
+                  <Tool label={E.italic} icon={Italic} run={() => wrap("*")} className="max-sm:hidden" />
+                  <Tool label={E.head} icon={Heading} run={() => lines("# ")} />
+                  <Tool label={E.list} icon={List} run={() => lines("- ")} />
+                  <span className="mx-1 h-6 w-px shrink-0 bg-border max-sm:hidden" />
+                  <Tool label={E.find} icon={Search} run={finding ? closeFind : openFind} on={finding} />
+                  <button type="button" data-tidy disabled={!text.trim()} onMouseDown={(e) => e.preventDefault()} onClick={() => setSheet("tidy")} aria-label={E.tidy} title={E.tidy} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold hover:bg-muted disabled:opacity-40 max-sm:text-muted-foreground lg:h-9"><Wand2 className="size-5" /> <span className="max-sm:hidden">{E.tidy}</span></button>
                 </>
               )}
-              <Pick label={E.page} value={view} options={[["write", E.write], ["page", E.page]]} onChange={setView} className="ml-auto shrink-0 rounded-xl p-0.5 [&_button]:min-h-9 [&_button]:lg:min-h-8" />
+              <Tool label={E.page} icon={Eye} run={() => setView(view === "page" ? "write" : "page")} on={view === "page"} className="ml-auto sm:hidden" />
+              <Pick label={E.page} value={view} options={[["write", E.write], ["page", E.page]]} onChange={setView} className="ml-auto shrink-0 rounded-xl p-0.5 max-sm:hidden [&_button]:min-h-9 [&_button]:lg:min-h-8" />
             </div>
             {finding && view === "write" && (
               <form data-find-box role="search" onSubmit={(e) => (e.preventDefault(), step(1))} onKeyDown={(e) => e.key === "Escape" && closeFind()} className="border-t border-border p-2.5">
@@ -271,7 +280,6 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
                 value={text}
                 spellCheck
                 onChange={(e) => work.set(() => e.target.value, "type")}
-                onSelect={(e) => setPart([e.currentTarget.selectionStart, e.currentTarget.selectionEnd])}
                 placeholder={E.place}
                 aria-label={E.place}
                 className={cn(SHEET, "resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground")}
@@ -323,6 +331,15 @@ export function TextStudio({ locale, L }: { locale: Locale; L: TextStudioText })
       </Overlay>
       <SaveText open={sheet === "save"} onClose={() => setSheet(null)} L={L} name={name} text={bare(text)} marked={text} />
     </div>
+  );
+}
+
+function Tool({ label, icon: Icon, run, off, on, className }: { label: string; icon: typeof Bold; run: () => void; off?: boolean; on?: boolean; className?: string }) {
+  return (
+    // The words stay chosen while a button is pressed.
+    <button type="button" className={cn(iconBtn, "aria-pressed:bg-muted aria-pressed:text-foreground", className)} disabled={off} aria-pressed={on} onMouseDown={(e) => e.preventDefault()} onClick={run} aria-label={label} title={label}>
+      <Icon className="size-5" />
+    </button>
   );
 }
 

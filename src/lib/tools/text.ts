@@ -29,9 +29,7 @@ let seg: Intl.Segmenter | null | undefined;
 export function letters(text: string): number {
   seg ??= typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("bn", { granularity: "grapheme" }) : null;
   if (!seg) return [...text].length;
-  let n = 0;
-  for (const _ of seg.segment(text)) n++;
-  return n;
+  return Array.from(seg.segment(text)).length;
 }
 
 export const wordsOf = (text: string) => text.match(WORD) ?? [];

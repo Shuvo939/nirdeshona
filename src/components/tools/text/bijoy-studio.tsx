@@ -82,7 +82,7 @@ export function BijoyStudio({ locale, L }: { locale: Locale; L: TextStudioText }
             <button type="button" className={iconBtn} disabled={!text} onClick={() => (setText(""), input.current?.focus())} aria-label={L.clear} title={L.clear}><Eraser className="size-5" /></button>
             <button type="button" className={iconBtn} onClick={swap} aria-label={B.swap} title={B.swap}><ArrowLeftRight className="size-5" /></button>
           </header>
-          <textarea ref={input} data-from value={text} onChange={(e) => setText(e.target.value)} onPaste={(e) => { if (!text) { const t = e.clipboardData.getData("text/plain"); if (t) (e.preventDefault(), take(t)); } }} spellCheck={false} placeholder={way === "uni" ? B.placeBij : B.placeUni} aria-label={names[way][0]} className={pane} />
+          <textarea ref={input} data-from value={text} onChange={(e) => setText(e.target.value)} onPaste={(e) => { if (!text) { const t = e.clipboardData.getData("text/plain"); if (t) { e.preventDefault(); take(t); } } }} spellCheck={false} placeholder={way === "uni" ? B.placeBij : B.placeUni} aria-label={names[way][0]} className={pane} />
           {!text && <button type="button" onClick={() => setText(way === "uni" ? "Avgvi †mvbvi evsjv, Avwg †Zvgvq fv‡jvevwm|" : "আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।")} className="m-3 min-h-10 self-start rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">{B.example}</button>}
         </section>
         <section className={cn(card, "flex min-w-0 flex-col")}>
