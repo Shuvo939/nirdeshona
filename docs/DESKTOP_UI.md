@@ -38,12 +38,15 @@
 
 | Part | What | Done when | State |
 |---|---|---|---|
-| A | Menu, cards, icon, gaps, courses | cards have Facebook's shadow in light, a fitting one in dark; the open page is marked in the header menu and its drop-downs; phones have every item of the computer menu; no single course in any menu; a published course (code or not) is on the courses page by itself, under its class, address after its name; the settings icon is a cog; the gaps left and right of the middle column are equal on every page with sidebars; in courses the right column is solid too (asked for the same day) | built; tests running |
-| B | Chat | on computers up to 5 bubbles one above another, oldest at the bottom, from the 6th a number on the bottom one; no dragging and no close target there, the × on hover stays; the list of all chats has a close button; the name with an arrow opens the chat's menu, no three dots; header icons closer; no back arrow on phones; Disha's menu button holds chats and settings | |
+| A | Menu, cards, icon, gaps, courses | cards have Facebook's shadow in light, a fitting one in dark; the open page is marked in the header menu and its drop-downs; phones have every item of the computer menu; no single course in any menu; a published course (code or not) is on the courses page by itself, under its class, address after its name; the settings icon is a cog; the gaps left and right of the middle column are equal on every page with sidebars; in courses the right column is solid too (asked for the same day) | built, shipped with B and G |
+| B | Chat | on computers up to 5 bubbles one above another, oldest at the bottom, from the 6th a number on the bottom one; no dragging and no close target there, the × on hover stays; the list of all chats has a close button; the name with an arrow opens the chat's menu, no three dots; header icons closer; no back arrow on phones; Disha's menu button holds chats and settings | built: `HeadStack` in `messages/chat-dock.tsx`, `help/disha-menu.tsx`; e2e `chat-popup` "computers" |
 | C | Every page without sidebars | a sidebar left and right where there is something for it, else right; a compact top inside the column, never a full-width band; skeletons the same; 360, 390, 1280, both languages, light and dark | |
 | D | Blog category and single post | as the blog's home: same sidebars, same cards | |
 | E | Tools | what is missing or weak in the finished ones is fixed first, then the phases left in `docs/TOOLS.md` | |
 | F | Enrol first (command below) | in every course, free or Pro, only the lessons marked as demo open without enrolling; every other lesson, lab, set, test, note and tool asks to enrol (free: one tap; Pro: buy), decided on the server in the one place of the course kit and in `lib/courses`; a course with no demo lesson chosen has its first ones open; whoever already studies a course stays in it with all progress; locked pages carry only their start for search engines | |
+| G | Added 30 Dec: course details | no arrow or icon at the right of a module's own rows in the contents; no breadcrumb trail on any course page (`course-kit/no-crumbs.test.ts`); search and messages in the header of a course's page on phones | built |
+| H | Added 30 Dec: tops, profile, home, posts | no page's hero has a large picture (labs, challenges, code and the like: a plain title); "set up your Nirdeshona" is compact and its buttons are on screen at 1280 x 665; the public profile has both sidebars; every block of the home page looked at again, "useful tools" at the right replaced by something that serves the person; the author card under a post does not repeat the posts below it | |
+| I | Added 30 Dec: unused pictures | the admin's "Unused" counts every place a picture can be used (profile covers and the rest); what is really unused is deleted, after a list of it is kept | |
 
 Order: A, then F, B, C, D, E.
 
@@ -54,3 +57,18 @@ Order: A, then F, B, C, D, E.
 ## Added the same day: the courses' right column (word for word)
 
 শুনো, কোর্সের ক্ষেত্রে ডান ডাইডবারটাও সলিড ব্যাকগ্রাউন্ডের হবে, তারপর এটার ভেতরে অন্যান্য সেকশনগুলো থাকবে, বাম পাশের মতো। নাহলে মধ্যের সারির, মানের কনটেন্ট সেকশনের বটম স্টিকি সেকশনটা ডান সাইডবারের সাথে ম্যাচ খায় না, ফাঁকা থাকে, অসামঞ্জস্য থাকে।
+
+## Added on 30 December (word for word)
+
+> আর শুনো, কোর্স কনটেন্ট মেনুতে মডিউল পাতা আইটেমের ডান পাশে কোনো তীর আইকন বা কোনো আইকনই দিও না। আর কোর্স মডিউল পাতা বা লেসন, কোথাও তুমি "HSC English 2nd > পরীক্ষা ও মডেল টেস্ট" এমন ব্রেডকাম্ব নেভিগেশন দিও না কোর্সের কোনো পেজে।
+> আর শুনো, এই স্ক্রিনশটটা দেখো, এই পেজে সার্চ বাটন আর মেসেজ বাটনও রাখা উচিত হেডারে। (কোর্সের পেজ, ফোনে)
+>
+> তারপর ভার্চুয়াল ল্যাব যে আছে, সেখানে যে এতো বড় হিরো সেকশন দেওয়া হলো, এতোবড় ছবি ব্যবহার করা হলো ল্যাব আইকনের মতো, এটা তো এতো বড় সেকশন দরকার নাই, এটার মতো আরো যেসব আছে, সেলগুলোর ক্ষেত্রেও একই কমান্ড। এগুলোর উচ্চতা আরো কমিয়ে সেকশনগুলোকে স্বাভাবিক করো।
+>
+> আর শুনো, ল্যাপটপে যে পাবলিক প্রোফাইল আছে, সেটা দুই পাশেই সাইডবার দিবা।
+>
+> হোম পেজটা আবার যাচাই করবা যে সব সেকশন কিভাবে কোয়ালিটিফুল করা যায়, যেমন বর্তামানে যে দরকারি টুল সেকশনটা আছে ডান সাইডবারে, এটা আদৌও কাজের না, এখানে মূল দরকারী টুলগুলোই নাই। বরং এটাকে ডাইনামিক করা যায় বা আরো ভালো কিছু করা যায়, এই সেকশনের নাম পরিবর্তন করা যায়, নোট এখানে রাখা যায় একটা অপশন হিসেবে, বা সবমিলিয়ে তুমি যা ভালো মনে করো। এমন আরো অনেক সেকশন আছে। আর শুনো। সিংগেল পোস্টের নিচে অথচর সেকশনে অথরের কার্ডে যে পোস্টগুলো শো করে, তার নিচে আরো পোস্ট সেকশনেও একই পোস্ট। এটা আমার মনে হয় অথচ কার্ড থেকে পোস্ট বাদ দেওয়া যায় বা আরো ভালো কোনো সমাধান থাকলে করা যায়।
+>
+> তারপর ইউজারের কভার পেজ হয়তো কোথাও ব্যবহার করা হয় না, বা হলেও এগুলো এডমিন প্যানেলে Unused শো করে। আরো ৬০০+ ছবি আছে যা এডমিন প্যানেলে Unused শো করতেছে, সেগুলো যদি সত্যি ই Unused হয়ে থাকে তাহলে ডিলিট করে দাও, আর কোনো ত্রুটি থাকলে তা সমাধান করো।
+>
+> আর শুনো, আপনার নির্দেশনাকে সাজিয়ে নিন সেকশনের হেডার হিরো সেকশনটা আমার পছন্দ হয়নি, এতো মোটা আর এতো জায়গা নষ্ট আমার ভালো লাগেনি। আর এই পেজের পুরো কনটেন্ট যেন ডিসপ্লেতে আসে, এটার নিচের বাটনগুলোও যেন আছে, এগুলো ফিক্স করো ডেস্কটপ ডিভাইসের ক্ষেত্রে। মোবাইলেও কিছু করার প্রয়োজন হলে কইরো।

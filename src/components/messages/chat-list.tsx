@@ -10,7 +10,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { useLive, useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import type { Locale } from "@/lib/i18n/config";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
@@ -265,7 +265,7 @@ export function ChatList({
             className={cn("h-8 rounded-full px-3.5 text-sm font-semibold transition", only === v ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}
           >
             {l as string}
-            {v === true && unreadCount > 0 && <span className="ml-1.5 tabular-nums">{unreadCount}</span>}
+            {v === true && unreadCount > 0 && <span className="ml-1.5 tabular-nums">{formatNumber(unreadCount, locale)}</span>}
           </button>
         ))}
       </div>
