@@ -15,9 +15,9 @@ Order: after 8d and before 9. Phases 1–5 first, then step 9; phases 6–10 bet
 | 5a | Letters (`letters-studio`): 74 ready letters in both languages, each with an address of its own; assignment cover pages in 8 designs; PDF and Word | live (#503) |
 | 5b | The application pack (`application-pack`): checklist, sizes from the circular, one ZIP | live (#504) |
 | 6 | Results (`results-studio`): the group's own subjects, universities' own grade rules, every semester, "what do I need", chart, result card and PDF | live (#505) |
-| 7 | Text Studio (`text-studio`): editor, Bijoy, text from a photo, difference, references | built |
-| 8 | Calculators | next |
-| 9 | Everyday: calendar, focus timer, typing lab, QR studio | to do |
+| 7 | Text Studio (`text-studio`): editor, Bijoy, text from a photo, difference, references | live (#507) |
+| 8 | Calculators (`calc-studio`): sums in plain words, percent, profit, loans and savings, age and dates, receipts, land by area and shares | built |
+| 9 | Everyday: calendar, focus timer, typing lab, QR studio | next |
 | 10 | Last check of everything | to do |
 
 ## Done when
@@ -183,6 +183,16 @@ Every studio also has to pass all six points of "মানের শর্ত" b
 - **Photo:** the reader we already had (Tesseract, on the device), up to 20 pages, scanned PDFs too. No handwriting.
 - **References:** APA 7 and MLA 9, eight kinds of source, Bangla sources in Bangla words. A DOI or ISBN goes from the browser to Crossref or Open Library, only the number. The forms are written from the published rules and tested on examples; a teacher has not looked at them.
 - **Still behind:** no grammar or spelling check for Bangla, no live editing by two people, texts not kept in the account, no Harvard / Chicago style.
+
+### Calculators (phase 8)
+- Eight tasks: `calc/calculator`, `percentage`, `profit`, `loan`, `age`, `taka-in-words`, `receipt`, `land`. Sums in `lib/tools/calc/` (`expr` reads and shows a sum step by step, `ask` a question in words, `money` loans and trade, `bill` papers), screens in `components/tools/calc/`, words in `lib/i18n/calc-studio.ts`. Everything runs and stays on the device.
+- **Questions in words** ("৫০০-এর ১৫% কত?", "20% off 1200", "৫ লাখ টাকা ৯% সুদে ৫ বছরের কিস্তি") are read by rules, not AI: free, instant, the same answer every time. What it cannot read it says so and shows examples; it never guesses.
+- `200 + 10%` is 220, as on a pocket calculator. Up to 100 earlier sums are kept (`nd.mine.calc.v1`).
+- **Loan:** the instalment on what is left, the whole plan (CSV, PDF), what a little extra saves, and what a "flat" rate really is in the usual counting. No bank's rate is written in: people type their own; tax on savings is typed too, because it differs.
+- **Age limits:** government 18–32 and BCS 21–32 are only shortcuts, the fields stay open and the note says the circular decides. The 32 is from the ordinance as reported ([Bangla Tribune](https://www.banglatribune.com/national/873421/), [ITV](https://www.itvbd.com/amp/national/263876/)); some services keep their own rules, so no special relaxation is stated.
+- **Land:** local sizes from [Banglapedia](https://en.banglapedia.org/index.php/Agrometrology), 14 presets. Sources differ even inside one district, so every size can be changed and the page says to check with the deed or the land office. Shares only divide a number; the page says it is not inheritance law.
+- **Receipts:** money receipt, invoice, delivery challan, in Bangla or English, own logo, up to 50 kept (`nd.mine.bills.v1`), numbers run on by themselves for each kind.
+- **Still behind:** no graphs, no matrix or equation solver, bills are not kept in the account and cannot be sent as a link, the PDF goes through the print window.
 
 ### Checked
 A two-page Bangla CV with a photo in all 18 templates: PDFs made with Chrome and looked at page by page; four Word files opened in real Microsoft Word (table, photo, joined letters right). Not checked: Word on a phone, Safari's print window (it may add its own margins), a real cheap phone, a screen reader.

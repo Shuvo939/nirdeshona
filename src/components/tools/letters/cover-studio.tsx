@@ -7,6 +7,7 @@ import { Check, FileDown, FileText, ImagePlus, Loader2, Redo2, Undo2, X } from "
 import { PdfDocument } from "@/components/pdf/pdf";
 import { Overlay } from "@/components/ui/sheet";
 import { useHistory } from "@/lib/browser/history";
+import { logoUrl } from "@/lib/browser/logo";
 import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
@@ -22,19 +23,6 @@ import { Fit, FONT } from "../cv/sheet";
 import { CoverSheet } from "./cover-sheet";
 
 const PAGE_CSS = "@media print{@page{size:A4;margin:0}}";
-
-/** Made small enough to keep; what is see-through stays so. */
-async function logoUrl(file: File): Promise<string> {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 420 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(img.width * k));
-  c.height = Math.max(1, Math.round(img.height * k));
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  img.close();
-  const png = c.toDataURL("image/png");
-  return png.length < 390_000 ? png : c.toDataURL("image/jpeg", 0.8);
-}
 
 /** The cover page of an assignment: fill in, pick a design, save as PDF or Word. Everything stays on this device. */
 export function CoverStudio({ locale, kinds, T, C }: { locale: Locale; /** The usual kinds of work, in both languages: the paper may be in the other one. */ kinds: Record<"bn" | "en", string[]>; T: LetterText; C: CvText }) {

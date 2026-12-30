@@ -16,6 +16,7 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - "Unused" pictures in the admin (30 Dec): 609 were quotes' share pictures; 290 of them are in use and were called unused because the library did not look at quotes, profile covers, groups, notices, circulars, ads and others. 319 are really left over; they go by themselves over a few cron runs, a day after nobody uses them.
 
 ## Not verified
+- Calculators (30 Dec): not tried on a real phone or with a screen reader, no printed receipt looked at on paper. Local land sizes are from Banglapedia; someone from a land office should look at the 14 areas once.
 - Tools, letters / application pack / results / text (30 Dec): not tried on a real phone, with a HEIC photo or a screen reader; the PDFs come from the browser's print window and were not opened. Universities whose grade rules were not found officially and so are not listed: BRAC, IUB, East West, National University, BTEB diploma ("own rule" works for them). APA / MLA: a teacher should look at ten examples once.
 
 ## Only Shuvo can do

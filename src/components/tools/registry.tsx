@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
+import { calcText } from "@/lib/i18n/calc-studio";
 import { cvText } from "@/lib/i18n/cv-studio";
 import type { Dict } from "@/lib/i18n/dict";
 import { letterText } from "@/lib/i18n/letter-studio";
@@ -11,16 +12,20 @@ import { resultToolText } from "@/lib/i18n/result-tools";
 import { textStudioText } from "@/lib/i18n/text-studio";
 import type { ToolSlug } from "@/lib/tools/slugs";
 
-import { AgeCalculator } from "./age-calculator";
-import { AmountWords } from "./amount-words";
 import { BanglaDate } from "./bangla-date";
+import { AgeTool } from "./calc/age-tool";
+import { BillTool } from "./calc/bill-tool";
+import { CalculatorTool } from "./calc/calculator";
+import { LandTool } from "./calc/land-tool";
+import { LoanTool } from "./calc/loan-tool";
+import { PercentTool } from "./calc/percent-tool";
+import { ProfitTool } from "./calc/profit-tool";
+import { WordsTool } from "./calc/words-tool";
 import { CvStudio } from "./cv/cv-studio";
-import { LandConverter } from "./land-converter";
 import { CoverStudio } from "./letters/cover-studio";
 import { LettersHome } from "./letters/letters-home";
 import { PackStudio } from "./pack/pack-studio";
 import { PdfStudio, type PdfJob } from "./pdf/pdf-studio";
-import { PercentCalculator } from "./percent-calculator";
 import { ManyPhotos } from "./photo/many-photos";
 import { PhotoStudio } from "./photo/photo-studio";
 import { QrGenerator } from "./qr-generator";
@@ -53,12 +58,15 @@ const RENDER: Record<ToolSlug, Render> = {
     ),
   "cv-maker": (l, _, start) => <CvStudio kind={start === "biodata" || start === "letter" ? start : "cv"} locale={l} T={cvText(l)} key={start ?? "cv"} />,
   "letter-maker": (l, _, start) => (start === "pack" ? <PackStudio locale={l} L={packText(l)} /> : start === "cover" ? <CoverStudio locale={l} kinds={{ bn: letterText("bn").c.kinds, en: letterText("en").c.kinds }} T={letterText(l)} C={cvText(l)} /> : <LettersHome locale={l} T={letterText(l)} />),
-  "age-calculator": (l, t) => <AgeCalculator locale={l} t={t} />,
-  "taka-in-words": (l, t) => <AmountWords locale={l} t={t} />,
-  "land-converter": (l, t) => <LandConverter locale={l} t={t} />,
+  "age-calculator": (l) => <AgeTool locale={l} L={calcText(l)} />,
+  "taka-in-words": (l, _, start) => (start === "bill" ? <BillTool locale={l} L={calcText(l)} /> : <WordsTool locale={l} L={calcText(l)} />),
+  "land-converter": (l) => <LandTool locale={l} L={calcText(l)} />,
   "qr-code-generator": (l, t) => <QrGenerator locale={l} t={t} />,
   "image-to-pdf": (l, _, start) => <PdfStudio job={(start ?? "join") as PdfJob} locale={l} T={pdfText(l)} key={start} />,
-  "percentage-calculator": (l, t) => <PercentCalculator locale={l} t={t} />,
+  "percentage-calculator": (l, _, start) => {
+    const p = { locale: l, L: calcText(l) };
+    return start === "ask" ? <CalculatorTool {...p} /> : start === "profit" ? <ProfitTool {...p} /> : start === "loan" ? <LoanTool {...p} /> : <PercentTool {...p} />;
+  },
   "bangla-date": (l, t) => <BanglaDate locale={l} t={t} />,
 };
 
