@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { categories, quoteAuthorFollows, quoteAuthors as people, quoteLikes, quoteSaves, quotes, quoteTags, users } from "@/lib/db/schema";
@@ -357,11 +357,14 @@ export async function quoteTagNames(locale: Locale) {
   return db.select({ slug: quoteTags.slug, name: locale === "en" ? quoteTags.nameEn : quoteTags.nameBn }).from(quoteTags).orderBy(asc(quoteTags.slug));
 }
 
-/** Every published quote and every topic with one, for the sitemap. */
-export async function quoteAddresses(): Promise<{ topics: string[]; quotes: { path: string; locale: string; createdAt: Date }[] }> {
-  const rows = await db.select({ no: quotes.no, locale: quotes.locale, createdAt: quotes.createdAt, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(shown).orderBy(desc(quotes.createdAt)).limit(10_000);
-  return { topics: [...new Set(rows.map((r) => r.topic).filter((x): x is string => !!x))], quotes: rows.map((r) => ({ path: quotePath(r.topic, r.no), locale: r.locale, createdAt: r.createdAt })) };
+/** Published quotes, for the sitemap: how many, and a part of them (oldest first, so a new one changes only the last file). */
+export const shownQuotes = async () => (await db.select({ n: count() }).from(quotes).where(shown))[0].n;
+export async function quoteAddresses(offset: number, limit: number): Promise<{ path: string; locale: string; createdAt: Date }[]> {
+  const rows = await db.select({ no: quotes.no, locale: quotes.locale, createdAt: quotes.createdAt, topic: categories.slug }).from(quotes).leftJoin(categories, eq(categories.id, quotes.categoryId)).where(shown).orderBy(asc(quotes.createdAt), asc(quotes.id)).offset(offset).limit(limit);
+  return rows.map((r) => ({ path: quotePath(r.topic, r.no), locale: r.locale, createdAt: r.createdAt }));
 }
+/** Topics with a published quote. */
+export const quoteTopics = async () => (await db.selectDistinct({ slug: categories.slug }).from(quotes).innerJoin(categories, eq(categories.id, quotes.categoryId)).where(shown)).map((r) => r.slug);
 
 /** Authors with published quotes, for the sitemap. */
 export async function authorAddresses() {

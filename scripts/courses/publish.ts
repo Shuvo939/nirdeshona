@@ -8,44 +8,17 @@
  *   npx tsx … scripts/courses/publish.ts back <kit>   one step back: the index before this one is live again, and stays until the
  *                                                 texts change (.github/workflows/course-back.yml)
  *
- * Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, DATABASE_URL (files, live), SITE_URL, COURSE_ROOT (the staging copy: courses-staging).
+ * Env: CLOUDFLARE_ACCOUNT_ID, COURSES_R2_KEY + COURSES_R2_SECRET or CLOUDFLARE_API_TOKEN (./bucket.ts), DATABASE_URL (files, live), SITE_URL, COURSE_ROOT (the staging copy: courses-staging).
  */
 import { factsNow } from "@/lib/course-kit/facts";
 import { FORMAT, pointerName, type Pointer } from "@/lib/course-kit/format";
 import { isKitId, KIT_LIST } from "@/lib/course-kit/kit";
 import { testsName, testsNow } from "@/lib/course-kit/tests-file";
 
+import { get, noBucket, put, there } from "./bucket";
 import { build } from "./build";
 
-const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account, COURSE_ROOT: root = "courses", SITE_URL: site = "https://nirdeshona.com" } = process.env;
-const api = `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/nirdeshona-private/objects`;
-const auth = { authorization: `Bearer ${token}` };
-
-async function ask(url: string, init: RequestInit = {}, none = false): Promise<Response | null> {
-  for (let i = 1; ; i++) {
-    const res = await fetch(url, { ...init, headers: { ...auth, ...init.headers } }).catch((e: Error) => e);
-    if (res instanceof Response) {
-      if (res.ok) return res;
-      if (none && res.status === 404) return null;
-      if (res.status < 500 && res.status !== 429) throw new Error(`${init.method ?? "GET"} ${new URL(url).pathname.split("/objects")[1]}: ${res.status} ${(await res.text()).slice(0, 300)}${res.status === 403 ? '\nThe Cloudflare API token needs "Workers R2 Storage: Edit".' : ""}`);
-    }
-    if (i === 5) throw res instanceof Response ? new Error(`${url}: ${res.status}`) : res;
-    await new Promise((r) => setTimeout(r, 1000 * 2 ** i));
-  }
-}
-const keyUrl = (name: string) => `${api}/${`${root}/${name}`.split("/").map(encodeURIComponent).join("/")}`;
-const put = (name: string, text: string) => ask(keyUrl(name), { method: "PUT", body: text, headers: { "content-type": "application/json" } });
-const get = async (name: string) => (await ask(keyUrl(name), {}, true))?.text() ?? null;
-
-async function there(kit: string): Promise<Set<string>> {
-  const out = new Set<string>();
-  for (let cursor = ""; ; ) {
-    const res = (await (await ask(`${api}?prefix=${encodeURIComponent(`${root}/${kit}/`)}&per_page=1000${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`))!.json()) as { result: { key: string }[]; result_info?: { cursor?: string; is_truncated?: boolean } };
-    for (const o of res.result) out.add(o.key.slice(root.length + 1));
-    if (!res.result_info?.is_truncated || !res.result_info.cursor) return out;
-    cursor = res.result_info.cursor;
-  }
-}
+const site = process.env.SITE_URL ?? "https://nirdeshona.com";
 
 const pointerOf = async (kit: string) => JSON.parse((await get(pointerName(kit))) ?? "null") as Pointer | null;
 const write = (kit: string, p: Pointer) => put(pointerName(kit), JSON.stringify(p));
@@ -126,7 +99,8 @@ async function tell(changed: boolean) {
 
 const [, , cmd, arg] = process.argv;
 async function main() {
-  if (!token || !account) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are needed");
+  const closed = noBucket();
+  if (closed) throw new Error(closed);
   if (cmd === "files") await files();
   else if (cmd === "live") await live();
   else if (cmd === "back") await back(arg);
