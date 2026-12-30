@@ -5,18 +5,20 @@ import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
-import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, FileDown, FileText, FolderOpen, Lightbulb, Loader2, Redo2, Sparkles, Undo2 } from "@/components/icons";
+import { Check, ChevronDown, CircleAlert, CloudOff, CloudUpload, FileDown, FileText, FileUp, FolderOpen, Lightbulb, Loader2, Redo2, Sparkles, Undo2 } from "@/components/icons";
 import { PdfDocument } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
-import { takeFiles } from "@/lib/browser/draft";
+import { takeFiles, takeOver } from "@/lib/browser/draft";
 import { useHistory } from "@/lib/browser/history";
 import { saveFile } from "@/lib/browser/zip";
 import type { Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import { advice } from "@/lib/tools/cv/advice";
 import { factsOf } from "@/lib/tools/cv/ai";
-import { fileName, isBlank, MAX, newDoc, uid, type Doc, type DocKind, type Lang } from "@/lib/tools/cv/model";
+import { fileName, isBlank, MAX, newDoc, newSection, uid, type Doc, type DocKind, type Lang } from "@/lib/tools/cv/model";
+import { readCv } from "@/lib/tools/cv/import";
+import { withSkill } from "@/lib/tools/cv/match";
 import { TIGHTER } from "@/lib/tools/cv/pages";
 import { pageCss, sheetOf } from "@/lib/tools/cv/paper";
 import { accountShelfKey, dropDoc, keepDoc, mergeCloud, nextTitle, openDoc, putDoc, readShelf, SHELF_KEY, writeShelf, type Shelf } from "@/lib/tools/cv/store";
@@ -25,6 +27,7 @@ import { taskPath } from "@/lib/tools/studios";
 import { cn } from "@/lib/utils";
 
 import { AiHelp, AskProvider, type Ask } from "./ai-help";
+import { BringSheet, Brought, MatchButton, MatchSheet, type Read } from "./bring";
 import { DesignPanel } from "./design";
 import { docName, FilesSheet, KIND_ICON, versionName } from "./files";
 import { MakeBar, MakeTabs, PaperLang, SaveRow } from "../base/make-bar";
@@ -92,7 +95,11 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
   const [example, setExample] = useState<Doc | null>(null);
   const [view, setView] = useState<"write" | "design" | "page">("write");
   const [part, setPart] = useState("person");
-  const [sheet, setSheet] = useState<"" | "files" | "save">("");
+  const [sheet, setSheet] = useState<"" | "files" | "save" | "bring" | "match">("");
+  /** The circular the CV is held against. */
+  const [job, setJob] = useState("");
+  /** The file just read from an old CV: what to look at is said until it is closed. */
+  const [brought, setBrought] = useState<{ id: string; rest: string; seen: boolean } | null>(null);
   const [printing, setPrinting] = useState(false);
   const [busy, setBusy] = useState(false);
   const paper = useRef<HTMLDivElement>(null);
@@ -241,6 +248,12 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
       setStatus(there ? "saved" : "");
       if (k === "letter" && first.person.name) setPart("letter");
       setLoaded(true);
+      // From a circular's page: its words, held against the CV.
+      const from = takeOver("cv-job");
+      if (from) {
+        setJob(from.text);
+        setSheet("match");
+      }
     });
     return () => {
       gone = true;
@@ -327,14 +340,34 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
     write((s) => putDoc(s, d));
     show(d);
   };
-  const copy = (d: Doc) => {
+  const copy = (d: Doc, title?: string) => {
     if (!room()) return;
     flush();
     const from = shelf.current.docs.find((x) => x.id === d.id) ?? d;
-    const next = { ...from, id: uid(), title: versionName(from, shelf.current.docs, T, locale), at: Date.now() };
+    const next = { ...from, id: uid(), title: title || versionName(from, shelf.current.docs, T, locale), at: Date.now() };
     write((s) => putDoc(s, next));
     show(next);
     toast(fill(T.docs.copied, { name: next.title }));
+  };
+  /** An old CV's words as a new file. */
+  const bring = (r: Read) => {
+    if (!room()) return;
+    const { doc: read, rest } = readCv(r.text, kind === "biodata" ? "biodata" : "cv");
+    if (isBlank(read)) return void toast(T.bring.fail.empty);
+    flush();
+    const d = stamped({ ...read, title: r.name.replace(/[_]+/g, " ").trim().slice(0, 80) });
+    write((s) => putDoc(s, d));
+    show(d);
+    setBrought({ id: d.id, rest, seen: r.seen });
+  };
+  /** A cover letter to the one who put out the circular, from this CV's own name and contact. */
+  const letterTo = (post: string, company: string) => {
+    if (!room()) return;
+    flush();
+    const base = fresh("letter", doc.lang, newDoc("letter", doc.lang, { ...doc.person, photo: "" }));
+    const d = stamped({ ...base, title: (post || company).slice(0, 80) || nextTitle(shelf.current, "letter", T.docs.names.letter, num), letter: { ...base.letter, to: company, subject: post ? fill(doc.lang === "bn" ? "{post} পদের জন্য আবেদন" : "Application for the post of {post}", { post }) : "" } });
+    write((s) => putDoc(s, d));
+    show(d);
   };
   const rename = (d: Doc, title: string) => {
     if (d.id === doc.id) work.set((x) => ({ ...x, title }));
@@ -499,7 +532,7 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
           {docs.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1 text-xs tabular-nums text-muted-foreground">{num(docs.length)}</span>}
         </button>
         <span className="min-w-0 flex-1 border-l border-border pl-2 lg:max-w-72">
-          <input value={doc.title} disabled={!!example || !loaded} maxLength={80} placeholder={docName({ ...doc, title: "" }, T)} aria-label={T.docs.nameLabel} title={T.docs.rename} onChange={(e) => change((d) => ({ ...d, title: e.target.value }), "title")} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="block w-full truncate rounded-lg bg-transparent px-1.5 text-base font-semibold leading-snug outline-none placeholder:text-foreground hover:bg-muted focus:bg-muted lg:text-sm" />
+          <input value={doc.title} disabled={!!example || !loaded} maxLength={80} placeholder={docName({ ...doc, title: "" }, T)} aria-label={T.docs.nameLabel} title={T.docs.rename} onChange={(e) => change((d) => ({ ...d, title: e.target.value }), "title")} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="block w-full truncate rounded-lg bg-transparent focus-visible:ring-2 focus-visible:ring-foreground/30 px-1.5 text-base font-semibold leading-snug outline-none placeholder:text-foreground hover:bg-muted focus:bg-muted lg:text-sm" />
           <span className="block truncate px-1.5 text-xs text-muted-foreground" data-cv-status={status || "new"}>{saved}</span>
         </span>
         <span role="group" aria-label={T.docs.what} className="mx-auto hidden gap-0.5 rounded-xl bg-muted p-1 lg:flex">
@@ -530,6 +563,7 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6 text-center text-zinc-500">
                 <p className="max-w-64 text-sm leading-relaxed">{T.empty}</p>
                 <button type="button" onClick={() => setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections }))} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><Sparkles className="size-4" /> {T.bar.sample}</button>
+                {kind !== "letter" && <button type="button" onClick={() => setSheet("bring")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"><FileUp className="size-4" /> {kind === "biodata" ? T.bring.titleBiodata : T.bring.title}</button>}
               </div>
             )}
             <Fit wide={sheetOf(shown.look).w}>
@@ -553,7 +587,12 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
                 {blank && !example && loaded && (
                   <button type="button" onClick={() => (setExample(sample({ ...doc, sections: newDoc(kind, doc.lang).sections })), setView("page"))} className={cn(softBtn, "bg-card lg:hidden")}><Sparkles className="size-4" /> {T.bar.sample}</button>
                 )}
+                {blank && !example && loaded && kind !== "letter" && (
+                  <button type="button" onClick={() => setSheet("bring")} className={cn(softBtn, "bg-card lg:hidden")}><FileUp className="size-4" /> {kind === "biodata" ? T.bring.titleBiodata : T.bring.title}</button>
+                )}
+                {brought?.id === doc.id && !example && <Brought rest={doc.sections.some((s) => s.id === brought.rest)} seen={brought.seen} onRest={() => go(brought.rest)} onClose={() => setBrought(null)} T={T} />}
                 {!blank && <Advice percent={percent} tips={tips} onGo={go} T={T} num={num} />}
+                {!blank && kind === "cv" && !example && <MatchButton onClick={() => setSheet("match")} T={T} />}
                 <WritePanel doc={example ?? doc} change={change} open={part} setOpen={setPart} cv={kind === "letter" ? cv() : ""} locale={locale} T={T} />
               </div>
             )}
@@ -569,7 +608,22 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
           <SaveRow icon={FileText} name={T.bar.word} text={T.save.wordText} onClick={() => void word()} busy={busy} />
         </div>
       </Overlay>
-      <FilesSheet open={sheet === "files"} onClose={() => setSheet("")} docs={docs} now={doc.id} onOpen={show} onNew={start} onCopy={copy} onRename={rename} onRemove={(d) => void remove(d)} kept={kept} onKeep={me ? (d) => void keepIn(d) : undefined} locale={locale} T={T} />
+      <FilesSheet open={sheet === "files"} onClose={() => setSheet("")} docs={docs} now={doc.id} onOpen={show} onNew={start} onBring={() => setSheet("bring")} onCopy={copy} onRename={rename} onRemove={(d) => void remove(d)} kept={kept} onKeep={me ? (d) => void keepIn(d) : undefined} locale={locale} T={T} />
+      <BringSheet key={sheet === "bring" ? "open" : "shut"} open={sheet === "bring"} onClose={() => setSheet("")} onRead={bring} T={T} />
+      {kind === "cv" && (
+        <MatchSheet
+          open={sheet === "match"}
+          onClose={() => setSheet("")}
+          doc={doc}
+          text={job}
+          setText={setJob}
+          onAdd={(word) => change((d) => withSkill(d, word, () => newSection("skills", d.lang)))}
+          onCopy={(post) => copy(doc, post ? `${docName({ ...doc, title: "" }, T)} – ${post}`.slice(0, 80) : undefined)}
+          onLetter={letterTo}
+          num={num}
+          T={T}
+        />
+      )}
       {ask && <AiHelp ask={ask} onClose={() => setAsk(null)} signedIn={!!me} loginHref={`/${locale}/login?next=${encodeURIComponent(`/${locale}${PATH[kind]}`)}`} locale={locale} T={T} />}
     </div>
     </AskProvider>

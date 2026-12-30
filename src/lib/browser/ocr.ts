@@ -65,7 +65,7 @@ export function preparePage(src: HTMLCanvasElement): { page: HTMLCanvasElement; 
 }
 
 /** The text of one page. Rejects when the reader can't start (very old browser, offline first use). */
-export async function readOnDevice(src: HTMLCanvasElement, step?: (s: OcrStep) => void): Promise<OcrPage> {
+export async function readOnDevice(src: HTMLCanvasElement, step?: (s: OcrStep) => void, how: { /** Lines stay as they stand on the paper (a CV, a form), not joined into paragraphs. */ lines?: boolean } = {}): Promise<OcrPage> {
   window.clearTimeout(idle);
   onStep = step ?? null;
   try {
@@ -76,7 +76,7 @@ export async function readOnDevice(src: HTMLCanvasElement, step?: (s: OcrStep) =
     const words = lines.flatMap((l) => l.words);
     const doubtful = [...new Set(words.filter((x) => x.confidence < 60 && x.text.trim().length > 1).map((x) => x.text.trim()))].slice(0, 12);
     // Code keeps the spaces its lines start with.
-    const text = tidyOcr(codeInside(data.text) ? indentCode(lines.map((l) => ({ text: l.text.trimEnd(), x: l.bbox.x0, end: l.bbox.x1 }))).join("\n") : data.text);
+    const text = how.lines ? lines.map((l) => l.text.trim()).join("\n") : tidyOcr(codeInside(data.text) ? indentCode(lines.map((l) => ({ text: l.text.trimEnd(), x: l.bbox.x0, end: l.bbox.x1 }))).join("\n") : data.text);
     return { text, sure: text ? Math.round(data.confidence) : 0, doubtful: doubtful.filter((d) => text.includes(d)) };
   } finally {
     onStep = null;
