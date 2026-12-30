@@ -12,6 +12,7 @@ import { dishaText } from "@/lib/i18n/disha";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { REASONS, type Reason, type ReportStatus } from "@/lib/help/report-rules";
 import { isLocal, knownNow, rateLocal } from "@/lib/browser/disha-local";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const post = (body: object) => fetch("/api/help/disha", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -22,7 +23,7 @@ export type Way = { label: string; how: TutorMode; say: string };
 
 /**
  * Under one of Disha's answers, one row: copy, hear it, helpful or not, told another way, and the rest behind
- * the three dots (into revision, a report that shows what it sends). What opens, opens under the row.
+ * the three dots (into revision, a report that shows what it sends). Both menus float above the row: under it stands the writing box.
  */
 export function AnswerBar({
   locale,
@@ -52,6 +53,8 @@ export function AnswerBar({
 }) {
   const T = dishaText(locale);
   const [open, setOpen] = useState<null | "report" | "ways" | "more">(null);
+  const waysBtn = useRef<HTMLButtonElement>(null);
+  const moreBtn = useRef<HTMLButtonElement>(null);
   const [thanks, setThanks] = useState(false);
   const [copied, setCopied] = useState(false);
   const [card, setCard] = useState<"idle" | "busy" | "done">("idle");
@@ -85,6 +88,7 @@ export function AnswerBar({
   const btn = "grid size-10 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
   const item = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition hover:bg-muted disabled:opacity-60";
   const toggle = (v: "ways" | "more") => setOpen((o) => (o === v ? null : v));
+  const close = (v: "ways" | "more") => () => setOpen((o) => (o === v ? null : o));
   const canRevise = signedIn && !!question.trim();
   return (
     <div className="mt-1" onKeyDown={(e) => e.key === "Escape" && open && open !== "report" && (e.stopPropagation(), setOpen(null))}>
@@ -108,12 +112,12 @@ export function AnswerBar({
           </>
         )}
         {ways && ways.length > 0 && (
-          <button type="button" onClick={() => toggle("ways")} aria-expanded={open === "ways"} aria-haspopup="menu" className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground", open === "ways" && "bg-muted text-foreground")} data-disha-next>
+          <button ref={waysBtn} type="button" onClick={() => toggle("ways")} aria-expanded={open === "ways"} aria-haspopup="menu" className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground", open === "ways" && "bg-muted text-foreground")} data-disha-next>
             <RefreshCw className="size-4" /> {T.turn.ways}
           </button>
         )}
         {(ref || canRevise) && (
-          <button type="button" onClick={() => toggle("more")} aria-expanded={open === "more"} aria-haspopup="menu" aria-label={T.turn.more} title={T.turn.more} className={cn(btn, open === "more" && "bg-muted text-foreground")}>
+          <button ref={moreBtn} type="button" onClick={() => toggle("more")} aria-expanded={open === "more"} aria-haspopup="menu" aria-label={T.turn.more} title={T.turn.more} className={cn(btn, open === "more" && "bg-muted text-foreground")}>
             <Ellipsis className="size-4.5" />
           </button>
         )}
@@ -126,17 +130,19 @@ export function AnswerBar({
           </span>
         )}
       </div>
-      {open === "ways" && ways && (
-        <div role="menu" className="animate-menu-in mt-1 grid max-w-md grid-cols-2 gap-0.5 rounded-2xl border border-border p-1.5">
+      {ways && (
+        <Popover above open={open === "ways"} onClose={close("ways")} anchor={waysBtn} width={320} label={T.turn.ways} className="p-1.5">
+          <div role="menu" className="grid grid-cols-2 gap-0.5">
           {ways.map((w) => (
             <button key={w.label} type="button" role="menuitem" onClick={() => (setOpen(null), onWay(w))} className={item}>
               {w.label}
             </button>
           ))}
-        </div>
+          </div>
+        </Popover>
       )}
-      {open === "more" && (
-        <div role="menu" className="animate-menu-in mt-1 max-w-xs rounded-2xl border border-border p-1.5">
+      <Popover above open={open === "more"} onClose={close("more")} anchor={moreBtn} width={220} label={T.turn.more} className="p-1.5">
+        <div role="menu">
           {canRevise && (
             <button type="button" role="menuitem" disabled={card !== "idle"} onClick={() => void revise()} className={item}>
               {card === "done" ? <Check className="size-4 text-success" /> : <Repeat className="size-4" />} {card === "done" ? T.after.revised : T.after.revise}
@@ -148,7 +154,7 @@ export function AnswerBar({
             </button>
           )}
         </div>
-      )}
+      </Popover>
       {answer.reported && <p className="text-xs text-muted-foreground">{signedIn ? T.sentMember : T.sent}</p>}
       {open === "report" && ref && !answer.reported && (
         <ReportForm

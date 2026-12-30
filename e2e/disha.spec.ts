@@ -59,6 +59,13 @@ test.describe("signed in", () => {
     await expect(log.locator(".katex").first()).toBeVisible();
     expect((await kept).status()).toBe(200);
     expect(sent[0]).toMatchObject({ message: ASK, mode: "hint" });
+    // The three dots open above the writing box, in sight at once, without scrolling.
+    await log.getByRole("button", { name: "আরও", exact: true }).tap();
+    const menu = page.getByRole("dialog", { name: "আরও" });
+    await expect(menu.getByRole("menuitem", { name: "রিভিশনে রাখুন" })).toBeVisible();
+    await expect.poll(async () => { const [m, b] = [await menu.boundingBox(), await box(page).boundingBox()]; return !!m && !!b && m.y > 0 && m.y + m.height < b.y; }).toBe(true);
+    await box(page).tap();
+    await expect(menu).toBeHidden();
     // The next hint stays a hint; the whole solution comes only when asked for.
     const next = log.locator("[data-disha-next]");
     await next.getByRole("button", { name: "পরের ধাপের ইঙ্গিত দাও" }).tap();
