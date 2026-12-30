@@ -100,7 +100,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
   // Back on the net: what waits goes now. Out of the course: small things aren't kept waiting.
   useEffect(() => {
     if (!uid) return;
-    const online = () => void resend(uid, kit.api).then((came) => came && refresh());
+    const online = () => void resend(uid, kit.api).then((came) => (came ? refresh() : undefined));
     window.addEventListener("online", online);
     return () => {
       window.removeEventListener("online", online);
