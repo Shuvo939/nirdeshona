@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { PDFDocument, PDFName, type PDFDict } from "@cantoo/pdf-lib";
 import { expect, test, type Page } from "@playwright/test";
+import { kept, still } from "./wait";
 
 /*
  * The PDF Studio with real files: what is saved is opened again and looked into. Joined and arranged, split,
@@ -128,7 +129,7 @@ test("work goes on from one job to the next, and is there again after closing", 
   await expect(page.locator("[data-count]")).toHaveAttribute("data-count", "3");
   await page.getByPlaceholder("যেমন: খসড়া").fill("খসড়া");
   await expect(page.locator("[data-page] svg text").first()).toHaveText("খসড়া");
-  await page.waitForTimeout(1200);
+  await kept(page, "খসড়া");
   await page.reload();
   await page.getByRole("button", { name: "শেষ কাজটা খুলুন" }).click();
   await expect(page.locator("[data-page] svg text").first()).toHaveText("খসড়া");
@@ -219,7 +220,7 @@ test("words and a signature are put on a page and are in the file, the page's ow
   await page.locator("[data-item-ok]").click();
   await page.locator("[data-put=sign]").click();
   // It slides in: measured once it stands still.
-  await page.waitForTimeout(500);
+  await still(page.locator("[data-sign-pad]"));
   const pad = (await page.locator("[data-sign-pad]").boundingBox())!;
   await page.mouse.move(pad.x + 60, pad.y + 120);
   await page.mouse.down();

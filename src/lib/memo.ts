@@ -6,7 +6,9 @@
  */
 type Entry = { at: number; ttl: number; value?: unknown; pending?: Promise<unknown> };
 
-const store = new Map<string, Entry>();
+// One memory for the whole isolate: a page, an API and a server action are separate bundles, each with its own copy of this file,
+// and what an action forgets has to be forgotten by the pages too.
+const store = ((globalThis as { __ndMemo?: Map<string, Entry> }).__ndMemo ??= new Map<string, Entry>());
 const MAX = 200;
 
 export async function memo<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {

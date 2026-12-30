@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import postgres from "postgres";
 
 import { ACCOUNTS, authFile } from "./global-setup";
+import { kept } from "./wait";
 
 /*
  * The PDF assistant around its AI call (answered here): a guest's free example with its pages and
@@ -82,7 +83,7 @@ test.describe("a member", () => {
     expect((sent[2].body.chunks as { text: string }[])[0].text).toContain("Green plants");
 
     // Another visit: the PDF, its talk and its page are on this device.
-    await page.waitForTimeout(800);
+    await kept(page, "Made: explain");
     await page.reload();
     await ready(page);
     await page.locator("[data-pdf-shelf] button").first().click();

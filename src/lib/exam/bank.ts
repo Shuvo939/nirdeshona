@@ -104,11 +104,11 @@ export async function fillMissingHashes(limit = 500) {
   const rows = await db.select({ id: questions.id, stem: questions.stem }).from(questions).where(and(isNull(questions.textHash), isNull(questions.parentId))).limit(limit);
   if (!rows.length) return 0;
   const opts = await db.select({ q: questionOptions.questionId, text: questionOptions.text }).from(questionOptions).where(inArray(questionOptions.questionId, rows.map((r) => r.id)));
-  for (const r of rows) {
-    const hash = await questionHash(r.stem, opts.filter((o) => o.q === r.id).map((o) => o.text));
-    // An empty stem gets "" so it isn't picked up again.
-    await db.update(questions).set({ textHash: hash ?? "" }).where(eq(questions.id, r.id));
-  }
+  const of = Map.groupBy(opts, (o) => o.q);
+  // An empty stem gets "" so it isn't picked up again.
+  const made = await Promise.all(rows.map(async (r) => ({ id: r.id, hash: (await questionHash(r.stem, (of.get(r.id) ?? []).map((o) => o.text))) ?? "" })));
+  // In one go: a thousand single writes kept the page waiting for 20 seconds.
+  await db.execute(sql`update questions q set text_hash = v.hash from jsonb_to_recordset(${JSON.stringify(made)}::jsonb) as v(id uuid, hash text) where q.id = v.id`);
   return rows.length;
 }
 

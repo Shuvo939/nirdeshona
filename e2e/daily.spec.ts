@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 import { authFile } from "./global-setup";
+import { kept } from "./wait";
 
 const HOLIDAYS = "/bn/tools/daily/bangla-date";
 const calendar = async (page: Page, path = HOLIDAYS) => {
@@ -39,7 +40,7 @@ test.describe("calendar", () => {
     await day.getByRole("textbox").fill("ফি দেওয়ার শেষ দিন");
     await day.getByRole("checkbox").check();
     await day.getByRole("button", { name: "রাখুন" }).click();
-    await page.waitForTimeout(400);
+    await kept(page, "ফি দেওয়ার শেষ দিন");
     await page.reload();
     await page.locator("[data-calendar][data-ready]").waitFor();
     await page.getByRole("button", { name: "পরের মাস" }).click();

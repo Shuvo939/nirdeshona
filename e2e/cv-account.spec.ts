@@ -20,10 +20,11 @@ test.describe("a member's CV", () => {
     const here = async () => (await inAccount(page)).filter((d) => d.doc!.person.name.startsWith(name));
     // Whatever an earlier, broken run left behind.
     for (const d of await inAccount(page)) await page.request.post("/api/tools/docs", { data: { op: "drop", id: d.id }, headers: { origin: baseURL! } });
+    await page.clock.install();
     await open(page);
     await page.getByLabel("পুরো নাম").fill(name);
     await expect(page.getByText("এই ডিভাইসে সংরক্ষিত")).toBeVisible();
-    await page.waitForTimeout(3500); // longer than the wait before sending
+    await page.clock.fastForward(4000); // longer than the wait before sending
     expect(await here()).toEqual([]);
 
     await files(page).click();

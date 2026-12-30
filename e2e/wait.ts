@@ -1,0 +1,60 @@
+import type { Locator, Page, Request } from "@playwright/test";
+
+/* What tests wait for instead of a fixed time: something that has really happened. */
+
+/** Until this device has kept `text` (localStorage or IndexedDB): the tool's own delay before saving is over. */
+export async function kept(page: Page, text: string) {
+  await page.waitForFunction(
+    async (t) => {
+      if (Object.values({ ...localStorage }).some((v) => v.includes(t))) return true;
+      for (const { name } of await indexedDB.databases()) {
+        const db = await new Promise<IDBDatabase | null>((done) => {
+          const r = indexedDB.open(name!);
+          r.onsuccess = () => done(r.result);
+          r.onerror = () => done(null);
+        });
+        if (!db) continue;
+        try {
+          for (const store of db.objectStoreNames) {
+            const rows = await new Promise<unknown[]>((done) => {
+              const r = db.transaction(store).objectStore(store).getAll();
+              r.onsuccess = () => done(r.result);
+              r.onerror = () => done([]);
+            });
+            // Files are left out: only the words around them are looked through.
+            if (JSON.stringify(rows, (_, v) => (ArrayBuffer.isView(v) || v instanceof ArrayBuffer || v instanceof Blob ? null : v)).includes(t)) return true;
+          }
+        } finally {
+          db.close();
+        }
+      }
+      return false;
+    },
+    text,
+    { polling: 100, timeout: 15_000 },
+  );
+}
+
+/** Until it stands still (a window has slid in), so that it can be measured. */
+export const still = async (what: Locator) => (await what.elementHandle())!.waitForElementState("stable");
+
+/** Two pictures of the screen later: whatever a scroll or a tap does at once has been done. */
+export const drawn = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+const open = new WeakMap<Page, { now: Set<Request>; last: number }>();
+/** Counts the page's requests from now on, for `quiet`. */
+export function watch(page: Page) {
+  if (open.has(page)) return;
+  const s = { now: new Set<Request>(), last: Date.now() };
+  open.set(page, s);
+  page.on("request", (r) => (s.now.add(r), (s.last = Date.now())));
+  for (const e of ["requestfinished", "requestfailed"] as const) page.on(e, (r) => (s.now.delete(r), (s.last = Date.now())));
+  page.on("framenavigated", (f) => f === page.mainFrame() && (s.now.clear(), (s.last = Date.now())));
+}
+/** Until the page asks for nothing more (Playwright's own "networkidle" always waits half a second, on every page). */
+export async function quiet(page: Page, still = 150) {
+  const s = open.get(page);
+  if (!s) throw new Error("watch(page) comes before the page is opened");
+  const end = Date.now() + 15_000;
+  while (Date.now() < end && (s.now.size || Date.now() - s.last < still)) await new Promise((r) => setTimeout(r, 25));
+}

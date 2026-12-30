@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { kept } from "./wait";
 
 const open = async (page: Page, path = "/bn/tools/cv") => {
   await page.goto(path);
@@ -23,7 +24,7 @@ for (const width of [1280, 390])
       await page.locator('[data-template="sidebar"]').click();
       await expect(page.locator('[data-template="sidebar"]')).toHaveAttribute("aria-pressed", "true");
       for (const w of ["রাফি আহমেদ", "টাইপিং", "হিসাব"]) await expect(paper(page)).toContainText(w);
-      await page.waitForTimeout(700); // longer than the save delay
+      await kept(page, '"sidebar"');
       await page.reload();
       await page.locator("[data-cv-studio][data-ready]").waitFor();
       await expect(page.getByLabel("পুরো নাম")).toHaveValue("রাফি আহমেদ");
@@ -54,12 +55,12 @@ for (const width of [1280, 390])
         expect((await names()).indexOf("শিক্ষাগত যোগ্যতা")).toBe(1);
       }
 
-      await page.waitForTimeout(700);
+      await kept(page, "রাফি");
       await page.locator("[data-cv-shelf]").click();
       await page.getByRole("button", { name: "আর কী করা যায়: রাফি" }).click();
       await page.getByRole("button", { name: "কপি করুন" }).click();
       await page.getByLabel("পুরো নাম").fill("রাফি দুই");
-      await page.waitForTimeout(700);
+      await kept(page, "রাফি দুই");
       await expect(page.getByLabel("ফাইলের নাম")).toHaveValue(/সংস্করণ ২/);
       await page.locator("[data-cv-shelf]").click();
       await page.locator("[data-cv-files] li").filter({ hasNotText: "সংস্করণ" }).getByRole("button").first().click();
@@ -92,7 +93,7 @@ for (const width of [1280, 390])
     test("a cover letter starts with who the CV is about", async ({ page }) => {
       await open(page);
       await page.getByLabel("পুরো নাম").fill("রাফি আহমেদ");
-      await page.waitForTimeout(700);
+      await kept(page, "রাফি আহমেদ");
       await open(page, "/bn/tools/cv?kind=letter");
       await page.getByRole("textbox", { name: "বিষয়" }).fill("হিসাবরক্ষক পদের আবেদন");
       await expect(paper(page)).toContainText("রাফি আহমেদ");

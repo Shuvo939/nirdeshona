@@ -3,9 +3,17 @@ name: CI
 # Every pull request: static checks, unit tests, and end-to-end tests against a production build
 # (`next start`) on a throw-away Postgres in the runner — no Neon branch, no Cloudflare, no secrets.
 # Merging to main still runs deploy.yml as before.
+#
+#   check    type check, lint and unit tests, side by side
+#   build    the site is built once; its files and the database it was built with go on to the tests
+#   e2e      the browser tests in parts, each on a runner with its own copy of that database
+#
+# GitHub counts every job's time rounded up to a minute, so more parts are faster but cost more (docs/SCALE_BUILD.md, PR 4).
 on:
   pull_request:
     branches: [main]
+    # Notes only: nothing here to check.
+    paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
 
 concurrency:
@@ -26,12 +34,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Lint
-        run: npx eslint src e2e playwright.config.ts
-      - name: Unit tests
-        run: npm test
+      - run: npm run courses
+      # Three programs that wait for nobody, on a runner with several processors.
+      - name: Type check, lint and unit tests
+        run: |
+          declare -A pid
+          for job in "typecheck:npm run typecheck" "lint:npx eslint src e2e playwright.config.ts" "unit:npx vitest run"; do
+            ( time bash -c "${job#*:}" ) > "${job%%:*}.log" 2>&1 & pid[${job%%:*}]=$!
+          done
+          bad=0
+          for job in typecheck lint unit; do
+            wait "${pid[$job]}" && ok=passed || { ok=FAILED; bad=1; }
+            echo "::group::$job $ok"; cat "$job.log"; echo "::endgroup::"
+            [ "$ok" = passed ] || { echo "::error::$job failed"; tail -n 80 "$job.log"; }
+          done
+          rm -f typecheck.log lint.log unit.log
+          exit $bad
       # The deploy of the same code needs no second look (scripts/ci/checked.mjs).
       - name: Mark this code as checked
         id: checked
@@ -52,9 +70,9 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  e2e:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     services:
       postgres:
         # Docker Hub rate-limits anonymous pulls on shared runners (429 on 16 Dec 2026): use Google's mirror of the official image.
@@ -97,23 +115,17 @@ jobs:
           NEXT_PRIVATE_STANDALONE: "true"
           NEXT_PRIVATE_OUTPUT_TRACE_ROOT: ${{ github.workspace }}
 
-      - name: Playwright browser
-        id: pw
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      - run: npx playwright install --with-deps chromium
-
-      - name: Start the site
+      # The pages made in the build name rows of this very database, so the tests get it as it is.
+      - name: Pack the site and its database
         run: |
-          nohup npm start > next.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/bn && exit 0; sleep 2; done
-          cat next.log; exit 1
-
-      - name: End-to-end tests
-        run: npm run e2e
+          docker exec ${{ job.services.postgres.id }} pg_dump -U postgres -Fc -Z1 nirdeshona > site.dump
+          tar --exclude=.next/cache --exclude=.next/standalone -cf - .next .course-files public/vendor site.dump | zstd -T0 -3 -q -o site.tar.zst
+          ls -lh site.dump site.tar.zst
+      # Through the cache, not an artifact: artifacts of a private repository share 500 MB, the cache has 10 GB and empties itself.
+      - uses: actions/cache/save@v4
+        with:
+          path: site.tar.zst
+          key: site-${{ github.run_id }}
 
       # The Worker made from this build: does it fit, and did a part of it grow by itself? (docs/SCALE_BUILD.md)
       - name: Worker size
@@ -123,11 +135,75 @@ jobs:
           npx tsx --conditions=react-server scripts/cf/no-lessons.ts
           npm run cf:size
 
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    services:
+      postgres:
+        # Docker Hub rate-limits anonymous pulls on shared runners (429 on 16 Dec 2026): use Google's mirror of the official image.
+        # (ECR Public, used before, refuses too: "Data limit exceeded", 27 Dec 2026.)
+        image: mirror.gcr.io/library/postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nirdeshona
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nirdeshona
+      # Throw-away values for this runner only.
+      AUTH_SECRET: ci-e2e-auth-secret-not-used-anywhere-else-0123456789
+      BETTER_AUTH_SECRET: ci-e2e-auth-secret-not-used-anywhere-else-0123456789
+      INTERNAL_SECRET: ci-e2e-internal-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: site.tar.zst
+          key: site-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - name: The site and its database
+        run: |
+          zstd -dc site.tar.zst | tar -xf - && rm site.tar.zst
+          docker exec -i ${{ job.services.postgres.id }} pg_restore -U postgres -d nirdeshona --no-owner -j1 < site.dump
+
+      - name: Playwright browser
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      # The runner already has what Chrome needs from the system (asking apt for it took 20 seconds a run).
+      - run: npx playwright install chromium
+
+      - name: Start the site
+        run: |
+          nohup npm start > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/bn && exit 0; sleep 1; done
+          cat next.log; exit 1
+
+      - name: End-to-end tests
+        run: npm run e2e -- --shard=${{ matrix.part }}/2
+
       # Pictures of signed-in pages (course tests), to look at after a run.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots
+          name: shots-${{ matrix.part }}
           path: e2e/shots/
           if-no-files-found: ignore
           retention-days: 3
@@ -137,10 +213,10 @@ jobs:
         run: tail -n 200 next.log
 
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: |
             playwright-report/
             test-results/
-          retention-days: 7
+          retention-days: 3
