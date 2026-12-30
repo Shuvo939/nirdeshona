@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { getAdSettings } from "@/lib/ads";
+import { REPO, repoSeen } from "@/lib/admin/repo";
 import { requireRole } from "@/lib/auth/session";
 import { getAutopilot } from "@/lib/autopilot/run";
 import { env } from "@/lib/env";
@@ -20,8 +21,6 @@ export const metadata: Metadata = { robots: { index: false }, title: "Launch che
 type Status = "ok" | "todo" | "warn" | "manual";
 type Item = { status: Status; title: string; text: ReactNode; href?: string; external?: boolean };
 
-const REPO = "https://github.com/Shuvo939/nirdeshona";
-
 /**
  * Owners: what is ready for launch and what isn't. Checked items are read live (settings, secrets
  * present — never their values); "do once" items live in other dashboards and are only listed.
@@ -31,11 +30,12 @@ export default async function LaunchPage({ params }: PageProps<"/[lang]/admin/la
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "super_admin");
   const base = `/${lang}/admin`;
-  const [site, archive, autopilot, ads] = await Promise.all([
+  const [site, archive, autopilot, ads, repo] = await Promise.all([
     getSiteState().catch(() => ({ state: null, available: false })),
     getArchiveSettings().catch(() => null),
     getAutopilot().catch(() => null),
     getAdSettings().catch(() => null),
+    repoSeen(),
   ]);
   const has = (n: string) => !!env(n);
   const ai = ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "GROQ_API_KEY"].filter(has).length;
@@ -93,6 +93,18 @@ export default async function LaunchPage({ params }: PageProps<"/[lang]/admin/la
           title: "Load test before a big exam",
           text: "GitHub → Actions → “Load test”: try 20,000 and then 50,000 students on a throw-away copy. It costs a few dollars while it runs.",
           href: `${REPO}/actions/workflows/loadtest.yml`,
+          external: true,
+        },
+      ],
+    },
+    {
+      title: "Before a course is Pro",
+      items: [
+        {
+          status: repo === "private" ? "ok" : repo === "public" ? "warn" : "manual",
+          title: repo === "private" ? "The GitHub repository is private" : repo === "public" ? "The GitHub repository is public" : "Is the GitHub repository private?",
+          text: repo === "private" ? "Lessons and answers can't be read there." : "The lessons and answers of the built-in courses are in it, open to everyone. Steps: docs/PRIVATE_REPO.md.",
+          href: `${REPO}/settings`,
           external: true,
         },
       ],

@@ -48,8 +48,9 @@ const TOOL_LABELS: Record<string, string> = {
 };
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string }[] };
 
-export function CourseForm({ course, levels, base }: { course?: Course; levels: Level[]; base: string }) {
+export function CourseForm({ course, levels, base, repo }: { course?: Course; levels: Level[]; base: string; /** A built-in course: can a stranger read the repository its texts are in? */ repo?: "public" | "private" | "unknown" }) {
   const router = useRouter();
+  const [access, setAccess] = useState(course?.access ?? "free");
   const [levelId, setLevelId] = useState(course?.levelId ?? "");
   const subjects = levels.find((l) => l.id === levelId)?.subjects ?? [];
   return (
@@ -180,12 +181,25 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
             <Card className="flex flex-col gap-3">
               <p className="text-sm font-medium">Access and price</p>
               <Label text="Who can open it" hint="Mixed: free lessons with Pro ones (tick Pro on a lesson). Free previews always open.">
-                <select name="access" defaultValue={course?.access ?? "free"} className={input}>
+                <select name="access" value={access} onChange={(e) => setAccess(e.target.value)} className={input}>
                   <option value="free">Free — everyone</option>
                   <option value="mixed">Mixed — some lessons and tools Pro</option>
                   <option value="pro">Pro — the whole course</option>
                 </select>
               </Label>
+              {access !== "free" && (repo === "public" || repo === "unknown") && (
+                <p role="alert" data-repo-open={repo} className="rounded-2xl border border-warning/40 bg-warning/10 px-3.5 py-3 text-sm">
+                  {repo === "public" ? (
+                    <>
+                      <b>The GitHub repository is public.</b> Anyone can read this course&apos;s lessons and answers there, paid or not. Make it private first: GitHub → Settings → General → Danger Zone → Change visibility.
+                    </>
+                  ) : (
+                    <>
+                      <b>Is the GitHub repository private?</b> It could not be checked now. This course&apos;s lessons and answers are in it, so look before you sell it.
+                    </>
+                  )}
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <Label text="Price (৳)" hint="Paid once; empty = not sold alone" error={s?.fieldErrors?.priceBdt}>
                   <input name="priceBdt" type="number" min={0} defaultValue={course?.priceBdt ?? ""} className={input} />

@@ -17,7 +17,7 @@ English modules 12 to 17 and new tools wait until Shuvo says so. All of it befor
 | 5a | english-2nd as files (fourth command; how: `docs/COURSE_FILES.md`) | texts only in files with a hash in the name, index last, one step back; facts database → file → pages; 0 queries on every kind of page; files unreadable: old page or "a little later", never an open Pro lesson; no text in handler.mjs (shown in CI); 20 lessons and 10 sets the same before and after; times and CPU measured live | **live** (#498). handler 45.47 → 42.86 MB, whole Worker 46.99 → 43.86 MB (upload 42.8 MB, startup 26 ms); 974 pages made at build; none of the course's 6,501 texts in Worker or browser code; 34 pages and 22 markings the same before and after. On live: first visit of a page 2.3 s in the middle (p90 2.5 s, coldest 4.8 s), from the edge about 40 ms, a wrong address 404 in about 1 s, 63 to 85 ms CPU per page made (854 ms in one cold Worker). Not checked: a learner who bought the course on live, a phone in the hand, a screen reader. Known: a lesson's own knowledge check is judged in the browser, so an open lesson's page holds those answers; set answers never leave the server. For 5b: read pointer and facts, and lesson and checks, side by side |
 | 5b | HSC ICT as files, board questions private | the same proofs as 5a; challenges and board questions are files too, no public file of them; no page of the course asks the database; 40 pages the same before and after | **live** (#521), deploy 6 min 34 s; first visit of a lesson 1.3 to 3.6 s, kept 0.18 to 0.29 s; Worker API routes 2.34 MB smaller; 0 of 17,602 course texts in the code. 434 files, 4.41 MB, index 74 KB; 47 of 48 pages word for word as before, the 48th differs only by its board questions, now in the page of an open lesson; security tests of all three courses pass |
 | 6 | Fewer queries for progress | saving returns the new state; `/me` in 1 or 2 queries; lesson done and results never lost | made: `/me` 11 queries → 1; a finished lesson with its `/me` about 24 → at most 8 and no second request; small things wait 30 seconds or until the page is left and go together (at most 4 queries). Limits are tests (`learner.db.test.ts`). How: "How progress is saved" below |
-| 7 | Publishing content by itself | a lesson change is live in 2 minutes without a build; one step back; sitemap in parts | |
+| 7 | Publishing content by itself | a lesson change is live in 2 minutes without a build; one step back; sitemap in parts | made (branch `publish-content`): "How a text goes live" below; time of the first text-only publish to be measured |
 
 ## Measured
 
@@ -310,3 +310,16 @@ PR ১-এর manifest অংশ আপাতত বাদ। staging run 526202
 - Every sure thing carries an `id`; the server counts it once however often it comes. The answer carries the learner's new state (`stateAfter`), so the page doesn't ask `/me` again.
 - `lib/course-kit/learner.ts` reads the whole state in one query, for the ICT tables and the kit's alike; titles and counts of the course come from its file.
 - A new course gets all of it from `saveProgress()` and `sendMe()`; it writes nothing of its own.
+
+## How a text goes live (PR 7)
+- A merge to main runs one workflow (`deploy.yml`). `scripts/courses/what.ts` compares main with the commit whose code is live (`courses/deployed.json` in the private bucket). Only files the Worker never holds
+  (`scripts/courses/texts-only.ts`: `src/lib/<course>/content/**`, tests, notes)? Then `MODE=texts`: no build, no migration, no new Worker. The changed rows go in (`db:seed content`, in batches), the new files up, the index switched,
+  the changed pages made again, Disha told, the smoke test run. Anything else, a doubt or an unreadable bucket: the whole deploy. So a new kind of block or a new lab always goes live before the text that uses it, also when the last code deploy had failed.
+- One step back: GitHub → Actions → "Course texts, one step back" (every course is in its list; a test asks for it).
+- Only from main. The key: `COURSES_R2_KEY` and `COURSES_R2_SECRET`, an R2 token "Object Read & Write" for `nirdeshona-private` alone. Such a token doesn't open Cloudflare's ordinary API, so `scripts/courses/bucket.ts` speaks the S3 one with it. Until Shuvo adds them, the deploy's own token is used.
+- After a code deploy `scripts/ci/warm.mjs` opens the 100 most read public pages, two at a time. Kept pages belong to one build (OpenNext keeps them under the build's id), so an old build's HTML is never shown by a new one.
+- `/sitemap.xml` names the files (`/sitemap/courses-1.xml`, …), each at most 20,000 addresses; a group that grows gets the next file by itself (`lib/sitemap`).
+
+## Proofs asked for
+- Queries of every kind of course page: 0, else red (`security.rsc.test.ts`). `/me` 1, a result at most 8, a batch at most 4 (`learner.db.test.ts`).
+- Before Pro: `docs/PRIVATE_REPO.md`; the course form and the launch checklist remind of the public repository; secrets in the git history: none found (30 Dec 2026, 1,244 commits, by pattern and by the real values of the local environment file).
