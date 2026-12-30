@@ -11,6 +11,7 @@ import { writtenUnits, type KitContent, type Unit } from "@/lib/course-kit/conte
 import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { lockedPage } from "@/lib/course-kit/access";
+import { partOf } from "@/components/course-kit/parts";
 import { ProGate } from "@/components/course-kit/pro-gate";
 
 /** A unit's last step: questions from every lesson, timed tests, and the way on to the next chapter. */
@@ -18,7 +19,9 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
   const L = course.labels(lang);
   const units = writtenUnits(course);
   // The questions come from the server, as far as the learner's own lessons go (parts.tsx).
-  const { locked } = await lockedPage(course, { check: c.n });
+  const part = `check:${c.n}`;
+  // Named here through partOf: what the server sends later may only hold browser code this page knows of (the build lists it page by page).
+  const [{ locked }, has] = await Promise.all([lockedPage(course, { check: c.n }), partOf(course, part)]);
   const T = L.chapterCheck;
   const base = href(lang, course.kit.path);
   const num = (n: number) => formatNumber(n, lang);
@@ -40,7 +43,7 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
           <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{T.text}</p>
         </header>
 
-        <ProGate part={`check:${c.n}`} why={locked ?? "enrol"} locale={lang} title={ICT_PRO[lang].checkTitle} teaser={null} />
+        {has && <ProGate part={part} why={locked ?? "enrol"} locale={lang} title={ICT_PRO[lang].checkTitle} teaser={null} />}
 
         {tests && (
           <section>

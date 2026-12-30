@@ -104,8 +104,8 @@ test("a lesson shows how far it is scrolled, under the header", async ({ page })
   const bar = page.locator("[data-lesson-scroll]");
   const width = () => bar.evaluate((e) => e.getBoundingClientRect().width);
   expect(await width()).toBeLessThan(2);
-  await page.evaluate(() => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
-  await expect.poll(width).toBeGreaterThan(120);
+  // Again and again: the rest of the lesson arrives after the page and makes it longer.
+  await expect.poll(async () => { await page.evaluate(() => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2)); return width(); }).toBeGreaterThan(120);
   await shot(page, "scroll-360");
   await expect.poll(async () => { await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); return width(); }).toBeGreaterThan(355);
   await page.goto("/bn/ict/ict-world-bangladesh");

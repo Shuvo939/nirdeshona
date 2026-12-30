@@ -1,7 +1,7 @@
 "use client";
 
 import { Lock, Sparkles } from "@/components/icons";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { loadProPart } from "@/app/actions/course-part";
 import { enrollCourse } from "@/app/actions/courses";
@@ -34,7 +34,10 @@ export function ProGate({ part, why, locale, teaser, title }: { part: string; wh
     if (may && state === "no") queueMicrotask(ask);
   }, [may, state, ask]);
   const L = ICT_PRO[locale];
-  if (body) return <>{body}</>;
+  if (body)
+    return (
+      <PartGuard fallback={<TryLater locale={locale} onRetry={() => (setBody(null), ask())} />}>{body}</PartGuard>
+    );
   return (
     <>
       {teaser}
@@ -49,6 +52,15 @@ export function ProGate({ part, why, locale, teaser, title }: { part: string; wh
       )}
     </>
   );
+}
+
+/** A part that breaks while it is drawn (it streams in after the page) says "try again" instead of taking the page with it. */
+class PartGuard extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
 /** It isn't known just now whether this may be opened: not opened, and nobody is told to buy. */
