@@ -2,7 +2,8 @@ import { clampView, coverView, faceView, turned, wholeView, type Size, type View
 import type { FileType } from "@/lib/browser/photo-desk";
 import type { Box } from "@/lib/tools/photo/face";
 import type { Ink } from "@/lib/tools/photo/ink";
-import { presetOf } from "@/lib/tools/photo/presets";
+import type { Want } from "@/lib/tools/pack/model";
+import { PRESETS, presetOf } from "@/lib/tools/photo/presets";
 
 import type { Stroke } from "./stage";
 
@@ -34,6 +35,16 @@ export function firstChoice(job: Job, photo: Size): Choice {
   const base: Choice = { preset: "keep", frame: photo, maxKb: null, minKb: null, type: "jpg", view: wholeView(photo, photo), bg: "keep", light: 0, contrast: 0, strokes: [], ink: "black", strength: 50 };
   const c = toPreset(base, FIRST[job], photo, null);
   return job === "background" ? { ...c, bg: "#ffffff" } : job === "signature" ? { ...c, bg: "#ffffff" } : c;
+}
+
+/** The size an application asks for, when the studio was opened from its pack. */
+export function wanted(c: Choice, want: Want, photo: Size, sign: boolean): Choice {
+  if (c.type === "jpg" && c.frame.w === want.w && c.frame.h === want.h && c.maxKb === (want.maxKb ?? null) && c.minKb === (want.minKb ?? null)) return c;
+  const same = PRESETS.find((p) => p.w === want.w && p.h === want.h && p.maxKb === want.maxKb && p.minKb === want.minKb && (p.use === "sign") === sign);
+  if (same) return toPreset(c, same.key, photo, null);
+  const frame = want.w && want.h ? { w: want.w, h: want.h } : c.frame;
+  const next = { ...c, preset: "custom", frame, maxKb: want.maxKb ?? null, minKb: want.minKb ?? null, type: "jpg" as const };
+  return sign ? { ...next, view: wholeView(photo, frame) } : placed(next, photo, null);
 }
 
 /** Another size: the photo is placed in it anew, by its face where the size asks for one. */

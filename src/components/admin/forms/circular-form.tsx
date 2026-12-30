@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Card, input, Label } from "@/components/admin/ui";
 import { UploadField } from "@/components/admin/upload-field";
+import { wantText, type Papers } from "@/lib/tools/pack/model";
 
 export type CircularDraft = {
   id: string;
@@ -27,6 +28,7 @@ export type CircularDraft = {
   applyUrl: string | null;
   sourceUrl: string | null;
   fileKey: string | null;
+  papers: Papers | null;
   status: string;
 };
 
@@ -100,6 +102,21 @@ export function CircularForm({ c, base, levels, patterns, followers }: { c?: Cir
                 </Label>
                 <Label text="Apply link" error={e.applyUrl} className="sm:col-span-3">
                   <input name="applyUrl" type="url" defaultValue={c?.applyUrl ?? ""} placeholder="https://…teletalk.com.bd" className={input} />
+                </Label>
+              </Card>
+              <Card className="grid gap-3 sm:grid-cols-3">
+                <p className="text-sm text-muted-foreground sm:col-span-3">Papers and sizes, only if the circular states them. Readers prepare their files in exactly these sizes.</p>
+                <Label text="Photo" error={e.photoSize}>
+                  <input name="photoSize" defaultValue={wantText(c?.papers?.photo)} placeholder="300x300, 100 KB" className={input} />
+                </Label>
+                <Label text="Signature" error={e.signSize}>
+                  <input name="signSize" defaultValue={wantText(c?.papers?.sign)} placeholder="300x80, 60 KB" className={input} />
+                </Label>
+                <Label text="Certificates (PDF)" error={e.certSize}>
+                  <input name="certSize" defaultValue={wantText(c?.papers?.certs)} placeholder="1 MB" className={input} />
+                </Label>
+                <Label text="Other papers" hint="One on each line, e.g. NID, experience certificate" error={e.morePapers} className="sm:col-span-3">
+                  <textarea name="morePapers" rows={2} defaultValue={c?.papers?.more?.join("\n")} className={input} />
                 </Label>
               </Card>
             </div>

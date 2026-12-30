@@ -19,6 +19,8 @@ export function forgetAccountStorage(): void {
     globalThis.indexedDB?.deleteDatabase("nd-pdf");
     // The photo last worked on (lib/browser/photo-desk).
     globalThis.indexedDB?.deleteDatabase("nd-photo");
+    // The files of their applications (lib/browser/pack-files).
+    globalThis.indexedDB?.deleteDatabase("nd-pack");
     // The files Disha loaded for this class and these subjects (lib/browser/disha-worker).
     void globalThis.caches?.delete("nd-disha").catch(() => {});
   } catch {

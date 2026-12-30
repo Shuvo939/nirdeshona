@@ -2,6 +2,7 @@ import type { DocKind } from "./cv/model";
 import { readShelf } from "./cv/store";
 import { findLetter, letterPath } from "./letters";
 import { lettersKept, readLetters } from "./letters/build";
+import { PACK_KEY, parsePacks, readyCount } from "./pack/model";
 import type { TaskId } from "./studios";
 
 /** Work left on this device by the tools: shown on the tools' home as "in progress". */
@@ -32,6 +33,8 @@ export function goingWork(get: (key: string) => string | null, userId?: string |
   const cover = saved(get, "nd.cover.v1") as { f?: { title?: unknown; name?: unknown } } | null;
   const covered = text(cover?.f?.title) || text(cover?.f?.name);
   if (covered) out.push({ id: "letters/cover", title: covered });
+  const [pack] = parsePacks(saved(get, PACK_KEY)).sort((a, b) => b.at - a.at);
+  if (pack && readyCount(pack) < pack.items.length) out.unshift({ id: "letters/pack", title: text(pack.name) });
   const words = text(saved(get, "nd.tools.words.v1"));
   if (words) out.push({ id: "text/count", title: words });
   return out;

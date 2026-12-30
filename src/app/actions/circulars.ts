@@ -11,11 +11,15 @@ import { toggleFollow } from "@/lib/circulars";
 import { CIRCULAR_KINDS, CIRCULAR_STATUSES, circularSlug, dhakaToday } from "@/lib/circulars/rules";
 import { db } from "@/lib/db";
 import { circularFollows, circulars } from "@/lib/db/schema";
+import { readWant, safeName, type Papers } from "@/lib/tools/pack/model";
 
 const day = z.union([z.iso.date(), z.literal("")]).transform((v) => v || null);
 const opt = (max: number) => z.string().trim().max(max).default("");
 const url = z.union([z.url({ protocol: /^https?$/ }), z.literal("")]).transform((v) => v || null);
 const id = z.union([z.uuid(), z.literal("")]).transform((v) => v || null);
+
+/** "300x300, 100 KB": empty, or a size that can be read. */
+const wantField = z.string().trim().max(60).default("").refine((v) => !v || readWant(v), "Write it like 300x300, 100 KB").transform((v) => readWant(v) ?? undefined);
 
 const Input = z
   .object({
@@ -37,6 +41,8 @@ const Input = z
     examNote: opt(200),
     applyUrl: url,
     sourceUrl: url,
+    photoSize: wantField, signSize: wantField, certSize: wantField,
+    morePapers: opt(800),
     fileKey: z.string().trim().max(300).transform((v) => v || null),
     status: z.enum(CIRCULAR_STATUSES),
   })
@@ -57,7 +63,10 @@ export async function saveCircular(_: ActionState, form: FormData): Promise<Acti
   const raw = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"));
   const parsed = Input.safeParse(raw);
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
-  const { id: cid, slug: wanted, ...v } = parsed.data;
+  const { id: cid, slug: wanted, photoSize, signSize, certSize, morePapers, ...rest } = parsed.data;
+  const more = morePapers.split("\n").map(safeName).filter(Boolean).slice(0, 8);
+  const said: Papers = { ...(photoSize ? { photo: photoSize } : {}), ...(signSize ? { sign: signSize } : {}), ...(certSize ? { certs: certSize } : {}), ...(more.length ? { more } : {}) };
+  const v = { ...rest, papers: Object.keys(said).length ? said : null };
   let slug = wanted || circularSlug(v.titleEn ?? v.organization, v.applyUntil ?? v.applyFrom ?? dhakaToday());
   for (let i = 2; i < 50; i++) {
     const [taken] = await db

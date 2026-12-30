@@ -55,6 +55,9 @@ export function zip(entries: ZipEntry[]): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+/** Told of every file a studio hands over: the application pack keeps it (components/tools/pack/pack-bar). */
+export const SAVED_EVENT = "nd:saved";
+
 /** Hands a made file to the person. */
 export function saveFile(data: BlobPart, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
@@ -65,4 +68,5 @@ export function saveFile(data: BlobPart, name: string, type: string) {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  window.dispatchEvent(new CustomEvent(SAVED_EVENT, { detail: new File([data], name, { type }) }));
 }

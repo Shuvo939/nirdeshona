@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { ArrowRight, BookOpen, Briefcase, Building2, FileText, GraduationCap, Landmark, Mail, PenLine, Search, X, type LucideIcon } from "@/components/icons";
+import { ArrowRight, BookOpen, ClipboardList, Briefcase, Building2, FileText, GraduationCap, Landmark, Mail, PenLine, Search, X, type LucideIcon } from "@/components/icons";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { LetterText } from "@/lib/i18n/letter-studio";
@@ -77,9 +77,9 @@ export function LettersHome({ locale, T }: { locale: Locale; T: LetterText }) {
       ) : (
         <>
           {!group && (
-            <ul className="grid grid-cols-2 gap-2 sm:gap-3">
-              {([[letterPath("blank"), T.own, PenLine], [taskPath("letters/cover"), T.cover, BookOpen]] as const).map(([to, name, I]) => (
-                <li key={to}>
+            <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+              {([[letterPath("blank"), T.own, PenLine], [taskPath("letters/cover"), T.cover, BookOpen], [taskPath("letters/pack"), T.pack, ClipboardList]] as const).map(([to, name, I]) => (
+                <li key={to} className={to.endsWith("/pack") ? "max-lg:col-span-2" : undefined}>
                   <Link href={href(locale, to)} className="tint-violet flex h-full min-h-20 items-center gap-3 rounded-2xl p-3.5 transition hover:-translate-y-0.5 sm:p-4">
                     <I className="size-6 shrink-0" />
                     <span className="font-bold leading-snug text-foreground">{name}</span>
