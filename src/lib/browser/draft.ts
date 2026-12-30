@@ -90,7 +90,7 @@ export const takeFile = (): File | null => takeFiles()[0] ?? null;
 
 const HAND = "nd.study.hand";
 /** Gives a text to the tool that is opened next. */
-export function handOver(to: string, data: { text: string; title?: string }) {
+export function handOver(to: string, data: { text: string; title?: string; /** What the question is worth. */ marks?: number }) {
   try {
     sessionStorage.setItem(HAND, JSON.stringify({ to, ...data }));
   } catch {
@@ -98,12 +98,12 @@ export function handOver(to: string, data: { text: string; title?: string }) {
   }
 }
 /** The text another tool sent here, once. */
-export function takeOver(to: string): { text: string; title?: string } | null {
+export function takeOver(to: string): { text: string; title?: string; marks?: number } | null {
   try {
-    const v = JSON.parse(sessionStorage.getItem(HAND) ?? "null") as { to: string; text: string; title?: string } | null;
+    const v = JSON.parse(sessionStorage.getItem(HAND) ?? "null") as { to: string; text: string; title?: string; marks?: number } | null;
     if (v?.to !== to || typeof v.text !== "string") return null;
     sessionStorage.removeItem(HAND);
-    return { text: v.text, title: v.title };
+    return { text: v.text, title: v.title, marks: v.marks };
   } catch {
     return null;
   }

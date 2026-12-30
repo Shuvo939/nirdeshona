@@ -30,7 +30,7 @@ export type Feedback = {
 export const QUESTION_MAX = 2500;
 export const ANSWER_MAX = 8000;
 export const PARTS_MAX = 4;
-export const MARKS = [2, 3, 4, 5, 10, 15, 20] as const;
+export const MARKS = [2, 3, 4, 5, 8, 10, 14, 15, 20] as const;
 /** The four parts of a board creative question. */
 export const CREATIVE = [
   { label: "ক", marks: 1 },

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
 
+import type { WritePaper } from "./write";
+
 /*
  * What a course of the kit can bring besides lessons: practice sets marked on the server, and its own ways of showing things.
  */
@@ -27,11 +29,14 @@ export type SetItem = {
   words?: true;
   /** A passage without marks and capitals, to be written out with them (./marks-text.ts). */
   marks?: true;
+  /** A piece of writing (./write.ts): its checks are counted, not marks, and model answers come after handing in. */
+  write?: true;
   /** Sentences to put in order (./order-set.ts). */
   order?: true;
 };
 /** What so many right answers are worth. A passage of marks has as many places as it has: its share of the question's marks, in halves. */
-export const setScore = (item: Pick<SetItem, "each" | "marks">, right: number, total: number) =>
+export const setScore = (item: Pick<SetItem, "each" | "marks" | "write">, right: number, total: number) =>
+  item.write ? { score: right, marks: total } :
   item.marks ? { score: total ? (Math.round((right / total) * item.each * 2) / 2) : 0, marks: item.each } : { score: right * item.each, marks: total * item.each };
 /** A set in a list: no passage, no answers. `key` is where the learner's result is kept; `n` its place in its item, from 1 (the first few are free: courses.free_sets). */
 export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number };
@@ -39,7 +44,7 @@ export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
 /** A word or phrase of the box printed above a passage, with the forms it may take. */
 export type BoxPhrase = { label: string; forms: string[] };
-export type SetPaper = { open: OpenSet; box: BoxPhrase[] | null };
+export type SetPaper = { open: OpenSet; box: BoxPhrase[] | null; write?: WritePaper };
 
 export type KitSets = {
   items: (SetItem & { rows: SetRow[] })[];

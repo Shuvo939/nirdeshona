@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/english-2n
   const f = findSet(course.sets, set);
   if (!f) return {};
   const { open } = await course.sets!.paper(set);
-  return kitMeta(course, lang, `/tests/${set}`, `${f.row.title}: ${f.item.name}, set ${f.row.n} — ${course.labels("en").name}`, `${f.item.name}, ${open.cues.length} answers, ${open.marks} marks`);
+  return kitMeta(course, lang, `/tests/${set}`, `${f.row.title}: ${f.item.name}, set ${f.row.n} — ${course.labels("en").name}`, `${f.item.name}, ${open.cues.length ? `${open.cues.length} answers, ` : ""}${open.marks} marks`);
 }
 
 export default async function EnglishSet({ params }: PageProps<"/[lang]/english-2nd/tests/[set]">) {

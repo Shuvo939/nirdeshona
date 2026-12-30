@@ -1,8 +1,10 @@
 import type { Chapter } from "@/lib/ict/types";
 import { stripMarks } from "@/lib/course-kit/marks-text";
+import type { WriteTopic } from "@/lib/course-kit/write";
 import type { SetItem, SetPaper } from "@/lib/course-kit/sets";
 
 import { MODULES } from "./content";
+import { LETTER_TOPICS } from "./content/write-letters";
 import { ARTICLE_SETS } from "./content/article-sets";
 import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
@@ -25,6 +27,10 @@ import { openSet, parseSet, type SetSource } from "./set-text";
 export const ENG2_UNITS: Chapter[] = MODULES;
 
 type Item = SetItem & { sets: SetSource[] };
+/** The writing studio: questions 13 to 16. Each topic is a set of its question; its model answers come after the learner's own text is handed in. */
+export const WRITE_ITEMS: (SetItem & { sets: WriteTopic[] })[] = [{ id: "letter", module: 13, name: "Formal letter and e-mail", each: 8, write: true, sets: LETTER_TOPICS }];
+export const writePaper = (item: SetItem, t: WriteTopic): SetPaper => ({ open: { id: t.id, title: t.title, level: t.level, marks: item.each, pieces: [t.paper.ask], cues: [] }, box: null, write: t.paper });
+
 export const SET_ITEMS: Item[] = [
   { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
   { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },

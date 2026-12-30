@@ -328,3 +328,20 @@ test("punctuation: touched and typed marks are one answer, each place is told; t
     await expect(page.getByText("দাদিকে ডেকে বলা হচ্ছে, চলো খাই।")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 45_000 });
 });
+
+test("writing studio: the form is checked by rules, the model answers open only after one's own text", async ({ page }) => {
+  await page.goto("/bn/english-2nd/studio");
+  await expect(page.getByRole("link", { name: /A reading club for the college/ })).toBeVisible();
+  await page.goto("/bn/english-2nd/tests/letter-01");
+  const main = page.locator("main");
+  await expect(async () => {
+    await main.getByRole("button", { name: /^লেখা/ }).or(main.getByRole("tab", { name: /^লেখা/ })).first().click({ timeout: 1000 });
+    await expect(main.locator("textarea").first()).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+  await expect(page.getByText("একই প্রশ্নের তিনটি উত্তর")).toHaveCount(0);
+  const body = "Our students read very few English books. They feel shy when they speak in class. A club would give everyone a quiet place to read one short story every week and talk about it with friends. A teacher could guide the members on Thursday afternoon.";
+  await main.locator("textarea").first().fill(`12 May 2027\n\nThe Principal\nSundarpur College\n\nSubject: Application for a reading club\n\nDear Sir,\nI am writing to request an English reading club for our college.\n\n${body}\n\nI would be greatful if you would allow us to begin next month.\n\nYours faithfully,\nNabila`);
+  await main.getByRole("button", { name: /জমা দিয়ে/ }).click();
+  await expect(page.getByText("একই প্রশ্নের তিনটি উত্তর")).toBeVisible({ timeout: 45_000 });
+  await expect(main.getByText(/greatful → grateful/)).toBeVisible();
+});
