@@ -44,9 +44,13 @@ export const TASK_IDS = [
   "text/photo",
   "text/compare",
   "text/references",
+  "calc/calculator",
   "calc/percentage",
+  "calc/profit",
+  "calc/loan",
   "calc/age",
   "calc/taka-in-words",
+  "calc/receipt",
   "calc/land",
   "daily/bangla-date",
   "daily/timer",
@@ -89,10 +93,14 @@ const TASK: Record<TaskId, Omit<Task, "id" | "studio" | "slug">> = {
   "text/photo": { tool: "word-counter", start: "photo", takes: "image", words: "ছবি থেকে লেখা ওসিআর টেক্সট বের করা বই পড়া ocr image to text photo scan extract copy chobi theke lekha" },
   "text/compare": { tool: "word-counter", start: "compare", words: "দুই লেখার পার্থক্য তুলনা মিল অমিল compare text difference diff checker changes partthokko tulona" },
   "text/references": { tool: "word-counter", start: "refs", words: "রেফারেন্স তথ্যসূত্র গ্রন্থপঞ্জি সাইটেশন উৎস apa mla reference citation generator bibliography works cited doi isbn" },
+  "calc/calculator": { tool: "percentage-calculator", start: "ask", words: "ক্যালকুলেটর যোগ বিয়োগ গুণ ভাগ বৈজ্ঞানিক গড় বর্গমূল একক রূপান্তর scientific calculator average square root unit convert calculate jog biyog gun bhag" },
   "calc/percentage": { tool: "percentage-calculator", words: "শতকরা শতাংশ পার্সেন্ট ছাড় ভ্যাট percent percentage discount vat shotokora chhar" },
-  "calc/age": { tool: "age-calculator", words: "বয়স জন্ম তারিখ জন্মদিন চাকরির বয়সসীমা age birthday date of birth limit boyos jonmo" },
-  "calc/taka-in-words": { tool: "taka-in-words", words: "টাকা কথায় অঙ্ক চেক রসিদ taka amount in words cheque receipt kothay number" },
-  "calc/land": { tool: "land-converter", words: "জমি শতাংশ শতক কাঠা বিঘা একর গণ্ডা মাপ land katha bigha acre decimal shotok jomi unit" },
+  "calc/profit": { tool: "percentage-calculator", start: "profit", words: "লাভ ক্ষতি লোকসান কেনা বেচা দাম ব্যবসা profit loss margin markup selling price labh khoti bebsha" },
+  "calc/loan": { tool: "percentage-calculator", start: "loan", words: "কিস্তি ঋণ লোন সুদ মুনাফা ডিপিএস এফডিআর সঞ্চয় ব্যাংক emi loan installment interest dps fdr savings bank kisti rin shud" },
+  "calc/age": { tool: "age-calculator", words: "বয়স জন্ম তারিখ জন্মদিন চাকরির বয়সসীমা দুই তারিখের মাঝে দিন age days between dates birthday date of birth limit boyos jonmo" },
+  "calc/taka-in-words": { tool: "taka-in-words", words: "টাকা কথায় অঙ্ক চেক taka amount in words cheque kothay number" },
+  "calc/receipt": { tool: "taka-in-words", start: "bill", words: "রসিদ মানি রিসিট ইনভয়েস চালান বিল ভাউচার ক্যাশ মেমো দোকান money receipt invoice challan bill cash memo voucher rosid" },
+  "calc/land": { tool: "land-converter", words: "জমি শতাংশ শতক কাঠা বিঘা একর গণ্ডা কানি মাপ শরিক অংশ বণ্টন land katha bigha acre decimal shotok jomi unit" },
   "daily/bangla-date": { tool: "bangla-date", words: "বাংলা তারিখ সাল বঙ্গাব্দ ক্যালেন্ডার পঞ্জিকা আজ calendar bangla date bengali year tarikh ponjika" },
   "daily/timer": { tool: "stopwatch-timer", words: "স্টপওয়াচ স্টপ ওয়াচ stop watch টাইমার ঘড়ি সময় কাউন্টডাউন stopwatch timer clock countdown ghori" },
   "daily/typing": { tool: "typing-practice", words: "টাইপিং গতি অভ্র বিজয় কম্পিউটার অপারেটর typing speed test wpm avro bijoy practice taiping" },
@@ -119,8 +127,8 @@ export const isStudio = (s: string): s is StudioSlug => (STUDIO_SLUGS as readonl
 /** What most people come for, most wanted first. */
 export const POPULAR: TaskId[] = ["photo/resize", "cv/make", "letters/write", "results/gpa", "calc/age", "pdf/compress", "pdf/join", "calc/taka-in-words"];
 
-/** Where each tool of before is now. The first task of a tool is its home, but for the one that only took pictures. */
-export const MOVED = { ...Object.fromEntries([...TASKS].reverse().map((t) => [t.tool, t.id])), "image-to-pdf": "pdf/images-to-pdf" } as Record<ToolSlug, TaskId>;
+/** Where each tool of before is now. The first task of a tool is its home, but for those that did only one of its tasks before. */
+export const MOVED = { ...Object.fromEntries([...TASKS].reverse().map((t) => [t.tool, t.id])), "image-to-pdf": "pdf/images-to-pdf", "percentage-calculator": "calc/percentage" } as Record<ToolSlug, TaskId>;
 
 /** A saved id (a favourite, a recently used one) from any time: today's id, or nothing if it is gone. */
 export function currentId(saved: string): TaskId | null {

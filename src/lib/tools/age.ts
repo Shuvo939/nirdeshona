@@ -46,3 +46,15 @@ export function withinLimit(age: { years: number; months: number; days: number }
   if (max !== null && (age.years > max || (age.years === max && (age.months > 0 || age.days > 0)))) return false;
   return true;
 }
+
+export const ymdText = (a: Ymd) => `${String(a.y).padStart(4, "0")}-${String(a.m + 1).padStart(2, "0")}-${String(a.d).padStart(2, "0")}`;
+
+/** So many years, months and days later (or before). 31 January and a month is the last day of February. */
+export function addTo(a: Ymd, by: { years?: number; months?: number; days?: number }): Ymd {
+  const months = a.y * 12 + a.m + (by.years ?? 0) * 12 + (by.months ?? 0);
+  const [y, m] = [Math.floor(months / 12), ((months % 12) + 12) % 12];
+  const d = new Date(Date.UTC(y, m, Math.min(a.d, daysIn(y, m)) + (by.days ?? 0)));
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+}
+/** The first and the last day on which someone is within a limit. */
+export const limitDays = (birth: Ymd, min: number | null, max: number | null) => ({ from: min === null ? null : addTo(birth, { years: min }), to: max === null ? null : addTo(birth, { years: max }) });
