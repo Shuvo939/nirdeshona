@@ -5,6 +5,8 @@ import type { SetItem, SetPaper } from "@/lib/course-kit/sets";
 
 import { MODULES } from "./content";
 import { LETTER_TOPICS } from "./content/write-letters";
+import { PARAGRAPH_TOPICS } from "./content/write-paragraphs";
+import { REPORT_TOPICS } from "./content/write-reports";
 import { ARTICLE_SETS } from "./content/article-sets";
 import { CHANGE_SETS } from "./content/change-sets";
 import { COMPLETE_SETS } from "./content/complete-sets";
@@ -28,7 +30,11 @@ export const ENG2_UNITS: Chapter[] = MODULES;
 
 type Item = SetItem & { sets: SetSource[] };
 /** The writing studio: questions 13 to 16. Each topic is a set of its question; its model answers come after the learner's own text is handed in. */
-export const WRITE_ITEMS: (SetItem & { sets: WriteTopic[] })[] = [{ id: "letter", module: 13, name: "Formal letter and e-mail", each: 8, write: true, sets: LETTER_TOPICS }];
+export const WRITE_ITEMS: (SetItem & { sets: WriteTopic[] })[] = [
+  { id: "letter", module: 13, name: "Formal letter and e-mail", each: 8, write: true, sets: LETTER_TOPICS },
+  { id: "report", module: 14, name: "Report", each: 8, write: true, sets: REPORT_TOPICS },
+  { id: "paragraph", module: 15, name: "Paragraph", each: 10, write: true, sets: PARAGRAPH_TOPICS },
+];
 export const writePaper = (item: SetItem, t: WriteTopic): SetPaper => ({ open: { id: t.id, title: t.title, level: t.level, marks: item.each, pieces: [t.paper.ask], cues: [] }, box: null, write: t.paper });
 
 export const SET_ITEMS: Item[] = [

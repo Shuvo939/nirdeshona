@@ -5,11 +5,13 @@ import { changingSentences } from "./changing";
 import { completingSentences } from "./completing";
 import { foundation } from "./foundation";
 import { narration } from "./narration";
+import { paragraph } from "./paragraph-b";
 import { prepositions } from "./prepositions";
 import { connectors } from "./connectors";
 import { letters } from "./letters";
 import { modifiers } from "./modifiers";
 import { punctuation } from "./punctuation";
+import { report } from "./report";
 import { synonyms } from "./synonyms";
 import { pronounReference } from "./pronoun";
 import { rightFormOfVerbs } from "./rfv";
@@ -47,7 +49,7 @@ const ROWS: Row[] = [
 export const ROW_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by module number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration, 8: pronounReference, 9: modifiers, 10: connectors, 11: synonyms, 12: punctuation, 13: letters };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: articles, 2: prepositions, 3: specialUses, 4: completingSentences, 5: rightFormOfVerbs, 6: changingSentences, 7: narration, 8: pronounReference, 9: modifiers, 10: connectors, 11: synonyms, 12: punctuation, 13: letters, 14: report, 15: paragraph };
 
 export const MODULES: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,

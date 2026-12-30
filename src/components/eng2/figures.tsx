@@ -94,3 +94,34 @@ export function FormLadder({ steps, last, caption }: { steps: { ask: string; the
     </FigFrame>
   );
 }
+
+/**
+ * Lines one under another with what each is: `page` draws them as a written page (a letter, an e-mail, a report),
+ * otherwise each line grows out of the one above it. For three lines or more, or long ones: `let-steps` stands them side by side.
+ */
+export function PageSheet({ lines, page, caption }: { lines: { text: string; note: string }[]; page?: boolean; caption?: string }) {
+  return (
+    <FigFrame caption={caption}>
+      <ol className={`mx-auto flex max-w-xl flex-col ${page ? "rounded-2xl border border-border bg-card py-2" : "gap-1.5"}`}>
+        {lines.map((l, i) => (
+          <li key={i} className={page ? "grid gap-x-4 px-4 py-1.5 sm:grid-cols-[1fr_12rem]" : "flex flex-col"}>
+            {page ? (
+              <>
+                <span className="border-l-2 border-accent/40 pl-3 text-[15px] font-medium leading-snug">{l.text}</span>
+                <span className="pl-3.5 text-[13px] leading-snug text-muted-foreground sm:pl-0">{l.note}</span>
+              </>
+            ) : (
+              <>
+                {i > 0 && <span className="pb-1.5 pl-4 text-xs font-bold text-muted-foreground">↓</span>}
+                <span className={`rounded-2xl px-3.5 py-2.5 ${i === lines.length - 1 ? "bg-success-soft" : "border border-border bg-card"}`}>
+                  <span className="block text-[15px] font-semibold leading-snug">{l.text}</span>
+                  <span className="block text-[13px] leading-snug text-muted-foreground">{l.note}</span>
+                </span>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </FigFrame>
+  );
+}
