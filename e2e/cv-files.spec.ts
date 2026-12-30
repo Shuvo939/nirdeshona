@@ -143,3 +143,35 @@ test("the paper, its margins and the photo follow the choice on the screen, in t
   await ready(page);
   await expect.poll(() => mm("padding-top")).toBe(40);
 });
+
+test("templates can be narrowed down; heading, column and colour change on their own and go with the file", async ({ page }) => {
+  await open(page);
+  await name(page).fill("রাফি আহমেদ");
+  await page.getByRole("tab", { name: "ডিজাইন" }).click();
+  const all = await page.locator("[data-template]").count();
+  expect(all).toBeGreaterThanOrEqual(40);
+  await page.locator('[data-want="two"]').click();
+  const two = await page.locator("[data-template]").count();
+  expect(two).toBeGreaterThan(4);
+  expect(two).toBeLessThan(all);
+  await page.locator('[data-template="solid"]').click();
+  const sheet = paper(page).locator("article").first();
+  await expect(sheet).toHaveAttribute("data-fill", "solid");
+  await expect(sheet).toContainText("রাফি আহমেদ");
+
+  await page.locator('[data-design="words"]').click();
+  await page.locator('[data-mark-choice="icon"]').click();
+  await expect(sheet).toHaveAttribute("data-mark", "icon");
+  // The name stood in the narrow column: without one it goes to the top.
+  await page.locator('[data-side-choice="none"]').click();
+  await expect(sheet).toHaveAttribute("data-side", "none");
+  await expect(sheet.locator(".cvx-head")).toContainText("রাফি আহমেদ");
+  await page.getByLabel("নিজের পছন্দের রং").fill("#ffff00");
+  // Yellow cannot be read on paper: the words take a darker one of the same.
+  await expect.poll(() => sheet.evaluate((el) => el.style.getPropertyValue("--c"))).toBe("#ffff00");
+  expect(await sheet.evaluate((el) => el.style.getPropertyValue("--ink"))).not.toBe("#ffff00");
+  await expect(status(page)).toHaveAttribute("data-cv-status", "saved");
+  await page.reload();
+  await ready(page);
+  await expect(sheet).toHaveAttribute("data-mark", "icon");
+});

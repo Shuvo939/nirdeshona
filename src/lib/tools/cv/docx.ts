@@ -2,7 +2,8 @@ import { zip, type ZipEntry } from "@/lib/browser/zip";
 
 import { lines, shownSections, tagsOf, usedFact, usedItem, type Doc, type Section } from "./model";
 import { marginOf, sheetOf } from "./paper";
-import { templateOf } from "./templates";
+import { ink } from "./color";
+import { lookOf } from "./templates";
 import { headOf, PRINT } from "./words";
 
 /*
@@ -54,18 +55,19 @@ export function pack(body: string, { base, latin, bangla, page, photo, foot }: P
 }
 
 export function docxFiles(d: Doc): ZipEntry[] {
-  const t = templateOf(d.look.template, d.kind);
+  const t = lookOf(d);
   const bare = t.head === "none";
   const twips = (mm: number) => Math.round((mm / 25.4) * 1440);
   const sheet = sheetOf(d.look);
   const m = marginOf(d.look, t);
   const PAGE = { w: twips(sheet.w), h: twips(sheet.h), side: twips(m.left), right: twips(m.right), top: twips(m.top), bottom: twips(m.bottom) };
   const WIDE = PAGE.w - PAGE.side - PAGE.right;
-  const color = (d.look.color || t.color).slice(1).toUpperCase();
+  const color = ink(d.look.color || t.color).slice(1).toUpperCase();
   const P = PRINT[d.lang];
   const base = Math.round((t.dense ? 20 : bare ? 24 : 21) * (d.look.size / 100));
   const gap = d.look.gap / 100;
-  const serif = d.look.font === "tiro" || d.look.font === "serif";
+  const font = d.look.font || t.font;
+  const serif = font === "tiro" || font === "serif";
   const latin = serif ? "Cambria" : "Calibri";
   // Nirmala UI comes with Windows; elsewhere Word picks the system's own Bangla font.
   const bangla = "Nirmala UI";
@@ -74,7 +76,7 @@ export function docxFiles(d: Doc): ZipEntry[] {
 
   const body: string[] = [];
   const p = d.person;
-  const center = t.head === "center" || t.head === "frame";
+  const center = ["center", "boxed", "double", "banner"].includes(t.head);
   const align = center ? ("center" as const) : undefined;
   // Word cuts the picture itself: a circle out of the middle of the upright photo.
   const round = d.look.photo === "circle";
