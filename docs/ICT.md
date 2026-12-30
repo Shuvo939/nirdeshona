@@ -102,7 +102,7 @@ unless they save a project or pass a challenge.
 | Route | |
 |---|---|
 | `GET /api/ict/me` | progress summary: lessons, chapters, weak lessons, next lesson, streak, XP, badges |
-| `POST /api/ict/progress` | `{lesson, done?, score?, total?}` or `{lesson, part}` or `{activity: "lab"\|"run"}` |
+| `POST /api/ict/progress` | a result, alone and at once: `{lesson, id, done?, score?, total?, answers?}`, answered with the new state; small things together: `{batch: [{lesson, part} \| {activity: "lab"\|"run", n?} \| {seen}]}` |
 | `GET/POST /api/ict/projects`, `GET/PATCH/DELETE /api/ict/projects/[id]` | owner-only |
 | `POST /api/ict/challenge` | `{key, code}` after the browser tests pass |
 | `POST /api/help/agent` (shared) | `{message, history, path, lesson?, mode?, code?, codeLang?, output?, photo?}`: Disha; in the course the AI teacher is `askIctTutor` |
