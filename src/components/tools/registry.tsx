@@ -7,13 +7,12 @@ import { letterText } from "@/lib/i18n/letter-studio";
 import { packText } from "@/lib/i18n/pack";
 import { pdfText } from "@/lib/i18n/pdf-studio";
 import { photoText } from "@/lib/i18n/photo-studio";
+import { resultToolText } from "@/lib/i18n/result-tools";
 import type { ToolSlug } from "@/lib/tools/slugs";
 
 import { AgeCalculator } from "./age-calculator";
 import { AmountWords } from "./amount-words";
 import { BanglaDate } from "./bangla-date";
-import { BoardGpa } from "./board-gpa";
-import { CgpaCalculator } from "./cgpa";
 import { CvStudio } from "./cv/cv-studio";
 import { LandConverter } from "./land-converter";
 import { CoverStudio } from "./letters/cover-studio";
@@ -24,6 +23,8 @@ import { PercentCalculator } from "./percent-calculator";
 import { ManyPhotos } from "./photo/many-photos";
 import { PhotoStudio } from "./photo/photo-studio";
 import { QrGenerator } from "./qr-generator";
+import { BoardStudio } from "./results/board-studio";
+import { UniStudio } from "./results/uni-studio";
 import { Stopwatches } from "./stopwatch";
 import { TypingPractice } from "./typing";
 import { WordCounter } from "./word-counter";
@@ -31,8 +32,8 @@ import { WordCounter } from "./word-counter";
 type Render = (locale: Locale, t: Dict["tools"], start?: string) => ReactNode;
 
 const RENDER: Record<ToolSlug, Render> = {
-  "gpa-calculator": (l, t) => <BoardGpa locale={l} t={t} />,
-  "cgpa-calculator": (l, t) => <CgpaCalculator locale={l} t={t} />,
+  "gpa-calculator": (l) => <BoardStudio locale={l} L={resultToolText(l)} />,
+  "cgpa-calculator": (l) => <UniStudio locale={l} L={resultToolText(l)} />,
   "word-counter": (l, t) => <WordCounter locale={l} t={t} />,
   "stopwatch-timer": (l, t) => <Stopwatches locale={l} t={t} />,
   "typing-practice": (l, t) => <TypingPractice locale={l} t={t} />,
