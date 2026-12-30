@@ -17,6 +17,8 @@ export const guide = (parts: { title: string; md: string }[]): Block => ({ t: "s
 export const words = (items: Word[]): Block => ({ t: "words", items });
 export const word = (w: string, pos: string, say: string, bn: string, eg: string, syn?: string, ant?: string): Word => ({ w, pos, say, bn, eg, ...(syn ? { syn } : {}), ...(ant ? { ant } : {}) });
 export const passage = (title: string, ...paras: string[]): Block => ({ t: "passage", title, paras, note: "বইয়ের বিষয়ে আমাদের লেখা passage, বইয়ের লেখা নয়।" });
+/** A passage of ours in an exam lesson, on any subject. */
+export const ours = (title: string, ...paras: string[]): Block => ({ t: "passage", title, paras, note: "আমাদের লেখা passage।" });
 export const shorts = (items: [q: string, a: string][]): Block => ({ t: "written", title: "ছোট প্রশ্ন ও নমুনা উত্তর", items: items.map(([q, a]) => ({ q, a, tag: "ছোট প্রশ্ন, ২ নম্বর" })) });
 export const flowchart = (ask: string, first: string, boxes: string[]): Block => ({
   t: "written",

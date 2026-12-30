@@ -1,6 +1,8 @@
 import type { Chapter } from "@/lib/ict/types";
 
+import { foundation } from "./foundation";
 import { lifestyle } from "./lifestyle-b";
+import { mcqShort } from "./mcq-short";
 import { rearranging } from "./rearranging";
 
 /*
@@ -42,7 +44,7 @@ const ROWS: Row[] = [
 export const ROW_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by unit number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 6: rearranging, 22: lifestyle };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: mcqShort, 6: rearranging, 22: lifestyle };
 
 export const UNITS: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,
