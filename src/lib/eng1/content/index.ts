@@ -1,7 +1,13 @@
 import type { Chapter } from "@/lib/ict/types";
 
+import { clozeBox } from "./cloze-box";
+import { clozeOpen } from "./cloze-open";
+import { foundation } from "./foundation";
 import { lifestyle } from "./lifestyle-b";
+import { mcqShort } from "./mcq-short";
 import { rearranging } from "./rearranging";
+import { summing } from "./summing";
+import { transfer } from "./transfer";
 
 /*
  * HSC English 1st Paper (code 107): units 0 to 12 are the exam (foundation, questions 1 to 11, strategy), 13 to 25 the book, English
@@ -42,7 +48,7 @@ const ROWS: Row[] = [
 export const ROW_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by unit number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 6: rearranging, 22: lifestyle };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: mcqShort, 2: transfer, 3: summing, 4: clozeBox, 5: clozeOpen, 6: rearranging, 22: lifestyle };
 
 export const UNITS: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,

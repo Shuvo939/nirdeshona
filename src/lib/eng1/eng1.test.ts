@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { inOrder, partOfUnit, unitNo } from "@/lib/course-kit/numbers";
+import { FIGURE_IDS } from "@/components/ict/figures/ids";
 import { KITS } from "@/lib/course-kit/kit";
 import { leansOn, letterAt, markOrder, openOrder, printed } from "@/lib/course-kit/order-set";
 
@@ -95,6 +96,32 @@ describe("units", () => {
       expect(l.blocks.filter((b) => b.t === "q").length, l.slug).toBeGreaterThanOrEqual(5);
       expect(l.blocks.flatMap((b) => (b.t === "written" ? b.items : [])).length, l.slug).toBe(7);
       expect(JSON.stringify(l.blocks[0])).toContain("NCTB");
+    }
+  });
+  it("an exam lesson has twelve questions, two drawings, a summary and a memory aid; nothing is asked twice", () => {
+    const addresses = new Set(UNITS.flatMap((u) => u.lessons.map((l) => `u${u.n}/${l.slug}`)));
+    for (const u of UNITS.slice(0, 13).filter((x) => x.lessons.length)) {
+      const asked = u.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))].map((q) => JSON.stringify([q.q, "options" in q ? q.options : "items" in q ? q.items : "pairs" in q ? q.pairs : ""])));
+      expect(asked.filter((q, i) => asked.indexOf(q) !== i), u.slug).toEqual([]);
+      for (const l of u.lessons) {
+        const n = (t: string) => l.blocks.filter((b) => b.t === t).length;
+        expect(l.checks.length, l.slug).toBeGreaterThanOrEqual(12);
+        expect(n("figure"), l.slug).toBeGreaterThanOrEqual(2);
+        expect(n("q"), l.slug).toBeGreaterThanOrEqual(2);
+        for (const t of ["keys", "memory", "exam", "tricks", "example"]) expect(n(t), `${l.slug} ${t}`).toBe(1);
+        for (const b of l.blocks) {
+          if (b.t === "table") expect(b.why, `${l.slug} ${b.caption}`).toHaveLength(b.rows.length - 1);
+          if (b.t === "figure") expect(FIGURE_IDS as readonly string[]).toContain(b.fig);
+        }
+        for (const p of l.prereq ?? []) expect(addresses, `${l.slug}: ${p}`).toContain(p);
+        for (const q of [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]) {
+          if ("options" in q) expect(new Set(q.options).size, q.q).toBe(q.options.length);
+          if (q.kind === "fill") expect(q.q.split("___"), q.q).toHaveLength(2);
+        }
+        // Lines set without Markdown carry no single star.
+        const plain = [...(l.mistakes ?? []), ...l.checks.flatMap((q) => [q.q, q.why]), ...l.blocks.flatMap((b) => (b.t === "exam" || b.t === "tricks" || b.t === "keys" ? b.items : b.t === "table" ? [...b.rows.flat(), ...(b.why ?? [])] : b.t === "example" ? [b.given, ...b.steps, b.answer] : []))];
+        for (const x of plain) expect(x.replaceAll("**", ""), l.slug).not.toContain("*");
+      }
     }
   });
   it("the right answer is not always at the same place", () => {
