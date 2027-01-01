@@ -42,7 +42,7 @@ test("the verb lab works out a passive and says when there is none", async ({ pa
 
 test("a wrong answer in a lesson gives its rule", async ({ page }) => {
   await page.goto("/bn/english-2nd/right-form-of-verbs/base-form");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Base form");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Base Form");
   const input = page.locator("input[style]").first();
   const check = page.getByRole("button", { name: "যাচাই করো" }).first();
   await expect(async () => {
