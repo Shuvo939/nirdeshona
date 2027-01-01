@@ -1,6 +1,6 @@
 "use client";
 
-import { ThumbsUp } from "@/components/icons";
+import { ActLike } from "@/components/icons";
 import { ReactionButton } from "@/components/community/reaction-button";
 import { ReactionIcon } from "@/components/community/reaction-icon";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -19,7 +19,7 @@ export function QuoteReact({ q, locale, className, word }: { q: Pick<QuoteView, 
         if (k && !mine) quoteSignal("like", q);
         react(q.id, k, q.likes);
       }} className={className}>
-      {mine ? <ReactionIcon type={mine} size={22} /> : <ThumbsUp className="size-5" />}
+      {mine ? <ReactionIcon type={mine} size={20} /> : <ActLike className="size-5" strokeWidth={1.8} />}
       {count > 0 && <span className="tabular-nums">{formatNumber(count, locale)}</span>}
       {word && count === 0 && <span>{names.reactions[mine ?? "like"]}</span>}
     </ReactionButton>
