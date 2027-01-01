@@ -63,18 +63,24 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 6 | Both English courses (and ICT where it fits): plan by weak items, mistakes coming back, routine by exam date, Disha's help, teacher's part, search | ENGLISH2.md phases 5 to 8, ENGLISH1.md phase 5 on | |
 | 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | | |
 
-## Added on 1 January 2027 (Shuvo's three messages of the day)
+## Added on 1 January 2027 (Shuvo's messages of the day)
 
 | No | What | Done when | State |
 |---|---|---|---|
-| A1 | The own-exam page: a way back and the other ways beside it; tidy, handy; sending opens the phone's share sheet or a window | looked at in 390 and 1280; e2e | made |
-| A2 | The chapter check: which question, how many, how long, when results show, practice by level, mistakes, what to go over first; Next leads to the next chapter's own page | e2e, DB test | made |
-| A3 | অধ্যায় / Chapter everywhere, never module; grammar terms in English, as in *Advanced Learner's* | `kit.test.ts` | made |
+| A1 | The own-exam page: a way back and the other ways beside it; tidy, handy; sending opens the phone's share sheet or a window | looked at in 390 and 1280; e2e | live (#531) |
+| A2 | The chapter check: which question, how many, how long, when results show, practice by level, mistakes, what to go over first; Next leads to the next chapter's own page | e2e, DB test | live (#531) |
+| A3 | অধ্যায় / Chapter everywhere, never module; grammar terms in English, as in *Advanced Learner's* | `kit.test.ts` | live (#531) |
 | A4 | Questions as the paper prints them, all items looked at again beside the real papers and the books' model questions: nothing marked that the paper does not mark (pronoun reference: any word can be chosen), and as many to choose from as the paper gives (5, 6 or 7 where 5 count) | a table of what the papers do, item by item, and the sets follow it | |
 | A5 | Synonyms and antonyms: a much smarter tool, well kept, many choices; practice from every board, model and college question of the books given, not only the boards' | the words of all those papers with where they were asked; own practice modes | |
 | A6 | The same care for every other item, and for English 1st from the start | | |
+| A7 | A question of a past board paper stays as that paper had it: as many parts and the same marks (the short syllabus of 2023 to 2025: 14 parts, 7 marks). Our own sets follow the paper that is coming (10 × 0.5 = 5) | sets made from board papers carry their own count and marks; the page says so | |
+| A8 | Who runs the site is not named for now (pages, Disha, search); the account stays as it is. To be shown again when Shuvo says | `content/progress.test.ts` finds the name nowhere; live pages looked at | made |
+| A9 | Readers can see that the site is still being built | a line above the header with a switch (Admin, Settings, Site), `/progress`, links in every footer and the menu, Disha knows it | made |
+| A10 | English names were right in the code and old on live (chapter page of Basic English): the Worker's own request to make an old page again was answered 403 by our guard against scripts, since 24 Dec | `own-visit.mjs`; on live the old pages are made again; "অধ্যায়ে যা যা থাকছে" instead of "অধ্যায়ের পাতা" | made |
 
 Word for word, the third one: "তোমার প্রশ্ন তৈরির পদ্ধতি আরো মানসম্মত হওয়া উচিত, যেমন Pronoun Reference এর ক্ষেত্রে তুমি আগে থেকেই মার্ক করে দিছ যে কোনগুলো Pronoun, এটা তো ঠিক না, বোর্ডে তো এমন হয় না। তোমার এমন অপশন রাখা উচিত যে ইউজার তার ইচ্ছে মতো যেকোনোটা চুজ করতে পারবে আর সেটার পরিবর্তে নিজের উত্তর বসাবে। … বোর্ডে কিন্তু কিছু ক্ষেত্রে ৫ এর অধিক দেওয়া থাকে, মানে ৬/৭ টা ভুল দেওয়া থাকে, ইউজার এর মধ্য থেকে ৫ টা সঠিক করলেই হয়, এটা তুমিও বজায় রাখবা। … তোমাকে যেসব ডাটা দেওয়া আছে সেসবে যদি ৫ টা থাকে তাহলে ৫ টা রাখবা, ৬ টা হলে ৬ টা, ৭ টা হলে ৭ টা, আবার তুমি নিজে তৈরি করলেও সবকিছু বিবেচনা করে ঠিক করবা। তারপর Synonym, Antonymy এর ক্ষেত্রে তোমার উচিত অনেক বেশি স্মার্ট ওয়ে অবলম্বন করা, অনেক বেশি মানসম্মত করে তৈরি করা, অনেক অনেক ফিচার রাখা, অনেক সুন্দর আর গোছানো UI রাখা। অনেক বেশি নিয়ন্ত্রণ রাখা। আর অনুশীলন হিসেবে শুধু বোর্ড না, তোমাকে যেসব বই দেওয়া হলো, সেসব বইয়ের সব মডেল প্রশ্ন, বোর্ড প্রশ্ন, কলেজ প্রশ্ন থেকে তুমি এগুলো তুলে এনে ব্যবহার করবা। এভাবে সকল আইটেমের সবকিছু ঠিক করো।"
+
+Word for word, the fourth one: "বোর্ডেরগুলোতে বিগত সালের যেমন আসছিল তেমনই রাখবা, যেহেতু বোর্ডের, তাই ৭ নাম্বার হলে সেটাই সেই অনুযায়ী হবে, কারণ বোর্ডের বিষয় তো পরিবর্তন করা যাবে না। … এই ওয়েবসাইট থেকে জাহিদুল হক শুভ যে এটার প্রধান, সেই বিষয়টা হাইড করে দাও। পরে এটা রিভিল করব। আপাতত বাদ রাখো। এমনিতে অ্যাকাউন্ট থাকুক জাহিদুল হক শুভর নামে, এটা সমস্যা নেই। … প্রজেক্টের কাজ যে চলমান, এটা যাতে ইউজাররা বুঝতে পারে, তাদের জন্য এটা জানার সিস্টেম রেখো।"
 
 ## The command, word for word
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Megaphone, Sparkles, X } from "@/components/icons";
+import { ArrowRight, Hammer, Megaphone, Sparkles, X } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";
@@ -21,11 +21,12 @@ function closedKeys(): string[] {
 }
 
 /**
- * The strip above the header: a special day's name and quote, and a notice running as a banner.
+ * The strip above the header: a special day's name and quote, a notice running as a banner and, when
+ * there is no such notice, the word that the site is still being built (content/progress.ts).
  * The server sends the days near its "today"; the browser picks the reader's Dhaka day, so a page
  * cached yesterday still shows the right day. Closing remembers that notice version or that day.
  */
-export function SiteStrip({ strip, locale, labels }: { strip: Strip; locale: Locale; labels: { details: string; close: string; urgent: string } }) {
+export function SiteStrip({ strip, locale, building, labels }: { strip: Strip; locale: Locale; building: { key: string; text: string; more: string } | null; labels: { details: string; close: string; urgent: string } }) {
   const [today, setToday] = useState(strip.today);
   const [closed, setClosed] = useState<string[]>([]);
   useEffect(() => {
@@ -46,7 +47,8 @@ export function SiteStrip({ strip, locale, labels }: { strip: Strip; locale: Loc
   };
   const showDay = day && !closed.includes(dayKey);
   const showNotice = n && !closed.includes(noticeKey);
-  if (!showDay && !showNotice) return null;
+  const showBuilding = building && !n && !closed.includes(building.key);
+  if (!showDay && !showNotice && !showBuilding) return null;
 
   const btn = "grid size-8 shrink-0 place-items-center rounded-full transition";
   return (
@@ -86,6 +88,22 @@ export function SiteStrip({ strip, locale, labels }: { strip: Strip; locale: Loc
               </span>
             </Link>
             <button type="button" onClick={() => close(noticeKey)} className={cn(btn, "text-muted-foreground hover:bg-muted")} aria-label={labels.close}>
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+      {showBuilding && building && (
+        <div data-building className="border-b border-border bg-card">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-1.5">
+            <Hammer className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <p className="min-w-0 flex-1 text-sm leading-snug">
+              {building.text}{" "}
+              <Link href={`/${locale}/progress`} className="whitespace-nowrap font-semibold underline underline-offset-4">
+                {building.more}
+              </Link>
+            </p>
+            <button type="button" onClick={() => close(building.key)} className={cn(btn, "text-muted-foreground hover:bg-muted")} aria-label={labels.close}>
               <X className="size-4" />
             </button>
           </div>

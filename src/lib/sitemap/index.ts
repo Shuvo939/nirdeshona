@@ -51,6 +51,7 @@ async function mainPages(): Promise<SiteEntry[]> {
     { url: `${base}/${l}/notices`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/work-with-us`, changeFrequency: "weekly" as const },
     { url: `${base}/${l}/surveys`, changeFrequency: "weekly" as const },
+    { url: `${base}/${l}/progress`, changeFrequency: "weekly" as const },
     ...DOC_SECTIONS.filter((s) => !s.team).flatMap((s) => pagesOf(l, s.id).map((p) => ({ url: `${base}/${l}/docs/${s.id}/${p.slug}`, lastModified: p.updated, changeFrequency: "monthly" as const }))),
   ]);
 }

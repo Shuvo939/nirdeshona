@@ -1,6 +1,7 @@
 import "server-only";
 
 import { about, faq, privacy, terms, type PolicyDoc } from "@/content/pages";
+import { progress } from "@/content/progress";
 import { docHref, sectionOf } from "@/lib/docs";
 import { DOC_PAGES } from "@/lib/docs/pages.generated";
 import { publicBodiesOf } from "@/lib/docs/server";
@@ -75,7 +76,7 @@ const answer: Connector = {
 const page: Connector = {
   kind: "page", label: "Pages and policies", tables: [], who: "Everybody",
   read: async (refs) => {
-    const text = (path: string, l: Locale) => (path === "/privacy" ? policy(privacy[l]) : path === "/terms" ? policy(terms[l]) : path === "/about" ? JSON.stringify(about[l]).replace(/[{}[\]"]+/g, " ") : null);
+    const text = (path: string, l: Locale) => (path === "/privacy" ? policy(privacy[l]) : path === "/terms" ? policy(terms[l]) : path === "/about" || path === "/progress" ? JSON.stringify(path === "/about" ? about[l] : progress[l]).replace(/[{}[\]"]+/g, " ") : null);
     return wanted(PAGES.flatMap((p) => both((l) => ({ ref: p.path, access: "all", title: p[l][0], sub: p[l][1], body: text(p.path, l), path: p.path }))), refs);
   },
 };
