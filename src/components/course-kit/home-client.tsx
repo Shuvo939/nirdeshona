@@ -132,6 +132,13 @@ export function ChapterGo({ lessons, locale, labels }: { lessons: { key: string;
   );
 }
 
+/** How many of these challenges the learner has passed; nothing for a visitor. */
+export function ChallengeCount({ ids, text, locale }: { ids: string[]; text: string; locale: Locale }) {
+  const { me } = useCourseMe();
+  const n = me ? ids.filter((k) => me.challenges.includes(k)).length : 0;
+  return n ? <>{text.replace("{n}", formatNumber(n, locale)).replace("{t}", formatNumber(ids.length, locale))}</> : <>{formatNumber(ids.length, locale)}</>;
+}
+
 /** A tick on the challenges the learner has passed. */
 export function ChallengeTick({ id, label }: { id: string; label: string }) {
   const { me } = useCourseMe();

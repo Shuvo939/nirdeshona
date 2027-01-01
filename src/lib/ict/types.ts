@@ -108,18 +108,40 @@ export type Chapter = {
   short?: ShortQ[];
 };
 
+/** One thing an HTML page must have: the tag (a CSS selector), how many, what it says and its attributes (patterns). */
+export type WebCheck = {
+  /** Said to the learner. */
+  say: string;
+  sel: string;
+  /** Exactly so many, all of them fitting; without it one that fits is enough. */
+  n?: number;
+  text?: string;
+  /** The HTML inside, without spaces. */
+  html?: string;
+  attr?: Record<string, string>;
+  /** This attribute must be the same on all of them. */
+  same?: string;
+};
+
 export type Challenge = {
   key: string;
   chapter: number;
-  lang: "c" | "python" | "sql";
+  lang: "c" | "python" | "sql" | "web";
   level: 1 | 2 | 3;
   title: string;
   md: string;
   starter: string;
-  /** Example tests (shown) — the student's output must match `out`, ignoring trailing spaces. */
+  /**
+   * Example tests (shown): the student's output must match `out`, ignoring trailing spaces. SQL has one: `out` is a right
+   * query, whose rows must come out too; `input` is the query that shows the table after an INSERT, UPDATE, DELETE or CREATE.
+   */
   tests: { input: string; out: string }[];
   hints: string[];
   explain: string;
+  /** A right answer, shown after a try or when asked for; run by the tests. */
+  solution: string;
+  /** HTML: what the page must have. */
+  checks?: WebCheck[];
   /** SQL: tables to create first. */
   setup?: string;
 };
