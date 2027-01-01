@@ -171,6 +171,7 @@ const TRY: Partial<Record<ApiDoor, (k: KitContent) => unknown>> = {
   "progress POST": (k) => ({ lesson: allLessons(k)[0].key, done: true }),
   "terms GET": () => null,
   "papers POST": (k) => (k.sets ? { check: writtenUnits(k).find((u) => checkRounds(k, u.n))!.n, timed: true } : null),
+  "sprint POST": () => ({ n: 10 }),
   "test POST": () => ({ kind: "model", locale: "bn" }),
   "challenge POST": () => ({ key: "hello-world", code: "x" }),
   "projects POST": () => ({ title: "t", kind: "c", files: [{ name: "main.c", code: "x" }] }),

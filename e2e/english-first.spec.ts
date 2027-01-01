@@ -21,7 +21,7 @@ test.describe("a visitor", () => {
     await page.goto("/bn/english-1st/tests/rearrange-01");
     await expect(page.getByRole("button", { name: "উত্তর মেলাও" })).toHaveCount(0);
     // No round of the challenge either.
-    expect((await request.post("/api/course/eng1/sprint", { data: { n: 10 }, headers: { origin: new URL(page.url()).origin } })).status()).toBe(403);
+    expect((await request.post("/api/course/eng1/sprint", { data: { n: 10 }, headers: { origin: new URL(page.url()).origin } })).status()).toBe(401);
   });
 });
 

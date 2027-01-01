@@ -24,7 +24,8 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/sprint">>("sprint 
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success || !SPRINTS.some((s) => s.n === p.data.n)) return json({ error: "invalid" }, 400);
   const user = await getSessionUser();
-  const closed = await gate.ask(c, user?.id, { tool: "challenges" });
+  if (!user) return json({ error: "unauthorized" }, 401);
+  const closed = await gate.ask(c, user.id, { tool: "challenges" });
   if (closed) return closed;
   const wanted = p.data.lessons && new Set(p.data.lessons);
   const units = c.units.filter((u) => u.lessons.some((l) => !wanted || wanted.has(lessonKeyIn(c.kit, u, l))));
@@ -32,7 +33,7 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/sprint">>("sprint 
   const facts = await gate.facts(c);
   // The tier is asked through a unit that has Pro lessons, when there is one; elsewhere it makes no difference.
   const probe = units.find((u) => openChecks(c, facts, u.n, "free").length < openChecks(c, facts, u.n, "pro").length) ?? units[0];
-  const { verdict, course, tier } = await kitAsk(c, user?.id, { check: probe.n });
+  const { verdict, course, tier } = await kitAsk(c, user.id, { check: probe.n });
   const shut = verdict === "pro" ? null : closedBy(verdict);
   if (shut) return shut;
   const open = units.flatMap((u) => openChecks(c, course, u.n, tier).filter((l) => l.checks > 0 && !l.extra).map((l) => lessonKeyIn(c.kit, u, l))).filter((k) => !wanted || wanted.has(k));
