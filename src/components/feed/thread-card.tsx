@@ -4,6 +4,10 @@ import { TuneItems, type TuneLabels, type TunePost } from "@/components/blog/fee
 import { feedSignal, watchCard } from "@/lib/feed/signals";
 
 import {
+  ActComment,
+  ActLike,
+  ActSave,
+  ActShare,
   Bell,
   BellOff,
   Bookmark,
@@ -12,11 +16,9 @@ import {
   Flag,
   Link2,
   Loader2,
-  MessageCircle,
   MoreHorizontal,
   Pencil,
   Pin,
-  Share2,
   ThumbsUp,
   Trash2,
   UsersRound,
@@ -512,16 +514,16 @@ export function ThreadCard({
 
       <div className="mx-3 flex border-t border-border py-1">
           <button type="button" onClick={toggleLike} disabled={busy} className={cn(btn, like.on && "text-foreground")} aria-pressed={like.on}>
-            <ThumbsUp className="size-5" fill={like.on ? "currentColor" : "none"} /> {L.like}
+            <ActLike className="size-[22px] shrink-0" strokeWidth={1.8} fill={like.on ? "currentColor" : "none"} /> {L.like}
           </button>
         <Link href={link} className={btn}>
-          <MessageCircle className="size-5" /> {L.comment}
+          <ActComment className="size-[22px] shrink-0" strokeWidth={1.8} /> {L.comment}
         </Link>
         <button type="button" onClick={() => void share()} className={btn}>
-          <Share2 className="size-5" /> {L.share}
+          <ActShare className="size-[22px] shrink-0" strokeWidth={1.8} /> {L.share}
         </button>
         <button type="button" onClick={toggleSave} disabled={busy} className={cn(btn, saved && "text-foreground")} aria-pressed={saved} aria-label={saved ? L.saved : L.save}>
-          <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} /> <span className="hidden min-[400px]:inline">{saved ? L.saved : L.save}</span>
+          <ActSave className="size-[22px] shrink-0" strokeWidth={1.8} fill={saved ? "currentColor" : "none"} /> <span className="hidden min-[400px]:inline">{saved ? L.saved : L.save}</span>
         </button>
       </div>
         </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ImagePlus, Quote, Share2 } from "@/components/icons";
+import { ActSave, ActShare, ImagePlus, Quote } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import Link from "@/components/ui/link";
@@ -34,7 +34,7 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
         if (!isSaved) quoteSignal("save", q);
         save(q.id);
       }} aria-pressed={isSaved} aria-label={isSaved ? labels.saved : labels.save} title={isSaved ? labels.saved : labels.save} className={cn(btn, isSaved && (tone === "dark" ? "text-white" : "text-foreground"))}>
-        <Bookmark className={cn("size-5", isSaved && "fill-current")} />
+        <ActSave strokeWidth={1.8} className={cn("size-5", isSaved && "fill-current")} />
         {wide && <span className="max-sm:sr-only">{isSaved ? labels.saved : labels.save}</span>}
       </button>
       <button type="button" onClick={() => setOpen("studio")} aria-haspopup="dialog" aria-label={labels.picture.title} title={labels.picture.title} className={btn}>
@@ -42,7 +42,7 @@ export function QuoteActions({ q, locale, labels, tone = "light", wide, full }: 
         {wide && <span className="max-sm:sr-only">{labels.picture.title}</span>}
       </button>
       <button type="button" onClick={() => setOpen("share")} aria-haspopup="dialog" aria-label={labels.share} title={labels.share} className={btn}>
-        <Share2 className="size-5" />
+        <ActShare className="size-5" strokeWidth={1.8} />
         {wide && <span className="max-sm:sr-only">{labels.share}</span>}
       </button>
       <QuoteMenu q={q} locale={locale} labels={labels} className={cn(btn, "ml-auto")} full={full} />
