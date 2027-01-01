@@ -13,7 +13,7 @@ export function BlogPageHeader({ name, lead, stats, write, shareLabel, copiedLab
           <AppMark className="size-20 rounded-xl sm:size-24" alt="" />
         </span>
         <h1 className="mt-2 flex items-center gap-1.5 text-xl font-bold sm:text-2xl">
-          {name} <VerifiedBadge label={name} className="size-[0.75em]" />
+          {name} <VerifiedBadge label={name} className="size-[0.85em]" />
         </h1>
         <p className="mt-1 text-[15px] leading-relaxed text-foreground/85">{lead}</p>
         <p className="mt-1.5 text-sm text-muted-foreground">{stats.join(" · ")}</p>

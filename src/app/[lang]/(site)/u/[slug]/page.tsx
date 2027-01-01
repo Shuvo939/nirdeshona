@@ -513,7 +513,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
               <div className="mt-3 flex items-start gap-2">
                 <h1 className="flex min-w-0 flex-1 flex-wrap items-center text-[1.6rem] font-bold leading-tight sm:text-3xl">
                   {p.name}
-                  {p.emailVerified && <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.7em]" />}
+                  {p.emailVerified && <VerifiedBadge label={P.badges.verified} className="ml-1.5 size-[0.85em]" />}
                 </h1>
                 {/* Your own profile: a small pencil beside the name (and the ⋯ on larger screens), not a big button. */}
                 {!viewerFollows && (

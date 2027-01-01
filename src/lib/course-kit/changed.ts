@@ -1,6 +1,7 @@
 import { outlineOf } from "./content";
 import type { Index } from "./format";
 import { readKey, type Kit } from "./kit";
+import { hallOnly } from "./sets";
 
 /** The pages that show whether one lesson is open (its row's key): its own, its unit's and the unit's check. Addresses without the language. */
 export function lessonPages(kit: Kit, row: string): string[] {
@@ -26,7 +27,8 @@ export function changedPages(kit: Kit, a: Index, b: Index): string[] | "all" {
       if (l.q !== had.q) out.add(`${unit}/test`);
     }
   }
-  for (const [i, item] of b.items.entries()) for (const [j, r] of item.rows.entries()) if (r.paper !== a.items[i].rows[j].paper) out.add(`${kit.path}/tests/${r.slug}`);
+  // Questions in parts and MCQ papers open in the exam hall only: they have no page.
+  for (const [i, item] of b.items.entries()) if (!hallOnly(item)) for (const [j, r] of item.rows.entries()) if (r.paper !== a.items[i].rows[j].paper) out.add(`${kit.path}/tests/${r.slug}`);
   // The page of a challenge has its tests when challenges are open to all.
   for (const [i, c] of (b.challenges ?? []).entries()) if (c.file !== a.challenges![i].file) out.add(`${kit.path}/challenges/${c.key}`);
   return [...out];

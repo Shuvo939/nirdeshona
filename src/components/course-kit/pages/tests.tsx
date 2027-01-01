@@ -1,14 +1,14 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { CourseColumns } from "@/components/course-kit/course-right";
-import { ExamCentre, type CentreItem } from "@/components/course-kit/exam-centre";
+import { ExamCentre, type CentreItem, type CentreModel, type CentreTab } from "@/components/course-kit/exam-centre";
 import { OwnExam } from "@/components/course-kit/own-exam";
 import { PartGate } from "@/components/course-kit/tool-gate";
 import { PageHero } from "@/components/ui/page-hero";
 import { lockedPage } from "@/lib/course-kit/access";
-import type { KitContent } from "@/lib/course-kit/content";
+import type { KitContent, ModelGroup } from "@/lib/course-kit/content";
 import { worthOf } from "@/lib/course-kit/papers";
-import { itemOfUnit, modelSets, practiceRows, type findSet } from "@/lib/course-kit/sets";
+import { itemOfUnit, modelSets, practiceRows, findSet } from "@/lib/course-kit/sets";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { CENTRE } from "@/lib/i18n/exam-centre";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
@@ -19,19 +19,29 @@ const centreItems = (course: KitContent, lang: Locale): (CentreItem & { module: 
     .filter((i) => practiceRows(i).length)
     .map((i) => {
       const u = course.units.find((x) => x.n === i.module)!;
-      return { id: i.id, name: i.name, unit: lang === "bn" ? u.title : u.en, module: i.module, worth: worthOf(course, i), each: i.each, ...(i.marks ? { marks: true as const } : {}), ...(i.write ? { write: true as const } : {}), rows: practiceRows(i) };
+      return { id: i.id, name: i.name, unit: lang === "bn" ? u.title : u.en, module: i.module, worth: worthOf(course, i), each: i.each, ...(i.marks ? { marks: true as const } : {}), ...(i.write ? { write: true as const } : {}), ...(i.parts ? { parts: true as const } : {}), ...(i.mcq ? { mcq: true as const } : {}), ...(i.pace ? { pace: i.pace } : {}), rows: practiceRows(i) };
     });
 
+/** What a model paper is out of; of its questions in parts only so many are answered. */
+function marksOf(course: KitContent, m: ModelGroup) {
+  const first = modelSets(course, m.id, 1) ?? [];
+  const items = first.map((slug) => findSet(course.sets, slug)!.item);
+  const parts = items.filter((i) => i.parts);
+  return [...items.filter((i) => !i.parts), ...(m.choose ? parts.slice(0, m.choose) : parts)].reduce((s, i) => s + worthOf(course, i), 0);
+}
+
 /** The exam centre: go on, four ways to sit an exam, last results, and every question of the paper with its sets. What is still being made is said plainly. */
-export function KitTests({ course, lang }: { course: KitContent; lang: Locale }) {
+export function KitTests({ course, lang, tabs, itemsLabel, itemsEnd }: { course: KitContent; lang: Locale; /** Tabs of the course's own, and what stands under its questions. */ tabs?: CentreTab[]; itemsLabel?: string; itemsEnd?: ReactNode }) {
   const L = course.labels(lang);
   const items = centreItems(course, lang);
   const soon = (course.papers ?? []).flatMap((p) => course.units.filter((u) => u.n >= p.from && u.n <= p.to && !itemOfUnit(course.sets, u.n)));
-  const models = (course.models ?? []).map((m) => ({
+  const models: CentreModel[] = (course.models ?? []).map((m) => ({
     id: m.id,
     name: m[lang],
     minutes: m.minutes,
-    marks: m.items.reduce((s, id) => s + worthOf(course, course.sets!.items.find((i) => i.id === id)!), 0),
+    marks: marksOf(course, m),
+    ...(m.names ? { names: m.names.map((x) => x[lang]) } : {}),
+    ...(m.choose ? { choose: m.choose } : {}),
     // Only those that are whole.
     count: Array.from({ length: m.count }, (_, i) => i + 1).filter((n) => modelSets(course, m.id, n)).length,
   }));
@@ -39,7 +49,7 @@ export function KitTests({ course, lang }: { course: KitContent; lang: Locale })
     <CourseColumns course={course} locale={lang}>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
         <PageHero compact className="max-sm:mt-0" title={L.testsPage.title} text={L.testsPage.text} />
-        <ExamCentre items={items} models={models.filter((m) => m.count > 0)} soon={soon.map((u) => ({ title: lang === "bn" ? u.title : u.en, marks: course.marks?.[u.n - course.kit.first] ?? 0 }))} locale={lang} />
+        <ExamCentre items={items} models={models.filter((m) => m.count > 0)} tabs={tabs} itemsLabel={itemsLabel} itemsEnd={itemsEnd} soon={soon.map((u) => ({ title: lang === "bn" ? u.title : u.en, marks: course.marks?.[u.n - course.kit.first] ?? 0 }))} locale={lang} />
       </div>
     </CourseColumns>
   );

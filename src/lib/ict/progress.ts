@@ -8,7 +8,7 @@ import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects } f
 import { kitContent } from "@/lib/course-kit/all";
 import { byKeyIn } from "@/lib/course-kit/content";
 import type { Keeper, ResultInput } from "@/lib/course-kit/progress-api";
-import { joined } from "@/lib/course-kit/store";
+import { bestOf, joined } from "@/lib/course-kit/store";
 import { dhakaDay } from "@/lib/course-kit/summary";
 
 import { checkChapter } from "./chapter-check";
@@ -59,7 +59,7 @@ export async function recordLesson(userId: string, key: string, input: ResultInp
         done: input.done ? sql`coalesce(${ictProgress.done}, ${now.toISOString()}::timestamptz)` : ictProgress.done,
         ...(hasScore
           ? {
-              bestScore: sql`greatest(${ictProgress.bestScore}, ${score})`,
+              bestScore: bestOf(ictProgress, sql`${score}`, sql`${total}`),
               lastScore: score,
               total,
               tries: sql`${ictProgress.tries} + 1`,

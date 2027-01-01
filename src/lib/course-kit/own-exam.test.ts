@@ -25,7 +25,7 @@ describe("an exam of one's own", () => {
     expect(got).toHaveLength(5);
   });
   it("counts what there is, not what was wished for", () => {
-    expect(sizeOf(items, own({ pick: { verbs: 9, letter: 1 } }), {})).toEqual({ sets: 7, marks: 38, short: 3 });
+    expect(sizeOf(items, own({ pick: { verbs: 9, letter: 1 } }), {})).toEqual({ sets: 7, marks: 38, short: 3, minutes: 38 * 1.8 });
     expect(minutesFor(100)).toBe(180);
   });
   it("goes into a link and back; a broken link is nothing", () => {

@@ -8,14 +8,16 @@ import { ArrowLeft, ArrowRight, Check, ClipboardCheck, ListChecks, Loader2, Minu
 import { confirmNow } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
 import { shareLink } from "@/components/ui/share-link";
-import { MAX_EACH, MAX_MINUTES, MAX_SETS, minutesFor, packOwn, quickPick, sizeOf, SOURCES, unpackOwn, weakest, wrongAgain, type Level, type Own } from "@/lib/course-kit/own-exam";
+import { MAX_EACH, MAX_MINUTES, MAX_SETS, packOwn, quickPick, sizeOf, SOURCES, unpackOwn, weakest, wrongAgain, type Level, type Own, worthIn } from "@/lib/course-kit/own-exam";
+import { PARTS_ASKED, type PartsAsked } from "@/lib/course-kit/parts-set";
 import { CENTRE } from "@/lib/i18n/exam-centre";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { PARTS_TEXT } from "@/lib/i18n/parts";
 import { MAX_SETUPS } from "@/lib/ict/prefs";
 import { cn } from "@/lib/utils";
 
 import { useStartPaper } from "./board-check";
-import { useTried, type CentreItem } from "./exam-centre";
+import { itemName, useTried, type CentreItem } from "./exam-centre";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
 import { useCoursePrefs } from "./prefs";
@@ -37,7 +39,7 @@ export function OwnExam({ groups, models, locale }: { groups: OwnGroup[]; /** Th
   const items = groups.flatMap((g) => g.items);
   const same = (q.get("same") ?? "").split(",").filter(Boolean).slice(0, MAX_SETS);
   const [alone, setAlone] = useState(false);
-  const body = same.length && !alone ? <Friend slugs={same} items={items} minutes={Math.min(MAX_MINUTES, Number(q.get("t")) || 0) || null} show={q.get("r") === "each" ? "each" : "end"} onOwn={() => setAlone(true)} locale={locale} /> : <Builder key={q.get("q") ?? ""} groups={groups} items={items} first={unpackOwn(q.get("q"))} locale={locale} />;
+  const body = same.length && !alone ? <Friend slugs={same} items={items} minutes={Math.min(MAX_MINUTES, Number(q.get("t")) || 0) || null} show={q.get("r") === "each" ? "each" : "end"} asked={PARTS_ASKED.find((a) => a === q.get("a")) ?? "all"} onOwn={() => setAlone(true)} locale={locale} /> : <Builder key={q.get("q") ?? ""} groups={groups} items={items} first={unpackOwn(q.get("q"))} locale={locale} />;
   return (
     <div className="flex flex-col gap-6">
       <Ways items={items} models={models} locale={locale} />
@@ -64,7 +66,7 @@ function Ways({ items, models, locale }: { items: CentreItem[]; models: boolean;
   );
 }
 
-function Friend({ slugs, items, minutes, show, onOwn, locale }: { slugs: string[]; items: CentreItem[]; minutes: number | null; show: "end" | "each"; onOwn: () => void; locale: Locale }) {
+function Friend({ slugs, items, minutes, show, asked, onOwn, locale }: { asked: PartsAsked; slugs: string[]; items: CentreItem[]; minutes: number | null; show: "end" | "each"; onOwn: () => void; locale: Locale }) {
   const t = CENTRE[locale];
   const n = (x: number) => formatNumber(x, locale);
   const { enrolled, setLocked } = useCourseMe();
@@ -76,13 +78,13 @@ function Friend({ slugs, items, minutes, show, onOwn, locale }: { slugs: string[
     <section className={cn(card, "flex flex-col gap-4")} data-friend>
       <div>
         <h2 className="text-lg font-bold">{t.friend}</h2>
-        <p className="mt-1 text-[15px]">{!all ? t.badLink : shut ? t.pro : t.friendText.replace("{q}", n(slugs.length)).replace("{m}", n(found.reduce((s, f) => s + f.i.worth, 0)))} {all && !shut && (minutes ? t.totalTime.replace("{t}", n(minutes)) : t.noTime)}</p>
-        {all && <p lang="en" className="mt-1 text-sm text-muted-foreground">{[...new Set(found.map((f) => f.i.name))].join(", ")}</p>}
+        <p className="mt-1 text-[15px]">{!all ? t.badLink : shut ? t.pro : t.friendText.replace("{q}", n(slugs.length)).replace("{m}", n(found.reduce((s, f) => s + worthIn(f.i, { asked }), 0)))} {all && !shut && (minutes ? t.totalTime.replace("{t}", n(minutes)) : t.noTime)}</p>
+        {all && <p className="mt-1 text-sm text-muted-foreground">{[...new Set(found.map((f) => itemName(f.i)))].join(", ")}</p>}
       </div>
       {err && <p role="alert" className="rounded-2xl bg-danger-soft px-3 py-2 text-sm">{err}</p>}
       <div className="flex flex-wrap gap-2">
-        {all && !shut && (enrolled === false ? <EnrolButton locale={locale} /> : (
-          <button type="button" disabled={!!busy} onClick={() => void start("same", { same: slugs, minutes, show })} className={cn(btn, "bg-go text-white")}>{busy ? <Loader2 className="size-5 animate-spin" /> : null}{busy ? t.starting : t.start}</button>
+        {all && !shut && (enrolled === false ? <EnrolButton locale={locale} className="h-12 bg-go text-white" /> : (
+          <button type="button" disabled={!!busy} onClick={() => void start("same", { same: slugs, minutes, show, asked })} className={cn(btn, "bg-go text-white")}>{busy ? <Loader2 className="size-5 animate-spin" /> : null}{busy ? t.starting : t.start}</button>
         ))}
         <button type="button" onClick={onOwn} className={cn(btn, "bg-muted")}>{t.friendOwn}</button>
       </div>
@@ -112,7 +114,7 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
   const most = enrolled ? Math.max(0, ...items.flatMap((i) => i.rows.map((r) => (setLocked(r.n) ? 0 : r.n)))) : Infinity;
   const size = sizeOf(items, own, tried, most);
   const wanted = Object.values(own.pick).reduce((a, b) => a + b, 0);
-  const minutes = pace === "none" ? null : pace === "mine" ? Math.max(1, Math.min(MAX_MINUTES, mine || 1)) : minutesFor(size.marks, pace === "slow" ? 1.5 : 1);
+  const minutes = pace === "none" ? null : pace === "mine" ? Math.max(1, Math.min(MAX_MINUTES, mine || 1)) : Math.ceil(size.minutes * (pace === "slow" ? 1.5 : 1));
   const full: Own = { ...own, minutes };
   const link = `/${locale}${kit.path}/tests/own?q=${encodeURIComponent(packOwn(full))}`;
 
@@ -129,7 +131,7 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
   /** What a ready one comes to: "12 questions, 60 marks". */
   const about = (pick: Record<string, number>) => {
     const has = items.filter((i) => pick[i.id]);
-    return t.total.replace("{q}", n(has.reduce((x, i) => x + pick[i.id], 0))).replace("{m}", n(has.reduce((x, i) => x + pick[i.id] * i.worth, 0)));
+    return t.total.replace("{q}", n(has.reduce((x, i) => x + pick[i.id], 0))).replace("{m}", n(has.reduce((x, i) => x + pick[i.id] * worthIn(i, own), 0)));
   };
   const take = (o: Own) => {
     setOwn({ ...o, pick: Object.fromEntries(Object.entries(o.pick).filter(([id]) => known.has(id))) });
@@ -156,7 +158,7 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
   const total = size.sets ? `${t.total.replace("{q}", n(size.sets)).replace("{m}", n(size.marks))}, ${minutes ? t.totalTime.replace("{t}", n(minutes)) : t.noTime}` : wanted ? t.empty : t.pickFirst;
 
   const Go = enrolled === false ? (
-    <EnrolButton locale={locale} className="h-12" />
+    <EnrolButton locale={locale} className="h-12 bg-go text-white" />
   ) : (
     <button type="button" data-own-start disabled={!size.sets || !!busy} onClick={() => void start("own", { own: packOwn(full) })} className={cn(btn, "bg-go text-white")}>
       {busy && <Loader2 className="size-5 animate-spin" />}
@@ -236,15 +238,15 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
                       <li key={i.id} data-pick={i.id} className={cn("flex min-h-[3.75rem] items-center gap-1 rounded-2xl border py-1.5 pl-3.5 pr-1.5 transition-colors", c ? "border-foreground/60 bg-muted/60" : "border-border")}>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[15px] font-semibold leading-snug">{i.unit}</span>
-                          <span className="block text-[13px] text-muted-foreground">{t.marks.replace("{n}", n(i.worth))}</span>
+                          <span className="block text-[13px] text-muted-foreground">{t.marks.replace("{n}", n(worthIn(i, own)))}</span>
                         </span>
                         {c > 0 && (
                           <>
-                            <button type="button" aria-label={t.less.replace("{x}", i.name)} onClick={() => pick(i.id, -1)} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-foreground/10"><Minus className="size-5" /></button>
+                            <button type="button" aria-label={t.less.replace("{x}", itemName(i))} onClick={() => pick(i.id, -1)} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-foreground/10"><Minus className="size-5" /></button>
                             <output className="w-5 shrink-0 text-center font-bold tabular-nums">{n(c)}</output>
                           </>
                         )}
-                        <button type="button" disabled={c >= MAX_EACH || wanted >= MAX_SETS} aria-label={t.more.replace("{x}", i.name)} onClick={() => pick(i.id, 1)} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-foreground/10 disabled:opacity-40"><Plus className="size-5" /></button>
+                        <button type="button" disabled={c >= MAX_EACH || wanted >= MAX_SETS} aria-label={t.more.replace("{x}", itemName(i))} onClick={() => pick(i.id, 1)} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-foreground/10 disabled:opacity-40"><Plus className="size-5" /></button>
                       </li>
                     );
                   })}
@@ -258,6 +260,7 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
         <div className={cn(card, "grid gap-5 sm:grid-cols-2")}>
           {row(t.source, SOURCES.map((s) => <button key={s} type="button" aria-pressed={own.source === s} onClick={() => change({ source: s })} className={chip(own.source === s)}>{t.sources[s]}</button>))}
           {row(t.level, ([0, 1, 2, 3] as Level[]).map((l) => <button key={l} type="button" aria-pressed={own.level === l} onClick={() => change({ level: l })} className={chip(own.level === l)}>{t.levels[l]}</button>))}
+          {items.some((i) => i.parts) && row(PARTS_TEXT[locale].which1, PARTS_ASKED.map((a) => <button key={a} type="button" aria-pressed={(own.asked ?? "all") === a} onClick={() => change({ asked: a })} className={chip((own.asked ?? "all") === a)}>{a === "all" ? PARTS_TEXT[locale].askedAll : PARTS_TEXT[locale].asked[a]}</button>))}
           {row(t.time, (
             <>
               {(["board", "slow", "mine", "none"] as const).map((p) => <button key={p} type="button" aria-pressed={pace === p} onClick={() => (p === "mine" && minutes && setMine(minutes), setPace(p))} className={chip(pace === p)}>{{ board: t.boardTime, slow: t.slowTime, mine: t.myTime, none: t.noTime }[p]}</button>)}
@@ -277,7 +280,7 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
             {items.filter((i) => own.pick[i.id]).map((i) => (
               <li key={i.id} className="flex justify-between gap-3 border-b border-border py-2 last:border-b-0">
                 <span>{i.unit}</span>
-                <span className="shrink-0 font-semibold tabular-nums">{n(own.pick[i.id])} × {n(i.worth)}</span>
+                <span className="shrink-0 font-semibold tabular-nums">{n(own.pick[i.id])} × {n(worthIn(i, own))}</span>
               </li>
             ))}
           </ul>

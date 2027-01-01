@@ -72,7 +72,7 @@ export const kitPrefs = pgTable(
 );
 
 /** One set in a paper. `self`: the marks the learner gave their own writing afterwards, by the checklist. */
-export type PaperMark = { right: number; total: number; score: number | null; marks: number; self?: number };
+export type PaperMark = { right: number; total: number; score: number | null; marks: number; self?: number; /** The points the learner ticked in a question in parts (lib/course-kit/parts-set.ts). */ ticks?: string[] };
 
 /**
  * A paper a learner sat in a course: a unit's check in the exam hall, a model test, an exam of their own. Which sets it has, what was
@@ -92,6 +92,8 @@ export const kitPapers = pgTable(
     sets: jsonb().$type<string[]>().notNull(),
     /** Results after each question or at the end. */
     show: text().notNull().default("end"),
+    /** Of questions in parts only these are asked ("first": ক and খ, "last": গ and ঘ); null = all. */
+    asked: text(),
     startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     /** The server's clock decides; null = no time limit. */
     expiresAt: timestamp({ withTimezone: true }),

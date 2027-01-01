@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Pause, Play, Plus, Trash2 } from "@/components/icons";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { MathTex } from "@/components/content/math";
 import { useConfirm } from "@/components/ui/confirm";
@@ -11,7 +11,7 @@ import { CIRCUIT_DEFS, labCircuit } from "@/lib/ict/circuits";
 import { booleanTex } from "@/lib/ict/tex";
 import { cn } from "@/lib/utils";
 
-import { Bench, label, Seg, useBench, type Experiment } from "@/components/course-kit/bench";
+import { Bench, BenchPlain, label, Seg, useBench, type Experiment } from "@/components/course-kit/bench";
 import { GateShape } from "./gate-shape";
 import { chip, field, TruthTable } from "./shared";
 
@@ -79,9 +79,10 @@ const EXPERIMENTS: Experiment<S>[] = [
  * output dot, then the input dot), tap an input to switch it. Live values, the expression and the
  * truth table follow every change; a goal expression is checked row by row; loops are refused.
  */
-export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: string; locale?: Locale }) {
+export function CircuitLab({ preset = "blank", locale = "bn", value, onChange }: { preset?: string; locale?: Locale; /** A circuit drawn before, to go on with. */ value?: Circuit; onChange?: (c: Circuit) => void }) {
+  const plain = useContext(BenchPlain);
   const start = useMemo(() => CIRCUITS[preset] ?? (CIRCUIT_DEFS[preset] ? { label: CIRCUIT_DEFS[preset].title, c: labCircuit(CIRCUIT_DEFS[preset]) } : CIRCUITS.blank), [preset]);
-  const bench = useBench<S>({ c: start.c, vals: {}, goal: "" });
+  const bench = useBench<S>({ c: value ?? start.c, vals: {}, goal: "" });
   const { c, vals, goal } = bench.s;
   const set = bench.set;
   const [from, setFrom] = useState<string | null>(null);
@@ -102,6 +103,16 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
   const liveRow = ins.reduce((m, n) => m * 2 + Number(!!vals[n.id]), 0);
   const put = (row: number) => set({ vals: Object.fromEntries(ins.map((n, i) => [n.id, !!((row >> (ins.length - 1 - i)) & 1)])) });
   const change = (next: Circuit) => set({ c: next });
+  const tell = useRef(onChange);
+  const told = useRef(c);
+  useEffect(() => {
+    tell.current = onChange;
+  });
+  useEffect(() => {
+    if (told.current === c) return;
+    told.current = c;
+    tell.current?.(c);
+  }, [c]);
 
   // Goes through every input combination by itself; stops when the circuit is touched or the lab closed.
   const putRef = useRef(put);
@@ -185,9 +196,9 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
   return (
     <Bench lab="circuit" bench={bench} experiments={EXPERIMENTS} reading={[...ins.map((n) => [n.type === "in" ? n.label : "", Number(!!vals[n.id])] as [string, number]), ...outs.map((o) => [o.label, Number(!!values[o.id])] as [string, number]), ["গেট", c.nodes.filter((n) => n.type === "gate").length]]}>
       {dialog}
-      <div className="mb-3">
+      {!plain && <div className="mb-3">
         <Seg title="তৈরি সার্কিট" value="" options={Object.entries(CIRCUITS).map(([k, x]) => [k, x.label] as const)} onChange={(k) => (setSel(null), setFrom(null), set({ c: CIRCUITS[k].c, vals: {} }))} />
-      </div>
+      </div>}
       <div className="flex flex-wrap items-center gap-1.5">
         {GATES.map((k) => (
           <button key={k} type="button" onClick={() => add(k)} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1.5 font-mono text-xs font-bold hover:bg-muted/70">

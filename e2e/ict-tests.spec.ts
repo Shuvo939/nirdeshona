@@ -80,3 +80,27 @@ test("the course home and a chapter on a phone", async ({ page }) => {
   await page.goto("/bn/ict/tests");
   await page.screenshot({ path: "e2e/shots/ict-tests-390.png", fullPage: true });
 });
+
+test("one creative question: chosen from the list, answered in parts, marked by its points, then the next", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/bn/ict/tests#items");
+  const item = page.locator("[data-item=cq3]");
+  const start = item.locator('[data-start="cq3-01"]');
+  await expect(async () => {
+    if ((await item.locator("> button").getAttribute("aria-expanded")) !== "true") await item.locator("> button").click();
+    await expect(start).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 30_000 });
+  await start.click();
+  await expect(page).toHaveURL(/\/ict\/tests\/hall\?id=/, { timeout: 45_000 });
+  await expect(page.locator("[data-part]")).toHaveCount(4, { timeout: 45_000 });
+  await page.locator("[data-part] textarea").first().fill("এটি আমার উত্তর।");
+  await page.getByRole("button", { name: "উত্তর মেলাও" }).first().click();
+  const result = page.locator("[data-parts-result]");
+  await expect(result).toContainText("এটি আমার উত্তর।", { timeout: 30_000 });
+  await result.locator("ul button").first().click();
+  await expect(page.locator("[data-self]")).toContainText("১/১০");
+  const id = new URL(page.url()).searchParams.get("id")!;
+  await page.locator("[data-next-question]").last().click();
+  await expect(page).not.toHaveURL(new RegExp(id), { timeout: 45_000 });
+  await expect(page.locator("[data-part]")).toHaveCount(4, { timeout: 45_000 });
+});

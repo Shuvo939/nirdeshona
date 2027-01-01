@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Eye, MessageCircle, Share2, ThumbsUp } from "@/components/icons";
+import { ActComment, ActLike, ActSave, ActShare, Eye } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -40,6 +40,8 @@ export type PostReactionLabels = ReactorLabels & {
 };
 
 /** One request per post for its live reactions, saved state and comment count (like loadCommunity). */
+/** All four of the row in one size. */
+const ICON = "size-[22px] shrink-0";
 const threadMemo = new Map<string, Promise<{ total: number; reactions: { counts: Counts; mine: Reaction | null; saved: boolean } } | null>>();
 function loadThread(id: string, fresh = false) {
   if (fresh) threadMemo.delete(id);
@@ -270,18 +272,18 @@ export function PostReactions({
       )}
       <div className={cn("flex border-t border-border py-1", bleed && "px-2 sm:px-0")}>
         <ReactionButton mine={mine} names={labels.reactions} label={labels.chooseReaction} onChoose={choose} wrapClassName="flex-1" className={cn(btn, "w-full")}>
-          {mine ? <ReactionIcon type={mine} size={24} /> : <ThumbsUp className="size-6" strokeWidth={1.9} />}
+          {mine ? <ReactionIcon type={mine} size={22} /> : <ActLike className={ICON} strokeWidth={1.8} />}
           <span>{labels.reactions[mine ?? "like"]}</span>
         </ReactionButton>
         <button type="button" onClick={goComment} className={btn}>
-          <MessageCircle className="size-5" strokeWidth={1.9} /> {labels.commentAction}
+          <ActComment className={ICON} strokeWidth={1.8} /> {labels.commentAction}
         </button>
         <button type="button" onClick={share} className={btn}>
-          <Share2 className="size-5" strokeWidth={1.9} /> {labels.shareAction}
+          <ActShare className={ICON} strokeWidth={1.8} /> {labels.shareAction}
         </button>
         {(onSave || withSave) && (
           <button type="button" onClick={() => void toggleSave()} aria-pressed={saved} aria-label={saved ? labels.saved : labels.save} className={cn(btn, saved && "text-foreground")}>
-            <Bookmark className={cn("size-5", saved && "fill-current")} strokeWidth={1.9} /> <span className="hidden min-[400px]:inline">{saved ? labels.saved : labels.save}</span>
+            <ActSave className={cn(ICON, saved && "fill-current")} strokeWidth={1.8} /> <span className="hidden min-[400px]:inline">{saved ? labels.saved : labels.save}</span>
           </button>
         )}
       </div>

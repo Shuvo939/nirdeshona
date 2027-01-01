@@ -18,6 +18,7 @@ import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { CENTRE } from "@/lib/i18n/exam-centre";
 import { HALL } from "@/lib/i18n/hall";
+import { PARTS_TEXT } from "@/lib/i18n/parts";
 import { cn } from "@/lib/utils";
 
 import { checkChapter } from "@/lib/ict/chapter-check";
@@ -78,11 +79,21 @@ function Back({ label, locale, view }: { label: string; locale: Locale; view?: P
   return <Link href={`/${locale}${kit.path}/${to}`} className={cn(btn, "bg-muted")}><ArrowLeft className="size-4" /> {label}</Link>;
 }
 
+/** What the paper is out of: where only some of its written questions are to be answered, those. */
+function fullMarks(view: PaperView) {
+  const own = view.parts.filter((p) => p.item.parts);
+  const skip = view.choose && own.length > view.choose ? (own.length - view.choose) * own[0].marks : 0;
+  return view.parts.reduce((s, p) => s + p.marks, 0) - skip;
+}
+
+/** Names in English are read as English; ICT's own are Bangla. */
+const Name = ({ part }: { part: PaperPart }) => <span lang={part.item.parts || part.item.mcq ? undefined : "en"}>{part.item.parts && part.res ? part.title : part.name}</span>;
+
 /** The top of a paper, as a question paper has it: course, title, time and marks. */
 function Head({ view, name, locale }: { view: PaperView; name: string; locale: Locale }) {
   const t = HALL[locale];
   const n = (x: number) => formatNumber(x, locale);
-  const marks = view.parts.reduce((s, p) => s + p.marks, 0);
+  const marks = fullMarks(view);
   const minutes = view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : null;
   return (
     <header className="text-center">
@@ -92,6 +103,8 @@ function Head({ view, name, locale }: { view: PaperView; name: string; locale: L
         <span>{minutes === null ? t.noTime : `${t.time}: ${t.minutesN.replace("{n}", n(minutes))}`}</span>
         <span>{t.full}: {n(marks)}</span>
       </p>
+      {view.choose && <p className="mt-2 text-[15px] font-semibold">{PARTS_TEXT[locale].choose.replaceAll("{n}", n(view.choose))}</p>}
+      {(view.asked === "first" || view.asked === "last") && <p className="mt-2 text-[15px] font-semibold">{PARTS_TEXT[locale].asked[view.asked]}</p>}
     </header>
   );
 }
@@ -228,7 +241,7 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
   }, [view.expiresAt, view.now, handIn]);
 
   const part = parts[at];
-  const wrote = (p: PaperPart) => touched(p, given[p.slug]);
+  const wrote = (p: PaperPart) => touched(p, given[p.slug], view.asked);
   const written = parts.filter(wrote).length;
   const last = at === parts.length - 1;
   const go = (i: number) => {
@@ -254,6 +267,11 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
     // The last one with its result: the paper is done.
     if (parts.length === 1) return void handIn(true);
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+  // A question in parts is marked by the learner as soon as its model answer is there.
+  const tick = (slug: string, ticks: string[], self: number) => {
+    setMarks((m) => ({ ...m, [slug]: { ...m[slug], ticks, self } }));
+    void post(url, "PATCH", { ticks: { [slug]: ticks } });
   };
   const clock = left === null ? null : `${n(Math.floor(Math.max(0, left) / 60))}:${String(Math.max(0, left) % 60).padStart(2, "0").replace(/\d/g, (d) => n(Number(d)))}`;
   const warn = left !== null && left > 0 && left <= Math.min(600, Math.round((Date.parse(view.expiresAt!) - Date.parse(view.startedAt)) / 5000));
@@ -298,16 +316,16 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
 
       <div ref={top} className="scroll-mt-52">
         <div className="mb-3 flex items-center gap-3">
-          <h2 className="min-w-0 flex-1 text-lg font-bold">{parts.length > 1 && `${n(at + 1)}. `}<span lang="en">{part.name}</span></h2>
+          <h2 className="min-w-0 flex-1 text-lg font-bold">{parts.length > 1 && `${n(at + 1)}. `}<Name part={part} /></h2>
           <span className="shrink-0 text-sm font-semibold text-muted-foreground">{t.marksN.replace("{n}", n(part.marks))}</span>
           {parts.length > 1 && !part.res && <button type="button" aria-pressed={flags.includes(part.slug)} onClick={() => flag(part.slug)} className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold", flags.includes(part.slug) ? "bg-warning-soft" : "bg-muted")}><Bookmark className="size-4" /> {t.flag}</button>}
         </div>
         {part.res ? (
-          <PartResult part={part} given={given[part.slug] ?? []} mark={marks[part.slug]} base={`/${locale}${kit.path}`} locale={locale} />
+          <PartResult key={part.slug} part={part} given={given[part.slug] ?? []} mark={marks[part.slug]} base={`/${locale}${kit.path}`} asked={view.asked} id={view.id} onTicks={(ticks, self) => tick(part.slug, ticks, self)} locale={locale} />
         ) : (
           <section className={cn(card, "sm:p-6")}>
             {part.item.ask && <p lang="en" className="mb-2 text-[17px] font-semibold leading-relaxed">{part.item.ask}</p>}
-            <PartFields key={part.slug} part={part} given={given[part.slug] ?? []} onGiven={(g) => write(part.slug, g)} locale={locale} />
+            <PartFields key={part.slug} part={part} given={given[part.slug] ?? []} onGiven={(g) => write(part.slug, g)} asked={view.asked} id={view.id} locale={locale} />
           </section>
         )}
         {err && <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-4 py-3 text-[15px]">{err}</p>}
@@ -347,8 +365,8 @@ function PrintPaper({ view, name, locale }: { view: PaperView; name: string; loc
         <Head view={view} name={name} locale={locale} />
         {view.parts.map((p, i) => (
           <section key={p.slug} className="mt-5">
-            <h2 className="mb-2 flex justify-between gap-4 text-lg font-bold"><span>{n(i + 1)}. <span lang="en">{p.name}</span></span><span>{n(p.marks)}</span></h2>
-            <PrintPart part={p} />
+            <h2 className="mb-2 flex justify-between gap-4 text-lg font-bold"><span>{n(i + 1)}. <Name part={p} /></span><span>{n(p.marks)}</span></h2>
+            <PrintPart part={p} asked={view.asked} locale={locale} />
           </section>
         ))}
       </div>
@@ -369,6 +387,17 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
     onView({ ...view, result: { ...view.result, [slug]: { ...view.result![slug], self: m } } });
     void post(`${kit.api}/papers/${view.id}`, "PATCH", { self: { [slug]: m } });
   };
+  const tick = (slug: string, ticks: string[], m: number) => {
+    onView({ ...view, result: { ...view.result, [slug]: { ...view.result![slug], self: m, ticks } } });
+    void post(`${kit.api}/papers/${view.id}`, "PATCH", { ticks: { [slug]: ticks } });
+  };
+  // One question at a time: the one after it in its chapter.
+  const after = !many ? view.parts[0]?.next : undefined;
+  const nextUp = after && (
+    <button type="button" data-next-question disabled={!!busy} onClick={() => void start("next", { same: [after], minutes: null, show: "each", ...(view.asked ? { asked: view.asked } : {}) })} className={cn(btn, "bg-go text-white")}>
+      {t.nextQuestion} {busy === "next" ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
+    </button>
+  );
   return (
     <div data-hall="result" className="flex flex-col gap-5">
       <Head view={view} name={name} locale={locale} />
@@ -382,9 +411,10 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+          {nextUp}
           {view.kind === "check" && <button type="button" disabled={!!busy} onClick={() => void start("again", { check: checkChapter(view.ref ?? ""), timed: !!view.expiresAt })} className={cn(btn, "bg-go text-white")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {t.another}</button>}
           {many && view.parts.some((p) => ((m) => !!m && (m.score ?? m.self ?? 0) < m.marks)(view.result?.[p.slug])) && <button type="button" disabled={!!busy} onClick={() => void start("wrong", { wrong: view.id })} className={cn(btn, "bg-go text-white")}>{busy === "wrong" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {CENTRE[locale].wrongAgain}</button>}
-          {view.kind === "own" && <button type="button" onClick={() => shareLink({ url: `${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}`, text: `${titleIn(view, locale) || CENTRE[locale].ownTitle}, ${name}`, note: CENTRE[locale].sameNote }, locale)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
+          {view.kind === "own" && <button type="button" onClick={() => shareLink({ url: `${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}${view.asked ? `&a=${view.asked}` : ""}`, text: `${titleIn(view, locale) || CENTRE[locale].ownTitle}, ${name}`, note: CENTRE[locale].sameNote }, locale)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
           <Back label={t.back} locale={locale} view={view} />
           <PrintPaper view={view} name={name} locale={locale} />
           <PdfButton filename={titleIn(view, locale) || name} label={t.printAll} className={cn(btn, "bg-muted")}>
@@ -392,8 +422,8 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
               <Head view={view} name={name} locale={locale} />
               {view.parts.map((p, i) => (
                 <section key={p.slug} className="mt-5">
-                  <h2 className="mb-2 text-lg font-bold">{n(i + 1)}. <span lang="en">{p.name}</span></h2>
-                  <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} locale={locale} />
+                  <h2 className="mb-2 text-lg font-bold">{n(i + 1)}. <Name part={p} /></h2>
+                  <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} asked={view.asked} id={view.id} locale={locale} />
                 </section>
               ))}
             </div>
@@ -412,7 +442,7 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
                 <li key={p.slug} className="border-t border-border first:border-t-0">
                   <a href={`#q${i + 1}`} className="flex min-h-11 items-center gap-3 py-2 text-[15px]">
                     <span className="w-6 shrink-0 text-muted-foreground">{n(i + 1)}</span>
-                    <span className="min-w-0 flex-1"><span lang="en" className="block font-semibold leading-snug">{p.name}</span>{view.past[p.item.id]?.marks > 0 && <span className="block text-[13px] text-muted-foreground">{t.usual.replace("{a}", `${n(Math.round((view.past[p.item.id].score / view.past[p.item.id].marks) * p.marks * 2) / 2)}/${n(p.marks)}`)}</span>}</span>
+                    <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug"><Name part={p} /></span>{view.past[p.item.id]?.marks > 0 && <span className="block text-[13px] text-muted-foreground">{t.usual.replace("{a}", `${n(Math.round((view.past[p.item.id].score / view.past[p.item.id].marks) * p.marks * 2) / 2)}/${n(p.marks)}`)}</span>}</span>
                     <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-muted sm:block"><span className={cn("block h-full rounded-full", (got ?? 0) / p.marks >= 0.6 ? "bg-success" : "bg-warning")} style={{ width: `${((got ?? 0) / p.marks) * 100}%` }} /></span>
                     <span className="w-14 shrink-0 text-right font-bold tabular-nums">{got === undefined ? "–" : n(got)}/{n(p.marks)}</span>
                   </a>
@@ -424,10 +454,11 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
       )}
       {view.parts.map((p, i) => (
         <section key={p.slug} id={`q${i + 1}`} className="scroll-mt-24">
-          {many && <h2 className="mb-2 px-1 text-lg font-bold">{n(i + 1)}. <span lang="en">{p.name}</span></h2>}
-          <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} onSelf={(m) => self(p.slug, m)} locale={locale} />
+          {many && <h2 className="mb-2 px-1 text-lg font-bold">{n(i + 1)}. <Name part={p} /></h2>}
+          <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} onSelf={(m) => self(p.slug, m)} onTicks={(list, m) => tick(p.slug, list, m)} asked={view.asked} id={view.id} locale={locale} />
         </section>
       ))}
+      {nextUp && <div className="flex justify-end print:hidden">{nextUp}</div>}
     </div>
   );
 }

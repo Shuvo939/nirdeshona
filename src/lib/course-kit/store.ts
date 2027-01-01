@@ -54,7 +54,7 @@ export async function recordKitLesson(c: KitContent, userId: string, key: string
         ...(input.done ? { done: sql`coalesce(${kitProgress.done}, ${now.toISOString()}::timestamptz)` } : {}),
         ...(scored
           ? {
-              bestScore: bestOf(sql`${score}`, sql`${total}`),
+              bestScore: bestOf(kitProgress, sql`${score}`, sql`${total}`),
               lastScore: score,
               total,
               tries: sql`${kitProgress.tries} + 1`,
@@ -78,7 +78,7 @@ export async function recordKitLesson(c: KitContent, userId: string, key: string
  * The best result so far. A check that now has another number of questions (it was 30 small ones, it is one question of the paper) keeps
  * the old best in proportion; the attempts themselves stay in `history` as they were.
  */
-const bestOf = (score: SQL, total: SQL) => sql`greatest(case when ${kitProgress.total} > 0 and ${kitProgress.total} <> ${total}::int then floor(${kitProgress.bestScore}::numeric * ${total}::int / ${kitProgress.total})::int else ${kitProgress.bestScore} end, ${score}::int)`;
+export const bestOf = (row: { bestScore: AnyPgColumn; total: AnyPgColumn }, score: SQL, total: SQL) => sql`greatest(case when ${row.total} > 0 and ${row.total} <> ${total}::int then floor(${row.bestScore}::numeric * ${total}::int / ${row.total})::int else ${row.bestScore} end, ${score}::int)`;
 
 /** The practice sets of a paper, handed in together (./papers.ts): one statement for all. `id`: the paper, so that it counts once. */
 export async function recordKitSets(c: KitContent, userId: string, rows: { key: string; score: number; total: number; answers: string[] }[], id: string) {
@@ -89,7 +89,7 @@ export async function recordKitSets(c: KitContent, userId: string, rows: { key: 
     .onConflictDoUpdate({
       target: [kitProgress.userId, kitProgress.course, kitProgress.lesson],
       set: {
-        bestScore: bestOf(sql`excluded.best_score`, sql`excluded.total`),
+        bestScore: bestOf(kitProgress, sql`excluded.best_score`, sql`excluded.total`),
         lastScore: sql`excluded.last_score`,
         total: sql`excluded.total`,
         tries: sql`${kitProgress.tries} + 1`,
@@ -101,6 +101,29 @@ export async function recordKitSets(c: KitContent, userId: string, rows: { key: 
       setWhere: sql`not ${kitProgress.history} @> ${JSON.stringify([{ id }])}::jsonb`,
     });
   await bumpKit(c, userId, "check", rows.length);
+}
+
+/** The marks a learner gave themselves in a question in parts: counted once for a paper, and put right when they change their mind. */
+export async function recordKitTicks(c: KitContent, userId: string, key: string, { score, total, id }: { score: number; total: number; id: string }) {
+  const now = new Date();
+  const one = { s: score, t: total, at: now.toISOString(), id };
+  const again = sql`${kitProgress.history} @> ${JSON.stringify([{ id }])}::jsonb`;
+  await db
+    .insert(kitProgress)
+    .values({ userId, course: c.kit.id, lesson: key, bestScore: score, lastScore: score, total, tries: 1, answers: null, history: [one], parts: [], updatedAt: now })
+    .onConflictDoUpdate({
+      target: [kitProgress.userId, kitProgress.course, kitProgress.lesson],
+      set: {
+        // The best of the other tries and this one.
+        bestScore: sql`greatest(${score}::int, coalesce((select max((v->>'s')::int) from jsonb_array_elements(${kitProgress.history}) v where v->>'id' is distinct from ${id}), 0))`,
+        lastScore: score,
+        total,
+        tries: sql`${kitProgress.tries} + case when ${again} then 0 else 1 end`,
+        history: sql`(select coalesce(jsonb_agg(e.v order by e.n), '[]'::jsonb) from (select v, n from jsonb_array_elements((select coalesce(jsonb_agg(h), '[]'::jsonb) from jsonb_array_elements(${kitProgress.history}) h where h->>'id' is distinct from ${id}) || ${JSON.stringify([one])}::jsonb) with ordinality as a(v, n) order by n desc limit 30) e)`,
+        updatedAt: now,
+      },
+    });
+  await bumpKit(c, userId, "check");
 }
 
 /** Remembers once that parts of a lesson (a lab, a written question) were tried. */

@@ -80,7 +80,7 @@ describe.each(kits)("the files of %s", (id) => {
     expect(edit((x) => void (x.units[at].lessons[1].title = "new"))).toBe("all");
     expect(edit((x) => void x.units[at].lessons.reverse())).toBe("all");
     if (was.items.length) {
-      expect(edit((x) => void (x.items[0].rows[0].paper = "new"))).toEqual([`${kit.path}/tests/${was.items[0].rows[0].slug}`]);
+      expect(edit((x) => void (x.items[0].rows[0].paper = "new"))).toEqual(was.items[0].parts ? [] : [`${kit.path}/tests/${was.items[0].rows[0].slug}`]);
       // Answers are in no page.
       expect(edit((x) => void (x.items[0].rows[0].answers = "new"))).toEqual([]);
     }

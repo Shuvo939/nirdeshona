@@ -19,6 +19,8 @@ import { chip, chipRow, LabFrame, useLabUse } from "@/components/ict/labs/shared
 
 /** True on a lab's own page (experiments open), false inside a lesson (they wait behind a button). */
 export const BenchPlace = createContext(false);
+/** In an exam: the lab itself, without experiments and ready examples. */
+export const BenchPlain = createContext(false);
 
 export type Experiment<S> = { title: string; /** What to do or watch. */ ask: string; /** What happened and why, shown when asked for. */ see: string; set: Partial<S> };
 export type Reading = [label: string, value: string | number][];
@@ -69,8 +71,9 @@ export function useBench<S extends object>(initial: S): BenchState<S> {
 const tool = "grid size-9 max-sm:size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30";
 
 /** A lab's card: the tool row, the open panel (experiments, notebook, saved), then the lab itself. */
-export function Bench<S extends object>({ lab, bench, experiments = [], reading, children }: { lab: string; bench: BenchState<S>; experiments?: Experiment<S>[]; /** The values worth writing down right now. */ reading?: Reading; children: ReactNode }) {
+export function Bench<S extends object>({ lab, bench, experiments: all = [], reading, children }: { lab: string; bench: BenchState<S>; experiments?: Experiment<S>[]; /** The values worth writing down right now. */ reading?: Reading; children: ReactNode }) {
   const own = useContext(BenchPlace);
+  const experiments = useContext(BenchPlain) ? [] : all;
   const key = `nd.ict.bench.${lab}`;
   const [store, setStore] = useState<Store<S>>(() => load<S>(key));
   const [panel, setPanel] = useState<null | "exp" | "log" | "saved">(own && experiments.length ? "exp" : null);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X } from "@/components/icons";
+import { ActComment, ActLike, ActSave, ActShare, Flag, Link2, MoreHorizontal, ThumbsDown, Trash2, X } from "@/components/icons";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
@@ -208,7 +208,7 @@ function CardMenu({
               <Link2 className="size-[18px]" /> {community.copyLink}
             </button>
             <button type="button" role="menuitem" onClick={share} className={item}>
-              <Share2 className="size-[18px]" /> {community.shareAction}
+              <ActShare className="size-[18px]" /> {community.shareAction}
             </button>
             <div className="my-1 h-px bg-border" />
             {labels.tune ? (
@@ -503,12 +503,12 @@ export function StoryCard({ p, locale, labels, community, loginHref, onHide }: {
         </span>
         {p.reactions > 0 && (
           <span className="inline-flex items-center gap-1">
-            <ThumbsUp className="size-4" /> {n(p.reactions)}
+            <ActLike className="size-[18px]" strokeWidth={1.8} /> {n(p.reactions)}
           </span>
         )}
         {p.comments > 0 && (
           <Link href={`${url}#comments`} className="inline-flex items-center gap-1 hover:text-foreground">
-            <MessageCircle className="size-4" /> {n(p.comments)}
+            <ActComment className="size-[18px]" strokeWidth={1.8} /> {n(p.comments)}
           </Link>
         )}
         {p.categoryName && (
@@ -518,7 +518,7 @@ export function StoryCard({ p, locale, labels, community, loginHref, onHide }: {
         )}
         <span className="ml-auto flex items-center">
           <button type="button" data-no-view onClick={() => void save()} aria-pressed={saved} aria-label={saved ? community.saved : community.save} className="grid size-9 place-items-center rounded-full hover:bg-foreground/[0.06] hover:text-foreground">
-            <Bookmark className={cn("size-[18px]", saved && "fill-current text-foreground")} />
+            <ActSave strokeWidth={1.8} className={cn("size-[18px]", saved && "fill-current text-foreground")} />
           </button>
           <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} />
         </span>

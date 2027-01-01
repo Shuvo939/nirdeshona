@@ -2,13 +2,18 @@
 
 import { Fragment, useState } from "react";
 
+import { McqFields, McqPrint, McqResultView } from "@/components/course-kit/mcq-board";
 import { OrderBoard } from "@/components/course-kit/order-board";
 import { OrderExplained } from "@/components/course-kit/order-runner";
+import { PartsFields, PartsPrint, PartsResultView } from "@/components/course-kit/parts-board";
 import { ReadExplained, ReadFields, ReadPassage, ReadPrint } from "@/components/course-kit/read-board";
 import { WriteAbout, WriteChecks, WriteDisha, WriteModelsView } from "@/components/course-kit/write-runner";
 import { blankSet, filledIn, SetExplained, SetFields, WeakRules } from "@/components/eng2/set-fields";
 import type { PaperMark } from "@/lib/db/schema";
 import { packText } from "@/lib/course-kit/marks-text";
+import type { McqResult } from "@/lib/course-kit/mcq-set";
+import { answered, askedIn, type PartsAsked, type PartsResult } from "@/lib/course-kit/parts-set";
+import { paperMarks } from "@/lib/course-kit/sets";
 import { letterAt, type OrderResult } from "@/lib/course-kit/order-set";
 import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
 import type { ReadResult } from "@/lib/course-kit/read-set";
@@ -22,19 +27,24 @@ import { cn } from "@/lib/utils";
  * One question of a paper in the exam hall (./hall.tsx): written into, and after handing in with its result. Every kind of question a
  * course has is one of three here: a text, sentences to put in order, or a passage with answers in it.
  */
-type Own = { part: PaperPart; given: string[]; locale: Locale };
+type Own = { part: PaperPart; given: string[]; /** Of a question in parts only these. */ asked?: PartsAsked; /** The paper's id: names the photos of written pages on this device. */ id?: string; locale: Locale };
+const photos = (id: string | undefined, part: PaperPart) => `${id ?? ""}.${part.slug}`;
 const orderOf = (given: string[], total: number) => given.map((l) => l.charCodeAt(0) - 97).filter((x) => x >= 0 && x < total);
 
 /** Has anything been written? */
-export function touched({ item, paper }: PaperPart, given: string[] = []) {
+export function touched({ item, paper }: PaperPart, given: string[] = [], asked?: PartsAsked) {
+  if (paper.parts) return answered(given, paper.parts.tasks.length).some((x, i) => x && askedIn(asked, i));
+  if (paper.mcq) return /[a-d]/.test(given[0] ?? "");
   if (item.write || item.order || item.read) return given.some((x) => x.trim());
   return filledIn(paper.open, item, given) > 0;
 }
 
-export function PartFields({ part, given, onGiven, locale }: Own & { onGiven: (given: string[]) => void }) {
+export function PartFields({ part, given, onGiven, asked, id, locale }: Own & { onGiven: (given: string[]) => void }) {
   const t = HALL[locale];
   const n = (x: number) => formatNumber(x, locale);
   const { item, paper } = part;
+  if (paper.parts) return <PartsFields paper={paper.parts} asked={asked} given={given} onGiven={onGiven} name={photos(id, part)} locale={locale} />;
+  if (paper.mcq) return <McqFields paper={paper.mcq} given={given} onGiven={onGiven} locale={locale} />;
   if (paper.write) {
     const w = paper.write;
     const text = given.join("");
@@ -68,8 +78,10 @@ export function PartFields({ part, given, onGiven, locale }: Own & { onGiven: (g
 }
 
 /** The question on paper: its instruction and its text, with lines for the answers and nothing to press. */
-export function PrintPart({ part }: { part: PaperPart }) {
+export function PrintPart({ part, asked, locale }: { part: PaperPart; asked?: PartsAsked; locale: Locale }) {
   const { item, paper } = part;
+  if (paper.parts) return <PartsPrint paper={paper.parts} asked={asked} locale={locale} />;
+  if (paper.mcq) return <McqPrint paper={paper.mcq} locale={locale} />;
   const set = paper.open;
   const letter = (i: number) => `(${String.fromCharCode(97 + i)})`;
   const line = (w: string) => <span className={`mx-1 inline-block border-b border-foreground ${w}`}>&nbsp;</span>;
@@ -100,12 +112,14 @@ export function PrintPart({ part }: { part: PaperPart }) {
 }
 
 /** Marked: what was right, why the rest was not, and where that is taught. */
-export function PartResult({ part, given, mark, base, onSelf, locale }: Own & { mark: PaperMark | undefined; base: string; /** Keeps the learner's own marks for a text; none while the paper is still open. */ onSelf?: (marks: number) => void }) {
+export function PartResult({ part, given, mark, base, onSelf, onTicks, asked, id, locale }: Own & { mark: PaperMark | undefined; base: string; /** Keeps the learner's own marks for a text; none while the paper is still open. */ onSelf?: (marks: number) => void; /** The points ticked in a question in parts, and the marks they come to. */ onTicks?: (ticks: string[], marks: number) => void }) {
   const t = HALL[locale];
   const lessons = `${base}/${part.unit}`;
   const rules = part.rules ?? {};
   const { item, paper } = part;
   const card = "rounded-3xl bg-card p-4 shadow-soft sm:p-5";
+  if (paper.parts) return <PartsResultView paper={paper.parts} asked={asked} res={part.res as PartsResult} given={given} mark={mark} name={photos(id, part)} onTicks={onTicks} locale={locale} />;
+  if (paper.mcq) return <McqResultView paper={paper.mcq} res={part.res as McqResult} locale={locale} />;
   if (paper.write) {
     const res = part.res as WriteResult;
     const text = given.join("");
@@ -214,8 +228,8 @@ function SelfMarks({ marks, had, onSelf, locale }: { marks: number; had?: number
 }
 
 /** Marks got and possible so far (the same as scoreOf on the server, which also reads the database). */
-export function totalOf(view: Pick<PaperView, "result">) {
+export function totalOf(view: Pick<PaperView, "result" | "choose" | "parts">) {
   const list = Object.values(view.result ?? {});
   const known = list.filter((m) => m.score !== null || m.self !== undefined);
-  return { score: known.reduce((s, m) => s + (m.score ?? m.self ?? 0), 0), marks: known.reduce((s, m) => s + m.marks, 0), waiting: list.length - known.length };
+  return { ...paperMarks(view.result, view.choose, view.parts.filter((p) => p.item.parts).map((p) => p.slug)), waiting: list.length - known.length };
 }
