@@ -1,19 +1,18 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
 import { PartGate } from "@/components/course-kit/tool-gate";
-import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
+import { CircleCheck, FlaskConical, Target } from "@/components/icons";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { LessonTick } from "@/components/course-kit/lesson-client";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { ChapterGo } from "@/components/course-kit/home-client";
 import { Segments } from "@/components/course-kit/segments";
-import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
-import { UnitName } from "@/components/course-kit/unit-order";
+import { UnitNeighbours } from "@/components/course-kit/unit-way";
 import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
-import { cn, href } from "@/lib/utils";
+import { href } from "@/lib/utils";
 import type { ReactNode } from "react";
 
 import { worthOf } from "@/lib/course-kit/papers";
@@ -58,7 +57,9 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
       </section>
     </>
   );
+  const stops = units.map((u) => ({ n: u.n, href: `${base}/${u.slug}`, title: u.title }));
   const step = {
+    way: { n: c.n, units: stops, side: "prev" as const, tail: `/${CHECK_SLUG}`, edge: base },
     prev: before ? `${base}/${before.slug}/${CHECK_SLUG}` : base,
     next: lessons[0].href,
     labels: { prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(unitNo(course.kit, before.n), lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
@@ -133,21 +134,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
           ]}
         />
         {/* From chapter to chapter. */}
-        <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label={L.chapters}>
-          {[units[at - 1], units[at + 1]].map((x, i) =>
-            x ? (
-              <Link key={x.n} href={`${base}/${x.slug}`} className={cn("flex min-h-16 items-center gap-3 rounded-3xl bg-card px-4 py-3 shadow-soft transition hover:shadow-hover active:scale-[0.99]", i === 1 && "flex-row-reverse text-right sm:col-start-2")}>
-                {i === 0 ? <ArrowLeft className="size-5 shrink-0 text-muted-foreground" /> : <ArrowRight className="size-5 shrink-0 text-muted-foreground" />}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] text-muted-foreground">
-                    <UnitName n={x.n} word={L.chapter} locale={lang} />
-                  </span>
-                  <span className="block truncate text-[15px] font-semibold">{x.title}</span>
-                </span>
-              </Link>
-            ) : null,
-          )}
-        </nav>
+        <UnitNeighbours n={c.n} units={stops} word={L.chapter} label={L.chapters} locale={lang} />
         <LessonBar {...step} />
       </div>
     </CourseColumns>

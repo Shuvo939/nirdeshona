@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /*
  * Reading a quote aloud with the device's own voice: free, and nothing leaves the device. A device without
@@ -19,21 +19,31 @@ export function useListen(lang: string) {
   const can = useSyncExternalStore(onVoices, () => !!voiceFor(lang), () => false);
   const [speaking, setSpeaking] = useState(false);
 
+  /** What is being read: cancelling also ends a reading, and must not lead on to the next. */
+  const last = useRef<SpeechSynthesisUtterance | null>(null);
   const stop = useCallback(() => {
+    last.current = null;
     synth()?.cancel();
     setSpeaking(false);
   }, []);
   const speak = useCallback(
-    (text: string) => {
+    (text: string, { rate = 0.92, then }: { rate?: number; /** When it was read to its end, not when it was stopped. */ then?: () => void } = {}) => {
       const s = synth();
       const voice = voiceFor(lang);
       if (!s || !voice) return;
+      last.current = null;
       s.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voice;
       u.lang = voice.lang;
-      u.rate = 0.92;
-      u.onend = u.onerror = () => setSpeaking(false);
+      u.rate = rate;
+      u.onerror = () => setSpeaking(false);
+      u.onend = () => {
+        if (last.current !== u) return;
+        setSpeaking(false);
+        then?.();
+      };
+      last.current = u;
       setSpeaking(true);
       s.speak(u);
     },

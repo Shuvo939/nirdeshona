@@ -7,8 +7,10 @@ import { ArrowLeft, ArrowRight } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
+import { useWay, type UnitWay } from "./unit-way";
+
 export type DeskItem = { href: string; label: string; icon: ReactNode; exact?: boolean };
-export type DeskStep = { prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string } };
+export type DeskStep = { prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string }; way?: UnitWay };
 
 /**
  * Tablets and computers: the bar that stays at the bottom of the page's column. The course's rooms (home,
@@ -16,12 +18,13 @@ export type DeskStep = { prev: string; next: string; labels: { prev: string; nex
  */
 export function DeskBar({ label, items, step }: { /** The course's name. */ label: string; items: DeskItem[]; step?: DeskStep }) {
   const path = usePathname();
+  const way = useWay(step);
   const go = "inline-flex h-10 min-w-24 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-go px-4 text-sm font-semibold text-white transition hover:opacity-90 active:scale-95";
   return (
     <nav data-bottom-bar data-desk-bar aria-label={label} className="sticky bottom-0 z-30 mt-auto hidden border-t border-border bg-background/95 backdrop-blur-md sm:block print:hidden">
       <div className={cn("mx-auto flex h-[3.75rem] w-full max-w-3xl items-center gap-3 px-4 lg:px-6", step ? "justify-between" : "justify-center")}>
         {step && (
-          <Link href={step.prev} title={step.labels.prev} aria-label={step.labels.prev} className={go}>
+          <Link href={way.prev} title={step.labels.prev} aria-label={step.labels.prev} className={go}>
             <ArrowLeft className="size-4" /> {step.labels.prevShort}
           </Link>
         )}
@@ -39,7 +42,7 @@ export function DeskBar({ label, items, step }: { /** The course's name. */ labe
           })}
         </ul>
         {step && (
-          <Link href={step.next} title={step.labels.next} aria-label={step.labels.next} className={go}>
+          <Link href={way.next} title={step.labels.next} aria-label={step.labels.next} className={go}>
             {step.labels.nextShort} <ArrowRight className="size-4" />
           </Link>
         )}
