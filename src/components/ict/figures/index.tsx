@@ -1,3 +1,4 @@
+import { DataChart } from "@/components/eng1/data-chart";
 import { ArticleDots, SoundRow } from "@/components/eng2/article-figures";
 import { DegreeBars, VoiceSwap } from "@/components/eng2/change-figures";
 import { ChoiceScale, LetSteps, LookInside } from "@/components/eng2/phrase-figures";
@@ -196,6 +197,7 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "key-pair": KeyPair,
   "corp-hub": CorpHub,
   "crosstab-flip": CrosstabFlip,
+  "data-chart": DataChart,
   "tense-line": TenseLine,
   "sentence-parts": SentenceParts,
   "form-ladder": FormLadder,
