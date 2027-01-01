@@ -269,7 +269,7 @@ export async function readPaper(c: KitContent, userId: string, id: string): Prom
     flags: r.flags,
     result: r.result,
     parts: parts.filter((p) => p !== null),
-    before: last ? { ...scoreOf(c, last), at: last.submittedAt!.toISOString() } : null,
+    before: last && scoreOf(c, last).score ? { ...scoreOf(c, last), at: last.submittedAt!.toISOString() } : null,
   };
 }
 
@@ -284,7 +284,8 @@ function byItem(marks: [string, PaperMark][]) {
   const items: Record<string, { score: number; marks: number }> = {};
   for (const [slug, m] of marks) {
     const got = m.score ?? m.self;
-    if (got === undefined) continue;
+    // A question in parts that was left alone (five of eight are asked) says nothing about the learner.
+    if (got === undefined || (!got && !m.right && m.score === null)) continue;
     const at = (items[slug.replace(/-\d+$/, "")] ??= { score: 0, marks: 0 });
     at.score += got;
     at.marks += m.marks;

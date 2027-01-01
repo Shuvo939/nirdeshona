@@ -87,7 +87,9 @@ function fullMarks(view: PaperView) {
 }
 
 /** Names in English are read as English; ICT's own are Bangla. */
-const Name = ({ part }: { part: PaperPart }) => <span lang={part.item.parts || part.item.mcq ? undefined : "en"}>{part.item.parts && part.res ? part.title : part.name}</span>;
+const Name = ({ part, paper }: { part: PaperPart; /** Its title, which a real paper's questions would all repeat. */ paper: string }) => (
+  <span lang={part.item.parts || part.item.mcq ? undefined : "en"}>{part.item.parts && part.res ? (part.title.startsWith(`${paper}: `) ? part.title.slice(paper.length + 2) : part.title) : part.name}</span>
+);
 
 /** The top of a paper, as a question paper has it: course, title, time and marks. */
 function Head({ view, name, locale }: { view: PaperView; name: string; locale: Locale }) {
@@ -316,7 +318,7 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
 
       <div ref={top} className="scroll-mt-52">
         <div className="mb-3 flex items-center gap-3">
-          <h2 className="min-w-0 flex-1 text-lg font-bold">{parts.length > 1 && `${n(at + 1)}. `}<Name part={part} /></h2>
+          <h2 className="min-w-0 flex-1 text-lg font-bold">{parts.length > 1 && `${n(at + 1)}. `}<Name part={part} paper={view.title} /></h2>
           <span className="shrink-0 text-sm font-semibold text-muted-foreground">{t.marksN.replace("{n}", n(part.marks))}</span>
           {parts.length > 1 && !part.res && <button type="button" aria-pressed={flags.includes(part.slug)} onClick={() => flag(part.slug)} className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold", flags.includes(part.slug) ? "bg-warning-soft" : "bg-muted")}><Bookmark className="size-4" /> {t.flag}</button>}
         </div>
@@ -365,7 +367,7 @@ function PrintPaper({ view, name, locale }: { view: PaperView; name: string; loc
         <Head view={view} name={name} locale={locale} />
         {view.parts.map((p, i) => (
           <section key={p.slug} className="mt-5">
-            <h2 className="mb-2 flex justify-between gap-4 text-lg font-bold"><span>{n(i + 1)}. <Name part={p} /></span><span>{n(p.marks)}</span></h2>
+            <h2 className="mb-2 flex justify-between gap-4 text-lg font-bold"><span>{n(i + 1)}. <Name part={p} paper={view.title} /></span><span>{n(p.marks)}</span></h2>
             <PrintPart part={p} asked={view.asked} locale={locale} />
           </section>
         ))}
@@ -383,6 +385,8 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
   const { score, marks, waiting } = totalOf(view);
   const good = marks > 0 && score / marks >= 0.6;
   const many = view.parts.length > 1;
+  // While the learner still has marks to give there is no verdict, and no nought before the first of them.
+  const shown = marks > 0 && !(waiting > 0 && !score);
   const self = (slug: string, m: number) => {
     onView({ ...view, result: { ...view.result, [slug]: { ...view.result![slug], self: m } } });
     void post(`${kit.api}/papers/${view.id}`, "PATCH", { self: { [slug]: m } });
@@ -403,9 +407,9 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
       <Head view={view} name={name} locale={locale} />
       <section className={card} role="status">
         <div className="flex items-center gap-4">
-          <p className={cn("grid size-20 shrink-0 place-items-center rounded-full text-xl font-bold tabular-nums", !marks ? "bg-muted" : good ? "bg-success-soft text-success" : "bg-warning-soft")}>{marks ? `${n(score)}/${n(marks)}` : <CircleCheck className="size-8" />}</p>
+          <p className={cn("grid size-20 shrink-0 place-items-center rounded-full text-xl font-bold tabular-nums", !shown || waiting > 0 ? "bg-muted" : good ? "bg-success-soft text-success" : "bg-warning-soft")}>{shown ? `${n(score)}/${n(marks)}` : <CircleCheck className="size-8" />}</p>
           <div className="min-w-0 text-[15px]">
-            {marks > 0 && <p className="text-lg font-bold">{good ? t.pass : t.notYet}</p>}
+            {marks > 0 && !waiting && <p className="text-lg font-bold">{good ? t.pass : t.notYet}</p>}
             {waiting > 0 && <p>{t.selfFirst}</p>}
             {view.before && view.before.marks > 0 && <p className="text-muted-foreground">{t.better.replace("{a}", n(view.before.score)).replace("{b}", n(view.before.marks))}</p>}
           </div>
@@ -422,7 +426,7 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
               <Head view={view} name={name} locale={locale} />
               {view.parts.map((p, i) => (
                 <section key={p.slug} className="mt-5">
-                  <h2 className="mb-2 text-lg font-bold">{n(i + 1)}. <Name part={p} /></h2>
+                  <h2 className="mb-2 text-lg font-bold">{n(i + 1)}. <Name part={p} paper={view.title} /></h2>
                   <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} asked={view.asked} id={view.id} locale={locale} />
                 </section>
               ))}
@@ -442,7 +446,7 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
                 <li key={p.slug} className="border-t border-border first:border-t-0">
                   <a href={`#q${i + 1}`} className="flex min-h-11 items-center gap-3 py-2 text-[15px]">
                     <span className="w-6 shrink-0 text-muted-foreground">{n(i + 1)}</span>
-                    <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug"><Name part={p} /></span>{view.past[p.item.id]?.marks > 0 && <span className="block text-[13px] text-muted-foreground">{t.usual.replace("{a}", `${n(Math.round((view.past[p.item.id].score / view.past[p.item.id].marks) * p.marks * 2) / 2)}/${n(p.marks)}`)}</span>}</span>
+                    <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug"><Name part={p} paper={view.title} /></span>{view.past[p.item.id]?.marks > 0 && <span className="block text-[13px] text-muted-foreground">{t.usual.replace("{a}", `${n(Math.round((view.past[p.item.id].score / view.past[p.item.id].marks) * p.marks * 2) / 2)}/${n(p.marks)}`)}</span>}</span>
                     <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-muted sm:block"><span className={cn("block h-full rounded-full", (got ?? 0) / p.marks >= 0.6 ? "bg-success" : "bg-warning")} style={{ width: `${((got ?? 0) / p.marks) * 100}%` }} /></span>
                     <span className="w-14 shrink-0 text-right font-bold tabular-nums">{got === undefined ? "–" : n(got)}/{n(p.marks)}</span>
                   </a>
@@ -454,7 +458,7 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
       )}
       {view.parts.map((p, i) => (
         <section key={p.slug} id={`q${i + 1}`} className="scroll-mt-24">
-          {many && <h2 className="mb-2 px-1 text-lg font-bold">{n(i + 1)}. <Name part={p} /></h2>}
+          {many && <h2 className="mb-2 px-1 text-lg font-bold">{n(i + 1)}. <Name part={p} paper={view.title} /></h2>}
           <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} onSelf={(m) => self(p.slug, m)} onTicks={(list, m) => tick(p.slug, list, m)} asked={view.asked} id={view.id} locale={locale} />
         </section>
       ))}

@@ -317,6 +317,7 @@ export function PartsResultView({ paper, asked, res, given, mark, name, onTicks,
         if (!askedIn(asked, i)) return null;
         const a = list[i];
         const { model, points } = res.parts[i];
+        const Row = onTicks ? "button" : "div";
         const got = points.reduce((s, p, k) => s + (ticks.includes(`${i}.${k}`) ? p.m : 0), 0);
         return (
           <section key={i} data-part={task.label} className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
@@ -333,11 +334,12 @@ export function PartsResultView({ paper, asked, res, given, mark, name, onTicks,
                 const on = ticks.includes(id);
                 return (
                   <li key={id}>
-                    <button type="button" aria-pressed={on} disabled={!onTicks} onClick={() => toggle(id)} className={cn("flex min-h-11 w-full items-center gap-3 rounded-2xl border px-3.5 py-2 text-left text-[15px] leading-snug transition active:scale-[0.99]", on ? "border-success bg-success-soft" : "border-border")}>
+                    {/* On paper there is nothing to press (and buttons are not printed). */}
+                    <Row {...(onTicks ? { type: "button" as const, "aria-pressed": on, onClick: () => toggle(id) } : {})} className={cn("flex min-h-11 w-full items-center gap-3 rounded-2xl border px-3.5 py-2 text-left text-[15px] leading-snug transition active:scale-[0.99]", on ? "border-success bg-success-soft" : "border-border")}>
                       <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border-2", on ? "border-success bg-success text-background" : "border-border")}>{on && <Check className="size-4" />}</span>
                       <span className="min-w-0 flex-1">{p.t}</span>
                       <b className="shrink-0 tabular-nums">{n(p.m)}</b>
-                    </button>
+                    </Row>
                   </li>
                 );
               })}

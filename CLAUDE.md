@@ -49,6 +49,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   staff (instructors are sent to Studio); it holds the important, rarer jobs. The main site never links into the admin.
   New personal, creator or everyday pages go in the dashboard, not the admin.
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
+- Dates a reader sees: `formatDate`, `dateText`, `clockText` (`lib/i18n/config.ts`), never Intl month or day names: servers and browsers spell them differently and the page breaks on waking up.
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
 - Icons: one set for the whole site (main site, dashboard, courses, admin): import from `@/components/icons`, never `lucide-react`
   (ESLint blocks it). Our two-tone set lives in `components/icons/nd-icons*.ts` (lucide's outlines with a tint, same props; drawn by ourselves only where lucide has no picture) and
