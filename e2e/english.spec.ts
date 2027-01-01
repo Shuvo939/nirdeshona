@@ -303,7 +303,19 @@ test("synonyms: a word of the list is right, its opposite wrong, an unknown one 
   await expect(page.getByText("আমাদের শব্দভাণ্ডারে নেই").first()).toBeVisible();
 
   await page.goto("/bn/english-2nd/lab/vocab");
-  await expect(page.getByText("Synonym").first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("tab", { name: "পরীক্ষা" })).toBeVisible({ timeout: 45_000 });
+  // A board's own question keeps that paper's number of words and marks (Dhaka 2024: 14 words, 7 marks).
+  await page.getByRole("tab", { name: "পরীক্ষা" }).click();
+  await page.getByRole("button", { name: /^ঢাকা\s*১৪টি শব্দ, ৭ নম্বর/ }).click();
+  await expect(page.getByRole("textbox")).toHaveCount(14);
+  await page.getByLabel("dream, synonym").fill("vision");
+  await page.getByLabel("short, synonym").fill("long");
+  await page.getByRole("button", { name: /উত্তর মেলাও/ }).click();
+  await expect(page.getByText("০.৫/৭", { exact: true })).toBeVisible();
+  // What was missed waits among the hard words and in the progress.
+  await page.getByRole("button", { name: "শেষ", exact: true }).click();
+  await page.getByRole("tab", { name: "অগ্রগতি" }).click();
+  await expect(page.getByRole("button", { name: "short", exact: true })).toBeVisible();
 });
 
 test("punctuation: touched and typed marks are one answer, each place is told; the lab says what the words now mean", async ({ page }) => {

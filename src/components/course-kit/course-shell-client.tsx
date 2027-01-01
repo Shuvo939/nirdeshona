@@ -94,28 +94,22 @@ function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, 
     .filter((c) => !c.soon)
     .map((c) => ({ ...c, lessons: query ? c.lessons.filter((l) => l.title.toLowerCase().includes(query)) : c.lessons }))
     .filter((c) => !query || c.lessons.length > 0);
-  const searchBox = (
-      <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3.5">
-        <Search className="size-4 shrink-0 text-muted-foreground" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
-      </label>
-  );
   return (
     <div className={side ? undefined : "flex min-h-0 flex-1 flex-col"}>
-      {side ? (
-        <div className="sticky -top-4 z-10 -mt-1 bg-card pb-2 pt-1">
-          {searchBox}
-        </div>
-      ) : (
+      {/* The sidebar has no search: the header beside it has one. */}
+      {!side && (
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           {/* The course home beside the search, only as wide as its name, so the search keeps the room. */}
           <Link href={base} onClick={onPick} aria-current={path === base ? "page" : undefined} className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition active:scale-[0.98]", path === base ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
             <HomeIcon className="size-4 shrink-0" /> {S.home}
           </Link>
-          {searchBox}
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3.5">
+            <Search className="size-4 shrink-0 text-muted-foreground" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          </label>
         </div>
       )}
-      <div className={side ? "-mx-3" : "nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6"}>
+      <div className={side ? "-mx-3 -mt-4" : "nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6"}>
         {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
         <ScrollToCurrent watch={side ? path : undefined} />
         {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}

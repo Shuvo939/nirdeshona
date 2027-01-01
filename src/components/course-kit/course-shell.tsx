@@ -121,12 +121,12 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
             <ArrowLeft className="size-[26px]" />
           </Link>
           <CourseContents outline={outlineOf(course)} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title, soon: L.soon }} base={home} title={L.name} />
-          <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
-            <AppMark priority className="size-9" alt={t.brand} />
-          </Link>
-          {/* Laptops: the way back stands after the logo, in words. */}
+          {/* Laptops: the way back stands first, in words; the logo after it. */}
           <Link href={href(locale, `/courses/${course.kit.slug}`)} title={S.courseInfo} className={HEADER_BACK}>
             <ArrowLeft className="size-5" /> {GO_BACK[locale]}
+          </Link>
+          <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
+            <AppMark priority className="size-9" alt={t.brand} />
           </Link>
           <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />

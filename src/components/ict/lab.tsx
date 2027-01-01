@@ -99,7 +99,7 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
     case "vocab":
       return <Vocab {...p} />;
     case "words":
-      return <Words {...p} />;
+      return <Words />;
     case "connector":
       return <Connector {...p} />;
     case "modifier":

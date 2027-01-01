@@ -8,7 +8,6 @@ import { completedLessonIds, getCurriculum, getCourse, getEnrollment } from "@/l
 import { lockedLessons } from "@/lib/courses/gating";
 import { SideShell } from "@/components/ui/side-shell";
 import { CurriculumList } from "@/components/course/curriculum-list";
-import { CurriculumSearch } from "@/components/course/player-client";
 import { builtinHome } from "@/lib/courses/builtin";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -39,9 +38,7 @@ export default async function CourseProgressPage({ params }: PageProps<"/[lang]/
         label={t.courses.contents}
         sidebar={
           <div className="-mx-3 -my-4">
-            <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
-              <CurriculumList curriculum={curriculum} current={null} here={enrollment.lastLessonId} done={done} locked={course.sequential ? lockedLessons(curriculum.flatMap((m) => m.lessons), done) : new Set()} learn={(id) => href(locale, `/courses/${course.slug}/learn/${id}`)} locale={locale} />
-            </CurriculumSearch>
+            <CurriculumList curriculum={curriculum} current={null} here={enrollment.lastLessonId} done={done} locked={course.sequential ? lockedLessons(curriculum.flatMap((m) => m.lessons), done) : new Set()} learn={(id) => href(locale, `/courses/${course.slug}/learn/${id}`)} locale={locale} />
           </div>
         }
       >

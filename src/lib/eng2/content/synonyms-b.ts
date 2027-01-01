@@ -142,8 +142,7 @@ export const guessPassage: Lesson = {
     { t: "tricks", items: ["উত্তর লিখে নির্দেশ আবার দেখো: synonym চেয়েছে, না antonym?", "আন্দাজে ভালো-মন্দ দিক ঠিক থাকলেই অর্ধেক কাজ শেষ।"] },
     { t: "memory", md: "**but উল্টো দিকে, and একই দিকে।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["শব্দের ভেতরে চেনা অংশ খোঁজো", "but, and, উদাহরণ থেকে সূত্র", "সহজ শব্দ নিরাপদ", "রোজ ১০টি শব্দ"] },
-    { t: "lab", lab: "vocab", caption: "শব্দের জালে হাঁটো, আর আজকের দশটি রিভিশন দাও" },
-    { t: "lab", lab: "words", props: { list: "word" }, caption: "বোর্ডে যে শব্দগুলো এসেছে, কতবার আর কোন সালে" },
+    { t: "lab", lab: "vocab", caption: "বোর্ড, কলেজ ও মডেল প্রশ্নের শব্দ: খোঁজো, লেখো, আর আজকের রিভিশন দাও" },
   ],
   mistakes: ["synonym-এর জায়গায় antonym লেখা → আগে নির্দেশে দাগ দাও", "neglects → ignore নয়, ignores"],
   checks: [
