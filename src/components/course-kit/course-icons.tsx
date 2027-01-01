@@ -7,6 +7,7 @@ export {
   SlidersHorizontal as SettingsIcon,
   Award as CertificateIcon,
   Bot as TutorIcon,
+  CalendarDays as PlanIcon,
   ClipboardCheck as TestIcon,
   Code2 as CodeIcon,
   FlaskConical as LabIcon,

@@ -34,7 +34,7 @@ const both = (path: string, more: Omit<SiteEntry, "url"> = {}): SiteEntry[] => L
 /** Every page of a course whose lessons are the site's own (lib/course-kit), from the course itself: a new course needs no line here. */
 async function kitPages(id: KitId): Promise<string[]> {
   const c = await kitContent(id);
-  const inside = ["", "/lab", `/${c.maker.path}`, ...(c.labs?.map((x) => x.id) ?? c.homeLabs).map((x) => `/lab/${x}`), ...(c.sets || c.kit.bank ? ["/tests"] : []), ...writtenUnits(c).flatMap((u) => [`/${u.slug}`, `/${u.slug}/test`, ...u.lessons.map((l) => `/${u.slug}/${l.slug}`)]), ...(c.challenges.length ? ["/challenges", ...c.challenges.map((x) => `/challenges/${x.key}`)] : [])];
+  const inside = ["", "/plan", "/lab", `/${c.maker.path}`, ...(c.labs?.map((x) => x.id) ?? c.homeLabs).map((x) => `/lab/${x}`), ...(c.sets || c.kit.bank ? ["/tests"] : []), ...writtenUnits(c).flatMap((u) => [`/${u.slug}`, `/${u.slug}/test`, ...u.lessons.map((l) => `/${u.slug}/${l.slug}`)]), ...(c.challenges.length ? ["/challenges", ...c.challenges.map((x) => `/challenges/${x.key}`)] : [])];
   return [...new Set(inside)].map((p) => `${c.kit.path}${p}`);
 }
 

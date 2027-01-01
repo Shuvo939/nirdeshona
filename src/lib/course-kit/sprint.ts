@@ -6,6 +6,8 @@ export const SPRINTS = [
   { n: 20, minutes: 5 },
   { n: 10, minutes: 3 },
 ] as const;
+/** The level check: so many questions, the same number from each unit as far as it goes, in this time. */
+export const LEVEL = { n: 36, minutes: 20 } as const;
 export type SprintAsk = { q: Question; lesson: string };
 
 /** Answered in a few seconds: no whole sentences, no matching or ordering, nothing beyond the syllabus. */

@@ -4,11 +4,12 @@ import { getSessionUser } from "@/lib/auth/session";
 import { courseApi, kitOfRoute } from "@/lib/course-kit/api";
 import { stateAfter } from "@/lib/course-kit/progress-api";
 import { practiceSet } from "@/lib/course-kit/sets";
+import { slipsOf } from "@/lib/course-kit/slips";
 import { recordKitLesson } from "@/lib/course-kit/store";
 import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 
-const Body = z.object({ set: z.string().regex(/^[a-z0-9]{2,20}-\d{2}$/), given: z.array(z.string().max(600)).max(20) });
+const Body = z.object({ set: z.string().regex(/^[a-z0-9]{2,20}-\d{2}$/), given: z.array(z.string().max(600)).max(20), /** The learner's own earlier answers, to see again what went wrong (the plan's notebook): nothing is kept. */ look: z.literal(true).optional() });
 
 /** Marks a practice set by its rules (no AI). A signed-in learner's result is kept; a guest only sees it. A Pro set gives nothing back, not even for an empty paper. */
 export const POST = courseApi<RouteContext<"/api/course/[kit]/sets">>("sets POST", async (req, ctx, gate) => {
@@ -25,6 +26,12 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/sets">>("sets POST
   const closed = await gate.ask(c, user?.id, { set: f.row.n });
   if (closed) return closed;
   const result = await sets.mark(f.row.slug, p.data.given);
+  if (p.data.look) {
+    const { open } = await sets.paper(f.row.slug);
+    const seen = json({ title: open.title, slips: slipsOf(result, open, c.rules?.(f.item.id)) });
+    seen.headers.set("cache-control", "private, no-store");
+    return seen;
+  }
   // An empty paper is not an attempt.
   const saved = !!user && p.data.given.some((x) => x.trim()) && !!(await recordKitLesson(c, user.id, f.row.key, { score: result.right, total: result.total, answers: p.data.given }, true).catch(() => null));
   const res = json({ ...result, saved, ...(saved ? { me: await stateAfter(c, user!) } : {}) });

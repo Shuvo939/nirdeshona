@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
@@ -56,6 +56,19 @@ const IctContext = createContext<Ctx>({
   toolLocked: () => false,
   setLocked: () => false,
 });
+
+/** What of a course is shut for a learner, as its pages show it (the server decides for itself, lib/course-kit/access.ts). */
+export function locksOf(me: Me, course: IctAccess | null) {
+  const pro = me?.tier === "pro";
+  const enrolled = course ? !!me?.enrolled : null;
+  const toolLocked = (tool: string) => !!course && (!enrolled || (!pro && course.proTools.includes(tool)));
+  return {
+    enrolled,
+    toolLocked,
+    lessonLocked: (key: string) => !!course && !course.previewLessons.includes(key) && (!enrolled || (!pro && course.proLessons.includes(key))),
+    setLocked: (n: number) => toolLocked("tests") && (!enrolled || n > (course?.freeSets ?? 0)),
+  };
+}
 
 /** A state from the server, with the parts tried that it can't have heard of yet. */
 function withWaiting(me: LearnerState, api: string): LearnerState {
@@ -141,11 +154,7 @@ export function CourseMeProvider({ outline, children }: { outline: Outline; chil
     now.current = me;
     if (me) for (const [l, p] of early.current.splice(0)) queueMicrotask(() => did(l, p));
   }, [me, did]);
-  const pro = me?.tier === "pro";
-  const enrolled = course ? !!me?.enrolled : null;
-  const lessonLocked = useCallback((key: string) => !!course && !course.previewLessons.includes(key) && (!enrolled || (!pro && course.proLessons.includes(key))), [course, pro, enrolled]);
-  const toolLocked = useCallback((tool: string) => !!course && (!enrolled || (!pro && course.proTools.includes(tool))), [course, pro, enrolled]);
-  const setLocked = useCallback((n: number) => toolLocked("tests") && (!enrolled || n > (course?.freeSets ?? 0)), [toolLocked, course, enrolled]);
+  const { enrolled, lessonLocked, toolLocked, setLocked } = useMemo(() => locksOf(me, course), [me, course]);
   return <IctContext.Provider value={{ me, course, loading, failed, refresh, take, record, recordFull, outline, did, enrolled, lessonLocked, toolLocked, setLocked }}>{children}</IctContext.Provider>;
 }
 

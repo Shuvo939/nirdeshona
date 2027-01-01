@@ -4,7 +4,7 @@ import { CHECK_MAX } from "@/lib/ict/chapter-check";
 import type { Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 
-import type { Kit } from "./kit";
+import type { Kit, KitId } from "./kit";
 import type { CourseEntry } from "./search";
 import type { KitSets, KitViews } from "./sets";
 import type { SheetPiece } from "./sheet";
@@ -48,6 +48,10 @@ export type KitDef = {
   labCount: number;
   /** Every lab with its unit, when the home shows only some of them. */
   labs?: readonly { id: LabId; chapter: number }[];
+  /** The lab where words are learnt, a few each day (the study plan). */
+  wordLab?: LabId;
+  /** The other paper of the same subject: a learner in both courses has one plan. */
+  pair?: KitId;
   /** What each unit's question is worth in the paper, unit by unit (0: none). */
   marks?: readonly number[];
   /** The questions a unit's check is made of (ids of set items), where it is not simply the unit's own. */

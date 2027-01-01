@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 import { ArrowLeft } from "@/components/icons";
-import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, PenIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/course-kit/course-icons";
+import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, PenIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, PlanIcon, ProgressIcon, QaIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/course-kit/course-icons";
 
 import { GO_BACK, HEADER_BACK } from "@/components/layout/header-btn";
 import { AppMark } from "@/components/layout/brand";
@@ -15,6 +15,7 @@ import Link from "@/components/ui/link";
 import { outlineOf, type KitContent } from "@/lib/course-kit/content";
 import type { Locale } from "@/lib/i18n/config";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
+import { PLAN } from "@/lib/i18n/course-plan";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -100,6 +101,7 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
     { event: "qa", label: S.qa, icon: <QaIcon className={i} />, notOnLesson: true },
     { event: "chat", label: t.messages.title, icon: <ChatIcon className={i} /> },
     { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
+    { href: "plan", label: PLAN[locale].title, icon: <PlanIcon className={i} /> },
     { event: "left", label: L.left.title, icon: <LeftIcon className={i} /> },
     { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
     { event: "tour", label: L.tools.tour, icon: <TourIcon className={i} /> },

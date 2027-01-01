@@ -27,6 +27,8 @@ export const ENG2: KitDef = {
   // Every lab made so far: a lab without its name here has no page.
   homeLabs: ["words", "sentence", "tense", "article", "preposition", "verb", "change", "narration", "link", "modifier", "connector", "vocab", "marks"],
   labCount: 13,
+  wordLab: "words",
+  pair: "eng1",
   marks: MODULE_MARKS,
   // Strategy has no question of its own: a small mixed paper of three.
   checkItems: { 17: ["verbs", "articles", "connectors"] },

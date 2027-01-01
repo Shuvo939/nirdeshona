@@ -156,7 +156,7 @@ export const KIT_LIST = Object.values(KITS);
 export const isKitId = (x: string): x is KitId => Object.hasOwn(KITS, x);
 
 /** Pages of a course that are not a unit. */
-export const KIT_ROOTS = ["lab", "code", "studio", "challenges", "tests", "progress", "book"];
+export const KIT_ROOTS = ["lab", "code", "studio", "challenges", "tests", "progress", "plan", "book"];
 
 /** The address inside the course, in parts: "/bn/ict/web-design-html/tables" gives ["web-design-html", "tables"]; null outside it. */
 export function insideKit(kit: Kit, path: string): string[] | null {

@@ -1,10 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Bookmark, BookmarkCheck, CalendarClock, Eye, Trash2, X, Zap } from "@/components/icons";
+import { Bookmark, BookmarkCheck, CalendarClock, Eye, ListChecks, Trash2, X, Zap } from "@/components/icons";
 import { useConfirm } from "@/components/ui/confirm";
+import Link from "@/components/ui/link";
+import { PLAN } from "@/lib/i18n/course-plan";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import { formatNumber } from "@/lib/i18n/config";
@@ -14,6 +17,7 @@ import type { ThemeLabels } from "@/components/theme/theme";
 import type { ReadingSizeLabels } from "@/components/content/reading-size";
 
 import type { Outline } from "./course-shell-client";
+import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
 import { useCoursePrefs } from "./prefs";
 
@@ -196,6 +200,8 @@ const today = () => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 1
 /** Course home: days to the exam, today's lessons against the goal, and the pace that finishes the course in time. */
 export function GoalCard({ T, locale }: { T: IctLabels["tools"]; locale: Locale }) {
   const { me } = useCourseMe();
+  const plan = `/${locale}${useKit().path}/plan`;
+  const path = usePathname();
   const { settings: s } = useCoursePrefs();
   if (!me) return null;
   const n = (x: number) => formatNumber(x, locale);
@@ -225,6 +231,9 @@ export function GoalCard({ T, locale }: { T: IctLabels["tools"]; locale: Locale 
           <span className="text-sm font-semibold">{T.setExam}</span>
         )}
       </button>
+      {path !== plan && <Link href={plan} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-go px-4 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.98]">
+        <ListChecks className="size-4" /> {PLAN[locale].link}
+      </Link>}
     </section>
   );
 }

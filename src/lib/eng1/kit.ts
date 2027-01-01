@@ -32,6 +32,8 @@ export const ENG1: KitDef = {
   // Every lab made so far: a lab without its name here has no page.
   homeLabs: ["shorten", "flow", "gap", "order", "graph", "plot", "bookwords"],
   labCount: 7,
+  wordLab: "bookwords",
+  pair: "eng2",
   marks: MARKS,
   papers: [
     { id: "reading", bn: "Reading", en: "Reading", from: 1, to: 6 },
