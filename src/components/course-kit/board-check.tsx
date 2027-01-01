@@ -55,7 +55,7 @@ const Row = ({ title, children }: { title: string; children: ReactNode }) => (
  * hall), and every choice open to the learner: which of the kept questions, how many, how long, when the results show. Below: what to go
  * over first, and the chapter's practice sets by level.
  */
-export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write, rounds, items, lessons, locale }: { unit: number; unitSlug: string; /** Where its results are kept. */ keyOf: string; name: string; marks: number; minutes: number; write: boolean; /** The sets of each kept round. */ rounds: string[][]; items: CheckItem[]; lessons: CheckLesson[]; locale: Locale }) {
+export function BoardCheck({ unit, unitSlug, keyOf, name, marks: allMarks, minutes: allMinutes, mcq, bn, write, rounds, items, lessons, locale }: { unit: number; unitSlug: string; /** Where its results are kept. */ keyOf: string; name: string; marks: number; minutes: number; /** Its MCQ part, which can be taken alone. */ mcq?: { marks: number; minutes: number }; /** Its name is Bangla (HSC ICT's questions). */ bn?: boolean; write: boolean; /** The sets of each kept round. */ rounds: string[][]; items: CheckItem[]; lessons: CheckLesson[]; locale: Locale }) {
   const t = HALL[locale];
   const kit = useKit();
   const n = (x: number) => formatNumber(x, locale);
@@ -67,6 +67,8 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
   const [show, setShow] = useState<"end" | "each">("each");
   const [many, setMany] = useState(1);
   const [round, setRound] = useState<number | null>(null);
+  const [alone, setAlone] = useState(false);
+  const { marks, minutes } = alone && mcq ? mcq : { marks: allMarks, minutes: allMinutes };
   useEffect(() => {
     void fetch(`${kit.api}/papers?ref=${encodeURIComponent(keyOf)}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<{ papers: PaperRow[] }>) : null))
@@ -80,14 +82,14 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
   const best = marked.length ? Math.max(...marked.map(part)) : null;
   /** The best result of a kept question, from the papers that held it alone. */
   const bestOf = (k: number) => {
-    const had = marked.filter((r) => r.slugs.join() === rounds[k].join()).map(part);
+    const had = marked.filter((r) => r.slugs.every((s) => rounds[k].includes(s))).map(part);
     return had.length ? Math.max(...had) : null;
   };
   const modes = [
     { id: "practice", pace: "none" as const, show: "each" as const, icon: <BookOpen className="size-6" />, title: t.practice, text: t.practiceText },
     { id: "hall", pace: "board" as const, show: "end" as const, icon: <Clock className="size-6" />, title: t.hall, text: t.hallText.replace("{n}", n(minutes * many)) },
   ];
-  const go = (id: string, p: PaceId, when: "end" | "each") => void start(id, { check: unit, timed: p !== "none", ...(p === "none" ? {} : { pace: PACES[p] }), show: when, many, ...(round === null ? {} : { round }) });
+  const go = (id: string, p: PaceId, when: "end" | "each") => void start(id, { check: unit, timed: p !== "none", ...(p === "none" ? {} : { pace: PACES[p] }), show: when, many, ...(alone ? { mcq: true } : {}), ...(round === null ? {} : { round }) });
   const time = pace === "none" ? t.noTime : t.minutesN.replace("{n}", n(Math.ceil(minutes * many * PACES[pace])));
   const weak = lessons.flatMap((l) => {
     const m = me?.lessons[l.key];
@@ -106,10 +108,11 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-baseline gap-x-3">
-              <span lang="en" className="text-lg font-bold">{name}</span>
-              <span className="text-sm text-muted-foreground">{t.marksN.replace("{n}", n(marks))}</span>
+              <span lang={bn ? undefined : "en"} className="text-lg font-bold">{name}</span>
+              <span className="text-sm text-muted-foreground">{t.marksN.replace("{n}", n(allMarks))}</span>
             </p>
             {write && <p className="mt-1 text-[15px] leading-relaxed">{t.checkWrite}</p>}
+            {mcq && <p className="mt-1 text-[15px] leading-relaxed">{t.checkMcq.replace("{m}", n(mcq.marks))}</p>}
           </div>
           {best !== null && (
             <p className={cn("shrink-0 rounded-2xl px-3 py-2 text-center", best >= 60 ? "bg-success-soft text-success" : "bg-warning-soft")}>
@@ -121,6 +124,7 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
         {open && (
           <div className="mt-4"><OpenPaper paper={open} title={t.open} locale={locale} onGone={() => setRows((x) => x.filter((y) => y.id !== open.id))} /></div>
         )}
+        {mcq && <div className="mt-4"><Row title={t.what}>{[false, true].map((x) => <button key={String(x)} type="button" aria-pressed={alone === x} data-alone={x} onClick={() => setAlone(x)} className={chip(alone === x)}>{x ? t.mcqOnly : t.wholeCheck}</button>)}</Row></div>}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {modes.map((m) => (
             <button key={m.id} type="button" disabled={!!busy} onClick={() => go(m.id, m.pace, m.show)} className="flex min-h-24 items-start gap-3 rounded-2xl border border-border p-4 text-left transition hover:border-foreground/40 active:scale-[0.98] disabled:opacity-60">
@@ -150,12 +154,12 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
             })}
           </Row>
           <div className="grid gap-5 sm:grid-cols-2">
-            <Row title={t.howMany}>{[1, 2, 3].filter((x) => x <= rounds.length).map((x) => <button key={x} type="button" aria-pressed={many === x} onClick={() => setMany(x)} className={cn(chip(many === x), "tabular-nums")}>{t.qN.replace("{n}", n(x))}</button>)}</Row>
+            <Row title={t.howMany}>{[1, 2, 3].filter((x) => x <= rounds.length).map((x) => <button key={x} type="button" aria-pressed={many === x} onClick={() => setMany(x)} className={cn(chip(many === x), "tabular-nums")}>{(mcq ? t.setsOf : t.qN).replace("{n}", n(x))}</button>)}</Row>
             <Row title={t.whenShow}>{(["each", "end"] as const).map((x) => <button key={x} type="button" aria-pressed={show === x} onClick={() => setShow(x)} className={chip(show === x)}>{t.shows[x]}</button>)}</Row>
           </div>
           <Row title={t.time}>{(["none", "board", "slow"] as const).map((x) => <button key={x} type="button" aria-pressed={pace === x} onClick={() => setPace(x)} className={chip(pace === x)}>{t.paces[x]}</button>)}</Row>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <p aria-live="polite" className="font-bold">{t.qN.replace("{n}", n(many))}, {t.marksN.replace("{n}", n(marks * many))}, {time}</p>
+            <p aria-live="polite" className="font-bold">{(mcq ? t.setsOf : t.qN).replace("{n}", n(many))}, {t.marksN.replace("{n}", n(marks * many))}, {time}</p>
             <button type="button" disabled={!!busy} onClick={() => go("own", pace, show)} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-go px-6 text-[15px] font-semibold text-white transition active:scale-95 disabled:opacity-60 max-sm:w-full">
               {busy === "own" && <Loader2 className="size-5 animate-spin" />} {busy === "own" ? t.starting : t.begin}
             </button>

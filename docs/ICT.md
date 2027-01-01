@@ -93,6 +93,9 @@ Migration `0080` (additive):
   `lib/ict/content/exam-source.ts` gives each question its address (`cq3-01` own, `cq3-53` Dhaka question 3), the thing each part is best answered with (code, table, circuit, from the model answer and the question)
   and the points its marks are given for. A `#` line may end in ` @1`..` @3` (level, else 2). Questions in parts (`lib/course-kit/parts-set.ts`) and MCQ papers (`mcq-set.ts`) open in the exam hall only (`hallOnly`).
   Nothing there is marked by a rule: the learner ticks points, or takes it to Disha. Photos of pages stay on the device (`lib/browser/page-photos.ts`). A real paper counts the best five of its questions.
+- **Our own models, chapter checks and practicals.** MCQs: `content/ict/mcq/ch1-6.txt` (two rounds of 15 a chapter, for the check) and `models.txt` (5 papers of 25), read by `lib/ict/mcq-source.ts`
+  (single, statements i-iii, shared stem; the right answers are spread over ক-ঘ by rule). Creative: `content/ict/cq-models/m1-m5.txt` (8 each, numbers 21 on) and `check.txt` (two a chapter, 41 on), in the format of `content/ict/cq`.
+  These are kept: in no list, not openable by an own exam. Practicals: `content/ict/practical.txt`, parts 5/10/5/5 (ours, no official split found). Papers: `lib/ict/exam-papers.ts`. Whole paper 75 marks, 180 minutes; creative 50 in 155; MCQ 25 in 25.
 - Tests run inside the course: `/ict/tests/<attemptId>` (runner and result); nothing sends the learner to `/exams`.
 - `ict_activity (user_id, day, kind)` — daily counts for the dashboard (lesson, check, lab, run, challenge, tutor)
 

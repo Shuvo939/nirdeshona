@@ -33,7 +33,7 @@ const show = z.enum(["end", "each"]);
 const title = z.string().trim().max(60).optional();
 const Body = z.union([
   /** A unit's check. */
-  z.object({ check: z.number().int().min(0).max(60), timed: z.boolean(), pace: z.number().min(1).max(3).optional(), show: show.optional(), many: z.number().int().min(1).max(5).optional(), round: z.number().int().min(0).max(40).optional() }),
+  z.object({ check: z.number().int().min(0).max(60), timed: z.boolean(), pace: z.number().min(1).max(3).optional(), show: show.optional(), many: z.number().int().min(1).max(5).optional(), round: z.number().int().min(0).max(40).optional(), mcq: z.boolean().optional() }),
   /** A model test. */
   z.object({ model: z.string().regex(/^[a-z]{2,20}$/), n: z.number().int().min(1).max(60) }),
   /** What was got wrong in a paper of theirs. */

@@ -25,7 +25,7 @@ import { SetList } from "./set-list";
 export type CentreItem = { id: string; name: string; unit: string; worth: number; each: SetItem["each"]; marks?: true; write?: true; parts?: true; mcq?: true; /** Minutes for a mark, where the board gives it its own. */ pace?: number; rows: SetRow[] };
 /** What an item is called in a list: a question in parts after its chapter. */
 export const itemName = (i: CentreItem) => (i.parts || i.mcq ? i.unit : i.name);
-export type CentreModel = { id: string; name: string; marks: number; minutes: number; count: number; /** Real papers, by name; not model tests of ours. */ names?: string[]; choose?: number };
+export type CentreModel = { id: string; name: string; marks: number; minutes: number; count: number; /** Real papers, by name; not model tests of ours. */ names?: string[]; choose?: number; quiet?: true };
 /** A tab of the course's own. `groups`: the papers (ModelGroup ids) shown under it. */
 export type CentreTab = { id: string; label: string; panel: ReactNode; groups?: string[]; last?: true };
 
@@ -176,7 +176,7 @@ function Models({ groups, papers, start, busy, locale }: { groups: CentreModel[]
   const last = (g: CentreModel, k: number) => papers.find((p) => p.ref === `model:${g.id}-${k}` && !p.open);
   const ks = (g: CentreModel) => Array.from({ length: g.count }, (_, i) => i + 1);
   // Nirdeshona's next model on top; real papers are only listed, each by its name.
-  const whole = groups.find((g) => !g.names);
+  const whole = groups.find((g) => !g.names && !g.quiet);
   const next = whole ? (ks(whole).find((k) => !last(whole, k)) ?? 1) : 1;
   const go = (g: CentreModel, k: number) => void start(`${g.id}-${k}`, { model: g.id, n: k });
   return (

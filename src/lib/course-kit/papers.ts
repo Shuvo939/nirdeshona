@@ -93,14 +93,15 @@ async function tickedMarks(c: KitContent, r: Row, ticks: Record<string, string[]
 
 const askedOf = (r: Pick<Row, "asked">) => (r.asked ?? undefined) as PartsAsked | undefined;
 
-async function markSet(c: KitContent, slug: string, given: string[], asked?: PartsAsked) {
+/** `skip`: a written question left empty is left out of the marks, not marked nought (a unit's check can end with its MCQs). */
+async function markSet(c: KitContent, slug: string, given: string[], asked?: PartsAsked, skip = false) {
   const f = findSet(c.sets, slug);
   if (!f) return null;
   const res = (await c.sets!.mark(slug, given)) as { right: number; total: number; score?: number; marks?: number };
   if (f.item.parts) {
     // Marked by the learner, point by point; what was left empty has none until they say so.
     const wrote = answered(given, res.total).some((x, i) => x && askedIn(asked, i));
-    return { res, mark: { right: res.right, total: res.total, score: null, ...(wrote ? {} : { self: 0 }), marks: askedWorth(worthOf(c, f.item), asked) } satisfies PaperMark };
+    return { res, mark: { right: res.right, total: res.total, score: null, ...(wrote || skip ? {} : { self: 0 }), marks: askedWorth(worthOf(c, f.item), asked) } satisfies PaperMark };
   }
   if (f.item.write) {
     // A few lines are not a text, whatever is right about them.
@@ -118,7 +119,7 @@ export async function handInOne(c: KitContent, userId: string, id: string, slug:
   const [r] = await db.select().from(kitPapers).where(mine(c, userId, id));
   if (!r || r.submittedAt || r.show !== "each" || !r.sets.includes(slug) || over(r)) return null;
   const text = r.result?.[slug] ? (r.given[slug] ?? []) : given;
-  const m = await markSet(c, slug, text, askedOf(r));
+  const m = await markSet(c, slug, text, askedOf(r), r.kind === "check");
   if (!m) return null;
   if (!r.result?.[slug])
     await db
@@ -145,7 +146,7 @@ async function finish(c: KitContent, r: Row, more: Record<string, string[]>) {
   const given = { ...r.given, ...more };
   const result: Record<string, PaperMark> = {};
   for (const slug of r.sets) {
-    const m = r.result?.[slug] ? { mark: r.result[slug] } : await markSet(c, slug, given[slug] ?? [], askedOf(r));
+    const m = r.result?.[slug] ? { mark: r.result[slug] } : await markSet(c, slug, given[slug] ?? [], askedOf(r), r.kind === "check");
     if (m) result[slug] = m.mark;
   }
   const [done] = await db.update(kitPapers).set({ given, result, submittedAt: new Date() }).where(and(eq(kitPapers.id, r.id), isNull(kitPapers.submittedAt))).returning();
@@ -317,17 +318,21 @@ export async function listPapers(c: KitContent, userId: string, ref?: string | n
 }
 
 /** How the learner wants a unit's check: with a clock (at the board's pace or slower), when the results show, how many whole questions, which one first (from 0). */
-export type CheckAs = { timed: boolean; pace?: number; show?: "end" | "each"; many?: number; round?: number };
+export type CheckAs = { timed: boolean; pace?: number; show?: "end" | "each"; many?: number; round?: number; /** Of a check with an MCQ part, that alone. */ mcq?: boolean };
+/** Minutes the board gives for questions of these items. */
+export const boardMinutes = (c: KitContent, items: Pick<SetItem, "module" | "worth" | "pace">[]) => items.reduce((s, i) => s + worthOf(c, i) * (i.pace ?? MINUTES_A_MARK), 0);
 /** A unit's check in the exam hall: those of its kept rounds that were handed in least, or from the one they chose. */
-export async function startCheck(c: KitContent, userId: string, n: number, { timed, pace = 1, show = timed ? "end" : "each", many = 1, round }: CheckAs) {
-  const rounds = checkRounds(c, n);
+export async function startCheck(c: KitContent, userId: string, n: number, { timed, pace = 1, show = timed ? "end" : "each", many = 1, round, mcq }: CheckAs) {
+  const all = checkRounds(c, n);
+  const rounds = mcq ? all?.map((r) => r.filter((s) => findSet(c.sets, s)!.item.mcq)) : all;
+  if (rounds?.some((r) => !r.length)) return null;
   if (!rounds || (round ?? 0) >= rounds.length) return null;
   const ref = checkKey(n, c.kit.unit);
   const had = await db.select({ sets: kitPapers.sets }).from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, ref), isNotNull(kitPapers.submittedAt)));
   const used = (k: number) => had.filter((h) => h.sets.includes(rounds[k][0])).length;
   const order = rounds.map((_, k) => k).sort((a, b) => (a === round ? -1 : b === round ? 1 : used(a) - used(b) || a - b));
   const sets = order.slice(0, Math.max(1, many)).flatMap((k) => rounds[k]);
-  const board = sets.reduce((s, slug) => ((item) => s + worthOf(c, item) * (item.pace ?? MINUTES_A_MARK))(findSet(c.sets, slug)!.item), 0);
+  const board = boardMinutes(c, sets.map((s) => findSet(c.sets, s)!.item));
   return startPaper(c, userId, { kind: "check", ref, title: c.units.find((u) => u.n === n)?.title, sets, minutes: timed ? Math.ceil(board * pace) : null, show });
 }
 

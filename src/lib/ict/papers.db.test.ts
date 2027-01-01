@@ -82,6 +82,38 @@ describe.runIf(process.env.ITEST)("creative papers (local Postgres)", { timeout:
     expect(papers[0]).toMatchObject({ score: 15, marks: 50 });
   });
 
+  it("a whole model: 25 MCQs and the best five of eight, three hours; kept questions open no other way", async () => {
+    const id = await begin({ model: "whole", n: 2 });
+    const open = await read(id);
+    expect(open.parts.map((p: { slug: string }) => p.slug.split("-")[0])).toEqual(["mcqpaper", "cq1", "cq2", "cq3", "cq3", "cq4", "cq4", "cq5", "cq6"]);
+    expect([Date.parse(open.expiresAt) - Date.parse(open.startedAt), open.choose]).toEqual([180 * 60_000, 5]);
+    expect(JSON.stringify(open)).not.toMatch(/"(a|why|model|points)":/);
+    await hand(id, { "mcqpaper-02": ["a".repeat(25)] });
+    const { papers } = await (await list.GET(req("GET"), {})).json();
+    expect(papers[0].marks).toBe(75);
+    for (const same of [["mcqpaper-01"], ["mcq1-01"], ["cq1-21"], ["cq1-41"], ["practical-01"]]) expect((await start({ same, minutes: null, show: "end" })).status, same[0]).toBe(404);
+  });
+
+  it("a chapter's check: MCQs and a creative question; left empty, the creative one costs nothing", async () => {
+    const both = await begin({ check: 2, timed: true });
+    const open = await read(both);
+    expect(open.parts.map((p: { slug: string }) => p.slug)).toEqual(["mcq2-01", "cq2-41"]);
+    expect(Date.parse(open.expiresAt) - Date.parse(open.startedAt)).toBe(46 * 60_000);
+    // Right answers come from the paper's own source: here only that a full hand of them passes the chapter.
+    const { ictItems } = await import("../../../scripts/ict/sets");
+    const key = (slug: string) => (ictItems().flatMap((i) => i.sets).find((x) => x.slug === slug)!.answers as unknown as { tasks: { a: number }[] }).tasks.map((t) => "abcd"[t.a]).join("");
+    const { paper } = await hand(both, { "mcq2-01": [key("mcq2-01")] });
+    expect(paper.result["mcq2-01"]).toMatchObject({ score: 15, marks: 15 });
+    expect(paper.result["cq2-41"].self).toBeUndefined();
+    const { papers } = await (await list.GET(req("GET"), {})).json();
+    expect(papers[0]).toMatchObject({ score: 15, marks: 15 });
+    const [row] = await db.select().from(s.ictProgress).where(and(eq(s.ictProgress.userId, me), eq(s.ictProgress.lesson, "ch2/test")));
+    expect(row).toMatchObject({ bestScore: 15, total: 15 });
+    // The next one is the round not taken yet, and the MCQs can be asked for alone.
+    const alone = await read(await begin({ check: 2, timed: true, mcq: true }));
+    expect(alone.parts.map((p: { slug: string }) => p.slug)).toEqual(["mcq2-02"]);
+  });
+
   it("a check with another number of questions keeps the old best in proportion", async () => {
     const { recordLesson } = await import("./progress");
     await recordLesson(me, "ch1/test", { score: 15, total: 20, done: true });
