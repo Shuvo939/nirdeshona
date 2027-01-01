@@ -1,6 +1,6 @@
 import type { Question } from "@/lib/ict/questions";
 import type { Chapter } from "@/lib/ict/types";
-import { stripMarks } from "@/lib/course-kit/marks-text";
+import { spoilt } from "@/lib/course-kit/marks-text";
 import type { WriteTopic } from "@/lib/course-kit/write";
 import type { SetItem, SetPaper } from "@/lib/course-kit/sets";
 
@@ -51,18 +51,18 @@ export const writePaper = (item: SetItem, t: WriteTopic): SetPaper => ({ open: {
 
 export const SET_ITEMS: Item[] = [
   { id: "foundation", module: 0, name: "Foundation", each: 0.5, checkOnly: true, sets: FOUNDATION_SETS },
-  { id: "articles", module: 1, name: "Articles", ask: "Fill in the gaps with suitable articles. Put a cross (×) where no article is needed.", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
-  { id: "prepositions", module: 2, name: "Prepositions", ask: "Fill in the gaps with suitable prepositions.", each: 0.5, sets: PREP_SETS },
-  { id: "phrases", module: 3, name: "Special uses", ask: "Complete the sentences with suitable words or phrases from the box.", each: 0.5, box: true, sets: PHRASE_SETS },
-  { id: "complete", module: 4, name: "Completing sentences", ask: "Complete the sentences with suitable clauses or phrases.", each: 0.5, open: true, sets: COMPLETE_SETS },
-  { id: "verbs", module: 5, name: "Right form of verbs", ask: "Complete the passage with the right forms of the verbs in brackets.", each: 0.5, sets: VERB_SETS },
-  { id: "change", module: 6, name: "Changing sentences", ask: "Change the underlined sentences as directed in brackets.", each: 1, rewrite: true, sets: CHANGE_SETS },
-  { id: "narration", module: 7, name: "Narration", ask: "Change the underlined parts into the narrative style asked for in brackets.", each: 1, rewrite: true, sets: NARRATION_SETS },
-  { id: "pronouns", module: 8, name: "Pronoun reference", ask: "Some pronouns in the passage are wrong or unclear. Underline them and write the right words.", each: 1, hunt: true, sets: PRONOUN_SETS },
-  { id: "modifiers", module: 9, name: "Modifiers", ask: "Fill in the gaps with modifiers as directed in brackets.", each: 0.5, open: true, sets: MODIFIER_SETS },
-  { id: "connectors", module: 10, name: "Connectors", ask: "Complete the passage with suitable sentence connectors.", each: 0.5, sets: CONNECTOR_SETS },
-  { id: "synonyms", module: 11, name: "Synonyms and antonyms", ask: "Write a synonym or an antonym of each underlined word, as directed.", each: 0.5, words: true, sets: SYNONYM_SETS },
-  { id: "punctuation", module: 12, name: "Punctuation", ask: "Rewrite the passage with capital letters and punctuation marks where necessary.", each: 5, marks: true, sets: MARKS_SETS },
+  { id: "articles", module: 1, name: "Articles", ask: "Fill in the blanks in the following text with articles (a/an/the) as necessary. Some of the blanks may not require an article. Put a cross (×) in those blanks.", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
+  { id: "prepositions", module: 2, name: "Prepositions", ask: "Complete the text with suitable prepositions.", each: 0.5, sets: PREP_SETS },
+  { id: "phrases", module: 3, name: "Special uses", ask: "Complete the sentences with suitable phrases/words given in the box.", each: 0.5, box: true, sets: PHRASE_SETS },
+  { id: "complete", module: 4, name: "Completing sentences", ask: "Complete the sentences using suitable clauses/phrases.", each: 0.5, open: true, sets: COMPLETE_SETS },
+  { id: "verbs", module: 5, name: "Right form of verbs", ask: "Read the text and fill in the gaps with the correct form of verbs as per subject and context.", each: 0.5, sets: VERB_SETS },
+  { id: "change", module: 6, name: "Changing sentences", ask: "Read the text and change the sentences as directed.", each: 1, rewrite: true, sets: CHANGE_SETS },
+  { id: "narration", module: 7, name: "Narration", ask: "Change the narrative style by using indirect speeches.", each: 1, rewrite: true, sets: NARRATION_SETS },
+  { id: "pronouns", module: 8, name: "Pronoun reference", ask: "Identify the unclear pronoun references in the following paragraph. Where necessary, rewrite the sentences so that all pronoun references are clear.", each: 1, hunt: true, sets: PRONOUN_SETS },
+  { id: "modifiers", module: 9, name: "Modifiers", ask: "Read the following text and use modifiers as directed in the blank spaces.", each: 0.5, open: true, sets: MODIFIER_SETS },
+  { id: "connectors", module: 10, name: "Connectors", ask: "Use appropriate sentence connectors in the blank spaces of the following passage.", each: 0.5, sets: CONNECTOR_SETS },
+  { id: "synonyms", module: 11, name: "Synonyms and antonyms", ask: "Read the passage and then write the antonym or synonym of the words as directed below.", each: 0.5, words: true, sets: SYNONYM_SETS },
+  { id: "punctuation", module: 12, name: "Punctuation", ask: "There are ten errors in the use of punctuation marks in the following text. Rewrite the text correcting the errors.", each: 5, marks: true, sets: MARKS_SETS },
 ];
 
 /** Every set of an item: those of the lists and checks, then the ones only the model tests use. */
@@ -73,4 +73,4 @@ export const setSlug = (item: SetItem, s: { id: string }) => `${item.id}-${s.id}
 export const setKey = (item: SetItem, s: { id: string }) => `set${item.module}/${setSlug(item, s)}`;
 
 /** A set as it is printed: its passage without the answers. */
-export const paperOf = (item: SetItem, s: SetSource): SetPaper => (item.marks ? { open: { id: s.id, title: s.title, level: s.level, marks: item.each, pieces: [stripMarks(s.text)], cues: [] }, box: null } : { open: openSet(s, item.each, item.hunt), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });
+export const paperOf = (item: SetItem, s: SetSource): SetPaper => (item.marks ? { open: { id: s.id, title: s.title, level: s.level, marks: item.each, pieces: [spoilt(s.text)], cues: [] }, box: null } : { open: openSet(s, item.each, item.hunt), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });

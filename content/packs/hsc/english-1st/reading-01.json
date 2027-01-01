@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-01",
- "version": 2,
+ "version": 3,
  "title": "HSC English 1st Paper — Reading Test 1 (Education and Life)",
- "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Education and Life.",
+ "description": "Full reading section (60 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Education and Life.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -13,7 +13,7 @@
  "publish": true,
  "source": "ai",
  "exam": {
-  "minutes": 90,
+  "minutes": 110,
   "passPercent": 33
  },
  "questions": [
@@ -135,48 +135,60 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage and do the tasks that follow.\n\nFood adulteration has become one of the most serious public health problems in Bangladesh. Dishonest traders mix harmful chemicals with food to make it look fresh or to increase its weight. Formalin is used to keep fish and fruits from rotting, calcium carbide is used to ripen mangoes and bananas quickly, and textile dyes are added to make sweets and spices look bright. These chemicals can damage the liver and kidneys and may even cause cancer.\n\nThe government has set up mobile courts and passed the Safe Food Act, 2013 to punish those responsible. The Bangladesh Food Safety Authority now tests samples from markets regularly. However, laws alone cannot solve the problem. Consumers must be aware: they should buy seasonal fruits, avoid food with unnatural colour and report suspicious sellers. When people refuse to buy adulterated food, dishonest traders will lose their market.",
+   "q": "Read the passage and do the task that follows.\n\nFood adulteration has become one of the most serious public health problems in Bangladesh. Dishonest traders mix harmful chemicals with food to make it look fresh or to increase its weight. Formalin is used to keep fish and fruits from rotting, calcium carbide is used to ripen mangoes and bananas quickly, and textile dyes are added to make sweets and spices look bright. These chemicals can damage the liver and kidneys and may even cause cancer.\n\nThe government has set up mobile courts and passed the Safe Food Act, 2013 to punish those responsible. The Bangladesh Food Safety Authority now tests samples from markets regularly. However, laws alone cannot solve the problem. Consumers must be aware: they should buy seasonal fruits, avoid food with unnatural colour and report suspicious sellers. When people refuse to buy adulterated food, dishonest traders will lose their market.",
    "parts": [
     {
      "type": "table",
-     "q": "Complete the table with information from the passage. (1 × 5 = 5)",
+     "q": "Read the passage and complete the table below with the given information. (1 × 10 = 10)",
      "head": [
-      "Topic",
-      "Information"
+      "Who / What",
+      "Event / Activity",
+      "When / Where / How many"
      ],
      "rows": [
       [
-       "Chemical used to keep fish and fruits from rotting",
-       "{formalin}"
+       "Dishonest traders",
+       "mix {harmful chemicals|chemicals} with food",
+       "to make it look fresh or to increase its {weight}"
       ],
       [
-       "Chemical used to ripen mangoes and bananas quickly",
-       "{calcium carbide|carbide}"
+       "{Formalin}",
+       "keeps fish and fruits from rotting",
+       "in fish and {fruits|fruit}"
       ],
       [
-       "Added to make sweets and spices look bright",
-       "{textile dyes|textile dye|dyes}"
+       "Calcium carbide",
+       "is used to {ripen} fruits quickly",
+       "in {mangoes and bananas|bananas and mangoes|mangoes, bananas}"
       ],
       [
-       "Law passed to punish adulterators",
-       "{the Safe Food Act, 2013|Safe Food Act 2013|Safe Food Act}"
+       "{Textile dyes|Textile dye|Dyes}",
+       "make food look bright",
+       "in sweets and {spices}"
       ],
       [
-       "Authority that tests market samples",
-       "{the Bangladesh Food Safety Authority|Bangladesh Food Safety Authority|BFSA}"
+       "The Safe Food Act",
+       "was passed to {punish} those responsible",
+       "in {2013}"
       ]
      ],
      "each": 1
-    },
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage and do the task that follows.\n\nEducation and technology now walk hand in hand. A few years ago a student in a remote village had to depend on one teacher and one worn-out book. Today the same student can open a phone and listen to a lesson from a good teacher in another city. He can pause it, hear it again and ask a question at the end. For many families who cannot pay for private coaching, this has opened a door that was shut before.\n\nYet the door is not open to everyone. In many villages the internet is slow, electricity comes and goes, and a single phone is shared by the whole family. There is another danger as well. A screen that carries a lesson also carries games and endless videos, and a young learner easily drifts from one to the other. Technology, then, is only a tool. It helps those who know what they want from it. Teachers and parents must guide the young, and the government must take a good connection to every village. Only then will technology reduce the gap between the rich and the poor instead of making it wider.",
+   "parts": [
     {
      "type": "written",
-     "q": "Write a summary of the passage in your own words (about 60–80 words).",
-     "model": "Food adulteration, done by dishonest traders with formalin, carbide and dyes, seriously harms health in Bangladesh. The government has made the Safe Food Act and runs mobile courts and market tests, but laws alone are not enough. Aware consumers who avoid suspicious food and report sellers can defeat adulteration.",
+     "q": "Write a summary of the passage in your own words.",
+     "model": "Technology has brought good lessons within the reach of village students and poor families. But slow internet, shortage of electricity and shared phones still keep many away, and games and videos easily distract the young. As technology is only a tool, guidance from teachers and parents and a good connection in every village are needed to make it lessen inequality.",
      "points": [
-      "adulteration with harmful chemicals harms health",
-      "government steps: law, mobile courts, testing",
-      "laws alone are not enough",
-      "consumer awareness is the key"
+      "technology brings good lessons to remote and poor students",
+      "poor connection, electricity and shared phones keep many out",
+      "games and videos distract learners",
+      "guidance and wider access are needed to reduce the gap"
      ],
      "marks": 10
     }
@@ -195,8 +207,8 @@
   {
    "type": "cloze",
    "mode": "type",
-   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nReading is {one|a} of the best habits a person can {have|develop|form}. A good book is {a|our|one's} true friend that never betrays us. It gives us knowledge, pleasure {and} wisdom. Through books we {can|may} travel to places we have {never} seen and meet people of {the|other} past. Unfortunately, the reading habit {is} declining among the young {because|as|since} screens take most of their time. Parents and teachers should encourage children to read {regularly|daily|more}.",
-   "each": 0.5
+   "q": "Fill in the gaps with suitable words. (1 × 10 = 10)\n\nReading is {one|a} of the best habits a person can {have|develop|form}. A good book is {a|our|one's} true friend that never betrays us. It gives us knowledge, pleasure {and} wisdom. Through books we {can|may} travel to places we have {never} seen and meet people of {the|other} past. Unfortunately, the reading habit {is} declining among the young {because|as|since} screens take most of their time. Parents and teachers should encourage children to read {regularly|daily|more}.",
+   "each": 1
   },
   {
    "type": "order",

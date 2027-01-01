@@ -36,7 +36,7 @@ const others = (g: SetResult["gaps"][number]) => {
 
 export const SET_T = {
   bn: {
-    how: { foundation: "প্রতিটি ফাঁকে বন্ধনীর শব্দটি ঠিক রূপে লেখো। বন্ধনীতে কিছু না থাকলে am, is, are, was, were, do, does বা did-এর একটি বসাও।", punctuation: "কোনো চিহ্ন বা বড় হাতের অক্ষর নেই। শব্দ ছুঁয়ে চিহ্ন বসাও, অথবা পুরোটা লিখে বসাও। আগে পুরো অনুচ্ছেদ একবার পড়ে দেখো, কে কথা বলছে।", synonyms: "দাগানো প্রতিটি শব্দের নিচে synonym (একই অর্থ) বা antonym (উল্টো অর্থ) লেখো, যেটি চাওয়া হয়েছে।", connectors: "প্রতিটি ফাঁকে একটি মানানসই connector লেখো। আগের ও পরের কথা দুটিই পড়ো। একই কাজের যেকোনো connector ঠিক ধরা হবে।", modifiers: "প্রতিটি ফাঁকে বন্ধনীতে যে ধরনের শব্দ বা অংশ চাওয়া হয়েছে, নিজের মতো করে সেটি লেখো। একই জায়গায় অনেক উত্তর ঠিক হতে পারে।", verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।", change: "দাগ দেওয়া বাক্যগুলো বন্ধনীর নির্দেশমতো বদলে নিচে পুরো বাক্য লেখো। অর্থ একই থাকবে। কমা, বড় হাতের অক্ষর বা short form-এ নম্বর কাটে না।", narration: "প্রতিটি কথা indirect (বা যেখানে বলা আছে, direct) speech-এ বদলে নিচে লেখো। পরীক্ষার খাতায় সব মিলিয়ে এক অনুচ্ছেদে লিখবে।", pronouns: "এই লেখায় ৫টি pronoun ভুল বা অস্পষ্ট। যেটি ভুল মনে হয় সেটিতে চাপ দাও, তারপর ঘরে ঠিক শব্দটি লেখো। আবার চাপ দিলে আগের মতো হবে।" } as Record<string, string>,
+    how: { foundation: "প্রতিটি ফাঁকে বন্ধনীর শব্দটি ঠিক রূপে লেখো। বন্ধনীতে কিছু না থাকলে am, is, are, was, were, do, does বা did-এর একটি বসাও।", punctuation: "লেখাটিতে যতিচিহ্নের ঠিক ১০টি ভুল আছে, প্রতিটি ০.৫ নম্বর। যে শব্দে ভুল, সেটি ছুঁয়ে ঠিক করো, অথবা লেখার ওপরেই লিখে ঠিক করো। আগে একবার পড়ে দেখো কে কথা বলছে।", synonyms: "দাগানো প্রতিটি শব্দের নিচে synonym (একই অর্থ) বা antonym (উল্টো অর্থ) লেখো, যেটি চাওয়া হয়েছে।", connectors: "প্রতিটি ফাঁকে একটি মানানসই connector লেখো। আগের ও পরের কথা দুটিই পড়ো। একই কাজের যেকোনো connector ঠিক ধরা হবে।", modifiers: "প্রতিটি ফাঁকে বন্ধনীতে যে ধরনের শব্দ বা অংশ চাওয়া হয়েছে, নিজের মতো করে সেটি লেখো। একই জায়গায় অনেক উত্তর ঠিক হতে পারে।", verbs: "প্রতিটি ফাঁকে বন্ধনীর verb-টি ঠিক রূপে লেখো। দরকার হলে was, has বা to-ও লিখবে।", articles: "প্রতিটি ফাঁকে a, an বা the বেছে নাও। কিছু না বসলে × দাও।", prepositions: "প্রতিটি ফাঁকে একটি উপযুক্ত preposition লেখো। আগের আর পরের শব্দ দুটিই দেখো।", phrases: "বাক্সের প্রতিটি শব্দ বা বাক্যাংশ একবার করে বসবে। দরকারে রূপ বদলাও (have to, has to)। যেটির মাঝে … আছে, তার বাকি অংশ পরের ফাঁকে নিজেই বসবে।", complete: "বাকি অংশ নিজের ভাষায় লেখো। প্রতিটি উত্তরের গঠন মেলানো হবে। অর্থ ঠিক হলো কি না, নমুনার সাথে নিজে মিলিয়ে নিও।", change: "দাগ দেওয়া বাক্যগুলো বন্ধনীর নির্দেশমতো বদলে নিচে পুরো বাক্য লেখো। অর্থ একই থাকবে। কমা, বড় হাতের অক্ষর বা short form-এ নম্বর কাটে না।", narration: "প্রতিটি কথা indirect speech-এ বদলে নিচে লেখো। পরীক্ষার খাতায় সব মিলিয়ে এক অনুচ্ছেদে লিখবে।", pronouns: "এই লেখায় ৫টি pronoun ভুল বা অস্পষ্ট। যেটি ভুল মনে হয় সেটিতে চাপ দাও, তারপর ঘরে ঠিক শব্দটি লেখো। আবার চাপ দিলে আগের মতো হবে।" } as Record<string, string>,
     box: "বাক্স",
     sample: "নমুনা",
     other: "ঠিক উত্তর একাধিকভাবে লেখা যায়। আমাদের তালিকায় নেই কিন্তু তোমার মতে ঠিক, এমন হলে শিক্ষককে দেখাও।",
@@ -62,8 +62,8 @@ export const SET_T = {
     none: "কিছু লেখোনি",
     missed: "এটি চোখ এড়িয়ে গেছে",
     marksEach: "যেখানে ভুল হয়েছে",
-    marksMade: "{n}টি চিহ্ন ও বড় হাতের অক্ষর লাগে, পেরেছ {a}টি। ভাগ করে {m} নম্বরের মধ্যে আনা হয়েছে; বোর্ডের পরীক্ষক নিজের মতো গুনতে পারেন।",
-    marksStray: "এগুলো লাগত না:",
+    marksMade: "{n}টি ভুলের মধ্যে {a}টি ঠিক করেছ। প্রতিটি ০.৫ করে মোট {m} নম্বর।",
+    marksStray: "এগুলো আগে থেকেই ঠিক ছিল, বদলানোর দরকার ছিল না:",
     lost: "অনুচ্ছেদের {n}টি শব্দ বাদ গেছে বা বদলে গেছে। শুধু চিহ্ন বসাতে হয়, শব্দ বদলাতে নয়।",
     stray: "এগুলো ঠিকই ছিল, বদলানোর দরকার ছিল না:",
     right: "ঠিক উত্তর",
@@ -77,7 +77,7 @@ export const SET_T = {
     full: "সব ঠিক, দারুণ!",
   },
   en: {
-    how: { foundation: "Write the word in brackets in its right form. Where there are no brackets, write am, is, are, was, were, do, does or did.", punctuation: "There are no marks and no capitals. Touch a word to give it its marks, or type over the text. Read it through first and see who is speaking.", synonyms: "Under the passage write a synonym (same meaning) or an antonym (opposite) of each marked word, as asked.", connectors: "Write one suitable connector in each gap. Read what comes before and after it. Any connector that does the same work is right.", modifiers: "In each gap write a word or phrase of the kind asked for in brackets. More than one answer can be right.", verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself.", change: "Rewrite each underlined sentence as the note in brackets says, keeping its meaning. Capitals, commas and short forms do not matter here.", narration: "Change each speech into indirect speech (or direct, where asked) and write it below. In the exam you join them in one paragraph.", pronouns: "Five pronouns in this text are wrong or unclear. Touch one that you think is wrong and write what should stand there. Touch it again to put it back." } as Record<string, string>,
+    how: { foundation: "Write the word in brackets in its right form. Where there are no brackets, write am, is, are, was, were, do, does or did.", punctuation: "The text has exactly ten errors in its punctuation marks, half a mark each. Touch a word to put it right, or type over the text. Read it through first and see who is speaking.", synonyms: "Under the passage write a synonym (same meaning) or an antonym (opposite) of each marked word, as asked.", connectors: "Write one suitable connector in each gap. Read what comes before and after it. Any connector that does the same work is right.", modifiers: "In each gap write a word or phrase of the kind asked for in brackets. More than one answer can be right.", verbs: "Write the verb in brackets in its right form. Add was, has or to where it is needed.", articles: "Choose a, an or the for each gap, or × where nothing is needed.", prepositions: "Write one suitable preposition in each gap. Look at the word before it and the word after it.", phrases: "Each word or phrase in the box is used once. Where it has … in the middle, the rest goes into the next blank by itself.", complete: "Write the rest in your own words. The grammar of each answer is checked; compare the meaning with the samples yourself.", change: "Rewrite each underlined sentence as the note in brackets says, keeping its meaning. Capitals, commas and short forms do not matter here.", narration: "Change each speech into indirect speech and write it below. In the exam you join them in one paragraph.", pronouns: "Five pronouns in this text are wrong or unclear. Touch one that you think is wrong and write what should stand there. Touch it again to put it back." } as Record<string, string>,
     box: "Box",
     sample: "Samples",
     other: "There can be more than one right way. If yours is not in our list but you think it is right, show it to your teacher.",
@@ -103,8 +103,8 @@ export const SET_T = {
     none: "Left empty",
     missed: "You missed this one",
     marksEach: "Where it went wrong",
-    marksMade: "{n} marks and capitals were needed, you had {a}. They are brought to {m} marks; an examiner may count in another way.",
-    marksStray: "Not needed:",
+    marksMade: "You put {a} of the {n} errors right. Each is worth half a mark, {m} in all.",
+    marksStray: "These were right as they stood:",
     lost: "{n} words of the passage were lost or changed. Only marks are to be added, words stay.",
     stray: "These were right as they stood:",
     right: "Right answer",
@@ -131,6 +131,8 @@ export function SetFields({ set, item: { id: item, choices: fixed, open, rewrite
   const choices = fixed ?? box?.flatMap((b) => b.forms);
   const write = (i: number, v: string) => onGiven(set.cues.map((_, j) => (j === i ? v : (given[j] ?? ""))));
   const told = item === "modifiers";
+  // Narration is printed as the talk itself: what to do stands above it, once.
+  const talk = item === "narration";
   const raw = marks ? set.pieces[0] : "";
   const picked = hunt ? Object.fromEntries(unpack(given, 999)) : {};
   return (
@@ -150,7 +152,7 @@ export function SetFields({ set, item: { id: item, choices: fixed, open, rewrite
               {res && i > 0 ? piece.replace("___", phraseHalves(res.gaps[i - 1].answers[0])[1] || "___") : piece}
               {i < set.cues.length && rewrite && (
                 <span>
-                  <span className="text-sm text-muted-foreground">({String.fromCharCode(97 + i)})</span> <span className="underline decoration-foreground/40 underline-offset-4">{cut(set.cues[i])[0]}</span> <b className="text-sm">({cut(set.cues[i])[1]})</b>
+                  {talk ? cut(set.cues[i])[0] : <><span className="text-sm text-muted-foreground">({String.fromCharCode(97 + i)})</span> <span className="underline decoration-foreground/40 underline-offset-4">{cut(set.cues[i])[0]}</span> <b className="text-sm">({cut(set.cues[i])[1]})</b></>}
                 </span>
               )}
               {i < set.cues.length && words && (
@@ -211,7 +213,7 @@ export function SetFields({ set, item: { id: item, choices: fixed, open, rewrite
             {set.cues.map((cue, i) => (
               <li key={i}>
                 <label className="block">
-                  <span className="mb-1.5 block text-[15px] leading-snug"><span className="text-muted-foreground">({String.fromCharCode(97 + i)})</span> <span lang="en">{cut(cue)[0]}</span> <b lang="en" className="whitespace-nowrap">→ {cut(cue)[1]}</b></span>
+                  <span className="mb-1.5 block text-[15px] leading-snug"><span className="text-muted-foreground">({String.fromCharCode(97 + i)})</span> <span lang="en">{cut(cue)[0]}</span>{!talk && <> <b lang="en" className="whitespace-nowrap">→ {cut(cue)[1]}</b></>}</span>
                   <textarea
                     rows={2}
                     lang="en"

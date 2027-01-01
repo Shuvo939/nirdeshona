@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { SET_ITEMS, WRITE_ITEMS } from "@/lib/eng2/source";
+import { markOf } from "@/lib/eng2/marking";
+import { allSets, SET_ITEMS, WRITE_ITEMS } from "@/lib/eng2/source";
 import { parseSet } from "@/lib/eng2/set-text";
 import { ENG1_ITEMS } from "@/lib/eng1/source";
 
@@ -14,23 +15,36 @@ vi.mock("server-only", () => ({}));
 
 /*
  * A question is asked as the board asks it (docs/EXAMS.md, the rule for everything): how many answers it has and what each is worth.
- * From the 2026 papers; a set that asks for more or less, or an item this list doesn't know, is red.
+ * The same in the papers of 2016 to 2019 and of 2026 (docs/ENGLISH2.md, "Marks of the board paper"); those of 2022 to 2024 were cut short and don't count.
+ * A set that asks for more or less, or an item this list doesn't know, is red.
  */
 const BOARD: Record<string, Record<string, [answers: number, each: number]>> = {
   eng2: {
     foundation: [10, 0.5], // ours: the board has no question for it, so it has the commonest shape
     articles: [10, 0.5], prepositions: [10, 0.5], phrases: [10, 0.5], complete: [10, 0.5], verbs: [10, 0.5], change: [5, 1], narration: [5, 1], pronouns: [5, 1], modifiers: [10, 0.5], connectors: [10, 0.5], synonyms: [10, 0.5],
-    punctuation: [1, 5], letter: [1, 8], report: [1, 8], paragraph: [1, 10], composition: [1, 14],
+    punctuation: [1, 5] /* one text with ten errors of half a mark */, letter: [1, 8], report: [1, 8], paragraph: [1, 10], composition: [1, 14],
   },
   eng1: { rearrange: [10, 1] },
 };
 
 describe("questions have the board's shape", () => {
   it("English 2nd: every set of every grammar question", () => {
-    for (const { sets, ...item } of SET_ITEMS) {
+    for (const { sets: _, ...item } of SET_ITEMS) {
+      const sets = allSets(SET_ITEMS.find((x) => x.id === item.id)!);
       const [answers, each] = BOARD.eng2[item.id];
       expect(item.each, item.id).toBe(each);
       if (!item.marks) for (const s of sets) expect(parseSet(s.text).gaps.length, `${item.id}-${s.id}`).toBe(answers);
+    }
+  });
+  it("punctuation: ten errors in every text", () => {
+    const item = SET_ITEMS.find((x) => x.id === "punctuation")!;
+    for (const s of allSets(item)) expect(markOf(item, s, []).total, s.id).toBe(10);
+  });
+  it("changing sentences: the board's mixture (two kinds of simple, compound and complex, one voice, one degree)", () => {
+    for (const s of allSets(SET_ITEMS.find((x) => x.id === "change")!)) {
+      const asked = parseSet(s.text).gaps.map((g) => g.cue.split(" → ")[1]);
+      const n = (...k: string[]) => asked.filter((a) => k.includes(a)).length;
+      expect([["Simple", "Compound", "Complex"].filter((k) => n(k)).length >= 2, n("Active", "Passive"), n("Positive", "Comparative", "Superlative") >= 1], `${s.id} ${asked}`).toEqual([true, 1, true]);
     }
   });
   it("English 1st: rearranging has ten sentences", () => {

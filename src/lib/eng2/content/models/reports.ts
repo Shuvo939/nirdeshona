@@ -166,7 +166,7 @@ The river swallowed houses, a mosque and nearly fifty acres of cropland. The fam
 
 By a staff reporter, Sirajganj
 
-The Jamuna swallowed the homes of 120 families at Char Saliabad in Sirajganj in only ten days, from 10 to 20 August 2027, and was within thirty yards of the village's primary school last night.
+The Jamuna swallowed the homes of 120 families at Char Saliabad in Sirajganj between 10 and 20 August 2027. Last night it was within thirty yards of the village's primary school.
 
 Families were seen pulling down their own houses to save the tin and the doors before the water reached them. Most of them had moved to the embankment with their cows, living under plastic sheets and cooking once a day. The single tube-well there served more than five hundred people.
 
@@ -208,7 +208,7 @@ Examinees Wade through Knee-Deep Water in Feni
 
 By a staff reporter, Feni
 
-Hundreds of HSC examinees had to wade through knee-deep water to reach their centres in Feni on 6 July 2027 after three hours of morning rain put most of the town under water.
+Hundreds of HSC examinees had to wade through knee-deep water to reach their centres in Feni on 6 July 2027. Three hours of morning rain had put most of the town under water.
 
 Station Road and College Road were flooded by 7 a.m. With few rickshaws on the road, fathers were seen carrying their daughters' files on their heads. At Feni Girls' College the examination started ten minutes late so that nobody would miss it. In the kitchen market, water entered more than a hundred shops and spoilt rice and onions.
 
@@ -250,7 +250,7 @@ Two Hundred Brooms Give Surma Its Bank Back
 
 By a staff reporter, Sylhet
 
-For the first time in years, people could see the stone steps of the Surma ghat in Sylhet on 2 January 2027, after two hundred students of Surma College had swept away what lay on them.
+For the first time in years, people could see the stone steps of the Surma ghat in Sylhet on 2 January 2027. Two hundred students of Surma College had swept away what lay on them.
 
 The students began at 8 a.m. with brooms bought from their own pocket money. In three hours they filled sixty sacks, most of them with plastic bags and bottles. Shopkeepers, who had only watched at first, joined them one by one, and boatmen pulled floating packets out of the water. Two trucks of the city corporation carried the sacks to the dumping ground.
 
@@ -378,7 +378,7 @@ By a staff reporter, Kurigram
 
 The boat that reached Jatrapur in Kurigram on the foggy morning of 5 January 2027 carried no passengers, only four hundred blankets and the six college students who had collected them.
 
-A cold wave had gripped the district for ten days, and the temperature stood at eight degrees when the students of Dharla College began to hand out the blankets on the school field. Names had been listed a week earlier, so there was no pushing and nobody was left out. The oldest came first. Jobeda Bewa, 75, had been sleeping beside a fire of straw. “Tonight I will sleep like a queen,” she said.
+A cold wave had gripped the district for ten days. The temperature stood at eight degrees when the students of Dharla College began to hand out the blankets on the school field. Names had been listed a week earlier, so there was no pushing and nobody was left out. The oldest came first. Jobeda Bewa, 75, had been sleeping beside a fire of straw. “Tonight I will sleep like a queen,” she said.
 
 The club had spent December going from door to door in the town with one question: what do you have that you no longer wear?
 

@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-03",
- "version": 2,
+ "version": 3,
  "title": "HSC English 1st Paper — Reading Test 3 (Human Rights)",
- "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Human Rights.",
+ "description": "Full reading section (60 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Human Rights.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -13,7 +13,7 @@
  "publish": true,
  "source": "ai",
  "exam": {
-  "minutes": 90,
+  "minutes": 110,
   "passPercent": 33
  },
  "questions": [
@@ -135,48 +135,60 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage and do the tasks that follow.\n\nBegum Rokeya Sakhawat Hossain was born in 1880 in the village of Pairaband in Rangpur. At that time girls in Muslim families were not allowed to go to school, so she learnt English and Bangla secretly at night with the help of her elder brother. After her marriage, her husband encouraged her to write and to work for women's education.\n\nIn 1909 she founded a school for girls in Bhagalpur, which she later moved to Kolkata as the Sakhawat Memorial Girls' School. She also wrote several famous books, including 'Sultana's Dream' and 'Abarodhbasini', in which she criticised the confinement of women. She died on 9 December 1932. Today 9 December is observed as Rokeya Day, and she is honoured as the pioneer of women's awakening in Bengal.",
+   "q": "Read the passage and do the task that follows.\n\nBegum Rokeya Sakhawat Hossain was born in 1880 in the village of Pairaband in Rangpur. At that time girls in Muslim families were not allowed to go to school, so she learnt English and Bangla secretly at night with the help of her elder brother. After her marriage, her husband encouraged her to write and to work for women's education.\n\nIn 1909 she founded a school for girls in Bhagalpur, which she later moved to Kolkata as the Sakhawat Memorial Girls' School. She also wrote several famous books, including 'Sultana's Dream' and 'Abarodhbasini', in which she criticised the confinement of women. She died on 9 December 1932. Today 9 December is observed as Rokeya Day, and she is honoured as the pioneer of women's awakening in Bengal.",
    "parts": [
     {
      "type": "table",
-     "q": "Complete the table with information from the passage. (1 × 5 = 5)",
+     "q": "Read the passage and complete the table below with the given information. (1 × 10 = 10)",
      "head": [
-      "Topic",
-      "Information"
+      "Who / What",
+      "Event / Activity",
+      "When / Where / How many"
      ],
      "rows": [
       [
-       "Year of birth",
-       "{1880}"
+       "Begum Rokeya",
+       "was {born}",
+       "in 1880, in the village of {Pairaband|Pairaband in Rangpur}"
       ],
       [
-       "How she learnt English and Bangla",
-       "{secretly at night|secretly at night with her elder brother's help|with the help of her elder brother}"
+       "Her {elder brother|brother}",
+       "helped her to learn English and Bangla",
+       "secretly at {night}"
       ],
       [
-       "School she founded in 1909, later named",
-       "{Sakhawat Memorial Girls' School|Sakhawat Memorial Girls School}"
+       "Her {husband}",
+       "encouraged her to write",
+       "after her {marriage}"
       ],
       [
-       "A famous book she wrote",
-       "{Sultana's Dream|Abarodhbasini|Sultanas Dream}"
+       "Begum Rokeya",
+       "founded a {school|school for girls|girls' school}",
+       "in Bhagalpur in {1909}"
       ],
       [
-       "Day observed in her honour",
-       "{9 December|Rokeya Day|9 December (Rokeya Day)}"
+       "Rokeya Day",
+       "is {observed|celebrated}",
+       "on {9 December|9th December|December 9}"
       ]
      ],
      "each": 1
-    },
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage and do the task that follows.\n\nEvery child has the right to food, shelter, education and play. These rights are written in the laws of almost all countries, yet millions of children do not enjoy them. In the early morning, when some children set out for school with bags on their backs, others set out for tea stalls, workshops and brick fields. They work long hours for little pay, and many of them are hurt by machines or chemicals.\n\nPoverty is the chief reason. When a family cannot buy rice, a child's small income seems more useful than a school book. But the loss is greater than the gain. A child who does not learn to read grows up into a worker who can earn little, and his own children are likely to follow him to the same workshop. Laws against child labour are necessary, but they are not enough by themselves. Poor families need support, schools need to be free in the true sense, with books and a meal, and employers who break the law must be punished. A society that takes childhood away from its children is taking away its own future.",
+   "parts": [
     {
      "type": "written",
-     "q": "Write a summary of the passage in your own words (about 60–80 words).",
-     "model": "Begum Rokeya, born in Rangpur in 1880, learnt secretly at night because girls were kept out of school. With her husband's support she founded a girls' school and wrote books such as 'Sultana's Dream' against the confinement of women. Rokeya Day, 9 December, honours her as the pioneer of women's awakening.",
+     "q": "Write a summary of the passage in your own words.",
+     "model": "Although the law gives every child the right to food, education and play, millions have to do hard and risky work. Poverty forces families to choose a child's income over schooling, and lack of education keeps the next generation poor too. Laws alone cannot stop this. Support for poor families, truly free schooling and punishment of guilty employers are necessary to save childhood and the future.",
      "points": [
-      "educated herself secretly",
-      "founded a girls' school",
-      "wrote against confinement of women",
-      "pioneer of women's awakening"
+      "children's rights exist in law but millions must work",
+      "poverty is the main cause",
+      "lack of schooling passes poverty to the next generation",
+      "laws, family support and free schooling are needed together"
      ],
      "marks": 10
     }
@@ -195,8 +207,8 @@
   {
    "type": "cloze",
    "mode": "type",
-   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nHonesty is {the} best policy. An honest man is loved {and|by} respected by all. He {never|does not} tells lies or cheats {others|anyone}. Even if he is poor, he lives {a} happy and peaceful life. A dishonest man may become rich {for} a short time, but he {cannot|can't} gain people's trust. So we should {practise|practice|learn} honesty from our {childhood|boyhood} and {follow|practise|practice} it all our life.",
-   "each": 0.5
+   "q": "Fill in the gaps with suitable words. (1 × 10 = 10)\n\nHonesty is {the} best policy. An honest man is loved {and|by} respected by all. He {never|does not} tells lies or cheats {others|anyone}. Even if he is poor, he lives {a} happy and peaceful life. A dishonest man may become rich {for} a short time, but he {cannot|can't} gain people's trust. So we should {practise|practice|learn} honesty from our {childhood|boyhood} and {follow|practise|practice} it all our life.",
+   "each": 1
   },
   {
    "type": "order",

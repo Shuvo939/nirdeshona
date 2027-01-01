@@ -7,7 +7,7 @@ const ask = (o: string) => `[asked ${o}/enquired of ${o}/inquired of ${o}/wanted
 const tell = (o: string) => `[told ${o}/replied/said/replied to ${o}/said to ${o}/answered][ that/]`;
 const IF = "[if/whether]", WOW = "[ with joy/ with delight/ with wonder/ in wonder/ in admiration/] that";
 const yes = (who: string, short: string, no = false) => `${who} [replied/said/answered][ that/] ${short}|${who} [replied/answered] in the ${no ? "negative" : "affirmative"}|${who} replied in the ${no ? "negative" : "affirmative"} and said that ${short}`;
-const talk = (...l: [old: string, answers: string, rule: string, signal: string, ask?: "Direct"][]) => l.map(([old, answers, rule, signal, to = "Indirect"]) => `{${old} → ${to}|${answers}#${rule}@${signal}}`).join("\n");
+const talk = (...l: [old: string, answers: string, rule: string, signal: string][]) => l.map(([old, answers, rule, signal]) => `{${old} → Indirect|${answers}#${rule}@${signal}}`).join("\n");
 
 export const MODEL_NARRATION = asSets([
   ["The lost umbrella", talk(
@@ -41,8 +41,8 @@ export const MODEL_NARRATION = asSets([
     ["“How green the hills are!” he said.", `He exclaimed${WOW} the hills were very green`, "exclaim", "How green"],
     ["“May you visit us again,” she said to him.", "She [wished/prayed] that he might visit them again|She wished him to visit them again", "wish", "May"])],
   ["The bicycle", talk(
-    ["Ratul asked his father if he would buy him a bicycle.", "Ratul said to his father, “[Will/Would] you buy me a bicycle?”|“[Will/Would] you buy me a bicycle?” Ratul said to his father", "direct", "if", "Direct"],
-    ["His father asked him why he needed it.", "His father said to him, “Why do you need it?”|“Why do you need it?” his father said to him", "direct", "why", "Direct"],
+    ["“Will you buy me a bicycle?” Ratul said to his father.", `Ratul ${ask("his father")} ${IF} he would buy him a bicycle`, "yesno", "Will you"],
+    ["“Why do you need it?” his father said to him.", `His father ${ask("him")} why he needed it`, "wh", "Why"],
     ["“I have to walk three miles every day,” Ratul said to him.", `Ratul ${tell("him")} he had to walk three miles every day`, "say", "have to"],
     ["“Do well in your exam,” his father said to him.", "His father [told/advised/asked] him to do well in his exam", "order", "Do well"],
     ["“I will do my best,” Ratul said.", "Ratul [said/replied/answered/promised][ that/] he would do his best", "say", "will"])],

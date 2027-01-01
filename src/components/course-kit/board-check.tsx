@@ -89,6 +89,9 @@ export function BoardCheck({ unit, keyOf, name, marks, minutes, write, rounds, l
   );
 }
 
+/** A paper's name in the reader's language. */
+export const titleIn = (p: { title: string; titleEn?: string }, locale: Locale) => (locale === "en" && p.titleEn) || p.title;
+
 /** Papers handed in, each with its marks. */
 export function PaperRows({ title, rows, locale }: { title: string; rows: PaperRow[]; locale: Locale }) {
   const kit = useKit();
@@ -101,7 +104,7 @@ export function PaperRows({ title, rows, locale }: { title: string; rows: PaperR
           <AppRow
             key={r.id}
             href={`/${locale}${kit.path}/tests/hall?id=${r.id}`}
-            title={r.title || HALL[locale].result}
+            title={titleIn(r, locale) || HALL[locale].result}
             sub={formatDate(r.at, locale, true)}
             trail={r.marks ? <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums", r.score / r.marks >= 0.6 ? "bg-success-soft text-success" : "bg-warning-soft")}>{n(r.score)}/{n(r.marks)}</span> : null}
           />

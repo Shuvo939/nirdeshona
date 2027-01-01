@@ -7,12 +7,19 @@ import { LETTER_TOPICS } from "./content/write-letters";
 import { COMPOSITION_TOPICS } from "./content/write-compositions";
 import { PARAGRAPH_TOPICS } from "./content/write-paragraphs";
 import { REPORT_TOPICS } from "./content/write-reports";
+import { MODEL_COMPOSITIONS } from "./content/models/compositions";
+import { MODEL_LETTERS } from "./content/models/letters";
+import { MODEL_PARAGRAPHS } from "./content/models/paragraphs";
+import { MODEL_REPORTS } from "./content/models/reports";
 import { WRITE_LESSONS } from "./rules";
 import { WRITE_ITEMS } from "./source";
 
-describe.each([["letters", LETTER_TOPICS], ["reports", REPORT_TOPICS], ["paragraphs", PARAGRAPH_TOPICS], ["compositions", COMPOSITION_TOPICS]] as const)("writing topics: %s", (_, topics) => {
-  it("eight topics, three levels each, and every model answer passes the studio's own checks", () => {
-    expect(topics).toHaveLength(8);
+describe.each([
+  ["letters", LETTER_TOPICS, 8], ["reports", REPORT_TOPICS, 8], ["paragraphs", PARAGRAPH_TOPICS, 8], ["compositions", COMPOSITION_TOPICS, 8],
+  ["model letters", MODEL_LETTERS, 10], ["model reports", MODEL_REPORTS, 10], ["model paragraphs", MODEL_PARAGRAPHS, 10], ["model compositions", MODEL_COMPOSITIONS, 10],
+] as const)("writing topics: %s", (_, topics, count) => {
+  it("its topics, three levels each, and every model answer passes the studio's own checks", () => {
+    expect(topics).toHaveLength(count);
     const bad: string[] = [];
     for (const t of topics) {
       for (const k of LEVELS3) {

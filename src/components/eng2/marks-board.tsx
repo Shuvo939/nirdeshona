@@ -16,22 +16,26 @@ const T = {
 const face = (x: BoardWord) => boardText([x]).replace(/^"/, "“").replace(/"$/, "”").replace(/'/g, "’");
 
 /**
- * A passage without marks: touch a word and give it its marks and capital, or type over the whole text.
+ * A passage with marks missing (all of them, or the ten the board leaves out): touch a word and give it its marks and capital, or type over the whole text.
  * Both are one answer, the text itself (lib/course-kit/marks-text.ts).
  */
 export function MarksBoard({ raw, value, onChange, locale }: { raw: string; value: string; onChange: (text: string) => void; locale: Locale }) {
   const t = T[locale];
   const board = boardFrom(raw, value) ?? null;
   const [typing, setTyping] = useState(!board);
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(() => Math.max(0, (board ?? []).findIndex((w) => !w.label)));
   const [lost, setLost] = useState(false);
   const row = useRef<HTMLParagraphElement>(null);
   const words = board ?? boardOf(raw);
+  // As it was printed: what the learner changed stands out from it.
+  const start = boardFrom(raw, raw) ?? boardOf(raw);
   const x = words[Math.min(at, words.length - 1)];
   const put = (p: Partial<BoardWord>) => onChange(boardText(words.map((w, i) => (i === at ? { ...w, ...p } : w))));
   const mark = (m: string) => put({ post: x.post === m ? "" : m });
   const go = (d: number, focus = false) => {
-    const n = Math.max(0, Math.min(words.length - 1, at + d));
+    let n = Math.max(0, Math.min(words.length - 1, at + d));
+    // Who speaks is not part of the question.
+    if (words[n].label) n = n + d >= 0 && n + d < words.length ? n + d : at;
     setAt(n);
     if (focus) row.current?.querySelectorAll("button")[n]?.focus();
   };
@@ -91,7 +95,8 @@ export function MarksBoard({ raw, value, onChange, locale }: { raw: string; valu
         <>
           <p ref={row} lang="en" className="text-[18px] leading-[2.3]" onKeyDown={key}>
             {words.map((w, i) => {
-              const done = w.cap || w.pre || w.post || w.close || w.apos > 0;
+              const done = face(w) !== face(start[i]);
+              if (w.label) return <span key={i}>{i > 0 && <br />}<b className="text-base text-muted-foreground">{face(w)}</b> </span>;
               return (
                 <span key={i}>
                   <button type="button" aria-pressed={i === at} tabIndex={i === at ? 0 : -1} onClick={() => setAt(i)} className={cn("rounded-lg px-1 py-1 leading-snug transition", i === at ? "bg-foreground text-background" : done ? "font-semibold text-primary hover:bg-muted" : "hover:bg-muted")}>{face(w)}</button>{" "}
@@ -101,7 +106,7 @@ export function MarksBoard({ raw, value, onChange, locale }: { raw: string; valu
           </p>
           <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 mt-3 rounded-2xl border border-border bg-card p-2 lg:bottom-16" role="group" aria-label={t.tools}>
             <div className="mb-2 flex items-center gap-2">
-              <button type="button" onClick={() => go(-1)} disabled={at === 0} aria-label={t.prev} className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted disabled:opacity-40"><ChevronLeft className="size-5" /></button>
+              <button type="button" onClick={() => go(-1)} disabled={at === 0 || (at === 1 && !!words[0].label)} aria-label={t.prev} className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted disabled:opacity-40"><ChevronLeft className="size-5" /></button>
               <p lang="en" className="min-w-0 flex-1 truncate text-center text-lg font-bold" aria-live="polite">{face(x)}</p>
               <button type="button" onClick={() => go(1)} disabled={at === words.length - 1} aria-label={t.next} className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted disabled:opacity-40"><ChevronRight className="size-5" /></button>
             </div>
@@ -127,8 +132,9 @@ export function MarksResult({ clean, gaps }: { clean: string; gaps: { at?: numbe
   for (const g of gaps) if (g.at !== undefined) by.set(g.at, (by.get(g.at) ?? true) && g.right);
   return (
     <p lang="en" className="text-[17px] leading-[2.1]">
-      {clean.split(" ").map((w, i) => {
+      {clean.split(/\s+/).map((w, i) => {
         const ok = by.get(i);
+        if (/^[A-Z][A-Za-z]*:$/.test(w)) return <span key={i}>{i > 0 && <br />}<b className="text-base text-muted-foreground">{w}</b> </span>;
         return <span key={i}><span className={cn(ok !== undefined && "rounded px-0.5 font-semibold", ok === true && "bg-success-soft text-success", ok === false && "bg-danger-soft text-danger underline decoration-2 underline-offset-4")}>{w}</span> </span>;
       })}
     </p>

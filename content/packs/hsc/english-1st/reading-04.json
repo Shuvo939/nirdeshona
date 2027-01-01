@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-04",
- "version": 2,
+ "version": 3,
  "title": "HSC English 1st Paper — Reading Test 4 (Art and Music)",
- "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Art and Music.",
+ "description": "Full reading section (60 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Art and Music.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -13,7 +13,7 @@
  "publish": true,
  "source": "ai",
  "exam": {
-  "minutes": 90,
+  "minutes": 110,
   "passPercent": 33
  },
  "questions": [
@@ -135,29 +135,36 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage and do the tasks that follow.\n\nSatyajit Ray was born in Kolkata on 2 May 1921 into a family famous for art and literature. His grandfather, Upendrakishore Ray Chowdhury, was a writer and printer, and his father, Sukumar Ray, was a well-known writer of nonsense rhymes. Ray first worked as a commercial artist in an advertising agency.\n\nHis first film, 'Pather Panchali', was released in 1955 and won an award at the Cannes Film Festival the next year. He went on to make thirty-six films, including feature films, documentaries and shorts. He also created the famous detective character Feluda. In 1992 he received an Honorary Academy Award (Oscar) for lifetime achievement, only weeks before his death on 23 April 1992.",
+   "q": "Read the passage and do the task that follows.\n\nSatyajit Ray was born in Kolkata on 2 May 1921 into a family famous for art and literature. His grandfather, Upendrakishore Ray Chowdhury, was a writer and printer, and his father, Sukumar Ray, was a well-known writer of nonsense rhymes. Ray first worked as a commercial artist in an advertising agency.\n\nHis first film, 'Pather Panchali', was released in 1955 and won an award at the Cannes Film Festival the next year. He went on to make thirty-six films, including feature films, documentaries and shorts. He also created the famous detective character Feluda. In 1992 he received an Honorary Academy Award (Oscar) for lifetime achievement, only weeks before his death on 23 April 1992.",
    "parts": [
     {
      "type": "flow",
-     "q": "Complete the flow chart with information from the passage. (1 × 5 = 5)",
+     "q": "Read the passage and complete the flow chart. Number 1 has been done for you. (2 × 5 = 10)",
      "steps": [
-      "Date of birth: {2 May 1921}",
-      "His father: {Sukumar Ray}",
-      "His first job: {commercial artist|a commercial artist in an advertising agency|commercial artist in an advertising agency}",
-      "His first film: {Pather Panchali}",
-      "Detective character he created: {Feluda}"
+      "1. Born in Kolkata on 2 May 1921",
+      "2. Began working life as a {commercial artist}",
+      "3. Released his first film, {Pather Panchali}, in 1955",
+      "4. Won an award at the {Cannes Film Festival|Cannes|Cannes Festival}",
+      "5. Created the detective character {Feluda}",
+      "6. Received an {Honorary Academy Award|Oscar|Honorary Oscar|Academy Award} for lifetime achievement in 1992"
      ],
-     "each": 1
-    },
+     "each": 2
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage and do the task that follows.\n\nA folk song is seldom the work of one known poet. A boatman sings as he rows, a farmer sings as he cuts his paddy, and the song passes from mouth to mouth until no one remembers who made it first. In this way the songs of Bengal have carried the joys and sorrows of common people for hundreds of years. Bhatiali has the loneliness of the wide river in it. Bhawaiya tells of the cart driver's long road and of parting. The Bauls sing of the search for God within the human heart and place love above caste and creed.\n\nToday these songs face a new situation. Young people listen to music from all over the world on their phones, and the old singers of the villages are growing few. Some bands now play folk songs with guitars and drums. Many older listeners complain that the soul of the song is lost, but others say that a song which is not sung will die. Perhaps both are right. The old tunes must be recorded and taught with care, and the young must be free to sing them in their own way.",
+   "parts": [
     {
      "type": "written",
-     "q": "Write a summary of the passage in your own words (about 60–80 words).",
-     "model": "Satyajit Ray, born into an artistic family in Kolkata in 1921, began as a commercial artist. His first film, 'Pather Panchali', won fame at Cannes, and he made thirty-six films and created Feluda. He received an honorary Oscar in 1992, shortly before his death.",
+     "q": "Write a summary of the passage in your own words.",
+     "model": "Folk songs, made by unknown common people and passed from mouth to mouth, have long expressed the joys and sorrows of Bengal. Bhatiali, Bhawaiya and Baul songs each have their own theme. Now village singers are few and the young prefer other music or modern versions, which not everyone likes. The old tunes should be preserved, while the young should sing them in their own way.",
      "points": [
-      "artistic family, commercial artist",
-      "Pather Panchali brought fame",
-      "36 films and Feluda",
-      "honorary Oscar in 1992"
+      "folk songs come from common people, makers unknown",
+      "Bhatiali, Bhawaiya and Baul have their own themes",
+      "they are at risk; modern versions divide listeners",
+      "preserve the old and let the young sing in their way"
      ],
      "marks": 10
     }
@@ -176,8 +183,8 @@
   {
    "type": "cloze",
    "mode": "type",
-   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nMusic is {the} food of the soul. It gives us {pleasure|joy|peace} and removes our tiredness. There is {no} man who does not like music. Bangladesh {has} a rich tradition of folk songs {like|such} Baul, Bhatiali and Bhawaiya. These songs speak {of|about} the joys and sorrows of {rural|village|common} people. Unfortunately, our young generation {is} now more attracted to foreign music. We {should|must} preserve {our} own musical heritage.",
-   "each": 0.5
+   "q": "Fill in the gaps with suitable words. (1 × 10 = 10)\n\nMusic is {the} food of the soul. It gives us {pleasure|joy|peace} and removes our tiredness. There is {no} man who does not like music. Bangladesh {has} a rich tradition of folk songs {like|such} Baul, Bhatiali and Bhawaiya. These songs speak {of|about} the joys and sorrows of {rural|village|common} people. Unfortunately, our young generation {is} now more attracted to foreign music. We {should|must} preserve {our} own musical heritage.",
+   "each": 1
   },
   {
    "type": "order",

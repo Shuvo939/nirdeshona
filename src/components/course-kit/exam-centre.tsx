@@ -12,7 +12,7 @@ import { CENTRE } from "@/lib/i18n/exam-centre";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-import { PaperRows, useStartPaper } from "./board-check";
+import { PaperRows, titleIn, useStartPaper } from "./board-check";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
 import { SetList } from "./set-list";
@@ -63,7 +63,7 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
           {open.map((p) => (
             <Link key={p.id} href={`${base}/tests/hall?id=${p.id}`} className="flex min-h-16 items-center gap-3 rounded-3xl bg-warning-soft px-4 py-3">
               <span className="min-w-0 flex-1">
-                <span className="block font-bold">{p.title || t.goOnText}</span>
+                <span className="block font-bold">{titleIn(p, locale) || t.goOnText}</span>
                 <span className="block text-sm">{p.expiresAt ? t.left.replace("{n}", n(Math.max(1, Math.ceil((Date.parse(p.expiresAt) - nowMs()) / 60_000)))) : t.noClock}</span>
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 font-bold">{t.goOn} <ArrowRight className="size-4" /></span>

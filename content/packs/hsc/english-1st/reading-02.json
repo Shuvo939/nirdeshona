@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-02",
- "version": 2,
+ "version": 3,
  "title": "HSC English 1st Paper — Reading Test 2 (Diaspora)",
- "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Diaspora.",
+ "description": "Full reading section (60 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Diaspora.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -13,7 +13,7 @@
  "publish": true,
  "source": "ai",
  "exam": {
-  "minutes": 90,
+  "minutes": 110,
   "passPercent": 33
  },
  "questions": [
@@ -136,29 +136,36 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage and do the tasks that follow.\n\nThe Sundarbans, the largest single mangrove forest in the world, covers about 10,000 square kilometres, of which nearly 6,000 square kilometres lie in Bangladesh. It was declared a UNESCO World Heritage Site in 1997. The forest is home to the Royal Bengal Tiger, spotted deer, crocodiles and hundreds of species of birds. Its trees, such as sundari, gewa and goran, grow in salty water and have breathing roots that stick out of the mud.\n\nThe Sundarbans protects the coastal people from cyclones and tidal surges like a natural wall. During Cyclone Sidr in 2007, it reduced the force of the storm and saved thousands of lives. Sadly, the forest is under threat from illegal logging, poaching, oil spills and rising salinity caused by climate change. Protecting the Sundarbans means protecting millions of lives along the coast.",
+   "q": "Read the passage and do the task that follows.\n\nThe Sundarbans, the largest single mangrove forest in the world, covers about 10,000 square kilometres, of which nearly 6,000 square kilometres lie in Bangladesh. It was declared a UNESCO World Heritage Site in 1997. The forest is home to the Royal Bengal Tiger, spotted deer, crocodiles and hundreds of species of birds. Its trees, such as sundari, gewa and goran, grow in salty water and have breathing roots that stick out of the mud.\n\nThe Sundarbans protects the coastal people from cyclones and tidal surges like a natural wall. During Cyclone Sidr in 2007, it reduced the force of the storm and saved thousands of lives. Sadly, the forest is under threat from illegal logging, poaching, oil spills and rising salinity caused by climate change. Protecting the Sundarbans means protecting millions of lives along the coast.",
    "parts": [
     {
      "type": "flow",
-     "q": "Complete the flow chart with information from the passage. (1 × 5 = 5)",
+     "q": "Read the passage and complete the flow chart. Number 1 has been done for you. (2 × 5 = 10)",
      "steps": [
-      "Total area of the forest: {about 10,000 square kilometres|10,000 square kilometres|10000 sq km|10,000 sq km}",
-      "Year declared a World Heritage Site: {1997}",
-      "Special feature of its trees: {breathing roots|they grow in salty water and have breathing roots|grow in salty water}",
-      "Cyclone whose force it reduced in 2007: {Sidr|Cyclone Sidr}",
-      "One threat caused by climate change: {rising salinity|salinity}"
+      "1. The Sundarbans: the largest single mangrove forest in the world",
+      "2. Has an area of {about 10,000 square kilometres|10,000 square kilometres|10000 square kilometres|10,000 sq km|10000 sq km}",
+      "3. Declared a World Heritage Site in {1997}",
+      "4. Gives a home to the {Royal Bengal Tiger|Bengal Tiger|tiger}, spotted deer and crocodiles",
+      "5. Protects the coastal people from {cyclones and tidal surges|cyclones|tidal surges|tidal surges and cyclones}",
+      "6. Is now harmed by climate change through {rising salinity|salinity}"
      ],
-     "each": 1
-    },
+     "each": 2
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage and do the task that follows.\n\nPeople have always left their homes to live in other lands. Some go of their own will, in search of better work or education. Others are driven out by war, hunger or floods. Whatever the reason, the first years in a new country are seldom easy. The newcomer must learn a strange language, get used to new food and weather, and often accept work far below his ability.\n\nStill, those who leave do not forget. They cook the dishes of their childhood, teach their children the songs of their homeland and gather on festival days. Bangladeshis living abroad send a large part of their earnings home, and the money builds houses, pays school fees and keeps small businesses alive. They also carry their culture to the world, so that a Bangla fair may now be seen in London or New York. Their children, however, often feel that they belong to two worlds and fully to neither. To hold on to one's roots while growing in new soil is the real test of a life abroad.",
+   "parts": [
     {
      "type": "written",
-     "q": "Write a summary of the passage in your own words (about 60–80 words).",
-     "model": "The Sundarbans, the world's largest mangrove forest and a World Heritage Site, shelters rare wildlife like the Royal Bengal Tiger. It acts as a natural wall against cyclones, as it did during Sidr. Illegal logging, poaching, oil spills and rising salinity now threaten it, so saving it means saving coastal lives.",
+     "q": "Write a summary of the passage in your own words.",
+     "model": "People leave their homelands by choice for a better life or are forced out by war and disaster. Life abroad begins with difficulties of language, climate and work. Yet emigrants keep their culture alive, support their families by sending money home and spread their culture abroad. Their children often feel torn between two worlds, so keeping one's roots is the real challenge.",
      "points": [
-      "largest mangrove forest, rich wildlife",
-      "natural shield against cyclones",
-      "threats: logging, poaching, oil, salinity",
-      "protection is essential"
+      "people migrate by choice or by force",
+      "early hardship: language, weather, low work",
+      "they keep their culture and send money home",
+      "children are caught between two worlds"
      ],
      "marks": 10
     }
@@ -177,8 +184,8 @@
   {
    "type": "cloze",
    "mode": "type",
-   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nBangladesh is {a} land of rivers. About seven hundred rivers flow {through|across} the country. Rivers are {the|our} lifeline of our agriculture and {communication|transport}. In the past, boats were the main means of {travel|transport|communication}. Today many rivers are dying {because|as|since} of pollution and illegal grabbing. If we {do} not save them, our economy {will} suffer badly. Everyone must come {forward} to protect {them|the rivers}.",
-   "each": 0.5
+   "q": "Fill in the gaps with suitable words. (1 × 10 = 10)\n\nBangladesh is {a} land of rivers. About seven hundred rivers flow {through|across} the country. Rivers are {the|our} lifeline of our agriculture and {communication|transport}. In the past, boats were the main means of {travel|transport|communication}. Today many rivers are dying {because|as|since} of pollution and illegal grabbing. If we {do} not save them, our economy {will} suffer badly. Everyone must come {forward} to protect {them|the rivers}.",
+   "each": 1
   },
   {
    "type": "order",

@@ -307,7 +307,8 @@ describe("narration", () => {
         const [old, ask] = splitCue(g.cue);
         olds.push(normSentence(old));
         expect(Object.keys(NARRATION_RULES)).toContain(g.rule);
-        expect(ask).toBe(g.rule === "direct" ? "Direct" : "Indirect");
+        // The board asks for indirect speech only; the way back is for the lessons.
+        expect(ask).toBe("Indirect");
         n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
         for (const a of g.answers.flatMap(expand)) {
           expect(a, `${s.id} ${old}`).not.toMatch(/TT|\bIF\b|[[\]/|]| {2}/);
@@ -318,7 +319,7 @@ describe("narration", () => {
       expect(markSet(s, gaps.map((g) => finish(expand(g.answers.at(-1)!).at(-1)!, ...splitCue(g.cue)))).every((x) => x.right), s.id).toBe(true);
     }
     expect(new Set(olds).size).toBe(175);
-    for (const r of Object.keys(NARRATION_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+    for (const r of Object.keys(NARRATION_RULES).filter((x) => x !== "direct")) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
   });
   it("direct answers end in their own mark", () => {
     expect(finish("He said to me, “Are you ready”", "", "Direct")).toBe("He said to me, “Are you ready?”");
@@ -522,26 +523,28 @@ describe("synonyms and antonyms", () => {
 });
 
 describe("punctuation", () => {
-  it("25 passages: the page gets bare words only, the right text has every mark, every kind of place comes often", () => {
+  it("25 passages: the page shows ten errors, never fewer, the right text has every mark, every kind of error comes often", () => {
     expect(MARKS_SETS).toHaveLength(25);
     const item = SET_ITEMS.find((x) => x.id === "punctuation")!;
     const seen = new Map<string, number>();
     for (const s of [...MARKS_SETS, ...MODEL_SETS.punctuation]) {
       const { open } = paperOf(item, s);
-      expect(open.pieces[0], s.id).toMatch(/^[a-z ]+$/);
-      expect(JSON.stringify({ pieces: open.pieces, cues: open.cues })).not.toMatch(/[A-Z,.?!^]{2}|’/);
+      // The signs for the marking never reach the page.
+      expect(open.pieces[0], s.id).not.toMatch(/,[-^+*~]|[.,?!]\/|["']/);
       const full = markOf(item, s, packText(cleanMarks(s.text)));
       expect(full.gaps.filter((g) => !g.right), s.id).toEqual([]);
       expect(full.strays, s.id).toEqual([]);
       expect(full).toMatchObject({ score: 5, marks: 5, lost: 0 });
-      expect(full.total, s.id).toBeGreaterThanOrEqual(20);
-      expect(markOf(item, s, [open.pieces[0]])).toMatchObject({ right: 0, score: 0 });
+      expect(full.total, s.id).toBe(10);
+      // The errors are marks, not capitals; handed in as it was printed, nothing is right and nothing is strayed from.
+      expect(full.gaps.filter((g) => g.rule === "name" || g.rule === "start"), s.id).toEqual([]);
+      expect(markOf(item, s, packText(open.pieces[0])), s.id).toMatchObject({ right: 0, score: 0, strays: [], lost: 0 });
       // Speech marks come in pairs, and nothing stands between a mark's end and the closing one.
       expect((s.text.match(/"/g) ?? []).length % 2, s.id).toBe(0);
       expect(s.text, s.id).not.toMatch(/[a-z]" /);
       for (const g of full.gaps) seen.set(g.rule, (seen.get(g.rule) ?? 0) + 1);
     }
-    for (const k of Object.keys(MARKS_RULES)) expect(seen.get(k) ?? 0, k).toBeGreaterThanOrEqual(k === "start" || k === "part" ? 1 : 8);
+    for (const k of Object.keys(MARKS_RULES)) expect(seen.get(k) ?? 0, k).toBeGreaterThanOrEqual(k === "start" || k === "name" ? 0 : k === "part" ? 1 : 8);
   });
   it("the lab's sentences: one set of words for each, two readings that differ", () => {
     for (const x of MARKS_TEXTS) {

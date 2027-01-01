@@ -254,7 +254,7 @@ We were glad to learn about the inter-college debate competition to be held in S
 
 Our team has three speakers, Arko Das, Nusrat Jahan and Rehan Ali, and will be accompanied by Mrs Dilara Begum, teacher of English. I have attached the signed form from our Principal.
 
-Before we confirm our tickets, we need three pieces of information: the motion of the first round, the registration fee and the way of paying it, and the time by which the teams must report. We would also like to know whether lunch will be provided for the participants.
+Before we confirm our tickets, three pieces of information are needed: the motion of the first round, the registration fee, and the time by which the teams must report. Could you also tell us whether lunch will be provided?
 
 We would be thankful for a reply by 10 May. We look forward to meeting the other teams and to a lively debate.
 
@@ -646,7 +646,7 @@ Your notice about the summer reading camp reminded me of the afternoons I spent 
 
 I am a student of class twelve at Gomati College. For two years I have been reading to my young cousins every evening. When a story is hard, I draw it; when they grow restless, we act it out. This has taught me patience as well as a great many voices for tigers and ghosts.
 
-Until 31 July I am available from Friday to Sunday between 3 and 6 p.m. Could you please tell me the age of the children and whether the volunteers will be trained first? I can come for an interview on any afternoon.
+Until 31 July I am available from Friday to Sunday between three and six in the afternoon. Could you please tell me the age of the children and whether the volunteers will be trained first? I can come for an interview on any afternoon.
 
 Thank you for keeping the library open for all of us.
 

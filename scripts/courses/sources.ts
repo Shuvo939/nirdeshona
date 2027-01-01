@@ -5,7 +5,8 @@ import type { SetItem, SetPaper, SetUse } from "../../src/lib/course-kit/sets";
 import { ENG1 } from "../../src/lib/eng1/kit";
 import { ENG1_ITEMS, ENG1_UNITS, orderPaper } from "../../src/lib/eng1/source";
 import { ENG2 } from "../../src/lib/eng2/kit";
-import { ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug, WRITE_ITEMS, writePaper } from "../../src/lib/eng2/source";
+import { MODEL_TOPICS } from "../../src/lib/eng2/content/models";
+import { allSets, ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug, WRITE_ITEMS, writePaper } from "../../src/lib/eng2/source";
 import type { SetSource } from "../../src/lib/eng2/set-text";
 import { CHAPTERS } from "../../src/lib/ict/content";
 import { CHALLENGES } from "../../src/lib/ict/content/challenges";
@@ -29,11 +30,13 @@ export type Source = {
 /** How many sets of an item are kept for the checks: the last ones, at the board's own level; of the long pieces of writing three. */
 const KEPT = { sets: 5, write: 3 };
 const kept = (item: SetItem, i: number, all: number): { use?: SetUse } => (item.checkOnly || i >= all - (item.write ? KEPT.write : KEPT.sets) ? { use: "check" } : {});
+/** In no list and no check: only the model tests use it. */
+const MODEL: { use?: SetUse } = { use: "model" };
 const eng2Set = (item: SetItem, s: SetSource) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, paper: paperOf(item, s), answers: s });
 
 export const SOURCES: Partial<Record<KitId, () => Source>> = {
   ict: () => ({ def: ICT, units: CHAPTERS, items: [], board: boardQuestions() as Record<string, BoardQ[]>, challenges: CHALLENGES }),
-  eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s, i) => ({ ...eng2Set(item, s), ...kept(item, i, sets.length) })) })).concat(WRITE_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((t, i) => ({ slug: setSlug(item, t), key: setKey(item, t), title: t.title, level: t.level, ...kept(item, i, sets.length), paper: writePaper(item, t), answers: t })) })) as never) }),
+  eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: allSets({ ...item, sets }).map((s, i) => ({ ...eng2Set(item, s), ...(i < sets.length ? kept(item, i, sets.length) : MODEL) })) })).concat(WRITE_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: [...sets, ...MODEL_TOPICS[item.id]].map((t, i) => ({ slug: setSlug(item, t), key: setKey(item, t), title: t.title, level: t.level, ...(i < sets.length ? kept(item, i, sets.length) : MODEL), paper: writePaper(item, t), answers: t })) })) as never) }),
   eng1: () => ({
     def: ENG1,
     units: ENG1_UNITS,

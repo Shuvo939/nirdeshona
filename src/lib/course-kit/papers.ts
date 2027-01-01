@@ -4,6 +4,7 @@ import { and, count, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm"
 
 import { db } from "@/lib/db";
 import { kitPapers, kitProgress, type PaperMark } from "@/lib/db/schema";
+import { formatNumber } from "@/lib/i18n/config";
 import { checkChapter, checkKey } from "@/lib/ict/chapter-check";
 
 import type { KitContent } from "./content";
@@ -155,6 +156,8 @@ export type PaperView = {
   /** A unit's check: the address of that unit. */
   home: string | null;
   title: string;
+  /** The same in English, where it has such a name. */
+  titleEn?: string;
   show: "end" | "each";
   now: string;
   startedAt: string;
@@ -207,7 +210,7 @@ export async function readPaper(c: KitContent, userId: string, id: string): Prom
     ref: r.ref,
     past: byItem(earlier.flatMap((e) => Object.entries(e.result ?? {}))),
     home: c.units.find((u) => u.n === checkChapter(r.ref ?? ""))?.slug ?? null,
-    title: r.title,
+    ...titlesOf(c, r),
     show: r.show === "each" ? "each" : "end",
     now: new Date().toISOString(),
     startedAt: r.startedAt.toISOString(),
@@ -240,7 +243,14 @@ function byItem(marks: [string, PaperMark][]) {
   return items;
 }
 
-export type PaperRow = { id: string; kind: string; ref: string | null; title: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; items: Record<string, { score: number; marks: number }> };
+/** A model test is called after its group and number, in the reader's language; any other paper as it was named. */
+function titlesOf(c: KitContent, r: { ref: string | null; title: string }) {
+  const [, group, no] = /^model:(.+)-(\d+)$/.exec(r.ref ?? "") ?? [];
+  const m = group && c.models?.find((g) => g.id === group);
+  return m ? { title: `${m.bn} ${formatNumber(no, "bn")}`, titleEn: `${m.en} ${no}` } : { title: r.title };
+}
+
+export type PaperRow = { id: string; kind: string; ref: string | null; title: string; titleEn?: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; items: Record<string, { score: number; marks: number }> };
 /** The learner's last papers, and the ones still open. */
 export async function listPapers(c: KitContent, userId: string, ref?: string | null, most = 20): Promise<PaperRow[]> {
   const rows = await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), ...(ref ? [eq(kitPapers.ref, ref)] : []))).orderBy(desc(kitPapers.startedAt)).limit(most);
@@ -248,7 +258,7 @@ export async function listPapers(c: KitContent, userId: string, ref?: string | n
     .filter((r) => r.submittedAt || !over(r))
     .map((r) => {
       const items = byItem(Object.entries(r.result ?? {}));
-      return { id: r.id, kind: r.kind, ref: r.ref, title: r.title, at: (r.submittedAt ?? r.startedAt).toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null, open: !r.submittedAt, ...scoreOf(r.result), sets: r.sets.length, items };
+      return { id: r.id, kind: r.kind, ref: r.ref, ...titlesOf(c, r), at: (r.submittedAt ?? r.startedAt).toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null, open: !r.submittedAt, ...scoreOf(r.result), sets: r.sets.length, items };
     });
 }
 
