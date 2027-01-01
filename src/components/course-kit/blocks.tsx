@@ -400,7 +400,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   <BookOpen className="mt-0.5 size-5 shrink-0" /> {b.title}
                 </h3>
                 <div lang="en" className="mt-3 flex flex-col gap-3 text-[16px] leading-[1.75]">
-                  {b.paras.map((p, k) => <p key={k}>{p}</p>)}
+                  {b.paras.map((p, k) => <p key={k} className="whitespace-pre-line">{p}</p>)}
                 </div>
                 {b.note && <p className="mt-3 text-[13px] text-muted-foreground">{b.note}</p>}
               </section>
