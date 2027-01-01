@@ -13,6 +13,13 @@ export const cq6Setup: string[] = [
   "CREATE TABLE employee (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);INSERT INTO employee VALUES (1,'করিম','বিক্রয়',25000),(2,'লিপি','হিসাব',32000),(3,'সুমন','বিক্রয়',18000),(4,'নীলা','উৎপাদন',28000);",
   "",
   "CREATE TABLE patient (id INTEGER PRIMARY KEY, name TEXT, phone TEXT);INSERT INTO patient VALUES (1,'রাফি','01711'),(2,'মিতু','01822');",
+  "",
+  "",
+  "CREATE TABLE product (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price INTEGER, stock INTEGER);INSERT INTO product VALUES (1,'খাতা','স্টেশনারি',60,120),(2,'কলম','স্টেশনারি',10,300),(3,'মাউস','ইলেকট্রনিক্স',450,8),(4,'কিবোর্ড','ইলেকট্রনিক্স',850,0),(5,'ব্যাগ','পোশাক',1200,20);",
+  "CREATE TABLE member (id INTEGER PRIMARY KEY, name TEXT, due INTEGER);INSERT INTO member VALUES (1,'রাফি',0),(2,'মিতু',500);CREATE TABLE old_member (id INTEGER PRIMARY KEY, name TEXT);",
+  "",
+  "",
+  "CREATE TABLE book (bid INTEGER PRIMARY KEY, title TEXT, price INTEGER);INSERT INTO book VALUES (1,'নদীর গল্প',320),(2,'গণিতের মজা',250);CREATE TABLE buyer (cid INTEGER PRIMARY KEY, name TEXT, city TEXT);INSERT INTO buyer VALUES (1,'আনিস','রাজশাহী'),(2,'বীথি','খুলনা');CREATE TABLE sale (cid INTEGER, bid INTEGER, qty INTEGER);INSERT INTO sale VALUES (1,1,2),(1,2,1),(2,1,1);",
 ];
 
 export const short6: ShortQ[] = [
