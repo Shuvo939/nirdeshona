@@ -1,6 +1,8 @@
 import type { Block, Word } from "@/lib/ict/types";
 import type { Check } from "@/lib/ict/types";
 
+import { fill } from "@/lib/eng2/content/say";
+
 /*
  * What every lesson on a text of the book shares. The book's text itself is never here (it belongs to NCTB and its writers): we give
  * the gist, a guide to each part in Bangla, words with sentences of our own, and practice on passages of our own.
@@ -27,3 +29,27 @@ export const flowchart = (ask: string, first: string, boxes: string[]): Block =>
 });
 export const summary = (text: string): Block => ({ t: "written", title: "Summary", items: [{ q: "Write a summary of the passage above.", a: text, tag: "Summary, ১০ নম্বর" }] });
 export const mcq = (q: string, options: Check["options"], a: Check["a"], why: string): Block => ({ t: "q", q: { q, options, a, why } });
+
+/* Short ways to write a lesson on the book. */
+type Q = Extract<Block, { t: "q" }>["q"];
+export const ask = (q: Q): Block => ({ t: "q", q });
+export const order = (q: string, items: string[], why: string): Q => ({ kind: "order", q, items, why });
+export const match = (q: string, pairs: [string, string][], why: string): Q => ({ kind: "match", q, pairs, why });
+export const multi = (q: string, options: string[], a: number[], why: string): Q => ({ kind: "multi", q, options, a, why });
+export const tf = (q: string, a: boolean, why: string): Q => ({ kind: "tf", q, a, why });
+/** "word | part of speech | sound | meaning | a sentence of ours | same | opposite" */
+export const vocab = (...rows: string[]): Block =>
+  words(rows.map((r) => {
+    const [w, pos, say, bn, eg, syn, ant] = r.split("|").map((x) => x.trim());
+    return word(w, pos, say, bn, eg, syn, ant);
+  }));
+export const key = (...items: string[]): Block => ({ t: "keys", title: "এক মিনিটে মূল কথা", items });
+export const exam = (...items: string[]): Block => ({ t: "exam", items });
+export const memory = (md: string): Block => ({ t: "memory", md });
+export const line = (title: string, ...items: [when: string, what: string][]): Block => ({ t: "timeline", title, items: items.map(([when, what]) => ({ when, what })) });
+export const sides = (left: [string, string], right: [string, string], why: [string, string]): Block => ({ t: "compare", left: { title: left[0], md: left[1] }, right: { title: right[0], md: right[1] }, why });
+export const grid = (caption: string, rows: string[][], why: string[]): Block => ({ t: "table", caption, rows, why });
+const askOne = (name: string) => (w: string, right: string, why: string): Q => fill(`**${w}** শব্দের ${name}: ___ (${right[0]}…)`, right, why);
+/** "Write a synonym of this word"; `right` lists the answers taken, "critic|faultfinder"; the first letter is the hint. */
+export const syn = askOne("synonym");
+export const ant = askOne("antonym");

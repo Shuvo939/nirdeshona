@@ -2,7 +2,7 @@ import type { Lesson } from "@/lib/ict/types";
 
 import { fill } from "@/lib/eng2/content/say";
 
-import { bookNote, flowchart, guide, mcq, passage, shorts, summary, word, words } from "./page";
+import { ant, ask, bookNote, flowchart, guide, match, mcq, passage, shorts, summary, syn, word, words } from "./page";
 
 /* The book's unit "Lifestyle", lessons 1 to 3. The explanations, questions and passages are ours (docs/ENGLISH1.md). */
 export const mannersAroundTheWorld: Lesson = {
@@ -41,9 +41,9 @@ export const mannersAroundTheWorld: Lesson = {
     ]),
     { t: "table", caption: "এক নজরে তুলনা", rows: [["অঞ্চল", "খাওয়া", "উপহার", "অভিবাদন"], ["চীন", "chopsticks, শব্দ কম", "দুই হাতে, সাদা ফুল নয়", "হালকা handshake"], ["দক্ষিণ আফ্রিকা", "বয়স্ক পুরুষ আগে শুরু করেন", "জন্মদিন ও বড়দিনে", "হাসি আর চোখে চোখ"], ["গ্রেট ব্রিটেন", "ছুরি-কাঁটা", "ফুল বা চকলেট, পেয়েই খোলা", "handshake"], ["মধ্যপ্রাচ্য", "ডান হাতে", "প্রায়ই, খাবার বেশি", "সালাম"]] },
     { t: "figure", fig: "let-steps", caption: "দাওয়াতে টেবিলের চার ধাপ", props: { steps: [{ text: "phone off", note: "বসার আগে" }, { text: "wait", note: "সবাই খাবার পাক" }, { text: "small bites", note: "মুখ বন্ধ করে" }, { text: "excuse me", note: "উঠতে হলে" }] } },
-    mcq("What does the word 'norm' mean in this lesson?", ["a gift", "a usual practice", "a strict law", "a mistake"], 1, "রীতি বা প্রচলিত আচরণ। আইন নয়, কারণ না মানলে শাস্তি হয় না।"),
-    mcq("Why should you not take white flowers to a Chinese home?", ["They cost too much.", "They stand for death.", "They are used only at weddings.", "They have no smell."], 1, "সাদা ফুল সেখানে মৃত্যুর চিহ্ন।"),
-    mcq("In South Africa, when do people at the table start eating?", ["after the oldest man starts", "as soon as they sit down", "after the children finish", "when the host goes out"], 0, "টেবিলের সবচেয়ে বয়স্ক পুরুষ শুরু করলে।"),
+    ask(syn("norm", "custom|convention|standard|practice", "রীতি বা প্রচলিত আচরণ। আইন নয়, কারণ না মানলে শাস্তি হয় না।")),
+    ask(fill("White flowers are a bad gift in a Chinese home because they stand for ___.", "death", "সাদা ফুল সেখানে মৃত্যুর চিহ্ন।")),
+    ask(fill("In South Africa nobody begins to eat before the ___ man at the table does. (old-এর ঠিক রূপ)", "oldest|eldest", "টেবিলের সবচেয়ে বয়স্ক পুরুষ আগে শুরু করেন।")),
     mcq("According to Kyle Ingham, manners are mainly about —", ["showing your wealth", "obeying strict rules", "eating as little as possible", "caring for the people around you"], 3, "তাঁর মতে মূল কথা অন্যকে ভাবা ও সম্মান করা, নিয়মের জন্য নিয়ম নয়।"),
     mcq("What should you do if the salt is far from you?", ["stand up and take it", "eat without salt", "ask someone politely to pass it", "reach over your friend's plate"], 2, "অন্যের প্লেটের ওপর দিয়ে হাত না বাড়িয়ে ভদ্রভাবে চাওয়া।"),
     shorts([
@@ -62,10 +62,10 @@ export const mannersAroundTheWorld: Lesson = {
   mistakes: ["Manners শব্দটি আচরণ অর্থে সব সময় plural: good manners are, is নয়", "receipt-এর p উচ্চারণ করা", "Flow chart-এ পুরো sentence লেখা, একেক ঘর একেক গঠনে"],
   task: { title: "নিজের দেশ নিয়ে", md: "বাংলাদেশের খাওয়া, উপহার ও অভিবাদন নিয়ে তিনটি ইংরেজি sentence লেখো। প্রতিটিতে এই পাঠের একটি শব্দ রাখো: *customary, considerate, mutual*।" },
   checks: [
-    { q: "Where is a very firm handshake taken as unfriendly?", options: ["South Africa", "Great Britain", "China", "the Middle East"], a: 2, why: "চীনে জোরে হাত চাপলে তা আক্রমণাত্মক মনে হতে পারে।" },
+    match("কোন দেশের কোন রীতি?", [["Britain", "gifts are opened at once"], ["China", "a very firm handshake seems unfriendly"], ["South Africa", "the oldest man eats first"]], "দেশ ধরে একটি করে রীতি মনে রাখলে information transfer-এ সুবিধা।"),
     { q: "Which of these is true of gifts in Britain?", options: ["They must be refused first.", "They are opened when they are received.", "They are given only at Christmas.", "They must be costly."], a: 1, why: "ব্রিটেনে উপহার পাওয়ামাত্র খোলা হয়।" },
-    { q: "The opposite of 'considerate' is —", options: ["selfish", "thoughtful", "graceful", "polite"], a: 0, why: "considerate মানে অন্যের কথা ভাবে। উল্টো: selfish।" },
-    { q: "What does 'upbringing' refer to?", options: ["a high building", "a table rule", "a kind of dress", "the way a child is raised"], a: 3, why: "bring up মানে লালনপালন করা, সেখান থেকে upbringing।" },
+    ant("considerate", "selfish|inconsiderate|thoughtless|careless", "considerate মানে অন্যের কথা ভাবে। উল্টো: selfish।"),
+    fill("The way a child is raised at home is called its ___. (bring up থেকে)", "upbringing", "bring up মানে লালনপালন করা, সেখান থেকে upbringing।"),
     { kind: "match", q: "অঞ্চলের সাথে রীতি মেলাও।", pairs: [["China", "giving gifts with both hands"], ["Great Britain", "using a knife and a fork"], ["Middle East", "eating with the right hand"], ["South Africa", "several friends sharing the cost of a gift"]], why: "প্রতিটি অঞ্চলের একটি করে আলাদা চিহ্ন মনে রাখলেই MCQ সহজ।" },
     { kind: "order", q: "দাওয়াতে গেলে কোনটির পরে কোনটি?", items: ["Silence your phone.", "Wait until everyone has been served.", "Eat small bites with your mouth closed.", "Say \"excuse me\" before you leave the table."], why: "বসার আগে ফোন, তারপর অপেক্ষা, তারপর খাওয়া, শেষে ওঠা।" },
     { kind: "tf", q: "Kyle Ingham thinks that table manners only matter at home.", a: false, why: "তিনি বলেন, বাড়িতে না মানলেও বাইরের গুরুত্বপূর্ণ সময়ের জন্য জানা দরকার।" },
@@ -112,10 +112,10 @@ export const etiquetteNetiquette: Lesson = {
     ]),
     { t: "timeline", title: "গল্পটি এক দাগে", items: [{ when: "শুরু", what: "The man hates polite words" }, { when: "পরিকল্পনা", what: "He builds a machine in secret" }, { when: "বিপদ", what: "People become rough and selfish" }, { when: "মোড়", what: "Two girls who use signs find him" }, { when: "শেষ", what: "The machine bursts, good manners return" }] },
     { t: "q", q: { kind: "order", q: "গল্পের ঘটনাগুলো সাজাও (নিজের ভাষায় লেখা)।", items: ["A man was angry whenever he heard polite words.", "He built a machine to steal those words.", "Without them, people grew rude and quarrelsome.", "Two girls who spoke with signs were not affected.", "They ran the machine backwards and everything became normal."], why: "রাগ, যন্ত্র, ফল, ব্যতিক্রম, সমাধান। those words, them, They: তিনটি pronoun-ও এই ক্রমই দেখায়।" } },
-    mcq("According to Judith Martin, which one changes from place to place?", ["manners", "etiquette", "both", "neither"], 1, "Etiquette হলো নির্দিষ্ট নিয়ম, দেশ ও সময়ভেদে বদলায়। Manners চিরন্তন।"),
+    ask(fill("According to Judith Martin, ___ changes from place to place but manners do not. (etiquette / character)", "etiquette", "Etiquette হলো নির্দিষ্ট নিয়ম, দেশ ও সময়ভেদে বদলায়। Manners চিরন্তন।")),
     mcq("Why did the man want to steal polite words?", ["He wanted to learn them.", "He was asked by the king.", "He loved collecting letters.", "Polite people annoyed him and he hoped to earn money."], 3, "দুটি কারণ: শুনতে ভালো লাগত না, আর বেচে টাকা করবে।"),
-    mcq("Why could the machine not harm the two girls?", ["They lived in another country.", "They broke the machine first.", "They used signs, not spoken words.", "They were the man's daughters."], 2, "যন্ত্র মুখের শব্দ ধরে, ইশারা ধরতে পারে না।"),
-    mcq("What does 'apathy' mean?", ["deep sorrow", "lack of interest or feeling", "strong anger", "great joy"], 1, "a- (না) + pathy (অনুভূতি): উদাসীনতা।"),
+    ask(fill("The machine could not harm the two girls because they spoke in ___ language.", "sign", "যন্ত্র মুখের শব্দ ধরে, ইশারা ধরতে পারে না।")),
+    ask(syn("apathy", "indifference|unconcern|lack of interest", "a- (না) + pathy (অনুভূতি): উদাসীনতা।")),
     mcq("Whose family respects the old most?", ["Bidhan's", "Monju's", "Abir's", "Shammi's"], 0, "Bidhan-এর পরিবারে দাদির মত নিয়ে কাজ হয়।"),
     shorts([
       ["What is the difference between manners and etiquette?", "Manners are the basic principles of good behaviour, and they are the same everywhere. Etiquette is a set of particular rules that differ from culture to culture and from time to time."],
@@ -133,10 +133,10 @@ export const etiquetteNetiquette: Lesson = {
   mistakes: ["etiquette-কে etiquettes লেখা: এর plural সাধারণত হয় না", "netiquette মানে শুধু Facebook ভাবা: ইমেইল, খেলা, class group সবখানেই", "deaf আর speech difficulty এক ভাবা: গল্পের মেয়েদের অসুবিধা কথা বলায়"],
   task: { title: "তিনটি নিয়ম", md: "তোমার ক্লাসের Messenger group-এর জন্য তিনটি netiquette নিয়ম ইংরেজিতে লেখো। প্রতিটি *Do not* বা *Always* দিয়ে শুরু করো।" },
   checks: [
-    { q: "What does 'netiquette' mean?", options: ["good behaviour on the internet", "rules for fishing", "a kind of network", "buying things online"], a: 0, why: "net + etiquette।" },
+    fill("Good behaviour on the internet is called ___.", "netiquette", "net + etiquette।"),
     { q: "How did the girls communicate with each other?", options: ["by letters", "by phone", "through the machine", "by sign language"], a: 3, why: "কথা বলায় অসুবিধা ছিল, তাই ইশারা ভাষা।" },
-    { q: "What happened to the letters in the end?", options: ["They were sold.", "The girls kept them.", "They fell like rain into the sea.", "They were burnt."], a: 2, why: "যন্ত্র ফেটে অক্ষর আকাশে ছড়ায়, তারপর বৃষ্টির মতো সাগরে পড়ে।" },
-    { q: "'Courteous' is closest in meaning to —", options: ["brave", "polite", "costly", "quiet"], a: 1, why: "courteous মানে ভদ্র।" },
+    fill("When the machine burst, the letters fell like rain into the ___.", "sea|ocean", "যন্ত্র ফেটে অক্ষর আকাশে ছড়ায়, তারপর বৃষ্টির মতো সাগরে পড়ে।"),
+    syn("courteous", "polite|civil|well-mannered|gracious", "courteous মানে ভদ্র।"),
     { kind: "match", q: "কে কী মনে করে?", pairs: [["Topon", "Thanks need not be spoken."], ["Kanta", "Social media steals study time."], ["Monju", "Others must make way for my car."], ["Bidhan", "Grandmother should not be left alone."]], why: "বক্তা ও মত মেলানো এই পাঠের সহজ MCQ।" },
     { kind: "tf", q: "Judith Martin says that manners are different in different cultures.", a: false, why: "বদলায় etiquette। Manners চিরন্তন ও সবার।" },
     fill("The story shows that ___ words keep people together. (polite / extravagant)", "polite", "ভদ্র কথা হারালে সমাজ ভাঙে, ফিরলে জোড়া লাগে।"),
@@ -182,11 +182,11 @@ export const foodAndCulture: Lesson = {
     ]),
     { t: "table", caption: "পাঠের idiom, অর্থ ও আমাদের sentence", rows: [["Idiom", "অর্থ", "Sentence"], ["go bananas", "উত্তেজনা বা রাগে পাগল হওয়া", "The crowd **went bananas** after the goal."], ["break the ice", "প্রথম আলাপের আড়ষ্টতা ভাঙা", "A joke helped to **break the ice**."], ["beat around the bush", "আসল কথা না বলে ঘোরানো", "Stop **beating around the bush** and tell me the price."], ["break a leg", "শুভকামনা (মঞ্চে ওঠার আগে)", "\"**Break a leg**!\" we told her before the play."], ["get out of hand", "নিয়ন্ত্রণের বাইরে যাওয়া", "The fire soon **got out of hand**."], ["cry over spilled milk", "যা হয়ে গেছে তা নিয়ে আফসোস করা", "The phone is lost, so don't **cry over spilled milk**."], ["a piece of cake", "খুব সহজ কাজ", "The test was **a piece of cake**."], ["pass with flying colours", "দারুণভাবে পাস করা", "Mim **passed with flying colours**."], ["hold your horses", "একটু থামো, ধৈর্য ধরো", "**Hold your horses**! The bus has not stopped."], ["spill the beans", "গোপন কথা ফাঁস করা", "Rony **spilled the beans** about the party."], ["couch potato", "অলস, সারা দিন বসে TV দেখে এমন মানুষ", "Lack of sport made him a **couch potato**."]] },
     { t: "figure", fig: "word-fan", caption: "পাঁচের ভেতর এক: পুর ভরা শসা", props: { word: "stuffed cucumber", items: [{ p: "cucumber", bn: "শসা", eg: "boiled first" }, { p: "polau", bn: "পোলাও", eg: "inside" }, { p: "meat", bn: "কিমা", eg: "in small pieces" }, { p: "tomato", bn: "টমেটো", eg: "sliced" }, { p: "cheese", bn: "পনির", eg: "grated" }] } },
-    mcq("Why does English food seem tasteless to the writer?", ["It is served cold.", "It lacks hot, sour and bitter flavours.", "It has too much salt.", "It is cooked by Italians."], 1, "বাঙালি খাবারের পাঁচ স্বাদের মধ্যে ইংরেজ রান্নায় দুটি।"),
-    mcq("What does the writer call 'the Taj Mahal of cooking'?", ["Mughlai cooking", "Egyptian beans", "English cakes", "Bengali sweets"], 0, "মুঘলদের হাতে নিখুঁত হওয়া রান্না।"),
+    ask(fill("English food seemed tasteless to the writer because he was used to more ___. (flavours / plates)", "flavours|flavors", "বাঙালি খাবারের পাঁচ স্বাদের মধ্যে ইংরেজ রান্নায় দুটি।")),
+    ask(fill("The writer calls Mughlai cooking 'the ___ of cooking'.", "Taj Mahal", "মুঘলদের হাতে নিখুঁত হওয়া রান্না।")),
     mcq("What surprised him about the cucumbers?", ["They were very bitter.", "They were as big as pumpkins.", "They were free.", "They were filled with polau and other things."], 3, "চাপ দিতেই ভেতরের পোলাও বেরিয়ে আসে।"),
     mcq("The signboard 'Fool's Restaurant' really meant —", ["a restaurant for stupid people", "a restaurant run by a clown", "a shop that sold broad beans", "a closed restaurant"], 2, "আরবিতে fool মানে broad bean।"),
-    mcq("'To spill the beans' means —", ["to waste food", "to cook badly", "to tell a secret", "to be angry"], 2, "গোপন কথা বলে ফেলা।"),
+    ask(fill("He told everyone our secret. He could not help spilling the ___.", "beans", "to spill the beans: গোপন কথা বলে ফেলা।")),
     shorts([
       ["How is Bengali food different from English food?", "Bengali food has five flavours: bitter, savoury, hot, sour and sweet. English food has mainly sweet and savoury dishes, so it seems tasteless to a Bengali."],
       ["What was the writer's heart craving for in Cairo?", "He was craving for simple Bengali dishes such as boiled rice, fried bitter gourd, lentils, fried pointed gourd and fish curry."],
@@ -204,9 +204,9 @@ export const foodAndCulture: Lesson = {
   task: { title: "তোমার প্রিয় খাবার", md: "তোমার এলাকার একটি খাবারের রান্না পাঁচ sentence-এ ইংরেজিতে লেখো। *First, Then, After that, Finally* ব্যবহার করো।" },
   checks: [
     { q: "Who wrote the travelogue?", options: ["Nazes Afroz", "Syed Mujtaba Ali", "Abul Asfia", "Percy"], a: 1, why: "লেখক Syed Mujtaba Ali। Nazes Afroz অনুবাদক।" },
-    { q: "What had spoiled the travellers' taste on the ship?", options: ["Irish stew and macaroni", "fish curry", "olive oil", "broad beans"], a: 0, why: "জাহাজের Irish stew আর Italian macaroni।" },
-    { q: "According to the story, why did a pharaoh forbid people to eat the beans?", options: ["They were poisonous.", "They were too costly.", "They came from China.", "He liked them so much himself."], a: 3, why: "এত পছন্দ ছিল যে শুধু নিজের জন্য রাখতে চেয়েছিলেন।" },
-    { q: "'Bland' is the opposite of —", options: ["fresh", "soft", "cheap", "spicy"], a: 3, why: "bland পানসে, spicy মসলাদার।" },
+    match("কে কোথায়, কী?", [["Syed Mujtaba Ali", "writer of the travelogue"], ["Nazes Afroz", "translator"], ["Irish stew", "tasteless food on the ship"], ["fool", "broad bean in Arabic"]], "নাম আর ভূমিকা এক করে মনে রাখো।"),
+    fill("A pharaoh is said to have kept the beans for ___ alone. (him-এর ঠিক রূপ)", "himself", "এত পছন্দ ছিল যে শুধু নিজের জন্য রাখতে চেয়েছিলেন।"),
+    ant("bland", "spicy|tasty|flavourful|flavorful|strong", "bland পানসে, spicy মসলাদার।"),
     { kind: "match", q: "Idiom-এর সাথে অর্থ মেলাও।", pairs: [["hold your horses", "wait a little"], ["break the ice", "make people feel easy at first meeting"], ["get out of hand", "become impossible to control"], ["couch potato", "a lazy person"]], why: "Idiom-এর অর্থ শব্দ ধরে ধরে হয় না, পুরোটা একসাথে শেখো।" },
     { kind: "order", q: "ঘটনাগুলো সাজাও (নিজের ভাষায় লেখা)।", items: ["The writer chose some dishes from a platter.", "He saw a man at the next table with two cucumbers.", "He ordered the same dish and loved it.", "He tasted broad beans at midnight.", "The next morning he saw a funny signboard."], why: "থালা, পাশের টেবিল, একই খাবার, মাঝরাতে বিচি, পরদিন সকালে সাইনবোর্ড।" },
     { kind: "tf", q: "The writer can prove that all these cuisines came from Mughlai cooking.", a: false, why: "তিনি বলেন, প্রমাণ করা না গেলেও এটি তাঁর দৃঢ় বিশ্বাস।" },

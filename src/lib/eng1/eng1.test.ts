@@ -89,7 +89,16 @@ describe("units", () => {
     expect(inOrder(k, UNITS, "2028")[0].units.map((u) => u.slug).slice(0, 3)).toEqual(["myths-and-literature", "education-and-life", "art-and-craft"]);
   });
   it("a lesson on the book says whose text it is and has words, a passage of ours and questions with answers", () => {
-    for (const l of UNITS[22].lessons) {
+    for (const u of UNITS.slice(13).filter((x) => x.lessons.length)) {
+      const asked = u.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]);
+      const key = asked.map((q) => JSON.stringify([q.q, "options" in q ? q.options : "items" in q ? q.items : "pairs" in q ? q.pairs : ""]));
+      expect(key.filter((q, i) => key.indexOf(q) !== i), u.slug).toEqual([]);
+      // Choosing from four, or true and false, is at most three questions in ten: the board asks the rest in words.
+      const easy = asked.filter((q) => "options" in q && !Array.isArray(q.a)).length + asked.filter((q) => "tf" in q || q.kind === "tf").length;
+      expect(easy / asked.length, `${u.slug}: ${easy} of ${asked.length}`).toBeLessThanOrEqual(0.3);
+      expect(u.labs, u.slug).toContain("bookwords");
+    }
+    for (const l of UNITS.slice(13).flatMap((u) => u.lessons)) {
       const kinds = l.blocks.map((b) => b.t);
       const words = l.blocks.flatMap((b) => (b.t === "words" ? b.items : []));
       expect(words.length, l.slug).toBeGreaterThanOrEqual(12);
