@@ -7,7 +7,11 @@ import { graph } from "./graph";
 import { informal } from "./informal";
 import { artAndCraft } from "./art-b";
 import { education } from "./education-b";
+import { dreams } from "./dreams";
+import { history } from "./history";
+import { humanRights } from "./rights-b";
 import { lifestyle } from "./lifestyle-b";
+import { mythsAndLiterature } from "./myth-b";
 import { mcqShort } from "./mcq-short";
 import { paragraph } from "./paragraph";
 import { rearranging } from "./rearranging";
@@ -56,7 +60,7 @@ const ROWS: Row[] = [
 export const ROW_MARKS = ROWS.map((r) => r[3]);
 
 /** The lessons that are written, by unit number. */
-const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: mcqShort, 2: transfer, 3: summing, 4: clozeBox, 5: clozeOpen, 6: rearranging, 7: paragraph, 8: story, 9: informal, 10: graph, 11: theme, 12: strategy, 13: education, 14: artAndCraft, 22: lifestyle };
+const WRITTEN: Record<number, Pick<Chapter, "lessons" | "labs"> | undefined> = { 0: foundation, 1: mcqShort, 2: transfer, 3: summing, 4: clozeBox, 5: clozeOpen, 6: rearranging, 7: paragraph, 8: story, 9: informal, 10: graph, 11: theme, 12: strategy, 13: education, 14: artAndCraft, 15: mythsAndLiterature, 16: history, 17: humanRights, 18: dreams, 22: lifestyle };
 
 export const UNITS: Chapter[] = ROWS.map(([slug, title, en, marks, blurb, objectives], n) => ({
   n,
