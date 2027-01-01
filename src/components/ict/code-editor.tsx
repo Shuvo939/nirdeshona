@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 
 import { cn } from "@/lib/utils";
 
+/** A place in the code something is said about: a mistake (red) or a note (amber). */
+export type Mark = { line: number; col: number; len: number; text: string; note?: boolean };
+
 export type EditorLang = "c" | "python" | "html" | "css" | "javascript" | "sql";
 
 /** The site is in its dark theme (the class on <html>, kept in step when it is switched). */
@@ -36,6 +39,8 @@ export function CodeEditor({
   onCursor,
   keys = true,
   apiRef,
+  marks,
+  fill,
 }: {
   value: string;
   onChange?: (v: string) => void;
@@ -58,6 +63,10 @@ export function CodeEditor({
   keys?: boolean;
   /** Lets a tool outside put text at the cursor. */
   apiRef?: RefObject<((text: string) => void) | null>;
+  /** Lines to mark; they go once that line is changed. */
+  marks?: Mark[];
+  /** Takes the whole height of its box and scrolls inside it. */
+  fill?: boolean;
 }) {
   const dark = useSyncExternalStore(onTheme, siteDark, () => false) || darkAlways;
   const host = useRef<HTMLDivElement>(null);
@@ -68,6 +77,7 @@ export function CodeEditor({
   // The value may change (a sample, an experiment) while the editor is still loading.
   const latest = useRef(value);
   const [ready, setReady] = useState(false);
+  const markUp = useRef<((list: Mark[]) => void) | null>(null);
   // Font size, wrapping and the dark look change without rebuilding the editor.
   const look = useRef<{ comp: import("@codemirror/state").Compartment; wrapComp: import("@codemirror/state").Compartment; make: (size: number, dark: boolean) => import("@codemirror/state").Extension; wrapExt: import("@codemirror/state").Extension } | null>(null);
   useEffect(() => {
@@ -80,7 +90,7 @@ export function CodeEditor({
   useEffect(() => {
     let dead = false;
     (async () => {
-      const [{ EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, placeholder }, { EditorState, Compartment }, cmds, lang_, search, auto, langMod] = await Promise.all([
+      const [{ EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, placeholder }, { EditorState, StateEffect, StateField, Compartment }, cmds, lang_, search, auto, langMod] = await Promise.all([
         import("@codemirror/view"),
         import("@codemirror/state"),
         import("@codemirror/commands"),
@@ -109,7 +119,11 @@ export function CodeEditor({
         isDark ? lang_.syntaxHighlighting(darkStyle) : lang_.syntaxHighlighting(lang_.defaultHighlightStyle, { fallback: true }),
         EditorView.theme(
           {
-            "&": { fontSize: `${size}px`, backgroundColor: isDark ? "#0f1115" : "var(--card)", color: isDark ? "#e6e6e6" : "var(--foreground)", minHeight: `${minHeight}px`, ...(maxHeight ? { maxHeight: `${maxHeight}px` } : {}) },
+            ".cm-nd-line": { backgroundColor: isDark ? "rgb(244 63 94 / 0.16)" : "rgb(244 63 94 / 0.10)", boxShadow: "inset 3px 0 #f43f5e" },
+            ".cm-nd-line-note": { backgroundColor: isDark ? "rgb(245 158 11 / 0.13)" : "rgb(245 158 11 / 0.12)", boxShadow: "inset 3px 0 #f59e0b" },
+            ".cm-nd-spot": { textDecoration: "underline wavy #f43f5e", textUnderlineOffset: "3px" },
+            ".cm-nd-spot-note": { textDecoration: "underline wavy #f59e0b", textUnderlineOffset: "3px" },
+            "&": { fontSize: `${size}px`, backgroundColor: isDark ? "#0f1115" : "var(--card)", color: isDark ? "#e6e6e6" : "var(--foreground)", minHeight: `${minHeight}px`, ...(maxHeight ? { maxHeight: `${maxHeight}px` } : {}), ...(fill ? { height: "100%" } : {}) },
             ".cm-scroller": { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Roboto Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace, 'Hind Siliguri'", lineHeight: "1.6" },
             ".cm-content": { caretColor: isDark ? "#fff" : "var(--foreground)", padding: "10px 0" },
             ".cm-gutters": { backgroundColor: isDark ? "#14171c" : "var(--muted)", color: isDark ? "#6b7280" : "var(--muted-foreground)", border: "none" },
@@ -126,6 +140,37 @@ export function CodeEditor({
       const comp = new Compartment();
       const wrapComp = new Compartment();
       look.current = { comp, wrapComp, make, wrapExt: EditorView.lineWrapping };
+      // Marked lines: put there from outside, moved along with the text, gone when their own line changes.
+      const setMarks = StateEffect.define<Mark[]>();
+      const marked = StateField.define<import("@codemirror/view").DecorationSet>({
+        create: () => Decoration.none,
+        update(set, tr) {
+          let now = set.map(tr.changes);
+          if (tr.docChanged) {
+            const hit = new Set<number>();
+            tr.changes.iterChangedRanges((_a, _b, from, to) => {
+              for (let n = tr.newDoc.lineAt(from).number; n <= tr.newDoc.lineAt(to).number; n++) hit.add(n);
+            });
+            now = now.update({ filter: (from) => !hit.has(tr.newDoc.lineAt(from).number) });
+          }
+          for (const e of tr.effects)
+            if (e.is(setMarks)) {
+              const doc = tr.newDoc;
+              const all = e.value.flatMap((m) => {
+                if (m.line < 1 || m.line > doc.lines) return [];
+                const l = doc.line(m.line);
+                const from = Math.min(l.to, l.from + Math.max(0, m.col - 1));
+                const to = Math.min(l.to, from + m.len);
+                const kind = m.note ? "-note" : "";
+                return [Decoration.line({ class: `cm-nd-line${kind}`, attributes: { title: m.text } }).range(l.from), ...(to > from ? [Decoration.mark({ class: `cm-nd-spot${kind}`, attributes: { title: m.text } }).range(from, to)] : [])];
+              });
+              now = Decoration.set(all, true);
+            }
+          return now;
+        },
+        provide: (f) => EditorView.decorations.from(f),
+      });
+      markUp.current = (marks) => view.current?.dispatch({ effects: setMarks.of(marks) });
       const state = EditorState.create({
         doc: latest.current,
         extensions: [
@@ -150,6 +195,7 @@ export function CodeEditor({
             cmds.indentWithTab,
           ]),
           langMod,
+          marked,
           comp.of(make(fontSize, dark || siteDark())),
           wrapComp.of(wrap ? EditorView.lineWrapping : []),
           EditorState.readOnly.of(!!readOnly),
@@ -189,6 +235,10 @@ export function CodeEditor({
     if (v && v.state.doc.toString() !== value) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
   }, [value]);
 
+  useEffect(() => {
+    if (ready) markUp.current?.(marks ?? []);
+  }, [marks, ready]);
+
   const insert = (text: string) => {
     const v = view.current;
     if (!v) return;
@@ -201,7 +251,7 @@ export function CodeEditor({
   });
 
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-border", dark ? "bg-ide" : "bg-card", className)}>
+    <div className={cn("overflow-hidden rounded-2xl border border-border", fill && "flex h-full min-h-0 flex-col", dark ? "bg-ide" : "bg-card", className)}>
       {!readOnly && keys && (
         <div className={cn("nd-scroll-thin flex gap-1 overflow-x-auto border-b px-2 py-1.5 md:hidden", dark ? "border-white/10 bg-ide-bar" : "border-border bg-muted/60")} aria-label="Symbols">
           {(KEYS[lang] ?? KEYS.c ?? []).map((k) => (
@@ -211,7 +261,7 @@ export function CodeEditor({
           ))}
         </div>
       )}
-      <div ref={host} style={{ minHeight }} className={cn(!ready && "animate-pulse bg-muted/50")}>
+      <div ref={host} style={{ minHeight }} className={cn(fill && "min-h-0 flex-1", !ready && "animate-pulse bg-muted/50")}>
         {!ready && <pre className="sr-only">{value}</pre>}
       </div>
     </div>

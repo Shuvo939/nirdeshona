@@ -1,11 +1,10 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { MessageChannel, receiveMessageOnPort, Worker, type MessagePort } from "node:worker_threads";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { buildSync } from "esbuild";
+import { afterAll, describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "./content";
-import { lintC, modernC } from "./c-source";
 import { C_SAMPLES } from "./playground";
 
 /*
@@ -13,30 +12,49 @@ import { C_SAMPLES } from "./playground";
  * "what does it print" questions (the output must be the stored answer) and the programs in model
  * answers. A program that is meant to fail says so in its caption ("ইচ্ছা করে").
  */
-let script: vm.Script;
-beforeAll(() => {
-  execFileSync(process.execPath, ["scripts/ict/build.mjs"], { stdio: "ignore" });
-  script = new vm.Script(readFileSync("public/vendor/ict/c-worker.js", "utf8"));
-}, 60_000);
-
+/* The compiler runs in a thread of its own, as in the browser: a program without an end is stopped from outside. */
+const script = buildSync({
+  stdin: {
+    contents: `import { makeC } from "./src/lib/ict/cc/cc"; import { readFileSync } from "node:fs"; import { workerData } from "node:worker_threads";
+      const run = makeC(new WebAssembly.Module(readFileSync("scripts/ict/xcc/cc.wasm")), JSON.parse(readFileSync("scripts/ict/xcc/usr.json", "utf8")), readFileSync("scripts/ict/xcc/rt.c", "utf8"));
+      const { flag, port } = workerData; const done = (m) => { port.postMessage(m); Atomics.store(flag, 0, 1); Atomics.notify(flag, 0); };
+      port.on("message", ({ code, input }) => done(run([{ name: "main.c", code }], input))); done({});`,
+    resolveDir: process.cwd(),
+    loader: "ts",
+  },
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  write: false,
+}).outputFiles[0].text;
 type Result = { ok: boolean; out: string; error?: string };
-function run(code: string, input = ""): Result {
-  const got: Result[] = [];
-  const self: { postMessage: (m: Result & { done?: boolean }) => void } = { postMessage: (m) => m.done && got.push(m) };
-  const ctx = vm.createContext({ self, performance, console, msg: { id: 1, code, input, mode: "run" } });
-  script.runInContext(ctx);
-  try {
-    vm.runInContext("self.onmessage({ data: msg })", ctx, { timeout: 1500 });
-  } catch (e) {
-    return { ok: false, out: "", error: (e as Error).message };
-  }
-  return got[0] ?? { ok: false, out: "", error: "no result" };
+let thread: { worker: Worker; port: MessagePort; flag: Int32Array } | null = null;
+function wait(ms: number): Result | null {
+  const t = thread!;
+  const done = Atomics.wait(t.flag, 0, 0, ms) !== "timed-out";
+  Atomics.store(t.flag, 0, 0);
+  return done ? (receiveMessageOnPort(t.port)!.message as Result) : null;
 }
+function run(code: string, input = ""): Result {
+  if (!thread) {
+    const { port1, port2 } = new MessageChannel();
+    const flag = new Int32Array(new SharedArrayBuffer(4));
+    thread = { worker: new Worker(script, { eval: true, workerData: { flag, port: port2 }, transferList: [port2] }), port: port1, flag };
+    wait(20_000);
+  }
+  thread.port.postMessage({ code, input });
+  const r = wait(3000);
+  if (r) return r;
+  void thread.worker.terminate();
+  thread = null;
+  return { ok: false, out: "", error: "timeout" };
+}
+afterAll(() => void thread?.worker.terminate());
 const main = (body: string, head = "") => `#include <stdio.h>\n${head}\nint main() {\n${body}\nreturn 0;\n}\n`;
 const tidy = (s: string) => s.split("\n").map((l) => l.trimEnd()).join("\n").trim();
 
 describe("the C worker", () => {
-  it("follows C where the interpreter did not", () => {
+  it("follows C in the small things", () => {
     expect(run(main('printf("%d %d", -7 / 2, -7 % 2);')).out).toBe("-3 -1");
     expect(run(main('int a[4] = {1}; int i; for (i = 0; i < 4; i++) printf("%d ", a[i]);')).out).toBe("1 0 0 0 ");
     expect(run(main('int i; for (i = 1; i < 3; i++) { int a[2] = {i, i * 2}; printf("%d %d,", a[0], a[1]); }')).out).toBe("1 2,2 4,");
@@ -48,16 +66,8 @@ describe("the C worker", () => {
   it("runs the forms textbooks use", () => {
     for (const src of ['#include<stdio.h>\n#include<conio.h>\nvoid main()\n{\nprintf("ok");\ngetch();\n}', '#include<stdio.h>\nmain()\n{\nprintf("ok");\n}', '#include<stdio.h>\nint main(void){ printf("ok"); return 0; }']) expect(run(src)).toMatchObject({ ok: true, out: "ok" });
     expect(run('#include <stdio.h>\n#define PI 3.1416\n#define N 2 + 1\nint add(int, int);\nint sum(int a[], int);\nint main() { int x[2] = {4, 5}; printf("PI %.2f %d %d %d", PI, N * 2, add(1, 2), sum(x, 2)); return 0; }\nint add(int a, int b) { return a + b; }\nint sum(int a[], int n) { return a[0] + a[n - 1]; }').out).toBe("PI 3.14 4 3 9");
-    // Line numbers stay as the student wrote them.
-    expect(modernC("#include <conio.h>\n#define A 1\nvoid main() {\n}").split("\n")).toHaveLength(4);
   });
 
-  it("says plainly what is wrong or not available", () => {
-    expect(lintC("const int P = 3;\nint a = P;\nP = 4;")).toContain("লাইন 3");
-    expect(lintC("const int P = 3; if (P == 3) { }")).toBeNull();
-    expect(lintC('goto end;')).toContain("goto");
-    expect(lintC('printf("goto static"); // struct')).toBeNull();
-  });
 });
 
 describe("every C program in the course", () => {

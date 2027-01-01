@@ -1,6 +1,7 @@
 /*
  * HSC ICT runtimes, built into public/vendor (git-ignored) before every build:
- *   - vendor/ict/c-worker.js   JSCPP (patched scanf, scripts/ict/jscpp-scanf.js) + our source transform
+ *   - vendor/ict/cc-worker.js  cc.wasm   a real C compiler, xcc (scripts/ict/xcc), which runs every C program
+ *   - vendor/ict/c-worker.js   JSCPP (patched scanf, scripts/ict/jscpp-scanf.js) + our source transform, for stepping line by line
  *   - vendor/ict/py-worker.js  vendor/pyodide/*   Pyodide served from our own origin
  *   - vendor/ict/sql-worker.js vendor/sqljs/*     SQLite in WebAssembly
  * Student code runs only in these workers, in the student's browser.
@@ -18,7 +19,23 @@ const out = path.join(root, "public/vendor");
 const ict = path.join(out, "ict");
 mkdirSync(ict, { recursive: true });
 
-// 1. C: bundle JSCPP for the browser, swapping in a scanf that behaves like C's.
+// 0. C: the compiler as it is, and the worker that holds its headers and libraries.
+await build({
+  entryPoints: [path.join(root, "scripts/ict/cc-worker.ts")],
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2020",
+  minify: true,
+  legalComments: "none",
+  loader: { ".c": "text" },
+  outfile: path.join(ict, "cc-worker.js"),
+});
+copyFileSync(path.join(root, "scripts/ict/xcc/cc.wasm"), path.join(ict, "cc.wasm"));
+copyFileSync(path.join(root, "scripts/ict/xcc/LICENSE"), path.join(ict, "cc.LICENSE.txt"));
+if (process.argv.includes("--cc")) process.exit(0);
+
+// 1. C, step by step: bundle JSCPP for the browser, swapping in a scanf that behaves like C's.
 const scanfPatch = readFileSync(path.join(root, "scripts/ict/jscpp-scanf.js"), "utf8");
 const arrayInitPatch = readFileSync(path.join(root, "scripts/ict/jscpp-array-init.js"), "utf8");
 const stringPatch = readFileSync(path.join(root, "scripts/ict/jscpp-string-extra.js"), "utf8");

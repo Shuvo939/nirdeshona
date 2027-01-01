@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeOutput, encodeInput, encodeSource } from "./c-source";
+import { decodeOutput, encodeInput, encodeSource, lintC, modernC } from "./c-source";
 
 describe("C source transform", () => {
+  it("keeps line numbers, and says plainly what cannot be stepped through", () => {
+    expect(modernC("#include <conio.h>\n#define A 1\nvoid main() {\n}").split("\n")).toHaveLength(4);
+    expect(lintC("const int P = 3;\nint a = P;\nP = 4;")).toContain("লাইন 3");
+    expect(lintC("const int P = 3; if (P == 3) { }")).toBeNull();
+    expect(lintC("goto end;")).toContain("goto");
+    expect(lintC('printf("goto static"); // struct')).toBeNull();
+  });
   it("keeps commas and spaces in strings and round-trips Bangla", () => {
     const src = 'printf("a, b — দুটি %ld %.2lf\\n", x, y); // মন্তব্য';
     const out = encodeSource(src);
