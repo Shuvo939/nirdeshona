@@ -13,7 +13,7 @@ import { takeFiles, takeOver } from "@/lib/browser/draft";
 import { useHistory } from "@/lib/browser/history";
 import { lockScroll } from "@/lib/browser/scroll-lock";
 import { saveFile } from "@/lib/browser/zip";
-import type { Locale } from "@/lib/i18n/config";
+import { dateText, type Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import { advice } from "@/lib/tools/cv/advice";
 import { factsOf } from "@/lib/tools/cv/ai";
@@ -64,7 +64,7 @@ function KindInAddress({ onKind }: { onKind: (k: DocKind) => void }) {
 function fresh(kind: DocKind, lang: Lang, base = newDoc(kind, lang)): Doc {
   if (kind !== "letter") return base;
   const bn = base.lang === "bn";
-  const date = new Intl.DateTimeFormat(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const date = dateText(new Date(), bn ? "bn" : "en");
   return { ...base, letter: { ...base.letter, date, hello: bn ? "জনাব," : "Dear Sir or Madam,", bye: bn ? "বিনীত," : "Yours faithfully," } };
 }
 

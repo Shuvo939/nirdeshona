@@ -1,4 +1,4 @@
-import { formatNumber, type Locale } from "./config";
+import { dateText, formatNumber, type Locale } from "./config";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -17,11 +17,6 @@ export function feedTime(date: Date | string, locale: Locale, now: number): stri
   if (diff < HOUR) return bn ? `${n(Math.floor(diff / MIN))} মি` : `${Math.floor(diff / MIN)}m`;
   if (diff < DAY) return bn ? `${n(Math.floor(diff / HOUR))} ঘ` : `${Math.floor(diff / HOUR)}h`;
   if (diff < 8 * DAY) return bn ? `${n(Math.floor(diff / DAY))} দিন` : `${Math.floor(diff / DAY)}d`;
-  const year = (d: number) => new Intl.DateTimeFormat("en", { timeZone: "Asia/Dhaka", year: "numeric" }).format(d);
-  return new Intl.DateTimeFormat(bn ? "bn-BD" : "en-GB", {
-    timeZone: "Asia/Dhaka",
-    day: "numeric",
-    month: "long",
-    ...(year(t) !== year(now) ? { year: "numeric" } : {}),
-  }).format(t);
+  const year = (d: number) => dateText(d, "en").slice(-4);
+  return dateText(t, locale, { year: year(t) !== year(now) });
 }

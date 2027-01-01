@@ -9,7 +9,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
 import { entryCount, institutionRows, meritList } from "@/lib/exam/competition";
 import { MIN_ENTRANTS, rankInstitutions } from "@/lib/exam/institution-rank";
-import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { dateText, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { sheetFileName } from "@/lib/exam/result-sheet";
 import { cn, href } from "@/lib/utils";
@@ -42,7 +42,7 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
   const I = C.inst;
   const self = href(locale, `/exams/${exam.slug}`);
   const n = (x: number) => formatNumber(x, locale);
-  const made = new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" }).format(new Date());
+  const made = dateText(new Date(), locale);
 
   return (
     <>

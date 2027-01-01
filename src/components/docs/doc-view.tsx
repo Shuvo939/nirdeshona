@@ -11,7 +11,7 @@ import { ReadingSize } from "@/components/content/reading-size";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
 import { docHref, sectionHref, sectionOf, type DocMeta, type DocPage } from "@/lib/docs";
-import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { dateText, formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -23,10 +23,7 @@ import { DocToc, DocTocInline, ReadProgress } from "./doc-toc";
 import { SECTION_ICON } from "./icons";
 
 const dateOf = (iso: string, locale: Locale) =>
-  new Date(`${iso}T00:00:00+06:00`).toLocaleDateString(
-    locale === "bn" ? "bn-BD" : "en-GB",
-    { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" },
-  );
+  dateText(`${iso}T00:00:00Z`, locale, { zone: "utc" });
 
 /** One documentation page: title, meta, body, outline, feedback and previous / next. */
 export function DocView({
