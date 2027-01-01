@@ -27,7 +27,9 @@ main database. Each language runs in the student's own browser, inside a dedicat
 
 | Language | Runtime | Where |
 |---|---|---|
-| C | JSCPP 2.0.9 (C/C++ interpreter in JS) + our scanf (`scripts/ict/jscpp-scanf.js`) and source transform (`lib/ict/c-source.ts`) | `public/vendor/ict/c-worker.js` |
+| C | **xcc** (a real C compiler that is itself WebAssembly, MIT, `scripts/ict/xcc`), its output runs as WebAssembly | `cc-worker.js`, `cc.wasm`; `lib/ict/cc/*` |
+| C, step by step | JSCPP 2.0.9 (interpreter) + our scanf and source transform (`lib/ict/c-source.ts`) | `public/vendor/ict/c-worker.js` |
+| JavaScript | a worker inside a hidden sandboxed frame without an origin and with a policy that allows no network | `components/ict/run-js.ts` |
 | Python | Pyodide 0.29.3 (CPython in WebAssembly), served from our own origin | `/vendor/pyodide/*`, `py-worker.js` |
 | SQL | SQLite (sql.js 1.17) in memory, one database per open lab | `/vendor/sqljs/*`, `sql-worker.js` |
 | HTML/CSS/JS | sandboxed `<iframe sandbox="allow-scripts">` with `srcdoc` — no same-origin, so no cookies, storage or site APIs | `labs/web-lab.tsx` |
@@ -37,24 +39,26 @@ git-ignored.
 
 **Isolation and limits.** A worker has no DOM, no cookies, and can't reach another student's
 data — there is nothing shared on the device beyond that student's own browser. Infinite loops and
-runaway programs: every run has a time limit (C 4 s, Python 8 s; first Python load 60 s); past it
+runaway programs: every run has a time limit (C 5 s, Python 8 s, JavaScript 10 s; loading a language is not counted, 60 s at most); past it
 the page terminates the worker and starts a fresh one; the Stop button does the same at once.
-Output is capped (64 KB). Fork bombs, file access and network calls are not possible in these
+Output is capped (200,000 characters), a C program's memory too (64 MB). Fork bombs, file access and network calls are not possible in these
 runtimes (no `fork`, no real filesystem beyond Pyodide's in-memory one, no sockets).
 
 **Honest limits.**
 - The SQL lab checks foreign keys (`PRAGMA foreign_keys`), explains common mistakes in Bangla and starts its SQLite only when scrolled near.
   `src/lib/ict/sql-run.test.ts` runs every SQL lab, ```sql block, model answer and challenge in the worker file.
-- Our build patches JSCPP (`scripts/ict/build.mjs`): integer division truncates, short array initialisers fill with 0, `main` may end
-  without `return`, `strcmp`/`puts` behave like C, `strrev`/`strupr`/`strlwr` exist. `modernC()` accepts textbook C (`void main()`, `conio.h`,
-  `#define` constants); `lintC()` explains what the lab cannot run. `src/lib/ict/c-run.test.ts` runs every C example, prediction and
-  model answer in the built worker; a program meant to fail says "ইচ্ছা করে" in its caption.
-- JSCPP is an interpreter, not gcc: it covers the HSC C syllabus (types, operators, if/switch,
-  loops, arrays incl. 2-D, functions, recursion, strings, `printf`/`scanf`, `math.h`, `string.h`),
-  but not everything in ISO C (e.g. `struct` edge cases, some pointer arithmetic, `malloc`-heavy
-  code). Every C example and challenge in the course is verified against it.
-- Bangla text inside C strings and input works through markers (each Bangla letter takes two
-  bytes inside the interpreter), so `strlen` of Bangla text is not the textbook value.
+- **Which C compiler, and why (measured 2 January 2027).** clang in the browser (`@yowasp/clang` 22, `browsercc`, `emception`) is 100 to 114 MB unpacked: too much for a phone and
+  for one subject. xcc is 350 KB (116 KB on the wire) and 52 KB for its headers and library; it compiles a textbook program in about 10 ms on a laptop and the first run, download from our
+  own site included, takes under a second there. Measured on this laptop only: a real cheap phone was not at hand. It knows struct, union, pointers, malloc, static, files in memory and
+  several source files. So it runs every C program of the site. **C++ is not offered** (only clang could, and the syllabus has C only).
+- What xcc lacks is ours: `rt.c` (gets, strrev, strupr, conio.h, prints that reach the page at once), `cc/source.ts` (`main()` without a type; going back with `goto`, turned into a loop).
+  Still not possible: a `goto` into the middle of a loop. Reading past an array's end is not noticed unless it leaves the program's memory, as in real C.
+- The compiler's messages are said in Bangla with line and column (`cc/errors.ts`), Python's and JavaScript's likewise (`hints.ts`, `run-js.ts`); `hintsC()` adds notes on what C lets pass
+  (a missing `&`, `=` in a condition, `;` after a loop, `%d` for a float). A test keeps it silent on every good program of the course.
+- A program that reads while the input box is empty waits for a line, as in a terminal (`ask-line.tsx`): it is run again from the start with one more line and the same clock and random seed.
+- `src/lib/ict/c-run.test.ts` runs every C example, prediction and model answer in the compiler; a program meant to fail says "ইচ্ছা করে" in its caption. `c-trace.test.ts` does the same for stepping.
+- JSCPP only steps through programs now; struct, goto, static, files and malloc it cannot, and the page says so (`lintC`).
+- Python can reach JavaScript, so its worker loses fetch, storage, workers and the rest once Python stands (`seal()` in `py-worker.js`): somebody else's program cannot act as the reader.
 - Challenge tests run on the student's device, so a "pass" is a **practice record**, not an exam
   mark — the UI says so. Graded coding exams need a server-side judge (Phase 3b below).
 

@@ -1,7 +1,8 @@
 "use client";
 
 /*
- * Runs student code in Web Workers (public/vendor/ict/*, built by scripts/ict/build.mjs). Each
+ * Runs student code in Web Workers (public/vendor/ict/*, built by scripts/ict/build.mjs): C through a real compiler
+ * (lib/ict/cc), Python through Pyodide, JavaScript in a sandboxed frame (run-js.ts), SQL through SQLite. Each
  * run gets a time limit; past it the worker is terminated (that is how an infinite loop or a
  * fork-like runaway program is stopped) and a fresh one is made for the next run. Nothing is
  * sent to the server.
@@ -9,11 +10,30 @@
 
 import { later } from "@/lib/browser/course-outbox";
 import { insideKit, KIT_LIST, KITS } from "@/lib/course-kit/kit";
+import type { CodeError } from "@/lib/ict/cc/errors";
+import { readPython } from "@/lib/ict/hints";
 
-export type RunResult = { ok: boolean; out: string; error?: string; ms: number; timedOut?: boolean };
+import { runJs, stopJs } from "./run-js";
+
+export type RunLang = "c" | "python" | "js";
+export type CodeFile = { name: string; code: string };
+export type RunResult = {
+  ok: boolean;
+  out: string;
+  error?: string;
+  /** Where the mistakes are, for marks beside the lines. */
+  errors?: CodeError[];
+  ms: number;
+  timedOut?: boolean;
+  stopped?: boolean;
+  /** It waits for input: run it again with one more line (and the same `now`, so that it says the same until there). */
+  wants?: boolean;
+};
+/** `ask`: a program that reads past its input stops and waits instead of getting "the end". */
+export type RunOptions = { ask?: boolean; now?: number };
 export type TraceStep = { line: number; vars: { name: string; type: string; value: string }[]; out: string };
 
-export const LIMITS = { c: 4000, python: 8000, pythonFirstLoad: 60000 };
+export const LIMITS = { c: 5000, python: 8000, firstLoad: 60000 };
 
 type Pending = { resolve: (r: unknown) => void; onChunk?: (s: string) => void };
 
@@ -21,6 +41,7 @@ class WorkerPool {
   private worker: Worker | null = null;
   private seq = 0;
   private pending = new Map<number, Pending>();
+  private warming: Promise<boolean> | null = null;
   loaded = false;
   constructor(private url: string) {}
   private get(): Worker {
@@ -50,10 +71,19 @@ class WorkerPool {
     this.worker?.terminate();
     this.worker = null;
     this.loaded = false;
+    this.warming = null;
     for (const [id, p] of this.pending) {
       this.pending.delete(id);
       p.resolve({ ok: false, out: "", stopped: true, ms: 0 });
     }
+  }
+  /** Brings the language itself here, outside any program's time. */
+  warm(): Promise<boolean> {
+    if (this.loaded) return Promise.resolve(true);
+    return (this.warming ??= this.run<{ ok: boolean }>({ warm: true }, LIMITS.firstLoad).then((r) => {
+      this.warming = null;
+      return r.ok;
+    }));
   }
   run<T>(msg: Record<string, unknown>, timeoutMs: number, onChunk?: (s: string) => void): Promise<T & { timedOut?: boolean }> {
     const id = ++this.seq;
@@ -77,29 +107,46 @@ class WorkerPool {
 }
 
 const pools: Record<string, WorkerPool> = {};
-const pool = (name: "c" | "py" | "sql") => (pools[name] ??= new WorkerPool(`/vendor/ict/${name}-worker.js`));
+const pool = (name: "c" | "cc" | "py" | "sql") => (pools[name] ??= new WorkerPool(`/vendor/ict/${name}-worker.js`));
 
-export async function runC(code: string, input: string, onChunk?: (s: string) => void): Promise<RunResult> {
-  const r = await pool("c").run<RunResult>({ code, input, mode: "run" }, LIMITS.c, onChunk);
-  return r.timedOut ? { ...r, error: `সময়সীমা (${LIMITS.c / 1000} সেকেন্ড) পেরিয়ে গেছে — সম্ভবত অসীম লুপ। লুপের শর্ত আর হালনাগাদ (i++) দেখো।` } : r;
+const list = (code: string | CodeFile[], name: string): CodeFile[] => (typeof code === "string" ? [{ name, code }] : code);
+const late = (s: number) => `সময়সীমা (${s / 1000} সেকেন্ড) পেরিয়ে গেছে, সম্ভবত অসীম লুপ। লুপের শর্ত আর হালনাগাদ (i++) দেখো।`;
+const noLoad = (what: string): RunResult => ({ ok: false, out: "", ms: 0, error: `${what} নামানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করো।` });
+
+/** One program or a project's files, the main one first. */
+export async function runC(code: string | CodeFile[], input: string, onChunk?: (s: string) => void, o: RunOptions = {}): Promise<RunResult> {
+  const p = pool("cc");
+  if (!(await p.warm())) return noLoad("C কম্পাইলার");
+  const r = await p.run<RunResult>({ files: list(code, "main.c"), input, now: Date.now(), ...o }, LIMITS.c, onChunk);
+  return r.timedOut ? { ...r, error: late(LIMITS.c) } : r;
 }
 
 export async function traceC(code: string, input: string): Promise<{ ok: boolean; steps?: TraceStep[]; finished?: boolean; error?: string; out?: string; timedOut?: boolean }> {
   return pool("c").run({ code, input, mode: "trace", maxSteps: 400 }, 8000);
 }
 
-export async function runPython(code: string, input: string, onChunk?: (s: string) => void): Promise<RunResult> {
+export async function runPython(code: string | CodeFile[], input: string, onChunk?: (s: string) => void, o: RunOptions = {}): Promise<RunResult> {
   const p = pool("py");
-  const first = !p.loaded;
-  const r = await p.run<RunResult>({ code, input }, first ? LIMITS.pythonFirstLoad : LIMITS.python, onChunk);
-  return r.timedOut ? { ...r, error: first ? "Python চালু হতে বেশি সময় লাগছে — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।" : `সময়সীমা (${LIMITS.python / 1000} সেকেন্ড) পেরিয়ে গেছে — সম্ভবত অসীম লুপ।` } : r;
+  if (!(await p.warm())) return noLoad("Python");
+  const files = list(code, "main.py");
+  const r = await p.run<RunResult>({ files, input, now: Date.now(), ...o }, LIMITS.python, onChunk);
+  if (r.timedOut) return { ...r, error: late(LIMITS.python) };
+  if (!r.error) return r;
+  if (r.error === "TooMuchOutput") return { ...r, error: "আউটপুট ২ লাখ অক্ষর ছাড়িয়ে গেছে, তাই থামানো হলো। লুপটা কি থামে?" };
+  const { text, errors } = readPython(r.error, files[0].name);
+  return { ...r, error: text, errors };
 }
 
-export const pythonLoaded = () => pools.py?.loaded ?? false;
+export const run = (lang: RunLang, code: string | CodeFile[], input: string, onChunk?: (s: string) => void, o: RunOptions = {}): Promise<RunResult> =>
+  lang === "c" ? runC(code, input, onChunk, o) : lang === "python" ? runPython(code, input, onChunk, o) : runJs(typeof code === "string" ? code : code.map((f) => f.code).join("\n"), input, onChunk, o.ask);
 
-/** The Stop button: ends the running program now (Python then loads again on the next run). */
-export function stopRun(lang: "c" | "python") {
-  pools[lang === "c" ? "c" : "py"]?.kill();
+/** The language is already here, so the next run starts at once. */
+export const langLoaded = (lang: RunLang) => lang === "js" || (pools[lang === "c" ? "cc" : "py"]?.loaded ?? false);
+
+/** The Stop button: ends the running program now (the language then loads again on the next run, from the browser's store). */
+export function stopRun(lang: RunLang) {
+  if (lang === "js") stopJs();
+  else pools[lang === "c" ? "cc" : "py"]?.kill();
 }
 
 export type SqlResult = { ok: boolean; error?: string; results?: { sql: string; columns: string[]; rows: unknown[][]; more?: number; changes?: number }[]; schema?: { name: string; count: number; columns: { name: string; type: string; pk: boolean; notnull: boolean }[]; fks: { from: string; table: string; to: string }[] }[]; ms: number; timedOut?: boolean };

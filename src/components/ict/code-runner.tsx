@@ -13,9 +13,12 @@ import type { Locale } from "@/lib/i18n/config";
 import { changedLines, findKnobs, sweepValues, turn } from "@/lib/ict/tune";
 import { cn } from "@/lib/utils";
 
-import { CodeEditor } from "./code-editor";
+import { CodeEditor, type Mark } from "./code-editor";
 import { KnobPanel } from "./knobs";
-import { noteActivity, pythonLoaded, runC, runPython, stopRun, type RunResult } from "./runner";
+import { hintsC } from "@/lib/ict/hints";
+
+import { AskLine, echoed, type Typed } from "./ask-line";
+import { langLoaded, noteActivity, runC, runPython, stopRun, type RunResult } from "./runner";
 import { openSathi } from "@/components/help/open-sathi";
 
 const TraceLab = dynamic(() => import("./labs/trace-lab").then((m) => m.TraceLab), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-3xl bg-card" /> });
@@ -89,7 +92,10 @@ export function CodeRunner({
   const [out, setOut] = useState("");
   const [result, setResult] = useState<RunResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [loadingPy, setLoadingPy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  /** What was typed while the program waited, and where in the output. */
+  const [typed, setTyped] = useState<Typed>({ now: 0, lines: [] });
   const [copied, setCopied] = useState<"code" | "out" | null>(null);
   const [full, setFull] = useState(false);
   const [saving, setSaving] = useState<"idle" | "saving" | "error">("idle");
@@ -144,31 +150,42 @@ export function CodeRunner({
   };
 
   const run = useCallback(
-    async (live = false) => {
+    async (live = false, more?: Typed & { over?: boolean }) => {
       if (busy) return;
+      const session = more ?? { now: Date.now(), lines: [] };
+      setTyped({ now: session.now, lines: session.lines });
       setBusy(true);
       // A run started by turning a value keeps the last output in place until the new one is there.
       if (!live) {
-        setOut("");
-        setResult(null);
+        if (!more) {
+          setOut("");
+          setResult(null);
+        }
         setPanel("out");
-        if (lang === "python" && !pythonLoaded()) setLoadingPy(true);
+        setLoading(!langLoaded(lang));
       }
       let text = "";
-      const r = await (lang === "c" ? runC : runPython)(code, input, (s) => {
-        text += s;
-        setLoadingPy(false);
-        if (!live) setOut(text);
-      });
-      setLoadingPy(false);
-      if ((r as { stopped?: boolean }).stopped) r.error = L.stop;
+      const r = await (lang === "c" ? runC : runPython)(
+        code,
+        input + session.lines.map((x) => `${x.text}\n`).join(""),
+        (s) => {
+          text += s;
+          setLoading(false);
+          if (!live && !more) setOut(text);
+        },
+        // With an empty input box a program that reads stops and asks, as in a real terminal.
+        { ask: !live && !input.trim() && !more?.over, now: session.now },
+      );
+      setLoading(false);
+      if (r.stopped) r.error = L.stop;
       const all = r.out || text;
       setBefore(ran === null ? null : out);
       setRan(`${code}\0${input}`);
       setOut(all);
       setResult(r);
       setBusy(false);
-      if (!live) {
+      setMarks([...(r.errors ?? []), ...(lang === "c" ? hintsC(code).filter((h) => !r.errors?.some((e) => e.line === h.line)).map((h) => ({ ...h, note: true })) : [])]);
+      if (!live && !r.wants) {
         setRuns((x) => [{ at: Date.now(), out: all, error: r.error, ok: r.ok, timedOut: r.timedOut, ms: r.ms, input, code }, ...x].slice(0, 8));
         noteActivity("run");
       }
@@ -188,19 +205,19 @@ export function CodeRunner({
   const runMany = async (from: Batch["from"], head: string, list: { label: string; code: string; input: string }[]) => {
     if (busy) return;
     setBusy(true);
-    setLoadingPy(lang === "python" && !pythonLoaded());
+    setLoading(!langLoaded(lang));
     const rows: Batch["rows"] = [];
     for (const x of list) {
       const r = await (lang === "c" ? runC : runPython)(x.code, x.input);
-      setLoadingPy(false);
-      if ((r as { stopped?: boolean }).stopped) break;
+      setLoading(false);
+      if (r.stopped) break;
       rows.push({ label: x.label, out: [r.out.trimEnd(), r.error].filter(Boolean).join("\n"), ok: r.ok });
       setBatch({ from, head, rows: [...rows] });
     }
     setBusy(false);
     noteActivity("run");
   };
-  const marks = before !== null && result && before !== out ? changedLines(before, out) : null;
+  const changed = before && out && result && before !== out ? changedLines(before, out) : null;
 
   const stop = () => stopRun(lang);
 
@@ -213,6 +230,7 @@ export function CodeRunner({
     setBefore(null);
     setRan(null);
     setBatch(null);
+    setMarks([]);
   };
 
   const copy = (what: "code" | "out") =>
@@ -256,11 +274,12 @@ export function CodeRunner({
     };
   }, [full]);
 
-  const status = result ? (result.timedOut ? "timeout" : result.ok ? "ok" : "error") : null;
+  const notes = marks.filter((m) => m.note);
+  const status = result && !result.wants ? (result.timedOut ? "timeout" : result.ok ? "ok" : "error") : null;
   const bar = "grid size-8 shrink-0 place-items-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white disabled:opacity-40";
 
   return (
-    <div ref={box} className={cn("not-prose flex flex-col gap-2", full && "fixed inset-0 z-[70] overflow-y-auto bg-background p-2 sm:p-4")}>
+    <div ref={box} data-code-runner={lang} className={cn("not-prose flex flex-col gap-2", full && "fixed inset-0 z-[70] overflow-y-auto bg-background p-2 sm:p-4")}>
       {dialog}
       {caption && <p className="px-1 text-sm font-semibold text-foreground/80">{caption}</p>}
       <div className="overflow-hidden rounded-2xl border border-border bg-ide shadow-soft">
@@ -344,7 +363,7 @@ export function CodeRunner({
 
         <div className={cn("grid", full && "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]")}>
           <div className="min-w-0">
-            <CodeEditor value={code} onChange={update} lang={lang} label={caption ?? L.code} minHeight={full ? 420 : minHeight} onRun={() => void run()} fontSize={prefs.size} wrap={prefs.wrap} dark={prefs.dark} onCursor={setPos} className="rounded-none border-0" />
+            <CodeEditor value={code} onChange={update} lang={lang} label={caption ?? L.code} minHeight={full ? 420 : minHeight} onRun={() => void run()} fontSize={prefs.size} wrap={prefs.wrap} dark={prefs.dark} marks={marks} onCursor={setPos} className="rounded-none border-0" />
             {/* Status bar. */}
             <div className="flex items-center gap-3 border-t border-white/10 bg-ide-bar px-3 py-1 font-mono text-[11px] text-white/50">
               <span>{I.lineCol.replace("{l}", String(pos.line)).replace("{c}", String(pos.col))}</span>
@@ -374,7 +393,7 @@ export function CodeRunner({
               <div className="flex min-h-9 items-center gap-1.5 px-3 pt-1.5 text-[11px]">
                 {busy && (
                   <span className="inline-flex items-center gap-1 text-white/70">
-                    <Loader2 className="size-3 animate-spin" /> {loadingPy ? L.loadingPython : L.running}
+                    <Loader2 className="size-3 animate-spin" /> {loading ? (lang === "c" ? L.loadingC : L.loadingPython) : L.running}
                   </span>
                 )}
                 {status && (
@@ -471,11 +490,21 @@ export function CodeRunner({
               {(panel === "out" || (panel === "tune" && (knobs.length > 0 || result))) && (
                 <>
                   <pre className="nd-scroll-thin max-h-72 min-h-20 overflow-auto whitespace-pre-wrap break-words px-3 py-2.5 font-mono text-[13px] leading-relaxed" style={{ fontSize: Math.max(12, prefs.size - 1) }}>
-                    {marks ? out.split("\n").map((l, i) => <span key={i} className={cn("-ml-2 block border-l-2 pl-1.5", marks[i] && l ? "border-emerald-400 bg-emerald-500/10" : "border-transparent")}>{l || " "}</span>) : out}
+                    {changed && !typed.lines.length ? out.split("\n").map((l, i) => <span key={i} className={cn("-ml-2 block border-l-2 pl-1.5", changed[i] && l ? "border-emerald-400 bg-emerald-500/10" : "border-transparent")}>{l || " "}</span>) : echoed(out, typed.lines)}
                     {!out && !result && !busy && <span className="text-white/40">{L.outputEmpty}</span>}
                     {result?.error && <span className="mt-1 block text-rose-300">{result.error}</span>}
+                    {result?.wants && !busy && <AskLine label={I.ask} over={I.askOver} onLine={(text) => void run(false, { now: typed.now, lines: [...typed.lines, { at: out.length, text }] })} onOver={() => void run(false, { ...typed, over: true })} />}
                   </pre>
-                  {marks?.some((m, i) => m && out.split("\n")[i]) && <p className="px-3 pb-2 text-[11px] text-white/45">{I.changedNote}</p>}
+                  {notes.length > 0 && (
+                    <ul className="mx-3 mb-2.5 flex flex-col gap-1 rounded-xl bg-amber-500/10 px-3 py-2 text-[13px] text-amber-200">
+                      {notes.map((n) => (
+                        <li key={`${n.line}${n.text}`}>
+                          <b>{I.noteLine.replace("{n}", String(n.line))}</b> {n.text}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {!typed.lines.length && changed?.some((m, i) => m && out.split("\n")[i]) && <p className="px-3 pb-2 text-[11px] text-white/45">{I.changedNote}</p>}
                 </>
               )}
               {panel === "hist" && (

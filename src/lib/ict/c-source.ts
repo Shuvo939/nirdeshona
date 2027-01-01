@@ -1,5 +1,6 @@
 /*
- * Works around limits of the in-browser C interpreter (JSCPP) without changing what the student
+ * For stepping through C line by line, which the interpreter JSCPP does (programs are run by the real compiler, lib/ict/cc).
+ * Works around the interpreter's limits without changing what the student
  * wrote: string literals are re-escaped so commas and spaces survive its preprocessor, letters
  * outside ASCII (Bangla) travel as private markers and are turned back on output, and length
  * modifiers (%ld, %lf, %lld, %hd) are dropped because every int is wide enough here.
@@ -86,10 +87,11 @@ export function lintC(src: string): string | null {
     [/\bstruct\b/, "struct"],
     [/\bunion\b/, "union"],
     [/\bfopen\b/, "ফাইলের কাজ (fopen)"],
+    [/\b[mc]alloc\b/, "malloc"],
   ];
   for (const [re, name] of no) {
     const at = code.search(re);
-    if (at >= 0) return `লাইন ${lineOf(at)}: ${name} C ভাষায় আছে, তবে ব্রাউজারের এই ল্যাবে চলে না। কম্পিউটারের কম্পাইলারে (যেমন Code::Blocks) চালিয়ে দেখো।`;
+    if (at >= 0) return `লাইন ${lineOf(at)}: ${name} থাকলে ধাপে ধাপে দেখানো যায় না। প্রোগ্রামটি “চালাও” দিয়ে ঠিকই চলবে।`;
   }
   return null;
 }
