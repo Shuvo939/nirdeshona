@@ -34,7 +34,7 @@ const START: S = { mode: "tense", verb: "write", subject: "She", tense: "present
 const VERBS = ["write", "take", "go", "see", "teach", "play", "stop", "be"];
 
 const EXPERIMENTS: Experiment<S>[] = [
-  { title: "He আর s", ask: "Subject **She** থেকে **They** করো। তারপর *না-বোধক* করো। s কোথায় গেল?", see: "They-তে s লাগে না। না-বোধকে **does** নিজেই s নিয়ে নেয়, তাই পরে base form: *She does not write*।", set: { mode: "tense", verb: "write", subject: "She", tense: "present", passive: false, shape: "yes" } },
+  { title: "He আর s", ask: "Subject **She** থেকে **They** করো। তারপর *negative* করো। s কোথায় গেল?", see: "They-তে s লাগে না। Negative-এ **does** নিজেই s নিয়ে নেয়, তাই পরে base form: *She does not write*।", set: { mode: "tense", verb: "write", subject: "She", tense: "present", passive: false, shape: "yes" } },
   { title: "Active থেকে passive", ask: "Subject **It**, tense *Simple past*। Passive চালু করো।", see: "V2-এর জায়গায় **was + V3** এল: *It was written*। কে করল তা জরুরি নয়, কাজটাই জরুরি।", set: { mode: "tense", verb: "write", subject: "It", tense: "past", passive: true, shape: "yes" } },
   { title: "to দেখলেই base?", ask: "ফাঁকের আগে **with a view to** বেছে নাও, তারপর **want**। দুটিতেই to আছে, রূপ আলাদা কেন?", see: "*want to go*-তে to verb-এর অংশ। *with a view to going*-এ to একটি preposition, আর preposition-এর পরে V-ing।", set: { mode: "before", before: "view", verb: "go" } },
   { title: "যার passive হয় না", ask: "Verb **go** নাও, passive চালু করার চেষ্টা করো।", see: "go-র কোনো object নেই, তাই এর passive হয় না। arrive, happen, sleep, die-ও এমন।", set: { mode: "tense", verb: "go", subject: "He", tense: "past", passive: false, shape: "yes" } },
@@ -51,7 +51,7 @@ export function VerbLab(props: Partial<S>) {
   const b = BEFORE.find((x) => x.id === s.before)!;
   const asked = f && { base: f.base, to: `to ${f.base}`, ing: f.ing, pp: f.pp, past: f.base === "be" ? "were" : f.past }[b.form];
   const noObject = b.id === "bepass" && !!f && !passiveOk;
-  const reading: Reading = s.mode === "tense" ? [["Tense", t.name], ["বাক্য", sentence ?? "হয় না"]] : [["আগে", b.show], ["রূপ", noObject ? "হয় না" : (asked ?? "")]];
+  const reading: Reading = s.mode === "tense" ? [["Tense", t.name], ["Sentence", sentence ?? "হয় না"]] : [["আগে", b.show], ["রূপ", noObject ? "হয় না" : (asked ?? "")]];
   return (
     <Bench lab="verb" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
@@ -95,7 +95,7 @@ export function VerbLab(props: Partial<S>) {
               </div>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
-              <Seg title="বাক্যের ধরন" value={s.shape} onChange={(shape) => set({ shape })} options={[["yes", "হ্যাঁ-বোধক"], ["no", "না-বোধক"], ["ask", "প্রশ্ন"]] as const} />
+              <Seg title="Sentence-এর ধরন" value={s.shape} onChange={(shape) => set({ shape })} options={[["yes", "Affirmative"], ["no", "Negative"], ["ask", "প্রশ্ন"]] as const} />
               <Seg title="Voice" value={s.passive ? "p" : "a"} onChange={(x) => set({ passive: x === "p" })} options={[["a", "Active"], ["p", "Passive"]] as const} />
             </div>
             <div className="rounded-2xl bg-foreground px-4 py-3 text-background" aria-live="polite">
@@ -126,7 +126,7 @@ export function VerbLab(props: Partial<S>) {
               {noObject ? <p className="font-semibold">{f.base}-এর passive হয় না।</p> : <p className="text-lg font-bold leading-snug">{b.eg.replace("___", asked ?? "")}</p>}
               <p className="mt-1 text-sm text-background/75">{b.why}</p>
             </div>
-            <p className="text-xs text-muted-foreground">বাক্যটি শুধু রূপ দেখানোর জন্য। কোনো কোনো verb-এ অর্থ পূর্ণ করতে আরও শব্দ লাগে।</p>
+            <p className="text-xs text-muted-foreground">sentence-টি শুধু রূপ দেখানোর জন্য। কোনো কোনো verb-এ অর্থ পূর্ণ করতে আরও শব্দ লাগে।</p>
           </>
         )}
       </div>

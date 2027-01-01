@@ -16,8 +16,8 @@ type S = { mode: "voice" | "degree" | "join" | "turn"; who: number; scene: numbe
 const START: S = { mode: "voice", who: 1, scene: 0, tense: "past", shape: "yes", word: "tall", rank: "top", n: 0 };
 const EXPERIMENTS: Experiment<S>[] = [
   { title: "being কখন আসে?", ask: "Tense **Simple past** থেকে **Past continuous** করো। passive-এ কী যোগ হলো?", see: "**was written** থেকে **was being written**। চলতে থাকা কাজে being লাগে, না হলে মনে হয় কাজ শেষ।", set: { mode: "voice", scene: 0, tense: "past", shape: "yes" } },
-  { title: "একা সেরা, না দলে?", ask: "**একাই সেরা** থেকে **সেরাদের একজন** করো। Positive বাক্যটির শুরু দেখো।", see: "**No other boy … is** থেকে **Very few boys … are**। একা হলে সমান কেউ নেই, দলে হলে অল্প কয়েকজন আছে।", set: { mode: "degree", word: "brave", rank: "top" } },
-  { title: "আসল কথা কি বদলায়?", ask: "তিনটি বাক্যেই **he works hard** খুঁজে বের করো।", see: "তিন রূপেই একই আছে। শুধু অন্য অংশের জোড়ার শব্দ আর গঠন বদলেছে।", set: { mode: "join", n: 0 } },
+  { title: "একা সেরা, না দলে?", ask: "**একাই সেরা** থেকে **সেরাদের একজন** করো। Positive sentence-টির শুরু দেখো।", see: "**No other boy … is** থেকে **Very few boys … are**। একা হলে সমান কেউ নেই, দলে হলে অল্প কয়েকজন আছে।", set: { mode: "degree", word: "brave", rank: "top" } },
+  { title: "আসল কথা কি বদলায়?", ask: "তিনটি sentence-এই **he works hard** খুঁজে বের করো।", see: "তিন রূপেই একই আছে। শুধু অন্য অংশের জোড়ার শব্দ আর গঠন বদলেছে।", set: { mode: "join", n: 0 } },
 ];
 
 export function ChangeLab(props: Partial<S>) {
@@ -54,7 +54,7 @@ export function ChangeLab(props: Partial<S>) {
                 ))}
               </div>
             </div>
-            <Seg title="বাক্যের ধরন" value={s.shape} onChange={(shape) => set({ shape })} options={[["yes", "হ্যাঁ-বোধক"], ["no", "না-বোধক"], ["ask", "প্রশ্ন"]] as const} />
+            <Seg title="Sentence-এর ধরন" value={s.shape} onChange={(shape) => set({ shape })} options={[["yes", "Affirmative"], ["no", "Negative"], ["ask", "প্রশ্ন"]] as const} />
             <div className="flex flex-col gap-2" aria-live="polite">
               {row("Active", v.active, `verb: ${v.activeVerb}`)}
               {v.passive ? row("Passive", v.passive, `verb: ${v.passiveVerb}`) : <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm">এই tense-এর passive সাধারণত ব্যবহার হয় না।</p>}
@@ -79,7 +79,7 @@ export function ChangeLab(props: Partial<S>) {
             <div className="flex flex-col gap-2" aria-live="polite">
               {lines ? lines.map(([a, b]) => row(a, b)) : <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm">একটি ইংরেজি adjective লেখো, যেমন tall।</p>}
             </div>
-            {d?.guess && <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm">শব্দটি আমাদের তালিকায় নেই। রূপগুলো বানানের নিয়মে বানানো, অভিধানে মিলিয়ে নাও। শব্দটি মানুষের গুণ না হলে বাক্যটি বেমানানও লাগতে পারে।</p>}
+            {d?.guess && <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm">শব্দটি আমাদের তালিকায় নেই। রূপগুলো বানানের নিয়মে বানানো, অভিধানে মিলিয়ে নাও। শব্দটি মানুষের গুণ না হলে sentence-টি বেমানানও লাগতে পারে।</p>}
           </>
         )}
         {(s.mode === "join" || s.mode === "turn") && (

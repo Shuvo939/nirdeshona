@@ -61,7 +61,7 @@ NCTB's own copy for 2024-2025 (revised 2nd ed., Oct 2024) has the missing pages;
 - **Module 6 Rearranging**: 4 lessons, 49 check questions, lab with 4 texts and arrows, 20 sets marked on the server. For the teacher: `docs/english1/rearranging.md`.
 - **Lifestyle**: 5 lessons, 72 words, 5 passages of our own. For the teacher: `docs/english1/lifestyle.md`.
 - The exam's modules carry the numbers of the paper's questions (rearranging is 6): the foundation is a part of its own.
-- Still open: "next unit" after a unit's check follows the 2027 order for HSC 2028 learners too; the sets were not solved from print by another person; the six reading packs on the site (`exams/hsc-english-1st-reading-*`) are still to be compared with these marks; comparison with other big courses' public pages.
+- Still open: "next unit" after a unit's check follows the 2027 order for HSC 2028 learners too; the sets were not solved from print by another person; the six reading packs on the site (`exams/hsc-english-1st-reading-*`) have the checked 60 marks since 1 January 2027; comparison with other big courses' public pages.
 
 ## The command, word for word (30 Dec 2026)
 

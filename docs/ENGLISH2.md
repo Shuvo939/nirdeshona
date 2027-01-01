@@ -129,15 +129,25 @@ Read as search extracts, not whole pages. No outside source found for "one of th
 | 11 Synonyms and antonyms | 0.5 × 10 | | |
 | 12 Punctuation | 0.5 × 10 | | |
 
-**Where this comes from.** Four sources agree: the Udvash parallel text for HSC 2027 (May 2025), Panjeree's model questions for HSC 2027
-(July 2025, "NCTB sample"), [Prothom Alo](https://www.prothomalo.com/education/examination/mkbxyqbcxd) and
-[babarenglish.com](https://www.babarenglish.com). The full syllabus is back since HSC 2026
-([teachers.gov.bd](https://www.teachers.gov.bd/blog/details/850510)).
+**Checked again on 1 January 2027, question by question**, because Shuvo asked for the normal years and not the exceptional ones.
 
-**Not confirmed.** NCTB's own paper with the marks for 2027 could not be opened online. The one official text found is the revised syllabus
-of [HSC 2023](https://www.jessoreboard.gov.bd/uploads/syllabus_hsc_2023/04.%20English%202nd%20Paper%202023.pdf) (Jashore Board): its list of
-topics fits the 18 modules, but its marks were for that year only (completing sentences 10, no articles, no report), which explains why
-websites disagree. Free writing: 200 to 250 words here; some sites say 250 to 300. An English teacher should confirm both.
+| Papers looked at | What they print |
+|---|---|
+| Boards of 2016, 2017 and 2019 ([a teacher's collection](https://oritahasan.wordpress.com/2021/04/18/hsc-second-paper-board-question/)) | connectors 24 of 24 with ten gaps (a) to (j); articles, prepositions, phrases, verbs, modifiers, synonyms ten each; changing sentences five |
+| Test papers of 2018 with the Combined Board paper of that year ([Nobodoot](https://www.nobodoot.com/public/pdf/HSC_English_Test_Papers_2018.pdf)) | 0.5 × 10 printed beside connectors, modifiers, synonyms, punctuation; 1 × 5 beside changing sentences and pronouns |
+| About 30 papers in one of the reference books, 2024 to 2026 pattern | the same |
+| Lists for 2026 and 2027 ([babarenglish](https://www.babarenglish.com), [Skylark](https://skylarkeducation.com/marks-distribution-for-hsc-2026/), Cantonment English School's plan for HSC 2027) | 5 marks each; where the split is given, 0.5 × 10 |
+| [HSC 2023, revised](https://www.jessoreboard.gov.bd/uploads/syllabus_hsc_2023/04.%20English%202nd%20Paper%202023.pdf) | connectors, synonyms and punctuation 0.5 × 14 = 7, completing sentences 10 × 1, no articles, no report: **the exception, not followed** |
+
+**Connectors: ten gaps of half a mark, not five of one.** Five of one mark is the SSC 2nd Paper's shape (SSC 2026, Dhaka Board). If the board itself
+prints another number one day, change `each` and the gaps in the sets; `board-shape.test.ts` names every place.
+
+**What was wrong here and is right now.** Punctuation: the board prints a text with *ten errors* (0.5 × 10), in speech marks or as a talk with the
+speaker's name; ours had every mark and capital taken away. Narration: the talk is printed plain, indirect speech only. Changing sentences: every set has
+at least two of simple, compound and complex, one voice and one degree, as the papers have. All instructions are the board's own words.
+
+**Not confirmed.** NCTB's own document for 2027 or 2028 could not be found or opened. Free writing: 200 to 250 words here; some sites say 250 to 300.
+An English teacher should confirm both.
 
 ## Others, and where we can be better
 

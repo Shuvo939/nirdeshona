@@ -24,7 +24,7 @@ const GROUPS: [string, Tense[]][] = [
 const EXPERIMENTS: Experiment<S>[] = [
   { title: "today কোন tense?", ask: "**today** লেখো। তারপর **yesterday**।", see: "yesterday শেষ হয়ে গেছে, তাই সব সময় past। today এখনো চলছে: *I went today, I am going today, I will go today* তিনটিই হয়।", set: { mode: "time", time: "today" } },
   { title: "ago আর since", ask: "**two hours ago** লেখো, তারপর **since 8 o'clock**।", see: "ago একটি বিন্দু: কাজ শেষ, V2। since থেকে রেখা শুরু হয়ে এখন পর্যন্ত আসে: have been + V-ing।", set: { mode: "time", time: "two hours ago" } },
-  { title: "কলমটি কোথায়?", ask: "**মিলিয়ে দেখো** খুলে প্রথম জোড়াটি পড়ো। কোন বাক্যে কলমটি এখনো নেই?", see: "**have lost** বললে ফল এখনো আছে: কলমটি নেই। **lost** শুধু গতকালের ঘটনা বলে, পরে পাওয়া গেছে কি না জানা যায় না।", set: { mode: "pair", pair: 0 } },
+  { title: "কলমটি কোথায়?", ask: "**মিলিয়ে দেখো** খুলে প্রথম জোড়াটি পড়ো। কোন sentence-এ কলমটি এখনো নেই?", see: "**have lost** বললে ফল এখনো আছে: কলমটি নেই। **lost** শুধু গতকালের ঘটনা বলে, পরে পাওয়া গেছে কি না জানা যায় না।", set: { mode: "pair", pair: 0 } },
 ];
 
 export function TenseLab(props: Partial<S>) {
@@ -34,7 +34,7 @@ export function TenseLab(props: Partial<S>) {
   const pair = PAIRS[s.pair] ?? PAIRS[0];
   const sample = (t: Tense) => `She ${verbPhrase({ verb: "write", subject: "She", tense: t, passive: false, shape: "yes" })!.main} ${T[t].signal}.`;
   const reading: Reading =
-    s.mode === "map" ? [["Tense", T[s.tense].name], ["বাক্য", sample(s.tense)]] : s.mode === "time" ? [["সময়", s.time || "নেই"], ["Tense", says?.tense ? T[says.tense].name : "বলা যায় না"]] : [[T[pair.a].name, pair.sa], [T[pair.b].name, pair.sb]];
+    s.mode === "map" ? [["Tense", T[s.tense].name], ["Sentence", sample(s.tense)]] : s.mode === "time" ? [["সময়", s.time || "নেই"], ["Tense", says?.tense ? T[says.tense].name : "বলা যায় না"]] : [[T[pair.a].name, pair.sa], [T[pair.b].name, pair.sb]];
   const note = "rounded-2xl bg-warning-soft px-4 py-3 text-sm";
   return (
     <Bench lab="tense" bench={bench} experiments={EXPERIMENTS} reading={reading}>

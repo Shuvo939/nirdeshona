@@ -15,7 +15,7 @@ const textOf = (id: string) => MARKS_TEXTS.find((x) => x.id === id) ?? MARKS_TEX
 const typed = (id: string, reading: number) => cleanMarks(textOf(id).readings[reading].text);
 const EXPERIMENTS: Experiment<S>[] = [
   { title: "একটি কমায় প্রাণ বাঁচে", ask: "এখানে কমা নেই। **eat** ছুঁয়ে একটি কমা বসাও। অর্থ কী হলো?", see: "কমা বসতেই দাদিকে **ডাকা** হলো। কমা ছাড়া দাদি হয়ে যান **খাবার**।", set: { id: "eat", text: typed("eat", 1) } },
-  { title: "কে দেরি করেছে?", ask: "এখন রহিম দেরি করেছে। চিহ্ন বদলে এমন করো, যাতে **শিক্ষক** দেরি করেন।", see: "শব্দ একই, ক্রমও একই। উদ্ধৃতি আর কমা বলে দেয় **কে কথা বলছে**।", set: { id: "late", text: typed("late", 0) } },
+  { title: "কে দেরি করেছে?", ask: "এখন রহিম দেরি করেছে। চিহ্ন বদলে এমন করো, যাতে **শিক্ষক** দেরি করেন।", see: "শব্দ একই, ক্রমও একই। Quotation আর কমা বলে দেয় **কে কথা বলছে**।", set: { id: "late", text: typed("late", 0) } },
   { title: "ভাই কয়জন?", ask: "**who lives in Khulna**-র দুই পাশে কমা বসাও, তারপর তুলে নাও। ভাই কয়জন?", see: "কমা দিলে অংশটি **বাড়তি খবর**: ভাই একজন। কমা না দিলে অংশটি **চেনায়**: অনেক ভাইয়ের একজন।", set: { id: "brothers", text: typed("brothers", 1) } },
 ];
 
@@ -34,8 +34,8 @@ export function MarksLab(props: Partial<S>) {
     <Bench lab="marks" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
         <div>
-          <span className={label}>বাক্য</span>
-          <div className={chipRow} role="group" aria-label="বাক্য">
+          <span className={label}>sentence</span>
+          <div className={chipRow} role="group" aria-label="Sentence">
             {MARKS_TEXTS.map((x) => <button key={x.id} type="button" lang="en" aria-pressed={x.id === item.id} onClick={() => set({ id: x.id, text: "" })} className={chip(x.id === item.id)}>{x.name}</button>)}
           </div>
         </div>

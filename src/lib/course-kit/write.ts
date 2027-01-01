@@ -114,7 +114,7 @@ export function slipsIn(text: string): { at: string; say: string }[] {
   for (const [re, say] of SLIPS) for (const m of text.match(re) ?? []) out.push({ at: m, say });
   for (const m of text.match(/(?:^|[\s"“(])i(?=[\s'’,.])/gm) ?? []) if (m.trim()) out.push({ at: "i", say: "I" });
   if (text.includes("___")) out.push({ at: "___", say: "ফাঁকটি পূরণ করো" });
-  for (const s of sentencesOf(text)) if (/^[a-z]/.test(s) && !/@|:\/\//.test(s) && !/[?!]["”’]\s+$/.test(text.slice(0, Math.max(0, text.indexOf(s))))) out.push({ at: s.split(/\s+/).slice(0, 3).join(" "), say: "বড় হাতের অক্ষরে শুরু" });
+  for (const s of sentencesOf(text)) if (/^[a-z]/.test(s) && !/@|:\/\//.test(s) && !/[?!]["”’]\s+$/.test(text.slice(0, Math.max(0, text.indexOf(s))))) out.push({ at: s.split(/\s+/).slice(0, 3).join(" "), say: "Capital letter-এ শুরু" });
   for (const m of text.match(/\b(\w+) \1\b/gi) ?? []) if (!/^(had|that) /i.test(m)) out.push({ at: m, say: "একই শব্দ দুবার" });
   return out.filter((x, i) => out.findIndex((y) => y.at === x.at && y.say === x.say) === i).slice(0, 12);
 }

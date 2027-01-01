@@ -4,23 +4,23 @@ import type { WriteTopic } from "@/lib/course-kit/write";
  * The writing studio, question 13: formal letters and e-mails (8 marks). Eight topics, three model answers each: one that passes,
  * a good one, a full one. Places, colleges and people are made up. The models pass the studio's own checks (eng2.test.ts).
  */
-const LETTER = [
+export const LETTER = [
   { part: "তারিখ", say: "প্রথম লাইনে: 12 May 2027" },
   { part: "প্রাপক", say: "পদ, প্রতিষ্ঠান, ঠিকানা: তিন লাইনে" },
   { part: "Subject", say: "এক লাইনে পুরো চাওয়া, ১০টির মতো শব্দে" },
   { part: "সম্বোধন", say: "Dear Sir, বা Sir, শেষে কমা" },
-  { part: "অনুচ্ছেদ ১", say: "তুমি কে, আর চিঠি কেন" },
-  { part: "অনুচ্ছেদ ২", say: "সমস্যা বা কারণ, দুই-তিনটি নির্দিষ্ট কথা" },
-  { part: "অনুচ্ছেদ ৩", say: "ভদ্রভাবে কী চাও, আর তাতে কী ভালো হবে" },
+  { part: "Paragraph ১", say: "তুমি কে, আর চিঠি কেন" },
+  { part: "Paragraph ২", say: "সমস্যা বা কারণ, দুই-তিনটি নির্দিষ্ট কথা" },
+  { part: "Paragraph ৩", say: "ভদ্রভাবে কী চাও, আর তাতে কী ভালো হবে" },
   { part: "শেষ", say: "Yours faithfully, তারপর নাম ও পরিচয়" },
 ];
-const EMAIL = [
+export const EMAIL = [
   { part: "To", say: "প্রাপকের ঠিকানা" },
   { part: "Subject", say: "ছোট, নির্দিষ্ট: পড়েই যেন কাজটি বোঝা যায়" },
   { part: "সম্বোধন", say: "Dear Sir or Madam, শেষে কমা" },
-  { part: "অনুচ্ছেদ ১", say: "প্রথম বাক্যেই আসল কথা" },
-  { part: "অনুচ্ছেদ ২", say: "দরকারি তথ্য: তারিখ, নম্বর, কী হয়েছে" },
-  { part: "অনুচ্ছেদ ৩", say: "কী চাও, কবে চাও, ধন্যবাদ" },
+  { part: "Paragraph ১", say: "প্রথম sentence-এই আসল কথা" },
+  { part: "Paragraph ২", say: "দরকারি তথ্য: তারিখ, নম্বর, কী হয়েছে" },
+  { part: "Paragraph ৩", say: "কী চাও, কবে চাও, ধন্যবাদ" },
   { part: "শেষ", say: "Best regards, তারপর নাম, প্রতিষ্ঠান, ফোন" },
 ];
 
@@ -59,7 +59,7 @@ So I request you to give us a room and some books. Then we will be able to learn
 
 Yours faithfully,
 Nabila
-Class XII`, why: ["কাঠামো ঠিক আছে, আর চাওয়াটি বোঝা যায়।", "বাক্যগুলো ছোট ও একই ধাঁচের, কারণ কম।"] },
+Class XII`, why: ["কাঠামো ঠিক আছে, আর চাওয়াটি বোঝা যায়।", "Sentence-গুলো ছোট ও একই ধাঁচের, কারণ কম।"] },
       good: { text: `12 May 2027
 
 The Principal
@@ -98,7 +98,7 @@ I would therefore be grateful if you would kindly allow us to begin next month.
 Yours faithfully,
 Nabila
 Class XII, Humanities
-On behalf of the students of Sundarpur College`, why: ["দ্বিতীয় অনুচ্ছেদে কারণ থেকে ফল, তারপর সমাধান: চিন্তা ধাপে ধাপে এগোয়।", "“time to read, talk and make mistakes without fear”: নিজের কথা, মুখস্থ বাক্য নয়।", "চাওয়ার সঙ্গে নিজেদের দায়িত্বও আছে, তাই অনুরোধটি বিশ্বাসযোগ্য।"] },
+On behalf of the students of Sundarpur College`, why: ["দ্বিতীয় paragraph-এ কারণ থেকে ফল, তারপর সমাধান: চিন্তা ধাপে ধাপে এগোয়।", "“time to read, talk and make mistakes without fear”: নিজের কথা, মুখস্থ sentence নয়।", "চাওয়ার সঙ্গে নিজেদের দায়িত্বও আছে, তাই অনুরোধটি বিশ্বাসযোগ্য।"] },
     },
   },
   {
@@ -135,7 +135,7 @@ I request you to buy some new books and keep the library open until four o'clock
 
 Yours faithfully,
 Tanvir
-Class XI`, why: ["দুটি সমস্যা আর দুটি চাওয়া, দুটিই আছে।", "কোন বই লাগবে তা বলা নেই, বাক্য খুব সরল।"] },
+Class XI`, why: ["দুটি সমস্যা আর দুটি চাওয়া, দুটিই আছে।", "কোন বই লাগবে তা বলা নেই, sentence খুব সরল।"] },
       good: { text: `3 August 2027
 
 The Principal
@@ -173,7 +173,7 @@ I hope that you will kindly consider our needs and take the necessary steps.
 
 Yours faithfully,
 Tanvir
-Class XI, Science`, why: ["একটি ছোট ছবি (একজন নিলে চল্লিশজন অপেক্ষা) সমস্যাটি চোখে দেখায়।", "“those who cannot simply go without”: ছোট বাক্যে বড় কথা।", "সম্ভাব্য আপত্তির (লোক নেই) উত্তরও দেওয়া আছে।"] },
+Class XI, Science`, why: ["একটি ছোট ছবি (একজন নিলে চল্লিশজন অপেক্ষা) সমস্যাটি চোখে দেখায়।", "“those who cannot simply go without”: ছোট sentence-এ বড় কথা।", "সম্ভাব্য আপত্তির (লোক নেই) উত্তরও দেওয়া আছে।"] },
     },
   },
   {
@@ -210,7 +210,7 @@ So please repair the road before the rainy season. All the people of our village
 
 Yours faithfully,
 Rafi
-Madhupara`, why: ["কোন রাস্তা আর কী কষ্ট, দুটিই স্পষ্ট।", "There are, When, So দিয়ে সরল বাক্য; ভাষা একটু কথ্য (please)।"] },
+Madhupara`, why: ["কোন রাস্তা আর কী কষ্ট, দুটিই স্পষ্ট।", "There are, When, So দিয়ে সরল sentence; ভাষা একটু কথ্য (please)।"] },
       good: { text: `20 March 2027
 
 The Chairman
@@ -248,7 +248,7 @@ We therefore request you to visit the place and have the road repaired without d
 
 Yours faithfully,
 Rafi
-On behalf of the villagers of Madhupara`, why: ["একজন অসুস্থ মানুষের ঘটনা যুক্তির চেয়ে বেশি নাড়া দেয়।", "“If the work begins now …; if it waits …”: জোড়া বাক্যে তাড়া বোঝানো।", "নিজে এসে দেখার অনুরোধ: পরের ধাপটি পরিষ্কার।"] },
+On behalf of the villagers of Madhupara`, why: ["একজন অসুস্থ মানুষের ঘটনা যুক্তির চেয়ে বেশি নাড়া দেয়।", "“If the work begins now …; if it waits …”: জোড়া sentence-এ তাড়া বোঝানো।", "নিজে এসে দেখার অনুরোধ: পরের ধাপটি পরিষ্কার।"] },
     },
   },
   {
@@ -285,7 +285,7 @@ So we request you to give us permission. We also need some money for the bus.
 
 Yours faithfully,
 Samira
-Class XII`, why: ["কোথায়, কয়জন, কে সঙ্গে: সব আছে।", "শেষ বাক্যে টাকার কথা হঠাৎ এসেছে, ভাষাও তেমন ভদ্র নয়।"] },
+Class XII`, why: ["কোথায়, কয়জন, কে সঙ্গে: সব আছে।", "শেষ sentence-এ টাকার কথা হঠাৎ এসেছে, ভাষাও তেমন ভদ্র নয়।"] },
       good: { text: `8 November 2027
 
 The Principal
@@ -323,7 +323,7 @@ We therefore request you to allow the tour and to help us with the bus fare.
 
 Yours faithfully,
 Samira
-Class XII, Humanities`, why: ["“yet none of us has ever stood in front of it”: কারণটি এক বাক্যেই মনে থাকে।", "সময়, সংখ্যা, দায়িত্ব: অধ্যক্ষের সব প্রশ্নের উত্তর আগেই আছে।", "wall magazine: পুরো কলেজ কী পাবে, সেটিও বলা।"] },
+Class XII, Humanities`, why: ["“yet none of us has ever stood in front of it”: কারণটি এক sentence-এই মনে থাকে।", "সময়, সংখ্যা, দায়িত্ব: অধ্যক্ষের সব প্রশ্নের উত্তর আগেই আছে।", "wall magazine: পুরো কলেজ কী পাবে, সেটিও বলা।"] },
     },
   },
   {
@@ -359,7 +359,7 @@ I am a student of class twelve. I like books very much. I am honest and I come o
 I hope you will give me the job. I will do my work with care.
 
 Yours faithfully,
-Imran Hossain`, why: ["পদের নাম, যোগ্যতা, সময়: সব আছে।", "I দিয়ে পরপর অনেক বাক্য শুরু, পড়তে একঘেয়ে।"] },
+Imran Hossain`, why: ["পদের নাম, যোগ্যতা, সময়: সব আছে।", "I দিয়ে পরপর অনেক sentence শুরু, পড়তে একঘেয়ে।"] },
       good: { text: `15 January 2027
 
 The Manager
@@ -397,7 +397,7 @@ I would be glad to attend an interview at any time that suits you.
 
 Yours faithfully,
 Imran Hossain
-Phone: 01XXXXXXXXX`, why: ["“not only a book but the right book”: এই দোকানের জন্যই লেখা, সব চাকরির জন্য নয়।", "সংখ্যা দিয়ে কাজের ফল দেখানো।", "প্রতিটি অনুচ্ছেদের একটিই কাজ: কেন লিখছি, কী পারি, কখন পারি, এরপর কী।"] },
+Phone: 01XXXXXXXXX`, why: ["“not only a book but the right book”: এই দোকানের জন্যই লেখা, সব চাকরির জন্য নয়।", "সংখ্যা দিয়ে কাজের ফল দেখানো।", "প্রতিটি paragraph-এর একটিই কাজ: কেন লিখছি, কী পারি, কখন পারি, এরপর কী।"] },
     },
   },
   {
@@ -429,7 +429,7 @@ Thank you for your help. I am waiting for your answer.
 
 Regards,
 Mitu
-Phone: 01XXXXXXXXX`, why: ["নম্বর, তারিখ, কী এসেছে: সব আছে।", "Please দিয়ে পরপর বাক্য, আর জোড়া দেওয়ার শব্দ কম।"] },
+Phone: 01XXXXXXXXX`, why: ["নম্বর, তারিখ, কী এসেছে: সব আছে।", "Please দিয়ে পরপর sentence, আর জোড়া দেওয়ার শব্দ কম।"] },
       good: { text: `To: help@boighor.example
 Subject: Wrong books in order no. 4521
 
@@ -455,7 +455,7 @@ Thank you for your help. I look forward to your reply.
 
 Best regards,
 Mitu Akter
-Phone: 01XXXXXXXXX`, why: ["রাগ নেই, দোষ চাপানো নেই, শুধু তথ্য: তাই উত্তর পাওয়ার সম্ভাবনা বেশি।", "দুটি পথ দেওয়া (বই, নইলে টাকা ফেরত), দোকানের আর প্রশ্ন করা লাগবে না।", "দুই অনুচ্ছেদে সব: কী হয়েছে, কী চাই।"] },
+Phone: 01XXXXXXXXX`, why: ["রাগ নেই, দোষ চাপানো নেই, শুধু তথ্য: তাই উত্তর পাওয়ার সম্ভাবনা বেশি।", "দুটি পথ দেওয়া (বই, নইলে টাকা ফেরত), দোকানের আর প্রশ্ন করা লাগবে না।", "দুই paragraph-এ সব: কী হয়েছে, কী চাই।"] },
     },
   },
   {
@@ -487,7 +487,7 @@ Please tell us if you can come on that day. We will be happy to work with you.
 
 Best regards,
 Arif
-Tilakpur College`, why: ["তারিখ, জায়গা, প্রশ্ন: সব আছে।", "প্রশ্নগুলো কাটা কাটা; এক বাক্যে গুছিয়ে লেখা যেত।"] },
+Tilakpur College`, why: ["তারিখ, জায়গা, প্রশ্ন: সব আছে।", "প্রশ্নগুলো কাটা কাটা; এক sentence-এ গুছিয়ে লেখা যেত।"] },
       good: { text: `To: coordinator@roktobondhu.example
 Subject: Request for help with a blood donation day on 21 February
 
@@ -500,7 +500,7 @@ It would be a great help if you could reply by the end of this month.
 
 Best regards,
 Arif Rahman
-Class XII, Tilakpur College`, why: ["তিনটি প্রশ্ন এক ভদ্র বাক্যে।", "নিজেরা কী দেবে, সেটিও আছে।", "কেন এই দিন বা এই দল, বলা থাকলে টান বাড়ত।"] },
+Class XII, Tilakpur College`, why: ["তিনটি প্রশ্ন এক ভদ্র sentence-এ।", "নিজেরা কী দেবে, সেটিও আছে।", "কেন এই দিন বা এই দল, বলা থাকলে টান বাড়ত।"] },
       top: { text: `To: coordinator@roktobondhu.example
 Subject: Request for help with a blood donation day on 21 February
 
@@ -515,7 +515,7 @@ I look forward to hearing from you.
 
 Best regards,
 Arif Rahman
-Class XII, Tilakpur College`, why: ["দিনটি বেছে নেওয়ার কারণ আছে, তাই অনুরোধটি আলাদা মনে থাকে।", "প্রশ্ন, নিজেদের প্রস্তুতি আর বাড়তি একটি অনুরোধ: আলাদা অনুচ্ছেদে।", "“fear is often the only thing that holds people back”: পরিণত, সত্যি কথা।"] },
+Class XII, Tilakpur College`, why: ["দিনটি বেছে নেওয়ার কারণ আছে, তাই অনুরোধটি আলাদা মনে থাকে।", "প্রশ্ন, নিজেদের প্রস্তুতি আর বাড়তি একটি অনুরোধ: আলাদা paragraph-এ।", "“fear is often the only thing that holds people back”: পরিণত, সত্যি কথা।"] },
     },
   },
   {
@@ -547,7 +547,7 @@ Please give me the testimonial before that date. I will be thankful to you.
 
 Yours sincerely,
 Sadia
-Science, Roll 214`, why: ["পরিচয়, কারণ, শেষ তারিখ: সব আছে।", "I দিয়ে অনেক বাক্য, তথ্য একটার পর একটা সাজানো শুধু।"] },
+Science, Roll 214`, why: ["পরিচয়, কারণ, শেষ তারিখ: সব আছে।", "I দিয়ে অনেক sentence, তথ্য একটার পর একটা সাজানো শুধু।"] },
       good: { text: `To: principal@shalbancollege.example
 Subject: Request for a testimonial (Science, Roll 214, HSC 2027)
 
@@ -574,7 +574,7 @@ Please let me know if anything else is needed. I shall always remember with grat
 Yours sincerely,
 Sadia Islam
 Roll 214, Session 2025-26
-Phone: 01XXXXXXXXX`, why: ["অফিসকে আর একটি প্রশ্নও করতে হবে না: কে, কবে, কী কাগজ।", "“If you kindly allow it”: অনুমতি চাওয়া, ধরে নেওয়া নয়।", "শেষ বাক্যে কৃতজ্ঞতা, কিন্তু বাড়াবাড়ি নয়।"] },
+Phone: 01XXXXXXXXX`, why: ["অফিসকে আর একটি প্রশ্নও করতে হবে না: কে, কবে, কী কাগজ।", "“If you kindly allow it”: অনুমতি চাওয়া, ধরে নেওয়া নয়।", "শেষ sentence-এ কৃতজ্ঞতা, কিন্তু বাড়াবাড়ি নয়।"] },
     },
   },
 ];

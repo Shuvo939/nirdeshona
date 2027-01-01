@@ -18,6 +18,7 @@ import { markHunt, markSet, normEnglish, openSet, parseSet, passageOf, splitCue 
 import { degreesOf, degreeLines, JOINED, PEOPLE, SCENES, TURNED, voices } from "./change";
 import { expand, finish, nearest, normSentence, wordDiff } from "@/lib/course-kit/sentence";
 import { MODULES } from "./content";
+import { MODEL_SETS } from "./content/models";
 import { CHANGE_SETS } from "./content/change-sets";
 import { NARRATION_SETS } from "./content/narration-sets";
 import { PRONOUN_SETS } from "./content/pronoun-sets";
@@ -112,7 +113,7 @@ describe("verb sets", () => {
   it("25 sets of ten gaps, each with a known rule and a signal", () => {
     expect(VERB_SETS).toHaveLength(25);
     expect(new Set(VERB_SETS.map((s) => s.id)).size).toBe(25);
-    for (const s of VERB_SETS) {
+    for (const s of [...VERB_SETS, ...MODEL_SETS.verbs]) {
       const { gaps } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       for (const g of gaps) {
@@ -121,7 +122,7 @@ describe("verb sets", () => {
         const f = formsOf(g.cue)!;
         expect(f.guess, g.cue).toBe(false);
         // The answer ends in a real form of the verb given.
-        const forms = [f.base, f.s, f.past, f.pp, f.ing, ...(g.cue === "be" ? ["are", "were"] : []), ...(g.cue === "bear" ? ["born"] : []), ...(g.cue === "practise" ? ["practice"] : [])];
+        const forms = [f.base, f.s, f.past, f.pp, f.ing, ...(g.cue === "be" ? ["are", "were"] : []), ...(g.cue === "bear" ? ["born"] : []), ...(g.cue === "learn" ? ["learnt"] : []), ...(g.cue === "practise" ? ["practice"] : [])];
         for (const a of g.answers) expect(forms, `${s.id} ${g.cue}: ${a}`).toContain(a.toLowerCase().split(" ").at(-1));
       }
       // No gap directly before a full stop or comma with a space left in between.
@@ -130,11 +131,11 @@ describe("verb sets", () => {
   });
   it("covers every rule at least five times", () => {
     const n = new Map<string, number>();
-    for (const s of VERB_SETS) for (const g of parseSet(s.text).gaps) n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
+    for (const s of [...VERB_SETS, ...MODEL_SETS.verbs]) for (const g of parseSet(s.text).gaps) n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
     for (const r of Object.keys(VERB_RULES).filter((x) => !["now", "future"].includes(x))) expect(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
   });
   it("never sends the answers to the browser", () => {
-    for (const s of VERB_SETS) expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@|]/);
+    for (const s of [...VERB_SETS, ...MODEL_SETS.verbs]) expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@|]/);
   });
   it("marks: short forms, case and spaces don't matter", () => {
     expect(normEnglish("Doesn’t  go ")).toBe("does not go");
@@ -147,7 +148,7 @@ describe("article sets", () => {
   it("25 sets of ten gaps: a, an, the or ×, each with a known rule and a signal", () => {
     expect(ARTICLE_SETS).toHaveLength(25);
     const n = new Map<string, number>();
-    for (const s of ARTICLE_SETS) {
+    for (const s of [...ARTICLE_SETS, ...MODEL_SETS.articles]) {
       const { gaps, pieces } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@×]|\{\|/);
@@ -179,9 +180,9 @@ describe("article sets", () => {
 describe("preposition sets", () => {
   it("25 sets of ten gaps, each with a known rule, a signal and only prepositions as answers", () => {
     expect(PREP_SETS).toHaveLength(25);
-    const known = new Set("at in on by with for from to of about after before during till until up down off back out into onto over under beneath behind beside near round around across along through past against without inside among opposite as than because instead like within towards upon next".split(" "));
+    const known = new Set("since above between at in on by with for from to of about after before during till until up down off back out into onto over under beneath behind beside near round around across along through past against without inside among opposite as than because instead like within towards upon next".split(" "));
     const n = new Map<string, number>();
-    for (const s of PREP_SETS) {
+    for (const s of [...PREP_SETS, ...MODEL_SETS.prepositions]) {
       const { gaps, pieces } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@]|\{\|/);
@@ -215,7 +216,7 @@ describe("phrase sets", () => {
   it("25 sets of ten gaps: every phrase of the box fits one gap, and nothing of the answers goes along", () => {
     expect(PHRASE_SETS).toHaveLength(25);
     const n = new Map<string, number>();
-    for (const s of PHRASE_SETS) {
+    for (const s of [...PHRASE_SETS, ...MODEL_SETS.phrases]) {
       const { gaps, pieces } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       expect(new Set(gaps.map((g) => g.rule)).size, s.id).toBe(10);
@@ -247,7 +248,7 @@ describe("changing sentences", () => {
     expect(CHANGE_SETS).toHaveLength(25);
     const n = new Map<string, number>();
     const olds: string[] = [];
-    for (const s of CHANGE_SETS) {
+    for (const s of [...CHANGE_SETS, ...MODEL_SETS.change]) {
       const { gaps } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(5);
       expect(JSON.stringify(openSet(s, 1))).not.toMatch(/[#@|[\]]{2}|\{[A-Z]/);
@@ -266,7 +267,7 @@ describe("changing sentences", () => {
         expect(markSet(s, given).every((x) => x.right), s.id).toBe(true);
       });
     }
-    expect(new Set(olds).size).toBe(125);
+    expect(new Set(olds).size).toBe(175);
     for (const r of Object.keys(CHANGE_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
   });
   it("compares whole sentences without commas, capitals, end marks and short forms", () => {
@@ -299,14 +300,15 @@ describe("narration", () => {
     expect(NARRATION_SETS).toHaveLength(25);
     const n = new Map<string, number>();
     const olds: string[] = [];
-    for (const s of NARRATION_SETS) {
+    for (const s of [...NARRATION_SETS, ...MODEL_SETS.narration]) {
       const { gaps } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(5);
       for (const g of gaps) {
         const [old, ask] = splitCue(g.cue);
         olds.push(normSentence(old));
         expect(Object.keys(NARRATION_RULES)).toContain(g.rule);
-        expect(ask).toBe(g.rule === "direct" ? "Direct" : "Indirect");
+        // The board asks for indirect speech only; the way back is for the lessons.
+        expect(ask).toBe("Indirect");
         n.set(g.rule, (n.get(g.rule) ?? 0) + 1);
         for (const a of g.answers.flatMap(expand)) {
           expect(a, `${s.id} ${old}`).not.toMatch(/TT|\bIF\b|[[\]/|]| {2}/);
@@ -316,8 +318,8 @@ describe("narration", () => {
       }
       expect(markSet(s, gaps.map((g) => finish(expand(g.answers.at(-1)!).at(-1)!, ...splitCue(g.cue)))).every((x) => x.right), s.id).toBe(true);
     }
-    expect(new Set(olds).size).toBe(125);
-    for (const r of Object.keys(NARRATION_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
+    expect(new Set(olds).size).toBe(175);
+    for (const r of Object.keys(NARRATION_RULES).filter((x) => x !== "direct")) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
   });
   it("direct answers end in their own mark", () => {
     expect(finish("He said to me, “Are you ready”", "", "Direct")).toBe("He said to me, “Are you ready?”");
@@ -351,7 +353,7 @@ describe("pronoun reference", () => {
   it("25 passages with five wrong pronouns, each of which can be touched and is a word of its own", () => {
     expect(PRONOUN_SETS).toHaveLength(25);
     const n = new Map<string, number>();
-    for (const s of PRONOUN_SETS) {
+    for (const s of [...PRONOUN_SETS, ...MODEL_SETS.pronouns]) {
       const { gaps } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(5);
       // Finding all five and writing the last answer each allows gives full marks: every place is counted right.
@@ -406,7 +408,7 @@ describe("modifiers", () => {
   it("25 passages with ten gaps: every answer in the list is of the kind asked for, and no direction gives it away", () => {
     expect(MODIFIER_SETS).toHaveLength(25);
     const n = new Map<string, number>();
-    for (const s of MODIFIER_SETS) {
+    for (const s of [...MODIFIER_SETS, ...MODEL_SETS.modifiers]) {
       const { gaps, pieces: text } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       expect(text.join(""), s.id).not.toMatch(/[{}|#~]/);
@@ -448,7 +450,7 @@ describe("connectors", () => {
   it("25 passages with ten gaps, no cue, capitals as the place asks", () => {
     expect(CONNECTOR_SETS).toHaveLength(25);
     const n = new Map<string, number>();
-    for (const s of CONNECTOR_SETS) {
+    for (const s of [...CONNECTOR_SETS, ...MODEL_SETS.connectors]) {
       const { gaps, pieces: text } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       expect(text.join("X"), s.id).not.toMatch(/[{}|#]|,,| {2}/);
@@ -492,7 +494,7 @@ describe("synonyms and antonyms", () => {
   it("25 passages with ten marked words; the page says which word and what is asked, no more", () => {
     expect(SYNONYM_SETS).toHaveLength(25);
     const n = new Map<string, number>();
-    for (const s of SYNONYM_SETS) {
+    for (const s of [...SYNONYM_SETS, ...MODEL_SETS.synonyms]) {
       const { gaps } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       for (const g of gaps) {
@@ -521,26 +523,28 @@ describe("synonyms and antonyms", () => {
 });
 
 describe("punctuation", () => {
-  it("25 passages: the page gets bare words only, the right text has every mark, every kind of place comes often", () => {
+  it("25 passages: the page shows ten errors, never fewer, the right text has every mark, every kind of error comes often", () => {
     expect(MARKS_SETS).toHaveLength(25);
     const item = SET_ITEMS.find((x) => x.id === "punctuation")!;
     const seen = new Map<string, number>();
-    for (const s of MARKS_SETS) {
+    for (const s of [...MARKS_SETS, ...MODEL_SETS.punctuation]) {
       const { open } = paperOf(item, s);
-      expect(open.pieces[0], s.id).toMatch(/^[a-z ]+$/);
-      expect(JSON.stringify({ pieces: open.pieces, cues: open.cues })).not.toMatch(/[A-Z,.?!^]{2}|’/);
+      // The signs for the marking never reach the page.
+      expect(open.pieces[0], s.id).not.toMatch(/,[-^+*~]|[.,?!]\/|["']/);
       const full = markOf(item, s, packText(cleanMarks(s.text)));
       expect(full.gaps.filter((g) => !g.right), s.id).toEqual([]);
       expect(full.strays, s.id).toEqual([]);
       expect(full).toMatchObject({ score: 5, marks: 5, lost: 0 });
-      expect(full.total, s.id).toBeGreaterThanOrEqual(20);
-      expect(markOf(item, s, [open.pieces[0]])).toMatchObject({ right: 0, score: 0 });
+      expect(full.total, s.id).toBe(10);
+      // The errors are marks, not capitals; handed in as it was printed, nothing is right and nothing is strayed from.
+      expect(full.gaps.filter((g) => g.rule === "name" || g.rule === "start"), s.id).toEqual([]);
+      expect(markOf(item, s, packText(open.pieces[0])), s.id).toMatchObject({ right: 0, score: 0, strays: [], lost: 0 });
       // Speech marks come in pairs, and nothing stands between a mark's end and the closing one.
       expect((s.text.match(/"/g) ?? []).length % 2, s.id).toBe(0);
       expect(s.text, s.id).not.toMatch(/[a-z]" /);
       for (const g of full.gaps) seen.set(g.rule, (seen.get(g.rule) ?? 0) + 1);
     }
-    for (const k of Object.keys(MARKS_RULES)) expect(seen.get(k) ?? 0, k).toBeGreaterThanOrEqual(k === "start" || k === "part" ? 1 : 8);
+    for (const k of Object.keys(MARKS_RULES)) expect(seen.get(k) ?? 0, k).toBeGreaterThanOrEqual(k === "start" || k === "name" ? 0 : k === "part" ? 1 : 8);
   });
   it("the lab's sentences: one set of words for each, two readings that differ", () => {
     for (const x of MARKS_TEXTS) {
@@ -575,7 +579,7 @@ describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   });
   it("every rule leads to a lesson, and no question comes twice", () => {
     for (const r of Object.values(RULES[itemOf[n]] ?? {})) expect(slugs).toContain(r.lesson);
-    const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন বাক্যটি ঠিক?").map((q) => q.q.toLowerCase());
+    const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন sentence-টি ঠিক?").map((q) => q.q.toLowerCase());
     expect(all.filter((q, i) => all.indexOf(q) !== i)).toEqual([]);
   });
   it("every gap answer is made of a real form of the verb in brackets", () => {

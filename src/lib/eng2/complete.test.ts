@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { frame, SHAPES, type Shape } from "./complete";
 import { COMPLETE_SETS } from "./content/complete-sets";
+import { MODEL_COMPLETE } from "./content/models/complete";
 import { COMPLETE_RULES } from "./rules";
 import { openSet, parseSet } from "./set-text";
 
@@ -9,7 +10,7 @@ describe("completing sentences", () => {
   it("25 sets of ten gaps, each with samples that pass their own frame", () => {
     expect(COMPLETE_SETS).toHaveLength(25);
     const n = new Map<string, number>(), bad: string[] = [];
-    for (const s of COMPLETE_SETS) {
+    for (const s of [...COMPLETE_SETS, ...MODEL_COMPLETE]) {
       const { gaps } = parseSet(s.text);
       expect(gaps, s.id).toHaveLength(10);
       expect(JSON.stringify(openSet(s, 0.5))).not.toMatch(/[#@|~]/);

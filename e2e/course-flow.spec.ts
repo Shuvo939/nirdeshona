@@ -31,7 +31,7 @@ test("the last lesson leads to the chapter's check and on to the next chapter", 
   await expect(box.locator('a[href="/bn/ict/communication-networking/test"]')).toBeAttached();
   await page.keyboard.press("Escape");
   await bar.getByRole("link", { name: "অধ্যায় ২ শুরু করো" }).click();
-  await expect(page).toHaveURL(/\/communication-networking\/[a-z-]+$/, { timeout: 40_000 });
+  await expect(page).toHaveURL(/\/communication-networking$/, { timeout: 40_000 });
   // The last chapter's check ends at the model tests.
   await page.goto("/bn/ict/database-management/test");
   await expect(page.locator("main").getByRole("link", { name: /মডেল টেস্টে যাও/ }).first()).toHaveAttribute("href", "/bn/ict/tests");
@@ -50,7 +50,7 @@ test("the course page has tabs, and the way to every chapter's page", async ({ p
     await tabs.scrollIntoViewIfNeeded();
     await shot(page, `course-mine-${w}`);
     await tabs.getByRole("tab", { name: "বিষয়বস্তু" }).click();
-    await expect(page.locator("details[open]").getByRole("link", { name: "মডিউলের পাতা" })).toBeVisible();
+    await expect(page.locator("details[open]").getByRole("link", { name: "অধ্যায়ের পাতা" })).toBeVisible();
     await shot(page, `course-content-${w}`);
     await tabs.getByRole("tab", { name: "ঘোষণা" }).click();
     await expect(page).toHaveURL(/#news$/);

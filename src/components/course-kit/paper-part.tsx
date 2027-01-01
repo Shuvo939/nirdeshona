@@ -71,6 +71,7 @@ export function PrintPart({ part }: { part: PaperPart }) {
   const line = (w: string) => <span className={`mx-1 inline-block border-b border-foreground ${w}`}>&nbsp;</span>;
   if (paper.write) return <p lang="en" className="text-[17px] font-semibold leading-relaxed">{paper.write.ask}</p>;
   const cue = (c: string) => {
+    if (item.id === "narration") return c.split(" → ")[0];
     if (item.rewrite) return <><u>{c.split(" → ")[0]}</u> <b>({c.split(" → ")[1]})</b></>;
     if (item.words) return <u>{c.split(" (")[0]}</u>;
     return <>{line(item.open ? "w-52" : "w-24")}{c && <> ({c})</>}</>;
@@ -85,7 +86,7 @@ export function PrintPart({ part }: { part: PaperPart }) {
           <p className="mt-2">{set.cues.map((_, i) => <Fragment key={i}>{line("w-8")}</Fragment>)}</p>
         </>
       ) : (
-        <p>{item.marks || item.hunt ? set.pieces[0] : set.pieces.map((x, i) => <Fragment key={i}>{x}{i < set.cues.length && <>{letter(i)} {cue(set.cues[i])}</>}</Fragment>)}</p>
+        <p>{item.marks || item.hunt ? set.pieces[0] : set.pieces.map((x, i) => <Fragment key={i}>{x}{i < set.cues.length && <>{item.id !== "narration" && letter(i)} {cue(set.cues[i])}</>}</Fragment>)}</p>
       )}
       {item.words && <ol className="mt-2 grid grid-cols-2 gap-x-8">{set.cues.map((c, i) => <li key={i}>{letter(i)} {c}{line("w-28")}</li>)}</ol>}
       {item.rewrite && <ol className="mt-2">{set.cues.map((_, i) => <li key={i} className="flex">{letter(i)} <span className="ml-1 flex-1 border-b border-foreground" /></li>)}</ol>}

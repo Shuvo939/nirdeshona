@@ -95,3 +95,7 @@ continues from the first step that is not done.
 
 - **Step 8b.** The tools keep their own addresses (search engines, history, shared links); Disha opens the same component. The mode follows what is given (a
   photo, a PDF, a long text, words such as "routine"), and Disha only suggests a tool, she never opens one by herself. Picking a model waits for step 9.
+
+- **Exams command (`docs/EXAMS.md`).** Exam centre live (#530). Then the marks of every question were checked again against papers of 2016-2019 and the 2026
+  distribution: connectors stay ten at half a mark (five at one mark is SSC); punctuation, the 1st Paper reading tests, changing sentences and narration were put right.
+  English 2nd has 8 whole models, 2 grammar and 2 writing ones.

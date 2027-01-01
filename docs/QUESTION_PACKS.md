@@ -104,7 +104,7 @@ Limits: 300 questions per pack, 2 MB per file in the admin panel.
 
 `content/packs/` holds the packs imported on deploy:
 
-- `hsc/english-1st/reading-01…06.json` — HSC English 1st Paper reading section (50 marks each).
+- `hsc/english-1st/reading-01…06.json` — HSC English 1st Paper reading section (60 marks each, the split of the normal years: 5 + 10 + 10 + 10 + 5 + 10 + 10).
 - `hsc/english-2nd/grammar-01…04.json` — HSC English 2nd Paper grammar section (60 marks each).
 - `hsc/ict/chapter-1…6-mcq.json`, `model-test-mcq-01.json`, `creative-01.json` — HSC ICT.
 - `hsc/ict/board-<board>-<year>.json` — real HSC/Alim MCQ papers (2018, 2019) with verified board sources; explanations are our own.

@@ -30,7 +30,7 @@ export type SetItem = {
   hunt?: true;
   /** Marked words of the passage: a synonym or antonym for each, written under it. */
   words?: true;
-  /** A passage without marks and capitals, to be written out with them (./marks-text.ts). */
+  /** A text with ten errors in its punctuation marks, to be written out without them (./marks-text.ts). */
   marks?: true;
   /** A piece of writing (./write.ts): its checks are counted, not marks, and model answers come after handing in. */
   write?: true;

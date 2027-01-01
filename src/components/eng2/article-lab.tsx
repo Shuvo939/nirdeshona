@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * The article lab: any word put to the ear (a or an), and ready sentences where the four questions are asked
  * one by one. Worked out by rules in the browser, never by AI.
  */
-const ASK = ["বাঁধা শব্দগুচ্ছ বা নাম?", "শ্রোতা জানে কোনটি?", "একটি, আর গোনা যায়?", "সাধারণ কথা, বহুবচন বা গোনা যায় না?"] as const;
+const ASK = ["বাঁধা phrase বা নাম?", "শ্রোতা জানে কোনটি?", "একটি, আর গোনা যায়?", "সাধারণ কথা, plural বা গোনা যায় না?"] as const;
 type Item = { s: string; a: "a" | "an" | "the" | "×"; /** The question that decides it. */ at: 0 | 1 | 2 | 3; why: string };
 const ITEMS: Item[] = [
   { s: "My brother has bought ___ umbrella.", a: "an", at: 2, why: "নতুন একটি ছাতা, শ্রোতা আগে শোনেনি। umbrella স্বরধ্বনি দিয়ে শুরু, তাই an।" },
@@ -24,7 +24,7 @@ const ITEMS: Item[] = [
   { s: "He earns five hundred taka ___ day.", a: "a", at: 2, why: "a day মানে প্রতিদিন। দর বা হার বোঝাতে a / an।" },
   { s: "Look at ___ moon!", a: "the", at: 1, why: "চাঁদ একটিই, সবাই জানে কোনটি, তাই the।" },
   { s: "We should help ___ poor.", a: "the", at: 1, why: "the poor মানে সব গরিব মানুষ। শুধু poor লিখলে noun থাকে না।" },
-  { s: "Rafi was in ___ hurry this morning.", a: "a", at: 0, why: "in a hurry একটি বাঁধা শব্দগুচ্ছ।" },
+  { s: "Rafi was in ___ hurry this morning.", a: "a", at: 0, why: "in a hurry একটি বাঁধা phrase।" },
 ];
 const KIND = { bank: ["umbrella", "university", "hour", "house", "one-eyed man", "SMS", "European", "honest man"] };
 
@@ -33,7 +33,7 @@ const START: S = { mode: "sound", word: "university", n: 0, pick: "" };
 const EXPERIMENTS: Experiment<S>[] = [
   { title: "একই u, দুই article", ask: "**umbrella** আর **university** পরপর লিখে দেখো। দুটিই u দিয়ে শুরু, তবু আলাদা কেন?", see: "umbrella মুখে \"আ\" দিয়ে শুরু, university \"ইউ\" দিয়ে। article বানান দেখে নয়, **ধ্বনি** শুনে বসে।", set: { mode: "sound", word: "umbrella" } },
   { title: "মাঝের শব্দটি", ask: "**man** লেখো, তারপর **honest man**। article বদলাল কেন?", see: "article-এর ঠিক পরের শব্দটিই আসল। *a man*, কিন্তু *an honest man*।", set: { mode: "sound", word: "man" } },
-  { title: "একই শব্দ, দুই বাক্য", ask: "বাক্য ১ আর ২-এ দুটিতেই umbrella। আগে নিজে বেছে নাও, তারপর কারণ মেলাও।", see: "প্রথমটিতে নতুন একটি ছাতা: **an**। দ্বিতীয়টিতে *I gave you* চিনিয়ে দেয়: **the**।", set: { mode: "why", n: 0, pick: "" } },
+  { title: "একই শব্দ, দুই sentence", ask: "Sentence ১ আর ২-এ দুটিতেই umbrella। আগে নিজে বেছে নাও, তারপর কারণ মেলাও।", see: "প্রথমটিতে নতুন একটি ছাতা: **an**। দ্বিতীয়টিতে *I gave you* চিনিয়ে দেয়: **the**।", set: { mode: "why", n: 0, pick: "" } },
 ];
 
 export function ArticleLab(props: Partial<S>) {
@@ -41,7 +41,7 @@ export function ArticleLab(props: Partial<S>) {
   const { s, set } = bench;
   const r = soundOf(s.word);
   const it = ITEMS[s.n] ?? ITEMS[0];
-  const reading: Reading = s.mode === "sound" ? [["শব্দ", s.word || "নেই"], ["Article", r?.art ?? "নেই"]] : [["বাক্য", it.s.replace("___", s.pick || "___")], ["ঠিক", s.pick ? (s.pick === it.a ? "হ্যাঁ" : "না") : "বাছা হয়নি"]];
+  const reading: Reading = s.mode === "sound" ? [["শব্দ", s.word || "নেই"], ["Article", r?.art ?? "নেই"]] : [["Sentence", it.s.replace("___", s.pick || "___")], ["ঠিক", s.pick ? (s.pick === it.a ? "হ্যাঁ" : "না") : "বাছা হয়নি"]];
   return (
     <Bench lab="article" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
@@ -67,14 +67,14 @@ export function ArticleLab(props: Partial<S>) {
             ) : (
               <p className="rounded-2xl bg-warning-soft px-3 py-2 text-sm">একটি ইংরেজি শব্দ লেখো, যেমন hour।</p>
             )}
-            {r && !r.sure && <p className="rounded-2xl bg-warning-soft px-3 py-2 text-sm">বড় হাতের সংক্ষেপ কখনো অক্ষর ধরে, কখনো পুরো শব্দের মতো পড়া হয়। এটি অক্ষর ধরে পড়া হয় ধরে নিয়ে উত্তর দেওয়া হলো। নিজে মুখে বলে মিলিয়ে নাও।</p>}
-            <p className="text-xs text-muted-foreground">এখানে শুধু a আর an-এর মধ্যে বাছাই। শব্দটিতে the লাগবে, না কিছুই লাগবে না, তা পুরো বাক্য দেখে ঠিক হয়।</p>
+            {r && !r.sure && <p className="rounded-2xl bg-warning-soft px-3 py-2 text-sm">capital সংক্ষেপ কখনো অক্ষর ধরে, কখনো পুরো শব্দের মতো পড়া হয়। এটি অক্ষর ধরে পড়া হয় ধরে নিয়ে উত্তর দেওয়া হলো। নিজে মুখে বলে মিলিয়ে নাও।</p>}
+            <p className="text-xs text-muted-foreground">এখানে শুধু a আর an-এর মধ্যে বাছাই। শব্দটিতে the লাগবে, না কিছুই লাগবে না, তা পুরো sentence দেখে ঠিক হয়।</p>
           </>
         ) : (
           <>
             <div>
-              <span className={label}>বাক্য</span>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="বাক্য">
+              <span className={label}>sentence</span>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Sentence">
                 {ITEMS.map((x, i) => (
                   <button key={x.s} type="button" aria-pressed={i === s.n} aria-label={x.s.replace("___", "…")} onClick={() => set({ n: i, pick: "" })} className={cn(chip(i === s.n), "min-w-10 justify-center")}>{(i + 1).toLocaleString("bn-BD")}</button>
                 ))}

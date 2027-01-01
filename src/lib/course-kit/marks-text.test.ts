@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boardFrom, boardOf, boardText, cleanMarks, markMarks, packText, pointsOf, sameMarks, stripMarks } from "./marks-text";
+import { boardFrom, boardOf, boardText, cleanMarks, errorsOf, markErrors, markMarks, packText, pointsOf, sameMarks, spoilt, stripMarks } from "./marks-text";
 
 const T = `"Where are you going,^ Rahim?" asked his teacher. "I'm going to the boys' school,"~ he said. "Hurrah!/. We've bought rice,+ fish and eggs."`.replace(`,"~`, `,"`);
 
@@ -33,6 +33,29 @@ describe("punctuation as an answer", () => {
     expect(wrong(c.replace("boys’", "boy’s"))).toEqual(["apos"]);
     expect(markMarks(T, c.replace("to the", "to, The")).strays.map((s) => s.given)).toEqual(["to,", "The"]);
     expect(markMarks(T, c.replace("fish and ", "")).lost).toBe(2);
+  });
+  it("prints ten errors, the same ones each time, and counts only them", () => {
+    const talk = `Mina: Where's my pen,^ Rafi?\nRafi: It's on the desk. Didn't you look there?\nMina: No,* I didn't. What a fool I am!\nRafi: Take it,+ the ruler and the book.`;
+    for (const x of [T, talk]) {
+      const paper = spoilt(x);
+      expect(spoilt(x)).toBe(paper);
+      expect(errorsOf(x)).toHaveLength(10);
+      const none = markErrors(x, paper);
+      expect(none.points.filter((p) => p.ok), paper).toEqual([]);
+      expect([none.points.length, none.strays, none.lost]).toEqual([10, [], 0]);
+      expect(markErrors(x, cleanMarks(x))).toMatchObject({ strays: [], lost: 0 });
+      expect(markErrors(x, cleanMarks(x)).points.every((p) => p.ok)).toBe(true);
+      // The board starts as the paper is printed, and can be brought to the right text.
+      expect(markErrors(x, boardText(boardFrom(paper, paper)!))).toEqual(none);
+      expect(boardFrom(paper, cleanMarks(x))).not.toBeNull();
+    }
+    // Who speaks is printed and never asked.
+    expect(pointsOf(talk).some((p) => /^(Mina|Rafi):/.test(p.right))).toBe(false);
+    expect(spoilt(talk).split("\n")).toHaveLength(4);
+    // A mark that was right and is taken away is told apart.
+    const spare = cleanMarks(T).replace("teacher.", "teacher");
+    const r = markErrors(T, spare);
+    expect(r.points.filter((p) => !p.ok).length + r.strays.length).toBe(1);
   });
   it("a sentence is right only with all its marks", () => {
     expect(sameMarks("Don't go,^ Mina.", "Don’t go , Mina .")).toBe(true);

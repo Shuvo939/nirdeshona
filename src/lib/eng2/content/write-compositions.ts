@@ -2,7 +2,7 @@ import type { WriteTopic } from "@/lib/course-kit/write";
 
 /* The writing studio, question 16: compositions (14 marks). Eight topics, three model answers each, all our own; no statistics are quoted, because none were checked. */
 const words: [number, number] = [180, 300];
-const plan = (body: [string, string][]) => [{ part: "শিরোনাম", say: "প্রশ্নের বিষয়টিই" }, { part: "শুরু", say: "একটি ছবি, প্রশ্ন বা ছোট ঘটনা, তারপর মূল কথা" }, ...body.map(([part, say]) => ({ part, say })), { part: "শেষ", say: "In short / Therefore …: মূল কথা নতুন শব্দে, সামনে তাকিয়ে" }];
+export const plan = (body: [string, string][]) => [{ part: "শিরোনাম", say: "প্রশ্নের বিষয়টিই" }, { part: "শুরু", say: "একটি ছবি, প্রশ্ন বা ছোট ঘটনা, তারপর মূল কথা" }, ...body.map(([part, say]) => ({ part, say })), { part: "শেষ", say: "In short / Therefore …: মূল কথা নতুন শব্দে, সামনে তাকিয়ে" }];
 
 export const COMPOSITION_TOPICS: WriteTopic[] = [
   {
@@ -142,7 +142,7 @@ However, my cousin noticed something else. When she laughed at a joke, the scree
 
 What, then, should we do? First of all, we should send technology where it is most needed and not where it looks best. Secondly, we should teach students how to use it: how to check a source, how to close a window, how to be alone with a page. Above all, we should spend on teachers at least as much as we spend on machines, since a tool is only as good as the hand that holds it.
 
-In conclusion, technology can take the lesson to every child, but someone must still take the child to the lesson. Forty students clapped because they knew the difference.`, why: ["সত্যিকারের ঘটনার মতো শুরু, আর দুটি তথ্যেই মূল কথা।", "প্রতিটি অনুচ্ছেদ আগেরটির উত্তর বা প্রশ্ন।", "শেষ বাক্যে হাততালির মানে নতুন করে বোঝা যায়।"] },
+In conclusion, technology can take the lesson to every child, but someone must still take the child to the lesson. Forty students clapped because they knew the difference.`, why: ["সত্যিকারের ঘটনার মতো শুরু, আর দুটি তথ্যেই মূল কথা।", "প্রতিটি paragraph আগেরটির উত্তর বা প্রশ্ন।", "শেষ sentence-এ হাততালির মানে নতুন করে বোঝা যায়।"] },
     },
   },
   {
@@ -233,7 +233,7 @@ However, we often spoil the feast ourselves. Prices double in the holidays, buse
 
 The remedy is not only to build large hotels. Clean toilets, honest price lists, trained local guides and strict rules about waste would do more. Besides, each of us could begin by carrying our own rubbish home.
 
-In short, nature has already done its part. Therefore, what remains is to become good hosts, first to one another and then to the world.`, why: ["প্রথম বাক্যে দুটি জায়গা, চোখের সামনে।", "“nobody pays to see a dead river”: অর্থনীতি আর পরিবেশ এক সুতোয়।", "একটি জায়গায় নিজে গিয়ে দেখা ঘটনা থাকলে আরও ভালো।"] },
+In short, nature has already done its part. Therefore, what remains is to become good hosts, first to one another and then to the world.`, why: ["প্রথম sentence-এ দুটি জায়গা, চোখের সামনে।", "“nobody pays to see a dead river”: অর্থনীতি আর পরিবেশ এক সুতোয়।", "একটি জায়গায় নিজে গিয়ে দেখা ঘটনা থাকলে আরও ভালো।"] },
       top: { text: `Tourism in Bangladesh: Prospects and Problems
 
 At six in the morning the beach of Cox’s Bazar belongs to the crabs. They draw thousands of tiny patterns on the wet sand, and the sea wipes them away without hurry. By noon the patterns are of another kind: paper cups, plastic spoons, a single blue sandal. I saw both on the same day, and I have never found a better picture of tourism in our country.
@@ -246,7 +246,7 @@ The noon shows what we do with it. Holiday prices rise without shame, roads end 
 
 What should be done is neither secret nor costly. First of all, let local people share the income, for a boatman who earns from a clean river will guard it better than any signboard. Secondly, limit the crowd in places that cannot bear it. Finally, let schools take children to see their own country before they dream of others.
 
-In conclusion, we do not need to make Bangladesh beautiful. We need to stop being careless with it, so that the crabs may still have a clean page to write on.`, why: ["সকাল আর দুপুর: শিরোনামের prospects আর problems দুটি ছবিতে।", "পুরো রচনা ওই দুই ছবি ধরে সাজানো।", "শেষের “clean page” শুরুতে ফিরিয়ে নিয়ে যায়।"] },
+In conclusion, we do not need to make Bangladesh beautiful. We need to stop being careless with it, so that the crabs may still have a clean page to write on.`, why: ["সকাল আর দুপুর: শিরোনামের prospects আর problems দুটি ছবিতে।", "পুরো composition ওই দুই ছবি ধরে সাজানো।", "শেষের “clean page” শুরুতে ফিরিয়ে নিয়ে যায়।"] },
     },
   },
   {
@@ -300,7 +300,7 @@ Some parents still call sports a waste of time. I would ask them to look at the 
 
 A nation needs its champions, but it needs its muddy, noisy, second-class players even more. Schools must have fields, towns must keep a few, and the routine must leave an hour for them.
 
-In conclusion, we build markets to buy what we need. However, some things were only ever given away on a bare field, under the eyes of a patient goat.`, why: ["মাঠ হারানোর পরে কী বদলাল: চেনা বিষয়, উল্টো দিক থেকে।", "শরীর, ঝগড়া, হার: প্রতিটি অনুচ্ছেদ একটি বদল নিয়ে।", "ছাগলটি শুরুতে মজা, শেষে মায়া: খুঁটিনাটি জিনিস লেখাকে জীবন্ত রাখে।"] },
+In conclusion, we build markets to buy what we need. However, some things were only ever given away on a bare field, under the eyes of a patient goat.`, why: ["মাঠ হারানোর পরে কী বদলাল: চেনা বিষয়, উল্টো দিক থেকে।", "শরীর, ঝগড়া, হার: প্রতিটি paragraph একটি বদল নিয়ে।", "ছাগলটি শুরুতে মজা, শেষে মায়া: খুঁটিনাটি জিনিস লেখাকে জীবন্ত রাখে।"] },
     },
   },
   {
@@ -337,7 +337,7 @@ I know the obstacles. The salary is modest, and the road is under water for thre
 
 If I succeed, nobody will write my name in a newspaper. But one day a doctor may treat a patient in this village, and she may remember who taught her to read the word “medicine”.
 
-In short, some people want to climb high. I would like to be the ladder.`, why: ["লক্ষ্যটি একটি দৃশ্য থেকে এসেছে, তাই বিশ্বাস হয়।", "এখনই কী করছে, তাও বলা আছে।", "শেষ বাক্য ছোট ও নতুন উপমায়।"] },
+In short, some people want to climb high. I would like to be the ladder.`, why: ["লক্ষ্যটি একটি দৃশ্য থেকে এসেছে, তাই বিশ্বাস হয়।", "এখনই কী করছে, তাও বলা আছে।", "শেষ sentence ছোট ও নতুন উপমায়।"] },
       top: { text: `My Aim in Life
 
 The first thing I ever repaired was a radio that belonged to my grandfather. I was nine. I opened it to see where the singers lived, and I could not close it again. He was not angry. He put the pieces in a biscuit tin and said, “When you have found out, tell me.” I am still trying to find out, and that is why I want to be an electrical engineer.
@@ -402,7 +402,7 @@ She also had time for others, and this surprised everybody. The busiest woman in
 
 Recently I have been trying to learn from her. I keep the phone in another room until noon. I decide at night what the next morning is for. Besides, I have stopped saying “I had no time”, which usually means that I chose something else.
 
-In conclusion, clocks can only tell us how late it is. The rest we must learn for ourselves, before the shadow reaches the guava tree.`, why: ["ঘড়ি ছাড়া দাদি, ঘড়িওয়ালা আমি: এক তুলনায় পুরো রচনা।", "প্রতিটি অনুচ্ছেদ দাদির একটি অভ্যাস, তারপর নিজের দিকে তাকানো।", "উপদেশ নেই, তবু পাঠক নিজেকে প্রশ্ন করেন।"] },
+In conclusion, clocks can only tell us how late it is. The rest we must learn for ourselves, before the shadow reaches the guava tree.`, why: ["ঘড়ি ছাড়া দাদি, ঘড়িওয়ালা আমি: এক তুলনায় পুরো composition।", "প্রতিটি paragraph দাদির একটি অভ্যাস, তারপর নিজের দিকে তাকানো।", "উপদেশ নেই, তবু পাঠক নিজেকে প্রশ্ন করেন।"] },
     },
   },
 ];

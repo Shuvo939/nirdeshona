@@ -21,6 +21,9 @@ test("a link that makes no sense opens an empty choice, a friend's with unknown 
   await expect(page.locator("[data-own-total]")).toHaveText("অন্তত একটি প্রশ্ন বাছো");
   await page.goto("/bn/english-2nd/tests/own?same=verbs-99,letter-01");
   await expect(page.locator("[data-friend]")).toContainText("পাওয়া গেল না");
+  // The way back to where the ways to sit an exam are.
+  await page.getByRole("link", { name: "সব পরীক্ষা" }).click();
+  await expect(page).toHaveURL(/\/english-2nd\/tests$/, { timeout: 45_000 });
 });
 
 test.describe("a learner", () => {
@@ -42,6 +45,13 @@ test.describe("a learner", () => {
     const name = "আমার বাছাই";
     await page.getByRole("textbox", { name: "নাম দিয়ে রাখো" }).fill(name);
     await page.getByRole("button", { name: "নাম দিয়ে রাখো" }).click();
+    // A computer without a share sheet of its own gets the window.
+    await page.getByRole("button", { name: "বন্ধুকে পাঠাও" }).click();
+    const share = page.locator("[data-share]");
+    await expect(share.getByRole("textbox")).toHaveValue(/\/tests\/own\?q=articles\.1/);
+    await expect(share.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me/);
+    await page.getByRole("button", { name: "বন্ধ করো" }).last().click();
+    await expect(share).toHaveCount(0);
     // It waits on the first step, among the ready-made ones.
     for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "আগের ধাপ" }).click();
     await page.getByRole("button", { name, exact: true }).click();

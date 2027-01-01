@@ -31,7 +31,7 @@ export const BUILDS: Build[] = [
     bare: "[a] the [b] man [c] crossed the [d] road [e].",
     bn: "লোকটি রাস্তা পার হলেন।",
     cards: [
-      { w: "Holding my hand,", at: "a", kind: "present participle phrase", why: "যে ধরেছে সে-ই পার হয়েছে: the man। বাক্যের শুরুতে, পরে কমা।" },
+      { w: "Holding my hand,", at: "a", kind: "present participle phrase", why: "যে ধরেছে সে-ই পার হয়েছে: the man। Sentence-এর শুরুতে, পরে কমা।" },
       { w: "old", at: "b", kind: "adjective", why: "বয়স আগে, তারপর অবস্থা: old blind man।" },
       { w: "blind", at: "b", kind: "adjective", why: "man-এর ঠিক আগে।" },
       { w: "slowly", at: "c", kind: "adverb", why: "কীভাবে পার হলেন? verb-এর আগে।" },

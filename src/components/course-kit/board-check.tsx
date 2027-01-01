@@ -1,17 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { AppList, AppRow } from "@/components/course-kit/app-list";
+import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
 import { ArrowRight, BookOpen, Clock, Loader2 } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { packOwn, type Own } from "@/lib/course-kit/own-exam";
 import type { PaperRow } from "@/lib/course-kit/papers";
+import type { SetRow } from "@/lib/course-kit/sets";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { HALL } from "@/lib/i18n/hall";
 import { cn } from "@/lib/utils";
 
 import { useKit } from "./kit-context";
+import { useCourseMe } from "./me";
 
 /** Asks the server for a paper and goes to it. `state`: what went wrong, in the learner's words. */
 export function useStartPaper(locale: Locale) {
@@ -33,16 +36,35 @@ export function useStartPaper(locale: Locale) {
   return { start, busy, err };
 }
 
+export type CheckLesson = { key: string; title: string; slug: string };
+type CheckItem = { id: string; name: string; rows: SetRow[] };
+const PACES = { board: 1, slow: 1.5, none: 0 } as const;
+type PaceId = keyof typeof PACES;
+const chip = (on: boolean) => cn("inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-semibold transition active:scale-95", on ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/40");
+const Row = ({ title, children }: { title: string; children: ReactNode }) => (
+  <div role="group" aria-label={title}>
+    <p className="mb-2 text-[15px] font-bold">{title}</p>
+    <div className="flex flex-wrap gap-2">{children}</div>
+  </div>
+);
+
 /**
- * A unit's check made of whole questions of the paper (lib/course-kit/papers.ts): without a clock, with every result at once, or as in
- * the exam hall. Each time another of the questions kept for it.
+ * A unit's check made of whole questions of the paper (lib/course-kit/papers.ts). Two ways in one touch (without a clock, or as in the exam
+ * hall), and every choice open to the learner: which of the kept questions, how many, how long, when the results show. Below: what to go
+ * over first, and the chapter's practice sets by level.
  */
-export function BoardCheck({ unit, keyOf, name, marks, minutes, write, rounds, locale }: { unit: number; /** Where its results are kept. */ keyOf: string; name: string; marks: number; minutes: number; write: boolean; rounds: number; locale: Locale }) {
+export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write, rounds, items, lessons, locale }: { unit: number; unitSlug: string; /** Where its results are kept. */ keyOf: string; name: string; marks: number; minutes: number; write: boolean; /** The sets of each kept round. */ rounds: string[][]; items: CheckItem[]; lessons: CheckLesson[]; locale: Locale }) {
   const t = HALL[locale];
   const kit = useKit();
   const n = (x: number) => formatNumber(x, locale);
+  const base = `/${locale}${kit.path}`;
+  const { me } = useCourseMe();
   const { start, busy, err } = useStartPaper(locale);
   const [rows, setRows] = useState<PaperRow[]>([]);
+  const [pace, setPace] = useState<PaceId>("none");
+  const [show, setShow] = useState<"end" | "each">("each");
+  const [many, setMany] = useState(1);
+  const [round, setRound] = useState<number | null>(null);
   useEffect(() => {
     void fetch(`${kit.api}/papers?ref=${encodeURIComponent(keyOf)}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<{ papers: PaperRow[] }>) : null))
@@ -50,31 +72,60 @@ export function BoardCheck({ unit, keyOf, name, marks, minutes, write, rounds, l
       .catch(() => {});
   }, [kit, keyOf]);
   const open = rows.find((r) => r.open);
-  const done = rows.filter((r) => !r.open).slice(0, 5);
-  const hall = (id: string) => `/${locale}${kit.path}/tests/hall?id=${id}`;
+  const done = rows.filter((r) => !r.open);
+  const marked = done.filter((r) => r.marks > 0);
+  const part = (r: PaperRow) => Math.round((r.score / r.marks) * 100);
+  const best = marked.length ? Math.max(...marked.map(part)) : null;
+  /** The best result of a kept question, from the papers that held it alone. */
+  const bestOf = (k: number) => {
+    const had = marked.filter((r) => r.slugs.join() === rounds[k].join()).map(part);
+    return had.length ? Math.max(...had) : null;
+  };
   const modes = [
-    { id: "practice", timed: false, icon: <BookOpen className="size-6" />, title: t.practice, text: t.practiceText },
-    { id: "hall", timed: true, icon: <Clock className="size-6" />, title: t.hall, text: t.hallText.replace("{n}", n(minutes)) },
+    { id: "practice", pace: "none" as const, show: "each" as const, icon: <BookOpen className="size-6" />, title: t.practice, text: t.practiceText },
+    { id: "hall", pace: "board" as const, show: "end" as const, icon: <Clock className="size-6" />, title: t.hall, text: t.hallText.replace("{n}", n(minutes * many)) },
   ];
+  const go = (id: string, p: PaceId, when: "end" | "each") => void start(id, { check: unit, timed: p !== "none", ...(p === "none" ? {} : { pace: PACES[p] }), show: when, many, ...(round === null ? {} : { round }) });
+  const time = pace === "none" ? t.noTime : t.minutesN.replace("{n}", n(Math.ceil(minutes * many * PACES[pace])));
+  const weak = lessons.flatMap((l) => {
+    const m = me?.lessons[l.key];
+    const p = m?.total ? Math.round((m.last / m.total) * 100) : null;
+    return p !== null && p >= 80 ? [] : [{ ...l, p }];
+  });
+  const sets = items.flatMap((i) => i.rows);
+  const tried = (r: SetRow) => me?.lessons[r.key];
+  const wrong = sets.filter((r) => ((x) => !!x && x.total > 0 && x.last < x.total)(tried(r)));
+  const own = (o: Pick<Own, "level" | "source">, each: number) => `${base}/tests/own?q=${encodeURIComponent(packOwn({ pick: Object.fromEntries(items.map((i) => [i.id, each])), minutes: null, show: "each", ...o }))}`;
+  const levels = ([1, 2, 3] as const).map((l) => ({ l, all: sets.filter((r) => r.level === l) })).filter((x) => x.all.length);
+
   return (
-    <div data-board-check className="flex flex-col gap-5">
+    <div data-board-check className="flex flex-col gap-6">
       <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
-        <p className="flex flex-wrap items-baseline gap-x-3">
-          <span lang="en" className="text-lg font-bold">{name}</span>
-          <span className="text-sm text-muted-foreground">{t.marksN.replace("{n}", n(marks))}</span>
-        </p>
-        <p className="mt-1 text-[15px] leading-relaxed">{write ? t.checkWrite : t.checkText}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t.rounds.replace("{n}", n(rounds))}</p>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <span lang="en" className="text-lg font-bold">{name}</span>
+              <span className="text-sm text-muted-foreground">{t.marksN.replace("{n}", n(marks))}</span>
+            </p>
+            {write && <p className="mt-1 text-[15px] leading-relaxed">{t.checkWrite}</p>}
+          </div>
+          {best !== null && (
+            <p className={cn("shrink-0 rounded-2xl px-3 py-2 text-center", best >= 60 ? "bg-success-soft text-success" : "bg-warning-soft")}>
+              <span className="block text-lg font-bold leading-none tabular-nums">{n(best)}%</span>
+              <span className="mt-1 block text-xs font-semibold">{t.best}</span>
+            </p>
+          )}
+        </div>
         {open && (
-          <Link href={hall(open.id)} className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3">
+          <Link href={`${base}/tests/hall?id=${open.id}`} className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3">
             <span className="min-w-0 flex-1 font-semibold">{t.open}</span>
             <span className="inline-flex shrink-0 items-center gap-1 font-bold">{t.goOn} <ArrowRight className="size-4" /></span>
           </Link>
         )}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {modes.map((m) => (
-            <button key={m.id} type="button" disabled={!!busy} onClick={() => void start(m.id, { check: unit, timed: m.timed })} className="flex min-h-24 items-start gap-3 rounded-2xl border border-border p-4 text-left transition hover:border-foreground/40 active:scale-[0.98] disabled:opacity-60">
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", m.timed ? "bg-foreground text-background" : "bg-muted")}>{busy === m.id ? <Loader2 className="size-5 animate-spin" /> : m.icon}</span>
+            <button key={m.id} type="button" disabled={!!busy} onClick={() => go(m.id, m.pace, m.show)} className="flex min-h-24 items-start gap-3 rounded-2xl border border-border p-4 text-left transition hover:border-foreground/40 active:scale-[0.98] disabled:opacity-60">
+              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", m.id === "hall" ? "bg-foreground text-background" : "bg-muted")}>{busy === m.id ? <Loader2 className="size-5 animate-spin" /> : m.icon}</span>
               <span className="min-w-0">
                 <span className="block text-[17px] font-bold">{m.title}</span>
                 <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{busy === m.id ? t.starting : m.text}</span>
@@ -84,10 +135,59 @@ export function BoardCheck({ unit, keyOf, name, marks, minutes, write, rounds, l
         </div>
         {err && <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-3 py-2 text-sm">{err}</p>}
       </section>
-      {done.length > 0 && <PaperRows title={t.past} rows={done} locale={locale} />}
+
+      <section data-check-own>
+        <GroupTitle>{t.choose}</GroupTitle>
+        <div className="flex flex-col gap-5 rounded-3xl bg-card p-4 shadow-soft sm:p-6">
+          <Row title={t.which}>
+            <button type="button" aria-pressed={round === null} onClick={() => setRound(null)} className={chip(round === null)}>{t.fresh}</button>
+            {rounds.map((_, k) => {
+              const b = bestOf(k);
+              return (
+                <button key={k} type="button" aria-pressed={round === k} aria-label={`${t.question} ${n(k + 1)}${b === null ? "" : `, ${n(b)}%`}`} onClick={() => setRound(k)} className={cn(chip(round === k), "min-w-11 gap-1.5 px-3 tabular-nums")}>
+                  {n(k + 1)}{b !== null && <span className={cn("text-xs", round !== k && (b >= 60 ? "text-success" : "text-muted-foreground"))}>{n(b)}%</span>}
+                </button>
+              );
+            })}
+          </Row>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Row title={t.howMany}>{[1, 2, 3].filter((x) => x <= rounds.length).map((x) => <button key={x} type="button" aria-pressed={many === x} onClick={() => setMany(x)} className={cn(chip(many === x), "tabular-nums")}>{t.qN.replace("{n}", n(x))}</button>)}</Row>
+            <Row title={t.whenShow}>{(["each", "end"] as const).map((x) => <button key={x} type="button" aria-pressed={show === x} onClick={() => setShow(x)} className={chip(show === x)}>{t.shows[x]}</button>)}</Row>
+          </div>
+          <Row title={t.time}>{(["none", "board", "slow"] as const).map((x) => <button key={x} type="button" aria-pressed={pace === x} onClick={() => setPace(x)} className={chip(pace === x)}>{t.paces[x]}</button>)}</Row>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <p aria-live="polite" className="font-bold">{t.qN.replace("{n}", n(many))}, {t.marksN.replace("{n}", n(marks * many))}, {time}</p>
+            <button type="button" disabled={!!busy} onClick={() => go("own", pace, show)} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-go px-6 text-[15px] font-semibold text-white transition active:scale-95 disabled:opacity-60 max-sm:w-full">
+              {busy === "own" && <Loader2 className="size-5 animate-spin" />} {busy === "own" ? t.starting : t.begin}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {levels.length > 0 && (
+        <section>
+          <GroupTitle>{t.practiceMore}</GroupTitle>
+          <AppList>
+            {levels.map(({ l, all }) => <AppRow key={l} href={own({ level: l, source: "all" }, 1)} title={t.levelSets[l - 1]} sub={t.setsDone.replace("{a}", n(all.filter(tried).length)).replace("{b}", n(all.length))} />)}
+            {wrong.length > 0 && <AppRow href={own({ level: 0, source: "wrong" }, Math.min(3, wrong.length))} title={t.wrongSets} sub={t.setsN.replace("{n}", n(wrong.length))} />}
+          </AppList>
+        </section>
+      )}
+      {weak.length > 0 && (
+        <section>
+          <GroupTitle>{t.before}</GroupTitle>
+          <AppList>
+            {weak.slice(0, 6).map((l) => <AppRow key={l.key} href={`${base}/${unitSlug}/${l.slug}`} title={l.title} sub={l.p === null ? t.notTried : t.lastTime.replace("{p}", n(l.p))} />)}
+          </AppList>
+        </section>
+      )}
+      {done.length > 0 && <PaperRows title={t.past} rows={done.slice(0, 8)} locale={locale} />}
     </div>
   );
 }
+
+/** A paper's name in the reader's language. */
+export const titleIn = (p: { title: string; titleEn?: string }, locale: Locale) => (locale === "en" && p.titleEn) || p.title;
 
 /** Papers handed in, each with its marks. */
 export function PaperRows({ title, rows, locale }: { title: string; rows: PaperRow[]; locale: Locale }) {
@@ -101,7 +201,7 @@ export function PaperRows({ title, rows, locale }: { title: string; rows: PaperR
           <AppRow
             key={r.id}
             href={`/${locale}${kit.path}/tests/hall?id=${r.id}`}
-            title={r.title || HALL[locale].result}
+            title={titleIn(r, locale) || HALL[locale].result}
             sub={formatDate(r.at, locale, true)}
             trail={r.marks ? <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums", r.score / r.marks >= 0.6 ? "bg-success-soft text-success" : "bg-warning-soft")}>{n(r.score)}/{n(r.marks)}</span> : null}
           />

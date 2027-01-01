@@ -5,7 +5,7 @@ import { fill, opposite, same } from "./say";
 /* Module 11, synonyms and antonyms, lessons 1–5: the question, word beginnings, word endings, people, things. All sentences are our own. */
 export const sameOpposite: Lesson = {
   slug: "same-and-opposite",
-  title: "একই অর্থ, উল্টো অর্থ",
+  title: "Synonym ও Antonym কী",
   en: "What the question asks",
   minutes: 9,
   level: 1,
@@ -14,16 +14,16 @@ export const sameOpposite: Lesson = {
     { t: "def", term: "Synonym ও antonym", en: "same / opposite", md: "**Synonym:** একই বা কাছাকাছি অর্থের শব্দ। big → large\n\n**Antonym:** উল্টো অর্থের শব্দ। big → small" },
     { t: "figure", fig: "word-pair", caption: "একটি শব্দ, দুই পরিবার", props: { word: "brave", bn: "সাহসী", same: ["bold", "courageous", "fearless"], opposite: ["cowardly", "timid"] } },
     { t: "q", q: { q: "**happy**-র antonym কোনটি?", options: ["glad", "cheerful", "sad", "joyful"], a: 2, why: "sad উল্টো, বাকি তিনটি একই অর্থের।" } },
-    { t: "md", md: "### প্রশ্ন ১১ কী চায়\n\nএকটি অনুচ্ছেদে **১০টি শব্দে দাগ** থাকে, প্রতিটিতে ০.৫। নিচে লেখা থাকে কোনটির synonym আর কোনটির antonym চাই।\n\n**antonym চাইলে synonym লিখলে নম্বর নেই**, শব্দটি যত সুন্দরই হোক।" },
+    { t: "md", md: "### প্রশ্ন ১১ কী চায়\n\nএকটি passage-এ **১০টি শব্দে দাগ** থাকে, প্রতিটিতে ০.৫। নিচে লেখা থাকে কোনটির synonym আর কোনটির antonym চাই।\n\n**antonym চাইলে synonym লিখলে নম্বর নেই**, শব্দটি যত সুন্দরই হোক।" },
     { t: "table", caption: "শব্দের জাত একই থাকবে", rows: [["দাগানো শব্দ", "ঠিক", "ভুল"], ["success (noun)", "failure", "fail (verb)"], ["succeed (verb)", "fail", "failure (noun)"], ["successful (adjective)", "unsuccessful", "failure (noun)"]], why: ["noun-এর বদলে noun।", "verb-এর বদলে verb।", "adjective-এর বদলে adjective।"] },
-    { t: "figure", fig: "sentence-parts", caption: "নতুন শব্দটি বাক্যে বসিয়ে দেখো", props: { parts: [{ text: "The river is" }, { text: "deep", role: "দাগানো" }, { text: "→" }, { text: "shallow", role: "antonym", on: true }, { text: "here." }] } },
+    { t: "figure", fig: "sentence-parts", caption: "নতুন শব্দটি sentence-এ বসিয়ে দেখো", props: { parts: [{ text: "The river is" }, { text: "deep", role: "দাগানো" }, { text: "→" }, { text: "shallow", role: "antonym", on: true }, { text: "here." }] } },
     { t: "q", q: fill("**beautiful**-এর synonym noun নয়, adjective। তাই beauty নয়, লিখব: ___ (p…)", "pretty", "pretty একটি adjective।") },
-    { t: "compare", left: { title: "রূপ মেলানো", md: "books → **volumes**\n\nhelped → **aided**" }, right: { title: "রূপ মেলেনি", md: "books → **volume**\n\nhelped → **aid**" }, why: ["বহুবচন হলে বহুবচন, past হলে past।", "বাক্যে বসালে ভুল হবে।"] },
+    { t: "compare", left: { title: "রূপ মেলানো", md: "books → **volumes**\n\nhelped → **aided**" }, right: { title: "রূপ মেলেনি", md: "books → **volume**\n\nhelped → **aid**" }, why: ["Plural হলে plural, past হলে past।", "Sentence-এ বসালে ভুল হবে।"] },
     { t: "example", title: "দুটি নির্দেশ, এক শব্দ", given: "The road is narrow. (i) narrow (synonym) (ii) narrow (antonym)", steps: ["narrow মানে সরু, adjective।", "একই অর্থ: thin।", "উল্টো অর্থ: wide।"], answer: "(i) thin (ii) wide" },
-    { t: "exam", items: ["উত্তরে নম্বর, শব্দ আর উত্তর লেখো: (a) narrow = wide।", "শব্দটি জানা না থাকলেও অনুচ্ছেদ পড়ে আন্দাজ করো, ফাঁকা রেখো না।"] },
+    { t: "exam", items: ["উত্তরে নম্বর, শব্দ আর উত্তর লেখো: (a) narrow = wide।", "শব্দটি জানা না থাকলেও passage পড়ে আন্দাজ করো, ফাঁকা রেখো না।"] },
     { t: "tricks", items: ["S for Same, Synonym। A for Against, Antonym।", "উত্তর লেখার আগে মুখে বলো: এটি noun, না verb, না adjective?"] },
     { t: "memory", md: "**Same = Synonym। Against = Antonym।**" },
-    { t: "keys", title: "১ মিনিটে সারাংশ", items: ["synonym একই অর্থ, antonym উল্টো", "একই parts of speech", "একবচন, বহুবচন ও tense মেলাও", "নির্দেশ আগে পড়ো"] },
+    { t: "keys", title: "১ মিনিটে সারাংশ", items: ["synonym একই অর্থ, antonym উল্টো", "একই parts of speech", "Singular, plural ও tense মেলাও", "নির্দেশ আগে পড়ো"] },
   ],
   mistakes: ["antonym of success: fail → failure", "synonym of rich: wealth → wealthy", "antonym of quickly: slow → slowly"],
   checks: [
@@ -44,7 +44,7 @@ export const sameOpposite: Lesson = {
 
 export const prefixes: Lesson = {
   slug: "un-in-dis",
-  title: "un-, in-, dis-: সামনে জুড়ে উল্টো",
+  title: "Prefix: un-, in-, dis-",
   en: "Prefixes that turn a word round",
   minutes: 11,
   level: 1,
@@ -83,7 +83,7 @@ export const prefixes: Lesson = {
 
 export const endings: Lesson = {
   slug: "ful-less-and-families",
-  title: "-ful, -less আর শব্দের পরিবার",
+  title: "Suffix: -ful, -less ও Word Family",
   en: "Endings and word families",
   minutes: 11,
   level: 2,
@@ -122,7 +122,7 @@ export const endings: Lesson = {
 
 export const peopleWords: Lesson = {
   slug: "words-for-people",
-  title: "মানুষের স্বভাবের শব্দ",
+  title: "Adjective: মানুষের স্বভাব",
   en: "Words for people",
   minutes: 12,
   level: 2,
@@ -161,7 +161,7 @@ export const peopleWords: Lesson = {
 
 export const thingWords: Lesson = {
   slug: "words-for-things",
-  title: "জিনিস, জায়গা আর ঘটনার শব্দ",
+  title: "Adjective: Size, Quality ও Time",
   en: "Size, quality and time",
   minutes: 12,
   level: 2,
@@ -174,8 +174,8 @@ export const thingWords: Lesson = {
     { t: "table", caption: "মান, সময় আর ঘটনা", rows: [["শব্দ", "Synonym", "Antonym"], ["ancient", "very old, antique", "modern"], ["precious", "valuable, costly", "worthless"], ["rare", "uncommon, scarce", "common"], ["permanent", "lasting", "temporary"], ["terrible", "horrible, dreadful", "pleasant"]], why: ["প্রাচীন।", "মূল্যবান।", "বিরল।", "স্থায়ী।", "ভয়াবহ।"] },
     { t: "figure", fig: "word-pair", caption: "calm: মানুষ, নদী, সকাল, সবখানে", props: { word: "calm", bn: "শান্ত", same: ["quiet", "peaceful", "serene"], opposite: ["rough", "violent", "excited"] } },
     { t: "q", q: opposite("permanent", "কিছুদিনের জন্য।") },
-    { t: "compare", left: { title: "একই শব্দ, আলাদা উল্টো", md: "**hard** work → **easy** work\n\n**old** man → **young** man" }, right: { title: "জিনিস বদলালে", md: "**hard** bread → **soft** bread\n\n**old** book → **new** book" }, why: ["কঠিন কাজ, বয়স্ক মানুষ।", "শক্ত রুটি, পুরোনো বই। অনুচ্ছেদ দেখে ঠিক করো।"] },
-    { t: "example", title: "অনুচ্ছেদ দেখে উল্টো", given: "The old man lives in an old house. (i) old (first, antonym) (ii) old (second, antonym)", steps: ["প্রথম old মানুষের বয়স: young।", "দ্বিতীয় old বাড়ির: new।"], answer: "(i) young (ii) new" },
+    { t: "compare", left: { title: "একই শব্দ, আলাদা উল্টো", md: "**hard** work → **easy** work\n\n**old** man → **young** man" }, right: { title: "জিনিস বদলালে", md: "**hard** bread → **soft** bread\n\n**old** book → **new** book" }, why: ["কঠিন কাজ, বয়স্ক মানুষ।", "শক্ত রুটি, পুরোনো বই। Passage দেখে ঠিক করো।"] },
+    { t: "example", title: "Passage দেখে উল্টো", given: "The old man lives in an old house. (i) old (first, antonym) (ii) old (second, antonym)", steps: ["প্রথম old মানুষের বয়স: young।", "দ্বিতীয় old বাড়ির: new।"], answer: "(i) young (ii) new" },
     { t: "exam", items: ["common, regular, modern, ancient, precious, harmful প্রায়ই আসে।", "difficult আর hard-এর উল্টো easy, simple দুটিই চলে।"] },
     { t: "tricks", items: ["দুটি উল্টো মাথায় এলে শব্দটি যার কথা বলছে তাকে দেখো: man, না house?", "scarce মানে কম, scare মানে ভয় দেখানো। বানান দেখে লেখো।"] },
     { t: "memory", md: "**কোন জিনিসের কথা? তারপর উল্টো।**" },

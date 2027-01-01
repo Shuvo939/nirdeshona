@@ -20,15 +20,15 @@ export function ConnectorLab(props: Partial<S>) {
   const j = JOINERS.find((x) => x.w === s.w);
   const ok = j && suits(p, j.w);
   const text = j ? joined(p, j.w) : "";
-  const reading: Reading = [["বাক্য", text || "—"], ["কাজ", j ? LINKS[j.link].name : "—"]];
+  const reading: Reading = [["Sentence", text || "—"], ["কাজ", j ? LINKS[j.link].name : "—"]];
   // The connector in the joined sentence is set in bold.
   const at = j ? text.search(new RegExp(`\\b${j.w}\\b`, "i")) : -1;
   return (
     <Bench lab="connector" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
         <div>
-          <span className={label}>দুটি বাক্য</span>
-          <div className={chipRow} role="group" aria-label="দুটি বাক্য">
+          <span className={label}>দুটি sentence</span>
+          <div className={chipRow} role="group" aria-label="দুটি sentence">
             {PAIRS.map((x, i) => <button key={x.a} type="button" lang="en" aria-pressed={i === s.n} onClick={() => set({ n: i, w: "" })} className={chip(i === s.n)}>{x.a.split(" ").slice(0, 4).join(" ")}…</button>)}
           </div>
         </div>

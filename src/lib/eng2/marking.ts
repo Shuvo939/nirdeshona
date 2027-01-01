@@ -1,4 +1,4 @@
-import { cleanMarks, markMarks } from "@/lib/course-kit/marks-text";
+import { cleanMarks, markErrors } from "@/lib/course-kit/marks-text";
 import { setScore, type SetItem } from "@/lib/course-kit/sets";
 
 import { frame, type Shape } from "./complete";
@@ -10,7 +10,7 @@ import { judgeWord } from "./vocab";
 /** Marks a set by its item's rules, with the name of the form the learner wrote and of the form that was needed. */
 export function markOf(item: SetItem, set: SetSource, given: string[]) {
   if (item.marks) {
-    const r = markMarks(set.text, given.join(""));
+    const r = markErrors(set.text, given.join(""));
     const right = r.points.filter((p) => p.ok).length;
     const gaps = r.points.map((p): Marked & { wrote: null; needed: null } => ({ given: p.given, right: p.ok, answers: [p.right], rule: p.kind, signal: "", at: p.at, wrote: null, needed: null }));
     return { gaps, right, total: gaps.length, ...setScore(item, right, gaps.length), strays: r.strays, lost: r.lost, clean: cleanMarks(set.text) };

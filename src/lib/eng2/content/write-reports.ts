@@ -4,12 +4,12 @@ import type { WriteTopic } from "@/lib/course-kit/write";
  * The writing studio, question 14: reports for a newspaper (8 marks). Eight topics, three model answers each. Every place, person,
  * event and number is made up; nothing here is a real event or a real statistic.
  */
-const PLAN = [
+export const PLAN = [
   { part: "শিরোনাম", say: "৫ থেকে ১০ শব্দ, শেষে full stop নেই" },
   { part: "কে লিখছে", say: "By a staff reporter, জায়গা" },
-  { part: "প্রথম অনুচ্ছেদ", say: "কী, কোথায়, কবে, কারা: এক-দুই বাক্যে সব" },
+  { part: "প্রথম paragraph", say: "কী, কোথায়, কবে, কারা: এক-দুই sentence-এ সব" },
   { part: "বিস্তারিত", say: "কীভাবে, কেন, কত: ঘটনার ক্রমে, past tense-এ" },
-  { part: "মানুষের কথা", say: "একজনের উদ্ধৃতি বা said that …" },
+  { part: "মানুষের কথা", say: "একজনের quotation বা said that …" },
   { part: "শেষ", say: "এরপর কী হবে, বা কর্তৃপক্ষ কী বলেছে" },
 ];
 const words: [number, number] = [90, 160];
@@ -40,7 +40,7 @@ A tree plantation programme was held at Sundarpur College on 5 June 2027. The st
 
 The programme started at ten in the morning. The Principal planted the first tree. Then the students planted two hundred saplings beside the playground. They planted mango, neem and mahogany. Everyone was very happy.
 
-After that there was a short meeting. The Principal said that trees give us oxygen and shade. He told the students to take care of the plants. A teacher of biology also spoke. The programme ended at one o’clock.`, why: ["শিরোনাম, তারিখ, জায়গা, ক্রম: সবই আছে।", "বাক্যগুলো ছোট, আর planted বারবার এসেছে।"] },
+After that there was a short meeting. The Principal said that trees give us oxygen and shade. He told the students to take care of the plants. A teacher of biology also spoke. The programme ended at one o’clock.`, why: ["শিরোনাম, তারিখ, জায়গা, ক্রম: সবই আছে।", "Sentence-গুলো ছোট, আর planted বারবার এসেছে।"] },
       good: { text: `Students Plant Two Hundred Saplings at Sundarpur College
 
 By a staff reporter, Sundarpur
@@ -49,7 +49,7 @@ A day-long tree plantation programme was held at Sundarpur College on 5 June 202
 
 The Principal inaugurated the programme by planting a neem beside the main gate. Teams from every class then set two hundred saplings around the playground and along the pond. Most of them were fruit and medicinal plants.
 
-At a short meeting afterwards, a teacher of biology explained how trees keep the soil firm during the rains. The Principal said that planting was only half the work and urged the students to water the saplings. The programme ended with a song.`, why: ["প্রথম অনুচ্ছেদেই কী, কোথায়, কবে, কতজন।", "inaugurated, urged: প্রতিবেদনের ঠিক শব্দ।", "আরও ভালো হতো যদি একজনের সরাসরি কথা থাকত।"] },
+At a short meeting afterwards, a teacher of biology explained how trees keep the soil firm during the rains. The Principal said that planting was only half the work and urged the students to water the saplings. The programme ended with a song.`, why: ["প্রথম paragraph-এই কী, কোথায়, কবে, কতজন।", "inaugurated, urged: report-এর ঠিক শব্দ।", "আরও ভালো হতো যদি একজনের সরাসরি কথা থাকত।"] },
       top: { text: `Sundarpur College Goes Green with Two Hundred Saplings
 
 By a staff reporter, Sundarpur
@@ -60,7 +60,7 @@ The Principal inaugurated the programme by planting a neem at the main gate. Tea
 
 “Last April we had to stand in the sun during the sports,” said Farhana, a student of class twelve. “Our juniors will stand in the shade.”
 
-According to the Principal, the college will replace any plant that dies within a year. A committee of ten students was also formed to water the garden during the holidays.`, why: ["শুরুতেই ঘটনা আর তার ফল, একই বাক্যে।", "একজন শিক্ষার্থীর নিজের কথা প্রতিবেদনকে জীবন্ত করে।", "শেষে পরের পরিকল্পনা আছে, উপদেশ নয়।"] },
+According to the Principal, the college will replace any plant that dies within a year. A committee of ten students was also formed to water the garden during the holidays.`, why: ["শুরুতেই ঘটনা আর তার ফল, একই sentence-এ।", "একজন শিক্ষার্থীর নিজের কথা report-কে জীবন্ত করে।", "শেষে পরের পরিকল্পনা আছে, উপদেশ নয়।"] },
     },
   },
   {
@@ -96,7 +96,7 @@ A two-day science fair ended at Lakeview College on 14 March 2027. Thirty teams 
 
 A water filter made of sand, charcoal and an old bucket drew the attention of everyone. Another team showed an alarm that rang when a pond rose above a safe level. The judges spent nearly ten minutes at each stall.
 
-The chief guest, an engineer, said that good inventions begin with a small problem at home. The first prize went to the makers of the water filter, a team of class eleven.`, why: ["প্রকল্পগুলো এক বাক্যেই চোখে ভাসে।", "প্রধান অতিথির কথা ছোট কিন্তু মনে রাখার মতো।", "একজন শিক্ষার্থীর অনুভূতি থাকলে আরও ভালো হতো।"] },
+The chief guest, an engineer, said that good inventions begin with a small problem at home. The first prize went to the makers of the water filter, a team of class eleven.`, why: ["প্রকল্পগুলো এক sentence-এই চোখে ভাসে।", "প্রধান অতিথির কথা ছোট কিন্তু মনে রাখার মতো।", "একজন শিক্ষার্থীর অনুভূতি থাকলে আরও ভালো হতো।"] },
       top: { text: `Bucket Filter Wins Hearts at Lakeview Science Fair
 
 By the college reporter, Lakeview
@@ -107,7 +107,7 @@ Thirty teams took part in the event. While one group had made an alarm that warn
 
 “We started with the brown water of our own village pump,” said Tareq, leader of the winning team. “The whole filter cost less than a pair of sandals.”
 
-Prizes were given by the chief guest, an engineer, who promised to test the filter in his laboratory. The college authorities announced that the fair would be held every March.`, why: ["সবচেয়ে মজার খবরটি শিরোনামে ও প্রথম বাক্যে।", "উদ্ধৃতিতে তথ্য আর অনুভূতি, দুটিই আছে।", "while, which, and many of them: বাক্যের ধরন বদলেছে।"] },
+Prizes were given by the chief guest, an engineer, who promised to test the filter in his laboratory. The college authorities announced that the fair would be held every March.`, why: ["সবচেয়ে মজার খবরটি শিরোনামে ও প্রথম sentence-এ।", "quotation-এ তথ্য আর অনুভূতি, দুটিই আছে।", "while, which, and many of them: sentence-এর ধরন বদলেছে।"] },
     },
   },
   {
@@ -143,7 +143,7 @@ At least seven people were injured when a speeding bus hit a passenger van at Ka
 
 According to witnesses, the bus was trying to overtake a truck near the bend at about 8 am. The driver lost control and struck the van head-on. The van overturned and fell into a roadside ditch. Local people broke the windows and pulled the passengers out.
 
-The injured were rushed to the district hospital, where two of them were in a serious condition. Police seized the bus, but its driver fled. An officer said that a case had been filed.`, why: ["প্রথম বাক্যেই পুরো খবর।", "According to witnesses, seized, fled: ঠিক জায়গায় ঠিক শব্দ।", "কেন এমন হয় বারবার, সেটি আনলে আরও গভীর হতো।"] },
+The injured were rushed to the district hospital, where two of them were in a serious condition. Police seized the bus, but its driver fled. An officer said that a case had been filed.`, why: ["প্রথম sentence-এই পুরো খবর।", "According to witnesses, seized, fled: ঠিক জায়গায় ঠিক শব্দ।", "কেন এমন হয় বারবার, সেটি আনলে আরও গভীর হতো।"] },
       top: { text: `Seven Hurt at Kadamtali Bend, Third Crash in a Month
 
 By a staff reporter, Kadamtali
@@ -181,7 +181,7 @@ Some students of Meghna College gave relief to the flood victims of Char Alipur 
 
 The village went under water last week. Many houses were damaged. The people took shelter in a school. They had no food and no pure water.
 
-The students collected money from their teachers and neighbours. With that they bought rice, lentils, salt and medicine. They went there by boat and gave the things to the people. A teacher was with them. The villagers thanked the students. They said that they needed more help.`, why: ["সমস্যা, কাজ আর ফল, তিনটিই আছে।", "They দিয়ে অনেক বাক্য শুরু।"] },
+The students collected money from their teachers and neighbours. With that they bought rice, lentils, salt and medicine. They went there by boat and gave the things to the people. A teacher was with them. The villagers thanked the students. They said that they needed more help.`, why: ["সমস্যা, কাজ আর ফল, তিনটিই আছে।", "They দিয়ে অনেক sentence শুরু।"] },
       good: { text: `Students Stand Beside Two Hundred Flood-Hit Families
 
 By a local reporter, Char Alipur
@@ -201,7 +201,7 @@ The river broke its bank a week ago and drove the villagers to the only two-stor
 
 “I did not ask their names,” said Rahela Begum, 70, holding a packet of oral saline. “They called me grandmother, and that was enough.”
 
-The students had collected the money from shops and bus stops within five days. Before leaving, they made a list of what each family still needed. A second boat trip was planned for Friday.`, why: ["শিরোনামে সংখ্যা দিয়ে পুরো ছবি।", "উদ্ধৃতিটি অনুভূতি বলে, লেখক নিজে “খুব কষ্টের” লেখেননি।", "শেষে সামনে কী হবে, তাই খবরটি সম্পূর্ণ।"] },
+The students had collected the money from shops and bus stops within five days. Before leaving, they made a list of what each family still needed. A second boat trip was planned for Friday.`, why: ["শিরোনামে সংখ্যা দিয়ে পুরো ছবি।", "Quotation-টি অনুভূতি বলে, লেখক নিজে “খুব কষ্টের” লেখেননি।", "শেষে সামনে কী হবে, তাই খবরটি সম্পূর্ণ।"] },
     },
   },
   {
@@ -342,7 +342,7 @@ The ward had seen several cases of fever in June. Instead of only handing out le
 
 “I clean my yard every morning, but nobody had told me about that tray,” said Shirin Akter, a housewife.
 
-A doctor from the health complex reminded the residents that water should never stand for more than three days. The ward office said that the same teams would return after two weeks to see what had changed.`, why: ["ফ্রিজের ট্রে: ছোট একটি তথ্যই পাঠকের কাজে লাগে।", "উদ্ধৃতি প্রমাণ করে অভিযানটি কাজে দিয়েছে।", "শেষ বাক্যে পরের ধাপ, তাই খবর থেমে যায় না।"] },
+A doctor from the health complex reminded the residents that water should never stand for more than three days. The ward office said that the same teams would return after two weeks to see what had changed.`, why: ["ফ্রিজের ট্রে: ছোট একটি তথ্যই পাঠকের কাজে লাগে।", "Quotation প্রমাণ করে অভিযানটি কাজে দিয়েছে।", "শেষ sentence-এ পরের ধাপ, তাই খবর থেমে যায় না।"] },
     },
   },
   {
@@ -389,7 +389,7 @@ Load shedding has forced the people of Baliadanga to plan their days around the 
 
 Business has been hit as well. A rice mill in the bazaar ran only four hours a day, while tailors lost their orders to the next town. Meanwhile, nurses at the clinic saved their vaccines in a box of ice.
 
-The electricity office admitted that the area received half of what it needed. A new line was to be joined on 20 May, an officer said, and the cuts would then become shorter.`, why: ["একজন ছাত্রের রুটিন পুরো সমস্যাটি দেখায়।", "admitted: said-এর চেয়ে বেশি বলে।", "প্রতিটি অনুচ্ছেদে একটিই দিক: মানুষ, ব্যবসা, সমাধান।"] },
+The electricity office admitted that the area received half of what it needed. A new line was to be joined on 20 May, an officer said, and the cuts would then become shorter.`, why: ["একজন ছাত্রের রুটিন পুরো সমস্যাটি দেখায়।", "admitted: said-এর চেয়ে বেশি বলে।", "প্রতিটি paragraph-এ একটিই দিক: মানুষ, ব্যবসা, সমাধান।"] },
     },
   },
 ];

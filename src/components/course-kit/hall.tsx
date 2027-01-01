@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, Bookmark, Check, CircleCheck, Clock, Loader2, Ro
 import { PdfButton } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
+import { shareLink } from "@/components/ui/share-link";
 import type { PaperMark } from "@/lib/db/schema";
 import type { LearnerState } from "@/lib/course-kit/learner";
 import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
@@ -20,8 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { checkChapter } from "@/lib/ict/chapter-check";
 
-import { useStartPaper } from "./board-check";
-import { sendLink } from "./own-exam";
+import { titleIn, useStartPaper } from "./board-check";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
 import { PartFields, PartResult, PrintPart, totalOf, touched } from "./paper-part";
@@ -86,7 +86,7 @@ function Head({ view, name, locale }: { view: PaperView; name: string; locale: L
   return (
     <header className="text-center">
       <p className="text-sm text-muted-foreground">{name}</p>
-      <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{view.title || (view.kind === "own" ? CENTRE[locale].ownTitle : t.hall)}</h1>
+      <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{titleIn(view, locale) || (view.kind === "own" ? CENTRE[locale].ownTitle : t.hall)}</h1>
       <p className="mx-auto mt-3 flex max-w-xl justify-between gap-4 border-y border-border py-2 text-[15px] font-semibold">
         <span>{minutes === null ? t.noTime : `${t.time}: ${t.minutesN.replace("{n}", n(minutes))}`}</span>
         <span>{t.full}: {n(marks)}</span>
@@ -117,6 +117,10 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
   const timer = useRef(0);
   const over = useRef(false);
   useMarkExamRunning();
+  // A paper begins at its head, wherever the page before it was left.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const keepHere = useCallback(() => {
     try {
@@ -290,7 +294,7 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
       {warn && <p role="status" className="rounded-2xl bg-warning-soft px-4 py-3 text-[15px] font-semibold">{t.soonOver.replace("{n}", n(Math.ceil(left! / 60)))}</p>}
       {left !== null && left <= 0 && <p role="status" className="rounded-2xl bg-warning-soft px-4 py-3 text-[15px] font-semibold">{t.timeUp}</p>}
 
-      <div ref={top} className="scroll-mt-44">
+      <div ref={top} className="scroll-mt-52">
         <div className="mb-3 flex items-center gap-3">
           <h2 className="min-w-0 flex-1 text-lg font-bold">{parts.length > 1 && `${n(at + 1)}. `}<span lang="en">{part.name}</span></h2>
           <span className="shrink-0 text-sm font-semibold text-muted-foreground">{t.marksN.replace("{n}", n(part.marks))}</span>
@@ -322,7 +326,7 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
 function PrintPaper({ view, name, locale }: { view: PaperView; name: string; locale: Locale }) {
   const n = (x: number) => formatNumber(x, locale);
   return (
-    <PdfButton filename={view.title || name} label={HALL[locale].printPaper} className={cn(btn, "bg-muted")}>
+    <PdfButton filename={titleIn(view, locale) || name} label={HALL[locale].printPaper} className={cn(btn, "bg-muted")}>
       <div className="pdf-doc course-ui pdf-paper">
         <Head view={view} name={name} locale={locale} />
         {view.parts.map((p, i) => (
@@ -364,10 +368,10 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
           {view.kind === "check" && <button type="button" disabled={!!busy} onClick={() => void start("again", { check: checkChapter(view.ref ?? ""), timed: !!view.expiresAt })} className={cn(btn, "bg-go text-white")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {t.another}</button>}
           {many && view.parts.some((p) => ((m) => !!m && (m.score ?? m.self ?? 0) < m.marks)(view.result?.[p.slug])) && <button type="button" disabled={!!busy} onClick={() => void start("wrong", { wrong: view.id })} className={cn(btn, "bg-go text-white")}>{busy === "wrong" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {CENTRE[locale].wrongAgain}</button>}
-          {view.kind === "own" && <button type="button" onClick={() => void sendLink(`${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}`, CENTRE[locale].copied)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
+          {view.kind === "own" && <button type="button" onClick={() => shareLink({ url: `${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}`, text: `${titleIn(view, locale) || CENTRE[locale].ownTitle}, ${name}`, note: CENTRE[locale].sameNote }, locale)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
           <Back label={t.back} locale={locale} view={view} />
           <PrintPaper view={view} name={name} locale={locale} />
-          <PdfButton filename={view.title || name} label={t.printAll} className={cn(btn, "bg-muted")}>
+          <PdfButton filename={titleIn(view, locale) || name} label={t.printAll} className={cn(btn, "bg-muted")}>
             <div className="pdf-doc course-ui pdf-paper">
               <Head view={view} name={name} locale={locale} />
               {view.parts.map((p, i) => (

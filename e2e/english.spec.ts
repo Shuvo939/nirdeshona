@@ -42,7 +42,7 @@ test("the verb lab works out a passive and says when there is none", async ({ pa
 
 test("a wrong answer in a lesson gives its rule", async ({ page }) => {
   await page.goto("/bn/english-2nd/right-form-of-verbs/base-form");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Base form");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Base Form");
   const input = page.locator("input[style]").first();
   const check = page.getByRole("button", { name: "যাচাই করো" }).first();
   await expect(async () => {
@@ -308,26 +308,25 @@ test("synonyms: a word of the list is right, its opposite wrong, an unknown one 
 
 test("punctuation: touched and typed marks are one answer, each place is told; the lab says what the words now mean", async ({ page }) => {
   await page.goto("/bn/english-2nd/tests/punctuation-01");
-  const at = page.getByRole("button", { name: "why", exact: true });
+  const at = page.getByRole("button", { name: "Did", exact: true });
   await expect(async () => {
     await at.click({ timeout: 1000 });
-    await page.getByRole("button", { name: "উদ্ধৃতি শুরু" }).click();
-    await page.getByRole("button", { name: "বড় হাতের অক্ষর" }).click();
-    await expect(page.getByRole("button", { name: "“Why", exact: true })).toBeVisible({ timeout: 1000 });
+    await page.getByRole("button", { name: "Quotation শুরু" }).click();
+    await expect(page.getByRole("button", { name: "“Did", exact: true })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 45_000 });
   await page.getByRole("button", { name: "লিখে বসাও" }).click();
-  const text = page.getByLabel("অনুচ্ছেদ");
-  await expect(text).toHaveValue(/^"Why are you late rahim asked/);
+  const text = page.getByLabel("Passage");
+  await expect(text).toHaveValue(/^"Why are you late, Rahim" asked.*Rahim "Did you walk/);
   await text.fill('"Why are you late, Rahim?" asked the teacher. "I missed the bus, sir," replied rahim. "Did you walk to college?" "Yes, sir, I walked all the way." "Sit down, and open your book," said the teacher.');
   await page.getByRole("button", { name: "উত্তর মেলাও" }).click();
   await expect(page.getByText("৫/৫", { exact: true })).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByText("নাম আর I").first()).toBeVisible();
-  await expect(page.getByText("এগুলো লাগত না:")).toBeVisible();
+  // All ten errors mended; what was right and is now spoilt is told.
+  await expect(page.getByText(/আগে থেকেই ঠিক ছিল/)).toContainText("rahim");
 
   await page.goto("/bn/english-2nd/lab/marks");
   await expect(async () => {
     await page.getByRole("button", { name: "লিখে বসাও" }).click({ timeout: 1000 });
-    await page.getByLabel("অনুচ্ছেদ").fill("Let's eat, Grandma.");
+    await page.getByLabel("Passage").fill("Let's eat, Grandma.");
     await expect(page.getByText("দাদিকে ডেকে বলা হচ্ছে, চলো খাই।")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 45_000 });
 });
@@ -355,6 +354,8 @@ test("a module's check is a whole board question in the exam hall: saved as it i
   await page.goto("/bn/english-2nd/right-form-of-verbs/test");
   const box = page.locator("[data-board-check]");
   await expect(box).toBeVisible({ timeout: 45_000 });
+  // On to the next chapter: its own page, not its first lesson.
+  await expect(page.getByRole("link", { name: /অধ্যায় ৭ শুরু করো/ }).first()).toHaveAttribute("href", /\/english-2nd\/[a-z-]+$/);
   await box.getByRole("button", { name: /পরীক্ষার হল/ }).click();
   await expect(page).toHaveURL(/\/tests\/hall\?id=/, { timeout: 45_000 });
   const gaps = page.locator('[data-hall="open"] form input, [data-hall="open"] section input');

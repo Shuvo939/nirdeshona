@@ -11,7 +11,7 @@ test("Course pages: wider columns, full width and only the page; the choice stay
   await expect(grip).toBeVisible();
   // The first module is 1, and nothing over the title says where the lesson belongs.
   await expect(page.locator("[data-side-shell] > aside section").first()).toContainText("১");
-  await expect(page.locator("main")).not.toContainText("মডিউল ০");
+  await expect(page.locator("main")).not.toContainText("অধ্যায় ০");
   const before = (await right.boundingBox())!.width;
   const at = (await grip.boundingBox())!;
   await page.mouse.move(at.x + 6, 300);

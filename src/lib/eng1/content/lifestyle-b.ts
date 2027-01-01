@@ -8,7 +8,7 @@ import { bookNote, flowchart, guide, mcq, passage, shorts, summary, word, words 
 /* The book's unit "Lifestyle", lessons 4 and 5. The explanations, questions and passages are ours (docs/ENGLISH1.md). */
 const fitness: Lesson = {
   slug: "fitness",
-  title: "শরীর ও মনের সুস্থতা",
+  title: "Fitness",
   en: "Fitness",
   minutes: 26,
   level: 2,
@@ -64,7 +64,7 @@ const fitness: Lesson = {
     { t: "memory", md: "**A-M-Y-G**: Aerobics গান, Meditation মন, Yoga ভঙ্গি, Gym যন্ত্র।" },
   ],
   mistakes: ["meditation (ধ্যান) আর medication (ওষুধ) গুলিয়ে ফেলা", "breath (noun) আর breathe (verb) গুলিয়ে ফেলা", "fitness মানে শুধু শরীর লেখা"],
-  task: { title: "এক মিনিট করে দেখো", md: "এক মিনিট চোখ বন্ধ করে শুধু শ্বাসে মন দাও। তারপর তিনটি ইংরেজি বাক্যে লেখো কেমন লাগল। শুরু করো: *At first …, Then …, After a minute …*" },
+  task: { title: "এক মিনিট করে দেখো", md: "এক মিনিট চোখ বন্ধ করে শুধু শ্বাসে মন দাও। তারপর তিনটি ইংরেজি sentence-এ লেখো কেমন লাগল। শুরু করো: *At first …, Then …, After a minute …*" },
   checks: [
     { q: "Which activity is done to music?", options: ["yoga", "meditation", "aerobics", "archery"], a: 2, why: "Aerobics: গানের তালে, সাধারণত trainer-এর সাথে।" },
     { q: "What does 'ikigai' mean?", options: ["a kind of exercise", "a reason to live", "a brain wave", "a Japanese food"], a: 1, why: "জাপানি শব্দ, বেঁচে থাকার কারণ।" },
@@ -80,7 +80,7 @@ const fitness: Lesson = {
 
 const consumerism: Lesson = {
   slug: "consumerism",
-  title: "কেনার নেশা",
+  title: "Consumerism",
   en: "Consumerism",
   minutes: 28,
   level: 2,
@@ -135,7 +135,7 @@ const consumerism: Lesson = {
     { t: "memory", md: "**Need আগে, want পরে, wait মাঝখানে।**" },
   ],
   mistakes: ["debt-এর b উচ্চারণ করা", "advertisement-এর s বাদ দেওয়া: advertisement", "economic (অর্থনীতির) আর economical (সাশ্রয়ী) গুলিয়ে ফেলা", "chart-এর সংখ্যা না দেখে বর্ণনা মুখস্থ লেখা"],
-  task: { title: "এক সপ্তাহের খরচ", md: "এক সপ্তাহের খরচ লেখো, পাশে **need** বা **want** বসাও। তারপর *I spent … on …* দিয়ে তিনটি বাক্য লেখো।" },
+  task: { title: "এক সপ্তাহের খরচ", md: "এক সপ্তাহের খরচ লেখো, পাশে **need** বা **want** বসাও। তারপর *I spent … on …* দিয়ে তিনটি sentence লেখো।" },
   checks: [
     { q: "According to the lesson, people who overspend are —", options: ["always satisfied", "seldom tempted", "usually rich", "never satisfied"], a: 3, why: "যা আছে তাতে কখনো খুশি হয় না।" },
     { q: "Children often insist on buying things because —", options: ["they earn money", "the things are cheap", "their teachers ask them", "their friends have them"], a: 3, why: "বন্ধুদের আছে বলে তারাও চায়।" },

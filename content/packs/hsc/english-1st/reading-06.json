@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-06",
- "version": 2,
+ "version": 3,
  "title": "HSC English 1st Paper — Reading Test 6 (Environment and Nature)",
- "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Environment and Nature.",
+ "description": "Full reading section (60 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Environment and Nature.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -13,7 +13,7 @@
  "publish": true,
  "source": "ai",
  "exam": {
-  "minutes": 90,
+  "minutes": 110,
   "passPercent": 33
  },
  "questions": [
@@ -135,29 +135,36 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage and do the tasks that follow.\n\nThe Padma Multipurpose Bridge is the longest bridge in Bangladesh. It is 6.15 kilometres long and connects Mawa in Munshiganj with Jajira in Shariatpur. It was built with the country's own funds after the World Bank withdrew its loan. The construction work was done by China Major Bridge Engineering Company.\n\nThe bridge was opened to traffic on 25 June 2022. It has two decks: the upper deck carries a four-lane road and the lower deck carries a railway. It has connected twenty-one districts of the south-west directly with the capital. Experts expect it to raise the country's GDP by more than one per cent.",
+   "q": "Read the passage and do the task that follows.\n\nThe Padma Multipurpose Bridge is the longest bridge in Bangladesh. It is 6.15 kilometres long and connects Mawa in Munshiganj with Jajira in Shariatpur. It was built with the country's own funds after the World Bank withdrew its loan. The construction work was done by China Major Bridge Engineering Company.\n\nThe bridge was opened to traffic on 25 June 2022. It has two decks: the upper deck carries a four-lane road and the lower deck carries a railway. It has connected twenty-one districts of the south-west directly with the capital. Experts expect it to raise the country's GDP by more than one per cent.",
    "parts": [
     {
      "type": "flow",
-     "q": "Complete the flow chart with information from the passage. (1 × 5 = 5)",
+     "q": "Read the passage and complete the flow chart. Number 1 has been done for you. (2 × 5 = 10)",
      "steps": [
-      "Length of the bridge: {6.15 kilometres|6.15 km|6.15}",
-      "It connects Mawa with: {Jajira|Jajira in Shariatpur}",
-      "Source of funds: {the country's own funds|own funds|Bangladesh's own funds}",
-      "Date of opening: {25 June 2022}",
-      "What the lower deck carries: {a railway|railway|rail line}"
+      "1. The Padma Bridge: the longest bridge in Bangladesh",
+      "2. Built with {the country's own funds|own funds|Bangladesh's own funds|its own funds}",
+      "3. Connects Mawa with {Jajira|Jajira in Shariatpur}",
+      "4. Opened to traffic on {25 June 2022|25th June 2022|June 25, 2022}",
+      "5. Carries a {railway|rail line|railway line} on its lower deck",
+      "6. Links {twenty-one|21} south-western districts directly with the capital"
      ],
-     "each": 1
-    },
+     "each": 2
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage and do the task that follows.\n\nTrees are usually counted only when they are cut. A large tree in a city gives shade to a whole row of shops, cools the air around it and holds the dust that would otherwise enter our lungs. Its roots drink the rain and keep the street from going under water. Birds live in it and tired people rest below it. Nobody sends us a bill for these services, and so we hardly notice them.\n\nWhen a road is widened or a building is planned, the old trees are the first to go. Officials often promise that ten saplings will be planted for every tree that is cut. The promise sounds generous, but a sapling needs twenty or thirty years to do the work of a grown tree, and many saplings die within a year because no one waters them. Cities that care for their people now draw their roads around old trees. They keep a list of them, as they do of old buildings. Planting is good, but saving what already stands is better, cheaper and quicker. A city without trees may have wide roads, but few will want to walk on them.",
+   "parts": [
     {
      "type": "written",
-     "q": "Write a summary of the passage in your own words (about 60–80 words).",
-     "model": "The 6.15 km Padma Bridge, built with Bangladesh's own funds, links Mawa and Jajira. Opened on 25 June 2022, it carries a road on top and a railway below. It connects twenty-one south-western districts with Dhaka and is expected to raise GDP by over one per cent.",
+     "q": "Write a summary of the passage in your own words.",
+     "model": "City trees give shade, cool and clean the air, soak up rain and shelter birds, but we hardly notice these free services. Old trees are cut first for roads and buildings. Saplings planted in their place take decades to grow and many die uncared for. So saving the grown trees by planning around them is better, cheaper and quicker than planting new ones.",
      "points": [
-      "longest bridge, own funds",
-      "opened 2022, road and rail",
-      "links 21 districts with Dhaka",
-      "boosts the economy"
+      "trees give many free services that go unnoticed",
+      "old trees are cut for roads and buildings",
+      "saplings take decades and many die",
+      "saving old trees is better than planting new ones"
      ],
      "marks": 10
     }
@@ -176,8 +183,8 @@
   {
    "type": "cloze",
    "mode": "type",
-   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nWater is {an} essential element of life. We cannot live {without} water. Unfortunately, the water {of} our rivers is being polluted every day. Industries throw {their} waste into the rivers. People also wash clothes and {bathe} in ponds and rivers. As {a} result, water-borne diseases {like|such} cholera and diarrhoea spread. We {should|must} drink pure water and keep {our|the} water bodies {clean}.",
-   "each": 0.5
+   "q": "Fill in the gaps with suitable words. (1 × 10 = 10)\n\nWater is {an} essential element of life. We cannot live {without} water. Unfortunately, the water {of} our rivers is being polluted every day. Industries throw {their} waste into the rivers. People also wash clothes and {bathe} in ponds and rivers. As {a} result, water-borne diseases {like|such} cholera and diarrhoea spread. We {should|must} drink pure water and keep {our|the} water bodies {clean}.",
+   "each": 1
   },
   {
    "type": "order",

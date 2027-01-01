@@ -1,8 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-05",
- "version": 2,
+ "version": 3,
  "title": "HSC English 1st Paper — Reading Test 5 (Tours and Travels)",
- "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Tours and Travels.",
+ "description": "Full reading section (60 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Tours and Travels.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -13,7 +13,7 @@
  "publish": true,
  "source": "ai",
  "exam": {
-  "minutes": 90,
+  "minutes": 110,
   "passPercent": 33
  },
  "questions": [
@@ -135,48 +135,60 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage and do the tasks that follow.\n\nPaharpur, in Naogaon district, is the site of the Somapura Mahavihara, one of the largest Buddhist monasteries south of the Himalayas. It was built by King Dharmapala of the Pala dynasty in the late eighth century. The monastery covers about 27 acres and has 177 small cells around a huge central temple, where monks lived and studied.\n\nFor about three hundred years it was a famous centre of learning, attracting students from China, Tibet and Southeast Asia. The walls of the temple are decorated with about two thousand terracotta plaques showing animals, plants and scenes of daily life. UNESCO declared it a World Heritage Site in 1985.",
+   "q": "Read the passage and do the task that follows.\n\nPaharpur, in Naogaon district, is the site of the Somapura Mahavihara, one of the largest Buddhist monasteries south of the Himalayas. It was built by King Dharmapala of the Pala dynasty in the late eighth century. The monastery covers about 27 acres and has 177 small cells around a huge central temple, where monks lived and studied.\n\nFor about three hundred years it was a famous centre of learning, attracting students from China, Tibet and Southeast Asia. The walls of the temple are decorated with about two thousand terracotta plaques showing animals, plants and scenes of daily life. UNESCO declared it a World Heritage Site in 1985.",
    "parts": [
     {
      "type": "table",
-     "q": "Complete the table with information from the passage. (1 × 5 = 5)",
+     "q": "Read the passage and complete the table below with the given information. (1 × 10 = 10)",
      "head": [
-      "Topic",
-      "Information"
+      "Who / What",
+      "Event / Activity",
+      "When / Where / How many"
      ],
      "rows": [
       [
-       "District where it is located",
-       "{Naogaon}"
+       "Somapura Mahavihara",
+       "stands at Paharpur",
+       "in {Naogaon|Naogaon district} district"
       ],
       [
-       "Builder",
-       "{King Dharmapala|Dharmapala}"
+       "{King Dharmapala|Dharmapala}",
+       "built the monastery",
+       "in the late {eighth|8th} century"
       ],
       [
-       "Number of cells for monks",
-       "{177}"
+       "Monks",
+       "{lived and studied|studied and lived|lived} in small cells",
+       "{177} cells"
       ],
       [
-       "Decoration on the temple walls",
-       "{terracotta plaques|about two thousand terracotta plaques|terracotta}"
+       "Students from China, {Tibet} and Southeast Asia",
+       "came there to {learn|study}",
+       "for about {three hundred|300} years"
       ],
       [
-       "Year it became a World Heritage Site",
-       "{1985}"
+       "Terracotta plaques",
+       "{decorate|adorn} the walls of the temple",
+       "about {two thousand|2000|2,000}"
       ]
      ],
      "each": 1
-    },
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage and do the task that follows.\n\nTourism can change the life of a small place. When travellers come to a hill or a beach, they need rooms, food, guides and boats. Young people who would have gone to the city for work can then stay at home and earn. Local weavers sell their cloth, and farmers sell their fruit at a better price. Visitors also learn to respect a way of life that is different from their own.\n\nBut tourism may also destroy the very thing that people come to see. On a crowded weekend a quiet beach is left covered with plastic bottles and packets. Hotels are built on sand dunes and hills are cut to make roads. Loud music frightens birds away, and prices rise so high that local people can hardly afford fish from their own sea. The answer is not to stop travelling but to travel with care. The number of visitors should be limited in delicate places, waste should be carried back, and a fair share of the income should go to the local people. A good traveller leaves nothing behind but footprints.",
+   "parts": [
     {
      "type": "written",
-     "q": "Write a summary of the passage in your own words (about 60–80 words).",
-     "model": "Somapura Mahavihara at Paharpur, built by King Dharmapala in the eighth century, is one of the largest Buddhist monasteries south of the Himalayas. It was a great centre of learning for three centuries, and its terracotta plaques show daily life. It became a World Heritage Site in 1985.",
+     "q": "Write a summary of the passage in your own words.",
+     "model": "Tourism gives small places jobs and income and helps people to respect other ways of life. However, careless tourism pollutes beaches, damages hills and wildlife and raises prices for local people. We need not stop travelling, but should travel responsibly by limiting visitors in delicate places, carrying back waste and sharing the income with the local people.",
      "points": [
-      "huge Buddhist monastery built by Dharmapala",
-      "international centre of learning",
-      "terracotta art",
-      "World Heritage Site"
+      "tourism brings work and income to local people",
+      "it also causes waste, damage and high prices",
+      "the answer is responsible travel",
+      "limit visitors, carry back waste, share income"
      ],
      "marks": 10
     }
@@ -195,8 +207,8 @@
   {
    "type": "cloze",
    "mode": "type",
-   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nBangladesh is {a} beautiful country. It has {many} places of tourist attraction. Sylhet is famous {for} its tea gardens and hills. Rangamati {is} known for its lake and tribal culture. {The} Sundarbans is the home of the Royal Bengal Tiger. Tourism can earn {a} lot of foreign currency {for} our country. But we need better roads, hotels {and} security for tourists. The government {should|must} take proper steps to develop this {sector|industry}.",
-   "each": 0.5
+   "q": "Fill in the gaps with suitable words. (1 × 10 = 10)\n\nBangladesh is {a} beautiful country. It has {many} places of tourist attraction. Sylhet is famous {for} its tea gardens and hills. Rangamati {is} known for its lake and tribal culture. {The} Sundarbans is the home of the Royal Bengal Tiger. Tourism can earn {a} lot of foreign currency {for} our country. But we need better roads, hotels {and} security for tourists. The government {should|must} take proper steps to develop this {sector|industry}.",
+   "each": 1
   },
   {
    "type": "order",

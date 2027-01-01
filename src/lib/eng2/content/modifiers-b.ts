@@ -8,22 +8,22 @@ import { fill, turn } from "./say";
  */
 export const participles: Lesson = {
   slug: "participles",
-  title: "Participle: running, broken",
+  title: "Present ও Past Participle",
   en: "Present and past participles",
   minutes: 13,
   level: 2,
   prereq: ["m9/adjectives-and-nouns"],
-  objectives: ["present আর past participle আলাদা করতে পারবে", "participle phrase দিয়ে বাক্য শুরু করতে পারবে", "interesting আর interested গুলাবে না"],
+  objectives: ["present আর past participle আলাদা করতে পারবে", "participle phrase দিয়ে sentence শুরু করতে পারবে", "interesting আর interested গুলাবে না"],
   blocks: [
     { t: "def", term: "Participle", en: "participle", md: "Verb থেকে তৈরি শব্দ, যা **adjective-এর কাজ করে**।\n\n**Present participle:** verb + ing, *running water*।\n\n**Past participle:** verb-এর তৃতীয় রূপ, *a broken chair*।" },
     { t: "figure", fig: "form-ladder", caption: "ing, না তৃতীয় রূপ?", props: { steps: [{ ask: "noun-টি নিজে কাজটি করছে?", then: "ing", eg: "a crying baby" }], last: "কাজটি তার ওপর হয়েছে: তৃতীয় রূপ (a broken cup)" } },
     { t: "q", q: fill("The police found the ___ bag under a bench. (চুরি যাওয়া: steal থেকে)", "stolen", "ব্যাগ চুরি করেনি, চুরি হয়েছে: stolen।") },
     { t: "table", caption: "একই verb, দুই participle", rows: [["Verb", "নিজে করছে", "তার ওপর হয়েছে"], ["boil", "boiling water", "a boiled egg"], ["burn", "a burning house", "burnt rice"], ["fall", "falling leaves", "fallen leaves"], ["interest", "an interesting book", "an interested reader"], ["tire", "a tiring journey", "a tired traveller"]], why: ["পানি ফুটছে, ডিম সেদ্ধ হয়ে গেছে।", "জ্বলছে, পুড়ে গেছে।", "পড়ছে, পড়ে গেছে।", "বই আগ্রহ জাগায়, পাঠক আগ্রহ পায়।", "যাত্রা ক্লান্ত করে, যাত্রী ক্লান্ত হয়।"] },
-    { t: "md", md: "### পুরো একটি অংশ: participle phrase\n\nবাক্যের শুরুতে, শেষে, বা noun-এর পরে বসে:\n\n***Seeing the snake**, the boy ran away.*\n\n*The boy ran away, **shouting for help**.*\n\n*The letter **written by my father** is still with me.*" },
+    { t: "md", md: "### পুরো একটি অংশ: participle phrase\n\nSentence-এর শুরুতে, শেষে, বা noun-এর পরে বসে:\n\n***Seeing the snake**, the boy ran away.*\n\n*The boy ran away, **shouting for help**.*\n\n*The letter **written by my father** is still with me.*" },
     { t: "figure", fig: "sentence-parts", caption: "phrase-এর কাজটি কমার পরের subject-ই করে", props: { parts: [{ text: "Hearing the noise,", role: "present participle phrase", on: true }, { text: "the guard", role: "কে শুনল?" }, { text: "woke up." }] } },
     { t: "q", q: fill("___ the bell, the students ran to the class. (hear থেকে)", "Hearing|Having heard", "students নিজেরা শুনল: Hearing।") },
     { t: "compare", left: { title: "শুরু করলে ing", md: "**Seeing** the police, the thief fled.\n\n**Frightened by** the dog, the child cried." }, right: { title: "ভুল রূপ", md: "**Saw** the police, the thief fled.\n\n**Frightening by** the dog, the child cried." }, why: ["thief নিজে দেখল; child-কে ভয় দেখানো হলো।", "Saw পূর্ণ verb। by থাকলে তৃতীয় রূপ লাগে।"] },
-    { t: "example", title: "দুই participle এক বাক্যে", given: "___ (use a present participle phrase) the river, we saw a ___ (use a past participle) boat.", steps: ["we নিজেরা পার হচ্ছি: Crossing।", "নৌকা ভাঙা হয়েছে: broken।"], answer: "Crossing the river, we saw a broken boat." },
+    { t: "example", title: "দুই participle এক sentence-এ", given: "___ (use a present participle phrase) the river, we saw a ___ (use a past participle) boat.", steps: ["we নিজেরা পার হচ্ছি: Crossing।", "নৌকা ভাঙা হয়েছে: broken।"], answer: "Crossing the river, we saw a broken boat." },
     { t: "exam", items: ["present participle চাইলে অবশ্যই ing, past participle চাইলে তৃতীয় রূপ। went বা saw নয়।", "phrase চাইলে এক শব্দ নয়: Walking along the road,।"] },
     { t: "tricks", items: ["by আছে? তৃতীয় রূপ: surrounded by, written by।", "মানুষের অনুভূতি -ed, জিনিসের গুণ -ing: I am bored, the film is boring।"] },
     { t: "memory", md: "**নিজে করলে ing, হয়ে গেলে তৃতীয় রূপ।**" },
@@ -49,7 +49,7 @@ export const participles: Lesson = {
 
 export const phrasesAfter: Lesson = {
   slug: "infinitives-and-prepositions",
-  title: "to help, with a smile",
+  title: "Infinitive ও Prepositional Phrase",
   en: "Infinitive and prepositional phrases",
   minutes: 11,
   level: 2,
@@ -83,13 +83,13 @@ export const phrasesAfter: Lesson = {
     { kind: "tf", q: "Infinitive-এ to-এর পরে verb-এর মূল রূপ বসে।", a: true, why: "to go, to see।" },
     { kind: "tf", q: "\"who lives here\" একটি prepositional phrase।", a: false, why: "verb আছে, এটি clause।" },
     { kind: "match", q: "প্রশ্ন আর অংশ মেলাও।", pairs: [["কেন গেল?", "to see a doctor"], ["কোথায় গেল?", "to the hospital"], ["কীভাবে গেল?", "in a hurry"]], why: "to + verb উদ্দেশ্য, to + noun জায়গা।" },
-    { kind: "order", q: "বাক্যটি সাজাও।", items: ["The people", "of our village", "came", "to help the victims"], why: "noun, তার phrase, verb, তারপর উদ্দেশ্য।" },
+    { kind: "order", q: "Sentence-টি সাজাও।", items: ["The people", "of our village", "came", "to help the victims"], why: "noun, তার phrase, verb, তারপর উদ্দেশ্য।" },
   ],
 };
 
 export const appositiveClause: Lesson = {
   slug: "appositives-and-clauses",
-  title: "Appositive আর relative clause",
+  title: "Appositive ও Relative Clause",
   en: "Naming it again, telling which one",
   minutes: 12,
   level: 2,
@@ -129,7 +129,7 @@ export const appositiveClause: Lesson = {
 
 export const misplaced: Lesson = {
   slug: "right-place-and-passage",
-  title: "ভুল জায়গায় modifier, পুরো অনুচ্ছেদ",
+  title: "Misplaced Modifier ও পুরো Passage",
   en: "Misplaced modifiers and a whole passage",
   minutes: 15,
   level: 3,
@@ -140,16 +140,16 @@ export const misplaced: Lesson = {
     { t: "figure", fig: "sentence-parts", caption: "ঠিক জায়গা", props: { parts: [{ text: "He bought" }, { text: "a horse", role: "noun" }, { text: "with a long tail", role: "ঠিক পরে", on: true }, { text: "from a man." }] } },
     { t: "compare", left: { title: "subject-ই কাজটি করছে", md: "**Walking** in the garden, **I** saw a snake." }, right: { title: "ঝুলে আছে (dangling)", md: "**Walking** in the garden, **a snake** bit me." }, why: ["কে হাঁটছিল? I।", "সাপ হাঁটছিল মনে হয়।"] },
     { t: "q", q: { q: "Reading a book দিয়ে শুরু: কোনটি শুদ্ধ?", options: ["Reading a book, the light went out.", "Reading a book, I heard a noise.", "Reading a book, a noise was heard.", "Reading a book, it began to rain."], a: 1, why: "বই পড়ছিলাম I। আলো, শব্দ বা বৃষ্টি বই পড়ে না।" } },
-    { t: "table", caption: "only যেখানে, জোর সেখানে", rows: [["বাক্য", "মানে"], ["**Only** Rafi ate fish.", "আর কেউ খায়নি।"], ["Rafi ate **only** fish.", "আর কিছু খায়নি।"], ["Rafi ate fish **only** on Friday.", "অন্য দিন খায়নি।"]], why: ["Rafi-র আগে।", "fish-এর আগে।", "on Friday-র আগে।"] },
+    { t: "table", caption: "only যেখানে, জোর সেখানে", rows: [["Sentence", "মানে"], ["**Only** Rafi ate fish.", "আর কেউ খায়নি।"], ["Rafi ate **only** fish.", "আর কিছু খায়নি।"], ["Rafi ate fish **only** on Friday.", "অন্য দিন খায়নি।"]], why: ["Rafi-র আগে।", "fish-এর আগে।", "on Friday-র আগে।"] },
     { t: "q", q: fill("___ Sumi knows the answer; nobody else does.", "Only", "আর কেউ জানে না: Sumi-র আগে Only।") },
-    { t: "md", md: "### পুরো অনুচ্ছেদ: চার ধাপ\n\n1. নির্দেশ না দেখে একবার পড়ো, গল্পটি বোঝো।\n\n2. প্রতিটি নির্দেশে **কী বসবে**, সেখানে দাগ দাও।\n\n3. ছোট, নিশ্চিত শব্দ লেখো।\n\n4. শব্দ বসিয়ে আবার পড়ো: a না an, একবচন না বহুবচন।" },
-    { t: "example", title: "ছোট একটি অনুচ্ছেদ", given: "Tea is a ___ (use an adjective) drink. ___ (use a quantifier) people take it every day. Tea grows ___ (use an adverb) in Sylhet. The workers, ___ (use a relative clause), pick the leaves by hand.", steps: ["কেমন drink? popular। a আছে, তাই স্বরধ্বনি নয়।", "people বহুবচন: Many।", "grows verb: well।", "workers মানুষ: who are mostly women।"], answer: "popular, Many, well, who are mostly women" },
+    { t: "md", md: "### পুরো passage: চার ধাপ\n\n1. নির্দেশ না দেখে একবার পড়ো, গল্পটি বোঝো।\n\n2. প্রতিটি নির্দেশে **কী বসবে**, সেখানে দাগ দাও।\n\n3. ছোট, নিশ্চিত শব্দ লেখো।\n\n4. শব্দ বসিয়ে আবার পড়ো: a না an, singular না plural।" },
+    { t: "example", title: "ছোট একটি passage", given: "Tea is a ___ (use an adjective) drink. ___ (use a quantifier) people take it every day. Tea grows ___ (use an adverb) in Sylhet. The workers, ___ (use a relative clause), pick the leaves by hand.", steps: ["কেমন drink? popular। a আছে, তাই স্বরধ্বনি নয়।", "people plural: Many।", "grows verb: well।", "workers মানুষ: who are mostly women।"], answer: "popular, Many, well, who are mostly women" },
     { t: "figure", fig: "form-ladder", caption: "নির্দেশ ভুলে গেলে", props: { steps: [{ ask: "শূন্যস্থানের পরেই noun?", then: "adjective বা determiner", eg: "a brave boy" }, { ask: "পরেই adjective?", then: "intensifier", eg: "very brave" }, { ask: "আগেই verb?", then: "adverb বা phrase", eg: "fought bravely" }], last: "দুই কমার মাঝে: appositive বা clause" } },
     { t: "exam", items: ["১০টির একটিও খালি রেখো না, ভুল লিখলে নম্বর কাটে না।", "উত্তরপত্রে (a) থেকে (j) আলাদা লাইনে লিখলে পড়তে সুবিধা।"] },
     { t: "tricks", items: ["কমার আগে ing থাকলে কমার পরের শব্দটি দেখো: সে-ই কাজটি করেছে তো?", "হাতে সময় না থাকলে নিরাপদ শব্দ: very, many, our, carefully।"] },
     { t: "memory", md: "**যার কথা, তার পাশে।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["modifier যাকে বলে, তার পাশে", "শুরুর ing-এর কাজ কমার পরের subject-এর", "only-র জায়গা বদলালে মানে বদলায়", "শব্দ বসিয়ে আবার পড়ো"] },
-    { t: "lab", lab: "modifier", caption: "পাঁচটি বাক্য নিজে সাজাও: কোন টুকরো আগে, কোনটি পরে।" },
+    { t: "lab", lab: "modifier", caption: "পাঁচটি sentence নিজে সাজাও: কোন টুকরো আগে, কোনটি পরে।" },
   ],
   mistakes: ["Running fast, the bus was missed by him → Running fast, he still missed the bus", "I almost ate all the rice → I ate almost all the rice", "She served tea to the guests in small cups → She served the guests tea in small cups"],
   checks: [
@@ -163,7 +163,7 @@ export const misplaced: Lesson = {
     fill("Rafi ভাত ছাড়া আর কিছু খায়নি: Rafi ate ___ rice. (এক শব্দ)", "only|just", "যা বোঝায় তার ঠিক আগে বসে: only rice।"),
     { q: "কোথায় modifier ঠিক জায়গায় আছে?", options: ["I saw a dog driving to school.", "Driving to school, I saw a dog.", "Driving to school, a dog appeared.", "A dog I saw driving to school."], a: 1, why: "গাড়ি চালাচ্ছিলাম I।" },
     { kind: "tf", q: "শুরুর participle phrase-এর কাজটি কমার পরের subject-ই করে।", a: true, why: "Seeing me, he smiled: দেখল he।" },
-    { kind: "tf", q: "only বাক্যের যেখানেই বসাও, মানে একই থাকে।", a: false, why: "যার আগে বসে তাকেই সীমিত করে।" },
+    { kind: "tf", q: "only sentence-এর যেখানেই বসাও, মানে একই থাকে।", a: false, why: "যার আগে বসে তাকেই সীমিত করে।" },
     { kind: "multi", q: "কোথায় শুরুর অংশের কাজটি subject-ই করছে?", options: ["Opening the door, I saw a cat.", "Opening the door, the room was dark.", "Tired after work, he fell asleep.", "Tired after work, the bed looked nice."], a: [0, 2], why: "দরজা খুলল I, ক্লান্ত he। room দরজা খোলে না, bed ক্লান্ত হয় না।" },
   ],
 };

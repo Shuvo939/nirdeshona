@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, count, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { kitPapers, kitProgress, type PaperMark } from "@/lib/db/schema";
+import { formatNumber } from "@/lib/i18n/config";
 import { checkChapter, checkKey } from "@/lib/ict/chapter-check";
 
 import type { KitContent } from "./content";
@@ -155,6 +156,8 @@ export type PaperView = {
   /** A unit's check: the address of that unit. */
   home: string | null;
   title: string;
+  /** The same in English, where it has such a name. */
+  titleEn?: string;
   show: "end" | "each";
   now: string;
   startedAt: string;
@@ -207,7 +210,7 @@ export async function readPaper(c: KitContent, userId: string, id: string): Prom
     ref: r.ref,
     past: byItem(earlier.flatMap((e) => Object.entries(e.result ?? {}))),
     home: c.units.find((u) => u.n === checkChapter(r.ref ?? ""))?.slug ?? null,
-    title: r.title,
+    ...titlesOf(c, r),
     show: r.show === "each" ? "each" : "end",
     now: new Date().toISOString(),
     startedAt: r.startedAt.toISOString(),
@@ -240,7 +243,14 @@ function byItem(marks: [string, PaperMark][]) {
   return items;
 }
 
-export type PaperRow = { id: string; kind: string; ref: string | null; title: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; items: Record<string, { score: number; marks: number }> };
+/** A model test is called after its group and number, in the reader's language; any other paper as it was named. */
+function titlesOf(c: KitContent, r: { ref: string | null; title: string }) {
+  const [, group, no] = /^model:(.+)-(\d+)$/.exec(r.ref ?? "") ?? [];
+  const m = group && c.models?.find((g) => g.id === group);
+  return m ? { title: `${m.bn} ${formatNumber(no, "bn")}`, titleEn: `${m.en} ${no}` } : { title: r.title };
+}
+
+export type PaperRow = { id: string; kind: string; ref: string | null; title: string; titleEn?: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; slugs: string[]; items: Record<string, { score: number; marks: number }> };
 /** The learner's last papers, and the ones still open. */
 export async function listPapers(c: KitContent, userId: string, ref?: string | null, most = 20): Promise<PaperRow[]> {
   const rows = await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), ...(ref ? [eq(kitPapers.ref, ref)] : []))).orderBy(desc(kitPapers.startedAt)).limit(most);
@@ -248,19 +258,23 @@ export async function listPapers(c: KitContent, userId: string, ref?: string | n
     .filter((r) => r.submittedAt || !over(r))
     .map((r) => {
       const items = byItem(Object.entries(r.result ?? {}));
-      return { id: r.id, kind: r.kind, ref: r.ref, title: r.title, at: (r.submittedAt ?? r.startedAt).toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null, open: !r.submittedAt, ...scoreOf(r.result), sets: r.sets.length, items };
+      return { id: r.id, kind: r.kind, ref: r.ref, ...titlesOf(c, r), at: (r.submittedAt ?? r.startedAt).toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null, open: !r.submittedAt, ...scoreOf(r.result), sets: r.sets.length, slugs: r.sets, items };
     });
 }
 
-/** A unit's check in the exam hall: the next of its kept rounds. */
-export async function startCheck(c: KitContent, userId: string, n: number, timed: boolean) {
+/** How the learner wants a unit's check: with a clock (at the board's pace or slower), when the results show, how many whole questions, which one first (from 0). */
+export type CheckAs = { timed: boolean; pace?: number; show?: "end" | "each"; many?: number; round?: number };
+/** A unit's check in the exam hall: those of its kept rounds that were handed in least, or from the one they chose. */
+export async function startCheck(c: KitContent, userId: string, n: number, { timed, pace = 1, show = timed ? "end" : "each", many = 1, round }: CheckAs) {
   const rounds = checkRounds(c, n);
-  if (!rounds) return null;
+  if (!rounds || (round ?? 0) >= rounds.length) return null;
   const ref = checkKey(n, c.kit.unit);
-  const [{ had }] = await db.select({ had: count() }).from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, ref), isNotNull(kitPapers.submittedAt)));
-  const sets = rounds[had % rounds.length];
+  const had = await db.select({ sets: kitPapers.sets }).from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, ref), isNotNull(kitPapers.submittedAt)));
+  const used = (k: number) => had.filter((h) => h.sets.includes(rounds[k][0])).length;
+  const order = rounds.map((_, k) => k).sort((a, b) => (a === round ? -1 : b === round ? 1 : used(a) - used(b) || a - b));
+  const sets = order.slice(0, Math.max(1, many)).flatMap((k) => rounds[k]);
   const marks = sets.reduce((s, slug) => s + worthOf(c, findSet(c.sets, slug)!.item), 0);
-  return startPaper(c, userId, { kind: "check", ref, title: c.units.find((u) => u.n === n)?.title, sets, minutes: timed ? minutesFor(marks) : null, show: timed ? "end" : "each" });
+  return startPaper(c, userId, { kind: "check", ref, title: c.units.find((u) => u.n === n)?.title, sets, minutes: timed ? minutesFor(marks, pace) : null, show });
 }
 
 /** What the learner did with each practice set so far. */

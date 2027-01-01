@@ -7,7 +7,7 @@ import { bookNote, flowchart, guide, mcq, passage, shorts, summary, word, words 
 /* The book's unit "Lifestyle", lessons 1 to 3. The explanations, questions and passages are ours (docs/ENGLISH1.md). */
 export const mannersAroundTheWorld: Lesson = {
   slug: "manners-around-the-world",
-  title: "দেশে দেশে আদবকায়দা",
+  title: "Manners around the World",
   en: "Manners around the World",
   minutes: 28,
   level: 1,
@@ -56,11 +56,11 @@ export const mannersAroundTheWorld: Lesson = {
     passage("The guest from Rajshahi", "Tanim, a college student from Rajshahi, went to Tokyo last year on an exchange programme. His host family lived in a small, quiet house. On the first evening he walked in with his shoes on. Nobody scolded him, but the grandmother silently put a pair of slippers in front of him. Tanim understood his mistake and said sorry.", "From that night he began to watch before he acted. He saw that everybody said a few words of thanks before eating. He noticed that nobody left even a grain of rice in the bowl. He bowed a little when he met an elder, and he gave his small gift, a nakshi pillow cover, with both hands.", "After a month the grandmother told him, \"You are not a guest any more.\" Tanim wrote home that good manners are not the same everywhere, but the wish to respect others is."),
     flowchart("Read the passage and make a flow chart showing how Tanim learned the manners of his host family.", "Entering the house with shoes on", ["Getting slippers from the grandmother and saying sorry", "Beginning to watch before acting", "Learning to say thanks and to finish the food", "Bowing to elders and giving his gift with both hands", "Being accepted as a member of the family"]),
     summary("Tanim, a Bangladeshi student living with a family in Tokyo, first broke a custom by wearing shoes inside the house. After that he watched his hosts carefully and learned to thank, bow and waste no food. His effort won their hearts, and he realised that manners differ from place to place, but respect is the same everywhere."),
-    { t: "exam", items: ["চার অঞ্চলের তথ্য অদলবদল করে MCQ করা সহজ, তাই তুলনার ছকটি ভালো করে দেখো।", "ছোট প্রশ্নে সাধারণত কারণ (why) বা তুলনা (difference) চাওয়া হয়। দুই-তিনটি নিজের বাক্যে লেখো, passage থেকে তুলো না।", "Flow chart-এ প্রতিটি ঘর একই গঠনে শুরু করো: সব V-ing, বা সব noun phrase।"] },
+    { t: "exam", items: ["চার অঞ্চলের তথ্য অদলবদল করে MCQ করা সহজ, তাই তুলনার ছকটি ভালো করে দেখো।", "ছোট প্রশ্নে সাধারণত কারণ (why) বা তুলনা (difference) চাওয়া হয়। দুই-তিনটি নিজের sentence-এ লেখো, passage থেকে তুলো না।", "Flow chart-এ প্রতিটি ঘর একই গঠনে শুরু করো: সব V-ing, বা সব noun phrase।"] },
     { t: "memory", md: "উপহারে **চীন দুই হাত, ব্রিটেন পেয়েই খোলা, মধ্যপ্রাচ্য খেজুর-মিষ্টি**।" },
   ],
-  mistakes: ["Manners শব্দটি আচরণ অর্থে সব সময় বহুবচন: good manners are, is নয়", "receipt-এর p উচ্চারণ করা", "Flow chart-এ পুরো বাক্য লেখা, একেক ঘর একেক গঠনে"],
-  task: { title: "নিজের দেশ নিয়ে", md: "বাংলাদেশের খাওয়া, উপহার ও অভিবাদন নিয়ে তিনটি ইংরেজি বাক্য লেখো। প্রতিটিতে এই পাঠের একটি শব্দ রাখো: *customary, considerate, mutual*।" },
+  mistakes: ["Manners শব্দটি আচরণ অর্থে সব সময় plural: good manners are, is নয়", "receipt-এর p উচ্চারণ করা", "Flow chart-এ পুরো sentence লেখা, একেক ঘর একেক গঠনে"],
+  task: { title: "নিজের দেশ নিয়ে", md: "বাংলাদেশের খাওয়া, উপহার ও অভিবাদন নিয়ে তিনটি ইংরেজি sentence লেখো। প্রতিটিতে এই পাঠের একটি শব্দ রাখো: *customary, considerate, mutual*।" },
   checks: [
     { q: "Where is a very firm handshake taken as unfriendly?", options: ["South Africa", "Great Britain", "China", "the Middle East"], a: 2, why: "চীনে জোরে হাত চাপলে তা আক্রমণাত্মক মনে হতে পারে।" },
     { q: "Which of these is true of gifts in Britain?", options: ["They must be refused first.", "They are opened when they are received.", "They are given only at Christmas.", "They must be costly."], a: 1, why: "ব্রিটেনে উপহার পাওয়ামাত্র খোলা হয়।" },
@@ -75,7 +75,7 @@ export const mannersAroundTheWorld: Lesson = {
 
 export const etiquetteNetiquette: Lesson = {
   slug: "etiquette-netiquette",
-  title: "শিষ্টাচার, বাস্তবে আর অনলাইনে",
+  title: "Etiquette Netiquette",
   en: "Etiquette Netiquette",
   minutes: 26,
   level: 1,
@@ -127,10 +127,10 @@ export const etiquetteNetiquette: Lesson = {
     passage("One comment", "Rafid saw a photo of his classmate Mitu on Facebook. Her school dress was old and a little torn at the sleeve. He wrote a joke about it and went to bed. He did not think of it again.", "By the next morning ninety people had laughed at the joke, and some had written worse ones. Mitu did not come to school that day, nor the day after. When the class teacher phoned her mother, she learned the reason. She did not name anybody in the class. She only asked the students to read the comments aloud, one by one, looking at Mitu's empty seat.", "Rafid could not read his own line. That afternoon he took the joke down, wrote an apology in the same place, and went to Mitu's house with two friends. She returned to school on Sunday. Since then the class has followed one rule: do not type what you cannot say to a face."),
     flowchart("Make a flow chart showing the results of Rafid's comment.", "Writing a joke about Mitu's dress", ["Getting laughed at by ninety people online", "Stopping going to school in shame", "Being asked by the teacher to read the comments aloud", "Removing the joke and saying sorry to Mitu", "Following a new rule in the class"]),
     summary("Rafid carelessly made fun of his classmate Mitu's dress on Facebook. Many people joined in, and Mitu stopped coming to school. When their teacher made the class read the comments aloud, Rafid understood his fault and apologised. The class learned never to write online what they could not say face to face."),
-    { t: "exam", items: ["গল্পটি থেকে rearranging, completing story আর theme, তিনটিই আসতে পারে। তাই পাঁচ ধাপ মুখে বলতে শেখো।", "Manners ও etiquette-এর পার্থক্য লিখতে দুই বাক্য দাও, একটিতে একটি।", "Judith Martin-এর উক্তি হুবহু মুখস্থ লেখার দরকার নেই, ভাবটি নিজের ভাষায় লেখো।"] },
+    { t: "exam", items: ["গল্পটি থেকে rearranging, completing story আর theme, তিনটিই আসতে পারে। তাই পাঁচ ধাপ মুখে বলতে শেখো।", "Manners ও etiquette-এর পার্থক্য লিখতে দুই sentence দাও, একটিতে একটি।", "Judith Martin-এর উক্তি হুবহু মুখস্থ লেখার দরকার নেই, ভাবটি নিজের ভাষায় লেখো।"] },
     { t: "memory", md: "**Manners মন, etiquette নিয়ম, netiquette নেট।**" },
   ],
-  mistakes: ["etiquette-কে etiquettes লেখা: এর বহুবচন সাধারণত হয় না", "netiquette মানে শুধু Facebook ভাবা: ইমেইল, খেলা, class group সবখানেই", "deaf আর speech difficulty এক ভাবা: গল্পের মেয়েদের অসুবিধা কথা বলায়"],
+  mistakes: ["etiquette-কে etiquettes লেখা: এর plural সাধারণত হয় না", "netiquette মানে শুধু Facebook ভাবা: ইমেইল, খেলা, class group সবখানেই", "deaf আর speech difficulty এক ভাবা: গল্পের মেয়েদের অসুবিধা কথা বলায়"],
   task: { title: "তিনটি নিয়ম", md: "তোমার ক্লাসের Messenger group-এর জন্য তিনটি netiquette নিয়ম ইংরেজিতে লেখো। প্রতিটি *Do not* বা *Always* দিয়ে শুরু করো।" },
   checks: [
     { q: "What does 'netiquette' mean?", options: ["good behaviour on the internet", "rules for fishing", "a kind of network", "buying things online"], a: 0, why: "net + etiquette।" },
@@ -146,7 +146,7 @@ export const etiquetteNetiquette: Lesson = {
 
 export const foodAndCulture: Lesson = {
   slug: "food-and-culture",
-  title: "খাবার ও সংস্কৃতি: কায়রোর এক রাত",
+  title: "Food and Culture",
   en: "Food and Culture",
   minutes: 28,
   level: 2,
@@ -180,7 +180,7 @@ export const foodAndCulture: Lesson = {
       word("superlative", "adjective", "সুপারলেটিভ", "সবার সেরা মানের", "The cook did a superlative job.", "excellent", "poor"),
       word("adorn", "verb", "অ্যাডর্ন", "সাজানো", "Flowers adorned the gate.", "decorate"),
     ]),
-    { t: "table", caption: "পাঠের idiom, অর্থ ও আমাদের বাক্য", rows: [["Idiom", "অর্থ", "বাক্য"], ["go bananas", "উত্তেজনা বা রাগে পাগল হওয়া", "The crowd **went bananas** after the goal."], ["break the ice", "প্রথম আলাপের আড়ষ্টতা ভাঙা", "A joke helped to **break the ice**."], ["beat around the bush", "আসল কথা না বলে ঘোরানো", "Stop **beating around the bush** and tell me the price."], ["break a leg", "শুভকামনা (মঞ্চে ওঠার আগে)", "\"**Break a leg**!\" we told her before the play."], ["get out of hand", "নিয়ন্ত্রণের বাইরে যাওয়া", "The fire soon **got out of hand**."], ["cry over spilled milk", "যা হয়ে গেছে তা নিয়ে আফসোস করা", "The phone is lost, so don't **cry over spilled milk**."], ["a piece of cake", "খুব সহজ কাজ", "The test was **a piece of cake**."], ["pass with flying colours", "দারুণভাবে পাস করা", "Mim **passed with flying colours**."], ["hold your horses", "একটু থামো, ধৈর্য ধরো", "**Hold your horses**! The bus has not stopped."], ["spill the beans", "গোপন কথা ফাঁস করা", "Rony **spilled the beans** about the party."], ["couch potato", "অলস, সারা দিন বসে TV দেখে এমন মানুষ", "Lack of sport made him a **couch potato**."]] },
+    { t: "table", caption: "পাঠের idiom, অর্থ ও আমাদের sentence", rows: [["Idiom", "অর্থ", "Sentence"], ["go bananas", "উত্তেজনা বা রাগে পাগল হওয়া", "The crowd **went bananas** after the goal."], ["break the ice", "প্রথম আলাপের আড়ষ্টতা ভাঙা", "A joke helped to **break the ice**."], ["beat around the bush", "আসল কথা না বলে ঘোরানো", "Stop **beating around the bush** and tell me the price."], ["break a leg", "শুভকামনা (মঞ্চে ওঠার আগে)", "\"**Break a leg**!\" we told her before the play."], ["get out of hand", "নিয়ন্ত্রণের বাইরে যাওয়া", "The fire soon **got out of hand**."], ["cry over spilled milk", "যা হয়ে গেছে তা নিয়ে আফসোস করা", "The phone is lost, so don't **cry over spilled milk**."], ["a piece of cake", "খুব সহজ কাজ", "The test was **a piece of cake**."], ["pass with flying colours", "দারুণভাবে পাস করা", "Mim **passed with flying colours**."], ["hold your horses", "একটু থামো, ধৈর্য ধরো", "**Hold your horses**! The bus has not stopped."], ["spill the beans", "গোপন কথা ফাঁস করা", "Rony **spilled the beans** about the party."], ["couch potato", "অলস, সারা দিন বসে TV দেখে এমন মানুষ", "Lack of sport made him a **couch potato**."]] },
     { t: "figure", fig: "word-fan", caption: "পাঁচের ভেতর এক: পুর ভরা শসা", props: { word: "stuffed cucumber", items: [{ p: "cucumber", bn: "শসা", eg: "boiled first" }, { p: "polau", bn: "পোলাও", eg: "inside" }, { p: "meat", bn: "কিমা", eg: "in small pieces" }, { p: "tomato", bn: "টমেটো", eg: "sliced" }, { p: "cheese", bn: "পনির", eg: "grated" }] } },
     mcq("Why does English food seem tasteless to the writer?", ["It is served cold.", "It lacks hot, sour and bitter flavours.", "It has too much salt.", "It is cooked by Italians."], 1, "বাঙালি খাবারের পাঁচ স্বাদের মধ্যে ইংরেজ রান্নায় দুটি।"),
     mcq("What does the writer call 'the Taj Mahal of cooking'?", ["Mughlai cooking", "Egyptian beans", "English cakes", "Bengali sweets"], 0, "মুঘলদের হাতে নিখুঁত হওয়া রান্না।"),
@@ -197,11 +197,11 @@ export const foodAndCulture: Lesson = {
     passage("The taste of home", "When Farzana went to Canada for her studies, she packed two sweaters and eleven packets of spices. Her roommate Emily laughed at the bag. \"We have shops here, you know,\" she said.", "The first winter was long. The food in the hall was clean and healthy, but to Farzana everything tasted of nothing. One Sunday, when snow had closed the roads, she took out her spices and cooked khichuri with eggs in the common kitchen. The smell went up the stairs. Within ten minutes Emily was at the door, and behind her stood four girls from four countries.", "They ate from the pot itself. Emily's eyes watered, but she asked for more. The next Sunday a girl from Mexico cooked, and after her a girl from Ghana. By the spring the kitchen had a list on its wall: one country each week. Farzana still missed her mother's cooking, but she did not feel alone any more."),
     flowchart("Make a flow chart showing how food brought the girls together.", "Packing spices for Canada", ["Finding the food of the hall tasteless", "Cooking khichuri on a snowy Sunday", "Sharing it with Emily and four other girls", "Cooking by girls of other countries in turn", "Making a weekly list and not feeling alone"]),
     summary("Farzana, a Bangladeshi student in Canada, found the food there tasteless and missed home. One snowy Sunday she cooked khichuri, and its smell drew her roommate and girls from other countries. After that they cooked the food of one country each week. Thus food turned strangers into friends and drove away her loneliness."),
-    { t: "exam", items: ["সংখ্যা ও নাম মনে রাখো: পাঁচ স্বাদ, Paul ও Percy, Cairo, Suez। MCQ এখান থেকেই হয়।", "Idiom বাক্যে বসাতে বললে এমন বাক্য লেখো যাতে অর্থ বোঝা যায়। *It is a piece of cake.* একা যথেষ্ট নয়।", "\"Fool\" নিয়ে প্রশ্নে দুই অর্থই লেখো: ইংরেজিতে বোকা, আরবিতে broad bean।"] },
+    { t: "exam", items: ["সংখ্যা ও নাম মনে রাখো: পাঁচ স্বাদ, Paul ও Percy, Cairo, Suez। MCQ এখান থেকেই হয়।", "Idiom sentence-এ বসাতে বললে এমন sentence লেখো যাতে অর্থ বোঝা যায়। *It is a piece of cake.* একা যথেষ্ট নয়।", "\"Fool\" নিয়ে প্রশ্নে দুই অর্থই লেখো: ইংরেজিতে বোকা, আরবিতে broad bean।"] },
     { t: "memory", md: "**তেতো, নোনতা, ঝাল, টক, মিষ্টি**: bitter, savoury, hot, sour, sweet। থালায় যে ক্রমে খাও।" },
   ],
   mistakes: ["hot food মানে শুধু গরম ভাবা: এখানে ঝাল", "palate (স্বাদ) আর plate (থালা) গুলিয়ে ফেলা", "desserts (মিষ্টি খাবার) আর deserts (মরুভূমি) গুলিয়ে ফেলা"],
-  task: { title: "তোমার প্রিয় খাবার", md: "তোমার এলাকার একটি খাবারের রান্না পাঁচ বাক্যে ইংরেজিতে লেখো। *First, Then, After that, Finally* ব্যবহার করো।" },
+  task: { title: "তোমার প্রিয় খাবার", md: "তোমার এলাকার একটি খাবারের রান্না পাঁচ sentence-এ ইংরেজিতে লেখো। *First, Then, After that, Finally* ব্যবহার করো।" },
   checks: [
     { q: "Who wrote the travelogue?", options: ["Nazes Afroz", "Syed Mujtaba Ali", "Abul Asfia", "Percy"], a: 1, why: "লেখক Syed Mujtaba Ali। Nazes Afroz অনুবাদক।" },
     { q: "What had spoiled the travellers' taste on the ship?", options: ["Irish stew and macaroni", "fish curry", "olive oil", "broad beans"], a: 0, why: "জাহাজের Irish stew আর Italian macaroni।" },

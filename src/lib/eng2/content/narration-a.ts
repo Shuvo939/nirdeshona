@@ -8,24 +8,24 @@ import { fill, turn } from "./say";
  */
 export const whoSays: Lesson = {
   slug: "who-says-what",
-  title: "কার কথা, কে বলছে",
+  title: "Reporting Verb ও Person",
   en: "Reporting verb and pronouns",
   minutes: 12,
   level: 1,
   objectives: ["direct আর indirect speech আলাদা করতে পারবে", "said to থেকে told করতে পারবে", "I, you, my ঠিক মানুষে বদলাতে পারবে"],
   blocks: [
-    { t: "compare", left: { title: "Direct: হুবহু মুখের কথা", md: "Rafi said, **“I am tired.”**" }, right: { title: "Indirect: অন্যের ভাষায়", md: "Rafi said **that he was tired.**" }, why: ["উদ্ধৃতি চিহ্ন আছে, I মানে Rafi।", "চিহ্ন নেই। that এল, I হলো he, am হলো was।"] },
+    { t: "compare", left: { title: "Direct: হুবহু মুখের কথা", md: "Rafi said, **“I am tired.”**" }, right: { title: "Indirect: অন্যের ভাষায়", md: "Rafi said **that he was tired.**" }, why: ["Quotation mark আছে, I মানে Rafi।", "চিহ্ন নেই। that এল, I হলো he, am হলো was।"] },
     { t: "figure", fig: "sentence-parts", caption: "দুটি অংশ", props: { parts: [{ text: "Rafi said to me,", role: "reporting: কে বলল, কাকে", on: true }, { text: "“I need your help.”", role: "reported: কী বলল" }] } },
     { t: "table", caption: "reporting verb", rows: [["Direct", "Indirect"], ["said", "said that"], ["said **to me**", "**told me** that"], ["said to (প্রশ্ন)", "**asked**"], ["said to (আদেশ, অনুরোধ)", "**told, ordered, requested**"]], why: ["কাকে বলা নেই, তাই said-ই থাকে।", "told-এর পরে to বসে না।", "পাঠ ৫ আর ৬-এ।", "পাঠ ৭-এ।"] },
     { t: "q", q: fill("He said to me, “I am busy.” → He ___ me that he was busy.", "told|informed", "said to থেকে told।") },
-    { t: "table", caption: "pronoun বদলায় কার দিকে", rows: [["উদ্ধৃতির ভেতরে", "কার মতো হবে", "উদাহরণ"], ["I, my, me", "যে **বলছে**", "**Rina** said, “I love my cat.” → **she** loved **her** cat"], ["you, your", "যাকে **বলছে**", "He said to **me**, “You are late.” → **I** was late"], ["he, she, they", "বদলায় না", "I said, “He is ill.” → **he** was ill"], ["we, our", "সাধারণত they, their", "They said, “We won.” → **they** had won"]], why: ["Rina মেয়ে: she, her।", "শ্রোতা me, তাই you হলো I।", "অন্য কারও কথা।", "বক্তা আমি বা আমরা হলে we-ই থাকে।"] },
+    { t: "table", caption: "pronoun বদলায় কার দিকে", rows: [["Quotation-এর ভেতরে", "কার মতো হবে", "উদাহরণ"], ["I, my, me", "যে **বলছে**", "**Rina** said, “I love my cat.” → **she** loved **her** cat"], ["you, your", "যাকে **বলছে**", "He said to **me**, “You are late.” → **I** was late"], ["he, she, they", "বদলায় না", "I said, “He is ill.” → **he** was ill"], ["we, our", "সাধারণত they, their", "They said, “We won.” → **they** had won"]], why: ["Rina মেয়ে: she, her।", "শ্রোতা me, তাই you হলো I।", "অন্য কারও কথা।", "বক্তা আমি বা আমরা হলে we-ই থাকে।"] },
     { t: "figure", fig: "word-fan", caption: "“You are my friend,” কে কাকে বলছে?", props: { word: "you / my", items: [{ p: "Rafi → me", bn: "আমি তার বন্ধু", eg: "He told me that I was his friend." }, { p: "Mina → Rafi", bn: "সে তার বন্ধু", eg: "She told Rafi that he was her friend." }] } },
     { t: "q", q: turn("Mina said to me, “You are my best friend.”", "Indirect", "Mina told me[ that/] I was her best friend", "you শ্রোতা me-র দিকে: I। my বক্তা Mina-র দিকে: her।") },
     { t: "example", title: "দুই জনকে চিহ্নিত করো", given: "Father said to Tuli, “I will buy you a book.”", steps: ["বক্তা Father: I থেকে he।", "শ্রোতা Tuli: you থেকে her।", "said to থেকে told, will থেকে would।"], answer: "Father told Tuli that he would buy her a book." },
-    { t: "exam", items: ["Narration-এ ৫ নম্বর। প্রায়ই একটি ছোট সংলাপ থাকে, উত্তর এক অনুচ্ছেদে লিখতে হয়।", "কখনো কখনো indirect থেকে direct-ও চাওয়া হয়।"] },
+    { t: "exam", items: ["Narration-এ ৫ নম্বর। প্রায়ই একটি ছোট সংলাপ থাকে, উত্তর এক passage-এ লিখতে হয়।", "কখনো কখনো indirect থেকে direct-ও চাওয়া হয়।"] },
     { t: "tricks", items: ["খাতার কোণে লেখো: বক্তা = ?, শ্রোতা = ?। তারপর I আর you বদলাও।", "tell-এর পরে সব সময় একজন মানুষ লাগে: He told that ভুল।"] },
     { t: "memory", md: "**I যায় বক্তায়, you যায় শ্রোতায়।**" },
-    { t: "keys", title: "১ মিনিটে সারাংশ", items: ["কমা আর উদ্ধৃতি চিহ্ন উঠে যায়, that আসে", "said to → told", "I, my → বক্তা", "you, your → শ্রোতা", "he, she, they একই থাকে"] },
+    { t: "keys", title: "১ মিনিটে সারাংশ", items: ["কমা আর quotation mark উঠে যায়, that আসে", "said to → told", "I, my → বক্তা", "you, your → শ্রোতা", "he, she, they একই থাকে"] },
   ],
   mistakes: ["He told to me → He told me", "He told that he was ill → He said that he was ill", "Rina said that I loved my cat → Rina said that she loved her cat"],
   checks: [
@@ -38,15 +38,15 @@ export const whoSays: Lesson = {
     fill("He said to them, “You must wait.” → He told them that ___ had to wait.", "they", "শ্রোতা them: you থেকে they।"),
     { q: "\"Rana said to me, ‘I like your shirt.’\" your কী হবে?", options: ["his", "my", "her", "your"], a: 1, why: "শ্রোতা me, তাই my।" },
     { kind: "tf", q: "\"He told to me that he was ill\" শুদ্ধ।", a: false, why: "told-এর পরে to বসে না: He told me।" },
-    { kind: "tf", q: "উদ্ধৃতির ভেতরের he বা they সাধারণত বদলায় না।", a: true, why: "অন্য কারও কথা, বক্তা বা শ্রোতার নয়।" },
-    { kind: "match", q: "উদ্ধৃতির শব্দ কার মতো হবে, মেলাও।", pairs: [["I", "বক্তা"], ["you", "শ্রোতা"], ["she", "বদলায় না"]], why: "এই তিন নিয়মেই সব pronoun ঠিক হয়।" },
+    { kind: "tf", q: "Quotation-এর ভেতরের he বা they সাধারণত বদলায় না।", a: true, why: "অন্য কারও কথা, বক্তা বা শ্রোতার নয়।" },
+    { kind: "match", q: "Quotation-এর শব্দ কার মতো হবে, মেলাও।", pairs: [["I", "বক্তা"], ["you", "শ্রোতা"], ["she", "বদলায় না"]], why: "এই তিন নিয়মেই সব pronoun ঠিক হয়।" },
     { kind: "multi", q: "কোনগুলো শুদ্ধ reporting?", options: ["He said that he was late.", "He told that he was late.", "He told us that he was late.", "He said us that he was late."], a: [0, 2], why: "told-এর পরে মানুষ লাগে, said-এর পরে সরাসরি মানুষ বসে না।" },
   ],
 };
 
 export const tenseSteps: Lesson = {
   slug: "one-step-back",
-  title: "Tense এক ধাপ পেছনে",
+  title: "Tense বদলের নিয়ম",
   en: "Tenses step back",
   minutes: 13,
   level: 1,
@@ -62,7 +62,7 @@ export const tenseSteps: Lesson = {
     { t: "compare", left: { title: "says: present", md: "He **says**, “I am ill.”\n\nHe says that he **is** ill." }, right: { title: "said: past", md: "He **said**, “I am ill.”\n\nHe said that he **was** ill." }, why: ["এখনই বলছে, পেছানোর কারণ নেই। শুধু pronoun বদলায়।", "বলা শেষ, তাই পেছায়।"] },
     { t: "lab", lab: "narration", props: { kind: "say", tense: "future" }, caption: "tense আর said / says বদলে দেখো" },
     { t: "example", title: "দুই verb, দুটিই পেছায়", given: "He said to me, “I have a cow but it does not give milk.”", steps: ["said to me থেকে told me।", "have থেকে had, I থেকে he।", "does not give থেকে did not give।"], answer: "He told me that he had a cow but it did not give milk." },
-    { t: "exam", items: ["বাক্যে একাধিক verb থাকলে সবগুলো বদলাও।", "একটি verb ভুললেও ওই বাক্যের নম্বর কমতে পারে।"] },
+    { t: "exam", items: ["Sentence-এ একাধিক verb থাকলে সবগুলো বদলাও।", "একটি verb ভুললেও ওই sentence-এর নম্বর কমতে পারে।"] },
     { t: "tricks", items: ["am → was, have → had, will → would: verb-এর প্রথম শব্দটিই শুধু পেছায়।", "V2 দেখলেই had + V3।"] },
     { t: "memory", md: "**said হলে এক ধাপ পেছনে, says হলে যেমন আছে।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["present → past", "past, present perfect → past perfect", "will → would, can → could, may → might", "must → had to", "says, will say হলে tense একই"] },
@@ -86,7 +86,7 @@ export const tenseSteps: Lesson = {
 
 export const timeWords: Lesson = {
   slug: "time-and-place",
-  title: "now থেকে then, here থেকে there",
+  title: "Time ও Place-এর শব্দ: now থেকে then",
   en: "Words of time and place",
   minutes: 9,
   level: 1,
@@ -125,20 +125,20 @@ export const timeWords: Lesson = {
 
 export const staysSame: Lesson = {
   slug: "what-stays",
-  title: "যখন tense বদলায় না",
+  title: "যেখানে Tense বদলায় না",
   en: "When nothing steps back",
   minutes: 8,
   level: 2,
   prereq: ["m7/time-and-place"],
-  objectives: ["চিরসত্য চিনতে পারবে", "ইতিহাসের তারিখ আর কল্পনার বাক্য ঠিক রাখবে"],
+  objectives: ["চিরসত্য চিনতে পারবে", "ইতিহাসের তারিখ আর কল্পনার sentence ঠিক রাখবে"],
   blocks: [
     { t: "table", caption: "চার জায়গায় tense একই", rows: [["কখন", "উদাহরণ"], ["চিরসত্য", "He said that the earth **moves** round the sun."], ["প্রবাদ", "Mother said that honesty **is** the best policy."], ["এখনো চলা অভ্যাস", "He said that he **gets** up early."], ["ইতিহাসের তারিখ", "The teacher said that the war **began** in 1971."]], why: ["কাল, আজ, সব সময় সত্য।", "সবার জন্য সত্য কথা।", "এখনো সত্য হলে রাখা যায়। got লেখাও ঠিক।", "তারিখেই অতীত বোঝা যায়, had begun লাগে না।"] },
     { t: "figure", fig: "tense-line", caption: "চিরসত্য কখনো অতীত হয় না", props: { rows: [{ name: "He was ill. (শেষ)", marks: [{ at: 25, label: "তখন" }] }, { name: "The sun rises in the east.", marks: [{ at: 5, to: 95, kind: "repeat", label: "সব সময়" }] }] } },
     { t: "q", q: turn("The teacher said, “Water boils at 100 degrees Celsius.”", "Indirect", "The teacher said[ that/] water boils at 100 degrees Celsius", "চিরসত্য: boils থাকে।") },
-    { t: "md", md: "### কল্পনার বাক্যও নড়ে না\n\n*He said, “If I **were** rich, I **would** help the poor.”*\n→ *He said that if he **were** rich, he **would** help the poor.*\n\nwere আর would আগে থেকেই এক ধাপ পেছনে।" },
+    { t: "md", md: "### কল্পনার sentence-ও নড়ে না\n\n*He said, “If I **were** rich, I **would** help the poor.”*\n→ *He said that if he **were** rich, he **would** help the poor.*\n\nwere আর would আগে থেকেই এক ধাপ পেছনে।" },
     { t: "q", q: turn("Rafi said, “If I had time, I would play.”", "Indirect", "Rafi said[ that/] if he had time, he would play", "কল্পনার if: had, would একই থাকে, শুধু I থেকে he।") },
     { t: "figure", fig: "form-ladder", caption: "tense রাখব, না পেছাব", props: { steps: [{ ask: "says বা will say?", then: "রাখো", eg: "He says he is ill." }, { ask: "সব সময় সত্য, বা প্রবাদ?", then: "রাখো", eg: "the earth is round" }, { ask: "If I were … would?", then: "রাখো", eg: "if he were rich" }], last: "না হলে এক ধাপ পেছাও" } },
-    { t: "example", title: "এক বাক্যে দুই রকম", given: "Grandpa said to us, “I know that time flies.”", steps: ["I know তার নিজের কথা: he knew।", "time flies প্রবাদের মতো সত্য: flies থাকে।", "said to us থেকে told us।"], answer: "Grandpa told us that he knew that time flies." },
+    { t: "example", title: "এক sentence-এ দুই রকম", given: "Grandpa said to us, “I know that time flies.”", steps: ["I know তার নিজের কথা: he knew।", "time flies প্রবাদের মতো সত্য: flies থাকে।", "said to us থেকে told us।"], answer: "Grandpa told us that he knew that time flies." },
     { t: "exam", items: ["The sun, the earth, water দেখলে সাবধান, চিরসত্যের ফাঁদ হতে পারে।", "সংলাপে একটি প্রবাদ থাকলে সেটির tense রেখে বাকিগুলো বদলাও।"] },
     { t: "tricks", items: ["নিজেকে জিজ্ঞেস করো: কথাটি কি আজও সত্য? সব সময় সত্য হলে বদলিয়ো না।", "সবাই জানে এমন কথা হলে pronoun-ও সাধারণত থাকে না।"] },
     { t: "memory", md: "**চিরসত্য কখনো অতীত হয় না।**" },
@@ -163,7 +163,7 @@ export const staysSame: Lesson = {
 
 export const yesNoQuestions: Lesson = {
   slug: "yes-no-questions",
-  title: "হ্যাঁ-না প্রশ্ন: if বা whether",
+  title: "Interrogative Sentence: Yes/No Question",
   en: "Yes / no questions",
   minutes: 11,
   level: 2,
@@ -194,7 +194,7 @@ export const yesNoQuestions: Lesson = {
     turn("“Has the train left?” the man said to me.", "Indirect", "The man asked me [if/whether] the train had left", "Has the train left থেকে the train had left।"),
     fill("He asked me ___ I was hungry.", "if|whether", "হ্যাঁ-না প্রশ্ন: if বা whether।"),
     { kind: "order", q: "\"He said to me, ‘Do you play cricket?’\" এর indirect সাজাও।", items: ["He asked me", "if", "I", "played", "cricket."], why: "asked, if, subject, verb।" },
-    { kind: "tf", q: "Indirect প্রশ্নের শেষে ? থাকে।", a: false, why: "বাক্যটি এখন একটি কথা, তাই full stop।" },
+    { kind: "tf", q: "Indirect প্রশ্নের শেষে ? থাকে।", a: false, why: "Sentence-টি এখন একটি কথা, তাই full stop।" },
     { q: "\"He asked me ___ gone home.\"", options: ["if had I", "that I had", "if I had", "did I"], a: 2, why: "if + subject + had।" },
     { kind: "match", q: "প্রশ্নের শুরুর সাথে indirect মেলাও।", pairs: [["Are you …?", "if I was"], ["Did you go?", "if I had gone"], ["Do you go?", "if I went"], ["Will you go?", "if I would go"]], why: "do আর did উঠে যায়, tense এক ধাপ পেছায়।" },
   ],
@@ -202,7 +202,7 @@ export const yesNoQuestions: Lesson = {
 
 export const whQuestions: Lesson = {
   slug: "wh-questions",
-  title: "What, where, why দিয়ে প্রশ্ন",
+  title: "Interrogative Sentence: Wh- Question",
   en: "Wh- questions",
   minutes: 10,
   level: 2,
