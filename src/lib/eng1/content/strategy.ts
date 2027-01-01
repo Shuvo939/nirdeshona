@@ -116,7 +116,7 @@ const week: Lesson = {
     { kind: "number", q: "দুটি পূর্ণ মডেল টেস্টে মোট কত ঘণ্টা?", a: "6", why: "৩ × ২।" },
     { kind: "tf", q: "অচেনা passage আসে, তাই পুরোনো ভুল দেখার দরকার নেই।", a: false, why: "passage নতুন, কিন্তু প্রশ্নের ধরন ও নিজের ভুল পুরোনোই।" },
     { kind: "multi", q: "ভুলের কার্ডে কী থাকবে?", options: ["যে ভুল বারবার হয়", "পুরো paragraph", "ঠিক রূপ", "বইয়ের সব শব্দ"], a: [0, 2], why: "কার্ড ছোট হলে তবেই পড়া হয়।" },
-    fill("You should sleep well ___ the night before the examination.", "on|the night before", "নির্দিষ্ট রাতের আগে on।"),
+    fill("You should sleep well ___ the night before the examination.", "on", "নির্দিষ্ট রাতের আগে on।"),
     fill("If you practise every day, you ___ faster. (become)", "will become", "If + present, পরে will।"),
     fill("She has been practising ___ three weeks.", "for", "কতদিন ধরে: for।"),
     fill("He gets up ___ six every morning.", "at", "ঘড়ির সময়ের আগে at।"),

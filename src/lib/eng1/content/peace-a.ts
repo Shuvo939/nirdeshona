@@ -135,7 +135,7 @@ export const bridge: Lesson = {
     { q: "How many pairs of pigeons did the old man have?", options: ["two", "three", "six", "four"], a: 3, why: "চার জোড়া।" },
     tf("The old man smiled when he named his native town.", true, "নিজের শহরের নামে আনন্দ।"),
     multi("কোনগুলো গল্পের irony?", ["It was Easter Sunday, a day of new life.", "A man without politics suffers from politics.", "The cat can look after itself.", "The cart had wheels."], [0, 1], "যা হওয়ার কথা তার উল্টো।"),
-    fill("The old man was worried ___ his animals. (about / for from)", "about", "**worried about**।"),
+    fill("The old man was worried ___ his animals. (about / from)", "about", "**worried about**।"),
     fill("He was ___ tired to go any farther. (too / so)", "too", "too … to।"),
     fill("The soldier told him ___ get up and walk.", "to", "tell + object + to + verb।"),
     fill("A cat can look ___ itself. (দেখাশোনা করা)", "after", "**look after**; বইয়ে look out for।"),

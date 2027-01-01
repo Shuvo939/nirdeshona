@@ -71,7 +71,7 @@ const deathbed: Lesson = {
     fill("The body is only a ___ for the pearl. (ঝিনুকের খোল)", "shell", "shell।"),
     fill("The noun form of 'die' is ___.", "death", "die, dead, death।"),
     order("কবিতার ভাবনা সাজাও।", ["Do not weep for me.", "This body is not I.", "I was a bird in a cage.", "I have flown away.", "I thank God for my freedom."], "বারণ, কারণ, ছবি, মুক্তি, কৃতজ্ঞতা।"),
-    syn("garment", "dress|clothes|cloth|clothing", "পোশাক।"),
+    syn("garment", "dress|clothes|clothing", "পোশাক।"),
     ant("lament", "rejoice|celebrate", "বিলাপের উল্টো আনন্দ।"),
   ],
 };
@@ -273,7 +273,7 @@ const proposal: Lesson = {
     multi("দুজনে কী কী নিয়ে ঝগড়া করে?", ["the Bullock Fields", "the better dog", "the wedding dress", "the two families"], [0, 1, 3], "পোশাক নিয়ে নয়।"),
     fill("He asked ___ her hand in marriage.", "for", "**ask for somebody's hand**।"),
     fill("She told her father to bring him ___. (ফিরিয়ে আনা)", "back", "**bring back**।"),
-    fill("They quarrelled ___ a piece of land. (over / on to)", "over|about", "**quarrel over / about**।"),
+    fill("They quarrelled ___ a piece of land. (over / to)", "over|about", "**quarrel over / about**।"),
     fill("If she had known the truth, she ___ not have quarrelled. (would / will)", "would", "Third conditional।"),
     syn("absurd", "ridiculous|silly|foolish|laughable", "হাস্যকর।"),
     ant("dispute", "agreement|harmony|settlement", "বিরোধের উল্টো মিল।"),
