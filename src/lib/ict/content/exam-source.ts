@@ -2,7 +2,7 @@ import { boardLabel } from "@/lib/exam/boards";
 import type { PartPoint, PartsSource, PartTool } from "@/lib/course-kit/parts-set";
 import type { SetItem, SetUse } from "@/lib/course-kit/sets";
 
-import type { SourceCq } from "./cq-source";
+import type { SourceCq } from "../cq-source";
 
 /*
  * The creative questions of HSC ICT as questions of its exam centre (docs/EXAMS.md, part 4). They are written once, in content/ict/cq and

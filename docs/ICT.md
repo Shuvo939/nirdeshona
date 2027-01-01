@@ -90,7 +90,7 @@ Migration `0080` (additive):
 - Answer style (ক–ঘ): ক one exact definition; খ the point first, then why; গ names the thing in the stem, then definition, steps or
   full working, and ties back to the stem; ঘ states the position, analyses in numbered points / a table / checked working, and ends with "সুতরাং …".
 - **Creative questions in the exam centre** (`docs/EXAMS.md`, part 4). `scripts/ict/sets.ts` reads `content/ict/cq` and `board-cq` into items `cq1`..`cq6` (one a chapter, 10 marks each);
-  `lib/ict/exam-source.ts` gives each question its address (`cq3-01` own, `cq3-53` Dhaka question 3), the thing each part is best answered with (code, table, circuit, from the model answer and the question)
+  `lib/ict/content/exam-source.ts` gives each question its address (`cq3-01` own, `cq3-53` Dhaka question 3), the thing each part is best answered with (code, table, circuit, from the model answer and the question)
   and the points its marks are given for. A `#` line may end in ` @1`..` @3` (level, else 2). Questions in parts (`lib/course-kit/parts-set.ts`) and MCQ papers (`mcq-set.ts`) open in the exam hall only (`hallOnly`).
   Nothing there is marked by a rule: the learner ticks points, or takes it to Disha. Photos of pages stay on the device (`lib/browser/page-photos.ts`). A real paper counts the best five of its questions.
 - Tests run inside the course: `/ict/tests/<attemptId>` (runner and result); nothing sends the learner to `/exams`.

@@ -1,7 +1,7 @@
 import { boardLabel } from "@/lib/exam/boards";
 
 /*
- * Which real creative papers there are and where their questions stand. Apart from ./exam-source.ts, which words what marks are given for:
+ * Which real creative papers there are and where their questions stand. Apart from ./content/exam-source.ts, which words what marks are given for:
  * the site's own code reads this file, and a course's texts may not come along (docs/COURSE_FILES.md).
  */
 const digits = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);

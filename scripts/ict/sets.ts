@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { partsPaper } from "../../src/lib/course-kit/parts-set";
 import { parseCqFile } from "../../src/lib/ict/cq-source";
 import { BOARD_NO, boardSlugOf } from "../../src/lib/ict/exam-papers";
-import { CHAPTERS, cqItem, cqSet, ownId, type IctSet } from "../../src/lib/ict/exam-source";
+import { CHAPTERS, cqItem, cqSet, ownId, type IctSet } from "../../src/lib/ict/content/exam-source";
 import type { Source } from "../courses/sources";
 
 const DIR = resolve(import.meta.dirname, "../../content/ict");
