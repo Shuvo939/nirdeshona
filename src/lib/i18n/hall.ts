@@ -4,6 +4,10 @@ import type { Locale } from "./config";
 const bn = {
   // The check.
   checkLine: "বোর্ডের পুরো প্রশ্ন, {n} নম্বর",
+  fix: "নম্বর নিজে ঠিক করো",
+  fixText: "একই কথা অন্য শব্দে লিখে থাকলে নমুনার সঙ্গে মিলিয়ে নম্বর বদলাও।",
+  less: "আধা নম্বর কম",
+  more: "আধা নম্বর বেশি",
   checkWrite: "বোর্ড যেভাবে প্রশ্ন দেয়, ঠিক সেভাবে। নিজে লিখে জমা দাও, তারপর যাচাই আর মডেল উত্তর খুলবে।",
   practice: "অনুশীলন",
   practiceText: "সময়ের তাড়া নেই। প্রতিটি প্রশ্ন জমা দিলেই ফল আর কারণ।",
@@ -100,6 +104,10 @@ const bn = {
 };
 const en: typeof bn = {
   checkLine: "A whole board question, {n} marks",
+  fix: "Put the marks right yourself",
+  fixText: "If you told the same idea in other words, compare with the sample and change the marks.",
+  less: "Half a mark less",
+  more: "Half a mark more",
   checkWrite: "Asked just as the board asks it. Write it yourself and hand it in, then the checks and model answers open.",
   practice: "Practice",
   practiceText: "No hurry. Each question shows its result and the reasons as soon as you hand it in.",

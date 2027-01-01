@@ -77,6 +77,8 @@ async function markSet(c: KitContent, slug: string, given: string[]) {
     const least = ((await c.sets!.paper(slug)).write?.words[0] ?? 0) / 2;
     if ((given.join("").match(/\S+/g) ?? []).length < least) return { res, mark: { right: 0, total: Math.max(1, res.total), score: null, marks: worthOf(c, f.item) } satisfies PaperMark };
   }
+  // Marks by key ideas are a proposal the learner may change.
+  if (f.item.read) return { res, mark: { right: res.right, total: res.total, score: null, self: (res as unknown as { self: number }).self, marks: worthOf(c, f.item) } satisfies PaperMark };
   const mark: PaperMark = f.item.write ? { right: res.right, total: res.total, score: null, marks: worthOf(c, f.item) } : { right: res.right, total: res.total, score: res.score ?? res.right, marks: res.marks ?? res.total };
   return { res, mark };
 }
@@ -179,8 +181,8 @@ export type PaperView = {
 };
 
 const partOfItem = (c: KitContent, item: Item) => {
-  const { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order } = item;
-  return { item: { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
+  const { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order, read } = item;
+  return { item: { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order, read }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
 };
 
 /** The learner's own paper. One whose time ran out while nobody looked is handed in first. */

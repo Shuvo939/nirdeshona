@@ -18,7 +18,7 @@ const own = (res: Response) => {
 };
 const uuid = z.uuid();
 const slug = z.string().regex(/^[a-z0-9]{2,20}-\d{2,3}$/);
-const Given = z.record(slug, z.array(z.string().max(240)).max(20)).refine((g) => Object.keys(g).length <= 40);
+const Given = z.record(slug, z.array(z.string().max(600)).max(20)).refine((g) => Object.keys(g).length <= 40);
 
 async function who(req: Request, ctx: Ctx, write: boolean) {
   if (write && !sameOrigin(req)) return json({ error: "forbidden" }, 403);

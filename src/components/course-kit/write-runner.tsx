@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { DataChart } from "@/components/eng1/data-chart";
 import { Segments } from "@/components/course-kit/segments";
 import { ArrowRight, Check, CircleCheck, CircleHelp, CircleX, Copy, Lightbulb, ListOrdered, Loader2, Pause, PenLine, Play, Plus, Sparkles } from "@/components/icons";
 import Link from "@/components/ui/link";
@@ -17,6 +18,9 @@ import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
 
 type Said = [ok: string, not: string];
+/** The passage or the chart's numbers, for whoever marks the text. */
+const aboutText = (p: Pick<WritePaper, "passage" | "chart">) =>
+  p.chart ? `${p.chart.title}: ${p.chart.series.map((s) => `${s.name} ${p.chart!.x.map((x, i) => `${x} ${s.values[i]}${p.chart!.unit}`).join(", ")}`).join("; ")}\n` : p.passage ? `${p.passage.join("\n").slice(0, 1400)}\n` : "";
 const T = {
   bn: {
     question: "প্রশ্ন", marksN: "{n} নম্বর", wordsN: "{a} থেকে {b} শব্দ", minutesN: "{n} মিনিট",
@@ -39,6 +43,8 @@ const T = {
       headline: ["শিরোনাম আছে", "প্রথম লাইনে ছোট শিরোনাম দাও, শেষে full stop নয়"], byline: ["প্রতিবেদকের লাইন আছে", "শিরোনামের নিচে A Staff Reporter বা নাম নেই"], facts: ["কবে ঘটেছে, আছে", "প্রথম অনুচ্ছেদে কবে ঘটেছে, তা নেই"], voice: ["নিরপেক্ষ ভাষা", "প্রতিবেদনে I, my নয় (উদ্ধৃতির ভেতরে চলে)"], past: ["অতীত কালে লেখা", "ঘটনা past tense-এ লেখো"],
       one: ["একটিই অনুচ্ছেদ", "Paragraph একটিই হবে, নতুন লাইন নয়"], topic: ["প্রথম বাক্য মাপমতো", "প্রথম বাক্যে মূল ভাবটি বলো, ৫ থেকে ২৮ শব্দে"], links: ["জোড়া দেওয়ার শব্দ আছে", "এই ধরনের লেখায় আরও জোড়া দেওয়ার শব্দ লাগে"], end: ["শেষ কথা আছে", "শেষ বাক্যে পুরো কথাটি গুছিয়ে দাও"], title: ["শিরোনাম আছে", "ওপরে শিরোনাম লেখো"], paras: ["অনুচ্ছেদ যথেষ্ট", "অন্তত চারটি অনুচ্ছেদ: শুরু, দুই বা তিনটি মূল কথা, শেষ"],
       length: ["দৈর্ঘ্য ঠিক", "দৈর্ঘ্য মাপের বাইরে"], repeat: ["শব্দ ঘুরেফিরে আসেনি", "এই শব্দগুলো অনেকবার এসেছে, বদলে দেখো"], long: ["বাক্য পড়া সহজ", "এই বাক্যগুলো লম্বা, ভেঙে দেখো"], starts: ["বাক্যের শুরু নানা রকম", "পরপর তিনটি বাক্য একই শব্দে শুরু"], slips: ["চেনা ভুল পাওয়া যায়নি", "এগুলো ঠিক করো"],
+      own: ["নিজের ভাষায় লেখা", "Passage থেকে একটানা আট শব্দ বা বেশি টুকে নেওয়া। নিজের মতো করে বলো"], points: ["মূল কথাগুলো আছে", "এই মূল কথাগুলো পাওয়া যায়নি"], names: ["গল্পের নাম নেই, ভাব আছে", "Theme-এ চরিত্রের নাম লাগে না, people বা we লেখো"],
+      chart: ["প্রথম sentence-এ graph কী দেখায় আছে", "প্রথম sentence-এ লেখো graph বা chart-টি কী দেখায় (The graph shows …)"], figures: ["সংখ্যাগুলো graph-এর সঙ্গে মেলে", "অন্তত চারটি সংখ্যা দাও, আর যে সংখ্যা graph-এ নেই সেটি দেখো"], compare: ["তুলনা আছে", "তুলনা করো: higher than, the lowest, while, twice"], talk: ["সংলাপ আছে", "এক-দুই লাইন সংলাপ দিলে গল্প জমে"],
     } as Record<CheckId, Said>,
   },
   en: {
@@ -62,6 +68,8 @@ const T = {
       headline: ["There is a headline", "Begin with a short headline, no full stop"], byline: ["There is a by-line", "No “A Staff Reporter” or name under the headline"], facts: ["It says when", "The first paragraph does not say when it happened"], voice: ["Neutral voice", "No I or my in a report (a quotation may have them)"], past: ["Told in the past", "Tell what happened in the past tense"],
       one: ["One paragraph", "A paragraph is one block, without new lines"], topic: ["The first sentence fits", "Say the main idea first, in 5 to 28 words"], links: ["The sentences are linked", "This sort of text needs more linking words"], end: ["It has an end", "Round it off in the last sentence"], title: ["There is a title", "Write a title at the top"], paras: ["Enough paragraphs", "At least four: beginning, two or three main points, end"],
       length: ["Right length", "The length is outside the range"], repeat: ["No word comes too often", "These words come very often; try others"], long: ["Sentences are easy to read", "These sentences are long; try to divide them"], starts: ["Sentences begin in different ways", "Three sentences in a row begin with the same word"], slips: ["No common slips found", "Put these right"],
+      own: ["In your own words", "Eight words or more in a row are taken from the passage; say it your own way"], points: ["The main points are there", "These main points were not found"], names: ["No names of the story", "A theme needs no names of the characters: write people or we"],
+      chart: ["The first sentence says what the graph shows", "Say in the first sentence what the graph or chart shows"], figures: ["The numbers match the graph", "Give at least four numbers, and look again at any that is not in the graph"], compare: ["There are comparisons", "Compare: higher than, the lowest, while, twice"], talk: ["There is dialogue", "A line or two of dialogue brings a story to life"],
     } as Record<CheckId, Said>,
   },
 };
@@ -105,10 +113,10 @@ export function WriteModelsView({ models, locale }: { models: WriteResult["model
           label: t.level[k],
           panel: (
             <div className="grid gap-4">
-              <p lang="en" className={cn(card, "whitespace-pre-line text-[17px] leading-relaxed")}>{models[k].text}</p>
+              <p lang="en" className={cn(card, "whitespace-pre-line text-[17px] leading-relaxed")}>{models[k]!.text}</p>
               <div className={card}>
                 <h3 className="font-bold">{t.why[k]}</h3>
-                <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed">{models[k].why.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed">{models[k]!.why.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             </div>
           ),
@@ -118,14 +126,21 @@ export function WriteModelsView({ models, locale }: { models: WriteResult["model
   );
 }
 
+/** What the question is about, as printed: its passage or its chart. */
+export function WriteAbout({ paper: p }: { paper: Pick<WritePaper, "passage" | "chart"> }) {
+  if (p.chart) return <div className="mt-3"><DataChart {...p.chart} /></div>;
+  if (!p.passage) return null;
+  return <div lang="en" className="mt-3 flex flex-col gap-2 rounded-2xl border border-border px-4 py-3 text-[16px] leading-relaxed">{p.passage.map((x) => <p key={x} className="whitespace-pre-line">{x}</p>)}</div>;
+}
+
 /** To Disha, with the question and the text: marks as an estimate, for credits (the price is shown there first). */
-export function WriteDisha({ paper: p, text, marks, locale }: { paper: Pick<WritePaper, "ask" | "words">; text: string; marks: number; locale: Locale }) {
+export function WriteDisha({ paper: p, text, marks, locale }: { paper: Pick<WritePaper, "ask" | "words" | "passage" | "chart">; text: string; marks: number; locale: Locale }) {
   const t = T[locale];
   return (
     <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
       <h2 className="flex items-center gap-2 font-bold"><Sparkles className="size-5" /> {t.disha}</h2>
       <p className="mt-1 text-[15px] leading-relaxed">{t.dishaText}</p>
-      <Link href={href(locale, "/study/writing")} onClick={() => handOver("writing", { text, title: `${p.ask}\n(Mark content, form, language and accuracy. ${p.words[0]} to ${p.words[1]} words.)`, marks })} className="mt-3 inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 text-sm font-semibold transition active:scale-95">{t.disha} <ArrowRight className="size-4" /></Link>
+      <Link href={href(locale, "/study/writing")} onClick={() => handOver("writing", { text, title: `${p.ask}\n${aboutText(p)}(Mark content, form, language and accuracy. ${p.words[0]} to ${p.words[1]} words.)`, marks })} className="mt-3 inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 text-sm font-semibold transition active:scale-95">{t.disha} <ArrowRight className="size-4" /></Link>
     </section>
   );
 }
