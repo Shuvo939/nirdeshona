@@ -30,8 +30,12 @@ export type IctSettings = {
   daily: number;
   /** The exam year, in a course whose book differs by year (Kit.batches); null: not chosen. */
   batch: string | null;
+  /** Own exams kept by name (lib/course-kit/own-exam.ts packOwn). */
+  setups: Setup[];
 };
-export const DEFAULTS: IctSettings = { spacing: "normal", paper: "plain", motion: true, mode: "full", board: true, practice: true, autoNext: false, vibrate: false, examDate: null, daily: 2, batch: null };
+export type Setup = { name: string; own: string };
+export const MAX_SETUPS = 12;
+export const DEFAULTS: IctSettings = { spacing: "normal", paper: "plain", motion: true, mode: "full", board: true, practice: true, autoNext: false, vibrate: false, examDate: null, daily: 2, batch: null, setups: [] };
 export type IctPrefs = { settings: IctSettings; marks: Marks };
 
 /** Whole days from `today` to `date` (both YYYY-MM-DD); negative when it has passed. */

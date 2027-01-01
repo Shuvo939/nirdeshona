@@ -2,8 +2,9 @@ import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { courseApi, kitOfRoute } from "@/lib/course-kit/api";
-import { listPapers, startCheck } from "@/lib/course-kit/papers";
-import { checkRounds } from "@/lib/course-kit/sets";
+import { MAX_SETS, unpackOwn } from "@/lib/course-kit/own-exam";
+import { listPapers, startCheck, startModel, startOwn, startSame, startWrong } from "@/lib/course-kit/papers";
+import { checkRounds, modelSets } from "@/lib/course-kit/sets";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 
@@ -21,9 +22,22 @@ export const GET = courseApi<RouteContext<"/api/course/[kit]/papers">>("papers G
   return own(json({ papers: await listPapers(c, user.id, new URL(req.url).searchParams.get("ref")?.slice(0, 80)) }));
 });
 
-const Body = z.object({ check: z.number().int().min(0).max(60), timed: z.boolean() });
+const show = z.enum(["end", "each"]);
+const title = z.string().trim().max(60).optional();
+const Body = z.union([
+  /** A unit's check. */
+  z.object({ check: z.number().int().min(0).max(60), timed: z.boolean() }),
+  /** A model test. */
+  z.object({ model: z.string().regex(/^[a-z]{2,20}$/), n: z.number().int().min(1).max(60) }),
+  /** What was got wrong in a paper of theirs. */
+  z.object({ wrong: z.uuid() }),
+  /** Their own choice (lib/course-kit/own-exam.ts packOwn). */
+  z.object({ own: z.string().max(600), title }),
+  /** The same questions as a friend's. */
+  z.object({ same: z.array(z.string().regex(/^[a-z0-9]{2,20}-\d{2,3}$/)).min(1).max(MAX_SETS), minutes: z.number().int().min(1).max(600).nullable(), show, title }),
+]);
 
-/** Starts a paper: a unit's check in the exam hall. */
+/** Starts a paper in the exam hall. */
 export const POST = courseApi<RouteContext<"/api/course/[kit]/papers">>("papers POST", async (req, ctx, gate) => {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const c = await kitOfRoute(ctx.params);
@@ -33,8 +47,40 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/papers">>("papers 
   if (await rateLimited("strict", `papers:${user.id}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
-  if (!checkRounds(c, p.data.check)) return json({ error: "not_found" }, 404);
-  const closed = await gate.ask(c, user.id, { check: p.data.check });
-  if (closed) return closed;
-  return own(json({ id: await startCheck(c, user.id, p.data.check, p.data.timed) }));
+  const b = p.data;
+  if ("check" in b) {
+    if (!checkRounds(c, b.check)) return json({ error: "not_found" }, 404);
+    const closed = await gate.ask(c, user.id, { check: b.check });
+    return closed ?? own(json({ id: await startCheck(c, user.id, b.check, b.timed) }));
+  }
+  if ("model" in b) {
+    if (!modelSets(c, b.model, b.n)) return json({ error: "not_found" }, 404);
+    // The first few models are open like the first few sets of an item.
+    const closed = await gate.ask(c, user.id, { set: b.n });
+    return closed ?? own(json({ id: await startModel(c, user.id, b.model, b.n) }));
+  }
+  if ("wrong" in b) {
+    // They sat that paper already: whoever is still in the course may go over it.
+    const closed = await gate.ask(c, user.id, { set: 1 });
+    if (closed) return closed;
+    const id = await startWrong(c, user.id, b.wrong);
+    return id ? own(json({ id })) : json({ error: "none" }, 404);
+  }
+  // All sets, or the first few of each item when the rest is Pro: an own exam opens nothing that is shut.
+  let most = Infinity;
+  if (await gate.ask(c, user.id, { set: 999 })) {
+    const facts = await gate.facts(c);
+    if (!facts) return json({ error: "unavailable" }, 503);
+    most = facts.freeSets;
+    const closed = await gate.ask(c, user.id, { set: Math.max(1, most) });
+    if (closed) return closed;
+  }
+  if ("same" in b) {
+    const id = await startSame(c, user.id, b.same, most, { minutes: b.minutes, show: b.show, title: b.title });
+    return id ? own(json({ id })) : json({ error: most === Infinity ? "not_found" : "pro" }, most === Infinity ? 404 : 402);
+  }
+  const mine = unpackOwn(b.own);
+  if (!mine) return json({ error: "invalid" }, 400);
+  const id = await startOwn(c, user.id, mine, most, b.title);
+  return id ? own(json({ id })) : json({ error: "none" }, 404);
 });

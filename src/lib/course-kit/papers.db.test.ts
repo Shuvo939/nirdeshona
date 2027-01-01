@@ -151,4 +151,58 @@ describe.runIf(process.env.ITEST)("papers (local Postgres)", { timeout: 60_000 }
     const { me } = await (await one.POST(req("POST", { given: { [slug]: answers(slug).slice(0, 4) } }), at(id))).json();
     expect(me.lessons["m1/test"]).toMatchObject({ done: true, best: 7, total: 10, last: 4, tries: 2 });
   });
+
+  it("an exam of one's own: what was chosen, no kept set, wrong ones again, the same for a friend", async () => {
+    as(0);
+    const slugs = async (id: string) => (await read(id)).paper.parts.map((p: { slug: string }) => p.slug) as string[];
+    expect((await start({ own: "verbs.2~all~0~0" })).status).toBe(400);
+    expect((await start({ own: "nothing.2~all~0~0~end" })).status).toBe(404);
+    expect((await start({ own: "verbs.1~wrong~0~0~end" })).status).toBe(404);
+    const id = await begin({ own: "articles.1-verbs.2~new~0~25~end", title: "Mine" });
+    const { paper } = await read(id);
+    expect(paper).toMatchObject({ kind: "own", title: "Mine", show: "end", ref: null });
+    expect(Date.parse(paper.expiresAt) - Date.parse(paper.startedAt)).toBe(25 * 60_000);
+    const [a, b, d] = await slugs(id);
+    expect([a, b, d].map((x) => x.split("-")[0])).toEqual(["articles", "verbs", "verbs"]);
+    for (const x of [a, b, d]) expect(Number(x.split("-")[1])).toBeLessThanOrEqual(20);
+    const done = await (await one.POST(req("POST", { given: { [b]: answers(b), [d]: answers(d).slice(0, 5) } }), at(id))).json();
+    // Each question counts as its practice set; what was left empty doesn't.
+    expect(done.me.lessons[`set5/${b}`]).toMatchObject({ best: 10, total: 10 });
+    expect(done.me.lessons[`set1/${a}`]).toBeUndefined();
+    expect(done.me.lessons["m5/test"].tries).toBe(1);
+    expect(await slugs(await begin({ wrong: id }))).toEqual([a, d]);
+    expect(await slugs(await begin({ own: "verbs.5~wrong~0~0~each" }))).toEqual([d]);
+
+    as(1);
+    expect((await start({ wrong: id })).status).toBe(404);
+    expect(await slugs(await begin({ same: [a, b, d], minutes: 25, show: "end" }))).toEqual([a, b, d]);
+    // Kept for the checks: not to be had by its name.
+    expect((await start({ same: ["verbs-25"], minutes: null, show: "end" })).status).toBe(404);
+    expect((await start({ model: "whole", n: 60 })).status).toBe(404);
+  });
+
+  it("an own exam opens nothing that is Pro", async () => {
+    as(1);
+    const [was] = await db.select().from(s.courses).where(eq(s.courses.builtin, "eng2"));
+    // The course's facts are remembered for a minute: each change is looked at from a later one.
+    const clock = vi.spyOn(Date, "now");
+    const later = (minutes: number) => clock.mockReturnValue(new Date().getTime() + minutes * 60_000);
+    try {
+      later(2);
+      await db.update(s.courses).set({ access: "mixed", proFeatures: ["tests"], freeSets: 2 }).where(eq(s.courses.id, was.id));
+      for (let i = 0; i < 4; i++) {
+        const { paper } = await read(await begin({ own: "verbs.10-articles.10~all~0~0~end" }));
+        expect(paper.parts).toHaveLength(4);
+        for (const p of paper.parts) expect(Number(p.slug.split("-")[1])).toBeLessThanOrEqual(2);
+      }
+      expect((await start({ same: ["verbs-01", "verbs-03"], minutes: null, show: "end" })).status).toBe(402);
+      expect((await start({ same: ["verbs-01"], minutes: null, show: "end" })).status).toBe(200);
+      later(4);
+      await db.update(s.courses).set({ freeSets: 0 }).where(eq(s.courses.id, was.id));
+      expect((await start({ own: "verbs.1~all~0~0~end" })).status).toBe(402);
+    } finally {
+      clock.mockRestore();
+      await db.update(s.courses).set({ access: was.access, proFeatures: was.proFeatures, freeSets: was.freeSets }).where(eq(s.courses.id, was.id));
+    }
+  });
 });

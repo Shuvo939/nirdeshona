@@ -13,7 +13,7 @@ import { ORDER_TOPICS } from "./content/order-topics";
 export const ENG1_UNITS: Chapter[] = UNITS;
 
 type Item = SetItem & { sets: OrderSource[] };
-export const ENG1_ITEMS: Item[] = [{ id: "rearrange", module: 6, name: "Rearranging", each: 1, order: true, sets: [...ORDER_STORIES, ...ORDER_TOPICS] }];
+export const ENG1_ITEMS: Item[] = [{ id: "rearrange", module: 6, name: "Rearranging", ask: "Put the sentences in the right order. Write only the letters, not the sentences.", each: 1, order: true, sets: [...ORDER_STORIES, ...ORDER_TOPICS] }];
 
 /** A set as it is printed: its sentences out of order. */
 export const orderPaper = (item: SetItem, s: OrderSource): SetPaper => ({ open: openOrder(s, item.each), box: null });

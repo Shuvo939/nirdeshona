@@ -52,13 +52,18 @@ export type KitDef = {
   marks?: readonly number[];
   /** The questions a unit's check is made of (ids of set items), where it is not simply the unit's own. */
   checkItems?: Record<number, string[]>;
-  /** The tests page's tabs: the sets of these units, or what is still being made. */
-  papers?: readonly ({ id: string; bn: string; en: string } & ({ from: number; to: number } | { soon: { bn: string; en: string } }))[];
+  /** The parts of its paper (grammar, writing): the units from … to. */
+  papers?: readonly { id: string; bn: string; en: string; from: number; to: number }[];
+  /** Its model tests: whole papers of sets nobody has seen (sets marked "model"), in groups. */
+  models?: readonly ModelGroup[];
   /** How its own Pro parts are shown (components/course-kit/parts.tsx). */
   views?: () => Promise<KitViews>;
   /** The rules of a practice item, with the lesson each is taught in (its results in the exam hall). */
   rules?: (item: string) => Record<string, { name: string; why: string; lesson: string }> | undefined;
 };
+
+/** Model papers of one shape: a question of each item, in this order. They use the items' model sets from `from` on (0 = the first). */
+export type ModelGroup = { id: string; bn: string; en: string; items: readonly string[]; from: number; count: number; minutes: number };
 
 export type KitContent = KitDef & {
   units: Unit[];

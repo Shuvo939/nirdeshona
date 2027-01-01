@@ -25,6 +25,7 @@ export const PAGE_DOORS: Record<string, Door> = {
   studio: "all", // still being made
   tests: "gate",
   "tests/[set]": "gate",
+  "tests/own": "all", // names of the questions and their marks; starting is what is asked about (papers POST)
   "tests/hall": "all", // the learner's own paper; starting one is what is asked about (papers POST)
   "tests/[attemptId]": "all", // the learner's own paper; starting one is what is asked about (test POST)
 };
