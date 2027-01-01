@@ -68,3 +68,36 @@ test("HTML runs in a box without the site's cookies, storage or address", async 
   await expect(page.frameLocator("[data-studio] iframe").locator("#o")).toHaveText("shut,shut,shut null");
   expect(await remove(page, id)).toBe(200);
 });
+
+test("a shared project: read by anyone with the link, run only on the button, shut in, and gone when ended", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const code = "<!DOCTYPE html>\n<p id=o>wait</p><a id=go href='https://example.com/'>x</a><script>fetch('/api/ict/me').then(()=>'open',()=>'shut').then(r=>document.getElementById('o').textContent=r);setTimeout(()=>document.body.append(Object.assign(document.createElement('button'),{textContent:'leave',onclick(){location.href='https://example.com/'}})))</script>";
+  const id = await make(page, "web", [{ name: "index.html", code }]);
+  await studio(page).getByRole("button", { name: "মেনু" }).last().click();
+  await studio(page).getByRole("button", { name: "শেয়ার করো" }).click();
+  const box = page.getByRole("dialog", { name: "শেয়ার করো" });
+  await box.getByRole("button", { name: "লিংক তৈরি করো" }).click();
+  const link = await box.getByRole("link", { name: "দেখে নাও" }).getAttribute("href");
+
+  const guest = await (await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 360, height: 780 } })).newPage();
+  const open = await guest.goto(link!);
+  expect(open!.status()).toBe(200);
+  await expect(guest.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
+  await expect(guest.getByText("একজন শিক্ষার্থীর বানানো পাতা।").first()).toBeVisible();
+  await expect(guest.locator(".cm-content")).toContainText("DOCTYPE");
+  await expect(guest.locator("iframe[sandbox]")).toHaveCount(0);
+  await guest.getByRole("button", { name: "চালাও", exact: true }).click();
+  const frame = guest.frameLocator("iframe[sandbox]");
+  await expect(frame.locator("#o")).toHaveText("shut");
+  await frame.getByRole("button", { name: "leave" }).click();
+  await expect(guest.getByText("পাতাটি অন্য ঠিকানায় যেতে চেয়েছিল")).toBeVisible();
+  await expect(guest.locator("iframe[sandbox]")).toHaveCount(0);
+
+  await box.getByRole("button", { name: "লিংক বন্ধ করো" }).click();
+  await page.getByRole("dialog", { name: "লিংক বন্ধ করবে?" }).getByRole("button", { name: "লিংক বন্ধ করো" }).click();
+  await expect(box.getByRole("button", { name: "লিংক তৈরি করো" })).toBeVisible();
+  expect((await guest.goto(link!))!.status()).toBe(404);
+  await guest.context().close();
+  expect(await remove(page, id)).toBe(200);
+});

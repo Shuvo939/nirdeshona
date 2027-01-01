@@ -883,6 +883,13 @@
       "when": 1798828000001,
       "tag": "0125_paper_parts",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1798839596909,
+      "tag": "0126_goofy_wilson_fisk",
+      "breakpoints": true
     }
   ]
 }

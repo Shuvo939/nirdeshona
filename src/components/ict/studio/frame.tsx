@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { ArrowLeft, Check, CloudDownload, CloudCheck, CloudOff, Download, Files, History, Info, Keyboard, LayoutGrid, Lightbulb, Loader2, MessageCircleQuestion, Minus, MoreVertical, PackageOpen, Pencil, Play, Plus, Search, Settings2, Square, Undo2, Wand2, X } from "@/components/icons";
+import { ArrowLeft, Check, CloudDownload, CloudCheck, CloudOff, Download, Files, History, Info, Keyboard, LayoutGrid, Lightbulb, Loader2, MessageCircleQuestion, Minus, MoreVertical, PackageOpen, Pencil, Play, Plus, Search, Settings2, Share2, Square, Undo2, Wand2, X } from "@/components/icons";
 import { toast } from "@/components/community/toast";
 import { openSathi } from "@/components/help/open-sathi";
 import Link from "@/components/ui/link";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { CodeEditor, KEYS, useSiteDark, type EditorHandle, type Mark } from "../code-editor";
 import { readPrefs, writePrefs, type EditorPrefs } from "../editor-prefs";
 import { useFreeScreen, useLook, useWide } from "./look";
+import { ShareProject } from "./share";
 import { SidePanel, type SideTab } from "./side";
 import { Splitter } from "./splitter";
 import { LAST, type ProjectStore } from "./use-project";
@@ -70,6 +71,7 @@ export function StudioFrame({ locale, L, T, S, room, editor }: { locale: Locale;
   const [sheet, setSheet] = useState(false);
   const [menu, setMenu] = useState<"more" | "look" | null>(null);
   const [naming, setNaming] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [pos, setPos] = useState({ line: 1, col: 1, lines: 1, selected: 0 });
   const [kept, setKept] = useState<"no" | "busy" | "yes" | "never">("no");
   const box = useRef<HTMLDivElement>(null);
@@ -298,6 +300,7 @@ export function StudioFrame({ locale, L, T, S, room, editor }: { locale: Locale;
 
   return (
     <div ref={box} data-studio={S.kind} className={cn("fixed inset-x-0 top-0 z-[44] flex h-dvh flex-col bg-background text-foreground", dark ? "dark" : "ide-light")} style={free ? { height: free.height, top: free.top } : undefined}>
+      {sharing && <ShareProject locale={locale} id={S.id} title={S.title} save={S.save} onClose={() => setSharing(false)} />}
       <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border bg-card px-2 lg:gap-1.5">
         <Link href={`/${locale}/ict/code`} aria-label={T.back} title={T.back} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-foreground/[0.07] text-sm font-semibold transition hover:bg-foreground/[0.12] max-lg:size-9 max-lg:justify-center lg:pl-3 lg:pr-4">
           <ArrowLeft className="size-4" /> <span className="max-lg:sr-only">{T.back}</span>
@@ -370,6 +373,9 @@ export function StudioFrame({ locale, L, T, S, room, editor }: { locale: Locale;
                     </button>
                   </>
                 )}
+                <button type="button" className={row} onClick={() => (setMenu(null), setSharing(true))}>
+                  <Share2 /> {T.share}
+                </button>
                 <button type="button" className={row} disabled={!file} onClick={() => file && (setMenu(null), saveFile(file.code, file.name, "text/plain"))}>
                   <Download /> {T.download}
                 </button>

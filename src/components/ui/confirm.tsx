@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "@/components/icons";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Overlay } from "@/components/ui/sheet";
@@ -30,6 +30,7 @@ export type ConfirmOptions = {
  */
 export function useConfirm(locale: Locale) {
   const T = DELETE_UI[locale];
+  const heading = useId();
   const [opts, setOpts] = useState<ConfirmOptions | null>(null);
   const answer = useRef<((ok: boolean) => void) | null>(null);
 
@@ -52,12 +53,12 @@ export function useConfirm(locale: Locale) {
   const text = opts?.text ?? (forever ? (n ? T.manyForever(n) : T.forever) : n ? T.manyToTrash(n) : T.toTrash);
 
   const dialog = (
-    <Overlay open={!!opts} onClose={() => close(false)} side="center" closeLabel={T.cancel} z={95} className="max-w-sm">
+    <Overlay open={!!opts} onClose={() => close(false)} side="center" closeLabel={T.cancel} labelledBy={heading} z={95} className="max-w-sm">
       <div className="flex flex-col items-center gap-3 px-6 pb-5 pt-6 text-center">
         <span className={cn("grid size-12 place-items-center rounded-full", forever ? "bg-danger/10 text-danger" : "bg-muted text-foreground")}>
           {opts?.icon ?? <Trash2 className="size-5" />}
         </span>
-        <h2 className="text-lg font-semibold leading-snug">{opts?.title}</h2>
+        <h2 id={heading} className="text-lg font-semibold leading-snug">{opts?.title}</h2>
         {text && <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>}
         <div className="mt-2 grid w-full grid-cols-2 gap-2">
           <button type="button" autoFocus onClick={() => close(false)} className="h-11 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-muted/70">

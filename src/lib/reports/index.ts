@@ -1,15 +1,15 @@
 import "server-only";
 
-import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, max, min, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
-import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, questions, quotes, reports, sections, messages, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, ictProjects, ictShares, questions, quotes, reports, sections, messages, users } from "@/lib/db/schema";
 import { quotePath } from "@/lib/quotes/path";
 import { canReportMessage } from "@/lib/messages";
 
-export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "message", "quote"] as const;
+export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "message", "quote", "code"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "wrong_text", "wrong_author", "wrong_source", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -60,6 +60,8 @@ async function targetExists(type: ReportType, id: string, reporterId: string): P
     }
     case "quote":
       return (await db.select({ id: quotes.id }).from(quotes).where(and(eq(quotes.id, id), eq(quotes.status, "published")))).length > 0;
+    case "code":
+      return (await db.select({ id: ictShares.id }).from(ictShares).innerJoin(ictProjects, eq(ictProjects.id, ictShares.projectId)).where(and(eq(ictShares.id, id), isNull(ictShares.endedAt), ne(ictProjects.userId, reporterId)))).length > 0;
     case "message":
       return canReportMessage(reporterId, id);
   }
@@ -252,6 +254,17 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
       .innerJoin(users, eq(users.id, messages.senderId))
       .where(inArray(messages.id, msg));
     for (const r of rows) out.set(`message:${r.id}`, { title: `Private message from ${r.author}`, excerpt: r.body.slice(0, 600), link: `/bn/admin/users/${r.senderId}`, author: r.author, status: null });
+  }
+
+  const cod = ids("code");
+  if (cod.length) {
+    const rows = await db
+      .select({ id: ictShares.id, title: ictProjects.title, kind: ictProjects.kind, ended: ictShares.endedAt, blocked: ictShares.blockedAt, author: users.name })
+      .from(ictShares)
+      .innerJoin(ictProjects, eq(ictProjects.id, ictShares.projectId))
+      .innerJoin(users, eq(users.id, ictProjects.userId))
+      .where(inArray(ictShares.id, cod));
+    for (const r of rows) out.set(`code:${r.id}`, { title: r.title, excerpt: `Shared code (${r.kind})`, link: r.ended ? null : `/bn/ict/code/shared/${r.id}`, author: r.author, status: r.blocked ? "blocked" : r.ended ? "ended" : "visible" });
   }
 
   const les = ids("lesson");

@@ -2172,7 +2172,7 @@ const bn = {
     memberRoles: { teacher: "শিক্ষক", writer: "লেখক" },
   },
   report: {
-    titles: { article: "পোস্ট রিপোর্ট করুন", comment: "মন্তব্য রিপোর্ট করুন", lesson: "লেসন রিপোর্ট করুন", course: "কোর্স রিপোর্ট করুন", exam: "পরীক্ষা রিপোর্ট করুন", question: "প্রশ্নে ভুল জানান", document: "ডকুমেন্ট রিপোর্ট করুন", user: "অ্যাকাউন্ট রিপোর্ট করুন", thread: "পোস্ট রিপোর্ট করুন", message: "বার্তা রিপোর্ট করুন", quote: "বাণীতে ভুল জানান" },
+    titles: { article: "পোস্ট রিপোর্ট করুন", comment: "মন্তব্য রিপোর্ট করুন", lesson: "লেসন রিপোর্ট করুন", course: "কোর্স রিপোর্ট করুন", exam: "পরীক্ষা রিপোর্ট করুন", question: "প্রশ্নে ভুল জানান", document: "ডকুমেন্ট রিপোর্ট করুন", user: "অ্যাকাউন্ট রিপোর্ট করুন", thread: "পোস্ট রিপোর্ট করুন", message: "বার্তা রিপোর্ট করুন", quote: "বাণীতে ভুল জানান", code: "এই কোড রিপোর্ট করুন" },
     subtitle: "কী সমস্যা দেখলেন জানান। আমাদের মডারেটররা দেখে ব্যবস্থা নেবেন; আপনার নাম অন্য কেউ দেখবে না।",
     why: "কেন রিপোর্ট করছেন?",
     reasons: {
@@ -5154,7 +5154,7 @@ const en: Dict = {
     memberRoles: { teacher: "Teacher", writer: "Writer" },
   },
   report: {
-    titles: { article: "Report post", comment: "Report comment", lesson: "Report lesson", course: "Report course", exam: "Report exam", question: "Report a mistake in this question", document: "Report document", user: "Report account", thread: "Report post or question", message: "Report message", quote: "Report a mistake in this quote" },
+    titles: { article: "Report post", comment: "Report comment", lesson: "Report lesson", course: "Report course", exam: "Report exam", question: "Report a mistake in this question", document: "Report document", user: "Report account", thread: "Report post or question", message: "Report message", quote: "Report a mistake in this quote", code: "Report this code" },
     subtitle: "Tell us what's wrong. Our moderators will review it; nobody else sees your name.",
     why: "Why are you reporting this?",
     reasons: {
