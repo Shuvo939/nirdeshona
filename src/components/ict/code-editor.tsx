@@ -82,6 +82,8 @@ export function CodeEditor({
   const cursor = useRef(onCursor);
   // The value may change (a sample, an experiment) while the editor is still loading.
   const latest = useRef(value);
+  // What the editor itself said and the page has not given back yet: such a value coming late is an echo, not a change.
+  const said = useRef(new Set<string>());
   const [ready, setReady] = useState(false);
   const cmd = useRef<Omit<EditorHandle, "insert" | "focus" | "goTo" | "rewrite"> | null>(null);
   const markUp = useRef<((list: Mark[]) => void) | null>(null);
@@ -97,7 +99,7 @@ export function CodeEditor({
   useEffect(() => {
     let dead = false;
     (async () => {
-      const [{ EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, placeholder }, { EditorState, StateEffect, StateField, Compartment }, cmds, lang_, search, auto, langMod] = await Promise.all([
+      const [{ EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection }, { EditorState, StateEffect, StateField, Compartment }, cmds, lang_, search, auto, langMod] = await Promise.all([
         import("@codemirror/view"),
         import("@codemirror/state"),
         import("@codemirror/commands"),
@@ -220,9 +222,12 @@ export function CodeEditor({
           wrapComp.of(wrap ? EditorView.lineWrapping : []),
           EditorState.readOnly.of(!!readOnly),
           EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
-          placeholder("…"),
           EditorView.updateListener.of((u) => {
-            if (u.docChanged) change.current?.(u.state.doc.toString());
+            if (u.docChanged) {
+              const text = u.state.doc.toString();
+              said.current.add(text);
+              change.current?.(text);
+            }
             if ((u.docChanged || u.selectionSet) && cursor.current) {
               const sel = u.state.selection.main;
               const line = u.state.doc.lineAt(sel.head);
@@ -252,7 +257,11 @@ export function CodeEditor({
   // Outside changes (reset, template, file switch) replace the document.
   useEffect(() => {
     const v = view.current;
-    if (v && v.state.doc.toString() !== value) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
+    if (!v) return;
+    const here = v.state.doc.toString() === value;
+    if (!here && said.current.has(value)) return;
+    said.current.clear();
+    if (!here) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
   }, [value]);
 
   useEffect(() => {

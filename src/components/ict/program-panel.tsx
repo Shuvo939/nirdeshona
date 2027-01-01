@@ -51,7 +51,7 @@ export function ProgramPanel({ P, L, size, showInput = true, fill, bare, onLine,
           ))}
         </div>
       )}
-      {(busy || status) && (
+      {(busy || status) && !extra.some((e) => e.id === panel) && (
         <div className="flex min-h-9 items-center gap-1.5 px-3 pt-1.5 text-[11px]">
           {busy && (
             <span className="inline-flex items-center gap-1 text-white/70">

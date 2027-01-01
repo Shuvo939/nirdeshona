@@ -31,7 +31,7 @@ export function SidePanel({ tab, extra, ...p }: Props & { tab: SideTab; extra?: 
   );
 }
 
-const act = "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-[13px] font-semibold hover:bg-foreground/10";
+const act = "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-muted px-2 text-[13px] font-semibold hover:bg-foreground/10";
 const mini = "grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground";
 
 /** The project's files would be too many or too big with these: says so. */

@@ -26,7 +26,7 @@ type Device = keyof typeof WIDTH;
 export function WebRoom({ locale, L, T, S }: { locale: Locale; L: IctLabels; T: StudioText; S: ProjectStore }) {
   const editor = useRef<EditorHandle | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const hold = useRef<HTMLDivElement>(null);
+  const [hold, setHold] = useState<HTMLDivElement | null>(null);
   const [tab, setTab] = useState("preview");
   const [live, setLive] = useState(true);
   const [device, setDevice] = useState<Device>("phone");
@@ -85,12 +85,11 @@ export function WebRoom({ locale, L, T, S }: { locale: Locale; L: IctLabels; T: 
   }, [inspect, doc]);
 
   useEffect(() => {
-    const el = hold.current;
-    if (!el) return;
-    const o = new ResizeObserver(() => setRoom({ w: el.clientWidth, h: el.clientHeight }));
-    o.observe(el);
+    if (!hold) return;
+    const o = new ResizeObserver(() => setRoom({ w: hold.clientWidth, h: hold.clientHeight }));
+    o.observe(hold);
     return () => o.disconnect();
-  }, [tab, full]);
+  }, [hold]);
 
   const code = S.file?.code ?? "";
   const kind = S.file ? langOf("web", S.file.name) : "html";
@@ -125,7 +124,7 @@ export function WebRoom({ locale, L, T, S }: { locale: Locale; L: IctLabels; T: 
         </button>
       </div>
       {inspect && <p className="shrink-0 border-b border-border px-3 py-1.5 font-mono text-xs">{picked || <span className="font-sans">{T.inspectHint}</span>}</p>}
-      <div ref={hold} className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={setHold} className="relative min-h-0 flex-1 overflow-hidden">
         {/* The learner's page: scripts run, but it has no origin, so the site's cookies, storage and addresses are out of its reach. */}
         <iframe
           key={turnNo}
@@ -135,7 +134,7 @@ export function WebRoom({ locale, L, T, S }: { locale: Locale; L: IctLabels; T: 
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
           onLoad={() => inspect && frame.current?.contentWindow?.postMessage({ ndInspect: true }, "*")}
-          className="absolute top-0 origin-top-left bg-white shadow-soft"
+          className="absolute top-0 origin-top-left bg-[#fff] shadow-soft"
           style={{ width: WIDTH[device], height: room.h / scale, transform: `scale(${scale})`, left: Math.max(0, (room.w - WIDTH[device] * scale) / 2) }}
         />
       </div>

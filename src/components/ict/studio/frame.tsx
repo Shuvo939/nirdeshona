@@ -242,7 +242,7 @@ export function StudioFrame({ locale, L, T, S, room, editor }: { locale: Locale;
       {room.tabs.map((t) => {
         const on = room.tab === t.id && (wide || view === "out");
         return (
-          <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => (room.setTab(t.id), setView("out"))} className={cn("shrink-0 whitespace-nowrap border-b-2 px-3.5 text-[13px] font-semibold transition max-sm:px-3", on ? "border-sky-500 text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+          <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => (room.setTab(t.id), setView("out"))} className={cn("shrink-0 whitespace-nowrap border-b-2 px-3 text-[13px] font-semibold transition", on ? "border-sky-500 text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
             {t.label}
             {t.dot && <span className="ml-1 inline-block size-1.5 rounded-full bg-amber-500 align-middle" />}
           </button>
@@ -427,7 +427,7 @@ export function StudioFrame({ locale, L, T, S, room, editor }: { locale: Locale;
               {editors}
               <p className="flex h-6 shrink-0 items-center gap-3 border-t border-border bg-ide-bar px-3 font-mono text-[11px] text-muted-foreground">
                 <span>{L.ide.lineCol.replace("{l}", String(pos.line)).replace("{c}", String(pos.col))}</span>
-                <span>{L.ide.lines.replace("{n}", String(pos.lines))}</span>
+                <span>{L.ide.lines.replace("{n}", String((file?.code ?? "").split("\n").length))}</span>
                 {pos.selected > 0 && <span>({pos.selected})</span>}
                 <span className="ml-auto">{T.kinds[S.kind]}</span>
               </p>

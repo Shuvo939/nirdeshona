@@ -25,7 +25,7 @@ const bn: Feature[] = [
   { id: "tests", group: "practice", shot: true, title: "অধ্যায় ও মডেল টেস্ট", text: "বোর্ডের MCQ অংশের মতো ২৫ প্রশ্ন, ২৫ মিনিট। আগের ভুলগুলো বা একদম নতুন প্রশ্ন দিয়েও পরীক্ষা দেওয়া যায়।", how: "ওপরের A+ চিহ্ন থেকে পরীক্ষা পাতায় যাও।" },
 
   { id: "labs", group: "hands", shot: true, title: "ভার্চুয়াল ল্যাব", text: "লজিক সার্কিট বানাও, সংখ্যা রূপান্তর দেখো, নেটওয়ার্ক সাজাও, IP আর ডেটাবেজ নিয়ে পরীক্ষা করো।", how: "নিচের বারের “ল্যাব” থেকে, বা পাঠের ভেতরের বোতাম থেকে।" },
-  { id: "code", group: "hands", shot: true, title: "কোড প্লেগ্রাউন্ড", text: "C, Python, SQL আর HTML ব্রাউজারেই লেখো আর চালাও। কিছু ইনস্টল করতে হয় না।", how: "নিচের বারের “প্লেগ্রাউন্ড” খোলো। লগইন করলে প্রজেক্ট জমা থাকে।" },
+  { id: "code", group: "hands", shot: true, title: "কোড স্টুডিও", text: "C, Python, SQL আর HTML ব্রাউজারেই লেখো আর চালাও। কিছু ইনস্টল করতে হয় না।", how: "নিচের বারের “স্টুডিও” খোলো। লগইন করলে প্রজেক্ট জমা থাকে।" },
   { id: "challenges", group: "hands", title: "কোডিং চ্যালেঞ্জ", text: "ছোট ছোট সমস্যা নিজে কোড লিখে সমাধান করো। কোড ঠিক হয়েছে কি না সঙ্গে সঙ্গে মিলিয়ে দেখায়।", how: "নিচের বারের “চ্যালেঞ্জ” খোলো।" },
 
   { id: "tutor", group: "help", shot: true, title: "দিশা", text: "দিশা, নির্দেশনার AI শিক্ষক। না বুঝলে লেখো বা ছবি দাও। সহজ করে বোঝায়, ইঙ্গিত দেয়, কোডের ভুল ধরে, ধাপে ধাপে দেখায়।", how: "পাঠের নিচের বারের “দিশা”। আগের কথোপকথনও থাকে। ছোট করলে বাবল হয়ে থাকে।" },
@@ -50,7 +50,7 @@ const enText: Record<FeatureId, [title: string, text: string, how: string]> = {
   written: ["Creative and written answers", "Creative questions with their stem, and short questions, all with model answers.", "Open “Creative” or “Short” on a chapter's page."],
   tests: ["Chapter and model tests", "25 questions in 25 minutes like the board's MCQ part, or only your past mistakes, or only new questions.", "Tap the A+ icon at the top."],
   labs: ["Virtual labs", "Build logic circuits, convert numbers, lay out networks, try IP addresses and databases.", "“Labs” in the bottom bar, or the buttons inside lessons."],
-  code: ["Code playground", "Write and run C, Python, SQL and HTML in the browser, with nothing to install.", "“Playground” in the bottom bar. Sign in to keep projects."],
+  code: ["Code studio", "Write and run C, Python, SQL and HTML in the browser, with nothing to install.", "“Studio” in the bottom bar. Sign in to keep projects."],
   challenges: ["Coding challenges", "Small problems to solve with your own code, checked at once.", "“Challenges” in the bottom bar."],
   tutor: ["Disha", "Disha, Nirdeshona's AI teacher. Ask or send a photo when you are stuck: it explains, hints, finds mistakes in code and shows the steps.", "“Disha” in a lesson's bottom bar. It can stay as a bubble."],
   qa: ["Q&A", "Ask about this lesson or the whole course, and read what others asked.", "“Q&A” in the bottom bar; switch the tab to see the whole course."],

@@ -121,12 +121,16 @@
   color-scheme: dark;
 }
 
-@theme inline {
-  /* Code editor and runner surfaces (dark in both themes). */
+/* Code boxes: not inline, so the studio's light look (.ide-light) can change them. */
+@theme {
   --color-ide: #0f1115;
   --color-ide-bar: #14171c;
   --color-ide-deep: #0b0d10;
   --color-ide-text: #e6e6e6;
+}
+
+@theme inline {
+  /* Code editor and runner surfaces (dark in both themes). */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
@@ -1484,4 +1488,9 @@ html[data-motion="reduce"] .nd-shimmer { animation: none; }
 .ide-light {
   --color-white: #18181b; --color-ide: #ffffff; --color-ide-bar: #f4f4f5; --color-ide-deep: #fafafa; --color-ide-text: #18181b;
   --color-emerald-200: #065f46; --color-emerald-300: #047857; --color-rose-300: #be123c; --color-amber-200: #92400e; --color-amber-300: #b45309; --color-sky-300: #0369a1;
+}
+
+/* The code studio covers the page: what lies under it is neither seen nor reached with Tab. */
+html:has([data-studio]) :is([data-site-header], [data-bottom-bar], aside.sticky) {
+  visibility: hidden;
 }
