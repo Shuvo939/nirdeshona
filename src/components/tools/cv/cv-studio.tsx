@@ -335,7 +335,8 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
     flush();
     setExample(null);
     setSheet("");
-    // Its newest words, if it was changed since the list was drawn.
+    // Its newest words, if it was changed since the list was drawn, here or in another tab.
+    shelf.current = onDevice();
     const now = shelf.current.docs.find((x) => x.id === d.id);
     if (now) write((s) => ({ ...s, open: { ...s.open, [d.kind]: d.id } }));
     put(now ?? d);
@@ -349,6 +350,7 @@ export function CvStudio({ locale, T }: { locale: Locale; T: CvText }) {
   const toKind = (k: DocKind) => {
     if (k === work.latest().kind) return;
     flush();
+    shelf.current = onDevice();
     show(blankOr(k));
   };
   const room = () => {
