@@ -25,6 +25,8 @@ export type SetItem = {
   choices?: string[];
   /** Each set has its own box of phrases to choose from. */
   box?: true;
+  /** The words of the box are typed in, in the form the gap asks for, not chosen (English 1st, question 4). */
+  typed?: true;
   /** The learner writes in their own words; the frame is checked, samples are shown. */
   open?: true;
   /** Whole sentences to rewrite as asked. */

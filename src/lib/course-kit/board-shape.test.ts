@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { markOf } from "@/lib/eng2/marking";
 import { allSets, SET_ITEMS, WRITE_ITEMS } from "@/lib/eng2/source";
 import { parseSet } from "@/lib/eng2/set-text";
-import { ENG1_ITEMS } from "@/lib/eng1/source";
+import { allSets as eng1Sets, ENG1_ITEMS } from "@/lib/eng1/source";
 
 import { kitContent } from "./all";
 import { writtenUnits } from "./content";
@@ -24,7 +24,10 @@ const BOARD: Record<string, Record<string, [answers: number, each: number]>> = {
     articles: [10, 0.5], prepositions: [10, 0.5], phrases: [10, 0.5], complete: [10, 0.5], verbs: [10, 0.5], change: [5, 1], narration: [5, 1], pronouns: [5, 1], modifiers: [10, 0.5], connectors: [10, 0.5], synonyms: [10, 0.5],
     punctuation: [1, 5] /* one text with ten errors of half a mark */, letter: [1, 8], report: [1, 8], paragraph: [1, 10], composition: [1, 14],
   },
-  eng1: { rearrange: [10, 1] },
+  eng1: {
+    passage: [1, 15] /* A: five to pick, one mark each; B: five answers of two */, transfer: [1, 10] /* five boxes of two, or ten cells of one */, summary: [1, 10], clues: [10, 0.5], cloze: [10, 1], rearrange: [10, 1],
+    paragraph: [1, 10], story: [1, 7], letter: [1, 5], graph: [1, 10], theme: [1, 8],
+  },
 };
 
 describe("questions have the board's shape", () => {
@@ -54,8 +57,18 @@ describe("questions have the board's shape", () => {
       expect([["Simple", "Compound", "Complex"].filter((k) => n(k)).length >= 2, n("Active", "Passive"), n("Positive", "Comparative", "Superlative") >= 1], `${s.id} ${asked}`).toEqual([true, 1, true]);
     }
   });
-  it("English 1st: rearranging has ten sentences", () => {
-    for (const { sets, ...item } of ENG1_ITEMS) for (const s of sets) expect([s.lines.length, item.each], s.id).toEqual(BOARD.eng1[item.id]);
+  it("English 1st: every set of questions 1 to 11, each worth what the paper gives for it", () => {
+    for (const x of ENG1_ITEMS) {
+      const [answers, each] = BOARD.eng1[x.item.id];
+      expect(x.item.each, x.item.id).toBe(each);
+      expect([x.sets.length, x.models.length], x.item.id).toEqual([20, 8]);
+      for (const { s, paper, slug } of eng1Sets(x)) {
+        expect(paper.open.marks, slug).toBe(answers * each);
+        if (x.shape === "gaps" || x.shape === "order") expect(paper.open.cues.length, slug).toBe(answers);
+        if (x.shape === "read") expect(paper.read!.tasks.map((t) => [!!t.options, t.marks].join()), slug).toEqual(x.item.id === "passage" ? [...Array(5).fill("true,1"), ...Array(5).fill("false,2")] : paper.read!.form === "flow" ? Array(5).fill("false,2") : Array(10).fill("false,1"));
+        expect("level" in s, slug).toBe(true);
+      }
+    }
   });
   for (const { id } of KIT_LIST.filter((k) => k.id !== "ict"))
     it(`${id}: each question is worth its unit's marks in the paper`, async () => {

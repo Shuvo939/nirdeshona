@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { useKit } from "@/components/course-kit/kit-context";
 import { useCourseMe } from "@/components/course-kit/me";
-import { blankSet, filledIn, SET_T, SetExplained, SetFields, WeakRules, type SetShape } from "@/components/eng2/set-fields";
+import { blankSet, filledIn, SET_T, SetExplained, SetFields, WeakRules, type SetRules, type SetShape } from "@/components/eng2/set-fields";
 import { ArrowRight, Check, Loader2, RotateCcw } from "@/components/icons";
 import Link from "@/components/ui/link";
 import type { LearnerState } from "@/lib/course-kit/learner";
 import type { SetResult } from "@/lib/eng2/marking";
 import type { BoxPhrase } from "@/lib/eng2/phrases";
-import { RULES } from "@/lib/eng2/rules";
 import type { OpenSet } from "@/lib/eng2/set-text";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -20,13 +20,14 @@ type Result = SetResult & { saved: boolean; me?: LearnerState | null };
 
 /**
  * One full set, written into the passage itself like an exam script. It is marked on the server
- * (/api/course/eng2/sets); every gap then shows its rule, its signal word and the lesson to go back to.
+ * (/api/course/<course>/sets); every gap then shows its rule, its signal word and the lesson to go back to.
  */
-export function SetRunner({ set, item, box, base, lessons, next, locale }: { set: OpenSet & { slug: string }; item: SetShape["item"]; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
+export function SetRunner({ set, item, rules, box, base, lessons, next, locale }: { set: OpenSet & { slug: string }; item: SetShape["item"]; rules: SetRules; /** The phrases to choose from, printed above the passage. */ box?: BoxPhrase[]; base: string; /** Address of the module's page. */ lessons: string; next: string | null; locale: Locale }) {
   const t = SET_T[locale];
   const { user, status } = useAccount();
   const { take } = useCourseMe();
-  const draft = `eng2-set-${set.slug}`;
+  const kit = useKit();
+  const draft = `${kit.id}-set-${set.slug}`;
   const [given, setGiven] = useState<string[]>(() => blankSet(set, item));
   const [res, setRes] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +57,7 @@ export function SetRunner({ set, item, box, base, lessons, next, locale }: { set
     if (!filled) return setErr(t.empty);
     setBusy(true);
     setErr(null);
-    const r = await fetch("/api/course/eng2/sets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given }) }).catch(() => null);
+    const r = await fetch(`${kit.api}/sets`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ set: set.slug, given }) }).catch(() => null);
     const j = r?.ok ? ((await r.json().catch(() => null)) as Result | null) : null;
     setBusy(false);
     if (!j) return setErr(r?.status === 429 ? t.slow : r?.status === 402 ? ICT_PRO[locale].setTitle : r?.status === 403 ? ICT_PRO[locale].enrol.tool : r?.status === 503 ? ICT_PRO[locale].later : t.net);
@@ -94,7 +95,7 @@ export function SetRunner({ set, item, box, base, lessons, next, locale }: { set
           {res.gaps.some((g) => g.unsure) && <p className="mt-3 rounded-2xl bg-warning-soft px-3 py-2 text-sm">{t.unsureN.replace("{n}", n(res.gaps.filter((g) => g.unsure).length))}</p>}
           {item.marks && <p className="mt-3 text-sm text-muted-foreground">{t.marksMade.replace("{n}", n(res.total)).replace("{a}", n(res.right)).replace("{m}", n(res.marks))}</p>}
           {res.lost > 0 && <p className="mt-3 rounded-2xl bg-warning-soft px-3 py-2 text-sm">{t.lost.replace("{n}", n(res.lost))}</p>}
-          <WeakRules gaps={res.right < res.total ? res.gaps : []} rules={RULES[item.id]} lessons={lessons} locale={locale} />
+          <WeakRules gaps={res.right < res.total ? res.gaps : []} rules={rules} lessons={lessons} locale={locale} />
         </section>
       )}
 
@@ -122,7 +123,7 @@ export function SetRunner({ set, item, box, base, lessons, next, locale }: { set
         </div>
       </form>
 
-      {res && <SetExplained set={set} item={item} box={box} res={res} rules={RULES[item.id]} lessons={lessons} locale={locale} />}
+      {res && <SetExplained set={set} item={item} box={box} res={res} rules={rules} lessons={lessons} locale={locale} />}
     </div>
   );
 }

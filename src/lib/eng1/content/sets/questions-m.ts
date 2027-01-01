@@ -82,7 +82,7 @@ export const QUESTIONS_M = questions(21, [
     ["The writer's tone in the passage is", ["angry", "warm and thoughtful", "humorous only", "fearful"], 1, "মমতা আর ভাবনা দুটোই আছে।"],
   ], [
     ["What makes this museum different from others?", "It keeps broken everyday things with their stories instead of gold or costly objects.", ["broken|ordinary|everyday|old", "story|stories|gold|card"]],
-    ["Why did the old man throw the radio into the air?", "He was overjoyed at the news of victory in December 1971.", ["joy|happy|glad|delight|excite", "victory|news|1971|independen|freedom"]],
+    ["Why did the old man throw the radio into the air?", "He was overjoyed at the news of victory in December 1971.", ["joy|overjoy|happy|glad|delight|excite", "victory|news|1971|independen|freedom"]],
     ["What does the kettle tell us about its family?", "It tells us that the family was large, with eleven brothers and sisters, and perhaps poor.", ["eleven|large|big|many", "brother|sister|child|famil"]],
     ["What does Mr Haider ask his visitors to do?", "He asks them to think of a broken thing at home and its story before throwing it away.", ["broken|old", "home|throw|story|think|question"]],
     ["Explain: \"A broken one still gives you that day's.\"", "The broken radio reminds us of the day of victory, which a working radio could not do.", ["remind|remember|memor|history|past|story", "day|victory|1971"]],

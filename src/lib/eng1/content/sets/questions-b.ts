@@ -32,7 +32,7 @@ export const QUESTIONS_B = questions(11, [
     ["Why do the Khasi people need such bridges?", "They live among deep streams which become dangerous to cross in the monsoon.", ["stream|river|water", "monsoon|rain|violent|danger|deep"]],
     ["Why did they not use steel?", "Steel was costly and difficult to carry into the forest.", ["cost|cheap|expensive|price", "carry|transport|bring"]],
     ["How do the roots turn into a path?", "They are woven together and stones are put in the gaps.", ["woven|weave|join|tie|twist", "stone"]],
-    ["What proves that these bridges are strong?", "Some of them are more than a hundred years old and can hold fifty people at a time.", ["hundred|100", "fifty|50"]],
+    ["What proves that these bridges are strong?", "Some have lasted for over a hundred years, and fifty people can walk on them together.", ["hundred|100", "fifty|50"]],
     ["What can modern engineers learn from them?", "They can learn to build things which do not decay but grow better with time.", ["decay|rot|weak|last|damage", "time|grow|strong|better|nature"]],
   ]],
   ["The Umbrella Seller's Arithmetic", [
@@ -46,7 +46,7 @@ export const QUESTIONS_B = questions(11, [
     ["What is the real secret of his success?", ["good luck", "low rent", "help from his sons", "careful observation and records"], 3, "They do not see my notebook."],
     ["The young man's silence suggests that he", ["was angry", "did not hear", "realised that he had something to learn", "disliked umbrellas"], 2, "\"Not yet\" বলেই মেনে নিলেন।"],
   ], [
-    ["What does Karim Mia write in his notebook?", "He writes the weather of each day, what he sold and what he should have carried.", ["weather", "sold|sell|sale"]],
+    ["What does Karim Mia write in his notebook?", "He notes the weather, his sales and the things that he ought to have brought with him.", ["weather", "sold|sell|sale"]],
     ["Why does he buy umbrellas in winter?", "Nobody wants umbrellas in winter, so they are cheap then.", ["nobody|no one|demand|not want|few", "low|cheap|less|price"]],
     ["Why does a wet office worker not bargain?", "He needs an umbrella at once, so he pays what is asked.", ["need|wet|rain|hurry", "once|pay|price|immediately|quick|buy"]],
     ["Why did the young man visit Karim Mia?", "He came to learn about Karim Mia's business for his research paper.", ["research|paper|study|learn", "business|sell|method|question|him|karim"]],
@@ -64,7 +64,7 @@ export const QUESTIONS_B = questions(11, [
     ["The last two sentences mean that", ["students should not sleep", "yawning is bad manners", "even ordinary things are worth studying", "science is boring"], 2, "বিজ্ঞান শুধু মহাকাশে নয়, হাতের কাছেও।"],
   ], [
     ["What was the old belief about yawning?", "People believed that we yawn to take in more oxygen.", ["oxygen|air", "more|extra|take in|breath"]],
-    ["According to some scientists, what does a yawn do for us?", "It cools the brain and makes us alert when we are tired.", ["cool", "alert|awake|active|attentive"]],
+    ["According to some scientists, what does a yawn do for us?", "It lowers the heat of the brain and so makes us more alert.", ["cool|heat|temperature", "alert|awake|active|attentive"]],
     ["How is yawning connected with sympathy?", "We catch yawns more easily from people we love, so it may show that we share their feelings.", ["friend|relative|close|love|family", "feeling|sympath|share|easily|more"]],
     ["What is said about dogs in the passage?", "Even dogs can catch a yawn from their owners.", ["catch|yawn", "owner|master|human"]],
     ["Why does the writer find the question charming?", "It is an everyday act of everyone, and yet science has not fully explained it.", ["every|daily|common|ordinary|simple", "not fully|not settled|not yet|unknown|still|cannot|understood|explain"]],

@@ -98,7 +98,7 @@ export const QUESTIONS_A = questions(1, [
     ["What does \"nobody and everybody\" tell us about the river?", "It tells us that the river is no one person's property; all the people share and use it.", ["no one|nobody|not any|no single|common", "all|everybody|everyone|share"]],
     ["How did the river keep itself clean in earlier times?", "The rain of each rainy season washed the dirt away, and there was no factory waste.", ["rain", "wash|clean|flow|factor"]],
     ["What signs showed that the water was polluted?", "It smelt bad and changed its colour, the fish died out, and children got sores on their legs.", ["smel|colour|color", "fish|sore|skin|disease"]],
-    ["When did the factories run their treatment plants, and why then?", "They ran them only when an inspector was expected, because they wanted to seem to obey the law.", ["inspect", "law|show|cost|electric|save|obey"]],
+    ["When did the factories run their treatment plants, and why then?", "They used them just before an inspection, because they wanted to seem to obey the law.", ["inspect", "law|show|cost|electric|save|obey"]],
     ["What was the result of the students' work?", "Two of the three factories began to run their treatment plants all the time.", ["two", "day and night|always|all the time|regular|plant"]],
   ]],
   ["Learning to Fail", [

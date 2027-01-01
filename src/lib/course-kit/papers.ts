@@ -181,8 +181,8 @@ export type PaperView = {
 };
 
 const partOfItem = (c: KitContent, item: Item) => {
-  const { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order, read } = item;
-  return { item: { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order, read }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
+  const { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order, read, typed } = item;
+  return { item: { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order, read, typed }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
 };
 
 /** The learner's own paper. One whose time ran out while nobody looked is handed in first. */

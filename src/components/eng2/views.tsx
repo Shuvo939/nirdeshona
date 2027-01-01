@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
 import { WriteRunner } from "@/components/course-kit/write-runner";
-import { WRITE_LESSONS } from "@/lib/eng2/rules";
+import { RULES, WRITE_LESSONS } from "@/lib/eng2/rules";
 
 import { SetRunner } from "./set-runner";
 
@@ -18,7 +18,7 @@ async function setView(slug: string, locale: Locale) {
   const base = href(locale, course.kit.path);
   const unit = course.units.find((u) => u.n === item.module)!;
   if (write) return <WriteRunner key={slug} slug={slug} paper={write} marks={open.marks} rules={WRITE_LESSONS[item.id]} lessons={`${base}/${unit.slug}`} base={base} next={f.next} locale={locale} />;
-  return <SetRunner key={slug} item={item} box={box ?? undefined} set={{ ...open, slug }} base={base} lessons={`${base}/${unit.slug}`} next={f.next} locale={locale} />;
+  return <SetRunner key={slug} item={item} rules={RULES[item.id]} box={box ?? undefined} set={{ ...open, slug }} base={base} lessons={`${base}/${unit.slug}`} next={f.next} locale={locale} />;
 }
 
 /** HSC English 2nd Paper's own Pro parts, for the kit (components/course-kit/parts.tsx). */
