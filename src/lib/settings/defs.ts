@@ -22,6 +22,7 @@ const POINT_LABEL: Record<PointSource, string> = {
 };
 
 const LIMITS = {
+  "site.building": { group: "Site", label: "Tell readers the site is still being built", help: "1 = a line above the header that links to /progress (a banner notice takes its place while one runs). 0 = off. Shows within a minute, on kept pages when they are next renewed.", min: 0, max: 1, def: 1 },
   "messages.newPerDay": { group: "Messages", label: "New conversations per member per day", help: "Stops one account from messaging many people.", min: 1, max: 200, def: 15 },
   "messages.unansweredMax": { group: "Messages", label: "Messages before the other side replies", help: "The person who started a chat must wait for a reply after this many.", min: 1, max: 50, def: 3 },
   "comments.per10min": { group: "Comments", label: "Comments per member in 10 minutes", help: "Staff are not limited.", min: 1, max: 100, def: 8 },

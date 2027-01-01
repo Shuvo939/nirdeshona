@@ -6,6 +6,7 @@ import { cache } from "react";
 import { addDays, dhakaToday } from "@/lib/circulars/rules";
 import { db } from "@/lib/db";
 import { notices, specialDays } from "@/lib/db/schema";
+import { setting } from "@/lib/settings";
 
 import { bannerShows, specialDayOn } from "./rules";
 
@@ -15,7 +16,7 @@ const PUBLISHED = eq(notices.status, "published");
 
 export type StripNotice = { id: string; slug: string; kind: string; titleBn: string; titleEn: string | null; updatedAt: string };
 export type StripDay = { id: string; date: string; titleBn: string; titleEn: string; quoteBn: string; quoteEn: string; quoteBy: string; quoteByEn: string; linkUrl: string | null };
-export type Strip = { today: string; banner: StripNotice | null; days: StripDay[] };
+export type Strip = { today: string; banner: StripNotice | null; days: StripDay[]; /** Tell readers the site is still being built (setting "site.building"). */ building: boolean };
 
 /** Days sent to the page around today, so a page cached yesterday (or a reader in another clock) still finds the right day. */
 const WINDOW = { before: 1, after: 3 };
@@ -30,7 +31,7 @@ export const siteStrip = cache(async (): Promise<Strip> => {
   const today = dhakaToday();
   if (memo && memo.today === today && Date.now() - memo.at < TTL) return memo.strip;
   try {
-    const [bannerRows, dayRows] = await Promise.all([
+    const [bannerRows, dayRows, building] = await Promise.all([
       db
         .select({ id: notices.id, slug: notices.slug, kind: notices.kind, titleBn: notices.titleBn, titleEn: notices.titleEn, status: notices.status, banner: notices.banner, bannerUntil: notices.bannerUntil, updatedAt: notices.updatedAt })
         .from(notices)
@@ -38,6 +39,7 @@ export const siteStrip = cache(async (): Promise<Strip> => {
         .orderBy(desc(notices.publishedAt))
         .limit(5),
       db.select().from(specialDays).where(eq(specialDays.hidden, false)),
+      setting("site.building"),
     ]);
     const b = bannerRows.find((n) => bannerShows(n, today));
     const days: StripDay[] = [];
@@ -50,12 +52,13 @@ export const siteStrip = cache(async (): Promise<Strip> => {
       today,
       banner: b ? { id: b.id, slug: b.slug, kind: b.kind, titleBn: b.titleBn, titleEn: b.titleEn, updatedAt: b.updatedAt.toISOString() } : null,
       days,
+      building: building === 1,
     };
     memo = { at: Date.now(), today, strip };
     return strip;
   } catch (e) {
     console.warn("[strip] read failed", e instanceof Error ? e.message : e);
-    return memo?.strip ?? { today, banner: null, days: [] };
+    return memo?.strip ?? { today, banner: null, days: [], building: false };
   }
 });
 

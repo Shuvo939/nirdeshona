@@ -5,6 +5,7 @@ import { AppMark } from "@/components/layout/brand";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { ThemeMenu } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
+import { progress } from "@/content/progress";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -43,6 +44,7 @@ export function DashFooter({ locale }: { locale: Locale }) {
         <div className="flex flex-col items-center gap-3 border-t border-border pt-5 text-center text-xs text-muted-foreground">
           <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
             <Link href={href(locale, "/about")} className={small}>{t.footer.about}</Link>
+            <Link href={href(locale, "/progress")} className={small}>{progress[locale].link}</Link>
             <Link href={href(locale, "/privacy")} className={small}>{S.privacy}</Link>
             <Link href={href(locale, "/terms")} className={small}>{S.terms}</Link>
             <Link href={href(locale, "/contact")} className={small}>{t.footer.contact}</Link>

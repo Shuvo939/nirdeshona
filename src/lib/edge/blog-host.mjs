@@ -14,7 +14,7 @@ export const BLOG_HOST = "blog.nirdeshona.com";
 export const MAIN_HEADS = new Set([
   "about", "account", "admin", "certificates", "circulars", "community", "contact", "courses", "dashboard", "docs", "ict",
   "documents", "embed", "english-1st", "english-2nd", "exams", "faq", "forgot-password", "help", "institutions", "leaderboard", "login", "me",
-  "messages", "notices", "pricing", "privacy", "quotes", "reset-password", "search", "shared", "signup", "sponsor", "study",
+  "messages", "notices", "pricing", "privacy", "progress", "quotes", "reset-password", "search", "shared", "signup", "sponsor", "study",
   "surveys", "terms", "tools", "u", "unsubscribe", "verify-login", "welcome", "work-with-us", "write",
 ]);
 const PASS = /^\/(?:_next\/|api\/|cdn-cgi\/)|\.(?:png|svg|ico|webmanifest|txt|xml|js|css|woff2?|jpg|jpeg|webp|avif|map)$/;

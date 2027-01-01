@@ -7,6 +7,7 @@ import handler from "./worker.js";
 import { onSharedHost, shareCookies, shareSetCookie } from "./shared-cookies.mjs";
 import { blogRoute } from "./blog-host.mjs";
 import { isKitPage, laterPage } from "./kit-pages.mjs";
+import { isOwnVisit } from "./own-visit.mjs";
 // @ts-ignore — provided by workerd
 import { DurableObject } from "cloudflare:workers";
 
@@ -1098,9 +1099,12 @@ async function dishaFile(request, env, ctx, name) {
 }
 
 async function edgeFetchSite(request, env, ctx) {
-  if (junkVisit(request)) return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain", "cache-control": "public, max-age=3600" } });
-  const gate = await siteGate(env, request);
-  if (gate !== "open") return closedResponse(request, gate);
+  const own = isOwnVisit(request.headers);
+  if (!own) {
+    if (junkVisit(request)) return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain", "cache-control": "public, max-age=3600" } });
+    const gate = await siteGate(env, request);
+    if (gate !== "open") return closedResponse(request, gate);
+  }
   if (request.url.includes("/api/vitals") && new URL(request.url).pathname === "/api/vitals") return vitals(request, env);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
   if (request.url.includes("/api/disha/")) {
