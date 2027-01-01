@@ -4,7 +4,7 @@ import { markMcq, packMcq, unpackMcq, type McqSource } from "@/lib/course-kit/mc
 import { answered, ANSWER_ROOM, askedWorth, markParts, packAnswers, partsPaper, ticked, unpackAnswers } from "@/lib/course-kit/parts-set";
 
 import { ictItems } from "../../../scripts/ict/sets";
-import { BOARD_PAPERS } from "./exam-source";
+import { BOARD_PAPERS } from "./exam-papers";
 
 const all = ictItems().flatMap((i) => i.sets);
 const creative = all.filter((s) => s.slug.startsWith("cq"));

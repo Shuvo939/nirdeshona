@@ -5,7 +5,7 @@ import type { SetItem } from "@/lib/course-kit/sets";
 import { KITS } from "@/lib/course-kit/kit";
 import { getDict } from "@/lib/i18n/dict";
 
-import { BOARD_PAPERS } from "./exam-source";
+import { BOARD_PAPERS } from "./exam-papers";
 import { LAB_LIST } from "./labs";
 
 /** HSC ICT for the course kit: its settings. The texts are files (./content, lib/course-kit/format.ts); read them with kitContent("ict"). */

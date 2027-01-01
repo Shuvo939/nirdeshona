@@ -38,7 +38,7 @@ describe.runIf(process.env.ITEST)("creative papers (local Postgres)", { timeout:
   afterAll(async () => {
     await db.delete(s.users).where(inArray(s.users.id, [me]));
   });
-  const start = async (body: object) => list.POST(req("POST", body));
+  const start = async (body: object) => list.POST(req("POST", body), {});
   const begin = async (body: object) => ((await (await start(body)).json()) as { id: string }).id;
   const read = async (id: string) => (await (await one.GET(req("GET"), at(id))).json()).paper;
   const hand = async (id: string, given: object) => (await one.POST(req("POST", { given }), at(id))).json();
@@ -77,7 +77,7 @@ describe.runIf(process.env.ITEST)("creative papers (local Postgres)", { timeout:
     const ticks = Object.fromEntries(slugs.slice(0, 6).map((x, i) => [x, i ? ["0.0", "1.0", "1.1"] : ["0.0"]]));
     expect((await one.PATCH(req("PATCH", { ticks }), at(id))).status).toBe(200);
     expect((await read(id)).choose).toBe(5);
-    const { papers } = await (await list.GET(req("GET"))).json();
+    const { papers } = await (await list.GET(req("GET"), {})).json();
     // Three marks in each of the best five; the one with a single mark falls out.
     expect(papers[0]).toMatchObject({ score: 15, marks: 50 });
   });

@@ -9,8 +9,6 @@ import type { SourceCq } from "./cq-source";
  * content/ict/board-cq; here each gets its address, the things its parts are best answered with, and what its marks are given for.
  */
 export const CHAPTERS = [1, 2, 3, 4, 5, 6] as const;
-/** Board of an address: the board's own number stands before the question's ("cq3-53": Dhaka, question 3). */
-export const BOARD_NO = { dhaka: 5, rajshahi: 6, cumilla: 7, jashore: 8 } as const;
 export const LABELS = ["ক", "খ", "গ", "ঘ"];
 
 /** Creative questions of a chapter: 10 marks each; the board gives 155 minutes for 50. */
@@ -85,19 +83,4 @@ export function cqSet(q: SourceCq, id: string, level: 1 | 2 | 3, use?: SetUse): 
   };
 }
 
-/** The address of a real paper's question. */
-export const boardSlugOf = (board: keyof typeof BOARD_NO, chapter: number, n: number) => `cq${chapter}-${BOARD_NO[board]}${n}`;
 export const ownId = (n: number) => two(n);
-
-/** The real papers as they were set: each question's chapter, in the paper's order. */
-const PAPERS: { board: keyof typeof BOARD_NO; year: number; of: [n: number, chapter: number][] }[] = [
-  { board: "dhaka", year: 2019, of: [[1, 1], [2, 2], [3, 3], [4, 3], [5, 4], [6, 5], [7, 5], [8, 6]] },
-  { board: "rajshahi", year: 2019, of: [[1, 1], [2, 2], [3, 2], [4, 3], [5, 3], [6, 4], [7, 5], [8, 6]] },
-  { board: "cumilla", year: 2019, of: [[1, 1], [3, 3], [4, 4], [5, 5], [6, 6], [7, 3], [8, 2]] },
-  { board: "jashore", year: 2019, of: [[1, 1], [2, 2], [4, 3], [5, 4], [6, 5], [7, 5], [8, 6]] },
-];
-export const BOARD_PAPERS = PAPERS.map(({ board, year, of }) => ({
-  sets: of.map(([n, chapter]) => boardSlugOf(board, chapter, n)),
-  bn: `${boardLabel(board, "bn")} ${digits(year)}`,
-  en: `${boardLabel(board, "en")} ${year}`,
-}));
