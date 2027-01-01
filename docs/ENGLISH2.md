@@ -42,9 +42,13 @@ stays out of the course page, search engines and the sitemap; publishing it in t
 - Lessons: `lib/eng2/content/rfv-a.ts`, `rfv-b.ts`, put into the module in `rfv.ts` and `content/index.ts` (`WRITTEN`). Gap questions through
   `fill()` (`say.ts`): short forms are accepted by themselves. `eng2.test.ts` holds the shape: 12 questions, 2 drawings, one summary, no question twice.
 - Drawings made from data: `tense-line`, `sentence-parts`, `form-ladder` (`components/eng2/figures.tsx`), for any module.
-- **Words the boards asked** (`/english-2nd/lab/words`, `components/eng2/words-lab.tsx`): the answers of question 2 and the words of question 11 of every
-  paper we could read stand in `lib/eng2/board-words.ts`, one line a paper, facts only (no passage). Counts, years and boards come from there. A new paper is one more
-  line; a word or pair it asks that our lists lack turns `board-words.test.ts` red until it is written in `prepositions.ts` or `vocab.ts` (own meaning, own sentence).
+- **Prepositions the boards asked** (`/english-2nd/lab/words`, `components/eng2/words-lab.tsx`) and the **synonym and antonym studio** (`/english-2nd/lab/vocab`,
+  `components/eng2/vocab-lab.tsx`, `word-test.tsx`). What question 2 and question 11 asked in every paper we could read stands in `lib/eng2/board-words.ts`, one line a
+  paper, facts only (no passage). Counts, years and boards come from there. A new paper is one more line; a word or pair it asks that our lists lack turns
+  `board-words.test.ts` red until it is written in `prepositions.ts` or `vocab.ts` (own meaning, own sentence). How often the model and college papers asked a word is
+  in `lib/eng2/model-words.ts`: about 1,180 questions, 765 words, a count only, never a passage or a book's name. The studio has the words (958; by source, part of speech,
+  most asked first), a test (a board's own question with its own number of words and marks, or the learner's own: source, side, number, time, written or joined in pairs), ten words
+  a day with growing gaps, and progress. All of it stays in the browser (`eng2-vocab`, `eng2-hard-words`, `eng2-word-runs`).
   30 Dec 2026: compared with the preposition handout Shuvo gave (words A to F only): 277 pairs and 55 words that were missing were added, meanings and sentences our own;
   its slips ("absent form", "complement on", "enter into" a room) were not taken over. The same for G to Z needs a file that has them.
 - Lab: `components/eng2/verb-lab.tsx` on the kit's bench; the rules are in `lib/eng2/verbs.ts`. A verb outside the lists is marked as a guess.
@@ -285,3 +289,18 @@ ICT-র ল্যাবের একই কাঠামোয় (bench) ১০�
 - প্রতি পর্বে ছোট ছোট PR: টেস্ট, merge, লাইভ চেক। ডাটাবেজে শুধু যোগ, কিছু মোছা নয়।
 - পর্ব ০-এর পর আগে শুধু মডিউল ৫ (Right form of verbs) পুরো তৈরি করে আমাকে দেখাও: পাঠ, ল্যাব, সেট ও যাচাই। আমি মান দেখে হ্যাঁ বললে বাকিগুলো সেই ধাঁচে।
 - প্রতি মডিউল শেষে ENGLISH2.md আপডেট করে সহজ বাংলায় জানাও কী হলো, কী বাকি, কী যাচাই হয়নি।
+
+## What the papers really print (checked 1 January 2027)
+
+Read: the combined HSC 2026 and Chattogram 2026 papers, 32 college test papers of the 2026 pattern, a 2027 question bank, and the papers of 2017 to 2025. Our own sets and
+models follow the first column; a past board question keeps its own number (second column). Check this table before writing any question.
+
+| Question | Full paper (2026, so 2027 and 2028) | Short syllabus (2023 to 2025) |
+|---|---|---|
+| Articles, prepositions, phrases, completing sentences, right form of verbs, modifiers, connectors, synonyms and antonyms | 10 parts × 0.5 = 5 each | verbs, connectors, synonyms: 14 × 0.5 = 7 (Dhaka 2024, 2025); prepositions, phrases, completing, modifiers: 10 |
+| Changing sentences | 5 × 1 | 5 × 1 |
+| Narration | one passage of 3 to 8 speeches, 5 | not seen in every paper |
+| Pronoun reference | one passage, nothing marked in it; 4 to 7 wrong or unclear pronouns, 5 marks (5 × 1) | 5 |
+| Punctuation | "ten errors" × 0.5 in most; "fourteen errors", ten counted, in 4 of the 32 college papers | 14 × 0.5 = 7 where it was asked |
+
+Connectors with five gaps of one mark each are the SSC paper's. No HSC 2nd Paper read here had them.

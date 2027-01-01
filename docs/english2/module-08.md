@@ -1,6 +1,6 @@
 # Module 8, Pronoun reference: ইংরেজি শিক্ষকের জন্য
 
-৯টি পাঠ (১১০টির বেশি প্রশ্ন), Pronoun ল্যাব আর ২৫টি সেট (একটি অনুচ্ছেদে ৫টি ভুল বা অস্পষ্ট pronoun, ১ করে ৫ নম্বর)। সব লেখা আমাদের নিজের।
+৯টি পাঠ (১১০টির বেশি প্রশ্ন), Pronoun ল্যাব আর ২৫টি সেট (একটি অনুচ্ছেদে ৫ থেকে ৭টি ভুল বা অস্পষ্ট pronoun, যেকোনো ৫টি ঠিক করলে ১ করে ৫ নম্বর)। সব লেখা আমাদের নিজের।
 
 - পাঠ: https://nirdeshona.com/bn/english-2nd/pronoun-reference
 - ল্যাব: https://nirdeshona.com/bn/english-2nd/lab/link
