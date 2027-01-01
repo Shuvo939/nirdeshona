@@ -579,7 +579,7 @@ describe.each(Object.keys(SHAPE).map(Number))("module %i", (n) => {
   });
   it("every rule leads to a lesson, and no question comes twice", () => {
     for (const r of Object.values(RULES[itemOf[n]] ?? {})) expect(slugs).toContain(r.lesson);
-    const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন বাক্যটি ঠিক?").map((q) => q.q.toLowerCase());
+    const all = m.lessons.flatMap((l) => [...l.checks, ...l.blocks.flatMap((b) => (b.t === "q" ? [b.q] : []))]).filter((q) => q.q !== "কোন sentence-টি ঠিক?").map((q) => q.q.toLowerCase());
     expect(all.filter((q, i) => all.indexOf(q) !== i)).toEqual([]);
   });
   it("every gap answer is made of a real form of the verb in brackets", () => {

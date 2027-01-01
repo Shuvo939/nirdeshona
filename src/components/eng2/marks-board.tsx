@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 const T = {
-  bn: { touch: "ছুঁয়ে বসাও", type: "লিখে বসাও", capital: "বড় হাতের অক্ষর", open: "উদ্ধৃতি শুরু", close: "উদ্ধৃতি শেষ", apos: "Apostrophe", comma: "কমা", stop: "Full stop", ask: "Question mark", wow: "Exclamation mark", prev: "আগের শব্দ", next: "পরের শব্দ", tools: "চিহ্ন", passage: "অনুচ্ছেদ", lost: "ছোঁয়ার তালিকায় ফিরতে হলে শব্দগুলো আগের মতো থাকতে হবে। কোনো শব্দ বাদ গেছে বা বদলে গেছে।" },
+  bn: { touch: "ছুঁয়ে বসাও", type: "লিখে বসাও", capital: "Capital letter", open: "Quotation শুরু", close: "Quotation শেষ", apos: "Apostrophe", comma: "কমা", stop: "Full stop", ask: "Question mark", wow: "Exclamation mark", prev: "আগের শব্দ", next: "পরের শব্দ", tools: "চিহ্ন", passage: "Passage", lost: "ছোঁয়ার তালিকায় ফিরতে হলে শব্দগুলো আগের মতো থাকতে হবে। কোনো শব্দ বাদ গেছে বা বদলে গেছে।" },
   en: { touch: "Touch", type: "Type", capital: "Capital letter", open: "Open speech", close: "Close speech", apos: "Apostrophe", comma: "Comma", stop: "Full stop", ask: "Question mark", wow: "Exclamation mark", prev: "Word before", next: "Next word", tools: "Marks", passage: "Passage", lost: "To go back to touching, the words must be the same as before. One was lost or changed." },
 };
 

@@ -26,7 +26,7 @@ The annual sports competition of Meghna College was held on the college ground o
 
 The programme started at nine in the morning. The Principal opened it with a short speech. There were eighteen events. The students ran, jumped and threw the ball. The teachers also played tug of war, and everybody enjoyed it very much.
 
-Shaon of class twelve became the champion among the boys. Rima of class eleven was the champion among the girls. In the afternoon the Principal gave away the prizes. He said that games make us strong. The programme ended with a song.`, "কী, কোথায়, কবে, কতজন: প্রথম অনুচ্ছেদেই আছে।", "ঘটনা ঠিক ক্রমে, তবে বাক্যগুলো সব এক মাপের।"],
+Shaon of class twelve became the champion among the boys. Rima of class eleven was the champion among the girls. In the afternoon the Principal gave away the prizes. He said that games make us strong. The programme ended with a song.`, "কী, কোথায়, কবে, কতজন: প্রথম paragraph-এই আছে।", "ঘটনা ঠিক ক্রমে, তবে sentence-গুলো সব এক মাপের।"],
     good: [`
 Three Hundred Students Compete in Meghna College Sports
 
@@ -66,7 +66,7 @@ A fire broke out at Natun Bazar in Narsingdi on 8 March 2027. Forty shops were b
 
 The fire started at about two at night in a cloth shop. It spread to the other shops very quickly because there were many clothes and plastic goods. The night guard saw the smoke and called the fire service. Five units came and worked for three hours. At last they controlled the fire at five in the morning.
 
-The shopkeepers lost everything. A shopkeeper said that he had brought new goods for Eid. The fire service said that the fire started from a short circuit.`, "কবে, কোথায়, কত ক্ষতি: শুরুতেই।", "কারণ আর ফল আছে, তবে মানুষের কষ্ট এক বাক্যেই শেষ।"],
+The shopkeepers lost everything. A shopkeeper said that he had brought new goods for Eid. The fire service said that the fire started from a short circuit.`, "কবে, কোথায়, কত ক্ষতি: শুরুতেই।", "কারণ আর ফল আছে, তবে মানুষের কষ্ট এক sentence-এই শেষ।"],
     good: [`
 Fire Guts Forty Shops in Narsingdi Market
 
@@ -118,7 +118,7 @@ Students and teachers of Titas College observed International Mother Language Da
 
 The day began at 7 a.m. with a barefoot procession to the Shaheed Minar, where the students stood in silence for a minute. From nine o'clock a programme was held in the college hall. A short play on the events of 1952 moved many in the audience to tears. Two students from the hills sang in Chakma, and the hall joined in the clapping.
 
-The Principal, Mr Rezaul Karim, said, “To respect our own language is to respect every language.” The best three writers of the wall magazine received books as prizes.`, "একটি উদ্ধৃতি, একটি দৃশ্য: খবরে প্রাণ আছে।", "পাহাড়ি ভাষার গান দিনটির আন্তর্জাতিক অর্থ মনে করায়।"],
+The Principal, Mr Rezaul Karim, said, “To respect our own language is to respect every language.” The best three writers of the wall magazine received books as prizes.`, "একটি quotation, একটি দৃশ্য: খবরে প্রাণ আছে।", "পাহাড়ি ভাষার গান দিনটির আন্তর্জাতিক অর্থ মনে করায়।"],
     top: [`
 Songs in Four Languages Mark 21 February at Titas College
 
@@ -130,7 +130,7 @@ More than five hundred students and teachers walked barefoot to the Shaheed Mina
 
 The chief guest was Mrs Hosne Ara, aged 84, a retired teacher who had joined a language procession as a schoolgirl. “We did not shout against any language,” she told the students. “We only asked for our own.”
 
-The day's wall magazine, written by hand by sixty students, will remain open to visitors for a week.`, "শিরোনামেই আলাদা খবরটি: চার ভাষার গান।", "Mrs Hosne Ara-র দুটি ছোট বাক্যেই দিনটির অর্থ।", "নাটকের পর নীরবতার ছবি: বিশেষণ ছাড়াই আবেগ।"],
+The day's wall magazine, written by hand by sixty students, will remain open to visitors for a week.`, "শিরোনামেই আলাদা খবরটি: চার ভাষার গান।", "Mrs Hosne Ara-র দুটি ছোট sentence-এই দিনটির অর্থ।", "নাটকের পর নীরবতার ছবি: বিশেষণ ছাড়াই আবেগ।"],
   },
   {
     title: "River erosion",
@@ -150,7 +150,7 @@ River erosion has taken a serious form at Char Saliabad in Sirajganj. One hundre
 
 The Jamuna took away houses, trees and a mosque. The primary school was also in danger. The people moved to the embankment with their cows and goods. They lived there under plastic sheets. They did not have enough food and pure water. Many children suffered from fever.
 
-An old man said that he had lost his house three times in his life. The local people demanded help. An officer said that the work would start next week.`, "ভাঙন, কষ্ট, দাবি, আশ্বাস: চারটি অংশই আছে।", "একই ধরনের ছোট বাক্য পরপর এসেছে।"],
+An old man said that he had lost his house three times in his life. The local people demanded help. An officer said that the work would start next week.`, "ভাঙন, কষ্ট, দাবি, আশ্বাস: চারটি অংশই আছে।", "একই ধরনের ছোট sentence পরপর এসেছে।"],
     good: [`
 Jamuna Erosion Leaves 120 Families Homeless in Ten Days
 
@@ -172,7 +172,7 @@ Families were seen pulling down their own houses to save the tin and the doors b
 
 “The river has taken my house three times. This time it has taken the land as well,” said Moyen Ali, a farmer of 70.
 
-Teachers carried the benches and books of the school to a safer place yesterday and held classes under a tree. The villagers formed a human chain to demand a permanent dam. An engineer of the water board said that five thousand sandbags would be dropped from Monday, but admitted that they would not last beyond one season.`, "বিপদটি এখনো চলছে, তা প্রথম বাক্যেই টের পাওয়া যায়।", "নিজের ঘর নিজে ভাঙার দৃশ্যটি কষ্ট দেখায়, বলে দেয় না।", "কর্তৃপক্ষের আশ্বাসের সাথে তার সীমাও বলা: নিরপেক্ষ রিপোর্ট।"],
+Teachers carried the benches and books of the school to a safer place yesterday and held classes under a tree. The villagers formed a human chain to demand a permanent dam. An engineer of the water board said that five thousand sandbags would be dropped from Monday, but admitted that they would not last beyond one season.`, "বিপদটি এখনো চলছে, তা প্রথম sentence-এই টের পাওয়া যায়।", "নিজের ঘর নিজে ভাঙার দৃশ্যটি কষ্ট দেখায়, বলে দেয় না।", "কর্তৃপক্ষের আশ্বাসের সাথে তার সীমাও বলা: নিরপেক্ষ রিপোর্ট।"],
   },
   {
     title: "Waterlogging in the town",
@@ -234,7 +234,7 @@ A cleanliness drive was held on the bank of the Surma in Sylhet on 2 January 202
 
 The students came at eight in the morning with brooms and sacks. They worked in ten groups. They collected plastic bags, bottles and other rubbish. After three hours they filled sixty sacks. A truck of the city corporation carried the sacks away.
 
-The students also talked to the shopkeepers there and gave them ten dustbins. The Principal thanked the students for their work. He said that a clean city was the duty of all. The students decided to do it every month.`, "কাজ, পরিমাণ, পরের পরিকল্পনা: গোছানো।", "দু-একটি জোড়া বাক্য আর একটি উদ্ধৃতি থাকলে জমত।"],
+The students also talked to the shopkeepers there and gave them ten dustbins. The Principal thanked the students for their work. He said that a clean city was the duty of all. The students decided to do it every month.`, "কাজ, পরিমাণ, পরের পরিকল্পনা: গোছানো।", "দু-একটি জোড়া sentence আর একটি quotation থাকলে জমত।"],
     good: [`
 Students Collect Sixty Sacks of Rubbish from Surma Bank
 
@@ -286,7 +286,7 @@ A 180-metre bridge over the Kaliganga was opened to traffic at Ghior in Manikgan
 
 The Deputy Commissioner cut the ribbon at 11 a.m. as thousands of villagers watched from both banks. Until now they had depended on a single ferry that stopped at sunset. Patients often had to wait till morning to cross the river.
 
-“My milk used to turn sour before it reached the market,” said Sufia Begum, who keeps six cows. “Now it will be there within an hour.” According to the engineers, the construction took three years.`, "প্রথম বাক্যেই মাপ, জায়গা, তারিখ আর ফল।", "দুধের উদাহরণটি সেতুর মানে বুঝিয়ে দেয়।"],
+“My milk used to turn sour before it reached the market,” said Sufia Begum, who keeps six cows. “Now it will be there within an hour.” According to the engineers, the construction took three years.`, "প্রথম sentence-এই মাপ, জায়গা, তারিখ আর ফল।", "দুধের উদাহরণটি সেতুর মানে বুঝিয়ে দেয়।"],
     top: [`
 Twelve Villages Cross the Kaliganga on Foot at Last
 
@@ -298,7 +298,7 @@ The 180-metre bridge connects twelve villages with the district town. For genera
 
 For the farmers the bridge means money as well. Milk and vegetables that used to take half a day will now reach the town within an hour. “I have already bought a second cow,” laughed Sufia Begum.
 
-The Deputy Commissioner, who opened the bridge, said that a road to the last of the twelve villages would be finished by March.`, "উদ্বোধনকারী নয়, মানুষ আগে: খবরটি জীবন্ত।", "দুঃখ আর হাসি, দুজন নারীর দুটি ছোট কথা।", "used to take … will now reach: তুলনা এক বাক্যে।"],
+The Deputy Commissioner, who opened the bridge, said that a road to the last of the twelve villages would be finished by March.`, "উদ্বোধনকারী নয়, মানুষ আগে: খবরটি জীবন্ত।", "দুঃখ আর হাসি, দুজন নারীর দুটি ছোট কথা।", "used to take … will now reach: তুলনা এক sentence-এ।"],
   },
   {
     title: "Using the internet safely",
@@ -340,7 +340,7 @@ About 250 students and 60 parents took part in the workshop on the safe use of t
 
 A girl of class nine told the hall how her account had been stolen last year. She had kept it secret for a month out of fear. Her mother, sitting in the back row, heard the story for the first time.
 
-The school has now set up a help desk, which will be open every Thursday, according to the Headmistress.`, "হাত তোলার দৃশ্যটি সমস্যার আকার দেখায়, কোনো পরিসংখ্যান লাগে না।", "মেয়েটির গল্পে নাম দেওয়া হয়নি: দায়িত্বশীল রিপোর্ট।", "শেষ অনুচ্ছেদে সমাধান, কে বলেছে তাও আছে।"],
+The school has now set up a help desk, which will be open every Thursday, according to the Headmistress.`, "হাত তোলার দৃশ্যটি সমস্যার আকার দেখায়, কোনো পরিসংখ্যান লাগে না।", "মেয়েটির গল্পে নাম দেওয়া হয়নি: দায়িত্বশীল রিপোর্ট।", "শেষ paragraph-এ সমাধান, কে বলেছে তাও আছে।"],
   },
   {
     title: "Warm clothes for the cold-hit",
@@ -370,7 +370,7 @@ Four hundred cold-hit people of Jatrapur in Kurigram received blankets and sweat
 
 The temperature fell to eight degrees that morning, and the sun was not seen till noon. Members of the students' club of Dharla College had spent a month collecting clothes from door to door in the town. They crossed the Dharla by boat and handed them out on the school field, serving the old and the children first.
 
-“For ten nights I slept beside a fire of straw,” said Jobeda Bewa, 75, holding the blanket to her face. The club will visit two more chars next week, according to its president.`, "সংগ্রহ থেকে বিতরণ, পুরো পথটি দেখা যায়।", "বৃদ্ধার একটি বাক্যেই শীতের কষ্ট।"],
+“For ten nights I slept beside a fire of straw,” said Jobeda Bewa, 75, holding the blanket to her face. The club will visit two more chars next week, according to its president.`, "সংগ্রহ থেকে বিতরণ, পুরো পথটি দেখা যায়।", "বৃদ্ধার একটি sentence-এই শীতের কষ্ট।"],
     top: [`
 Four Hundred Blankets Cross the Dharla
 
@@ -424,6 +424,6 @@ Sixteen colleges took part in the event, which was held at the district library.
 
 The question had come from Nusrat Jahan, 16, the youngest speaker of the day, who was also named best debater. She told reporters that she used to be afraid of answering even a roll call.
 
-Giving away the prizes, retired judge Abdul Matin said that a debater's first duty was to listen. The next competition will be held in December.`, "পুরো খবরের সবচেয়ে ভালো বাক্যটি দিয়ে শুরু।", "হারা দলের যুক্তিও সম্মানের সাথে এসেছে।", "সেরা বক্তার আগের ভয়ের কথা পাঠককে সাহস দেয়।"],
+Giving away the prizes, retired judge Abdul Matin said that a debater's first duty was to listen. The next competition will be held in December.`, "পুরো খবরের সবচেয়ে ভালো sentence-টি দিয়ে শুরু।", "হারা দলের যুক্তিও সম্মানের সাথে এসেছে।", "সেরা বক্তার আগের ভয়ের কথা পাঠককে সাহস দেয়।"],
   },
 ]);

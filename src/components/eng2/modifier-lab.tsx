@@ -39,13 +39,13 @@ export function ModifierLab(props: Partial<S>) {
     setHeld(null);
   };
   const all = s.put.length === b.cards.length;
-  const reading: Reading = [["বাক্য", built(b, s.put)], ["বসেছে", `${s.put.length}/${b.cards.length}`]];
+  const reading: Reading = [["Sentence", built(b, s.put)], ["বসেছে", `${s.put.length}/${b.cards.length}`]];
   return (
     <Bench lab="modifier" bench={{ ...bench, set: go }} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
         <div>
-          <span className={label}>খালি বাক্য</span>
-          <div className={chipRow} role="group" aria-label="বাক্য">
+          <span className={label}>খালি sentence</span>
+          <div className={chipRow} role="group" aria-label="Sentence">
             {BUILDS.map((x, i) => <button key={x.bare} type="button" lang="en" aria-pressed={i === s.n} onClick={() => go({ n: i, put: [] })} className={chip(i === s.n)}>{built(x, []).split(" ").slice(0, 4).join(" ")}</button>)}
           </div>
         </div>
@@ -68,7 +68,7 @@ export function ModifierLab(props: Partial<S>) {
         </div>
         {!all && (
           <div>
-            <span className={label}>{held === null ? "একটি কার্ড নাও" : "এবার বাক্যে তার জায়গায় + চাপো"}</span>
+            <span className={label}>{held === null ? "একটি কার্ড নাও" : "এবার sentence-এ তার জায়গায় + চাপো"}</span>
             <div className="flex flex-wrap gap-2" role="group" aria-label="কার্ড">
               {b.cards.map((c, j) => !s.put.includes(j) && (
                 <button key={c.w} type="button" aria-pressed={held === j} onClick={() => { setSaid(null); setHeld(held === j ? null : j); }} className={cn("rounded-2xl border px-3 py-2 text-left transition active:scale-95", held === j ? "border-foreground bg-foreground text-background" : "border-border hover:bg-muted/60")}>
@@ -86,7 +86,7 @@ export function ModifierLab(props: Partial<S>) {
         )}
         {s.put.length > 0 && (
           <div className="rounded-2xl bg-foreground px-4 py-3 text-background" aria-live="polite">
-            <p className="text-xs font-semibold text-background/70">{all ? "পুরো বাক্য" : "এখন পর্যন্ত"}</p>
+            <p className="text-xs font-semibold text-background/70">{all ? "পুরো sentence" : "এখন পর্যন্ত"}</p>
             <p className="text-lg font-bold leading-snug" lang="en">{built(b, s.put)}</p>
           </div>
         )}

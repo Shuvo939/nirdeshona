@@ -8,23 +8,23 @@ import { fill, turn } from "./say";
  */
 export const whatConnectors: Lesson = {
   slug: "what-connectors-do",
-  title: "Connector: কথার রাস্তার চিহ্ন",
+  title: "Sentence Connector কী ও কত রকম",
   en: "Signs on the road of a paragraph",
   minutes: 11,
   level: 1,
-  objectives: ["দুই বাক্যের সম্পর্ক ধরতে পারবে", "একই কাজের কয়েকটি connector একসঙ্গে মনে রাখতে পারবে", "কোথায় কমা বসে, জানবে"],
+  objectives: ["দুই sentence-এর সম্পর্ক ধরতে পারবে", "একই কাজের কয়েকটি connector একসঙ্গে মনে রাখতে পারবে", "কোথায় কমা বসে, জানবে"],
   blocks: [
-    { t: "def", term: "Connector", en: "connector / linker", md: "যে শব্দ বা শব্দগুচ্ছ **দুটি কথাকে জোড়ে এবং তাদের সম্পর্ক বলে দেয়**, সেটিই connector।\n\n*He was tired. **So** he went to bed.*" },
+    { t: "def", term: "Connector", en: "connector / linker", md: "যে শব্দ বা phrase **দুটি কথাকে জোড়ে এবং তাদের সম্পর্ক বলে দেয়**, সেটিই connector।\n\n*He was tired. **So** he went to bed.*" },
     { t: "figure", fig: "road-signs", caption: "পরের কথা কোন দিকে যাচ্ছে?", props: { signs: [{ way: "on", name: "একই দিকে, আরও কথা", words: "Moreover, Besides" }, { way: "back", name: "উল্টো দিকে", words: "However, But" }, { way: "down", name: "ফল", words: "Therefore, So" }, { way: "branch", name: "উদাহরণ", words: "For example" }, { way: "stop", name: "শেষ কথা", words: "In short" }] } },
     { t: "q", q: { q: "\"It was raining. ___, we went out.\" সম্পর্কটি কী?", options: ["ফল", "উল্টো কথা", "উদাহরণ", "শেষ কথা"], a: 1, why: "বৃষ্টিতে বের হওয়ার কথা নয়, তবু বের হলাম।" } },
-    { t: "table", caption: "একই কাজ, অনেক শব্দ", rows: [["কাজ", "যেকোনো একটি লেখো"], ["যোগ", "Moreover, Besides, Furthermore, In addition"], ["উল্টো", "However, But, Yet, Nevertheless"], ["ফল", "Therefore, So, As a result, Thus"], ["শেষ কথা", "In short, To sum up, In conclusion"]], why: ["একই দিকে আরেকটি কথা।", "আশা যা ছিল, তার উল্টো।", "আগের কথার ফলে।", "পুরোটা এক বাক্যে।"] },
-    { t: "md", md: "### প্রশ্ন ১০ কী চায়\n\nএকটি অনুচ্ছেদে **১০টি শূন্যস্থান**, প্রতিটিতে ০.৫। কোনো ইঙ্গিত দেওয়া থাকে না।\n\nফাঁকের **আগের বাক্য** আর **পরের বাক্য** দুটি পড়ে নিজেকে জিজ্ঞেস করো: পরেরটি আগেরটির কী হয়?" },
+    { t: "table", caption: "একই কাজ, অনেক শব্দ", rows: [["কাজ", "যেকোনো একটি লেখো"], ["যোগ", "Moreover, Besides, Furthermore, In addition"], ["উল্টো", "However, But, Yet, Nevertheless"], ["ফল", "Therefore, So, As a result, Thus"], ["শেষ কথা", "In short, To sum up, In conclusion"]], why: ["একই দিকে আরেকটি কথা।", "আশা যা ছিল, তার উল্টো।", "আগের কথার ফলে।", "পুরোটা এক sentence-এ।"] },
+    { t: "md", md: "### প্রশ্ন ১০ কী চায়\n\nএকটি passage-এ **১০টি শূন্যস্থান**, প্রতিটিতে ০.৫। কোনো ইঙ্গিত দেওয়া থাকে না।\n\nফাঁকের **আগের sentence** আর **পরের sentence** দুটি পড়ে নিজেকে জিজ্ঞেস করো: পরেরটি আগেরটির কী হয়?" },
     { t: "figure", fig: "sentence-parts", caption: "ফাঁকের দুই পাশ একসঙ্গে পড়ো", props: { parts: [{ text: "He worked hard.", role: "আগের কথা" }, { text: "Therefore,", role: "ফল", on: true }, { text: "he passed.", role: "পরের কথা" }] } },
-    { t: "compare", left: { title: "বাক্যের শুরুতে: কমা", md: "**However,** he came.\n\n**As a result,** she won." }, right: { title: "দুই clause-এর মাঝে: পরে কমা নয়", md: "I called him, **but** he did not come.\n\nShe won **because** she tried." }, why: ["শুরুর connector-এর পরে কমা বসে।", "but, because, so-এর পরে কমা দিয়ো না।"] },
+    { t: "compare", left: { title: "Sentence-এর শুরুতে: কমা", md: "**However,** he came.\n\n**As a result,** she won." }, right: { title: "দুই clause-এর মাঝে: পরে কমা নয়", md: "I called him, **but** he did not come.\n\nShe won **because** she tried." }, why: ["শুরুর connector-এর পরে কমা বসে।", "but, because, so-এর পরে কমা দিয়ো না।"] },
     { t: "q", q: fill("She was ill. ___, she did not come to class. (T দিয়ে শুরু)", "Therefore|Thus|That is why", "অসুস্থতার ফল।") },
     { t: "example", title: "সম্পর্ক ধরে উত্তর", given: "Tea is grown in Sylhet. ___, oranges are grown there too.", steps: ["আগে চা, পরে কমলা: একই দিকে আরেকটি কথা।", "too শব্দটিও বলছে যোগ হচ্ছে।", "পরিবার: যোগ।"], answer: "Besides, oranges are grown there too." },
-    { t: "exam", items: ["একই পরিবারের যেকোনোটি লিখলে নম্বর। Moreover না এলে Besides।", "শুরুর ফাঁকে বড় হাতের অক্ষর: Therefore, therefore নয়।"] },
-    { t: "tricks", items: ["ফাঁকের জায়গায় বাংলায় বলো: তাই, কিন্তু, আরও, যেমন। তারপর ইংরেজি লেখো।", "একই অনুচ্ছেদে So তিনবার না লিখে পরিবারের আলাদা শব্দ লেখো।"] },
+    { t: "exam", items: ["একই পরিবারের যেকোনোটি লিখলে নম্বর। Moreover না এলে Besides।", "শুরুর ফাঁকে capital letter: Therefore, therefore নয়।"] },
+    { t: "tricks", items: ["ফাঁকের জায়গায় বাংলায় বলো: তাই, কিন্তু, আরও, যেমন। তারপর ইংরেজি লেখো।", "একই passage-এ So তিনবার না লিখে পরিবারের আলাদা শব্দ লেখো।"] },
     { t: "memory", md: "**আগের কথা, পরের কথা: মাঝের সম্পর্কটাই উত্তর।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["connector সম্পর্ক বলে", "একই পরিবারের যেকোনোটি চলে", "শুরুতে বসলে কমা", "আগে সম্পর্ক, পরে শব্দ"] },
   ],
@@ -41,13 +41,13 @@ export const whatConnectors: Lesson = {
     fill("He is rich, ___ he is not happy.", "but|yet|though|although", "উল্টো কথা, দুই clause-এর মাঝে।"),
     fill("The room was dark, ___ I switched on the light.", "so|and", "অন্ধকারের ফলে বাতি জ্বালালাম।"),
     turn("The night was cold. We made a fire.", "Join with so", "The night was cold, so we made a fire", "so বসে ফলের আগে, তার আগে কমা।"),
-    turn("The shop was closed. I came back.", "Use Therefore", "The shop was closed. Therefore, I came back", "Therefore দিয়ে নতুন বাক্য, পরে কমা।"),
+    turn("The shop was closed. I came back.", "Use Therefore", "The shop was closed. Therefore, I came back", "Therefore দিয়ে নতুন sentence, পরে কমা।"),
   ],
 };
 
 export const addOrder: Lesson = {
   slug: "adding-and-order",
-  title: "আরও কথা, একে একে",
+  title: "Addition ও Sequence: Moreover, Firstly",
   en: "Adding and putting in order",
   minutes: 10,
   level: 1,
@@ -63,7 +63,7 @@ export const addOrder: Lesson = {
     { t: "compare", left: { title: "besides: তা ছাড়া", md: "**Besides**, he can sing." }, right: { title: "beside: পাশে", md: "He sat **beside** me." }, why: ["connector, শেষে s।", "preposition, connector নয়।"] },
     { t: "example", title: "তালিকা চেনা", given: "Tree plantation helps us in many ways. (a) ___, trees give oxygen. (b) ___, they hold the soil. (c) ___, they give shade.", steps: ["in many ways: গোনা শুরু হবে।", "প্রথমটি Firstly, পরেরটি Secondly।", "শেষটি Finally বা Moreover।"], answer: "Firstly, Secondly, Finally" },
     { t: "exam", items: ["Secondly দেখলে আগের ফাঁকটি Firstly।", "in many ways, many reasons, some steps: তালিকা আসছে।"] },
-    { t: "tricks", items: ["At last মানে অনেক অপেক্ষার পর। শেষ যুক্তি বলতে Lastly বা Finally লেখো।", "too বা also বাক্যে থাকলে আগের ফাঁকে যোগের connector ভাবো।"] },
+    { t: "tricks", items: ["At last মানে অনেক অপেক্ষার পর। শেষ যুক্তি বলতে Lastly বা Finally লেখো।", "too বা also sentence-এ থাকলে আগের ফাঁকে যোগের connector ভাবো।"] },
     { t: "memory", md: "**একই দিকে? Moreover। একে একে? Firstly, Secondly, Finally।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["যোগ: Moreover, Besides, In addition", "ক্রম: Firstly, Secondly, Finally", "গল্পে: Then, After that", "besides তা ছাড়া, beside পাশে"] },
   ],
@@ -86,15 +86,15 @@ export const addOrder: Lesson = {
 
 export const contrastLesson: Lesson = {
   slug: "but-however-though",
-  title: "But, However, Though, Despite",
+  title: "Contrast: But, However, Though, Despite",
   en: "Contrast",
   minutes: 12,
   level: 2,
   prereq: ["m10/what-connectors-do"],
   objectives: ["উল্টো কথার connector চিনতে পারবে", "though-র সঙ্গে but না লেখা মনে রাখবে", "on the other hand কখন লাগে, বুঝবে"],
   blocks: [
-    { t: "table", caption: "উল্টো কথা, তিন গঠন", rows: [["কোথায় বসে", "শব্দ", "উদাহরণ"], ["নতুন বাক্যের শুরুতে", "However, Nevertheless, Still", "It was hot. **However**, we walked."], ["দুই clause-এর মাঝে", "but, yet", "It was hot, **but** we walked."], ["প্রথম clause-এর আগে", "Though, Although", "**Though** it was hot, we walked."], ["noun বা V-ing-এর আগে", "Despite, In spite of", "**Despite** the heat, we walked."]], why: ["পরে কমা।", "আগে কমা।", "মাঝে কমা, but নয়।", "পরে পুরো clause নয়।"] },
-    { t: "figure", fig: "form-ladder", caption: "ফাঁকের পরে কী আছে?", props: { steps: [{ ask: "ফাঁকের ঠিক পরে কমা আছে?", then: "However", eg: "However, he came." }, { ask: "পরে noun বা V-ing?", then: "Despite", eg: "Despite the rain," }, { ask: "বাক্যে কমার দুই পাশে দুটি clause, ফাঁকটি শুরুতে?", then: "Though", eg: "Though it rained, he came." }], last: "ফাঁকটি দুই clause-এর মাঝে: but বা yet" } },
+    { t: "table", caption: "উল্টো কথা, তিন গঠন", rows: [["কোথায় বসে", "শব্দ", "উদাহরণ"], ["নতুন sentence-এর শুরুতে", "However, Nevertheless, Still", "It was hot. **However**, we walked."], ["দুই clause-এর মাঝে", "but, yet", "It was hot, **but** we walked."], ["প্রথম clause-এর আগে", "Though, Although", "**Though** it was hot, we walked."], ["noun বা V-ing-এর আগে", "Despite, In spite of", "**Despite** the heat, we walked."]], why: ["পরে কমা।", "আগে কমা।", "মাঝে কমা, but নয়।", "পরে পুরো clause নয়।"] },
+    { t: "figure", fig: "form-ladder", caption: "ফাঁকের পরে কী আছে?", props: { steps: [{ ask: "ফাঁকের ঠিক পরে কমা আছে?", then: "However", eg: "However, he came." }, { ask: "পরে noun বা V-ing?", then: "Despite", eg: "Despite the rain," }, { ask: "Sentence-এ কমার দুই পাশে দুটি clause, ফাঁকটি শুরুতে?", then: "Though", eg: "Though it rained, he came." }], last: "ফাঁকটি দুই clause-এর মাঝে: but বা yet" } },
     { t: "q", q: fill("___ he is seventy, he works in the field every day.", "Though|Although|Even though|While", "দুটি clause, শুরুতে ফাঁক।") },
     { t: "compare", left: { title: "একটিই", md: "**Though** he is poor, he is honest.\n\nHe is poor, **but** he is honest." }, right: { title: "দুটি একসঙ্গে নয়", md: "**Though** he is poor, **but** he is honest." }, why: ["Though বা but, যেকোনো একটি।", "Though থাকলে but বাদ।"] },
     { t: "q", q: fill("In ___ of his illness, he attended the meeting.", "spite", "In spite of = Despite।") },
@@ -104,7 +104,7 @@ export const contrastLesson: Lesson = {
     { t: "exam", items: ["ভালো দিকের পর মন্দ দিক শুরু হলে However প্রায় নিশ্চিত।", "good student-এর পরে bad student এলে On the other hand।"] },
     { t: "tricks", items: ["Despite-এর পরে of নেই। In spite of-এ of আছে।", "Unfortunately-ও চলে, যখন উল্টো কথাটি দুঃখের।"] },
     { t: "memory", md: "**Though থাকলে but নয়। Despite-এর পরে noun।**" },
-    { t: "keys", title: "১ মিনিটে সারাংশ", items: ["However, বাক্যের শুরুতে কমাসহ", "but, yet দুই clause-এর মাঝে", "Though + clause, but ছাড়া", "Despite + noun / V-ing"] },
+    { t: "keys", title: "১ মিনিটে সারাংশ", items: ["However, sentence-এর শুরুতে কমাসহ", "but, yet দুই clause-এর মাঝে", "Though + clause, but ছাড়া", "Despite + noun / V-ing"] },
   ],
   mistakes: ["Despite of the rain → Despite the rain", "Although he tried, but he failed → Although he tried, he failed", "Despite he was ill, he came → Though he was ill, he came"],
   checks: [
@@ -125,7 +125,7 @@ export const contrastLesson: Lesson = {
 
 export const causeResult: Lesson = {
   slug: "because-so-therefore",
-  title: "কারণ আর ফল",
+  title: "Cause ও Result: Because, Therefore",
   en: "Cause and result",
   minutes: 11,
   level: 1,
@@ -140,7 +140,7 @@ export const causeResult: Lesson = {
     { t: "q", q: fill("___ it was Friday, the bank was closed. (কারণ)", "As|Since|Because", "Friday হওয়াই কারণ।") },
     { t: "md", md: "### since-এর দুই মানে\n\n*Since he is ill, he cannot come.* এখানে **যেহেতু**।\n\n*I have known him since 2020.* এখানে **থেকে**।\n\nপরের কথাটি কারণ হলে যেহেতু।" },
     { t: "example", title: "একই কথা, তিনভাবে", given: "The river flooded. Many people lost their homes.", steps: ["ফলের আগে: Therefore, many people …", "কারণের আগে: Because the river flooded, …", "noun দিয়ে: Because of the flood, …"], answer: "The river flooded. Therefore, many people lost their homes." },
-    { t: "exam", items: ["We should … দিয়ে শেষ বাক্য শুরু হলে আগে প্রায়ই So বা Therefore।", "Therefore, Thus, Hence, As a result: চারটিই ঠিক, ঘুরিয়ে লেখো।"] },
+    { t: "exam", items: ["We should … দিয়ে শেষ sentence শুরু হলে আগে প্রায়ই So বা Therefore।", "Therefore, Thus, Hence, As a result: চারটিই ঠিক, ঘুরিয়ে লেখো।"] },
     { t: "tricks", items: ["কেন? জিজ্ঞেস করো। উত্তর যেখানে, তার আগে because।", "That is why-এর পরে ফল আসে, কারণ নয়।"] },
     { t: "memory", md: "**কারণের আগে because, ফলের আগে so। দুটি একসঙ্গে নয়।**" },
     { t: "keys", title: "১ মিনিটে সারাংশ", items: ["ফল: So, Therefore, As a result", "কারণ + clause: because, as, since", "কারণ + noun: because of, due to", "As … so একসঙ্গে নয়"] },
@@ -165,7 +165,7 @@ export const causeResult: Lesson = {
 
 export const timeCondition: Lesson = {
   slug: "when-until-if-unless",
-  title: "সময় আর শর্ত",
+  title: "Time ও Condition: When, If, Unless",
   en: "Time and condition",
   minutes: 12,
   level: 2,
@@ -174,7 +174,7 @@ export const timeCondition: Lesson = {
   blocks: [
     { t: "figure", fig: "word-fan", caption: "সময়ের connector", props: { word: "সময়", items: [{ p: "when", bn: "যখন", eg: "when it rains" }, { p: "while", bn: "চলার সময়", eg: "while I was reading" }, { p: "until", bn: "যতক্ষণ না", eg: "until he comes" }, { p: "as soon as", bn: "হওয়ামাত্র", eg: "as soon as I saw it" }, { p: "since", bn: "থেকে", eg: "since he left" }] } },
     { t: "q", q: fill("Wait here ___ I come back.", "until|till", "ফেরা পর্যন্ত অপেক্ষা।") },
-    { t: "compare", left: { title: "unless: নিজেই না-বোধক", md: "**Unless** you hurry, you will miss it." }, right: { title: "আবার not নয়", md: "**Unless** you **do not** hurry, you will miss it." }, why: ["Unless you hurry = If you do not hurry।", "দুবার না হয়ে উল্টো মানে দাঁড়ায়।"] },
+    { t: "compare", left: { title: "unless: নিজেই negative", md: "**Unless** you hurry, you will miss it." }, right: { title: "আবার not নয়", md: "**Unless** you **do not** hurry, you will miss it." }, why: ["Unless you hurry = If you do not hurry।", "দুবার না হয়ে উল্টো মানে দাঁড়ায়।"] },
     { t: "table", caption: "শর্ত", rows: [["শব্দ", "মানে", "উদাহরণ"], ["if", "যদি", "**If** it rains, we shall stay."], ["unless", "যদি না", "**Unless** it rains, we shall go."], ["otherwise, or", "না হলে", "Hurry up, **or** you will be late."], ["provided that", "এই শর্তে", "You can go **provided that** you return by six."]], why: ["হলে।", "না হলে।", "আগের কাজটি না করলে।", "শর্ত মানলে তবেই।"] },
     { t: "figure", fig: "road-signs", caption: "otherwise বলে, না করলে কোথায় যাবে", props: { signs: [{ way: "on", name: "করলে", words: "If you work, you will pass." }, { way: "back", name: "না করলে", words: "Work hard; otherwise, you will fail." }] } },
     { t: "q", q: fill("___ you water the plant, it will die. (না দিলে)", "Unless", "যদি না: Unless।") },

@@ -35,7 +35,7 @@ So I request you to open a canteen in our college. It will help all of us.
 
 Yours faithfully,
 Tamim
-Class XII`, "কাঠামো পুরো, সমস্যা ও চাওয়া দুটোই আছে।", "বাক্যগুলো ছোট ছোট, আর কেমন ক্যান্টিন চাই তা বলা নেই।"],
+Class XII`, "কাঠামো পুরো, সমস্যা ও চাওয়া দুটোই আছে।", "Sentence-গুলো ছোট ছোট, আর কেমন ক্যান্টিন চাই তা বলা নেই।"],
     good: [`
 10 March 2027
 
@@ -77,7 +77,7 @@ We would be grateful if you would kindly consider our request and take the neces
 Yours faithfully,
 Tamim
 Class XII
-On behalf of the students of Meghna College`, "সমস্যার সাথে পড়াশোনার ক্ষতি জুড়েছে, তাই কারণটি জোরালো।", "নিজেই একটি বাস্তব উপায় দেখিয়েছে: কোন ঘর, কী খাবার।", "if … were … would দিয়ে ভদ্র প্রস্তাব, বাক্যের দৈর্ঘ্যে বৈচিত্র্য।"],
+On behalf of the students of Meghna College`, "সমস্যার সাথে পড়াশোনার ক্ষতি জুড়েছে, তাই কারণটি জোরালো।", "নিজেই একটি বাস্তব উপায় দেখিয়েছে: কোন ঘর, কী খাবার।", "if … were … would দিয়ে ভদ্র প্রস্তাব, sentence-এর দৈর্ঘ্যে বৈচিত্র্য।"],
   },
   {
     title: "A lost bank card",
@@ -133,7 +133,7 @@ Thank you in advance for your quick help.
 
 Best regards,
 Farzana Akter
-Mirpur, Dhaka`, "Subject-এই জরুরি কথা আর হিসাবের পরিচয়, তাই ই-মেইল খুলেই কাজ শুরু করা যায়।", "পুরো নম্বর বা PIN লেখেনি: নিরাপদ অভ্যাস।", "তিনটি প্রশ্ন এক বাক্যে, গুছিয়ে।"],
+Mirpur, Dhaka`, "Subject-এই জরুরি কথা আর হিসাবের পরিচয়, তাই ই-মেইল খুলেই কাজ শুরু করা যায়।", "পুরো নম্বর বা PIN লেখেনি: নিরাপদ অভ্যাস।", "তিনটি প্রশ্ন এক sentence-এ, গুছিয়ে।"],
   },
   {
     title: "Safe water for the village",
@@ -162,7 +162,7 @@ So we request you to sink two tube-wells in our village. We will be very thankfu
 
 Yours faithfully,
 Rafiq
-Char Kalia`, "সমস্যা, কষ্ট আর চাওয়া তিনটিই আছে।", "কোথায় বসাতে হবে তা নেই, বাক্যের শুরু একঘেয়ে।"],
+Char Kalia`, "সমস্যা, কষ্ট আর চাওয়া তিনটিই আছে।", "কোথায় বসাতে হবে তা নেই, sentence-এর শুরু একঘেয়ে।"],
     good: [`
 5 April 2027
 
@@ -202,7 +202,7 @@ We therefore request you to sink two tube-wells there before the rainy season be
 
 Yours faithfully,
 Rafiq
-On behalf of the people of Char Kalia`, "প্রথম বাক্যেই উল্টো দুটি কথা, পাঠক থেমে যায়।", "গ্রামের লোক নিজেরাও হাত লাগাবে: আবেদনটি দায়িত্বশীল শোনায়।", "therefore দিয়ে চাওয়া, সাথে সময়সীমাও।"],
+On behalf of the people of Char Kalia`, "প্রথম sentence-এই উল্টো দুটি কথা, পাঠক থেমে যায়।", "গ্রামের লোক নিজেরাও হাত লাগাবে: আবেদনটি দায়িত্বশীল শোনায়।", "therefore দিয়ে চাওয়া, সাথে সময়সীমাও।"],
   },
   {
     title: "Joining a debate competition",
@@ -243,7 +243,7 @@ We would like to know the motion of the first round and the registration fee. Co
 Best regards,
 Arko Das
 Captain, Debating Club
-Surma College`, "কোন প্রতিযোগিতা, কবে, কারা: প্রথম দুই অনুচ্ছেদেই স্পষ্ট।", "উত্তরের তারিখ বলেছে, কারণসহ।"],
+Surma College`, "কোন প্রতিযোগিতা, কবে, কারা: প্রথম দুই paragraph-এই স্পষ্ট।", "উত্তরের তারিখ বলেছে, কারণসহ।"],
     top: [`
 To: organiser@surmadebate.example
 Subject: Team registration: Surma College, debate competition of 20 May
@@ -261,7 +261,7 @@ We would be thankful for a reply by 10 May. We look forward to meeting the other
 Best regards,
 Arko Das
 Captain, Debating Club
-Surma College`, "কোন কোন তথ্য চাই, গুনে বলেছে: উত্তর দেওয়া সহজ।", "look forward to-র পরে meeting: verb + ing ঠিক।", "প্রতিটি অনুচ্ছেদে একটি কাজ: আগ্রহ, দল, প্রশ্ন, বিদায়।"],
+Surma College`, "কোন কোন তথ্য চাই, গুনে বলেছে: উত্তর দেওয়া সহজ।", "look forward to-র পরে meeting: verb + ing ঠিক।", "প্রতিটি paragraph-এ একটি কাজ: আগ্রহ, দল, প্রশ্ন, বিদায়।"],
   },
   {
     title: "Computers for the ICT lab",
@@ -310,7 +310,7 @@ We would be grateful if you would repair the old machines, buy five new ones and
 Yours faithfully,
 Sabrina
 Class XII
-Karatoa College`, "সমস্যার ফল চোখে দেখা যায়: many return without touching the keyboard।", "তিনটি চাওয়া এক বাক্যে, সময়সহ।"],
+Karatoa College`, "সমস্যার ফল চোখে দেখা যায়: many return without touching the keyboard।", "তিনটি চাওয়া এক sentence-এ, সময়সহ।"],
     top: [`
 2 February 2027
 
@@ -332,7 +332,7 @@ We are sure that these steps would turn what we read into what we can do.
 Yours faithfully,
 Sabrina
 On behalf of class XII
-Karatoa College`, "প্রথম বাক্যেই সবচেয়ে বড় সংখ্যাটি।", "First, Second, Finally: তিন ধাপের চাওয়া, শেষেরটিতে খরচ নেই।", "শেষ বাক্যটি ছোট, কিন্তু কেন দরকার তা মনে গেঁথে দেয়।"],
+Karatoa College`, "প্রথম sentence-এই সবচেয়ে বড় সংখ্যাটি।", "First, Second, Finally: তিন ধাপের চাওয়া, শেষেরটিতে খরচ নেই।", "শেষ sentence-টি ছোট, কিন্তু কেন দরকার তা মনে গেঁথে দেয়।"],
   },
   {
     title: "A slow internet connection",
@@ -458,7 +458,7 @@ We hope that you will kindly permit us and honour the programme with your presen
 Yours faithfully,
 Lamia
 Secretary, Cultural Club
-Titas College`, "কেন দরকার, এক বাক্যে মনে রাখার মতো: the song … but not the story।", "অর্ধেক টাকা নিজেরা তুলেছে, তাই চাওয়াটি যুক্তিসঙ্গত।", "শেষে আমন্ত্রণ: আবেদনটি সম্পূর্ণ হয়।"],
+Titas College`, "কেন দরকার, এক sentence-এ মনে রাখার মতো: the song … but not the story।", "অর্ধেক টাকা নিজেরা তুলেছে, তাই চাওয়াটি যুক্তিসঙ্গত।", "শেষে আমন্ত্রণ: আবেদনটি সম্পূর্ণ হয়।"],
   },
   {
     title: "Lost certificates",
@@ -620,7 +620,7 @@ I am a student of class twelve at Gomati College. I like children very much. I r
 I do not want any money for this work. Please tell me when the camp will begin and what I have to do. Thank you.
 
 Best regards,
-Nafis Iqbal`, "কে, কী পারে, কখন পারবে: সবই আছে।", "I দিয়ে পরপর অনেক বাক্য, পড়তে একঘেয়ে।"],
+Nafis Iqbal`, "কে, কী পারে, কখন পারবে: সবই আছে।", "I দিয়ে পরপর অনেক sentence, পড়তে একঘেয়ে।"],
     good: [`
 To: librarian@projapoti.example
 Subject: Volunteering at the summer reading camp

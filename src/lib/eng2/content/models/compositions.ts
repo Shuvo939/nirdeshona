@@ -71,7 +71,7 @@ On the other hand, social media has some abuses. Many students spend hours on it
 
 So we should use social media in a responsible way. We should not share any news without checking it. We should not give our password or personal pictures to strangers. Parents should also talk to their children about it.
 
-In conclusion, social media is neither good nor bad in itself. It depends on how we use it. If we use it wisely, it will be a blessing for us.`, "ভালো ও খারাপ দিক আলাদা অনুচ্ছেদে, তারপর করণীয়।", "অনেক কথাই সবার জানা, নিজের একটি ঘটনা নেই।"],
+In conclusion, social media is neither good nor bad in itself. It depends on how we use it. If we use it wisely, it will be a blessing for us.`, "ভালো ও খারাপ দিক আলাদা paragraph-এ, তারপর করণীয়।", "অনেক কথাই সবার জানা, নিজের একটি ঘটনা নেই।"],
     good: [`Uses and Abuses of Social Media
 
 Last year a boy in our town needed a rare group of blood at ten at night. His sister wrote three lines on Facebook, and before eleven two strangers were standing at the gate of the hospital. Social media can do that. It can also, on another night, ruin a person with three other lines.
@@ -124,7 +124,7 @@ People change with the sky. In our village the boatmen mend their boats, the dru
 
 Many of my friends prefer winter for its cakes, and others love the rain for its music. However, winter is hard on those who have no blanket, whereas a long rain is hard on those who live by daily work. Autumn hurts almost nobody. Its only fault is that it is too short; before we have looked at it properly, the mist of late autumn comes down.
 
-In short, autumn does not shout for our attention. It waits by the river in a white dress, and those who go out to meet it come home a little quieter and a little happier.`, "প্রথম বাক্যেই একটি নতুন ছবি, মুখস্থ শুরু নয়।", "অন্য ঋতুর সঙ্গে তুলনা আছে, কাউকে ছোট না করে।", "একটি নির্দিষ্ট দিনের ঘটনা থাকলে লেখাটি আরও নিজের হতো।"],
+In short, autumn does not shout for our attention. It waits by the river in a white dress, and those who go out to meet it come home a little quieter and a little happier.`, "প্রথম sentence-এই একটি নতুন ছবি, মুখস্থ শুরু নয়।", "অন্য ঋতুর সঙ্গে তুলনা আছে, কাউকে ছোট না করে।", "একটি নির্দিষ্ট দিনের ঘটনা থাকলে লেখাটি আরও নিজের হতো।"],
     top: [`The Season I Like Best
 
 Most of my friends complain when the first rain of Asharh falls on their new shoes. I run to the roof. Of all the seasons, I like the rainy season best, and I know very well that it is not an easy choice to defend.
@@ -177,7 +177,7 @@ What we send out comes back. Poison thrown into water returns in fish, and dust 
 
 Yet the matter is not hopeless. Several great rivers of the world were once as dirty as ours and have fish in them today, because people grew ashamed of them and made strict laws. We have laws as well. What we lack is the habit of keeping them when nobody is looking, and the courage to stop a rich factory as quickly as we stop a poor hawker. For this reason, students should learn not only the definition of pollution but also how to write a complaint and follow it to the end.
 
-In short, the environment is not a gift from our fathers alone; it is also a loan from our children. I have promised to take my brother to the upper Meghna this winter. I want him to need a blue pencil.`, "কালো নদীর ছবি: এক বাক্যে পুরো বিষয়।", "goes out / comes back: যুক্তিটি এক সুতোয় গাঁথা।", "শেষে নীল পেনসিল শুরুর ছবির উত্তর দেয়।"],
+In short, the environment is not a gift from our fathers alone; it is also a loan from our children. I have promised to take my brother to the upper Meghna this winter. I want him to need a blue pencil.`, "কালো নদীর ছবি: এক sentence-এ পুরো বিষয়।", "goes out / comes back: যুক্তিটি এক সুতোয় গাঁথা।", "শেষে নীল পেনসিল শুরুর ছবির উত্তর দেয়।"],
   },
   {
     title: "The importance of learning English",
@@ -221,7 +221,7 @@ Why, then, do so many of us finish school without being able to speak three sent
 
 Some people worry that English will push Bangla aside. The danger is real when a parent is proud that his son cannot read Bangla. However, the language itself is not to blame. My aunt wrote her English reports in the daytime and her letters to us in Bangla at night, and both became better.
 
-In short, we should learn English neither to look grand nor to forget who we are. We should learn it so that nobody can make us sign what we do not understand.`, "খালার গল্প: গুরুত্ব মানে এখানে সুরক্ষা, বইয়ের কথা নয়।", "ভয় নিয়ে অনুচ্ছেদটি নিজের মত, যুক্তিসহ।", "শেষ বাক্য শুরুর চুক্তিপত্রে ফিরে যায়।"],
+In short, we should learn English neither to look grand nor to forget who we are. We should learn it so that nobody can make us sign what we do not understand.`, "খালার গল্প: গুরুত্ব মানে এখানে সুরক্ষা, বইয়ের কথা নয়।", "ভয় নিয়ে paragraph-টি নিজের মত, যুক্তিসহ।", "শেষ sentence শুরুর চুক্তিপত্রে ফিরে যায়।"],
   },
   {
     title: "A journey by train",
@@ -298,7 +298,7 @@ This habit of mind is costly, and it is also unfair. A tailor measures, calculat
 
 How can we pull it down? We can begin with small things. For example, a student may wash his own plate, polish his own shoes and call the rickshaw puller “uncle” rather than “you there”. Schools may let every child grow something, repair something and cook something once a year.
 
-In short, no work is small, but a man may be small in the way he looks at it. Those who earn their bread by the sweat of their brow ask for no pity. They ask only to be seen.`, "প্রথম দুই বাক্যের তুলনা পাঠককে থামায়।", "হাতের কাজেও মাথা লাগে, উদাহরণে দেখানো।", "একজন সত্যিকারের মানুষের নাম বা গল্প থাকলে আরও জোর পেত।"],
+In short, no work is small, but a man may be small in the way he looks at it. Those who earn their bread by the sweat of their brow ask for no pity. They ask only to be seen.`, "প্রথম দুই sentence-এর তুলনা পাঠককে থামায়।", "হাতের কাজেও মাথা লাগে, উদাহরণে দেখানো।", "একজন সত্যিকারের মানুষের নাম বা গল্প থাকলে আরও জোর পেত।"],
     top: [`Dignity of Labour
 
 During the flood of the year before last, the water pump of our union stopped, and with it stopped the only safe drinking water for three villages. There were several educated people in the shelter, and all of us were helpless. It was Mizan, who mends bicycles by the bridge, that opened the pump, cleaned it with his shirt and made it run again. Everybody clapped. I clapped too, and I was ashamed, for I had passed his shop for years without once greeting him.

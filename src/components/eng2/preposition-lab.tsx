@@ -47,7 +47,7 @@ export function PrepositionLab(props: Partial<S>) {
   const t = timePrep(s.time);
   const say = SAY[s.pic] ?? SAY.in;
   const reading: Reading =
-    s.mode === "word" ? [["শব্দ", s.word || "নেই"], ["Preposition", f.rows.map((x) => x.p).join(", ") || (f.none ? "কিছু নয়" : "তালিকায় নেই")]] : s.mode === "time" ? [["সময়", s.time || "নেই"], ["Preposition", t?.p ?? "বলা যায় না"]] : [["Preposition", s.pic], ["বাক্য", say[1]]];
+    s.mode === "word" ? [["শব্দ", s.word || "নেই"], ["Preposition", f.rows.map((x) => x.p).join(", ") || (f.none ? "কিছু নয়" : "তালিকায় নেই")]] : s.mode === "time" ? [["সময়", s.time || "নেই"], ["Preposition", t?.p ?? "বলা যায় না"]] : [["Preposition", s.pic], ["Sentence", say[1]]];
   const input = (value: string, onChange: (v: string) => void, title: string) => (
     <label className="block">
       <span className={label}>{title}</span>

@@ -31,13 +31,13 @@ export const ENG2: KitDef = {
   // Strategy has no question of its own: a small mixed paper of three.
   checkItems: { 17: ["verbs", "articles", "connectors"] },
   papers: [
-    { id: "grammar", bn: "ব্যাকরণ", en: "Grammar", from: 1, to: 12 },
+    { id: "grammar", bn: "Grammar", en: "Grammar", from: 1, to: 12 },
     { id: "writing", bn: "লেখা", en: "Writing", from: 13, to: 16 },
   ],
   // Ten new sets of every question: eight whole papers in the board's order, then two more of each half.
   models: [
     { id: "whole", bn: "পূর্ণ মডেল", en: "Full model", items: [...GRAMMAR, ...WRITING], from: 0, count: 8, minutes: 180 },
-    { id: "grammar", bn: "শুধু ব্যাকরণ", en: "Grammar only", items: GRAMMAR, from: 8, count: 2, minutes: 100 },
+    { id: "grammar", bn: "শুধু grammar", en: "Grammar only", items: GRAMMAR, from: 8, count: 2, minutes: 100 },
     { id: "writing", bn: "শুধু লেখা", en: "Writing only", items: WRITING, from: 8, count: 2, minutes: 80 },
   ],
   rules: (id) => RULES[id] ?? Object.fromEntries(Object.entries(WRITE_LESSONS[id] ?? {}).map(([check, lesson]) => [check, { name: "", why: "", lesson }])),

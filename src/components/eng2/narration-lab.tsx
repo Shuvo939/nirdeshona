@@ -21,7 +21,7 @@ export function NarrationLab(props: Partial<S>) {
   const ok = fits(s);
   const n = narrate(s);
   const plain = s.kind === "say" || s.kind === "ask" || s.kind === "why";
-  const reading: Reading = ok ? [["Direct", n.direct], ["Indirect", n.indirect]] : [["বাক্য", "এই জোড়া ব্যবহার হয় না"]];
+  const reading: Reading = ok ? [["Direct", n.direct], ["Indirect", n.indirect]] : [["Sentence", "এই জোড়া ব্যবহার হয় না"]];
   return (
     <Bench lab="narration" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">

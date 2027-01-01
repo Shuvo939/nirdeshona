@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { ENG1 } from "@/lib/eng1/kit";
 import { ROW_MARKS } from "@/lib/eng2/content";
 import { ENG2 } from "@/lib/eng2/kit";
 import { MODULE_MARKS } from "@/lib/eng2/marks";
+import { ICT } from "@/lib/ict/kit";
 
 import { kitContent } from "./all";
 import { allLessons, lessonKeyIn, outlineOf, unitKey } from "./content";
@@ -39,9 +41,8 @@ describe("course kit", () => {
     expect(MODULE_MARKS.reduce((a, b) => a + b)).toBe(100);
     expect(MODULE_MARKS).toEqual(ROW_MARKS);
   });
-  it("English says module, never chapter", () => {
+  it("every course says chapter, never module, in both languages", () => {
     const flat = (x: unknown): string[] => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(flat) : []);
-    const L = ENG2.labels("bn");
-    expect(flat([L.chapter, L.chapters, L.objectives, L.chapterCheck, L.left, L.tools, L.shell, L.app]).filter((s) => /অধ্যায়/.test(s))).toEqual([]);
+    for (const def of [ICT, ENG1, ENG2]) for (const l of ["bn", "en"] as const) expect(flat(def.labels(l)).filter((s) => /মডিউল|\bmodules?\b/i.test(s)), `${def.kit.id} ${l}`).toEqual([]);
   });
 });

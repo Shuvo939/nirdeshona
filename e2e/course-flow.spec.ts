@@ -50,7 +50,7 @@ test("the course page has tabs, and the way to every chapter's page", async ({ p
     await tabs.scrollIntoViewIfNeeded();
     await shot(page, `course-mine-${w}`);
     await tabs.getByRole("tab", { name: "বিষয়বস্তু" }).click();
-    await expect(page.locator("details[open]").getByRole("link", { name: "মডিউলের পাতা" })).toBeVisible();
+    await expect(page.locator("details[open]").getByRole("link", { name: "অধ্যায়ের পাতা" })).toBeVisible();
     await shot(page, `course-content-${w}`);
     await tabs.getByRole("tab", { name: "ঘোষণা" }).click();
     await expect(page).toHaveURL(/#news$/);

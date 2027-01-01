@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 type S = { mode: "word" | "part" | "clause"; n: number; on: number; quiz: boolean };
 const START: S = { mode: "part", n: 0, on: 0, quiz: false };
 const EXPERIMENTS: Experiment<S>[] = [
-  { title: "এক শব্দ, দুই কাজ", ask: "এই বাক্যে **fast** দুবার আছে। দুটিতেই চাপ দাও। কাজ কি একই?", see: "প্রথমটি বলছে **কীভাবে** দৌড়ায়: adverb। দ্বিতীয়টি বলছে **কেমন** runner: adjective। শব্দ নয়, জায়গা দেখে কাজ চিনতে হয়।", set: { mode: "word", n: 7, on: 2, quiz: false } },
+  { title: "এক শব্দ, দুই কাজ", ask: "এই sentence-এ **fast** দুবার আছে। দুটিতেই চাপ দাও। কাজ কি একই?", see: "প্রথমটি বলছে **কীভাবে** দৌড়ায়: adverb। দ্বিতীয়টি বলছে **কেমন** runner: adjective। শব্দ নয়, জায়গা দেখে কাজ চিনতে হয়।", set: { mode: "word", n: 7, on: 2, quiz: false } },
   { title: "Object, না complement?", ask: "**an honest man** অংশে চাপ দাও। father আর man কি একজন?", see: "একজনই। মাঝে = বসানো যায়, তাই complement। *He met an honest man* হলে দুজন আলাদা, তখন object।", set: { mode: "part", n: 2, on: 2, quiz: false } },
-  { title: "মাঝখানে লুকানো clause", ask: "Clause খুলে দেখো main clause কোথায় ভাঙল।", see: "**who is singing** মাঝে ঢুকেছে। সেটি সরালে থাকে *The girl is my sister*, পুরো একটি বাক্য।", set: { mode: "clause", n: 11, on: 1, quiz: false } },
+  { title: "মাঝখানে লুকানো clause", ask: "Clause খুলে দেখো main clause কোথায় ভাঙল।", see: "**who is singing** মাঝে ঢুকেছে। সেটি সরালে থাকে *The girl is my sister*, পুরো একটি sentence।", set: { mode: "clause", n: 11, on: 1, quiz: false } },
 ];
 
 export function SentenceLab(props: Partial<S>) {
@@ -40,14 +40,14 @@ export function SentenceLab(props: Partial<S>) {
     if (p.n !== undefined || p.quiz !== undefined || p.mode !== undefined) setSaid({});
     set(p);
   };
-  const reading: Reading = [["বাক্য", words.map((w) => w.text).join(" ")], ...(shown ? ([[cur.text, cur.name]] as Reading) : [])];
+  const reading: Reading = [["Sentence", words.map((w) => w.text).join(" ")], ...(shown ? ([[cur.text, cur.name]] as Reading) : [])];
   return (
     <Bench lab="sentence" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
-        <Seg value={s.mode} onChange={(mode) => pick({ mode, on: 0 })} options={[["part", "বাক্যের অংশ"], ["word", "শব্দের কাজ"], ["clause", "Clause"]] as const} />
+        <Seg value={s.mode} onChange={(mode) => pick({ mode, on: 0 })} options={[["part", "Sentence-এর অংশ"], ["word", "শব্দের কাজ"], ["clause", "Clause"]] as const} />
         <div>
-          <span className={label}>একটি বাক্য বেছে নাও</span>
-          <div className={chipRow} role="group" aria-label="বাক্য">
+          <span className={label}>একটি sentence বেছে নাও</span>
+          <div className={chipRow} role="group" aria-label="Sentence">
             {SENTENCES.map((x, i) => (
               <button key={i} type="button" lang="en" aria-pressed={i === s.n} onClick={() => pick({ n: i, on: 0 })} className={chip(i === s.n)}>{wordsOf(x).slice(0, 3).map((w) => w.text).join(" ")}{wordsOf(x).length > 3 && " …"}</button>
             ))}
@@ -101,7 +101,7 @@ export function SentenceLab(props: Partial<S>) {
           {quiz && Object.keys(said).length === words.length && <p className="mt-2 text-sm font-semibold">{words.length.toLocaleString("bn-BD")}টির মধ্যে {right.toLocaleString("bn-BD")}টি ঠিক।</p>}
         </div>
         <p className="rounded-2xl bg-muted/60 px-4 py-2.5 text-sm"><b>{it.kind} sentence:</b> {it.note}</p>
-        <p className="text-xs text-muted-foreground">বাক্যগুলো আমাদের হাতে ভাঙা। নিজের বাক্য লেখার ঘর নেই, কারণ যন্ত্রের আন্দাজ ভুল শেখাতে পারে।</p>
+        <p className="text-xs text-muted-foreground">sentence-গুলো আমাদের হাতে ভাঙা। নিজের sentence লেখার ঘর নেই, কারণ যন্ত্রের আন্দাজ ভুল শেখাতে পারে।</p>
       </div>
     </Bench>
   );

@@ -16,7 +16,7 @@ const RULES: [RegExp, Tense | null, string, string?][] = [
   [/^since .+$/, "present-perf-cont", "তখন শুরু, এখনো চলছে।", "know, be-এর মতো অবস্থার verb হলে present perfect: I have known him since 2010."],
   [new RegExp(`^for .*\\b${UNIT}$`), "present-perf-cont", "এতক্ষণ ধরে চলছে, এখনো থামেনি।", "কাজটি শেষ হয়ে গেলে simple past: He lived here for two years."],
   [new RegExp(`^(tomorrow( .+)?|the day after tomorrow|next ${UNIT}|soon|very soon|in the future|in the near future|in (a|an|one|two|three|four|five|ten|a few|\\d+) ${UNIT}|one day)$`), "future", "এখনো হয়নি, সামনে হবে।", "আগে থেকে ঠিক করা থাকলে present continuous-ও চলে: We are leaving tomorrow."],
-  [new RegExp(`^(today|tonight|this ${UNIT}|at \\d.*|at (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve).*|never|when .+|while .+)$`), null, "শুধু এটুকুতে tense ঠিক হয় না। কাজটি হয়ে গেছে, চলছে, না সামনে হবে, বাক্যের বাকি অংশে দেখো।"],
+  [new RegExp(`^(today|tonight|this ${UNIT}|at \\d.*|at (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve).*|never|when .+|while .+)$`), null, "শুধু এটুকুতে tense ঠিক হয় না। কাজটি হয়ে গেছে, চলছে, না সামনে হবে, sentence-এর বাকি অংশে দেখো।"],
 ];
 
 export function tenseOf(phrase: string, year = new Date().getFullYear()): TimeSays | null {
@@ -26,7 +26,7 @@ export function tenseOf(phrase: string, year = new Date().getFullYear()): TimeSa
   if (y) {
     if (+y < year) return { tense: "past", why: `${y} সাল পেরিয়ে গেছে, তাই V2।` };
     if (+y > year) return { tense: "future", why: `${y} সাল এখনো আসেনি।` };
-    return { tense: null, why: "এই বছর এখনো চলছে। কাজটি হয়ে গেছে না হবে, বাক্যে দেখো।" };
+    return { tense: null, why: "এই বছর এখনো চলছে। কাজটি হয়ে গেছে না হবে, sentence-এ দেখো।" };
   }
   const by = p.match(/^by (\d{4})$/)?.[1];
   if (by) return +by > year ? { tense: "future-perf", why: "by মানে সেই সময়ের আগেই শেষ।" } : { tense: "past-perf", why: "অতীতের এক সময়ের আগেই শেষ হয়েছিল।" };

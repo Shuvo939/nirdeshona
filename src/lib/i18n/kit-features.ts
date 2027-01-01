@@ -9,12 +9,12 @@ const ENG2: Own = {
   board: null,
   written: null,
   lesson: {
-    bn: ["ধাপে ধাপে পাঠ", "এক পাঠে এক নিয়ম: বাংলায় সহজ ব্যাখ্যা, ইংরেজিতে উদাহরণ, ব্যতিক্রম, বোর্ডে যেভাবে আসে আর সাধারণ ভুল।", "নিচের “পরের” বোতামে একটার পর একটা পাঠ খুলবে; মডিউল শেষে যাচাই।"],
-    en: ["Step-by-step lessons", "One rule in one lesson: a plain Bangla explanation, English examples, exceptions, how the board asks it and common mistakes.", "“Next” at the bottom opens one lesson after another; each module ends with a check."],
+    bn: ["ধাপে ধাপে পাঠ", "এক পাঠে এক নিয়ম: বাংলায় সহজ ব্যাখ্যা, ইংরেজিতে উদাহরণ, ব্যতিক্রম, বোর্ডে যেভাবে আসে আর সাধারণ ভুল।", "নিচের “পরের” বোতামে একটার পর একটা পাঠ খুলবে; অধ্যায় শেষে যাচাই।"],
+    en: ["Step-by-step lessons", "One rule in one lesson: a plain Bangla explanation, English examples, exceptions, how the board asks it and common mistakes.", "“Next” at the bottom opens one lesson after another; each chapter ends with a check."],
   },
   contents: {
-    bn: ["পাঠ্যক্রম", "১৮টি মডিউলের সব পাঠ আর যাচাই এক তালিকায়। শেষ করা পাঠে টিক থাকে।", "ওপরে বাঁয়ে তালিকার চিহ্নে চাপো।"],
-    en: ["Contents", "Every lesson and check of the 18 modules in one list, with ticks on what you finished.", "Tap the list icon at the top left."],
+    bn: ["পাঠ্যক্রম", "১৮টি অধ্যায়ের সব পাঠ আর যাচাই এক তালিকায়। শেষ করা পাঠে টিক থাকে।", "ওপরে বাঁয়ে তালিকার চিহ্নে চাপো।"],
+    en: ["Contents", "Every lesson and check of the 18 chapters in one list, with ticks on what you finished.", "Tap the list icon at the top left."],
   },
   search: {
     bn: ["খোঁজো", "পাঠ, নিয়ম আর ল্যাব একসঙ্গে খোঁজো, বাংলা বা ইংরেজি যেকোনো শব্দে।", "ফোনে নিচের বারে, কম্পিউটারে ওপরের বারে।"],
@@ -29,11 +29,11 @@ const ENG2: Own = {
     en: ["Sets and tests", "Full sets in the board's style, marked at once with the rule behind every answer.", "Tap the A+ icon at the top."],
   },
   labs: {
-    bn: ["ব্যাকরণ ল্যাব", "নিজের বাক্য দাও, verb-এর রূপ বদলাও, tense সময়রেখায় দেখো।", "নিচের বারে “ল্যাব”, অথবা পাঠের ভেতরের বোতামে।"],
+    bn: ["Grammar ল্যাব", "নিজের sentence দাও, verb-এর রূপ বদলাও, tense সময়রেখায় দেখো।", "নিচের বারে “ল্যাব”, অথবা পাঠের ভেতরের বোতামে।"],
     en: ["Grammar labs", "Put in a sentence of your own, change the verb and see the tense on a timeline.", "“Labs” in the bottom bar, or the buttons inside lessons."],
   },
   code: {
-    bn: ["লেখার স্টুডিও", "চিঠি, ইমেইল, প্রতিবেদন, অনুচ্ছেদ আর রচনা ধাপে ধাপে লেখো।", "নিচের বারে “স্টুডিও”।"],
+    bn: ["লেখার স্টুডিও", "Letter, e-mail, report, paragraph আর composition ধাপে ধাপে লেখো।", "নিচের বারে “স্টুডিও”।"],
     en: ["Writing studio", "Letters, e-mails, reports, paragraphs and compositions, step by step.", "“Studio” in the bottom bar."],
   },
   challenges: {
@@ -41,7 +41,7 @@ const ENG2: Own = {
     en: ["Challenges", "20 short questions in 5 minutes, to get quick and right.", "“Challenges” in the bottom bar."],
   },
   tutor: {
-    bn: ["দিশা", "দিশা, নির্দেশনার AI শিক্ষক। না বুঝলে লেখো বা ছবি দাও। নিয়ম বোঝায়, ইঙ্গিত দেয়, বাক্যের ভুল ধরে।", "পাঠের নিচের বারে “দিশা”।"],
+    bn: ["দিশা", "দিশা, নির্দেশনার AI শিক্ষক। না বুঝলে লেখো বা ছবি দাও। নিয়ম বোঝায়, ইঙ্গিত দেয়, sentence-এর ভুল ধরে।", "পাঠের নিচের বারে “দিশা”।"],
     en: ["Disha", "Disha, Nirdeshona's AI teacher. Ask or send a photo when you are stuck: it explains the rule, hints and finds the mistake in a sentence.", "“Disha” in a lesson's bottom bar."],
   },
   study: {
@@ -69,7 +69,7 @@ const ENG1: Own = {
     en: ["Lesson checks", "MCQs, blanks, matching and ordering after every lesson, each with its reason.", "At the end of a lesson, with the results of your earlier tries."],
   },
   labs: {
-    bn: ["ল্যাব", "এলোমেলো বাক্য টেনে সাজাও, তীর দেখে বোঝো কোন শব্দ কোন বাক্যকে টানে।", "নিচের বারে “ল্যাব”, অথবা পাঠের ভেতরের বোতাম।"],
+    bn: ["ল্যাব", "এলোমেলো sentence টেনে সাজাও, তীর দেখে বোঝো কোন শব্দ কোন sentence-কে টানে।", "নিচের বারে “ল্যাব”, অথবা পাঠের ভেতরের বোতাম।"],
     en: ["Labs", "Drag mixed-up sentences into order and see by arrows which word pulls which.", "“Labs” in the bottom bar, or the buttons inside lessons."],
   },
   code: {
@@ -77,7 +77,7 @@ const ENG1: Own = {
     en: ["Writing studio", "Summaries, paragraphs, stories, letters, graphs and themes, step by step.", "“Studio” in the bottom bar."],
   },
   tutor: {
-    bn: ["দিশা", "দিশা, নির্দেশনার AI শিক্ষক। শব্দ, বাক্য বা পুরো অনুচ্ছেদ, যেখানে আটকে যাও, জিজ্ঞেস করো।", "পাঠের নিচের বারে “দিশা”।"],
+    bn: ["দিশা", "দিশা, নির্দেশনার AI শিক্ষক। শব্দ, sentence বা পুরো passage, যেখানে আটকে যাও, জিজ্ঞেস করো।", "পাঠের নিচের বারে “দিশা”।"],
     en: ["Disha", "Disha, Nirdeshona's AI teacher. Ask about a word, a sentence or a whole paragraph.", "“Disha” in a lesson's bottom bar."],
   },
   study: {

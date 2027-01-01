@@ -28,7 +28,7 @@ export function turn(given: string, ask: string, right: string, why: string, hin
 }
 
 /** A sentence to be given its marks: `right` as in the sets, "Don't go,^ Mina."; other right ways after |. The learner starts from the bare words. */
-export function marks(right: string, why: string, ask = "চিহ্ন আর বড় হাতের অক্ষর বসাও।", hint?: string): FillQ {
+export function marks(right: string, why: string, ask = "চিহ্ন আর capital letter বসাও।", hint?: string): FillQ {
   const all = right.split("|");
   return { kind: "fill", sentence: true, marks: stripMarks(all[0]), q: `${ask} **${stripMarks(all[0])}** ___`, accept: all, why, ...(hint ? { hint } : {}) };
 }
