@@ -1,3 +1,5 @@
+import { dateText } from "@/lib/i18n/config";
+
 /** Pure helpers for profile experience (safe in the browser). */
 export const EXPERIENCE_KINDS = ["job", "tutoring", "volunteer", "internship", "leadership", "other"] as const;
 export type ExperienceKind = (typeof EXPERIENCE_KINDS)[number];
@@ -16,7 +18,7 @@ export function periodLabel(start: string, end: string | null, locale: string, L
   const tag = locale === "en" ? "en-GB" : "bn-BD";
   const fmt = (ym: string) => {
     const [y, m] = ym.split("-").map(Number);
-    return y && m ? new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 1))) : ym;
+    return y && m ? dateText(Date.UTC(y, m - 1, 1), locale === "en" ? "en" : "bn", { day: false, month: "short", zone: "utc" }) : ym;
   };
   const total = monthsBetween(start, end, now);
   const num = (n: number) => n.toLocaleString(tag);

@@ -7,7 +7,7 @@ import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { sheetFileName } from "@/lib/exam/result-sheet";
-import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { dateText, formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { institutionForMember, quizReport } from "@/lib/institutions";
 import { isInstStaff } from "@/lib/institutions/rules";
@@ -48,7 +48,7 @@ export default async function QuizReportPage({ params }: PageProps<"/[lang]/inst
     ...(summary.passed != null ? ([[R.passed, `${n(summary.passed)} / ${n(summary.graded)}`]] as [string, string][]) : []),
     ...(summary.pending ? ([[R.pending, n(summary.pending)]] as [string, string][]) : []),
   ];
-  const today = new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" }).format(new Date());
+  const today = dateText(new Date(), locale);
   return (
     <>
       <PageHero

@@ -1,3 +1,5 @@
+import { dateText } from "@/lib/i18n/config";
+
 import { newDoc, SIZE, GAP, FONT_IDS, type Doc, type FontId } from "../cv/model";
 
 import { FIELDS, FRAMES, type FrameId, type LetterLang } from "./frames";
@@ -41,7 +43,7 @@ export const written = (t: Text, values: Record<string, string>): Text => ({
   bye: lines(t.bye, values),
 });
 
-export const today = (lang: LetterLang) => new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+export const today = (lang: LetterLang) => dateText(new Date(), lang === "bn" ? "bn" : "en");
 const LABEL = { bn: { date: "তারিখ", subject: "বিষয়" }, en: { date: "Date", subject: "Subject" } } as const;
 
 export type LetterLook = { font: FontId; size: number; gap: number };

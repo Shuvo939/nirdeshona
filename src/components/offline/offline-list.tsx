@@ -1,6 +1,7 @@
 "use client";
 
 import { useConfirm } from "@/components/ui/confirm";
+import { dateText } from "@/lib/i18n/config";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { CloudOff, Trash2, WifiOff } from "@/components/icons";
 import { useEffect, useState } from "react";
@@ -37,7 +38,7 @@ export function OfflineList({ labels, locale }: { labels: OfflineListLabels; loc
               {/* A plain link: offline, a full page load is what the service worker can answer. */}
               <a href={p.path} className="min-w-0 flex-1 py-1.5">
                 <span className="block truncate font-medium">{p.title}</span>
-                <span className="block text-xs text-muted-foreground">{new Date(p.savedAt).toLocaleDateString(locale === "en" ? "en-GB" : "bn-BD", { day: "numeric", month: "short", year: "numeric" })}</span>
+                <span className="block text-xs text-muted-foreground">{dateText(p.savedAt, locale === "en" ? "en" : "bn", { month: "short" })}</span>
               </a>
               <button
                 type="button"

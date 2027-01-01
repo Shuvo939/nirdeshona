@@ -4,7 +4,7 @@ import { CalendarDays, Clock, ClipboardCheck, Percent } from "@/components/icons
 import { useState } from "react";
 
 import Link from "@/components/ui/link";
-import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+import { dateText, formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn, href } from "@/lib/utils";
 
 type Day = { date: string; exams: number; minutes: number; avgPct: number | null };
@@ -17,8 +17,7 @@ type T = {
 const shade = (n: number) => (n === 0 ? "bg-muted" : n === 1 ? "bg-primary/35" : n === 2 ? "bg-primary/65" : "bg-primary");
 /** Saturday-first column (Bangladesh week) for a yyyy-mm-dd date. */
 const col = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 1) % 7;
-const short = (date: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+const short = (date: string, locale: Locale) => dateText(`${date}T00:00:00Z`, locale, { month: "short", year: false, zone: "utc" });
 
 /** The last 30 days as a week calendar: shade = exams that day; tap a day for its numbers. */
 export function ActivityCalendar({ days, locale, t }: { days: Day[]; locale: Locale; t: T }) {
