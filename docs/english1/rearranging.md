@@ -21,4 +21,4 @@ Everything is our own: 4 lessons, 20 sets of ten sentences (10 stories and lives
 | 07 Jagadish Chandra Bose | born 1858; Presidency College 1885; three years without pay; radio waves, then plants; institute 1917 |
 | 08 Florence Nightingale | born 1820; training in Germany; Crimea 1854; training school in London |
 
-These were written from general knowledge and not looked up page by page: check them once before the course is published.
+Checked on 1 January 2027 against Wikipedia's pages of the six people. Changed: Rokeya "while still in her teens she was married" (sources say 16 or 18), Mandela "in all, twenty-seven years". *Sultana's Dream*: first printed in a magazine in 1905, as a book in 1908.

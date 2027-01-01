@@ -24,7 +24,7 @@ export type Source = {
   /** Real board questions, by lesson. */
   board?: Record<string, BoardQ[]>;
   challenges?: Challenge[];
-  items: (SetItem & { sets: { slug: string; key: string; title: string; level: 1 | 2 | 3; use?: SetUse; paper: SetPaper; answers: unknown }[] })[];
+  items: (SetItem & { sets: { slug: string; key: string; title: string; level: 1 | 2 | 3; use?: SetUse; unit?: number; paper: SetPaper; answers: unknown }[] })[];
 };
 
 /** How many sets of an item are kept for the checks: the last ones, at the board's own level; of the long pieces of writing three. */
@@ -40,7 +40,7 @@ export const SOURCES: Partial<Record<KitId, () => Source>> = {
   eng1: () => ({
     def: ENG1,
     units: ENG1_UNITS,
-    items: ENG1_ITEMS.map((x) => ({ ...x.item, sets: eng1Sets(x).map(({ s, slug, key, paper }, i) => ({ slug, key, title: s.title, level: s.level, paper, answers: s, ...(i < x.sets.length ? kept(x.item, i, x.sets.length) : MODEL) })) })),
+    items: ENG1_ITEMS.map((x) => ({ ...x.item, sets: eng1Sets(x).map(({ s, slug, key, paper, unit }, i) => ({ slug, key, title: s.title, level: s.level, paper, answers: s, ...(i < x.sets.length ? kept(x.item, i, x.sets.length) : unit ? { use: "check" as const, unit } : MODEL) })) })),
   }),
 };
 

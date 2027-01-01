@@ -34,7 +34,7 @@ const bn: Deep<IctLabels> = {
   objectives: "এটি শেষ করে তুমি পারবে",
   backToChapter: "এই অধ্যায়ে ফিরে যাও",
   testsPage: { text: "প্রশ্ন ধরে পূর্ণ সেট, আর ১০০ নম্বরের মডেল টেস্ট।", modelText: "Reading ৬০ আর Writing ৪০, মোট ১০০ নম্বর, ৩ ঘণ্টা।", chapterTitle: "প্রশ্ন ধরে সেট", chapterTest: "পূর্ণ সেট" },
-  left: { chapterCheck: "যাচাই দাওনি", chapterCheckText: "এই অধ্যায়ের সব পাঠ মিলিয়ে ছোট পরীক্ষা", nChecks: "{n}টি যাচাই বাকি" },
+  left: { chapterCheck: "যাচাই দাওনি", chapterCheckText: "বোর্ডের ধাঁচে একটি পুরো প্রশ্ন", nChecks: "{n}টি যাচাই বাকি" },
   tools: {
     searchHint: "পাঠ, শব্দ বা কৌশল",
     searchIdeas: ["etiquette", "summary", "flow chart", "rearrange", "consumerism", "theme"],
@@ -50,14 +50,14 @@ const bn: Deep<IctLabels> = {
   chapterCheck: {
     timed: "বোর্ড-ধাঁচের পূর্ণ সেট",
     title: "এই অধ্যায়ের যাচাই",
-    text: "প্রতিটি পাঠ থেকে বাছাই করা প্রশ্ন। উত্তর দিলেই ব্যাখ্যা দেখবে, ৬০% ঠিক হলে অধ্যায়টা পাকা।",
+    text: "বোর্ড যেভাবে প্রশ্ন দেয়, ঠিক সেভাবে একটি পুরো প্রশ্ন। প্রতিবার নতুন প্রশ্ন, ৬০% পেলে অধ্যায়টা পাকা।",
     nextTitle: "এরপর",
     startNext: "পরেরটি শুরু করো",
     lastTitle: "সব পাঠ শেষ",
-    whole: "সব পাঠ মিলিয়ে যাচাই",
+    whole: "পুরো অধ্যায়ের যাচাই",
   },
   assess: "এই অধ্যায়ের যাচাই",
-  assessText: "এই অধ্যায়ের সব পাঠের যাচাই প্রশ্ন একসঙ্গে।",
+  assessText: "এই অধ্যায়ের প্রশ্ন, হুবহু বোর্ডের ধাঁচে।",
   examText: "মোট ১০০ নম্বর, ৩ ঘণ্টা। Reading ৬০: MCQ ৫, ছোট প্রশ্ন ১০, information transfer বা flow chart ১০, summary ১০, cloze ৫ + ১০, rearranging ১০। Writing ৪০: paragraph ১০, গল্প ৭, চিঠি বা ইমেইল ৫, graph ১০, theme ৮।",
 };
 
@@ -86,8 +86,9 @@ const en: Deep<IctLabels> = {
   tools: { chapter: "Chapter", chapterN: "Chapter {n}", searchHint: "A lesson, word or strategy", searchIdeas: ["etiquette", "summary", "flow chart", "rearrange", "consumerism", "theme"] },
   shell: { code: "Studio", footer: "HSC English 1st Paper, a Nirdeshona course" },
   pro: { text: proText("eng1", "en") },
-  chapterCheck: { timed: "Full sets in the board's style", title: "Check this chapter", nextTitle: "Next", startNext: "Start the next one", lastTitle: "Every lesson done", whole: "Check all its lessons" },
+  chapterCheck: { timed: "Full sets in the board's style", title: "Check this chapter", text: "One whole question, asked just as the board asks it. A new one each time; 60% settles the chapter.", nextTitle: "Next", startNext: "Start the next one", lastTitle: "Every lesson done", whole: "Check the whole chapter" },
   assess: "Check this chapter",
+  assessText: "The chapter's question, asked just as the board asks it.",
   examText: "100 marks in 3 hours. Reading 60: MCQ 5, short questions 10, information transfer or flow chart 10, summary 10, cloze 5 + 10, rearranging 10. Writing 40: paragraph 10, story 7, letter or e-mail 5, graph 10, theme 8.",
 };
 

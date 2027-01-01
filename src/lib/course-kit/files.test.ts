@@ -44,7 +44,7 @@ describe.each(kits)("the files of %s", (id) => {
 
   it("a paper names no answer; the index and the list carry neither texts nor hashes further", async () => {
     const c = await kitContent(id);
-    for (const i of c.sets?.items ?? []) for (const r of i.rows) expect(Object.keys(r).filter((k) => k !== "use").sort(), r.slug).toEqual(["key", "level", "n", "slug", "title"]);
+    for (const i of c.sets?.items ?? []) for (const r of i.rows) expect(Object.keys(r).filter((k) => k !== "use" && k !== "unit").sort(), r.slug).toEqual(["key", "level", "n", "slug", "title"]);
     expect(JSON.stringify(c.units)).not.toMatch(/"(text|q|bank|past)":/);
     // A challenge in the list is its task, not its tests, hints or answer.
     for (const x of c.challenges) expect(Object.keys(x).sort(), x.key).toEqual(["chapter", "key", "lang", "level", "md", "title"]);

@@ -24,7 +24,8 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 
 ## Not verified
 - English 2nd (30 Dec): all 18 modules are written (145 lessons, 300 sets, 32 writing topics with three model answers each). An English teacher should read `docs/english2/*.md`, above all the 96 model answers and the splits of marks we could not find officially.
-- English 1st samples (30 Dec): an English teacher should read `docs/english1/*.md`; the lives in sets 05 to 08 and the exact dates were written from general knowledge, check them once before publishing.
+- English 1st samples (30 Dec): an English teacher should read `docs/english1/*.md`. The lives in sets 05 to 08 were checked on Wikipedia on 1 January 2027.
+- English 1st, the book (1 Jan): the lesson on bullying gives today's helplines (999, 109, 1098, 333), not the book's older ones. Figures taken from the book (waste, adolescence) are old and are said to be the text's. Each unit of the book is checked with question 1 of the paper on passages of ours, never the NCTB text.
 - Calculators (30 Dec): not tried on a real phone or with a screen reader, no printed receipt looked at on paper. Local land sizes are from Banglapedia; someone from a land office should look at the 14 areas once.
 - Tools, letters / application pack / results / text (30 Dec): not tried on a real phone, with a HEIC photo or a screen reader; the PDFs come from the browser's print window and were not opened. Universities whose grade rules were not found officially and so are not listed: BRAC, IUB, East West, National University, BTEB diploma ("own rule" works for them). APA / MLA: a teacher should look at ten examples once.
 

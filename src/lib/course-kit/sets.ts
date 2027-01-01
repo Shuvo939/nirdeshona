@@ -55,7 +55,7 @@ export const setScore = (item: Pick<SetItem, "each" | "marks" | "write">, right:
   item.write ? { score: right, marks: total } :
   item.marks ? { score: total ? (Math.round((right / total) * item.each * 2) / 2) : 0, marks: item.each } : { score: right * item.each, marks: total * item.each };
 /** A set in a list: no passage, no answers. `key` is where the learner's result is kept; `n` its place in its item, from 1 (the first few are free: courses.free_sets). */
-export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number; /** Kept for a unit's check or a model test: never in a list of practice sets, so nobody has seen it before. */ use?: SetUse };
+export type SetRow = { slug: string; key: string; title: string; level: 1 | 2 | 3; n: number; /** Kept for a unit's check or a model test: never in a list of practice sets, so nobody has seen it before. */ use?: SetUse; /** Kept for the check of this unit, not of its item's own. */ unit?: number };
 export type SetUse = "check" | "model";
 /** What the browser gets of a set: the text around the gaps and the cues, never the answers. */
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
@@ -79,8 +79,8 @@ export function findSet(sets: KitSets | undefined, slug: string) {
 }
 /** The sets for practice. */
 export const practiceRows = (item: { rows: SetRow[] }) => item.rows.filter((r) => !r.use);
-/** The sets kept for the unit's check. */
-export const checkRows = (item: { rows: SetRow[] }) => item.rows.filter((r) => r.use === "check");
+/** The sets kept for the check of its own unit, or of another (a unit of a book asks a question of the paper on its theme). */
+export const checkRows = (item: { rows: SetRow[] }, unit?: number) => item.rows.filter((r) => r.use === "check" && r.unit === unit);
 /** The sets of a model test (`n` from 1), in the paper's order; null: there is no such one, or a part of it is still missing. */
 export function modelSets(c: Pick<KitContent, "sets" | "models">, group: string, n: number): string[] | null {
   const g = c.models?.find((m) => m.id === group);
@@ -100,6 +100,8 @@ export const itemOfUnit = (sets: KitSets | undefined, n: number) => sets?.items.
  * course or unit whose check is made of its lessons' questions (./unit-check.tsx).
  */
 export function checkRounds(c: KitContent, n: number): string[][] | null {
+  const lent = c.sets?.items.map((i) => checkRows(i, n)).filter((r) => r.length) ?? [];
+  if (lent.length) return Array.from({ length: Math.min(...lent.map((r) => r.length)) }, (_, k) => lent.map((r) => r[k].slug));
   const ids = c.checkItems?.[n];
   const items = ids ? ids.map((id) => c.sets?.items.find((i) => i.id === id)) : [itemOfUnit(c.sets, n)];
   const rows = items.map((i) => (i ? checkRows(i) : []));

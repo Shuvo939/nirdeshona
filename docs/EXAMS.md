@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-A6 for English 2nd (each item beside the table of real papers in `docs/ENGLISH2.md`), then part 3 (English 1st: chapters 7 to 12, its question kinds, sets, labs, models, the book), then 4, 5, 6 and the last look (7).
+3.3: the search for mistakes over all lessons of English 1st, its pages at 360 / 390 / 1280, light and dark, both languages; A6 (one last look, item by item, beside the table in `docs/ENGLISH2.md`); publish it. Then 4, 5, 6 and the last look (7).
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -47,9 +47,9 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 2.3 | Own exam: contents, how many, source, level, time, when results show, ready-made setups, saved setups, link for a friend, three steps on a phone | says plainly how many questions there are; cannot open locked things (test) | made: `/tests/own` (`own-exam.ts`, `own-exam.tsx`); cannot open Pro or kept sets (`papers.db.test.ts`); live (#530) |
 | 2.4 | Exam hall, the same everywhere: paper head, question list, marks for later, warning, autosave, offline, going on later, server clock and marks, result by item with lessons, comparison, print with answers apart | e2e in one course, looked at in all | made for the kit: mistakes again, compared with the average before, print with and without answers; ICT in part 4; live (#530) |
 | 2.5 | English 2nd: 8 whole models, 2 grammar and 2 writing ones (16 questions, 100 marks, 3 hours), grammar 60, writing 40, all new questions | each solved twice; no empty "board" tab | 120 grammar sets and 40 topics with 120 model answers, all new; question shapes checked against 2016 to 2019 (docs/ENGLISH2.md). Solved by rules in tests; **second reading by a person is still to do** |
-| 3.1 | English 1st, the book: all units, each lesson with at least 2 kinds of activity of its own, words, listening, evidence; 2027 and 2028 orders | the shape test of ENGLISH1.md, compared with the books after each unit | |
-| 3.2 | English 1st, the paper: modules 0 to 12, 20 sets for each of questions 1 to 6, topics for 7 to 11, labs, studio kinds, 8 models; charts drawn from data and tested | marks and number of parts as the board's (test) | modules 0 to 12 made; 20 sets of rearranging |
-| 3.3 | English 1st published, free, by the 2nd Paper's rules | nothing empty, mistakes searched for, phone sizes looked at; lives and dates of sets 05 to 08 checked against sources | |
+| 3.1 | English 1st, the book: all units, each lesson with at least 2 kinds of activity of its own, words, listening, evidence; 2027 and 2028 orders | the shape test of ENGLISH1.md, compared with the books after each unit | all 13 units written, live (#538 to #542); unit checks are question 1 of the paper on new passages |
+| 3.2 | English 1st, the paper: modules 0 to 12, 20 sets for each of questions 1 to 6, topics for 7 to 11, labs, studio kinds, 8 models; charts drawn from data and tested | marks and number of parts as the board's (test) | modules 0 to 12, 20 sets of every question, 7 labs, studio, 8 models, live |
+| 3.3 | English 1st published, free, by the 2nd Paper's rules | nothing empty, mistakes searched for, phone sizes looked at; lives and dates of sets 05 to 08 checked against sources | lives and dates checked; the search for mistakes is next |
 | 4.1 | ICT: exam centre | MCQ models, board, chapters, mistakes, new questions all still there | |
 | 4.2 | ICT written questions: one by one, chosen, by part, whole board (5 of 8, 50 marks); typed, photo, code, truth table, circuit; 12 of our own for each chapter | answers checked by running code and by the engines | |
 | 4.3 | ICT: 5 whole models (MCQ 25 + written 50), practical 25 | marks as in ICT.md | |

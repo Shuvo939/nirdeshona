@@ -39,6 +39,8 @@ export const ENG1: KitDef = {
   ],
   // Eight whole papers, every question new in them.
   models: [{ id: "whole", bn: "পূর্ণ মডেল", en: "Full model", items: [...READING, ...WRITING], from: 0, count: 8, minutes: 180 }],
+  // Basic English and exam strategy have no question of their own; the units of the book keep theirs (source.ts BOOK_CHECKS).
+  checkItems: { 0: ["clues"], 12: ["clues", "rearrange"] },
   rules: (id) => RULES[id] ?? Object.fromEntries(Object.entries(WRITE_LESSONS[id] ?? {}).map(([check, lesson]) => [check, { name: "", why: "", lesson }])),
   views: async () => (await import("@/components/eng1/views")).ENG1_VIEWS,
 };
