@@ -118,7 +118,9 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
   const over = useRef(false);
   useMarkExamRunning();
   // A paper begins at its head, wherever the page before it was left.
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const keepHere = useCallback(() => {
     try {
