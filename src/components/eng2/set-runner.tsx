@@ -94,7 +94,7 @@ export function SetRunner({ set, item, box, base, lessons, next, locale }: { set
           {res.gaps.some((g) => g.unsure) && <p className="mt-3 rounded-2xl bg-warning-soft px-3 py-2 text-sm">{t.unsureN.replace("{n}", n(res.gaps.filter((g) => g.unsure).length))}</p>}
           {item.marks && <p className="mt-3 text-sm text-muted-foreground">{t.marksMade.replace("{n}", n(res.total)).replace("{a}", n(res.right)).replace("{m}", n(res.marks))}</p>}
           {res.lost > 0 && <p className="mt-3 rounded-2xl bg-warning-soft px-3 py-2 text-sm">{t.lost.replace("{n}", n(res.lost))}</p>}
-          <WeakRules gaps={res.gaps} rules={RULES[item.id]} lessons={lessons} locale={locale} />
+          <WeakRules gaps={res.right < res.total ? res.gaps : []} rules={RULES[item.id]} lessons={lessons} locale={locale} />
         </section>
       )}
 

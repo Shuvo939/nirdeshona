@@ -223,7 +223,7 @@ test("pronoun reference: find the wrong words, a right one that was changed is t
   const form = page.locator("form");
   const swap = async (word: string, now: string) => {
     const b = form.getByRole("button", { name: word, exact: true }).first();
-    const field = form.getByLabel(`এর জায়গায় ${word}`, { exact: true });
+    const field = form.getByLabel(new RegExp(`^${word}-এর `));
     await expect(async () => {
       if (!(await field.count())) await b.click();
       await field.fill(now, { timeout: 1000 });

@@ -31,7 +31,7 @@ import { MODIFIER_SETS } from "./content/modifier-sets";
 import { built, BUILDS } from "./builds";
 import { judgeKind, KINDS as MOD_KINDS, ofKind, type Kind } from "./modify";
 import { LINK_TEXTS, wordsOfLink } from "./links";
-import { pack, pieces } from "./pronouns";
+import { MOST, pack, pieces } from "./pronouns";
 import { fits, KINDS, LISTENERS, narrate, SPEAKERS, TENSE_CHOICES, WORKS, type Talk } from "./narrate";
 import { JOBS, runs, SENTENCES, wordsOf } from "./sentences";
 import { tenseOf } from "./times";
@@ -369,7 +369,7 @@ describe("pronoun reference", () => {
       expect(r.gaps.every((g) => g.right), s.id).toBe(true);
       expect(r.strays).toEqual([]);
       // Enough right ones around them, so touching everything does not work.
-      expect(words.length, s.id).toBeGreaterThanOrEqual(9);
+      expect(words.length, s.id).toBeGreaterThanOrEqual(50);
       // The page says nothing: no marks in the text, no places.
       const open = openSet(s, 1, true);
       expect(open.pieces).toEqual([passageOf(s)]);
@@ -378,15 +378,18 @@ describe("pronoun reference", () => {
     }
     for (const r of Object.keys(PRONOUN_RULES)) expect.soft(n.get(r) ?? 0, r).toBeGreaterThanOrEqual(5);
   });
-  it("tells a right word that was changed, takes five at most, and keeps the capital", () => {
+  it("tells a right word that was changed, takes twelve at most, reads answers of the old way, and keeps the capital", () => {
     const s = PRONOUN_SETS.find((x) => x.title === "Trees")!;
     const w = pieces(passageOf(s)).filter((x) => x.n !== undefined);
     const it1 = w.find((x) => x.text === "It")!.n!;
-    const r = markHunt(s, [`${it1}=they`, "0=your"]);
+    const our = w.find((x) => x.text.toLowerCase() === "our")!.n!;
+    const r = markHunt(s, [`w${it1}=they`, `w${our}=your`]);
     expect(r.gaps[0]).toMatchObject({ right: true, given: "they" });
     expect(r.gaps[0].answers[0]).toBe("They");
-    expect(r.strays).toEqual([{ at: 0, word: "our", given: "your" }]);
-    expect(markHunt(s, w.map((x) => `${x.n}=they`)).strays.length + markHunt(s, w.map((x) => `${x.n}=they`)).gaps.filter((g) => g.given).length).toBe(5);
+    expect(r.strays).toEqual([{ at: our, word: w[our].text, given: "your" }]);
+    // Kept from before: "0=…" was the first pronoun of the passage.
+    expect(markHunt(s, ["0=your"]).strays).toEqual([{ at: our, word: w[our].text, given: "your" }]);
+    expect(markHunt(s, w.map((x) => `w${x.n}=they`)).strays.length + markHunt(s, w.map((x) => `w${x.n}=they`)).gaps.filter((g) => g.given).length).toBe(MOST);
   });
   it("link lab: each pronoun goes to a noun of its text or to nobody, and says why", () => {
     for (const t of LINK_TEXTS) {

@@ -2,19 +2,19 @@ import { expand, finish, nearest, normSentence } from "@/lib/course-kit/sentence
 import type { OpenSet } from "@/lib/course-kit/sets";
 import { normText } from "@/lib/ict/questions";
 
-import { asIn, pieces as pronouns, unpack } from "./pronouns";
+import { asIn, pieces as wordsOf, unpack } from "./pronouns";
 
 /*
  * Practice sets of the English course as text: a passage with its gaps written in place,
  * {cue|answer|also right#rule@signal} (signal~frame where the answer is the learner's own, ./complete.ts); no cue where the paper gives none ({|the#unique@sun}). The signal is the word in the passage that gives the answer away.
- * Pronouns to find (pronoun reference): {the wrong word|right|also right#rule@signal}; openSet(…, true) sends the passage whole.
+ * Words to find (pronoun reference): {the wrong word|right|also right#rule@signal}; openSet(…, true) sends the passage whole.
  * A sentence to rewrite: {The old sentence. → Passive|New sentence [by him/]|also right#rule@signal}, with [a/b/] for free choices.
  */
 export type Gap = { cue: string; answers: string[]; rule: string; signal: string; /** Open answers (completing sentences): the frames that would do, "past,to"; the answers are samples then. */ frame?: string };
 export type SetSource = { id: string; title: string; level: 1 | 2 | 3; text: string };
 export type { OpenSet };
 /** One gap of a marked set. */
-export type Marked = { given: string; right: boolean; /** An open answer with a word we cannot judge: not counted, said openly. */ unsure?: boolean; answers: string[]; rule: string; signal: string; /** A whole sentence that is wrong: the right one most like it. */ near?: string; /** A pronoun to be found: its word and its place among the pronouns. */ cue?: string; at?: number };
+export type Marked = { given: string; right: boolean; /** An open answer with a word we cannot judge: not counted, said openly. */ unsure?: boolean; answers: string[]; rule: string; signal: string; /** A whole sentence that is wrong: the right one most like it. */ near?: string; /** A word to be found, and its place among the words of the passage. */ cue?: string; at?: number };
 
 const GAP = /\{([^}]+)\}/g;
 
@@ -35,10 +35,12 @@ export function parseSet(text: string): { pieces: string[]; gaps: Gap[] } {
   return { pieces, gaps };
 }
 
-export const openSet = (s: SetSource, each: number, hunt = false): OpenSet => {
+/** `need`: how many of its answers count ("any five"); a set may hold more, as the papers often do. */
+export const openSet = (s: SetSource, each: number, hunt = false, need = Infinity): OpenSet => {
   const { pieces, gaps } = parseSet(s.text);
-  if (hunt) return { id: s.id, title: s.title, level: s.level, marks: gaps.length * each, pieces: [passageOf(s)], cues: gaps.map(() => "") };
-  return { id: s.id, title: s.title, level: s.level, marks: gaps.length * each, pieces, cues: gaps.map((g) => g.cue) };
+  const marks = Math.min(need, gaps.length) * each;
+  if (hunt) return { id: s.id, title: s.title, level: s.level, marks, pieces: [passageOf(s)], cues: Array.from({ length: Math.min(need, gaps.length) }, () => "") };
+  return { id: s.id, title: s.title, level: s.level, marks, pieces, cues: gaps.map((g) => g.cue) };
 };
 
 /** The passage of a pronoun set as the paper prints it, the wrong words in place. */
@@ -50,16 +52,16 @@ export function passageOf(s: SetSource): string {
 /** Marks a pronoun set: each wrong word has to be found and put right; right words that were changed are told too. */
 export function markHunt(s: SetSource, given: string[]): { gaps: Marked[]; strays: { at: number; word: string; given: string }[] } {
   const { pieces, gaps } = parseSet(s.text);
-  const said = unpack(given, gaps.length);
+  const said = unpack(given, passageOf(s));
   let before = "";
   const marked = gaps.map((g, i): Marked => {
     before += pieces[i];
-    const at = pronouns(before).filter((x) => x.n !== undefined).length;
+    const at = wordsOf(before).filter((x) => x.n !== undefined).length;
     before += g.cue;
     const a = said.get(at) ?? "";
     return { given: a, right: a.trim() !== "" && g.answers.some((x) => normEnglish(x) === normEnglish(a)), answers: g.answers.map((x) => asIn(g.cue, x)), rule: g.rule, signal: g.signal, cue: g.cue, at };
   });
-  const words = pronouns(passageOf(s)).filter((x) => x.n !== undefined);
+  const words = wordsOf(passageOf(s)).filter((x) => x.n !== undefined);
   const strays = [...said].filter(([n]) => words[n] && !marked.some((g) => g.at === n)).map(([n, x]) => ({ at: n, word: words[n].text, given: x }));
   return { gaps: marked, strays };
 }
