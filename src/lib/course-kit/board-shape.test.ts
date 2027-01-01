@@ -94,6 +94,21 @@ describe("a unit's check is a whole question of the paper", () => {
       for (const slug of rounds!.flat()) expect(c.sets!.items.flatMap(practiceRows).some((r) => r.slug === slug)).toBe(false);
     }
   });
+  it("English 1st: every chapter; a unit of the book asks question 1 on a passage of its own", async () => {
+    const c = await kitContent("eng1");
+    const own = new Set<string>();
+    for (const u of writtenUnits(c)) {
+      const rounds = checkRounds(c, u.n);
+      expect(rounds?.length, u.slug).toBeGreaterThanOrEqual(2);
+      for (const slug of rounds!.flat()) {
+        expect(c.sets!.items.flatMap(practiceRows).some((r) => r.slug === slug), slug).toBe(false);
+        if (u.n < 13) continue;
+        expect([findSet(c.sets, slug)!.item.id, own.has(slug)], slug).toEqual(["passage", false]);
+        own.add(slug);
+      }
+    }
+    expect(own.size).toBe(26);
+  });
   it("five grammar questions and three topics are kept for it", async () => {
     const c = await kitContent("eng2");
     for (const i of c.sets!.items) expect(checkRows(i).length, i.id).toBeGreaterThanOrEqual(i.write ? 3 : 5);

@@ -17,6 +17,8 @@ import { PARAGRAPHS, PARAGRAPHS_M } from "./content/sets/paragraphs";
 import { QUESTIONS_A } from "./content/sets/questions-a";
 import { QUESTIONS_B } from "./content/sets/questions-b";
 import { QUESTIONS_M } from "./content/sets/questions-m";
+import { QUESTIONS_UNITS_A } from "./content/sets/questions-units-a";
+import { QUESTIONS_UNITS_B } from "./content/sets/questions-units-b";
 import { STORIES, STORIES_M } from "./content/sets/stories";
 import { SUMMARIES, SUMMARIES_M } from "./content/sets/summaries";
 import { THEMES, THEMES_M } from "./content/sets/themes";
@@ -30,12 +32,15 @@ export const ENG1_UNITS: Chapter[] = UNITS;
 
 /** A passage with gaps; question 4 has its box of words too. */
 export type GapSource = SetSource & { box?: string[] };
-type Of<K extends string, S> = { shape: K; item: SetItem; sets: S[]; /** Only the model tests use them: nobody has met them before. */ models: S[] };
+type Of<K extends string, S> = { shape: K; item: SetItem; sets: S[]; /** Only the model tests use them: nobody has met them before. */ models: S[]; /** Kept for the checks of other units: what those ask. */ units?: { unit: number; s: S }[] };
 export type Eng1Item = Of<"read", ReadSource> | Of<"gaps", GapSource> | Of<"order", OrderSource> | Of<"write", WriteTopic>;
+
+/** The checks of the book's units (13 to 25) ask question 1 on a new passage of the unit's theme: two kept for each. */
+const BOOK_CHECKS = [...QUESTIONS_UNITS_A, ...QUESTIONS_UNITS_B].map((s, i) => ({ unit: 13 + Math.floor(i / 2), s }));
 
 /** Questions 1 to 11, in the paper's order. */
 export const ENG1_ITEMS: Eng1Item[] = [
-  { shape: "read", item: { id: "passage", module: 1, name: "MCQ and short questions", ask: "Read the passage and answer the questions: A. choose the correct answer from the alternatives; B. answer in your own words.", each: 15, minutes: 25, read: true }, sets: [...QUESTIONS_A, ...QUESTIONS_B], models: QUESTIONS_M },
+  { shape: "read", item: { id: "passage", module: 1, name: "MCQ and short questions", ask: "Read the passage and answer the questions: A. choose the correct answer from the alternatives; B. answer in your own words.", each: 15, minutes: 25, read: true }, sets: [...QUESTIONS_A, ...QUESTIONS_B], models: QUESTIONS_M, units: BOOK_CHECKS },
   { shape: "read", item: { id: "transfer", module: 2, name: "Flow chart and information transfer", each: 10, read: true }, sets: TRANSFER, models: TRANSFER_M },
   { shape: "write", item: { id: "summary", module: 3, name: "Summary", each: 10, write: true }, sets: SUMMARIES, models: SUMMARIES_M },
   { shape: "gaps", item: { id: "clues", module: 4, name: "Cloze test with clues", ask: "Fill in the blanks with suitable words from the box. There are more words than you need. Make grammatical changes if necessary.", each: 0.5, minutes: 8, typed: true }, sets: CLUES, models: CLUES_M },
@@ -57,5 +62,5 @@ function paperOf(x: Eng1Item, s: Eng1Item["sets"][number]): SetPaper {
   const t = s as WriteTopic;
   return { open: { id: t.id, title: t.title, level: t.level, marks: item.each, pieces: [t.paper.ask], cues: [] }, box: null, write: t.paper };
 }
-/** Every set of a question with its paper: those of the lists and checks, then the ones of the model tests. */
-export const allSets = (x: Eng1Item) => [...x.sets, ...x.models].map((s) => ({ s, paper: paperOf(x, s), slug: `${x.item.id}-${s.id}`, key: `set${x.item.module}/${x.item.id}-${s.id}` }));
+/** Every set of a question with its paper: those of the lists and checks, then the ones of the model tests, then those of other units' checks. */
+export const allSets = (x: Eng1Item) => [...[...x.sets, ...x.models].map((s) => ({ s, unit: undefined as number | undefined })), ...(x.units ?? [])].map(({ s, unit }) => ({ s, unit, paper: paperOf(x, s), slug: `${x.item.id}-${s.id}`, key: `set${x.item.module}/${x.item.id}-${s.id}` }));

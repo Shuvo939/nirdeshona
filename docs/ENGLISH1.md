@@ -20,9 +20,9 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 |---|---|---|---|
 | 0 | Base | list of the 8 books, mark distribution with sources and dates, lesson lists of both batches, what did not match; kit course `eng1` as a draft at `/english-1st` with "parts" (book, exam questions) that change nothing in ICT and 2nd Paper; the 6 reading packs follow the checked marks; comparison with 4 or 5 big courses; all gate and security tests pass | done, live as a draft (#517, 30 Dec 2026); 6 reading packs and the comparison with big courses still open |
 | Samples | the book's Lifestyle unit; module 6 Rearranging with its lab and 20 sets | live as a draft, each set solved a second time, 30 questions solved anew, compared with the books; then stop for the yes | live as a draft (#517); sets solved by the maker only |
-| 1 | Part A, the book | every unit and Reading for Pleasure, about 50 lessons, in the pattern below; each unit compared with the books | Lifestyle made; the others under way (no more waiting: part 3 of docs/EXAMS.md) |
+| 1 | Part A, the book | every unit and Reading for Pleasure, about 50 lessons, in the pattern below; each unit compared with the books | written: units 13 to 25, live (#517, #538 to #542). Each unit is checked with question 1 of the paper on new passages of its theme (two kept for each, `content/sets/questions-units-*.ts`) |
 | 2 | Part B, exam questions | 13 modules, about 45 lessons, 12 or more exercises and 2 pictures each | made: modules 0 to 12 |
-| 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | rearranging: lab and 20 sets; the others under way |
+| 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | made: 7 labs, 20 sets + 8 for models of each question 1 to 11, 8 whole models; every answer marked right by test |
 | 4 | Writing studio | 6 more kinds in the 2nd Paper studio, format and length checked without AI, 8 topics each with model answers at three levels | next |
 | 5 | Personal learning | one plan and one daily list for both papers, expected marks side by side only with enough answers | |
 | 6 | Disha and motivation | own lessons, words and strategies in the store (`docs/DISHA_DATA.md`), Pro text never in the public part; challenges, badges, Q&A, certificate, one-page notes, video place from the kit | |
@@ -61,7 +61,8 @@ NCTB's own copy for 2024-2025 (revised 2nd ed., Oct 2024) has the missing pages;
 - **Module 6 Rearranging**: 4 lessons, 49 check questions, lab with 4 texts and arrows, 20 sets marked on the server. For the teacher: `docs/english1/rearranging.md`.
 - **Lifestyle**: 5 lessons, 72 words, 5 passages of our own. For the teacher: `docs/english1/lifestyle.md`.
 - The exam's modules carry the numbers of the paper's questions (rearranging is 6): the foundation is a part of its own.
-- Still open: "next unit" after a unit's check follows the 2027 order for HSC 2028 learners too; the sets were not solved from print by another person; the six reading packs on the site (`exams/hsc-english-1st-reading-*`) have the checked 60 marks since 1 January 2027; comparison with other big courses' public pages.
+- "Next unit" follows the learner's own exam year (`unit-way.tsx`, 1 January 2027). Passages are read aloud by the device's voice, sentence by sentence (`passage-card.tsx`).
+- Still open: the sets were not solved from print by another person; the six reading packs on the site (`exams/hsc-english-1st-reading-*`) have the checked 60 marks since 1 January 2027; comparison with other big courses' public pages.
 
 ## The command, word for word (30 Dec 2026)
 
