@@ -37,11 +37,11 @@ export function CourseTopBar({ title, fallback, home, labels, account }: { title
         <Link href={fallback} aria-label={labels.back} title={labels.back} className={`${btn} text-muted-foreground hover:text-foreground lg:hidden`}>
           <ArrowLeft className="size-[26px]" />
         </Link>
-        <Link href={home} aria-label={labels.brand} className="shrink-0 max-lg:hidden">
-          <AppMark className="size-9" alt={labels.brand} />
-        </Link>
-        <Link href={fallback} className={cn(HEADER_BACK, "ml-1")}>
+        <Link href={fallback} className={HEADER_BACK}>
           <ArrowLeft className="size-5" /> {labels.goBack}
+        </Link>
+        <Link href={home} aria-label={labels.brand} className="ml-1 shrink-0 max-lg:hidden">
+          <AppMark className="size-9" alt={labels.brand} />
         </Link>
         <p className={cn("min-w-0 flex-1 truncate px-1 text-[15px] font-bold transition-opacity sm:text-base", scrolled ? "opacity-100" : "opacity-0 lg:opacity-100")}>{title}</p>
         <button type="button" onClick={share} aria-label={labels.share} title={copied ? labels.copied : labels.share} className={HEADER_BTN}>
