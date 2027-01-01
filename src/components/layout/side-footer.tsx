@@ -6,6 +6,7 @@ import { SathiLink } from "@/components/dashboard/sathi-link";
 import { ThemeMenu } from "@/components/theme/theme";
 import { BookOpenText, ClipboardCheck, GraduationCap, MessageCircle, MessageCircleQuestion, PenLine, RefreshCw } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { progress } from "@/content/progress";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { sideFooterText } from "@/lib/i18n/side-footer";
@@ -149,6 +150,7 @@ export function SideFooterShell({ locale, t, children, className }: { locale: Lo
             </p>
             <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
               <Link href={href(locale, "/about")} className={text}>{t.footer.about}</Link>
+              <Link href={href(locale, "/progress")} className={text}>{progress[locale].link}</Link>
               <Link href={href(locale, "/privacy")} className={text}>{S.privacy}</Link>
               <Link href={href(locale, "/terms")} className={text}>{S.terms}</Link>
               <Link href={href(locale, "/contact")} className={text}>{t.footer.contact}</Link>

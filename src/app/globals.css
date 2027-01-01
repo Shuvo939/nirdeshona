@@ -1195,7 +1195,7 @@ body { --page: var(--canvas); background: var(--page); }
   [data-side-shell]:has([data-desk]) > div { min-height: calc(100dvh - var(--header-h)); }
   [data-side-shell]:has([data-desk="left"]:not([data-desk-spare])) [data-desk="left"][data-desk-spare],
   [data-side-shell]:has([data-desk="right"]:not([data-desk-spare])) [data-desk="right"][data-desk-spare] { display: none; }
-  [data-desk] { position: fixed; top: var(--header-h); bottom: 0; z-index: 30; display: flex; flex-direction: column; background: var(--card); }
+  [data-desk] { position: fixed; top: calc(var(--header-h) + var(--strip-now, 0px)); bottom: 0; z-index: 30; display: flex; flex-direction: column; background: var(--card); }
   [data-desk="left"] { left: 0; width: var(--desk-l); border-right: 1px solid var(--border); }
   [data-desk="right"] { right: 0; width: var(--desk-r); border-left: 1px solid var(--border); }
   [data-side-shell]:has([data-desk]) [data-task-says] { display: none; }

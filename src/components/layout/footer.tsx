@@ -4,6 +4,7 @@ import Link from "@/components/ui/link";
 import { ThemeMenu } from "@/components/theme/theme";
 import { FacebookIcon, GithubIcon } from "@/components/ui/brand-icons";
 import { services, site } from "@/config/site";
+import { progress } from "@/content/progress";
 import { getNavTree } from "@/lib/content/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { formatNumber } from "@/lib/i18n/config";
@@ -73,6 +74,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         { href: "/docs", label: t.docs.title },
         { href: "/faq", label: t.footer.faq },
         { href: "/about", label: t.footer.about },
+        { href: "/progress", label: progress[locale].link },
         { href: "/work-with-us", label: t.work.title },
         { href: "/contact", label: t.footer.contact },
         { href: "/contact?topic=report", label: t.footer.report },

@@ -550,8 +550,16 @@ export const KB: KbEntry[] = [
     id: "about-founder",
     ask: /(কে|কারা) (বানিয়েছে|বানাইছে|তৈরি করেছে|চালায়|প্রতিষ্ঠা)|(প্রতিষ্ঠাতা|মালিক) (কে|কারা)|নির্দেশনার (প্রতিষ্ঠাতা|মালিক)|who (made|built|created|owns|runs|founded)( this| the)? ?(site|website|nirdeshona)?$|founder of nirdeshona/,
     keys: ["প্রতিষ্ঠাতা", "founder"],
-    bn: { q: "নির্দেশনা কে বানিয়েছে?", a: "নির্দেশনার প্রতিষ্ঠাতা ও পরিচালক জাহিদুল হক শুভ, ঢাকা বিশ্ববিদ্যালয়ের সমাজবিজ্ঞান বিভাগের শিক্ষার্থী। আরও পড়ুন: [আমাদের সম্পর্কে](/about)।" },
-    en: { q: "Who made Nirdeshona?", a: "Nirdeshona was founded and is run by Jahidul Haque Shuvo, Sociology, University of Dhaka. More: [About us](/about)." },
+    bn: { q: "নির্দেশনা কে বানিয়েছে?", a: "নির্দেশনা বাংলাদেশ থেকে বানানো ও চালানো হয়। যাঁরা বানাচ্ছেন, তাঁদের পরিচয় এখনো সাইটে দেওয়া হয়নি। কিছু জানতে চাইলে [যোগাযোগ](/contact) পাতায় লিখুন। সাইট নিয়ে আরও: [আমাদের সম্পর্কে](/about)।" },
+    en: { q: "Who made Nirdeshona?", a: "Nirdeshona is made and run from Bangladesh. The people behind it are not named on the site yet. To ask something, write to us on the [contact page](/contact). More about the site: [About us](/about)." },
+    next: ["about-site", "contact"],
+  },
+  {
+    id: "being-built",
+    ask: /(সাইট|ওয়েবসাইট|নির্দেশনা)(টা|টি|র| এর|-এর)? ?(কাজ|তৈরি|বানানো)? ?(কি )?(চলছে|চলমান|শেষ হয়েছে|শেষ হবে|অসম্পূর্ণ|তৈরি হচ্ছে)|কী কী কাজ চলছে|নতুন কী আসছে|(site|website|nirdeshona) (is )?(still )?(being built|under construction|unfinished|finished|complete)|what.?s (being built|coming next)/,
+    keys: ["কাজ চলছে", "অগ্রগতি", "under construction", "being built"],
+    bn: { q: "সাইটের কাজ কি এখনো চলছে?", a: "হ্যাঁ, নির্দেশনা এখনো তৈরি হচ্ছে। যা যা তৈরি, এখনই ব্যবহার করা যায়, আর আপনার অগ্রগতি জমা থাকে। কী কী তৈরি, এখন কী হচ্ছে আর এরপর কী: [কাজের অগ্রগতি](/progress)। ভুল চোখে পড়লে [জানান](/contact?topic=report)।" },
+    en: { q: "Is the site still being built?", a: "Yes, Nirdeshona is still being built. Everything that is ready can be used now, and your progress is kept. What is ready, what is being worked on and what comes next: [What's being built](/progress). Seen a mistake? [Tell us](/contact?topic=report)." },
     next: ["about-site", "contact"],
   },
   {

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { BadgeCheck, CheckCircle2, Lightbulb, Lock, Scale, Target, UserRound } from "@/components/icons";
+import { BadgeCheck, CheckCircle2, Hammer, Lightbulb, Lock, Scale, Target } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { about } from "@/content/pages";
+import { progress } from "@/content/progress";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -67,14 +68,19 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <div className="hero-pattern flex flex-col justify-between rounded-3xl p-6 text-white sm:p-8">
             <div>
               <span className="grid size-12 place-items-center rounded-2xl bg-white/15">
-                <UserRound className="size-6" />
+                <Hammer className="size-6" />
               </span>
-              <h2 className="mt-4 font-display text-2xl">{d.founder}</h2>
-              <p className="mt-2 leading-relaxed text-white/85">{d.founderText}</p>
+              <h2 className="mt-4 font-display text-2xl">{d.building}</h2>
+              <p className="mt-2 leading-relaxed text-white/85">{d.buildingText}</p>
             </div>
-            <Link href={href(lang, "/contact")} className="mt-6 w-fit rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
-              {t.contact.title}
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link href={href(lang, "/progress")} className="rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
+                {progress[lang].link}
+              </Link>
+              <Link href={href(lang, "/contact")} className="rounded-full bg-white/15 px-5 py-2.5 font-semibold transition hover:bg-white/25">
+                {t.contact.title}
+              </Link>
+            </div>
           </div>
         </section>
       </div>

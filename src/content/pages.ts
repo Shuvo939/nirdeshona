@@ -307,8 +307,8 @@ export const about = {
       "দরকারি ফর্ম ও ডকুমেন্ট এক জায়গায়",
       "লাইভ ও প্র্যাকটিস পরীক্ষা, AI মূল্যায়নসহ",
     ],
-    founder: "প্রতিষ্ঠাতা",
-    founderText: "জাহিদুল হক শুভ — ঢাকা বিশ্ববিদ্যালয়ের সমাজবিজ্ঞান বিভাগের শিক্ষার্থী, নির্দেশনার প্রতিষ্ঠাতা ও পরিচালক (২০২২ থেকে)।",
+    building: "নির্দেশনা এখনো তৈরি হচ্ছে",
+    buildingText: "কী কী তৈরি, এখন কী নিয়ে কাজ হচ্ছে আর এরপর কী আসছে, সব এক পাতায় দেখুন। কিছু চাইলে বা ভুল দেখলে লিখুন।",
   },
   en: {
     title: "About Nirdeshona",
@@ -330,7 +330,7 @@ export const about = {
       "Useful forms and documents in one place",
       "Live and practice exams with AI grading",
     ],
-    founder: "Founder",
-    founderText: "Jahidul Haque Shuvo — Sociology, University of Dhaka; founder and director of Nirdeshona since 2022.",
+    building: "Nirdeshona is still being built",
+    buildingText: "See on one page what is ready, what is being worked on and what comes next. Write to us if you want something or find a mistake.",
   },
 };

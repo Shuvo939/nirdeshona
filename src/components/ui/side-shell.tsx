@@ -14,7 +14,7 @@ export function SideShell({ sidebar, label = "Sidebar", footer, children, classN
     <div data-side-shell className="w-full lg:grid lg:min-h-[calc(100dvh-var(--header-h))] lg:grid-cols-[var(--side-left,17rem)_minmax(0,1fr)]">
       <aside
         aria-label={label}
-        className="nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h))] flex-col gap-4 overflow-y-auto overscroll-contain border-r border-border bg-card px-3 py-4 lg:flex print:hidden"
+        className="nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h)-var(--strip-now,0px))] flex-col gap-4 overflow-y-auto overscroll-contain border-r border-border bg-card px-3 py-4 lg:flex print:hidden"
       >
         {sidebar}
       </aside>
@@ -48,7 +48,7 @@ export function SideRight({ right, label = "Related", footer, solid, children, c
       <aside
         aria-label={label}
         data-solid={solid || undefined}
-        className={cn("nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h))] flex-col gap-4 overflow-y-auto overscroll-contain xl:flex print:hidden", solid ? "border-l border-border bg-card px-4 py-5" : "py-6 pr-6")}
+        className={cn("nd-scroll-thin sticky top-(--header-h) hidden h-[calc(100dvh-var(--header-h)-var(--strip-now,0px))] flex-col gap-4 overflow-y-auto overscroll-contain xl:flex print:hidden", solid ? "border-l border-border bg-card px-4 py-5" : "py-6 pr-6")}
       >
         {right}
       </aside>

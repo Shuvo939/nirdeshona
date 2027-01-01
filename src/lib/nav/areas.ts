@@ -9,7 +9,7 @@ export type Place = { area: AreaId; /** The page brings its own right-hand colum
 const RULES: [RegExp, AreaId][] = [
   [/^\/exams(?!\/attempt)(\/|$)/, "learn"],
   [/^\/(circulars|courses|study|institutions)(\/|$)/, "learn"],
-  [/^\/(notices|surveys|contact|about|faq|pricing|work-with-us|privacy|terms)(\/|$)/, "info"],
+  [/^\/(notices|surveys|contact|about|faq|progress|pricing|work-with-us|privacy|terms)(\/|$)/, "info"],
   [/^\/documents(\/[^/]+)?$/, "info"],
   [/^\/leaderboard$/, "people"],
 ];

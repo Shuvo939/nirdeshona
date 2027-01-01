@@ -20,6 +20,7 @@ export const PAGES: { path: string; bn: [string, string]; en: [string, string] }
   { path: "/faq", bn: ["সাধারণ জিজ্ঞাসা", "সবচেয়ে বেশি করা প্রশ্ন"], en: ["FAQ", "The questions asked most"] },
   { path: "/contact", bn: ["যোগাযোগ", "আমাদের লিখুন"], en: ["Contact", "Write to us"] },
   { path: "/about", bn: ["আমাদের সম্পর্কে", "নির্দেশনা কী ও কেন"], en: ["About us", "What Nirdeshona is and why"] },
+  { path: "/progress", bn: ["কাজের অগ্রগতি", "সাইটের কী কী তৈরি, এখন কী হচ্ছে আর এরপর কী"], en: ["What's being built", "What is ready, what is being worked on and what comes next"] },
   { path: "/privacy", bn: ["গোপনীয়তা নীতি", "কোন তথ্য কেন রাখা হয়"], en: ["Privacy policy", "What is kept and why"] },
   { path: "/terms", bn: ["ব্যবহারের শর্ত", "নির্দেশনা ব্যবহারের নিয়ম"], en: ["Terms of use", "The rules of using Nirdeshona"] },
   { path: "/write", bn: ["লেখক হোন", "নির্দেশনায় লিখুন"], en: ["Write for us", "Become a writer"] },

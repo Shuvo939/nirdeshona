@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bell, BookOpen, BookOpenText, BriefcaseBusiness, Building2, ChartNoAxesColumn, ChevronDown, CircleHelp, ClipboardCheck, ClipboardList, Crown, Files, Flag, GraduationCap, House, Info, KeyRound, LifeBuoy, Mail, PenLine, Quote, Repeat, Target, Trophy, Megaphone, UsersRound, type LucideIcon, CvStudioIcon, PhotoStudioIcon, PdfStudioIcon, LettersStudioIcon, ResultsIcon, TextStudioIcon, CalcIcon, DailyIcon } from "@/components/icons";
+import { ArrowRight, Bell, BookOpen, BookOpenText, BriefcaseBusiness, Building2, ChartNoAxesColumn, ChevronDown, CircleHelp, ClipboardCheck, ClipboardList, Crown, Files, Flag, GraduationCap, Hammer, House, Info, KeyRound, LifeBuoy, Mail, PenLine, Quote, Repeat, Target, Trophy, Megaphone, UsersRound, type LucideIcon, CvStudioIcon, PhotoStudioIcon, PdfStudioIcon, LettersStudioIcon, ResultsIcon, TextStudioIcon, CalcIcon, DailyIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -50,6 +50,7 @@ export const GLYPHS = {
   pricing: Crown,
   work: BriefcaseBusiness,
   report: Flag,
+  building: Hammer,
 } satisfies Record<string, LucideIcon>;
 export type Glyph = keyof typeof GLYPHS;
 export const GLYPH_TINT: Record<Glyph, string> = {
@@ -86,6 +87,7 @@ export const GLYPH_TINT: Record<Glyph, string> = {
   pricing: "tint-amber",
   work: "tint-green",
   report: "tint-rose",
+  building: "tint-orange",
 };
 
 export type DesktopLabels = {

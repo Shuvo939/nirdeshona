@@ -4,6 +4,7 @@ import Link from "@/components/ui/link";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
 import { mainNav } from "@/config/site";
+import { progress } from "@/content/progress";
 import { getNavLevels, getNavTree, type NavSection } from "@/lib/content/queries";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -109,6 +110,7 @@ export async function headerKit(locale: Locale) {
       title: X.moreGroups.about,
       links: [
         to("/about", F.about, D.about, "about"),
+        to("/progress", progress[locale].link, progress[locale].title, "building"),
         to("/pricing", F.pricing, D.pricing, "pricing"),
         to("/work-with-us", t.work.title, D.work, "work"),
         to("/contact?topic=report", F.report, D.report, "report"),
