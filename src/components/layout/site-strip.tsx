@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Hammer, Megaphone, Sparkles, X } from "@/components/icons";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
@@ -35,6 +35,27 @@ export function SiteStrip({ strip, locale, building, labels }: { strip: Strip; l
     setToday(dhakaDay());
     setClosed(closedKeys());
   }, []);
+  // How much of the strip is on the screen right now: what is fixed or as high as the screen on a computer (side panels) starts below it.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    const root = document.documentElement;
+    if (!el) return;
+    let was = -1;
+    const tell = () => {
+      const now = Math.max(0, Math.round(el.getBoundingClientRect().bottom));
+      if (now !== was) root.style.setProperty("--strip-now", `${(was = now)}px`);
+    };
+    tell();
+    const ro = new ResizeObserver(tell);
+    ro.observe(el);
+    window.addEventListener("scroll", tell, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", tell);
+      root.style.removeProperty("--strip-now");
+    };
+  });
   const en = locale === "en";
   const day = strip.days.find((d) => d.date === today) ?? null;
   const dayKey = day ? `d:${day.id}:${day.date}` : "";
@@ -52,7 +73,7 @@ export function SiteStrip({ strip, locale, building, labels }: { strip: Strip; l
 
   const btn = "grid size-8 shrink-0 place-items-center rounded-full transition";
   return (
-    <div data-site-strip className="print:hidden">
+    <div ref={box} data-site-strip className="print:hidden">
       {showDay && day && (
         <div className="bg-foreground text-background">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
