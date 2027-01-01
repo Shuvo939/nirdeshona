@@ -1,4 +1,3 @@
-import { CourseColumns } from "@/components/course-kit/course-right";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
@@ -6,9 +5,8 @@ import { notFound } from "next/navigation";
 
 import { ToolGate } from "@/components/course-kit/tool-gate";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
-import { Segments } from "@/components/course-kit/segments";
+import { KitTests } from "@/components/course-kit/pages/tests";
 import { StartTest } from "@/components/course-kit/start-test";
-import { PageHero } from "@/components/ui/page-hero";
 import type { Paper } from "@/lib/course-kit/question-bank";
 import { kitTests } from "@/lib/course-kit/tests-file";
 import { kitContent } from "@/lib/course-kit/all";
@@ -39,19 +37,10 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
   const row = (kind: "model-long" | "mistakes" | "unseen", icon: ReactNode, title: string, text: string) => (
     <AppRow lead={<RowIcon>{icon}</RowIcon>} title={title} sub={text} wrap trail={<StartTest kind={kind} locale={lang} L={T} className="bg-success-soft text-success" />} />
   );
-  return (
-    <CourseColumns course={course} locale={lang}>
-      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-12">
-        <ToolGate course={course} tool="tests" locale={lang}>
-          <Segments
-            label={T.title}
-            items={[
-              {
-                id: "model",
-                label: L.app.model,
-                panel: (
-                  <div className="flex flex-col gap-6">
+  // MCQ tests come from the question bank and its own exam engine; creative questions and whole papers from the exam hall.
+  const model = (
+<ToolGate course={course} tool="tests" locale={lang}>
+<div className="flex flex-col gap-6">
                     <section>
                       <article className="matte rounded-3xl p-5 text-white max-sm:-mx-4 max-sm:-mt-4 max-sm:rounded-none sm:p-6">
                         <h2 className="font-display text-2xl font-bold">{T.model}</h2>
@@ -87,45 +76,11 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                       </ul>
                     </section>
                   </div>
-                ),
-              },
-              ...(boards >= 3
-                ? [
-                    {
-                      id: "board",
-                      label: L.app.board,
-                      panel: (
-                        <div className="flex flex-col gap-6">
-                          <section>
-                            <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{T.boardText}</p>
-                            <AppList>
-                              <AppRow
-                                lead={<RowIcon><BadgeCheck className="text-success" /></RowIcon>}
-                                title={T.boardMix}
-                                sub={`${T.boardMixMeta}, ${T.questionsN.replace("{n}", formatNumber(boards, lang))}`}
-                                wrap
-                                trail={<StartTest kind="board" locale={lang} L={T} />}
-                              />
-                            </AppList>
-                          </section>
-                          <section>
-                            <GroupTitle>{L.app.boardPapers}</GroupTitle>
-                            <Papers items={of("board").filter((p) => !byChapter(p))} lang={lang} T={T} />
-                          </section>
-                          <section>
-                            <GroupTitle>{L.app.boardByChapter}</GroupTitle>
-                            <Papers items={of("board").filter(byChapter)} lang={lang} T={T} />
-                          </section>
-                        </div>
-                      ),
-                    },
-                  ]
-                : []),
-              {
-                id: "chapter",
-                label: L.chapter,
-                panel: (
-            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+</ToolGate>
+  );
+  const chapter = (
+<ToolGate course={course} tool="tests" locale={lang}>
+<div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {course.units.map((c) => {
                 const n = chapters[c.n]?.questions ?? 0;
                 return (
@@ -166,15 +121,37 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                 );
               })}
             </div>
-                ),
-              },
-              ...(of("cq").length > 0
-                ? [
-                    {
-                      id: "cq",
-                      label: L.app.cq,
-                      panel: (
-                        <div className="flex flex-col gap-6">
+</ToolGate>
+  );
+  const board = boards >= 3 && (
+<ToolGate course={course} tool="tests" locale={lang}>
+<div className="flex flex-col gap-6">
+                          <section>
+                            <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{T.boardText}</p>
+                            <AppList>
+                              <AppRow
+                                lead={<RowIcon><BadgeCheck className="text-success" /></RowIcon>}
+                                title={T.boardMix}
+                                sub={`${T.boardMixMeta}, ${T.questionsN.replace("{n}", formatNumber(boards, lang))}`}
+                                wrap
+                                trail={<StartTest kind="board" locale={lang} L={T} />}
+                              />
+                            </AppList>
+                          </section>
+                          <section>
+                            <GroupTitle>{L.app.boardPapers}</GroupTitle>
+                            <Papers items={of("board").filter((p) => !byChapter(p))} lang={lang} T={T} />
+                          </section>
+                          <section>
+                            <GroupTitle>{L.app.boardByChapter}</GroupTitle>
+                            <Papers items={of("board").filter(byChapter)} lang={lang} T={T} />
+                          </section>
+                        </div>
+</ToolGate>
+  );
+  const marked = of("cq").length > 0 && (
+<ToolGate course={course} tool="tests" locale={lang}>
+<div className="flex flex-col gap-6">
                           <section>
                             <p className="mb-3 text-sm text-muted-foreground">{T.cqText}</p>
                             <Papers items={of("cq").filter((p) => !byChapter(p))} lang={lang} T={T} />
@@ -184,15 +161,20 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                             <Papers items={of("cq").filter(byChapter)} lang={lang} T={T} />
                           </section>
                         </div>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        </ToolGate>
-      </div>
-    </CourseColumns>
+</ToolGate>
+  );
+  return (
+    <KitTests
+      course={course}
+      lang={lang}
+      itemsLabel={L.app.cq}
+      itemsEnd={marked}
+      tabs={[
+        { id: "model", label: L.app.model, panel: model },
+        { id: "chapter", label: T.chapterTest, panel: chapter },
+        { id: "board", label: L.app.board, panel: board, groups: ["board"], last: true },
+      ]}
+    />
   );
 }
 

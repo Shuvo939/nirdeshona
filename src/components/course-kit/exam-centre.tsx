@@ -9,6 +9,7 @@ import { modelNth } from "@/lib/course-kit/model-name";
 import { packOwn, standing, weakest, wrongAgain, type Level, type Tried } from "@/lib/course-kit/own-exam";
 import type { PaperRow } from "@/lib/course-kit/papers";
 import type { SetItem, SetRow } from "@/lib/course-kit/sets";
+import { PARTS_TEXT } from "@/lib/i18n/parts";
 import { CENTRE } from "@/lib/i18n/exam-centre";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -16,12 +17,17 @@ import { cn } from "@/lib/utils";
 import { OpenPaper, PaperRows, useStartPaper } from "./board-check";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
+import { PartsList } from "./parts-list";
 import { Segments } from "./segments";
 import { SetList } from "./set-list";
 
 /** An item as the exam pages need it: what it is worth and its practice sets, no texts. */
-export type CentreItem = { id: string; name: string; unit: string; worth: number; each: SetItem["each"]; marks?: true; write?: true; rows: SetRow[] };
-export type CentreModel = { id: string; name: string; marks: number; minutes: number; count: number };
+export type CentreItem = { id: string; name: string; unit: string; worth: number; each: SetItem["each"]; marks?: true; write?: true; parts?: true; mcq?: true; /** Minutes for a mark, where the board gives it its own. */ pace?: number; rows: SetRow[] };
+/** What an item is called in a list: a question in parts after its chapter. */
+export const itemName = (i: CentreItem) => (i.parts || i.mcq ? i.unit : i.name);
+export type CentreModel = { id: string; name: string; marks: number; minutes: number; count: number; /** Real papers, by name; not model tests of ours. */ names?: string[]; choose?: number };
+/** A tab of the course's own. `groups`: the papers (ModelGroup ids) shown under it. */
+export type CentreTab = { id: string; label: string; panel: ReactNode; groups?: string[]; last?: true };
 
 const card = "rounded-3xl bg-card p-4 shadow-soft";
 const pill = (on: boolean) => cn("inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-semibold transition active:scale-95", on ? "border-foreground bg-foreground text-background" : "border-border bg-card");
@@ -33,7 +39,7 @@ export function useTried(): Tried {
 }
 
 /** A course's exam centre: what is open, an exam of one's own, mistakes again; then model tests, every question of the paper with its sets, and results, each in its tab. */
-export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[]; models: CentreModel[]; soon: { title: string; marks: number }[]; locale: Locale }) {
+export function ExamCentre({ items, models, soon, tabs = [], itemsLabel, itemsEnd, locale }: { items: CentreItem[]; models: CentreModel[]; tabs?: CentreTab[]; /** Another name for the tab of questions, and what stands under them. */ itemsLabel?: string; itemsEnd?: ReactNode; soon: { title: string; marks: number }[]; locale: Locale }) {
   const t = CENTRE[locale];
   const kit = useKit();
   const n = (x: number) => formatNumber(x, locale);
@@ -69,7 +75,7 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
             {weak.map(({ item, done, part }) => (
               <AppRow
                 key={item.id}
-                title={<span lang="en">{item.name}</span>}
+                title={<span lang={item.parts ? undefined : "en"}>{itemName(item)}</span>}
                 sub={t.weakText.replace("{p}", n(Math.round(part * 100))).replace("{n}", n(done))}
                 trail={<Link href={`${base}/tests/own?q=${encodeURIComponent(packOwn({ pick: { [item.id]: 2 }, source: "all", level: 0, minutes: null, show: "each" }))}`} className="inline-flex h-10 shrink-0 items-center rounded-full bg-muted px-4 text-sm font-semibold">{t.weakGo}</Link>}
               />
@@ -87,6 +93,7 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
           </div>
         </section>
       ))}
+      {itemsEnd}
       {soon.length > 0 && (
         <section>
           <GroupTitle>{t.soon}</GroupTitle>
@@ -100,6 +107,14 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
     </div>
   );
 
+  const taken = tabs.flatMap((x) => x.groups ?? []);
+  const free = models.filter((m) => !taken.includes(m.id));
+  const show = (groups: CentreModel[]) => <Models groups={groups} papers={papers} start={start} busy={busy} locale={locale} />;
+  const tab = ({ id, label, panel, groups }: CentreTab) => ({
+    id,
+    label,
+    panel: <div className="flex flex-col gap-7">{groups && models.some((m) => groups.includes(m.id)) && show(models.filter((m) => groups.includes(m.id)))}{panel}</div>,
+  });
   return (
     <div className="flex flex-col gap-6">
       {open.length > 0 && (
@@ -120,9 +135,12 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
 
       <Segments
         label={t.ways}
+        scroll={tabs.length > 0}
         items={[
-          ...(models.length > 0 ? [{ id: "models", label: t.models, panel: <Models groups={models} papers={papers} start={start} busy={busy} locale={locale} /> }] : []),
-          { id: "items", label: t.byItem, panel: byItem },
+          ...tabs.filter((x) => !x.last).map(tab),
+          ...(free.length > 0 ? [{ id: "models", label: t.models, panel: show(free) }] : []),
+          { id: "items", label: itemsLabel ?? t.byItem, panel: byItem },
+          ...tabs.filter((x) => x.last).map(tab),
           {
             id: "results",
             label: t.results,
@@ -157,12 +175,13 @@ function Models({ groups, papers, start, busy, locale }: { groups: CentreModel[]
   };
   const last = (g: CentreModel, k: number) => papers.find((p) => p.ref === `model:${g.id}-${k}` && !p.open);
   const ks = (g: CentreModel) => Array.from({ length: g.count }, (_, i) => i + 1);
-  const whole = groups[0];
-  const next = ks(whole).find((k) => !last(whole, k)) ?? 1;
+  // Nirdeshona's next model on top; real papers are only listed, each by its name.
+  const whole = groups.find((g) => !g.names);
+  const next = whole ? (ks(whole).find((k) => !last(whole, k)) ?? 1) : 1;
   const go = (g: CentreModel, k: number) => void start(`${g.id}-${k}`, { model: g.id, n: k });
   return (
     <div className="flex flex-col gap-7">
-      <article className="matte rounded-3xl p-5 text-white sm:flex sm:items-center sm:gap-6 sm:p-6">
+      {whole && <article className="matte rounded-3xl p-5 text-white sm:flex sm:items-center sm:gap-6 sm:p-6">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold opacity-80">{t.byNd}</p>
           <h2 className="mt-1 font-display text-2xl font-bold leading-tight">{t.nextModel}: {modelNth(next, locale)}</h2>
@@ -172,18 +191,19 @@ function Models({ groups, papers, start, busy, locale }: { groups: CentreModel[]
         <button type="button" disabled={!!busy} onClick={() => go(whole, next)} className="mt-4 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-black transition active:scale-95 disabled:opacity-60 max-sm:w-full sm:mt-0">
           {busy === `${whole.id}-${next}` && <Loader2 className="size-5 animate-spin" />} {t.begin}
         </button>
-      </article>
+      </article>}
       {groups.map((g) => (
         <section key={g.id}>
           <GroupTitle note={t.modelsDone.replace("{a}", n(ks(g).filter((k) => last(g, k)).length)).replace("{b}", n(g.count))}>{g.name}</GroupTitle>
+          {g.choose && <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{PARTS_TEXT[locale].choose.replaceAll("{n}", n(g.choose))}</p>}
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {ks(g).map((k) => {
               const id = `${g.id}-${k}`;
               const got = last(g, k);
               return (
                 <button key={k} type="button" data-model={id} disabled={!!busy} onClick={() => go(g, k)} className={cn(card, "flex flex-col text-left transition hover:shadow-float active:scale-[0.98] disabled:opacity-60")}>
-                  <span className="text-xs font-semibold text-muted-foreground">{t.nd}</span>
-                  <span className="mt-0.5 block font-bold leading-snug">{modelNth(k, locale)}</span>
+                  {!g.names && <span className="text-xs font-semibold text-muted-foreground">{t.nd}</span>}
+                  <span className="mt-0.5 block font-bold leading-snug">{g.names?.[k - 1] ?? modelNth(k, locale)}</span>
                   <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">{t.marks.replace("{n}", n(g.marks))}, {time(g.minutes)}</span>
                   <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3 text-sm font-semibold">
                     <span className="inline-flex items-center gap-1.5">{busy === id ? <Loader2 className="size-4 animate-spin" /> : setLocked(k) ? <Lock className="size-4" /> : null}{got ? t.again : t.begin}</span>
@@ -221,7 +241,7 @@ function ItemRow({ item, tried, base, locale }: { item: CentreItem; tried: Tried
           <span className="block text-[15px] font-semibold leading-snug">{item.unit}</span>
           <span className="mt-0.5 block text-[13px] text-muted-foreground">{t.marks.replace("{n}", n(item.worth))}{s ? ` · ${t.avg.replace("{p}", n(Math.round(s.part * 100)))}` : ""}</span>
         </span>
-        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums", s ? "bg-success-soft text-success" : "bg-muted text-muted-foreground")}>{t.done.replace("{a}", n(s?.done ?? 0)).replace("{b}", n(item.rows.length))}</span>
+        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums", s ? "bg-success-soft text-success" : "bg-muted text-muted-foreground")}>{(item.parts ? t.doneQ : t.done).replace("{a}", n(s?.done ?? 0)).replace("{b}", n(item.rows.length))}</span>
         <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
@@ -234,7 +254,7 @@ function ItemRow({ item, tried, base, locale }: { item: CentreItem; tried: Tried
               {([1, 2, 3] as const).filter((l) => item.rows.some((r) => r.level === l)).map((l) => <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(level === l ? 0 : l)} className={pill(level === l)}>{t.levels[l]}</button>)}
             </div>
           </div>
-          {rows.length ? <SetList rows={rows} base={base} locale={locale} item={item} /> : <p className="p-4 text-center text-[15px] text-muted-foreground">{t.noneHere}</p>}
+          {rows.length && item.parts ? <PartsList rows={rows} worth={item.worth} locale={locale} /> : rows.length ? <SetList rows={rows} base={base} locale={locale} item={item} /> : <p className="p-4 text-center text-[15px] text-muted-foreground">{t.noneHere}</p>}
         </div>
       )}
     </div>

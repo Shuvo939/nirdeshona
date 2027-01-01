@@ -13,6 +13,7 @@ import { CHALLENGES } from "../../src/lib/ict/content/challenges";
 import { ICT } from "../../src/lib/ict/kit";
 import type { BoardQ, Challenge, Chapter } from "../../src/lib/ict/types";
 import { build as boardQuestions } from "../ict/board.mjs";
+import { ictItems } from "../ict/sets";
 
 /*
  * Where the texts of each course are written. This is the only list a new course has to join to get its files; what it gives is the
@@ -35,7 +36,7 @@ const MODEL: { use?: SetUse } = { use: "model" };
 const eng2Set = (item: SetItem, s: SetSource) => ({ slug: setSlug(item, s), key: setKey(item, s), title: s.title, level: s.level, paper: paperOf(item, s), answers: s });
 
 export const SOURCES: Partial<Record<KitId, () => Source>> = {
-  ict: () => ({ def: ICT, units: CHAPTERS, items: [], board: boardQuestions() as Record<string, BoardQ[]>, challenges: CHALLENGES }),
+  ict: () => ({ def: ICT, units: CHAPTERS, items: ictItems(), board: boardQuestions() as Record<string, BoardQ[]>, challenges: CHALLENGES }),
   eng2: () => ({ def: ENG2, units: ENG2_UNITS, items: SET_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: allSets({ ...item, sets }).map((s, i) => ({ ...eng2Set(item, s), ...(i < sets.length ? kept(item, i, sets.length) : MODEL) })) })).concat(WRITE_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: [...sets, ...MODEL_TOPICS[item.id]].map((t, i) => ({ slug: setSlug(item, t), key: setKey(item, t), title: t.title, level: t.level, ...(i < sets.length ? kept(item, i, sets.length) : MODEL), paper: writePaper(item, t), answers: t })) })) as never) }),
   eng1: () => ({
     def: ENG1,

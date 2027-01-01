@@ -128,9 +128,13 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
-          <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
+          <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:min-w-16 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />
-            <span className="truncate text-[15px] font-bold max-lg:hidden">{L.title}</span>
+            {/* The whole name or none of it: a name that does not fit wraps out of sight instead of being cut to a letter. */}
+            <span className="flex h-6 min-w-0 flex-wrap overflow-hidden text-[15px] leading-6 font-bold max-lg:hidden">
+              <span aria-hidden className="h-6 w-px" />
+              <span className="whitespace-nowrap">{L.title}</span>
+            </span>
           </Link>
           <HeaderRooms
             label={S.more}

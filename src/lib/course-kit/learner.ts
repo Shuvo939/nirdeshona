@@ -29,7 +29,9 @@ type Raw = {
 function from(k: KitContent, userId: string): Record<"progress" | "passes" | "activity" | "prefs" | "projects", SQL> {
   if (k.kit.id === "ict") {
     const mine = (table: string) => sql`${sql.raw(table)} x where x.user_id = ${userId}`;
-    return { progress: mine("ict_progress"), passes: mine("ict_challenge_passes"), activity: mine("ict_activity"), prefs: mine("ict_prefs"), projects: sql`(select count(*)::int from ${mine("ict_projects")})` };
+    // Its practice sets, which came later, are kept with the other courses'.
+    const both = (own: string, kit: string, cols: string) => sql`${sql.raw(`(select user_id, ${cols} from ${own} union all select user_id, ${cols} from ${kit} where course = 'ict') x`)} where x.user_id = ${userId}`;
+    return { progress: both("ict_progress", "kit_progress", "lesson, done, best_score, last_score, total, tries, answers, history, parts"), passes: mine("ict_challenge_passes"), activity: both("ict_activity", "kit_activity", "day, kind, count"), prefs: mine("ict_prefs"), projects: sql`(select count(*)::int from ${mine("ict_projects")})` };
   }
   const mine = (table: string) => sql`${sql.raw(table)} x where x.user_id = ${userId} and x.course = ${k.kit.id}`;
   return { progress: mine("kit_progress"), passes: mine("kit_passes"), activity: mine("kit_activity"), prefs: mine("kit_prefs"), projects: sql`0` };

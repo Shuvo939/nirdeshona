@@ -63,7 +63,21 @@ export type KitDef = {
 };
 
 /** Model papers of one shape: a question of each item, in this order. They use the items' model sets from `from` on (0 = the first). */
-export type ModelGroup = { id: string; bn: string; en: string; items: readonly string[]; from: number; count: number; minutes: number };
+export type ModelGroup = {
+  id: string;
+  bn: string;
+  en: string;
+  items?: readonly string[];
+  from?: number;
+  count: number;
+  minutes: number;
+  /** Papers whose questions are named one by one. */
+  sets?: readonly (readonly string[])[];
+  /** Real papers have names of their own ("ঢাকা বোর্ড ২০১৯"); they are not called model tests. */
+  names?: readonly { bn: string; en: string }[];
+  /** So many of the written questions are to be answered; the best ones count. */
+  choose?: number;
+};
 
 export type KitContent = KitDef & {
   units: Unit[];

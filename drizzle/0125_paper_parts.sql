@@ -1,0 +1,1 @@
+ALTER TABLE "kit_papers" ADD COLUMN "asked" text;

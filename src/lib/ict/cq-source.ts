@@ -6,12 +6,12 @@ import type { Cq } from "./types";
  * check that the generated files still match their source.
  *
  *   = dhaka 2019                board and year (only for real board questions, worded as in the paper)
- *   # 4 3 লজিক গেইট             number, course chapter, topic
+ *   # 4 3 লজিক গেইট             number, course chapter, topic; "@1" to "@3" at the end: how hard it is
  *   …stem (Markdown)…
  *   ? question of part ক        four times: ক, খ, গ, ঘ
  *   …model answer (Markdown)…
  */
-export type SourceCq = Cq & { n: number; chapter: number; topic: string };
+export type SourceCq = Cq & { n: number; chapter: number; topic: string; /** 1 easy, 2 medium, 3 as hard as the board's. */ level?: 1 | 2 | 3 };
 export type CqFile = { board: string | null; year: number | null; items: SourceCq[] };
 
 export function parseCqFile(text: string): CqFile {
@@ -19,7 +19,7 @@ export function parseCqFile(text: string): CqFile {
   let fence = false;
   let buf: string[] = [];
   const parts: { q: string; a: string[] }[] = [];
-  let head: { n: number; chapter: number; topic: string } | null = null;
+  let head: Pick<SourceCq, "n" | "chapter" | "topic" | "level"> | null = null;
   const flush = () => {
     if (!head) return;
     if (parts.length !== 4) throw new Error(`Question ${head.n}: ${parts.length} parts, expected 4`);
@@ -43,7 +43,8 @@ export function parseCqFile(text: string): CqFile {
     if (b) [out.board, out.year] = [b[1], Number(b[2])];
     else if (h) {
       flush();
-      head = { n: Number(h[1]), chapter: Number(h[2]), topic: h[3].trim() };
+      const [, topic, level] = h[3].trim().match(/^(.+?)(?:\s+@([1-3]))?$/)!;
+      head = { n: Number(h[1]), chapter: Number(h[2]), topic, ...(level ? { level: Number(level) as 1 | 2 | 3 } : {}) };
     } else if (!fence && line.startsWith("? ")) parts.push({ q: line.slice(2).trim(), a: [] });
     else (parts.length ? parts[parts.length - 1].a : buf).push(line);
   }

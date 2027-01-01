@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-Part 4: the exam centre of ICT (4.1), then written questions (4.2 to 4.4). Then 5, 6 and the last look (7).
+Part 4, content: 36 more creative questions (12 a chapter, levels mixed with `@1`..`@3`), then 32 for five unseen models, about 280 MCQs of the board's three sorts (five models of 25, two rounds of 15 a chapter), five practicals of 25, the chapter check (4.4). Then 5, 6 and the last look (7).
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -50,8 +50,8 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 3.1 | English 1st, the book: all units, each lesson with at least 2 kinds of activity of its own, words, listening, evidence; 2027 and 2028 orders | the shape test of ENGLISH1.md, compared with the books after each unit | all 13 units written, live (#538 to #542); unit checks are question 1 of the paper on new passages |
 | 3.2 | English 1st, the paper: modules 0 to 12, 20 sets for each of questions 1 to 6, topics for 7 to 11, labs, studio kinds, 8 models; charts drawn from data and tested | marks and number of parts as the board's (test) | modules 0 to 12, 20 sets of every question, 7 labs, studio, 8 models, live |
 | 3.3 | English 1st published, free, by the 2nd Paper's rules | nothing empty, mistakes searched for, phone sizes looked at; lives and dates of sets 05 to 08 checked against sources | done 1 Jan 2027: every lesson question and set read and solved a second time (slips put right), lives and dates checked on sources, pages looked at on phone and laptop in both themes and languages, the empty "challenges" page of both English courses made real; published by migration 0124. An English teacher has not read it |
-| 4.1 | ICT: exam centre | MCQ models, board, chapters, mistakes, new questions all still there | |
-| 4.2 | ICT written questions: one by one, chosen, by part, whole board (5 of 8, 50 marks); typed, photo, code, truth table, circuit; 12 of our own for each chapter | answers checked by running code and by the engines | |
+| 4.1 | ICT: exam centre | MCQ models, board, chapters, mistakes, new questions all still there | made: `/ict/tests` is the kit's centre (`KitTests`) with tabs Model, Chapter, Creative, Board, Results; every old panel stands in its tab; `/ict/tests/own` and `/hall` |
+| 4.2 | ICT written questions: one by one, chosen, by part, whole board (5 of 8, 50 marks); typed, photo, code, truth table, circuit; 12 of our own for each chapter | answers checked by running code and by the engines | engine made: `parts-set.ts`, `parts-board.tsx`, `exam-source.ts`; 36 own questions and 30 real ones in it, board papers 5 of 8 in 155 minutes. Left: 36 more of our own (12 a chapter) |
 | 4.3 | ICT: 5 whole models (MCQ 25 + written 50), practical 25 | marks as in ICT.md | |
 | 4.4 | ICT chapter check: MCQ of the board's three sorts and one written question; MCQ part alone can finish it | | |
 | 5.1 | Code studio: start page, editor on a page of its own, phone tabs, laptop panes, one editor everywhere | code never hidden by a bar at 360 px | |

@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 
 import type { KitContent } from "./content";
+import type { McqPaper } from "./mcq-set";
+import type { PartsPaper } from "./parts-set";
 import type { ReadPaper } from "./read-set";
 import type { WritePaper } from "./write";
 
@@ -45,6 +47,12 @@ export type SetItem = {
   order?: true;
   /** Questions on a passage (./read-set.ts). */
   read?: true;
+  /** A question in written parts, each with its model answer and points (./parts-set.ts). */
+  parts?: true;
+  /** The MCQ part of a paper (./mcq-set.ts). */
+  mcq?: true;
+  /** Minutes for a mark, where the board gives this kind of question another time than the paper as a whole. */
+  pace?: number;
   /** What a whole question of it is worth, when that is not its unit's marks (KitDef.marks). */
   worth?: number;
   /** Every set of it is for the unit's check. */
@@ -61,7 +69,7 @@ export type SetUse = "check" | "model";
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
 /** A word or phrase of the box printed above a passage, with the forms it may take. */
 export type BoxPhrase = { label: string; forms: string[] };
-export type SetPaper = { open: OpenSet; box: BoxPhrase[] | null; write?: WritePaper; read?: ReadPaper };
+export type SetPaper = { open: OpenSet; box: BoxPhrase[] | null; write?: WritePaper; read?: ReadPaper; parts?: PartsPaper; mcq?: McqPaper };
 
 export type KitSets = {
   items: (SetItem & { rows: SetRow[] })[];
@@ -85,13 +93,27 @@ export const checkRows = (item: { rows: SetRow[] }, unit?: number) => item.rows.
 export function modelSets(c: Pick<KitContent, "sets" | "models">, group: string, n: number): string[] | null {
   const g = c.models?.find((m) => m.id === group);
   if (!g || !Number.isInteger(n) || n < 1 || n > g.count) return null;
-  const slugs = g.items.map((id) => c.sets?.items.find((i) => i.id === id)?.rows.filter((r) => r.use === "model")[g.from + n - 1]?.slug);
+  if (g.sets) return g.sets[n - 1]?.every((s) => !!findSet(c.sets, s)) ? [...g.sets[n - 1]] : null;
+  const slugs = (g.items ?? []).map((id) => c.sets?.items.find((i) => i.id === id)?.rows.filter((r) => r.use === "model")[(g.from ?? 0) + n - 1]?.slug);
   return slugs.every((s) => !!s) ? (slugs as string[]) : null;
 }
+/**
+ * Marks got and possible in a paper. What has neither marks nor the learner's own yet doesn't count. `choose`: of the written questions in
+ * parts (`parts`: their sets) only so many count, as in "answer any five of eight"; the best ones.
+ */
+export function paperMarks(result: Record<string, { score: number | null; self?: number; marks: number }> | null | undefined, choose?: number, parts?: readonly string[]) {
+  const all = Object.entries(result ?? {}).flatMap(([slug, m]) => ((got) => (got === undefined ? [] : [{ slug, got, marks: m.marks }]))(m.score ?? m.self));
+  const some = choose && parts ? all.filter((x) => parts.includes(x.slug)).sort((a, b) => b.got - a.got) : [];
+  const out = new Set(some.slice(choose).map((x) => x.slug));
+  const kept = all.filter((x) => !out.has(x.slug));
+  return { score: kept.reduce((n, x) => n + x.got, 0), marks: kept.reduce((n, x) => n + x.marks, 0) };
+}
+/** Questions in parts and MCQ papers open in the exam hall only: none of them has an address of its own. */
+export const hallOnly = (item: Pick<SetItem, "parts" | "mcq">) => !!(item.parts || item.mcq);
 /** A set by its own address. One kept for a check or a model test has none: it opens in the exam hall only (./papers.ts). */
 export const practiceSet = (sets: KitSets | undefined, slug: string) => {
   const f = findSet(sets, slug);
-  return f?.row.use ? null : f;
+  return !f || f.row.use || hallOnly(f.item) ? null : f;
 };
 export const itemOfUnit = (sets: KitSets | undefined, n: number) => sets?.items.find((i) => i.module === n) ?? null;
 

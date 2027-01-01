@@ -1,3 +1,4 @@
+import { askedWorth, PARTS_ASKED, type PartsAsked } from "./parts-set";
 import type { SetRow } from "./sets";
 
 /*
@@ -16,6 +17,8 @@ export type Own = {
   level: Level;
   minutes: number | null;
   show: "end" | "each";
+  /** Of questions in parts: all of them, or only ক and খ, or গ and ঘ. Missing: all. */
+  asked?: PartsAsked;
 };
 /** Most whole questions of one item, and in the whole paper. */
 export const MAX_EACH = 10;
@@ -23,7 +26,7 @@ export const MAX_SETS = 40;
 export const MAX_MINUTES = 600;
 
 /** A board paper: 100 marks in 180 minutes. */
-const MINUTES_A_MARK = 1.8;
+export const MINUTES_A_MARK = 1.8;
 export const minutesFor = (marks: number, pace = 1) => Math.ceil(marks * MINUTES_A_MARK * pace);
 
 /** What the learner did with a set so far. */
@@ -50,26 +53,31 @@ export function chooseSets(items: Item[], own: Own, tried: Tried, most = Infinit
   return out.slice(0, MAX_SETS);
 }
 
-/** How many questions the paper will really have, and its marks. */
-export function sizeOf(items: (Item & { worth: number })[], own: Own, tried: Tried, most = Infinity) {
+/** What a whole question is worth in this exam, and the board's minutes for it. */
+export const worthIn = (item: { worth: number; parts?: true }, own: Pick<Own, "asked">) => (item.parts ? askedWorth(item.worth, own.asked) : item.worth);
+
+/** How many questions the paper will really have, its marks and the board's minutes for them. */
+export function sizeOf(items: (Item & { worth: number; pace?: number; parts?: true })[], own: Own, tried: Tried, most = Infinity) {
   let sets = 0;
   let marks = 0;
   let short = 0;
+  let minutes = 0;
   for (const item of items) {
     const want = own.pick[item.id] ?? 0;
     const has = Math.min(want, poolOf(item, own, tried, most).length);
     sets += has;
-    marks += has * item.worth;
+    marks += has * worthIn(item, own);
+    minutes += has * worthIn(item, own) * (item.pace ?? MINUTES_A_MARK);
     short += want - has;
   }
-  return { sets, marks, short };
+  return { sets, marks, short, minutes };
 }
 
 /** The choice as an address, for a link and for one kept by name: "verbs.2-articles.1~all~0~45~end". */
 export const packOwn = (o: Own) =>
-  [Object.entries(o.pick).filter(([, n]) => n > 0).map(([id, n]) => `${id}.${n}`).join("-"), o.source, o.level, o.minutes ?? 0, o.show].join("~");
+  [Object.entries(o.pick).filter(([, n]) => n > 0).map(([id, n]) => `${id}.${n}`).join("-"), o.source, o.level, o.minutes ?? 0, o.show, ...(o.asked && o.asked !== "all" ? [o.asked] : [])].join("~");
 export function unpackOwn(text: string | null | undefined): Own | null {
-  const [picks, source, level, minutes, show] = (text ?? "").slice(0, 600).split("~");
+  const [picks, source, level, minutes, show, asked] = (text ?? "").slice(0, 600).split("~");
   if (!show || !(SOURCES as readonly string[]).includes(source) || !/^[0-3]$/.test(level) || !/^\d{1,3}$/.test(minutes) || (show !== "end" && show !== "each")) return null;
   const pick: Record<string, number> = {};
   for (const p of picks.split("-")) {
@@ -77,7 +85,7 @@ export function unpackOwn(text: string | null | undefined): Own | null {
     if (m) pick[m[1]] = Math.min(MAX_EACH, Number(m[2]));
   }
   if (!Object.keys(pick).length) return null;
-  return { pick, source: source as Source, level: Number(level) as Level, minutes: Number(minutes) ? Math.min(MAX_MINUTES, Number(minutes)) : null, show };
+  return { pick, source: source as Source, level: Number(level) as Level, minutes: Number(minutes) ? Math.min(MAX_MINUTES, Number(minutes)) : null, show, ...((PARTS_ASKED as readonly string[]).includes(asked ?? "") && asked !== "all" ? { asked: asked as PartsAsked } : {}) };
 }
 
 /** How the learner stands in an item: whole questions tried, and the share of right answers in the last tries. Null: none tried. */
@@ -96,12 +104,12 @@ export const weakest = <T extends Item>(items: T[], tried: Tried, most = 2) =>
     .slice(0, most);
 
 /** As many whole questions as fit in the time, one of each item from the weakest up. */
-export function quickPick(items: (Item & { worth: number })[], tried: Tried, minutes: number): Record<string, number> {
+export function quickPick(items: (Item & { worth: number; pace?: number })[], tried: Tried, minutes: number): Record<string, number> {
   const pick: Record<string, number> = {};
   let left = minutes;
   const order = [...items].map((item, i) => ({ item, at: standing(item, tried)?.part ?? 0.5, i })).sort((a, b) => a.at - b.at || a.i - b.i);
   for (const { item } of order) {
-    const need = minutesFor(item.worth);
+    const need = Math.ceil(item.worth * (item.pace ?? MINUTES_A_MARK));
     if (need > left) continue;
     pick[item.id] = 1;
     left -= need;
