@@ -37,6 +37,12 @@ const Link = dynamic(() => import("@/components/eng2/link-lab").then((m) => m.Li
 const Narration = dynamic(() => import("@/components/eng2/narration-lab").then((m) => m.NarrationLab), { ssr: false, loading: skeleton });
 const Sentence = dynamic(() => import("@/components/eng2/sentence-lab").then((m) => m.SentenceLab), { ssr: false, loading: skeleton });
 const Tense = dynamic(() => import("@/components/eng2/tense-lab").then((m) => m.TenseLab), { ssr: false, loading: skeleton });
+const Shorten = dynamic(() => import("@/components/eng1/shorten-lab").then((m) => m.ShortenLab), { ssr: false, loading: skeleton });
+const FlowChart = dynamic(() => import("@/components/eng1/flow-lab").then((m) => m.FlowLab), { ssr: false, loading: skeleton });
+const Gap = dynamic(() => import("@/components/eng1/gap-lab").then((m) => m.GapLab), { ssr: false, loading: skeleton });
+const Graph = dynamic(() => import("@/components/eng1/graph-lab").then((m) => m.GraphLab), { ssr: false, loading: skeleton });
+const Plot = dynamic(() => import("@/components/eng1/plot-lab").then((m) => m.PlotLab), { ssr: false, loading: skeleton });
+const BookWords = dynamic(() => import("@/components/eng1/book-words").then((m) => m.BookWords), { ssr: false, loading: skeleton });
 const Order = dynamic(() => import("@/components/eng1/order-lab").then((m) => m.OrderLab), { ssr: false, loading: skeleton });
 const Verb = dynamic(() => import("@/components/eng2/verb-lab").then((m) => m.VerbLab), { ssr: false, loading: skeleton });
 const Runner = dynamic(() => import("./code-runner").then((m) => m.CodeRunner), { ssr: false, loading: skeleton });
@@ -112,6 +118,18 @@ function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
       return <Sentence {...p} />;
     case "tense":
       return <Tense {...p} />;
+    case "shorten":
+      return <Shorten {...p} />;
+    case "flow":
+      return <FlowChart {...p} />;
+    case "gap":
+      return <Gap {...p} />;
+    case "graph":
+      return <Graph {...p} />;
+    case "plot":
+      return <Plot {...p} />;
+    case "bookwords":
+      return <BookWords {...p} />;
     case "order":
       return <Order {...p} />;
     case "verb":

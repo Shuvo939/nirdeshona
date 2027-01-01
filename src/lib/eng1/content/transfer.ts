@@ -57,6 +57,7 @@ const boxes: Lesson = {
     { t: "md", md: "### Flow chart আসলে পাঁচটি ছোট শিরোনাম\n\nপ্রথম ঘরটি সাধারণত করে দেওয়া থাকে। তোমার কাজ বাকি পাঁচটি। পরীক্ষক দুটি জিনিস দেখেন: **তথ্য ঠিক কি না**, আর **সব ঘর একই গঠনে কি না**।" },
     { t: "table", caption: "একই তথ্য, তিন গঠন", rows: [["গঠন", "উদাহরণ", "কখন"], ["V-ing", "cutting down trees", "কাজ, ধাপ, উপায়"], ["Noun phrase", "loss of trees", "কারণ, ফল, সমস্যা"], ["to + verb", "to plant more trees", "উদ্দেশ্য, পরামর্শ"]], why: ["সবচেয়ে সহজ, প্রায় সব জায়গায় চলে।", "ছোট ও গোছানো, একটু শক্ত।", "প্রথম ঘরে to থাকলে তবেই।"] },
     { t: "example", title: "Sentence থেকে phrase", given: "Many factories throw their waste into the river.", steps: ["কে বাদ: Many factories। (Flow chart-এ কাজটাই আসল)", "মূল verb: throw।", "V-ing করি: throwing।", "দরকারি অংশ রাখি: factory waste into the river।"], answer: "Throwing factory waste into the river" },
+    { t: "lab", lab: "flow", caption: "কার্ড বসাও, তারপর মিলিয়ে দেখো। তথ্য ঠিক হলেও গঠন না মিললে লাল হবে" },
     { t: "compare", left: { title: "এলোমেলো", md: "1. Cutting trees\n2. People make houses\n3. Loss of soil\n4. to throw waste" }, right: { title: "এক গঠনে", md: "1. Cutting trees\n2. Building houses on farmland\n3. Losing the topsoil\n4. Throwing waste into water" }, why: ["চার ঘরে চার রকম: V-ing, sentence, noun, to।", "সব কটি V-ing দিয়ে শুরু, চোখে আরাম।"] },
     mcq("প্রথম ঘর: \"Waking up early\"। দ্বিতীয় ঘরে কোনটি বসবে?", ["He drinks water", "Drinking a glass of water", "To drink water", "Drank water"], 1, "প্রথম ঘর V-ing, তাই বাকিও V-ing।"),
     { t: "figure", fig: "word-blocks", caption: "verb থেকে noun, noun phrase লাগলে", props: { rows: [{ a: "pollute", b: "-ion", to: "pollution", bn: "দূষণ" }, { a: "destroy", b: "→", to: "destruction", bn: "ধ্বংস" }, { a: "lose", b: "→", to: "loss", bn: "হারানো" }, { a: "improve", b: "-ment", to: "improvement", bn: "উন্নতি" }] } },
@@ -127,4 +128,4 @@ const whole: Lesson = {
   ],
 };
 
-export const transfer: Pick<Chapter, "lessons" | "labs"> = { lessons: [facts, boxes, whole], labs: [] };
+export const transfer: Pick<Chapter, "lessons" | "labs"> = { lessons: [facts, boxes, whole], labs: ["flow"] };

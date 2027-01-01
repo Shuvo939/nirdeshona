@@ -100,15 +100,17 @@ export function askPairs(rows: readonly WordRow[], side: Side, chance: () => num
 export type Level = "new" | "learning" | "known";
 /** Known: remembered three times running, each time after a longer gap. */
 export const levelOf = (c: Card | undefined): Level => (!c ? "new" : c.box >= 3 ? "known" : "learning");
-/** The learner's cards as this browser kept them, whatever the text is by now. */
-export function cardsFrom(raw: string | null): Record<string, Card> {
+/** Every card this browser kept: this list's words and those of the books (components/eng1/book-words.tsx), in one store. */
+export function allCards(raw: string | null): Record<string, Card> {
   try {
     const j = JSON.parse(raw ?? "{}") as Record<string, Card> | null;
-    return Object.fromEntries(Object.entries(j ?? {}).filter(([w, c]) => wordOf(w) && Number.isFinite(c?.box) && Number.isFinite(c?.due)));
+    return Object.fromEntries(Object.entries(j ?? {}).filter(([, c]) => Number.isFinite(c?.box) && Number.isFinite(c?.due)));
   } catch {
     return {};
   }
 }
+/** The learner's cards of this list, whatever the text is by now. */
+export const cardsFrom = (raw: string | null): Record<string, Card> => Object.fromEntries(Object.entries(allCards(raw)).filter(([w]) => wordOf(w)));
 export type Run = { at: number; right: number; of: number };
 export function runsFrom(raw: string | null): Run[] {
   try {

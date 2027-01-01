@@ -19,6 +19,7 @@ const small: Lesson = {
     mcq("\"He was so tired ___ he fell asleep on the bus.\"", ["as", "than", "that", "which"], 2, "so … that: এত ক্লান্ত যে।"),
     ours("The postman of the hills", "Aung Marma is one (a) ___ the last postmen of Thanchi. There (b) ___ no road to many of the villages, so he walks. He leaves home before (c) ___ sun rises and comes back after dark. People (d) ___ live on the hilltops wait for him. Some of them cannot read, and he reads their letters (e) ___ them. He says that good news is lighter to carry (f) ___ bad news."),
     { t: "example", title: "প্রতিটি ফাঁকের সংকেত", given: "(a) one ___ the last (b) There ___ no road (c) before ___ sun (d) People ___ live (e) reads letters ___ them (f) lighter … ___", steps: ["(a) one … the last postmen → of।", "(b) There-এর পরে verb নেই, road একটি, present → is।", "(c) sun একটিই → the।", "(d) People … live … wait: দুটি verb, একটির জন্য who।", "(e) কার কাছে, কার জন্য → to বা for।", "(f) lighter → than।"], answer: "(a) of, (b) is, (c) the, (d) who, (e) to / for, (f) than" },
+    { t: "lab", lab: "gap", props: { text: 1 }, caption: "আগে শব্দের ধরন, তারপর শব্দ" },
     { t: "figure", fig: "sentence-parts", caption: "দুটি verb, তাই মাঝে সংযোগ লাগে", props: { parts: [{ text: "People", role: "কারা" }, { text: "who", role: "ফাঁক", on: true }, { text: "live on the hilltops", role: "কোন মানুষ" }, { text: "wait for him", role: "মূল কাজ" }] } },
     mcq("\"This is the bridge ___ the villagers built.\" কোনটি বসবে না?", ["that", "which", "who", "(কিছু না)"], 2, "bridge জিনিস, তাই who নয়।"),
     { t: "figure", fig: "form-ladder", caption: "ছোট শব্দ কোনটি, কীভাবে ধরবে", props: { steps: [{ ask: "Sentence-এ মূল verb আছে?", then: "না থাকলে is, are, was, has", eg: "There ___ no road" }, { ask: "দুটি verb, কিন্তু সংযোগ নেই?", then: "who, which, that, when, because" }, { ask: "noun-এর আগে কিছু নেই?", then: "the, a, my, of, in" }], last: "তবু না মিললে অর্থের ফাঁক" } },
@@ -124,4 +125,4 @@ const wholeOpen: Lesson = {
   ],
 };
 
-export const clozeOpen: Pick<Chapter, "lessons" | "labs"> = { lessons: [small, meaning, wholeOpen], labs: [] };
+export const clozeOpen: Pick<Chapter, "lessons" | "labs"> = { lessons: [small, meaning, wholeOpen], labs: ["gap"] };

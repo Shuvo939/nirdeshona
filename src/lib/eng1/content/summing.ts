@@ -19,6 +19,7 @@ const keep: Lesson = {
     ours("The silent orchard", "Jamal's mango orchard in Chapainawabganj was once loud with bees. In spring, he says, you could hear them from the road. Six years ago the sound began to fade, and last spring there was hardly any.", "Without bees, flowers do not turn into fruit. Mangoes, litchis, mustard and many other crops depend on them. Jamal's trees were full of flowers, yet he got only half of his usual fruit.", "Scientists blame the poison that farmers spray to kill harmful insects, for it kills bees too. Jamal has now stopped spraying in the flowering season. This year he has put twenty bee boxes under his trees. \"I can hear them again,\" he says."),
     mcq("কোনটি summary-তে থাকবেই?", ["You could hear them from the road.", "He has twenty bee boxes.", "Poison is killing bees, and so the fruit is less.", "Jamal lives in Chapainawabganj."], 2, "কারণ ও ফল: এটিই লেখার মেরুদণ্ড।"),
     { t: "example", title: "পাশে চিহ্ন দেওয়া", given: "The silent orchard", steps: ["অনু. ১: bees were many, now few → রাখি। road, six years, last spring → বাদ।", "অনু. ২: Without bees, no fruit → রাখি। Mangoes, litchis, mustard → বাদ। got only half → রাখি।", "অনু. ৩: poison kills bees → রাখি। stopped spraying, bee boxes → রাখি (সমাধান)। উক্তি → bees are coming back।"], answer: "চারটি কথা টিকল: মৌমাছি কমেছে, তাই ফল কমেছে; কারণ বিষ; বিষ বন্ধ করে ও বাক্স বসিয়ে তারা ফিরছে।" },
+    { t: "lab", lab: "shorten", caption: "যে sentence বাদ দেবে তাতে চাপ দাও, পাশের summary ছোট হবে" },
     { t: "figure", fig: "word-fan", caption: "চারটি কথাই পুরো লেখা", props: { word: "The silent orchard", items: [{ p: "bees became few", bn: "সমস্যা" }, { p: "less fruit", bn: "ফল" }, { p: "poison", bn: "কারণ" }, { p: "no spray, bee boxes", bn: "সমাধান" }] } },
     mcq("\"Mangoes, litchis, mustard and many other crops depend on them.\" summary-তে এর রূপ কোনটি?", ["Mangoes and litchis need bees.", "Many crops need bees.", "Mustard is a crop.", "Mangoes, litchis, mustard and others need bees."], 1, "উদাহরণের তালিকার জায়গায় একটি বড় শব্দ: many crops।"),
     { t: "figure", fig: "choice-scale", caption: "১৮০ শব্দের passage হলে", props: { more: "১৮০ শব্দ", less: "প্রায় ৬০ শব্দ", tags: ["passage", "summary"] } },
@@ -126,4 +127,4 @@ const whole: Lesson = {
   ],
 };
 
-export const summing: Pick<Chapter, "lessons" | "labs"> = { lessons: [keep, join, whole], labs: [] };
+export const summing: Pick<Chapter, "lessons" | "labs"> = { lessons: [keep, join, whole], labs: ["shorten"] };

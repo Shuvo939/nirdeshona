@@ -11,7 +11,7 @@ const C = (i: number) => `var(--viz-${i + 1})`;
 const wrap = (s: string, most: number) => s.split(" ").reduce<string[]>((a, w) => (a.length && `${a.at(-1)} ${w}`.length <= most ? [...a.slice(0, -1), `${a.at(-1)} ${w}`] : [...a, w]), []);
 
 /** A long unit ("thousand") is said once over the chart; only "%" and the like stand at every number. */
-const short = (unit: string) => (unit.trim().length > 2 ? "" : unit);
+const short = (unit: string) => (unit.trim().length > 1 ? "" : unit);
 
 export function DataChart({ caption, ...c }: Chart & { caption?: string }) {
   const name = `${c.title}. ${c.series.map((s) => `${s.name}: ${c.x.map((x, i) => `${x} ${s.values[i]}${c.unit}`).join(", ")}`).join(". ")}`;
@@ -63,7 +63,10 @@ function Axes({ c, name }: { c: Chart; name: string }) {
   const mid = (i: number) => L + step * (i + 0.5);
   const bar = Math.min(38, (step - 10) / c.series.length);
   const rows = c.x.map((x) => wrap(x, Math.max(6, Math.floor(step / 6.5))));
-  const deep = Math.max(...rows.map((r) => r.length));
+  // Long names side by side ("Workshops", "Housework") would run into each other: every second one stands a line lower.
+  const tight = rows.some((r, i) => i > 0 && (Math.max(...r.map((t) => t.length)) + Math.max(...rows[i - 1].map((t) => t.length))) * 3.1 > step - 4);
+  const low = tight ? Math.max(...rows.filter((_, i) => i % 2 === 0).map((r) => r.length)) : 0;
+  const deep = Math.max(...rows.map((r, i) => r.length + (i % 2) * low));
   return (
     <svg viewBox={`0 0 ${W} ${H + 12 + deep * 14}`} className="w-full" role="img" aria-label={name}>
       {[0, 1, 2, 3, 4].map((k) => {
@@ -105,7 +108,7 @@ function Axes({ c, name }: { c: Chart; name: string }) {
             })}
           </g>
         ))}
-      {rows.map((r, i) => r.map((t, j) => <text key={`${i}-${j}`} x={mid(i)} y={H + 18 + j * 14} textAnchor="middle" className="fill-foreground text-[12px]">{t}</text>))}
+      {rows.map((r, i) => r.map((t, j) => <text key={`${i}-${j}`} x={mid(i)} y={H + 18 + (j + (i % 2) * low) * 14} textAnchor="middle" className="fill-foreground text-[12px]">{t}</text>))}
     </svg>
   );
 }
@@ -117,22 +120,36 @@ function Pie({ c, name }: { c: Chart; name: string }) {
   const [cx, cy] = [W / 2, 122];
   const at = (share: number, r: number) => [cx + Math.sin(share * 2 * Math.PI) * r, cy - Math.cos(share * 2 * Math.PI) * r];
   const from = values.map((_, i) => values.slice(0, i).reduce((a, b) => a + b, 0) / all);
+  // The name and its number stand as one block outside the circle, above it at the top and below it at the bottom. Blocks of small
+  // parts side by side would lie on each other: going down each side, one moves below the one before it, and out from the circle.
+  const places = values.map((v, i) => {
+    const m = from[i] + v / all / 2;
+    const lines = wrap(c.x[i], 13);
+    const deep = (lines.length + 1) * 14;
+    const [x, y] = at(m, R + 10);
+    return { i, m, lines, deep, left: m > 0.5, x, mid: y - (Math.cos(m * 2 * Math.PI) * deep) / 2 };
+  });
+  for (const side of [places.filter((p) => !p.left), places.filter((p) => p.left).reverse()])
+    side.forEach((p, k) => {
+      const up = side[k - 1];
+      const least = up ? up.mid + (up.deep + p.deep) / 2 + 1 : 0;
+      if (p.mid >= least) return;
+      p.mid = least;
+      const near = Math.max(0, Math.abs(least - cy) - p.deep / 2);
+      p.x = cx + (p.left ? -1 : 1) * Math.sqrt(Math.max(0, (R + 10) ** 2 - near ** 2));
+    });
+  const H = Math.max(248, ...places.map((p) => p.mid + p.deep / 2 + 4));
   return (
-    <svg viewBox={`0 0 ${W} 248`} className="w-full" role="img" aria-label={name}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={name}>
       {values.map((v, i) => {
         const [a, b] = [from[i], from[i] + v / all];
         const [x1, y1] = at(a, R);
         const [x2, y2] = at(b, R);
-        const m = (a + b) / 2;
-        const [lx, ly] = at(m, R + 10);
-        const left = m > 0.5;
-        const lines = wrap(c.x[i], 13);
-        // The name and its number stand as one block outside the circle, above it at the top and below it at the bottom.
-        const deep = (lines.length + 1) * 14;
+        const { x: lx, mid, deep, left, lines } = places[i];
         return (
           <g key={c.x[i]}>
             <path d={`M${cx} ${cy}L${x1} ${y1}A${R} ${R} 0 ${b - a > 0.5 ? 1 : 0} 1 ${x2} ${y2}z`} strokeWidth={2} className="stroke-card" style={{ fill: C(i) }}><title>{`${c.x[i]}: ${v}${c.unit}`}</title></path>
-            <text x={lx} y={ly - (Math.cos(m * 2 * Math.PI) * deep) / 2 - deep / 2 + 11} textAnchor={left ? "end" : "start"} className="fill-foreground text-[12px]">
+            <text x={lx} y={mid - deep / 2 + 11} textAnchor={left ? "end" : "start"} className="fill-foreground text-[12px]">
               {lines.map((t, j) => <tspan key={j} x={lx} dy={j ? 14 : 0}>{t}</tspan>)}
               <tspan x={lx} dy={14} className="font-bold">{v}{short(c.unit)}</tspan>
             </text>

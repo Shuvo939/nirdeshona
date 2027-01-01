@@ -33,7 +33,7 @@ const T = {
     hand: "জমা দিয়ে মডেল উত্তর দেখো", handNote: "নিজে লেখার পরেই মডেল খুলবে।", short: "অন্তত {n} শব্দ লেখো, তারপর মডেল খুলবে।",
     net: "জমা দেওয়া গেল না। ইন্টারনেট দেখে আবার চেষ্টা করো, লেখা মুছে যায়নি।", slow: "একটু বেশি দ্রুত হচ্ছে। এক মিনিট পরে আবার চেষ্টা করো, লেখা মুছে যায়নি।",
     result: "{a}/{b}টি যাচাই ঠিক", saved: "ফল তোমার অগ্রগতিতে রাখা হয়েছে", notMarks: "এটি নম্বর নয়, কাঠামো ও শুদ্ধতার যাচাই।",
-    models: "একই প্রশ্নের তিনটি উত্তর", level: { pass: "পাস", good: "ভালো", top: "A+" }, why: { pass: "কেন শুধু পাস", good: "কী ভালো, কী বাকি", top: "কেন এটি A+" },
+    model: "নমুনা উত্তর", models: "একই প্রশ্নের তিনটি উত্তর", level: { pass: "পাস", good: "ভালো", top: "A+" }, why: { pass: "কেন শুধু পাস", good: "কী ভালো, কী বাকি", top: "কেন এটি A+" },
     compare: "নিজে মেলাও", self: ["আমার প্রথম বাক্যেই কি বোঝা যায়, কেন লিখছি?", "আমার অন্তত একটি নির্দিষ্ট তথ্য বা উদাহরণ আছে?", "প্রতিটি অনুচ্ছেদে কি একটিই কথা?", "মডেলের কোন বাক্যটি আমি নিজের মতো করে লিখতে পারি?"],
     disha: "দিশার কাছে নম্বর নাও", dishaText: "বিষয়, গঠন, ভাষা আর শুদ্ধতা ধরে নম্বর, আর কীভাবে বাড়বে। ক্রেডিট লাগে, দাম আগে দেখাবে। এটি বোর্ডের অফিসিয়াল নম্বর নয়। খাতায় লিখে থাকলে সেখানে ছবিও দিতে পারো।",
     again: "আবার লেখো", next: "পরের বিষয়", lesson: "পাঠ", copy: "কপি", copied: "কপি হয়েছে", now: "এখন লেখো",
@@ -58,7 +58,7 @@ const T = {
     hand: "Hand in and see model answers", handNote: "The models open after your own text.", short: "Write at least {n} words, then the models open.",
     net: "Could not hand it in. Look at your connection and try again; your text is still here.", slow: "That was a little fast. Try again in a minute; your text is still here.",
     result: "{a} of {b} checks right", saved: "Saved in your progress", notMarks: "These are not marks: only the form and correctness were checked.",
-    models: "Three answers to the same question", level: { pass: "Pass", good: "Good", top: "A+" }, why: { pass: "Why it only passes", good: "What is good, what is missing", top: "Why it is an A+" },
+    model: "A model answer", models: "Three answers to the same question", level: { pass: "Pass", good: "Good", top: "A+" }, why: { pass: "Why it only passes", good: "What is good, what is missing", top: "Why it is an A+" },
     compare: "Compare yourself", self: ["Does my first sentence say why I am writing?", "Have I one exact fact or example at least?", "Has each paragraph one idea only?", "Which sentence of the model could I write in my own way?"],
     disha: "Let Disha mark it", dishaText: "Marks for content, form, language and correctness, and how to raise them. It takes credits; the price is shown first. Not the board's official marks. If you wrote on paper, you can give a photo there.",
     again: "Write again", next: "Next topic", lesson: "Lesson", copy: "Copy", copied: "Copied", now: "Write now",
@@ -103,12 +103,15 @@ export function WriteChecks({ checks, rules, lessons, locale }: { checks: Found[
 export function WriteModelsView({ models, locale }: { models: WriteResult["models"]; locale: Locale }) {
   const t = T[locale];
   const card = "rounded-3xl bg-card p-4 shadow-soft sm:p-5";
+  // Some topics have one model answer, most have three.
+  const levels = LEVELS3.filter((k) => models[k]);
+  if (!levels.length) return null;
   return (
     <section>
-      <h2 className="mb-2 text-lg font-bold">{t.models}</h2>
+      <h2 className="mb-2 text-lg font-bold">{levels.length > 1 ? t.models : t.model}</h2>
       <Segments
         label={t.models}
-        items={LEVELS3.map((k) => ({
+        items={levels.map((k) => ({
           id: k,
           label: t.level[k],
           panel: (

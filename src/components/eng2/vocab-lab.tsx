@@ -9,7 +9,7 @@ import { useListen } from "@/components/quotes/use-listen";
 import { PAPERS, paperName, WORD_LIST, type WordRow } from "@/lib/eng2/board-words";
 import { MODEL_WORDS } from "@/lib/eng2/model-words";
 import { BOX_DAYS, dueWords, KIND_NAMES, nextCard } from "@/lib/eng2/vocab";
-import { cardsFrom, hardFrom, inSource, levelOf, runsFrom, timesAsked, weight, wordKey, type Level, type Source } from "@/lib/eng2/word-practice";
+import { allCards, cardsFrom, hardFrom, inSource, levelOf, runsFrom, timesAsked, weight, wordKey, type Level, type Source } from "@/lib/eng2/word-practice";
 import { cn } from "@/lib/utils";
 
 import { bigBtn, bn, SOURCE_NAMES, type Mine } from "./word-kit";
@@ -68,7 +68,8 @@ function useMine(): Mine {
       const next = { ...cards };
       for (const g of got) next[g.w] = nextCard(next[g.w], g.ok, now);
       setCards(next);
-      put(CARDS, next);
+      // The books' own words are kept in the same store.
+      put(CARDS, { ...allCards(get(CARDS)), ...next });
       const missed = got.filter((g) => !g.ok).map((g) => wordKey(g.w)).filter((k) => !hard.includes(k));
       if (missed.length) {
         setHard([...hard, ...missed]);

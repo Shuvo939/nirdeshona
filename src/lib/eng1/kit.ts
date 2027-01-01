@@ -30,8 +30,8 @@ export const ENG1: KitDef = {
   maker: { path: "studio", icon: "studio" },
   words: ["english", "hsc", "1st", "first", "paper", "ইংরেজি", "এইচএসসি", "১ম", "প্রথম", "পত্র"],
   // Every lab made so far: a lab without its name here has no page.
-  homeLabs: ["order"],
-  labCount: 1,
+  homeLabs: ["shorten", "flow", "gap", "order", "graph", "plot", "bookwords"],
+  labCount: 7,
   marks: MARKS,
   papers: [
     { id: "reading", bn: "Reading", en: "Reading", from: 1, to: 6 },
