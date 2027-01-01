@@ -35,7 +35,7 @@ export function ContinueCard({ base, first, locale, labels }: { base: string; fi
         </svg>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] opacity-75">{me ? labels.done.replace("{d}", formatNumber(done, locale)).replace("{t}", formatNumber(total, locale)) : labels.next}</p>
-          <p className="mt-0.5 line-clamp-2 text-lg font-semibold leading-snug">{next.title}</p>
+          <p className="mt-0.5 line-clamp-2 text-lg font-semibold leading-relaxed">{next.title}</p>
         </div>
       </div>
       {enrolled === false && (

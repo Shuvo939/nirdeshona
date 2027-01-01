@@ -872,7 +872,7 @@ export const ictEn: typeof ictBn = {
     },
   },
   shell: {
-    home: "Course home",
+    home: "Home",
     homeShort: "Home",
     contents: "Contents",
     contentsTitle: "Course contents",

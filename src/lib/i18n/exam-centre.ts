@@ -115,7 +115,7 @@ const en: typeof bn = {
   own: "An exam of your own",
   ownText: "You decide what is in it and how long it takes",
   wrong: "Mistakes again",
-  wrongText: "{n} sets have mistakes",
+  wrongText: "Sets with mistakes: {n}",
   wrongNone: "Sets with mistakes will gather here",
   models: "Model tests",
   byNd: "Model tests made by Nirdeshona",

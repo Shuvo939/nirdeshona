@@ -11,7 +11,7 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 4. After his yes: phases 1 to 4, then 5 to 7.
 5. SCALE_BUILD PR 5b, 4, 6 and 7 in between; all before this course is published.
 
-**Draft until Shuvo says so.** The course row's status is the one switch (there is no `open` in the code any more,
+**Published on 1 January 2027** (migration 0124, by part 3.3 of `docs/EXAMS.md`, free). The course row's status is the one switch (there is no `open` in the code any more,
 `docs/DESKTOP_UI.md` part A): a draft is not on the course page, in the sitemap, in search or in Disha.
 
 ## Phases
@@ -21,12 +21,12 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 | 0 | Base | list of the 8 books, mark distribution with sources and dates, lesson lists of both batches, what did not match; kit course `eng1` as a draft at `/english-1st` with "parts" (book, exam questions) that change nothing in ICT and 2nd Paper; the 6 reading packs follow the checked marks; comparison with 4 or 5 big courses; all gate and security tests pass | done, live as a draft (#517, 30 Dec 2026); 6 reading packs and the comparison with big courses still open |
 | Samples | the book's Lifestyle unit; module 6 Rearranging with its lab and 20 sets | live as a draft, each set solved a second time, 30 questions solved anew, compared with the books; then stop for the yes | live as a draft (#517); sets solved by the maker only |
 | 1 | Part A, the book | every unit and Reading for Pleasure, about 50 lessons, in the pattern below; each unit compared with the books | written: units 13 to 25, live (#517, #538 to #542). Each unit is checked with question 1 of the paper on new passages of its theme (two kept for each, `content/sets/questions-units-*.ts`) |
-| 2 | Part B, exam questions | 13 modules, about 45 lessons, 12 or more exercises and 2 pictures each | made: modules 0 to 12 |
-| 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | made: 7 labs, 20 sets + 8 for models of each question 1 to 11, 8 whole models; every answer marked right by test |
-| 4 | Writing studio | 6 more kinds in the 2nd Paper studio, format and length checked without AI, 8 topics each with model answers at three levels | next |
+| 2 | Part B, exam questions | 13 modules, about 45 lessons, 12 or more exercises and 2 pictures each | done: modules 0 to 12 |
+| 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | done: 7 labs, 20 sets + 8 for models of each question 1 to 11, 8 whole models; solved a second time by reading, every key marked right by test |
+| 4 | Writing studio | 6 more kinds in the 2nd Paper studio, format and length checked without AI, 8 topics each with model answers at three levels | done: the six kinds with 20 topics each and 8 for models, format and length checked without AI, model answers at three levels for 8 of each and the best level for all |
 | 5 | Personal learning | one plan and one daily list for both papers, expected marks side by side only with enough answers | |
-| 6 | Disha and motivation | own lessons, words and strategies in the store (`docs/DISHA_DATA.md`), Pro text never in the public part; challenges, badges, Q&A, certificate, one-page notes, video place from the kit | |
-| 7 | Publishing | all modules of part B and 6 or more units; free and Pro as listed; both papers can be bought together; PR 5b, 4, 6, 7 live; repo private reminder; only on Shuvo's word | |
+| 6 | Disha and motivation | own lessons, words and strategies in the store (`docs/DISHA_DATA.md`), Pro text never in the public part; challenges, badges, Q&A, certificate, one-page notes, video place from the kit | challenge made (`components/course-kit/sprint.tsx`: 20 questions in 5 minutes, marked in the browser, best kept on the device); the rest with part 6 of `docs/EXAMS.md` |
+| 7 | Publishing | all modules of part B and 6 or more units; free and Pro as listed; both papers can be bought together; PR 5b, 4, 6, 7 live; repo private reminder; only on Shuvo's word | published, free, 1 Jan 2027; selling both papers together waits for Pro |
 
 What the boards asked in 2017–2024, question by question, and what came most: `docs/english1/board-2017-2024.md`. Topics of lessons, sets and models are chosen by it.
 

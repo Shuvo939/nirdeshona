@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-3.3: the search for mistakes over all lessons of English 1st, its pages at 360 / 390 / 1280, light and dark, both languages; A6 (one last look, item by item, beside the table in `docs/ENGLISH2.md`); publish it. Then 4, 5, 6 and the last look (7).
+Part 4: the exam centre of ICT (4.1), then written questions (4.2 to 4.4). Then 5, 6 and the last look (7).
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -49,7 +49,7 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 2.5 | English 2nd: 8 whole models, 2 grammar and 2 writing ones (16 questions, 100 marks, 3 hours), grammar 60, writing 40, all new questions | each solved twice; no empty "board" tab | 120 grammar sets and 40 topics with 120 model answers, all new; question shapes checked against 2016 to 2019 (docs/ENGLISH2.md). Solved by rules in tests; **second reading by a person is still to do** |
 | 3.1 | English 1st, the book: all units, each lesson with at least 2 kinds of activity of its own, words, listening, evidence; 2027 and 2028 orders | the shape test of ENGLISH1.md, compared with the books after each unit | all 13 units written, live (#538 to #542); unit checks are question 1 of the paper on new passages |
 | 3.2 | English 1st, the paper: modules 0 to 12, 20 sets for each of questions 1 to 6, topics for 7 to 11, labs, studio kinds, 8 models; charts drawn from data and tested | marks and number of parts as the board's (test) | modules 0 to 12, 20 sets of every question, 7 labs, studio, 8 models, live |
-| 3.3 | English 1st published, free, by the 2nd Paper's rules | nothing empty, mistakes searched for, phone sizes looked at; lives and dates of sets 05 to 08 checked against sources | lives and dates checked; the search for mistakes is next |
+| 3.3 | English 1st published, free, by the 2nd Paper's rules | nothing empty, mistakes searched for, phone sizes looked at; lives and dates of sets 05 to 08 checked against sources | done 1 Jan 2027: every lesson question and set read and solved a second time (slips put right), lives and dates checked on sources, pages looked at on phone and laptop in both themes and languages, the empty "challenges" page of both English courses made real; published by migration 0124. An English teacher has not read it |
 | 4.1 | ICT: exam centre | MCQ models, board, chapters, mistakes, new questions all still there | |
 | 4.2 | ICT written questions: one by one, chosen, by part, whole board (5 of 8, 50 marks); typed, photo, code, truth table, circuit; 12 of our own for each chapter | answers checked by running code and by the engines | |
 | 4.3 | ICT: 5 whole models (MCQ 25 + written 50), practical 25 | marks as in ICT.md | |
@@ -72,7 +72,7 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | A3 | অধ্যায় / Chapter everywhere, never module; grammar terms in English, as in *Advanced Learner's* | `kit.test.ts` | live (#531) |
 | A4 | Questions as the paper prints them, all items looked at again beside the real papers and the books' model questions: nothing marked that the paper does not mark (pronoun reference: any word can be chosen), and as many to choose from as the paper gives (5, 6 or 7 where 5 count) | a table of what the papers do, item by item, and the sets follow it | live (#534, #535) |
 | A5 | Synonyms and antonyms: a much smarter tool, well kept, many choices; practice from every board, model and college question of the books given, not only the boards' | the words of all those papers with where they were asked; own practice modes | live (#534, #535) |
-| A6 | The same care for every other item, and for English 1st from the start | | |
+| A6 | The same care for every other item, and for English 1st from the start | | done: numbers, marks and layout of every item of both papers are held by `board-shape.test.ts` against the tables in `docs/ENGLISH2.md` and `docs/ENGLISH1.md` |
 | A7 | A question of a past board paper stays as that paper had it: as many parts and the same marks (the short syllabus of 2023 to 2025: 14 parts, 7 marks). Our own sets follow the paper that is coming (10 × 0.5 = 5) | sets made from board papers carry their own count and marks; the page says so | live (#534, #535) |
 | A8 | Who runs the site is not named for now (pages, Disha, search); the account stays as it is. To be shown again when Shuvo says | `content/progress.test.ts` finds the name nowhere; live pages looked at | live (#532) |
 | A9 | Readers can see that the site is still being built | a line above the header with a switch (Admin, Settings, Site), `/progress`, links in every footer and the menu, Disha knows it | live (#532) |
