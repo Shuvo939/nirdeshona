@@ -20,10 +20,10 @@ nothing of them goes into the repo, R2, the site or Disha's store.
 |---|---|---|---|
 | 0 | Base | list of the 8 books, mark distribution with sources and dates, lesson lists of both batches, what did not match; kit course `eng1` as a draft at `/english-1st` with "parts" (book, exam questions) that change nothing in ICT and 2nd Paper; the 6 reading packs follow the checked marks; comparison with 4 or 5 big courses; all gate and security tests pass | done, live as a draft (#517, 30 Dec 2026); 6 reading packs and the comparison with big courses still open |
 | Samples | the book's Lifestyle unit; module 6 Rearranging with its lab and 20 sets | live as a draft, each set solved a second time, 30 questions solved anew, compared with the books; then stop for the yes | live as a draft (#517); sets solved by the maker only |
-| 1 | Part A, the book | every unit and Reading for Pleasure, about 50 lessons, in the pattern below; each unit compared with the books | waits for the yes |
-| 2 | Part B, exam questions | 13 modules, about 45 lessons, 12 or more exercises and 2 pictures each | waits for the yes |
-| 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | waits for the yes |
-| 4 | Writing studio | 6 more kinds in the 2nd Paper studio, format and length checked without AI, 8 topics each with model answers at three levels | waits for the yes |
+| 1 | Part A, the book | every unit and Reading for Pleasure, about 50 lessons, in the pattern below; each unit compared with the books | Lifestyle made; the others under way (no more waiting: part 3 of docs/EXAMS.md) |
+| 2 | Part B, exam questions | 13 modules, about 45 lessons, 12 or more exercises and 2 pictures each | made: modules 0 to 12 |
+| 3 | Labs and question bank | 7 labs without AI; 120 full sets for questions 1 to 6, 20 topics for each of 7 to 11, 8 model tests and 30-minute tests, all solved twice | rearranging: lab and 20 sets; the others under way |
+| 4 | Writing studio | 6 more kinds in the 2nd Paper studio, format and length checked without AI, 8 topics each with model answers at three levels | next |
 | 5 | Personal learning | one plan and one daily list for both papers, expected marks side by side only with enough answers | |
 | 6 | Disha and motivation | own lessons, words and strategies in the store (`docs/DISHA_DATA.md`), Pro text never in the public part; challenges, badges, Q&A, certificate, one-page notes, video place from the kit | |
 | 7 | Publishing | all modules of part B and 6 or more units; free and Pro as listed; both papers can be bought together; PR 5b, 4, 6, 7 live; repo private reminder; only on Shuvo's word | |

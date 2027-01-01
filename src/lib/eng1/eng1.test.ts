@@ -5,6 +5,7 @@ import { FIGURE_IDS } from "@/components/ict/figures/ids";
 import { KITS } from "@/lib/course-kit/kit";
 import { leansOn, letterAt, markOrder, openOrder, printed } from "@/lib/course-kit/order-set";
 
+import { facts, faults, numbersIn, top, type Chart } from "./chart";
 import { ROW_MARKS, UNITS } from "./content";
 import { MARKS } from "./kit";
 import { ORDER_RULES } from "./order-rules";
@@ -131,5 +132,26 @@ describe("units", () => {
       const all = at.reduce((a, b) => a + b);
       expect(Math.max(...at) / all, `${u.slug}: ${at}`).toBeLessThan(0.6);
     }
+  });
+});
+
+describe("charts", () => {
+  const all = UNITS.flatMap((u) => u.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.t === "figure" && b.fig === "data-chart" ? [[l.slug, b.props as unknown as Chart] as const] : []))));
+  it("every chart is whole: a value for each name, a pie that adds up", () => {
+    expect(all.length).toBeGreaterThanOrEqual(5);
+    for (const [slug, c] of all) {
+      expect(faults(c), `${slug} ${c.title}`).toEqual([]);
+      const most = Math.max(...c.series.flatMap((s) => s.values));
+      expect(top(c)).toBeGreaterThan(most);
+      expect(top(c)).toBeLessThan(most * 2.2);
+      expect(top(c) % 4).toBe(0);
+    }
+  });
+  it("finds what a description cannot leave out", () => {
+    const c: Chart = { kind: "line", title: "t", unit: "%", x: ["a", "b", "c"], series: [{ name: "n", values: [3, 9, 9] }] };
+    expect(facts(c)).toEqual({ most: "b", mostValue: 9, least: "a", leastValue: 3, first: 3, last: 9, way: "up" });
+    expect(facts({ ...c, series: [{ name: "n", values: [3, 9, 4] }] }).way).toBe("mixed");
+    expect(faults({ ...c, kind: "pie" })).toEqual(["not a whole pie"]);
+    expect(numbersIn("38 per cent, 1,200 people and 20.5%")).toEqual([38, 1200, 20.5]);
   });
 });

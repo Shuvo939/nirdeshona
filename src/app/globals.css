@@ -33,6 +33,8 @@
   /* The course's "go on" buttons (start, continue, next): white text on it in both themes. */
   --go: #15803d;
   --go-bright: #22c55e;
+  /* Parts of a chart, in this fixed order (checked for colour-blind readers; never another order). */
+  --viz-1: #257de0; --viz-2: #f47230; --viz-3: #00b894; --viz-4: #f2a600; --viz-5: #ee7fac; --viz-6: #008a17; --viz-7: #6a4ce2; --viz-8: #ec4647;
   --success-soft: #f0fdf4;
   --danger: #b0413b;
   --danger-soft: #fbf1f0;
@@ -80,6 +82,7 @@
 }
 
 .dark {
+  --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05; --viz-5: #e24d8b; --viz-6: #0aac23; --viz-7: #9887ef; --viz-8: #eb6263;
   --background: #0a0a0a;
   --surface: #111111;
   --foreground: #f5f5f5;

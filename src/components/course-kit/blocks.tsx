@@ -135,7 +135,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             return (
               <div key={i} className="grid gap-2 sm:grid-cols-2">
                 {[b.left, b.right].map((s, k) => (
-                  <div key={k} className={cn("rounded-2xl p-4", k ? "bg-muted/60" : "bg-success-soft/70")}>
+                  <div key={k} className="rounded-2xl border border-border bg-card p-4">
                     <p className="mb-1 font-bold"><M>{s.title}</M></p>
                     {md(dotList(s.md))}
                     {b.why?.[k] && <p className="mt-2 border-l-2 border-go/50 pl-2.5 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
@@ -400,7 +400,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   <BookOpen className="mt-0.5 size-5 shrink-0" /> {b.title}
                 </h3>
                 <div lang="en" className="mt-3 flex flex-col gap-3 text-[16px] leading-[1.75]">
-                  {b.paras.map((p, k) => <p key={k}>{p}</p>)}
+                  {b.paras.map((p, k) => <p key={k} className="whitespace-pre-line">{p}</p>)}
                 </div>
                 {b.note && <p className="mt-3 text-[13px] text-muted-foreground">{b.note}</p>}
               </section>
