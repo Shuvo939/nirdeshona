@@ -133,6 +133,7 @@ const consumerism: Lesson = {
     summary("Lamia became addicted to buying shoes online. When her money was finished, she borrowed from friends by telling lies and could not pay her fee. With her mother's help she sold most of the shoes and paid back the debt in four months. She has now learned to wait before buying, and finds that she needs very little."),
     { t: "exam", items: ["Chart বর্ণনায় কাজে লাগে: *increased from … to …, fell by …, remained almost the same, accounted for*।", "Percent আর percentage point এক নয়। ২৭% থেকে ৩৩% হলে লেখো *rose by 6 percentage points* বা *rose from 27% to 33%*।", "এই পাঠের ভাবনা থেকে paragraph-ও আসে: *Shopping, Advertisement, Wasting food*।"] },
     { t: "memory", md: "**Need আগে, want পরে, wait মাঝখানে।**" },
+    { t: "lab", lab: "bookwords", props: { unit: "Lifestyle" }, caption: "অধ্যায়ের সব শব্দ, দশটি করে। আবার কবে দেখতে হবে, ল্যাবই মনে রাখে" },
   ],
   mistakes: ["debt-এর b উচ্চারণ করা", "advertisement-এর s বাদ দেওয়া: advertisement", "economic (অর্থনীতির) আর economical (সাশ্রয়ী) গুলিয়ে ফেলা", "chart-এর সংখ্যা না দেখে বর্ণনা মুখস্থ লেখা"],
   task: { title: "এক সপ্তাহের খরচ", md: "এক সপ্তাহের খরচ লেখো, পাশে **need** বা **want** বসাও। তারপর *I spent … on …* দিয়ে তিনটি sentence লেখো।" },
@@ -149,4 +150,4 @@ const consumerism: Lesson = {
   ],
 };
 
-export const lifestyle: Pick<Chapter, "lessons" | "labs"> = { labs: [], lessons: [mannersAroundTheWorld, etiquetteNetiquette, foodAndCulture, fitness, consumerism] };
+export const lifestyle: Pick<Chapter, "lessons" | "labs"> = { labs: ["bookwords"], lessons: [mannersAroundTheWorld, etiquetteNetiquette, foodAndCulture, fitness, consumerism] };

@@ -21,6 +21,7 @@ const seat: Lesson = {
     ours("Rice for the festival", "Before the harvest festival the whole village is (a) ___. Women clean the yards and the children (b) ___ flowers for the gate. My grandmother makes a (c) ___ cake with new rice and date syrup. She never uses a cup or a scale, yet the taste is (d) ___ the same."),
     { t: "table", caption: "বাক্স: always | busy | collect | special | sleep", rows: [["শব্দ", "ধরন", "কোথায়"], ["always", "adverb", "(d)"], ["busy", "adjective", "(a)"], ["collect", "verb", "(b)"], ["special", "adjective", "(c)"], ["sleep", "verb / noun", "বাড়তি"]], why: ["is-এর পরে, the same-এর আগে: কতবার?", "the village is ___: অবস্থা।", "the children ___ flowers: কাজ।", "a ___ cake: article আর noun-এর মাঝে।", "কোথাও অর্থে মেলে না, এটি ফাঁদ।"] },
     { t: "example", title: "দুটি adjective, দুটি আসন", given: "(a) the whole village is ___ (c) a ___ cake | busy, special", steps: ["দুটি ফাঁকই adjective চায়, তাই ধরনে হবে না।", "অর্থ দেখি: busy cake হয় না।", "a special cake হয়, the village is busy হয়।"], answer: "(a) busy, (c) special" },
+    { t: "lab", lab: "gap", caption: "ফাঁকে চাপ দাও, যে শব্দগুলো উত্তর বলে দেয় সেগুলো রঙিন হবে" },
     mcq("\"The old man spoke so ___ that nobody heard him.\"", ["softly", "soft", "softness", "soften"], 0, "spoke কীভাবে? adverb: softly।"),
     { t: "figure", fig: "word-fan", caption: "শেষ অক্ষর দেখে ধরন চেনা", props: { word: "Ending", items: [{ p: "-tion, -ment, -ness, -ity", bn: "noun", eg: "kindness" }, { p: "-ful, -ous, -able, -ive", bn: "adjective", eg: "famous" }, { p: "-ly", bn: "adverb", eg: "quickly" }, { p: "-ize, -en, -fy", bn: "verb", eg: "widen" }] } },
     { t: "note", md: "কোন শব্দ sentence-এ কী কাজ করে, পুরোটা ২য় পত্রের [শব্দের কাজ](/bn/english-2nd/foundation/word-jobs) পাঠে।" },
@@ -126,4 +127,4 @@ const wholeBox: Lesson = {
   ],
 };
 
-export const clozeBox: Pick<Chapter, "lessons" | "labs"> = { lessons: [seat, forms, wholeBox], labs: [] };
+export const clozeBox: Pick<Chapter, "lessons" | "labs"> = { lessons: [seat, forms, wholeBox], labs: ["gap"] };

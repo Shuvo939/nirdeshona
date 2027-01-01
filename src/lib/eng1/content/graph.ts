@@ -28,6 +28,7 @@ const first: Lesson = {
     { t: "figure", fig: "let-steps", caption: "কলম ধরার আগে চারবার তাকাও", props: { steps: [{ text: "শিরোনাম", note: "কী নিয়ে, কোথায়, কবে" }, { text: "একক", note: "%, million, না hours" }, { text: "সবচেয়ে বড় ও ছোট", note: "দুটিতে দাগ দাও" }, { text: "ধারা", note: "বাড়ছে, কমছে, না ভাগাভাগি" }] } },
     chart(JOBS),
     { t: "example", title: "চার তাকানোতে যা পাওয়া গেল", given: "ওপরের bar graph", steps: ["শিরোনাম: what 200 students want to be।", "একক: % of students।", "সবচেয়ে বড়: Doctor 32%, সবচেয়ে ছোট: Farming 6%।", "ধারা: বছর নেই, তাই বাড়া-কমা নয়, তুলনা। Doctor আর Business মিলে অর্ধেকের বেশি (58%)।"], answer: "The bar graph shows what 200 students want to be in future. Becoming a doctor is the first choice, and farming is the last." },
+    { t: "lab", lab: "graph", caption: "সংখ্যা বদলাও, দেখো কোন sentence বদলায়" },
     { t: "table", caption: "প্রথম sentence-এর গঠন", rows: [["চার্ট", "শুরু", "নমুনা"], ["Bar graph", "The bar graph shows …", "The bar graph shows what 200 students want to be."], ["Pie chart", "The pie chart presents …", "The pie chart presents the sources of air pollution in a city."], ["Line graph", "The line graph illustrates how …", "The line graph illustrates how internet use grew from 2021 to 2026."]], why: ["shows-ই সবচেয়ে নিরাপদ শব্দ।", "pie মানে পুরোটার ভাগ।", "line মানে সময়ের সঙ্গে বদল, তাই how আর সাল।"] },
     { t: "q", q: fill("The pie chart ___ how Mitu spends her day. (show)", "shows", "The pie chart একবচন, present: shows।") },
     { t: "compare", left: { title: "শিরোনাম টুকে দেওয়া", md: "The graph is \"What 200 Students Want to Be\"." }, right: { title: "নিজের ভাষায়", md: "The graph tells us about the career plans of 200 students." }, why: ["নতুন কিছু বলা হয়নি।", "want to be → career plans। একই কথা, নিজের শব্দে।"] },
@@ -138,4 +139,4 @@ const whole: Lesson = {
   ],
 };
 
-export const graph: Pick<Chapter, "lessons" | "labs"> = { lessons: [first, moves, whole], labs: [] };
+export const graph: Pick<Chapter, "lessons" | "labs"> = { lessons: [first, moves, whole], labs: ["graph"] };

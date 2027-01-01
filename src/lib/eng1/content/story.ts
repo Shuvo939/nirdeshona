@@ -20,6 +20,7 @@ const shape: Lesson = {
     { t: "table", caption: "গল্পটি পাঁচ ধাপে", rows: [["ধাপ", "গল্পে", "কয় sentence"], ["কে, কোথায়", "Rafi, on his way to college", "২"], ["সমস্যা", "a bag with nine thousand taka; the new shoes", "৩"], ["চেষ্টা", "he went to the old woman and asked", "৩"], ["মোড়", "the money was for an operation", "৩"], ["শেষ", "he gave it back; the class clapped", "৩"]], why: ["প্রশ্নে যা দেওয়া, সেটিই আবার লিখে জায়গা ভরো না।", "নায়কের মনে একটু টানাপোড়েন থাকলে গল্প জমে।", "নায়ক নিজে কিছু করে, শুধু দেখে না।", "নতুন খবরে গল্পের গুরুত্ব বদলে যায়।", "ফল দেখাও, উপদেশ পরে।"] },
     { t: "q", q: fill("When Rafi looked inside the bag, he ___ nine thousand taka. (find)", "found", "গল্প ঘটে গেছে, তাই past: found।") },
     { t: "example", title: "দুই মিনিটে ছক", given: "Once there was a poor flower seller. One winter morning she was sitting by the road, but nobody was buying her flowers…", steps: ["চাওয়া: she needed money for her brother's medicine।", "চেষ্টা: she called every passer-by, but they hurried on।", "মোড়: a small girl dropped her school bag, and the seller ran after the bus with it।", "শেষ: the girl's mother came back and ordered flowers for a wedding।"], answer: "চারটি টুকরাই গল্পের হাড়। প্রতিটি থেকে দুই-তিনটি sentence লিখলেই দশ-বারো sentence হয়ে যায়।" },
+    { t: "lab", lab: "plot", caption: "প্রতিটি ধাপে একটি করে বাছো, গল্প গড়ে উঠবে" },
     { t: "figure", fig: "tense-line", caption: "গল্প চলে অতীতে: তিন রকম past", props: { rows: [{ name: "He found a bag and opened it.", marks: [{ at: 20, label: "found" }, { at: 40, label: "opened" }] }, { name: "He had lost his axe before the fairy came.", marks: [{ at: 15, label: "had lost" }, { at: 40, label: "came" }] }] } },
     { t: "compare", left: { title: "tense এলোমেলো", md: "Rafi **finds** a bag. He **opened** it and **sees** some money." }, right: { title: "পুরোটা past", md: "Rafi **found** a bag. He **opened** it and **saw** some money." }, why: ["এক sentence present, এক sentence past। পাঠক ঘটনার সময় হারায়।", "সব কাজ একই সময়ের, একটির পর একটি।"] },
     { t: "q", q: turn("He sees an old woman. She is crying.", "past tense-এ এক sentence-এ, He দিয়ে শুরু, who ব্যবহার করো", "He saw an old woman who was crying", "sees → saw, is crying → was crying।") },
@@ -129,4 +130,4 @@ const whole: Lesson = {
   ],
 };
 
-export const story: Pick<Chapter, "lessons" | "labs"> = { lessons: [shape, live, whole], labs: [] };
+export const story: Pick<Chapter, "lessons" | "labs"> = { lessons: [shape, live, whole], labs: ["plot"] };
