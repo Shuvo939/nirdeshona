@@ -302,6 +302,11 @@ export const checkScore = (c: Check[]) => ({ right: c.filter((x) => x.ok === tru
 export function markWriting(t: WriteTopic, given: string[]) {
   const text = given.join("");
   const checks = checkWriting(t.paper, text);
+  // What the answer should say. Words are looked for, not meaning: one missing is only worth a thought.
+  if (checks.length && t.points?.length) {
+    const out = t.points.filter((p) => !tells(text, p.any)).map((p) => p.say);
+    checks.unshift({ id: "points", ok: !out.length || (out.length === 1 ? null : false), at: out, n: t.points.length - out.length });
+  }
   return { ...checkScore(checks), checks, models: t.models };
 }
 export type WriteResult = ReturnType<typeof markWriting>;
