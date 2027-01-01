@@ -203,13 +203,13 @@ export const SQL_CHALLENGES: Challenge[] = [
 const py = (x: Omit<Challenge, "chapter" | "lang" | "tests"> & { tests: [string, string][] }): Challenge => ({ ...x, chapter: 5, lang: "python", tests: x.tests.map(([input, out]) => ({ input, out })) });
 export const PY_CHALLENGES: Challenge[] = [
   py({
-    key: "py-sum-n", level: 1, title: "Python: ১ থেকে n-এর যোগফল", md: "n ইনপুট নিয়ে 1 থেকে n পর্যন্ত যোগফল ছাপাও।",
+    key: "py-sum-n", level: 1, title: "Python-এ n পর্যন্ত যোগ", md: "n ইনপুট নিয়ে 1 থেকে n পর্যন্ত যোগফল ছাপাও।",
     starter: "n = int(input())\n# এখানে লেখো\n", solution: "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)\n",
     tests: [["5", "15"], ["1", "1"], ["100", "5050"]],
     hints: ["range(1, n + 1) দিলে 1 থেকে n পর্যন্ত আসে।", "লুপের ভেতরের লাইন চার ঘর ডানে সরিয়ে লেখো।"], explain: "range-এর শেষ সংখ্যাটি আসে না, তাই n + 1 লিখতে হয়।",
   }),
   py({
-    key: "py-largest", level: 2, title: "Python: তালিকার বড় সংখ্যা", md: "এক লাইনে ফাঁকা দিয়ে লেখা কয়েকটি পূর্ণসংখ্যা ইনপুট নিয়ে সবচেয়ে বড়টি ছাপাও, `max()` ছাড়া।",
+    key: "py-largest", level: 2, title: "তালিকার বড় সংখ্যা", md: "এক লাইনে ফাঁকা দিয়ে লেখা কয়েকটি পূর্ণসংখ্যা ইনপুট নিয়ে সবচেয়ে বড়টি ছাপাও, `max()` ছাড়া।",
     starter: "numbers = [int(x) for x in input().split()]\n# এখানে লেখো\n", solution: "numbers = [int(x) for x in input().split()]\nbig = numbers[0]\nfor x in numbers:\n    if x > big:\n        big = x\nprint(big)\n",
     tests: [["3 9 2", "9"], ["-4 -1 -7", "-1"], ["5", "5"]],
     hints: ["প্রথম সংখ্যাকে বড় ধরে শুরু করো।", "for x in numbers: দিয়ে একে একে সব দেখা যায়।"], explain: "C-র অ্যারের মতোই যুক্তি, শুধু সূচক লাগে না।",
