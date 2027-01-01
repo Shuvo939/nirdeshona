@@ -75,6 +75,8 @@ export type ModelGroup = {
   sets?: readonly (readonly string[])[];
   /** Real papers have names of their own ("ঢাকা বোর্ড ২০১৯"); they are not called model tests. */
   names?: readonly { bn: string; en: string }[];
+  /** Only listed, never put on top as "the next one" (practicals, whose shape is ours and not the board's). */
+  quiet?: true;
   /** So many of the written questions are to be answered; the best ones count. */
   choose?: number;
 };

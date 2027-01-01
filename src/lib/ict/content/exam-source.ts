@@ -3,6 +3,7 @@ import type { PartPoint, PartsSource, PartTool } from "@/lib/course-kit/parts-se
 import type { SetItem, SetUse } from "@/lib/course-kit/sets";
 
 import type { SourceCq } from "../cq-source";
+import { MODEL_COUNT, checkIdOf, modelCqs, practicalSlug } from "../exam-papers";
 
 /*
  * The creative questions of HSC ICT as questions of its exam centre (docs/EXAMS.md, part 4). They are written once, in content/ict/cq and
@@ -13,6 +14,12 @@ export const LABELS = ["ক", "খ", "গ", "ঘ"];
 
 /** Creative questions of a chapter: 10 marks each; the board gives 155 minutes for 50. */
 export const cqItem = (n: number): SetItem => ({ id: `cq${n}`, module: n, name: "সৃজনশীল প্রশ্ন", each: 10, minutes: 31, worth: 10, pace: 3.1, parts: true });
+
+/** The MCQ part of a chapter's check: 15 marks, a minute each, as in the board's paper. */
+export const mcqItem = (n: number): SetItem => ({ id: `mcq${n}`, module: n, name: "বহুনির্বাচনি প্রশ্ন", each: 1, worth: 15, pace: 1, mcq: true, checkOnly: true });
+/** The MCQ part of a whole paper, and a practical: for the model tests. */
+export const PAPER_MCQ: SetItem = { id: "mcqpaper", module: 1, name: "বহুনির্বাচনি প্রশ্ন", each: 1, worth: 25, pace: 1, mcq: true };
+export const PRACTICAL: SetItem = { id: "practical", module: 5, name: "ব্যবহারিক", each: 25, worth: 25, pace: 3.6, parts: true };
 
 /** What a part is best answered with. Only গ and ঘ: the first two are a line or two of words. */
 export function toolsOf(chapter: number, k: number, q: string, model: string): PartTool[] {
@@ -84,3 +91,43 @@ export function cqSet(q: SourceCq, id: string, level: 1 | 2 | 3, use?: SetUse): 
 }
 
 export const ownId = (n: number) => two(n);
+
+/** Questions of our five model papers, each with its place in its chapter, and two a chapter for the checks: in no list of practice. */
+export function keptCqs(models: SourceCq[][], checks: SourceCq[]): IctSet[] {
+  const places = modelCqs();
+  if (models.length !== MODEL_COUNT) throw new Error(`${models.length} model papers, expected ${MODEL_COUNT}`);
+  const model = models.flatMap((m, i) => {
+    if (m.map((q) => q.chapter).join() !== places[i].map((p) => p.chapter).join()) throw new Error(`Model ${i + 1}: its chapters are not those of exam-papers.ts`);
+    return m.map((q, k) => cqSet(q, places[i][k].id, 3, "model"));
+  });
+  const seen: Record<number, number> = {};
+  return [...model, ...checks.map((q) => cqSet(q, checkIdOf((seen[q.chapter] = (seen[q.chapter] ?? 0) + 1)), 2, "check"))];
+}
+
+/** A practical: four parts, each with its marks' points written out ("+ 2 …" at the top of its answer). */
+export function practicalSet(q: SourceCq): IctSet {
+  const slug = practicalSlug(q.n);
+  const parts = q.answers!.map((a) => {
+    const lines = a.split("\n");
+    const points = lines.flatMap((l) => ((m) => (m ? [{ t: m[2], m: Number(m[1]) }] : []))(/^\+ (\d+) (.+)$/.exec(l)));
+    const model = lines.filter((l) => !/^\+ \d+ /.test(l)).join("\n").trim();
+    return { points, model };
+  });
+  return {
+    slug,
+    key: `set${q.chapter}/${slug}`,
+    title: q.topic,
+    level: 3,
+    use: "model",
+    source: {
+      id: slug,
+      title: q.topic,
+      level: 3,
+      stem: q.stem,
+      tasks: parts.map(({ points, model }, k) => {
+        const lang = k === 1 ? /```(c|html|sql)\n/.exec(model)?.[1] : undefined;
+        return { label: LABELS[k], q: q.parts[k], marks: points.reduce((n, p) => n + p.m, 0), ...(lang ? { tools: [lang as PartTool] } : {}), model, points };
+      }),
+    },
+  };
+}

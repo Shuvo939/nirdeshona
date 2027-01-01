@@ -6,8 +6,7 @@ import { ProWall } from "@/components/course-kit/pro-gate";
 import { BoardCheck } from "@/components/course-kit/board-check";
 import { UnitCheck } from "@/components/course-kit/unit-check";
 import { openChecks, type Ask, type Asked } from "@/lib/course-kit/access";
-import { minutesFor } from "@/lib/course-kit/own-exam";
-import { worthOf } from "@/lib/course-kit/papers";
+import { boardMinutes, worthOf } from "@/lib/course-kit/papers";
 import { checkKey } from "@/lib/ict/chapter-check";
 import { byKeyIn, lessonKeyIn, type KitContent } from "@/lib/course-kit/content";
 import { checkRounds, findSet, practiceRows, practiceSet } from "@/lib/course-kit/sets";
@@ -44,8 +43,9 @@ export async function partOf(k: KitContent, name: string): Promise<Part | null> 
     const rounds = checkRounds(k, unit.n);
     if (rounds) {
       const parts = rounds[0].map((s) => findSet(k.sets, s)!.item);
-      const marks = parts.reduce((n, i) => n + worthOf(k, i), 0);
-      return { ask: { check: unit.n }, view: async (locale) => <BoardCheck unit={unit.n} keyOf={checkKey(unit.n, k.kit.unit)} name={parts.map((i) => i.name).join(", ")} marks={marks} minutes={minutesFor(marks)} write={parts.some((i) => i.write)} rounds={rounds} items={parts.map((i) => ({ id: i.id, name: i.name, rows: practiceRows(i) }))} unitSlug={unit.slug} lessons={unit.lessons.filter((l) => !l.extra).map((l) => ({ key: lessonKeyIn(k.kit, unit, l), slug: l.slug, title: locale === "bn" ? l.title : l.en }))} locale={locale} /> };
+      const size = (items: typeof parts) => ({ marks: items.reduce((n, i) => n + worthOf(k, i), 0), minutes: Math.ceil(boardMinutes(k, items)) });
+      const mcq = parts.filter((i) => i.mcq);
+      return { ask: { check: unit.n }, view: async (locale) => <BoardCheck unit={unit.n} keyOf={checkKey(unit.n, k.kit.unit)} name={parts.map((i) => i.name).join(", ")} {...size(parts)} mcq={mcq.length && mcq.length < parts.length ? size(mcq) : undefined} bn={mcq.length > 0} write={parts.some((i) => i.write)} rounds={rounds} items={parts.filter((i) => practiceRows(i).length).map((i) => ({ id: i.id, name: i.name, rows: practiceRows(i) }))} unitSlug={unit.slug} lessons={unit.lessons.filter((l) => !l.extra).map((l) => ({ key: lessonKeyIn(k.kit, unit, l), slug: l.slug, title: locale === "bn" ? l.title : l.en }))} locale={locale} /> };
     }
     // As far as this learner's lessons go.
     return { ask: { check: unit.n }, view: async (locale, by) => {

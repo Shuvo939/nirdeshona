@@ -105,3 +105,12 @@ it("the creative practice paper: its program prints the sum worked out in the an
 
 /** Input for programs that read numbers and carry none of their own. */
 const NUMBERS = "5 3 7 2 9 4 6 8 1 10";
+
+describe("C of the model papers, the chapter checks and the practicals", () => {
+  it.each(["cq-models/m1.txt", "cq-models/m2.txt", "cq-models/m3.txt", "cq-models/m4.txt", "cq-models/m5.txt", "cq-models/check.txt", "practical.txt"])("%s runs", (file) => {
+    const codes = [...readFileSync(`content/ict/${file}`, "utf8").replace(/\r\n/g, "\n").matchAll(/```c\n([\s\S]*?)```/g)].map((m) => m[1]);
+    expect(codes.length).toBeGreaterThan(0);
+    // Enough numbers for each of them, with a 0 for the one that reads until it.
+    for (const code of codes) expect(run(code, "5 3 9 4 6 2 0"), code).toMatchObject({ ok: true });
+  });
+});

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
+import { BadgeCheck, CheckCircle2, ClipboardCheck, Repeat2, Sparkles, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ToolGate } from "@/components/course-kit/tool-gate";
@@ -34,7 +34,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
   const boards = Object.values(chapters).reduce((s, c) => s + c.board, 0);
   const total = Object.values(chapters).reduce((s, c) => s + c.questions, 0);
   const byChapter = (p: Paper) => /-chapter-\d+$/.test(p.slug);
-  const row = (kind: "model-long" | "mistakes" | "unseen", icon: ReactNode, title: string, text: string) => (
+  const row = (kind: "model" | "model-long" | "mistakes" | "unseen", icon: ReactNode, title: string, text: string) => (
     <AppRow lead={<RowIcon>{icon}</RowIcon>} title={title} sub={text} wrap trail={<StartTest kind={kind} locale={lang} L={T} className="bg-success-soft text-success" />} />
   );
   // MCQ tests come from the question bank and its own exam engine; creative questions and whole papers from the exam hall.
@@ -42,18 +42,9 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
 <ToolGate course={course} tool="tests" locale={lang}>
 <div className="flex flex-col gap-6">
                     <section>
-                      <article className="matte rounded-3xl p-5 text-white max-sm:-mx-4 max-sm:-mt-4 max-sm:rounded-none sm:p-6">
-                        <h2 className="font-display text-2xl font-bold">{T.model}</h2>
-                        <p className="mt-1 max-w-md text-[15px] opacity-85">{T.modelText}</p>
-                        <div className="mt-4 [&>*]:max-sm:w-full">
-                          <StartTest kind="model" locale={lang} L={T} dark className="h-12 rounded-2xl px-6 text-[15px] max-sm:w-full" />
-                        </div>
-                      </article>
-                      {total > 0 && <p className="mt-2 text-[13px] text-muted-foreground">{T.questionsN.replace("{n}", formatNumber(total, lang))}</p>}
-                    </section>
-                    <section>
                       <GroupTitle>{T.smartTitle}</GroupTitle>
                       <AppList>
+                        {row("model", <ClipboardCheck />, T.modelFresh, `${T.modelText} ${T.questionsN.replace("{n}", formatNumber(total, lang))}।`)}
                         {row("model-long", <Trophy />, T.modelLong, T.modelLongText)}
                         {row("mistakes", <Repeat2 />, T.mistakes, T.mistakesText)}
                         {row("unseen", <Sparkles />, T.unseen, T.unseenText)}
@@ -170,7 +161,8 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
       itemsLabel={L.app.cq}
       itemsEnd={marked}
       tabs={[
-        { id: "model", label: L.app.model, panel: model },
+        { id: "model", label: L.app.model, panel: model, groups: ["whole", "cq", "mcq"] },
+        { id: "practical", label: L.app.practical, panel: <p className="max-w-3xl text-sm text-muted-foreground">{T.practicalText}</p>, groups: ["practical"] },
         { id: "chapter", label: T.chapterTest, panel: chapter },
         { id: "board", label: L.app.board, panel: board, groups: ["board"], last: true },
       ]}

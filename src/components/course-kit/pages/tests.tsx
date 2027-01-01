@@ -42,6 +42,7 @@ export function KitTests({ course, lang, tabs, itemsLabel, itemsEnd }: { course:
     marks: marksOf(course, m),
     ...(m.names ? { names: m.names.map((x) => x[lang]) } : {}),
     ...(m.choose ? { choose: m.choose } : {}),
+    ...(m.quiet ? { quiet: true as const } : {}),
     // Only those that are whole.
     count: Array.from({ length: m.count }, (_, i) => i + 1).filter((n) => modelSets(course, m.id, n)).length,
   }));

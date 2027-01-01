@@ -159,9 +159,12 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground max-sm:hidden">
               <MoreIcon className="size-[22px]" />
             </MoreButton>
+            {/* On small laptops the row is full: news is under "more" there. */}
+            <span className="contents lg:max-[1400px]:hidden">
             <NewsHeaderButton label={P.news}>
               <NewsIcon className="size-[22px]" />
             </NewsHeaderButton>
+            </span>
             <NotesHeaderButton label={P.notes}>
               <NotesIcon className="size-[22px]" />
             </NotesHeaderButton>

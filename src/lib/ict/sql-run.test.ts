@@ -99,3 +99,34 @@ it("the creative practice paper: its query returns the rows shown in the answer"
   const r = await run(sql, "CREATE TABLE Books (BookID INTEGER PRIMARY KEY, Title TEXT, Author TEXT, Price INTEGER); INSERT INTO Books VALUES (1,'প্রোগ্রামিং শিখি','রাশেদ',650),(2,'গল্পগুচ্ছ','রবীন্দ্রনাথ ঠাকুর',400),(3,'ডেটাবেজ পরিচিতি','নীলা',720);");
   expect(r.results![0].rows).toEqual([["প্রোগ্রামিং শিখি", "রাশেদ"], ["ডেটাবেজ পরিচিতি", "নীলা"]]);
 });
+
+describe("SQL of the model papers, the chapter checks and the practicals", () => {
+  const SETUP: Record<string, string> = {
+    "cq-models/m1.txt": "CREATE TABLE player (pid INTEGER PRIMARY KEY, name TEXT, house TEXT, points INTEGER); INSERT INTO player VALUES (1,'আবির','পদ্মা',12),(2,'নিশি','মেঘনা',20),(3,'রাফাত','পদ্মা',8),(4,'তুলি','যমুনা',15);",
+    "cq-models/m2.txt": "CREATE TABLE bus (bus_no INTEGER PRIMARY KEY, route TEXT); CREATE TABLE trip (trip_id INTEGER PRIMARY KEY, bus_no INTEGER, trip_date TEXT, income INTEGER); INSERT INTO bus VALUES (11,'খুলনা'),(12,'সিলেট'); INSERT INTO trip VALUES (1,11,'2026-03-01',6200),(2,11,'2026-03-02',4800),(3,12,'2026-03-02',7000);",
+    "cq-models/m4.txt": "CREATE TABLE donor (donor_id INTEGER PRIMARY KEY, name TEXT, blood_group TEXT, phone TEXT, last_date TEXT, weight INTEGER); INSERT INTO donor VALUES (1,'ক','O+','1','2026-08-15',105);",
+    "cq-models/m5.txt": "CREATE TABLE orders (oid INTEGER PRIMARY KEY, customer TEXT, amount INTEGER, status TEXT); INSERT INTO orders VALUES (1,'রুবি',1200,'delivered'),(2,'সজল',450,'pending'),(3,'রুবি',300,'pending'),(4,'মিথিলা',2200,'cancelled');",
+    "cq-models/check.txt": "CREATE TABLE book (bid INTEGER PRIMARY KEY, title TEXT, writer TEXT, price INTEGER, copies INTEGER); INSERT INTO book VALUES (1,'নদীর গল্প','সুমনা',180,4),(2,'সহজ বিজ্ঞান','ইমরান',250,0),(3,'গণিতের মজা','ইমরান',320,2),(4,'পাহাড়ে ভ্রমণ','লাবণ্য',150,5);",
+    "practical.txt": "",
+  };
+  /** What the last query of each block shows, first column. */
+  const SHOWS: Record<string, unknown[][]> = {
+    "cq-models/m1.txt": [["নিশি", "তুলি", "আবির"], [], ["নিশি", "তুলি", "রাফাত", "আবির"]],
+    "cq-models/m2.txt": [[1]],
+    "cq-models/m4.txt": [["ক"]],
+    "cq-models/m5.txt": [[2, 3], [], [], [2, 3]],
+    "cq-models/check.txt": [["গণিতের মজা"], [1, 2, 3, 4], []],
+    "practical.txt": [["ব্যাগ", "বোতল"]],
+  };
+  it.each(Object.keys(SETUP))("%s", async (file) => {
+    await run("", SETUP[file]);
+    const blocks = [...readFileSync(`content/ict/${file}`, "utf8").replace(/\r\n/g, "\n").matchAll(/```sql\n([\s\S]*?)```/g)].map((m) => m[1]);
+    const got: unknown[][] = [];
+    for (const sql of blocks) {
+      const r = await run(sql);
+      expect(r.ok, `${sql}\n${r.error}`).toBe(true);
+      got.push(r.results!.filter((x) => x.columns.length).at(-1)?.rows.map((x) => x[0]) ?? []);
+    }
+    expect(got).toEqual(SHOWS[file]);
+  });
+});
