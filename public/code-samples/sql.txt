@@ -1,0 +1,87 @@
+## টেবিল ও তথ্য | Tables and data
+# টেবিল বানানো, তথ্য রাখা | Create a table and fill it
+? একই roll দুবার দিয়ে চালাও। ডেটাবেজ কী বলে?
+CREATE TABLE student (
+    roll INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    section TEXT,
+    marks INTEGER
+);
+INSERT INTO student VALUES (1, 'দিশা', 'A', 92);
+INSERT INTO student VALUES (2, 'রাফি', 'B', 67), (3, 'মিতু', 'A', 85);
+SELECT * FROM student;
+# তথ্য বদলানো ও মোছা | UPDATE and DELETE
+? UPDATE থেকে WHERE অংশটি মুছে চালাও। কয়টি সারি বদলাল?
+CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, price INTEGER);
+INSERT INTO item VALUES (1, 'খাতা', 60), (2, 'কলম', 10), (3, 'ব্যাগ', 1200);
+UPDATE item SET price = 15 WHERE id = 2;
+DELETE FROM item WHERE price > 1000;
+SELECT * FROM item;
+# টেবিলে নতুন ঘর | Add a column
+? phone ঘরের বদলে email ঘর যোগ করো।
+CREATE TABLE teacher (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO teacher VALUES (1, 'নাসরিন'), (2, 'কামাল');
+ALTER TABLE teacher ADD COLUMN phone TEXT;
+UPDATE teacher SET phone = 'ext 12' WHERE id = 1;
+SELECT * FROM teacher;
+## খোঁজা ও সাজানো | Search and sort
+# শর্ত দিয়ে খোঁজা | Search with conditions
+? AND বদলে OR করো। ফল বাড়ে না কমে?
+CREATE TABLE student (roll INTEGER PRIMARY KEY, name TEXT, section TEXT, marks INTEGER);
+INSERT INTO student VALUES (1, 'দিশা', 'A', 92), (2, 'রাফি', 'B', 67), (3, 'মিতু', 'A', 85), (4, 'সাদিয়া', 'B', 88);
+SELECT name, marks FROM student WHERE section = 'B' AND marks > 80;
+# সাজানো ও প্রথম কয়েকটি | Sort and take the first few
+? DESC মুছে দাও। এবার কারা আসে?
+CREATE TABLE student (roll INTEGER PRIMARY KEY, name TEXT, marks INTEGER);
+INSERT INTO student VALUES (1, 'দিশা', 92), (2, 'রাফি', 67), (3, 'মিতু', 85), (4, 'সাদিয়া', 88);
+SELECT name, marks FROM student ORDER BY marks DESC LIMIT 2;
+# LIKE, BETWEEN আর IN | LIKE, BETWEEN and IN
+? 'D%' বদলে '%a' লেখো। % চিহ্নটির মানে কী দাঁড়াল?
+CREATE TABLE person (id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER);
+INSERT INTO person VALUES (1, 'Disha', 'Dhaka', 17), (2, 'Rafi', 'Khulna', 19), (3, 'Dola', 'Sylhet', 22), (4, 'Mitu', 'Dhaka', 18);
+SELECT * FROM person WHERE name LIKE 'D%';
+SELECT * FROM person WHERE age BETWEEN 18 AND 20;
+SELECT * FROM person WHERE city IN ('Dhaka', 'Sylhet');
+# NULL খোঁজা | Look for NULL
+? IS NULL বদলে = NULL লেখো। কিছু আসে না কেন?
+CREATE TABLE product (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER);
+INSERT INTO product VALUES (1, 'খাতা', 40), (2, 'কলম', NULL), (3, 'স্কেল', 0);
+SELECT * FROM product WHERE stock IS NULL;
+## একাধিক টেবিল | Several tables
+# দুই টেবিল জোড়া | Join two tables
+? LEFT JOIN করো। কোন বিভাগটি নতুন এল?
+@ tables.sql
+CREATE TABLE dept (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE student (
+    roll INTEGER PRIMARY KEY,
+    name TEXT,
+    dept_id INTEGER REFERENCES dept (id)
+);
+INSERT INTO dept VALUES (1, 'বিজ্ঞান'), (2, 'মানবিক'), (3, 'ব্যবসায় শিক্ষা');
+INSERT INTO student VALUES (1, 'দিশা', 1), (2, 'রাফি', 2), (3, 'মিতু', 1);
+@ query.sql
+SELECT dept.name AS dept, student.name AS student
+FROM dept JOIN student ON student.dept_id = dept.id
+ORDER BY dept.id;
+# ফরেন কী কী আটকায় | What a foreign key stops
+? 9 বদলে 1 দাও। এবার সারিটি বসে?
+CREATE TABLE dept (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE student (roll INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER REFERENCES dept (id));
+INSERT INTO dept VALUES (1, 'বিজ্ঞান');
+INSERT INTO student VALUES (1, 'দিশা', 1);
+SELECT * FROM student;
+-- 9 নম্বর বিভাগ নেই, তাই নিচের লাইনটি আটকে যাবে। শুরুর -- মুছে চালাও।
+-- INSERT INTO student VALUES (2, 'রাফি', 9);
+## হিসাব (সিলেবাসের বাইরে) | Sums (beyond the syllabus)
+# দল করে গোনা | Count by groups
+? HAVING COUNT(*) > 1 যোগ করো।
+CREATE TABLE sale (id INTEGER PRIMARY KEY, item TEXT, taka INTEGER);
+INSERT INTO sale VALUES (1, 'চা', 10), (2, 'বিস্কুট', 20), (3, 'চা', 10), (4, 'কেক', 50), (5, 'চা', 15);
+SELECT item, COUNT(*) AS times, SUM(taka) AS total FROM sale GROUP BY item ORDER BY total DESC;
+# ইনডেক্স আর ভিউ | An index and a view
+? ভিউ থেকে শুধু ঢাকার লোক খোঁজো।
+CREATE TABLE person (id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER);
+INSERT INTO person VALUES (1, 'দিশা', 'ঢাকা', 17), (2, 'রাফি', 'খুলনা', 19), (3, 'মিতু', 'ঢাকা', 21);
+CREATE INDEX person_city ON person (city);
+CREATE VIEW adult AS SELECT name, city FROM person WHERE age >= 18;
+SELECT * FROM adult;

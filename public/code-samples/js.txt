@@ -1,0 +1,77 @@
+## শুরু | First steps
+# ইনপুট ও আউটপুট | Input and output
+? Number() সরিয়ে দাও। 17 + 1 কেন 171 হয়?
+< দিশা
+< 17
+const name = prompt("তোমার নাম?");
+const age = Number(prompt("বয়স?"));
+console.log(`${name}, আগামী বছর তোমার বয়স হবে ${age + 1}`);
+# শর্ত: গ্রেড | Conditions: a grade
+? সীমানার মান 80 আর 79 দিয়ে দেখো।
+< 81
+const m = Number(prompt("নম্বর?"));
+if (m >= 80) console.log("A+");
+else if (m >= 70) console.log("A");
+else if (m >= 60) console.log("A-");
+else if (m >= 33) console.log("পাস");
+else console.log("F");
+# লুপ: নামতা | Loops: a times table
+? while দিয়ে একই কাজ করো।
+< 8
+const n = Number(prompt("কার নামতা?"));
+for (let i = 1; i <= 10; i++) {
+    console.log(`${n} x ${i} = ${n * i}`);
+}
+## তালিকা ও বস্তু | Arrays and objects
+# map, filter, reduce | map, filter and reduce
+? শুধু বিজোড় সংখ্যার বর্গের যোগফল বের করো।
+const list = [3, 8, 12, 5, 20];
+console.log(list.map((x) => x * x));
+console.log(list.filter((x) => x % 2 === 0));
+console.log(list.reduce((sum, x) => sum + x, 0));
+# বস্তুর তালিকা সাজানো | Sort a list of objects
+? নাম ধরে সাজাও: a.name.localeCompare(b.name)।
+const students = [
+    { name: "Disha", gpa: 5.0 },
+    { name: "Rafi", gpa: 4.67 },
+    { name: "Mitu", gpa: 4.83 },
+];
+students.sort((a, b) => b.gpa - a.gpa);
+for (const s of students) console.log(s.name, s.gpa);
+# কোন শব্দ কতবার | How often each word comes
+? বড়-ছোট হাতের অক্ষর এক ধরতে toLowerCase() যোগ করো।
+const text = "ma mati manush ma manush ma";
+const count = {};
+for (const w of text.split(" ")) count[w] = (count[w] ?? 0) + 1;
+console.log(count);
+## ফাংশন ও সময় | Functions and time
+# ফাংশন আর ডিফল্ট মান | Functions and default values
+? discount(1000, 100) দিলে কত আসে? এমন ছাড় ঠেকাও।
+function discount(price, percent = 10) {
+    return price - (price * percent) / 100;
+}
+console.log(discount(1200));
+console.log(discount(1200, 25));
+# গণনা শেষের ঘড়ি | Countdown
+? 300 বদলে 1000 করো। এবার এক সেকেন্ড পরপর।
+let n = 5;
+const t = setInterval(() => {
+    console.log(n);
+    n--;
+    if (n < 0) {
+        clearInterval(t);
+        console.log("শুরু!");
+    }
+}, 300);
+# async আর await | async and await
+? দুটি wait একসাথে চালাও: await Promise.all([...])।
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function tea() {
+    console.log("পানি গরম হচ্ছে");
+    await wait(400);
+    console.log("চা পাতা দিলাম");
+    await wait(400);
+    console.log("চা তৈরি");
+}
+tea();

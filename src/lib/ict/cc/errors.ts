@@ -1,6 +1,6 @@
 /* What the C compiler and a stopped program say, in plain Bangla with the line it is about. */
 
-export type CodeError = { line: number; col: number; len: number; text: string };
+export type CodeError = { line: number; col: number; len: number; text: string; /** Which of the project's files; the main one when not said. */ file?: string };
 
 const WORDS: [RegExp, string | ((m: RegExpMatchArray, near: string) => string)][] = [
   [/^`([^']+)' expected$/, (m, near) => `${m[1]} বাদ পড়েছে${near ? `, "${near}"-এর আগে` : ""}।`],

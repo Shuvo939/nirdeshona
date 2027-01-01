@@ -8,7 +8,8 @@ import { CHALLENGES } from "./content/challenges";
 import { CHAPTERS } from "./content";
 import { cq6Setup } from "./content/bank/ch6";
 import { cq6 } from "./content/bank/cq/ch6";
-import { SQL_EXPERIMENTS, SQL_SAMPLES } from "./playground";
+import { SQL_EXPERIMENTS } from "./playground";
+import { codeOf, samplesOf } from "./samples-file";
 import { SQL_PRESETS } from "./sql-presets";
 
 /*
@@ -74,10 +75,11 @@ describe("SQL in the course", () => {
 
 describe("SQL in the playground", () => {
   const rows = async (sql: string, preset: string) => (await run(sql, SQL_PRESETS[preset].sql)).results?.filter((x) => x.columns.length).at(-1)?.rows ?? [];
-  it("runs every sample from an empty database, twice", async () => {
-    for (const x of SQL_SAMPLES.flatMap((g) => g.items)) {
-      expect(await run(x.code, ""), x.title).toMatchObject({ ok: true });
-      expect(await run(x.code), x.title).toMatchObject({ ok: true });
+  it("runs every sample from an empty database", async () => {
+    for (const x of samplesOf("sql")) {
+      const r = await run(codeOf(x).map((f) => f.code).join("\n"), "");
+      expect(r, x.title).toMatchObject({ ok: true });
+      expect(r.results?.some((t) => t.rows.length), x.title).toBe(true);
     }
   });
   it("shows in every experiment what its explanation says", async () => {

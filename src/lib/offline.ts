@@ -12,7 +12,7 @@ export const OFFLINE_INDEX = "/__offline/index.json";
 
 export type OfflinePage = { path: string; title: string; savedAt: number; assets: string[] };
 
-const ASSET = /^\/(_next\/static|fonts|brand|pwa|api\/media)\//;
+const ASSET = /^\/(_next\/static|fonts|brand|pwa|api\/media|vendor\/(?:ict|pyodide|sqljs)|code-samples)\//;
 
 export const offlineSupported = () => typeof window !== "undefined" && "serviceWorker" in navigator && "caches" in window;
 
@@ -61,8 +61,8 @@ export async function isOffline(path: string): Promise<boolean> {
   return (await listOffline()).some((p) => p.path === path);
 }
 
-/** Save the page the reader is on (call from that page). */
-export async function saveOffline(title: string): Promise<void> {
+/** Save the page the reader is on (call from that page). `more`: files it would only ask for later (a language's runtime). */
+export async function saveOffline(title: string, more: string[] = []): Promise<void> {
   if (!offlineSupported()) throw new Error("unsupported");
   await worker();
   const path = location.pathname;
@@ -70,13 +70,14 @@ export async function saveOffline(title: string): Promise<void> {
   const html = await fetch(path, { credentials: "same-origin", cache: "no-store", headers: { accept: "text/html" } });
   if (!html.ok) throw new Error(`page ${html.status}`);
   await cache.put(path, html);
-  const assets = pageAssets();
+  const assets = [...new Set([...pageAssets(), ...more])];
   // One by one: a single failed file shouldn't lose the rest. Already-cached immutable files are skipped.
   await Promise.all(
     assets.map(async (a) => {
       if (a.startsWith("/_next/static/") && (await cache.match(a))) return;
       const r = await fetch(a, { credentials: "same-origin" }).catch(() => null);
       if (r?.ok) await cache.put(a, r);
+      else if (more.includes(a)) throw new Error(`file ${a}`);
     }),
   );
   const list = (await readIndex(cache)).filter((p) => p.path !== path);

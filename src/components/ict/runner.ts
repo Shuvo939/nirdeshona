@@ -125,6 +125,15 @@ export async function traceC(code: string, input: string): Promise<{ ok: boolean
   return pool("c").run({ code, input, mode: "trace", maxSteps: 400 }, 8000);
 }
 
+/** The same for Python: what every variable holds before each line. */
+export async function tracePython(code: string | CodeFile[], input: string): Promise<{ ok: boolean; steps?: TraceStep[]; finished?: boolean; error?: string; out?: string; timedOut?: boolean }> {
+  const p = pool("py");
+  if (!(await p.warm())) return { ok: false, error: noLoad("Python").error };
+  const files = list(code, "main.py");
+  const r = await p.run<{ ok: boolean; steps?: TraceStep[]; finished?: boolean; error?: string; out?: string; timedOut?: boolean }>({ files, input, now: Date.now(), trace: 400 }, LIMITS.python);
+  return r.error ? { ...r, error: readPython(r.error, files[0].name).text } : r;
+}
+
 export async function runPython(code: string | CodeFile[], input: string, onChunk?: (s: string) => void, o: RunOptions = {}): Promise<RunResult> {
   const p = pool("py");
   if (!(await p.warm())) return noLoad("Python");
@@ -138,7 +147,22 @@ export async function runPython(code: string | CodeFile[], input: string, onChun
 }
 
 export const run = (lang: RunLang, code: string | CodeFile[], input: string, onChunk?: (s: string) => void, o: RunOptions = {}): Promise<RunResult> =>
-  lang === "c" ? runC(code, input, onChunk, o) : lang === "python" ? runPython(code, input, onChunk, o) : runJs(typeof code === "string" ? code : code.map((f) => f.code).join("\n"), input, onChunk, o.ask);
+  lang === "c" ? runC(code, input, onChunk, o) : lang === "python" ? runPython(code, input, onChunk, o) : runJsFiles(list(code, "main.js"), input, onChunk, o.ask);
+
+/** Files run one after another as one program; a mistake is then said of its own file and line. */
+async function runJsFiles(files: CodeFile[], input: string, onChunk?: (s: string) => void, ask?: boolean): Promise<RunResult> {
+  const r = await runJs(files.map((f) => f.code).join("\n"), input, onChunk, ask);
+  const e = r.errors?.[0];
+  if (!e || files.length < 2) return r;
+  let line = e.line;
+  let k = 0;
+  for (; k < files.length - 1; k++) {
+    const n = files[k].code.split("\n").length;
+    if (line <= n) break;
+    line -= n;
+  }
+  return { ...r, error: `${files[k].name}, ${r.error?.replace(/^লাইন \d+/, `লাইন ${line}`)}`, errors: [{ ...e, line, file: files[k].name }] };
+}
 
 /** The language is already here, so the next run starts at once. */
 export const langLoaded = (lang: RunLang) => lang === "js" || (pools[lang === "c" ? "cc" : "py"]?.loaded ?? false);

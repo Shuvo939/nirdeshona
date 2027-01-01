@@ -42,7 +42,7 @@ type Course = {
 const TOOL_LABELS: Record<string, string> = {
   labs: "Virtual labs",
   challenges: "Coding challenges",
-  playground: "Playground (saved projects)",
+  playground: "Code studio (saved projects)",
   tests: "Chapter and model tests",
   tutor: "AI tutor",
 };

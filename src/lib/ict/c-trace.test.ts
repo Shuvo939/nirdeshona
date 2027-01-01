@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { C_SAMPLES } from "./playground";
+import { codeOf, inputOf, samplesOf } from "./samples-file";
 import { TRACE_PRESETS } from "./trace-presets";
 
 /* Stepping line by line is the old interpreter's work (programs themselves run in the compiler, c-run.test.ts). */
@@ -36,8 +36,12 @@ describe("stepping through C", () => {
     expect(r.finished).toBe(true);
     expect(r.steps!.length).toBeGreaterThan(3);
   });
-  it("the sample programs", () => {
-    for (const x of C_SAMPLES.flatMap((g) => g.items)) expect(`${x.title}: ${trace(x.code, x.input).error ?? "ok"}`).toBe(`${x.title}: ok`);
+  it("the sample programs: stepped, or said plainly that they can only be run", () => {
+    const only = samplesOf("c").filter((x) => codeOf(x).length === 1).flatMap((x) => {
+      const e = trace(codeOf(x)[0].code, inputOf(x)).error;
+      return e && !/(goto|struct) থাকলে/.test(e) ? [`${x.titleEn}: ${e}`] : [];
+    });
+    expect(only).toEqual([]);
   });
   it("says when a program can only be run", () => {
     expect(trace("struct a { int x; };\nint main() { return 0; }").error).toContain("চালাও");
