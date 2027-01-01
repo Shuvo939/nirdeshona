@@ -90,11 +90,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const video = lesson.kind === "video" ? videoEmbed(lesson.videoUrl?.startsWith("http") || lesson.videoUrl?.startsWith("/") ? lesson.videoUrl : publicUrl(lesson.videoUrl)) : null;
   const pdf = lesson.kind === "pdf" ? publicUrl(lesson.fileKey) : null;
   const I = KIND_ICON[lesson.kind];
-  const sidebar = (
-    <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
-      <CurriculumList curriculum={curriculum} current={lesson.id} done={done} locked={locked} learn={learn} locale={locale} />
-    </CurriculumSearch>
-  );
+  const sidebar = <CurriculumList curriculum={curriculum} current={lesson.id} done={done} locked={locked} learn={learn} locale={locale} />;
   const quizBase = `${self}/quiz`;
   const P = COURSE_PANELS[locale];
 
@@ -130,11 +126,11 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
           <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted lg:hidden" aria-label={course.title}>
             <ArrowLeft className="size-4" />
           </Link>
-          <Link href={href(locale, "/")} aria-label={t.brand} className="shrink-0 max-sm:hidden">
-            <AppMark className="size-9" alt={t.brand} />
-          </Link>
           <Link href={href(locale, `/courses/${course.slug}`)} title={course.title} className={HEADER_BACK}>
             <ArrowLeft className="size-5" /> {GO_BACK[locale]}
+          </Link>
+          <Link href={href(locale, "/")} aria-label={t.brand} className="shrink-0 max-sm:hidden">
+            <AppMark className="size-9" alt={t.brand} />
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base text-brand-deep">{course.title}</p>
@@ -150,7 +146,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
             )}
           </div>
           <CurriculumDrawer label={t.courses.contents} close={t.ui.close}>
-            {sidebar}
+            <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>{sidebar}</CurriculumSearch>
           </CurriculumDrawer>
           <span data-course-dup className="contents">
           {popup && (

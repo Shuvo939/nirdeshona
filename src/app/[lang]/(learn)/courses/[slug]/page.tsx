@@ -1,6 +1,5 @@
 import { SideRight, SideShell } from "@/components/ui/side-shell";
 import { CurriculumList } from "@/components/course/curriculum-list";
-import { CurriculumSearch } from "@/components/course/player-client";
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -473,9 +472,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         label={t.courses.contents}
         sidebar={
           <div className="-mx-3 -my-4">
-            <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
-              <CurriculumList curriculum={curriculum} current={null} here={enrollment?.lastLessonId ?? null} done={done} locked={shut} learn={learn} locale={locale} />
-            </CurriculumSearch>
+            <CurriculumList curriculum={curriculum} current={null} here={enrollment?.lastLessonId ?? null} done={done} locked={shut} learn={learn} locale={locale} />
           </div>
         }
       >
