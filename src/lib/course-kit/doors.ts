@@ -19,6 +19,7 @@ export const PAGE_DOORS: Record<string, Door> = {
   "challenges/[key]": "gate",
   code: "gate",
   "code/[id]": "gate",
+  "code/shared/[id]": "all", // one learner's own code, opened by its link; nothing of the course is in it
   lab: "all", // names of the labs
   "lab/[lab]": "gate",
   progress: "all", // the learner's own
@@ -52,10 +53,14 @@ export const API_DOORS = {
   "projects/[id] GET": "all",
   "projects/[id] PATCH": "gate",
   "projects/[id] DELETE": "all",
+  "projects/[id]/share GET": "all", // the owner's: is there a link
+  "projects/[id]/share POST": "gate",
+  "projects/[id]/share DELETE": "all", // ending a link is always possible
 } as const satisfies Record<string, Door>;
 export type ApiDoor = keyof typeof API_DOORS;
 
 /** Server actions made for the course pages, by file and name. */
 export const ACTION_DOORS: Record<string, Door> = {
   "course-part.tsx loadProPart": "gate",
+  "shared-code.ts closeSharedCode": "all", // staff only (actionUser), closes a link and hands out nothing
 };

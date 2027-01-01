@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { hideReportedComment, updateReports } from "@/app/actions/reports";
+import { closeSharedCode } from "@/app/actions/shared-code";
 import { formatDate } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { BulkList } from "./bulk-select";
+import { ConfirmButton } from "./confirm-button";
 import { Badge, btnGhost, btnPrimary, input } from "./ui";
 
 export type BoardRow = {
@@ -130,6 +132,11 @@ function ReportCard({ row: r, status, checked, onCheck, move }: { row: BoardRow;
               >
                 <EyeOff className="size-3.5" /> Hide comment
               </button>
+            )}
+            {active && r.type === "code" && r.targetStatus === "visible" && (
+              <ConfirmButton className={cn(btnGhost, "text-danger")} title="Close the link?" text="Nobody can open it any more, and its owner can't share this project again." confirmLabel="Close it" onConfirm={() => closeSharedCode(r.id).then(() => router.refresh())}>
+                <EyeOff className="size-3.5" /> Close the link
+              </ConfirmButton>
             )}
             {active ? (
               <button type="button" disabled={pending} className={cn(btnGhost, "text-muted-foreground")} onClick={() => run(() => move([r.key], "dismissed"))}>

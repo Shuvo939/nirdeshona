@@ -1,1 +1,1 @@
-ALTER TABLE "kit_papers" ADD COLUMN "asked" text;
+ALTER TABLE "kit_papers" ADD COLUMN IF NOT EXISTS "asked" text;

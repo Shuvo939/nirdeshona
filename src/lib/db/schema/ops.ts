@@ -96,7 +96,7 @@ export const viewHits = pgTable(
   (t) => [primaryKey({ columns: [t.itemType, t.itemId, t.visitor, t.day] }), index().on(t.day)],
 );
 
-export const reportTarget = pgEnum("report_target", ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition", "message", "quote"]);
+export const reportTarget = pgEnum("report_target", ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition", "message", "quote", "code"]);
 export const reportStatus = pgEnum("report_status", ["open", "reviewing", "resolved", "dismissed"]);
 
 /**

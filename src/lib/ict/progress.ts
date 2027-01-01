@@ -3,7 +3,7 @@ import "server-only";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects } from "@/lib/db/schema";
+import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects, ictShares } from "@/lib/db/schema";
 
 import { kitContent } from "@/lib/course-kit/all";
 import { byKeyIn } from "@/lib/course-kit/content";
@@ -126,7 +126,7 @@ export function cleanFiles(files: ProjectFile[]): ProjectFile[] | null {
 
 export async function listProjects(userId: string) {
   return db
-    .select({ id: ictProjects.id, title: ictProjects.title, kind: ictProjects.kind, updatedAt: ictProjects.updatedAt })
+    .select({ id: ictProjects.id, title: ictProjects.title, kind: ictProjects.kind, updatedAt: ictProjects.updatedAt, shared: sql<boolean>`exists (select 1 from ${ictShares} s where s.project_id = ${sql.raw('"ict_projects"."id"')} and s.ended_at is null)` })
     .from(ictProjects)
     .where(eq(ictProjects.userId, userId))
     .orderBy(desc(ictProjects.updatedAt))

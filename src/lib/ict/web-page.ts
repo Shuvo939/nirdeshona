@@ -59,6 +59,13 @@ export function composePage(files: WebFile[], page = "index.html", bridge = true
   return noLocalFiles(js.trim() ? inBody(doc, `<script>${safe(js)}</script>`) : doc);
 }
 
+/**
+ * For a page somebody else made: it may run its own code and show pictures of this site or its own, and reach nothing else.
+ * The rule stands before the page's first letter, so nothing in the page can come ahead of it.
+ */
+export const guarded = (doc: string, origin: string) =>
+  `<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: ${origin}; font-src data:; media-src data:; form-action 'none'; base-uri 'none'">${doc}`;
+
 /** The project's files as they must be outside the studio: pages name style.css and script.js themselves. */
 export function linkedFiles(files: WebFile[]): WebFile[] {
   const full = (n: string) => !!files.find((f) => f.name === n)?.code.trim();

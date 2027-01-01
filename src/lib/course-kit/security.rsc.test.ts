@@ -180,6 +180,7 @@ const TRY: Partial<Record<ApiDoor, (k: KitContent) => unknown>> = {
   "challenge POST": () => ({ key: "hello-world", code: "x" }),
   "projects POST": () => ({ title: "t", kind: "c", files: [{ name: "main.c", code: "x" }] }),
   "projects/[id] PATCH": () => ({ title: "t" }),
+  "projects/[id]/share POST": () => ({}),
 };
 
 for (const kit of KIT_LIST)

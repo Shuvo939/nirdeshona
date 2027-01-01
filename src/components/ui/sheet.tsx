@@ -81,6 +81,7 @@ export function Overlay({
   onClose,
   side = "left",
   title,
+  labelledBy,
   closeLabel = "Close",
   children,
   footer,
@@ -93,6 +94,8 @@ export function Overlay({
   onClose: () => void;
   side?: Side;
   title?: ReactNode;
+  /** The id of the heading inside, when the window has no title bar. */
+  labelledBy?: string;
   closeLabel?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -115,7 +118,7 @@ export function Overlay({
         ref={panel}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? id : undefined}
+        aria-labelledby={title ? id : labelledBy}
         tabIndex={-1}
         className={cn("absolute flex flex-col overflow-hidden bg-card text-foreground shadow-float outline-none", PANEL[side], className)}
       >

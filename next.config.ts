@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
+const csp = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests";
+
 // Baseline security headers for every response.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -11,7 +13,7 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests",
+    value: csp,
   },
 ];
 
@@ -47,6 +49,8 @@ const nextConfig: NextConfig = {
       { source: "/:lang(bn|en)/embed/:path*", headers: embedHeaders },
       // Past-paper files open beside the extracted questions on the admin check page (same site only).
       { source: "/api/media/past-papers/:path*", headers: paperHeaders },
+      // Somebody else's page runs in a frame here (code studio, shared link): the frame may not go to another address.
+      { source: "/:lang(bn|en)/ict/code/shared/:id", headers: [{ key: "Content-Security-Policy", value: `${csp}; frame-src 'self'` }] },
     ];
   },
 };

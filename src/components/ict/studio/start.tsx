@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Code2, Copy, Database, FileCode2, Globe, HardDrive, Loader2, MoreVertical, Play, Plus, Search, Terminal, Trash2 } from "@/components/icons";
+import { Code2, Copy, Database, FileCode2, Globe, HardDrive, Loader2, MoreVertical, Play, Plus, Search, Share2, Terminal, Trash2 } from "@/components/icons";
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
 import { useConfirm } from "@/components/ui/confirm";
@@ -15,12 +15,13 @@ import { KINDS, STARTERS, type PFile, type ProjectKind } from "@/lib/ict/studio"
 import { cn } from "@/lib/utils";
 
 import { SamplesList } from "./samples-list";
+import { ShareProject } from "./share";
 import { WhatRuns } from "./side";
 import { forgetCopy, LAST, readJson, type Last } from "./use-project";
 
 const ICON: Record<ProjectKind, typeof Code2> = { c: Code2, web: Globe, sql: Database, python: FileCode2, js: Terminal };
 const TINT: Record<ProjectKind, string> = { c: "tint-blue", web: "tint-orange", sql: "tint-violet", python: "tint-green", js: "tint-amber" };
-type Item = { id: string; title: string; kind: ProjectKind; updatedAt: string };
+type Item = { id: string; title: string; kind: ProjectKind; updatedAt: string; shared?: boolean };
 type Draft = { kind: ProjectKind; files: PFile[] };
 
 /** Drafts the older playground kept on the device, one for each language. */
@@ -56,6 +57,7 @@ export function StudioStart({ locale }: { locale: Locale }) {
   const [kind, setKind] = useState<ProjectKind>("c");
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<Item | null>(null);
   const [confirm, dialog] = useConfirm(locale);
   const fresh = useRef<HTMLElement>(null);
 
@@ -116,6 +118,7 @@ export function StudioStart({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-col gap-7">
       {dialog}
+      {sharing && <ShareProject locale={locale} id={sharing.id} title={sharing.title} onClose={() => (setSharing(null), read())} />}
       {now && (
         <section aria-label={T.resume}>
           <h2 className="mb-2.5 px-1 text-lg font-bold">{T.resume}</h2>
@@ -177,7 +180,7 @@ export function StudioStart({ locale }: { locale: Locale }) {
                       <span className="min-w-0">
                         <span className="block truncate text-[15px] font-semibold">{p.title}</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {T.kinds[p.kind]} · {timeAgo(p.updatedAt, locale)}
+                          {T.kinds[p.kind]} · {timeAgo(p.updatedAt, locale)}{p.shared ? ` · ${T.sharedOn}` : ""}
                         </span>
                       </span>
                     </Link>
@@ -188,6 +191,9 @@ export function StudioStart({ locale }: { locale: Locale }) {
                       <>
                         <button type="button" aria-hidden tabIndex={-1} onClick={() => setMenu(null)} className="fixed inset-0 z-20 cursor-default" />
                         <span className="animate-menu-in absolute right-2 top-12 z-30 flex w-44 flex-col rounded-2xl border border-border bg-card p-1.5 shadow-xl">
+                          <button type="button" onClick={() => (setMenu(null), setSharing(p))} className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold hover:bg-muted">
+                            <Share2 className="size-4" /> {T.share}
+                          </button>
                           <button type="button" onClick={() => void copy(p)} className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold hover:bg-muted">
                             <Copy className="size-4" /> {T.duplicate}
                           </button>

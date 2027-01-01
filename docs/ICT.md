@@ -79,7 +79,8 @@ Migration `0080` (additive):
 
 - `ict_progress (user_id, lesson)` — done time, best/last check score, tries
 - `ict_progress.parts` (0086) — what was tried inside a lesson: `lab`, `run`, `think`, `written`, `board` (`lib/ict/left.ts`). Null on rows from before; then nothing is claimed about them.
-- `ict_projects` — a student's saved code: kind (c/python/web/sql), up to 6 files × 64 KB, 60 projects
+- `ict_projects` — a student's saved code; kinds and limits: `lib/ict/studio.ts`
+- `ict_shares` (0126) — read-only links to projects; the newest without `ended_at` is open. `blocked_at` = closed by staff after a report, the project can't be shared again. The page (`/ict/code/shared/<id>`) is asked each time, noindex, shows no name; somebody's web page runs through `guarded()` (`lib/ict/web-page.ts`: no requests at all) in a frame without an origin, and the page's own CSP says `frame-src 'self'` (next.config.ts)
 - `ict_challenge_passes (user_id, challenge)` — practice passes and the passing code
 - Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
   each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks

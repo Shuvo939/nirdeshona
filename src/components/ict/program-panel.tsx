@@ -29,7 +29,7 @@ export function programTabs(P: Program, L: IctLabels, extra: { id: string; label
   ];
 }
 
-export function ProgramPanel({ P, L, size, showInput = true, fill, bare, onLine, extra = [] }: { P: Program; L: IctLabels; size: number; showInput?: boolean; /** Takes its box's height and scrolls inside. */ fill?: boolean; /** Its tabs are drawn outside. */ bare?: boolean; /** Goes to a line of the code. */ onLine?: (line: number, file?: string) => void; extra?: { id: string; label: string; view: ReactNode }[] }) {
+export function ProgramPanel({ P, L, size, showInput = true, fill, bare, onLine, extra = [], only }: { P: Program; L: IctLabels; size: number; showInput?: boolean; /** Takes its box's height and scrolls inside. */ fill?: boolean; /** Its tabs are drawn outside. */ bare?: boolean; /** Goes to a line of the code. */ onLine?: (line: number, file?: string) => void; extra?: { id: string; label: string; view: ReactNode }[]; /** Just these tabs. */ only?: string[] }) {
   const I = L.ide;
   const { lang, code, setCode, input, setInput, out, result, busy, loading, marks, typed, panel, setPanel, runs, ran, more, setMore, batch, setBatch, knobs, run, runMany, status, changed } = P;
   const [copied, setCopied] = useState(false);
@@ -43,7 +43,7 @@ export function ProgramPanel({ P, L, size, showInput = true, fill, bare, onLine,
     <div className={cn("min-w-0", fill && "flex h-full min-h-0 flex-col")}>
       {!bare && (
         <div role="tablist" className="flex items-center gap-1 overflow-x-auto bg-ide-bar px-1.5 pt-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {programTabs(P, L, extra, showInput).map((t) => (
+          {programTabs(P, L, extra, showInput).filter((t) => !only || only.includes(t.id)).map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={panel === t.id} onClick={() => setPanel(t.id)} className={cn("shrink-0 whitespace-nowrap rounded-t-lg px-3 max-sm:px-2.5 py-1.5 text-xs font-semibold transition", panel === t.id ? "bg-ide text-white" : "text-white/55 hover:text-white")}>
               {t.label}
               {t.dot && <span className="ml-1 inline-block size-1.5 rounded-full bg-amber-400 align-middle" />}

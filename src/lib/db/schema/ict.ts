@@ -1,4 +1,5 @@
-import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import type { LessonPart } from "@/lib/ict/left";
 
@@ -48,6 +49,22 @@ export const ictProjects = pgTable(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.userId, t.updatedAt)],
+);
+
+/**
+ * A project's read-only link (/ict/code/shared/<id>): it shows the project as it is now. Ending it closes the address for good;
+ * sharing again makes a new one. `blockedAt`: closed by staff after a report, and the project cannot be shared again.
+ */
+export const ictShares = pgTable(
+  "ict_shares",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    projectId: uuid().notNull().references(() => ictProjects.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp({ withTimezone: true }),
+    blockedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [uniqueIndex("ict_shares_open").on(t.projectId).where(sql`${t.endedAt} is null`), index().on(t.projectId)],
 );
 
 /** Challenges a student has passed (all example tests matched in their browser). */
