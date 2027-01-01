@@ -51,8 +51,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
 - Icons: one set for the whole site (main site, dashboard, courses, admin): import from `@/components/icons`, never `lucide-react`
-  (ESLint blocks it). Our own duotone drawings live in `components/icons/nd-icons.ts` (`createLucideIcon`, same props as lucide) and
-  replace lucide's of the same name; other names fall back to lucide until redrawn. Content blocks pick icons by topic.
+  (ESLint blocks it). Our two-tone set lives in `components/icons/nd-icons*.ts` (lucide's outlines with a tint, same props; drawn by ourselves only where lucide has no picture) and
+  replaces lucide's of the same name; look at a new one 16px high before it stays; other names fall back to lucide until redrawn. Content blocks pick icons by topic.
 - Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with Facebook's shadow, `--elev-card`; a card inside a card has a line and no shadow; anything already on a card gets a border and no shadow (one rule at the end of globals.css), reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page (title and text only, never a large picture), Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
   Laptop pages with a sidebar use `SideShell` (`ui/side-shell.tsx`): full-height sidebar at the left edge, nothing under it, and a `SideFooter`

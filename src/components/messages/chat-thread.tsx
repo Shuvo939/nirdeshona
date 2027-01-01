@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, BadgeCheck, ChevronDown, Check, CheckCheck, EyeOff, Flag, Loader2, SendHorizontal, ShieldCheck, UserRound } from "@/components/icons";
+import { Ban, ChevronDown, Check, CheckCheck, EyeOff, Flag, Loader2, SendHorizontal, ShieldCheck, UserRound } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -10,6 +10,7 @@ import { openReport } from "@/components/report/report-dialog";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import type { ThreadMessage } from "@/lib/messages";
@@ -221,7 +222,7 @@ export function ChatThread({
             <span className="min-w-0">
               <span className="flex items-center gap-1 font-bold leading-tight">
                 <span className="truncate">{other.name}</span>
-                {other.staff && <BadgeCheck className="size-4 shrink-0 text-verified" aria-hidden />}
+                {other.staff && <VerifiedBadge label={L.staff} className="size-4" />}
               </span>
               {status && <span className={cn("block truncate text-xs", typing ? "font-medium text-success" : "text-muted-foreground")}>{status}</span>}
             </span>

@@ -1,10 +1,11 @@
 import { createLucideIcon, type IconNode } from "lucide-react";
 
 /*
- * Nirdeshona's own icons. They are lucide-compatible components (same props: className, size,
- * strokeWidth, aria-*), drawn on the same 24px grid with round caps and joins, and most carry a soft
- * duotone fill in the current colour (14% opacity), so they read clearly on phones and follow
- * light/dark. Inline SVG only: no images, no extra requests, tree-shaken like lucide.
+ * Nirdeshona's icons. Same props as lucide (className, size, strokeWidth, aria-*), on its 24px grid. The
+ * outlines are lucide's (ISC licence), which stay sharp at 16 to 20px; most carry a soft duotone fill in
+ * the current colour (14% opacity). Only what lucide has no picture for is drawn by ourselves (exam,
+ * progress, community, feed, Disha). A new icon: take lucide's outline and tint its main shape; a drawing of our own
+ * must fill the grid and be looked at 16px high before it stays. Inline SVG only: no images, no extra requests, tree-shaken like lucide.
  */
 
 const T = { fill: "currentColor", fillOpacity: 0.14, stroke: "none" } as const;
@@ -14,9 +15,9 @@ const i = (name: string, node: IconNode) => createLucideIcon(name, node);
 /* ---------------------------------------------------------------- navigation */
 
 export const House = i("nd-house", [
-  ["path", { d: "M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z", ...T, key: "t" }],
-  ["path", { d: "M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z", key: "a" }],
-  ["path", { d: "M9.5 20.5V15a2.5 2.5 0 0 1 5 0v5.5", key: "b" }],
+  ["path", { d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", ...T, key: "t0" }],
+  ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "a" }],
+  ["path", { d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", key: "b" }],
 ]);
 
 /** The menu: three equal bars, drawn a little heavier so it is easy to find. */
@@ -33,144 +34,173 @@ export const List = i("nd-list", [
   ["path", { d: "M10 6.5h10M10 12h8M10 17.5h5.5", key: "l" }],
 ]);
 
-export const LayoutGrid = i("nd-grid", [
-  ["rect", { x: 3.5, y: 3.5, width: 7, height: 7, rx: 2, ...T, key: "t" }],
-  ["rect", { x: 3.5, y: 3.5, width: 7, height: 7, rx: 2, key: "a" }],
-  ["rect", { x: 13.5, y: 3.5, width: 7, height: 7, rx: 2, key: "b" }],
-  ["rect", { x: 3.5, y: 13.5, width: 7, height: 7, rx: 2, key: "c" }],
-  ["circle", { cx: 17, cy: 17, r: 3.4, key: "d" }],
+export const LayoutGrid = i("nd-layout-grid", [
+  ["rect", { width: 7, height: 7, x: 3, y: 3, rx: 1, ...T, key: "t0" }],
+  ["rect", { width: 7, height: 7, x: 3, y: 3, rx: 1, key: "a" }],
+  ["rect", { width: 7, height: 7, x: 14, y: 3, rx: 1, key: "b" }],
+  ["rect", { width: 7, height: 7, x: 14, y: 14, rx: 1, key: "c" }],
+  ["rect", { width: 7, height: 7, x: 3, y: 14, rx: 1, key: "d" }],
 ]);
 
 export const Search = i("nd-search", [
-  ["circle", { cx: 10.5, cy: 10.5, r: 6.5, ...T, key: "t" }],
-  ["circle", { cx: 10.5, cy: 10.5, r: 6.5, key: "a" }],
-  ["path", { d: "m15.5 15.5 5 5", key: "b" }],
-  ["path", { d: "M7.8 9a3 3 0 0 1 2.4-1.9", key: "c" }],
+  ["circle", { cx: 11, cy: 11, r: 8, ...T, key: "t0" }],
+  ["path", { d: "m21 21-4.34-4.34", key: "a" }],
+  ["circle", { cx: 11, cy: 11, r: 8, key: "b" }],
 ]);
 
-export const Plus = i("nd-plus", [["path", { d: "M12 5v14M5 12h14", key: "a" }]]);
+export const Plus = i("nd-plus", [
+  ["path", { d: "M5 12h14", key: "a" }],
+  ["path", { d: "M12 5v14", key: "b" }],
+]);
 
 /** Back: drawn heavier than the rest, so it is easy to find and tap. */
 export const ArrowLeft = i("nd-arrow-left", [["path", { d: "M19.5 12H5M10.5 5.5 4 12l6.5 6.5", strokeWidth: 2.15, key: "a" }]]);
-export const ArrowRight = i("nd-arrow-right", [["path", { d: "M5 12h13.5M13 5.5l6.5 6.5-6.5 6.5", key: "a" }]]);
+export const ArrowRight = i("nd-arrow-right", [
+  ["path", { d: "M5 12h14", key: "a" }],
+  ["path", { d: "m12 5 7 7-7 7", key: "b" }],
+]);
 
-export const Share2 = i("nd-share", [
-  ["circle", { cx: 18, cy: 5.5, r: 2.8, ...T, key: "t1" }],
-  ["circle", { cx: 6, cy: 12, r: 2.8, ...T, key: "t2" }],
-  ["circle", { cx: 18, cy: 18.5, r: 2.8, ...T, key: "t3" }],
-  ["circle", { cx: 18, cy: 5.5, r: 2.8, key: "a" }],
-  ["circle", { cx: 6, cy: 12, r: 2.8, key: "b" }],
-  ["circle", { cx: 18, cy: 18.5, r: 2.8, key: "c" }],
-  ["path", { d: "m8.5 10.7 7-3.9M8.5 13.3l7 3.9", key: "d" }],
+export const Share2 = i("nd-share-2", [
+  ["circle", { cx: 18, cy: 5, r: 3, key: "a" }],
+  ["circle", { cx: 6, cy: 12, r: 3, key: "b" }],
+  ["circle", { cx: 18, cy: 19, r: 3, key: "c" }],
+  ["line", { x1: 8.59, x2: 15.42, y1: 13.51, y2: 17.49, key: "d" }],
+  ["line", { x1: 15.41, x2: 8.59, y1: 6.51, y2: 10.49, key: "e" }],
 ]);
 
 export const Bell = i("nd-bell", [
-  ["path", { d: "M6 10a6 6 0 0 1 12 0c0 4.5 2 6 2 6H4s2-1.5 2-6", ...T, key: "t" }],
-  ["path", { d: "M6 10a6 6 0 0 1 12 0c0 4.5 2 6 2 6H4s2-1.5 2-6", key: "a" }],
-  ["path", { d: "M10 19.5a2.2 2.2 0 0 0 4 0", key: "b" }],
-  ["path", { d: "M12 4V2.5", key: "c" }],
+  ["path", { d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326", ...T, key: "t0" }],
+  ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "a" }],
+  ["path", { d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326", key: "b" }],
 ]);
 
-// The cog everybody knows (lucide's outline, ISC), in our two tones.
-const COG = "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915";
 export const Settings = i("nd-settings", [
-  ["path", { d: COG, ...T, key: "t" }],
-  ["path", { d: COG, key: "a" }],
+  ["path", { d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915", ...T, key: "t0" }],
+  ["path", { d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915", key: "a" }],
   ["circle", { cx: 12, cy: 12, r: 3, key: "b" }],
 ]);
 
 /* ---------------------------------------------------------------- people & talk */
 
-export const UserRound = i("nd-user", [
-  ["circle", { cx: 12, cy: 8, r: 4.2, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 8, r: 4.2, key: "a" }],
-  ["path", { d: "M4.5 20.5a7.5 7.5 0 0 1 15 0", key: "b" }],
+export const UserRound = i("nd-user-round", [
+  ["circle", { cx: 12, cy: 8, r: 5, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 8, r: 5, key: "a" }],
+  ["path", { d: "M20 21a8 8 0 0 0-16 0", key: "b" }],
 ]);
-export const User = UserRound;
+export const User = i("nd-user", [
+  ["circle", { cx: 12, cy: 8, r: 5, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 8, r: 5, key: "a" }],
+  ["path", { d: "M20 21a8 8 0 0 0-16 0", key: "b" }],
+]);
 
 export const Users = i("nd-users", [
-  ["circle", { cx: 9, cy: 8, r: 3.8, ...T, key: "t" }],
-  ["circle", { cx: 9, cy: 8, r: 3.8, key: "a" }],
-  ["path", { d: "M2.5 20a6.5 6.5 0 0 1 13 0", key: "b" }],
-  ["path", { d: "M15.5 4.4a3.6 3.6 0 0 1 0 7.2M18 14.2a6.3 6.3 0 0 1 3.5 5.8", key: "c" }],
+  ["circle", { cx: 10, cy: 8, r: 5, ...T, key: "t0" }],
+  ["path", { d: "M18 21a8 8 0 0 0-16 0", key: "a" }],
+  ["circle", { cx: 10, cy: 8, r: 5, key: "b" }],
+  ["path", { d: "M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3", key: "c" }],
 ]);
-export const UsersRound = Users;
+export const UsersRound = i("nd-users-round", [
+  ["circle", { cx: 10, cy: 8, r: 5, ...T, key: "t0" }],
+  ["path", { d: "M18 21a8 8 0 0 0-16 0", key: "a" }],
+  ["circle", { cx: 10, cy: 8, r: 5, key: "b" }],
+  ["path", { d: "M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3", key: "c" }],
+]);
 
-export const MessageCircle = i("nd-message", [
-  ["path", { d: "M12 3.5c4.7 0 8.5 3.4 8.5 7.6s-3.8 7.6-8.5 7.6c-1 0-2-.1-2.9-.4L4 20.5l1.4-4.2A7.3 7.3 0 0 1 3.5 11c0-4.1 3.8-7.5 8.5-7.5z", ...T, key: "t" }],
-  ["path", { d: "M12 3.5c4.7 0 8.5 3.4 8.5 7.6s-3.8 7.6-8.5 7.6c-1 0-2-.1-2.9-.4L4 20.5l1.4-4.2A7.3 7.3 0 0 1 3.5 11c0-4.1 3.8-7.5 8.5-7.5z", key: "a" }],
-  ["circle", { cx: 8.3, cy: 11.2, r: 0.9, ...DOT, key: "d1" }],
-  ["circle", { cx: 12, cy: 11.2, r: 0.9, ...DOT, key: "d2" }],
-  ["circle", { cx: 15.7, cy: 11.2, r: 0.9, ...DOT, key: "d3" }],
+export const MessageCircle = i("nd-message-circle", [
+  ["path", { d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", ...T, key: "t0" }],
+  ["path", { d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", key: "a" }],
+  ["path", { d: "M8 12h.01", key: "b" }],
+  ["path", { d: "M12 12h.01", key: "c" }],
+  ["path", { d: "M16 12h.01", key: "d" }],
 ]);
 
 export const MessageSquare = i("nd-message-square", [
-  ["path", { d: "M5.5 4h13A2.5 2.5 0 0 1 21 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4h.5A2.5 2.5 0 0 1 3 14.5v-8A2.5 2.5 0 0 1 5.5 4z", ...T, key: "t" }],
-  ["path", { d: "M5.5 4h13A2.5 2.5 0 0 1 21 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4h.5A2.5 2.5 0 0 1 3 14.5v-8A2.5 2.5 0 0 1 5.5 4z", key: "a" }],
-  ["path", { d: "M7.5 9h9M7.5 12.5h5.5", key: "b" }],
+  ["path", { d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", ...T, key: "t0" }],
+  ["path", { d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", key: "a" }],
+  ["path", { d: "M12 11h.01", key: "b" }],
+  ["path", { d: "M16 11h.01", key: "c" }],
+  ["path", { d: "M8 11h.01", key: "d" }],
 ]);
-export const MessageSquareText = MessageSquare;
-export const MessagesSquare = MessageSquare;
+export const MessageSquareText = i("nd-message-square-text", [
+  ["path", { d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", ...T, key: "t0" }],
+  ["path", { d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", key: "a" }],
+  ["path", { d: "M7 11h10", key: "b" }],
+  ["path", { d: "M7 15h6", key: "c" }],
+  ["path", { d: "M7 7h8", key: "d" }],
+]);
+export const MessagesSquare = i("nd-messages-square", [
+  ["path", { d: "M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z", ...T, key: "t0" }],
+  ["path", { d: "M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z", key: "a" }],
+  ["path", { d: "M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1", key: "b" }],
+]);
 
-/** Questions and answers: a bubble with a question mark and a reply behind it. */
-export const MessageCircleQuestion = i("nd-qa", [
-  ["path", { d: "M4 3.5h10A2.5 2.5 0 0 1 16.5 6v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 12V6A2.5 2.5 0 0 1 4 3.5z", ...T, key: "t" }],
-  ["path", { d: "M4 3.5h10A2.5 2.5 0 0 1 16.5 6v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 12V6A2.5 2.5 0 0 1 4 3.5z", key: "a" }],
-  ["path", { d: "M7.3 7.6a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.8.6-.8 1.1", key: "b" }],
-  ["circle", { cx: 9, cy: 12.2, r: 0.7, ...DOT, key: "c" }],
-  ["path", { d: "M19.5 8.5A2.5 2.5 0 0 1 22.5 11v5.5a2.5 2.5 0 0 1-2 2.4V22l-3.5-3h-3.5a2.5 2.5 0 0 1-2.3-1.5", key: "d" }],
+export const MessageCircleQuestion = i("nd-message-circle-question", [
+  ["path", { d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", ...T, key: "t0" }],
+  ["path", { d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", key: "a" }],
+  ["path", { d: "M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5", key: "b" }],
+  ["path", { d: "M12 17h.01", key: "c" }],
 ]);
-export const CircleHelp = i("nd-help", [
-  ["circle", { cx: 12, cy: 12, r: 9, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 12, r: 9, key: "a" }],
-  ["path", { d: "M9.5 9.3a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.4", key: "b" }],
-  ["circle", { cx: 12, cy: 16.8, r: 0.9, ...DOT, key: "c" }],
+export const CircleHelp = i("nd-circle-help", [
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["path", { d: "M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5", key: "b" }],
+  ["path", { d: "M12 17h.01", key: "c" }],
 ]);
-export const HelpCircle = CircleHelp;
+export const HelpCircle = i("nd-help-circle", [
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["path", { d: "M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5", key: "b" }],
+  ["path", { d: "M12 17h.01", key: "c" }],
+]);
 
 export const Mail = i("nd-mail", [
-  ["rect", { x: 3, y: 5, width: 18, height: 14, rx: 3, ...T, key: "t" }],
-  ["rect", { x: 3, y: 5, width: 18, height: 14, rx: 3, key: "a" }],
-  ["path", { d: "m4 7.5 8 5.5 8-5.5", key: "b" }],
+  ["rect", { x: 2, y: 4, width: 20, height: 16, rx: 2, ...T, key: "t0" }],
+  ["path", { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7", key: "a" }],
+  ["rect", { x: 2, y: 4, width: 20, height: 16, rx: 2, key: "b" }],
 ]);
 
 export const Send = i("nd-send", [
-  ["path", { d: "M21 3 3.5 10.2l7 3.3 3.3 7z", ...T, key: "t" }],
-  ["path", { d: "M21 3 3.5 10.2l7 3.3 3.3 7z", key: "a" }],
-  ["path", { d: "m10.5 13.5 4.5-4.5", key: "b" }],
+  ["path", { d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", ...T, key: "t0" }],
+  ["path", { d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", key: "a" }],
+  ["path", { d: "m21.854 2.147-10.94 10.939", key: "b" }],
 ]);
 
 export const Megaphone = i("nd-megaphone", [
-  ["path", { d: "M3.5 10v4a1.5 1.5 0 0 0 1.5 1.5h2L17 20V4L7 8.5H5A1.5 1.5 0 0 0 3.5 10z", ...T, key: "t" }],
-  ["path", { d: "M3.5 10v4a1.5 1.5 0 0 0 1.5 1.5h2L17 20V4L7 8.5H5A1.5 1.5 0 0 0 3.5 10z", key: "a" }],
-  ["path", { d: "M7 15.5 8.5 20h2.5l-1.3-3.8M20 9.5a3.5 3.5 0 0 1 0 5", key: "b" }],
+  ["path", { d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z", ...T, key: "t0" }],
+  ["path", { d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z", key: "a" }],
+  ["path", { d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14", key: "b" }],
+  ["path", { d: "M8 6v8", key: "c" }],
 ]);
 
-/** The blog: a written page with a pen still on it. */
-export const Newspaper = i("nd-blog", [
-  ["path", { d: "M13 20.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h7.5L19 8v3", ...T, key: "t" }],
-  ["path", { d: "M13 20.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h7.5L19 8v3", key: "a" }],
-  ["path", { d: "M14.5 3.5V8H19", key: "b" }],
-  ["path", { d: "M8.5 11.5h6M8.5 15h3", key: "c" }],
-  ["path", { d: "M19.6 13.6a1.7 1.7 0 0 1 2.4 2.4l-5.2 5.2-3.2.8.8-3.2z", ...T, key: "pt" }],
-  ["path", { d: "M19.6 13.6a1.7 1.7 0 0 1 2.4 2.4l-5.2 5.2-3.2.8.8-3.2z", key: "p" }],
+export const Newspaper = i("nd-newspaper", [
+  ["path", { d: "M15 18h-5", key: "a" }],
+  ["path", { d: "M18 14h-8", key: "b" }],
+  ["path", { d: "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2", key: "c" }],
+  ["rect", { width: 8, height: 4, x: 10, y: 6, rx: 1, key: "d" }],
 ]);
 
 /* ---------------------------------------------------------------- study */
 
-export const BookOpen = i("nd-book", [
-  ["path", { d: "M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z", ...T, key: "t" }],
-  ["path", { d: "M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z", key: "a" }],
-  ["path", { d: "M12 6.5v13", key: "b" }],
-  ["path", { d: "M6 9c1.3-.1 2.5 0 3.5.4M14.5 9.4c1-.4 2.2-.5 3.5-.4", key: "c" }],
+export const BookOpen = i("nd-book-open", [
+  ["path", { d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", ...T, key: "t0" }],
+  ["path", { d: "M12 5v16", key: "a" }],
+  ["path", { d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", key: "b" }],
 ]);
-export const BookOpenText = BookOpen;
+export const BookOpenText = i("nd-book-open-text", [
+  ["path", { d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", ...T, key: "t0" }],
+  ["path", { d: "M12 5v16", key: "a" }],
+  ["path", { d: "M16 13h2", key: "b" }],
+  ["path", { d: "M16 9h2", key: "c" }],
+  ["path", { d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", key: "d" }],
+  ["path", { d: "M6 13h2", key: "e" }],
+  ["path", { d: "M6 9h2", key: "f" }],
+]);
 
-export const GraduationCap = i("nd-cap", [
-  ["path", { d: "M12 4 2 9l10 5 10-5z", ...T, key: "t" }],
-  ["path", { d: "M12 4 2 9l10 5 10-5z", key: "a" }],
-  ["path", { d: "M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11", key: "b" }],
-  ["path", { d: "M22 9v5", key: "c" }],
+export const GraduationCap = i("nd-graduation-cap", [
+  ["path", { d: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z", ...T, key: "t0" }],
+  ["path", { d: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z", key: "a" }],
+  ["path", { d: "M22 10v6", key: "b" }],
+  ["path", { d: "M6 12.5V16a6 3 0 0 0 12 0v-3.5", key: "c" }],
 ]);
 
 /** The AI tutor: a friendly robot with a spark. */
@@ -185,151 +215,182 @@ export const Bot = i("nd-ai-tutor", [
   ["path", { d: "M20.6 2.2l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z", fill: "currentColor", strokeWidth: 1, key: "s" }],
 ]);
 
-export const FlaskConical = i("nd-lab", [
-  ["path", { d: "M7 14h10l3 5a1.5 1.5 0 0 1-1.3 2.2H5.3A1.5 1.5 0 0 1 4 19z", ...T, key: "t" }],
-  ["path", { d: "M9 2.8h6M10 2.8v6.4L4 19a1.5 1.5 0 0 0 1.3 2.2h13.4A1.5 1.5 0 0 0 20 19l-6-9.8V2.8", key: "a" }],
-  ["path", { d: "M7 14h10", key: "b" }],
-  ["circle", { cx: 10, cy: 17.5, r: 1, ...DOT, key: "c" }],
-  ["circle", { cx: 14, cy: 18.5, r: 0.7, ...DOT, key: "d" }],
+export const FlaskConical = i("nd-flask-conical", [
+  ["path", { d: "M6.453 15h11.094l2.208 4.04A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96z", ...T, key: "t0" }],
+  ["path", { d: "M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2", key: "a" }],
+  ["path", { d: "M6.453 15h11.094", key: "b" }],
+  ["path", { d: "M8.5 2h7", key: "c" }],
 ]);
 
-export const Code2 = i("nd-code", [
-  ["rect", { x: 3, y: 4, width: 18, height: 16, rx: 3, ...T, key: "t" }],
-  ["rect", { x: 3, y: 4, width: 18, height: 16, rx: 3, key: "a" }],
-  ["path", { d: "M3 8.5h18", key: "b" }],
-  ["path", { d: "m9.5 12-2.5 2.5 2.5 2.5M14.5 12l2.5 2.5-2.5 2.5", key: "c" }],
+export const Code2 = i("nd-code-2", [
+  ["path", { d: "m18 16 4-4-4-4", key: "a" }],
+  ["path", { d: "m6 8-4 4 4 4", key: "b" }],
+  ["path", { d: "m14.5 4-5 16", key: "c" }],
 ]);
 
 export const Trophy = i("nd-trophy", [
-  ["path", { d: "M7 4h10v5a5 5 0 0 1-10 0z", ...T, key: "t" }],
-  ["path", { d: "M7 4h10v5a5 5 0 0 1-10 0z", key: "a" }],
-  ["path", { d: "M7 6H4.5v1.5A3 3 0 0 0 7 10.4M17 6h2.5v1.5a3 3 0 0 1-2.5 2.9", key: "b" }],
-  ["path", { d: "M12 14v3M8.5 20.5h7l-.8-3.5H9.3z", key: "c" }],
+  ["path", { d: "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z", ...T, key: "t0" }],
+  ["path", { d: "M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2", key: "a" }],
+  ["path", { d: "M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2", key: "b" }],
+  ["path", { d: "M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3", key: "c" }],
+  ["path", { d: "M4 22h16", key: "d" }],
+  ["path", { d: "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z", key: "e" }],
+  ["path", { d: "M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3", key: "f" }],
 ]);
 
-/** Tests: an answer sheet (one answer ticked, one still open) and a pencil. */
-/** An exam paper marked A+, so it can't be taken for the notes icon. */
-/** Exams: a scroll headed EXAM with question lines, a folded corner and a pencil writing on it. */
+/** Exams: a scroll headed EXAM, a ticked and an open question under it, and a pencil writing on it. */
 export const ClipboardCheck = i("nd-exam", [
-  ["path", { d: "M4.2 2.4h12.6a1.8 1.8 0 0 1 1.8 1.8v13.7l-3.3 3.6H7.9a1.9 1.9 0 0 1-1.9-1.9V4.2z", ...T, key: "t" }],
-  ["path", { d: "M6 7.3H3.3a.9.9 0 0 1-.9-.9V4.2a1.8 1.8 0 0 1 3.6 0v15.4a1.9 1.9 0 0 0 1.9 1.9h7.4l3.3-3.6V15", strokeWidth: 1.5, key: "a" }],
-  ["path", { d: "M4.2 2.4h12.6a1.8 1.8 0 0 1 1.8 1.8v2.5", strokeWidth: 1.5, key: "b" }],
-  ["path", { d: "M15.3 21.3v-2.4a1 1 0 0 1 1-1h2.2", strokeWidth: 1.4, key: "c" }],
-  ["path", { d: "M9.5 5H7.9v2.9h1.6M7.9 6.4h1.4M10.4 5l1.8 2.9M12.2 5l-1.8 2.9M12.9 7.9l1-2.9 1 2.9M13.3 7h1.3M15.6 7.9V5l.85 1.4L17.3 5v2.9", strokeWidth: 0.85, key: "x" }],
-  ["path", { d: "M8.3 10.7h.6M10.8 10.7h4M8.3 13.1h.6M10.8 13.1h1.9M8.3 15.5h.6M10.8 15.5h1M8.3 18.2h4.6", strokeWidth: 1.3, key: "l" }],
-  ["path", { d: "m20.1 8.2 1.8 1.8-5.7 5.7-2.6.8.8-2.6zM18.7 9.6l1.8 1.8", strokeWidth: 1.4, key: "p" }],
+  ["path", { d: "M4 2h13.5A2.5 2.5 0 0 1 20 4.5V19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V4a2 2 0 0 0-2-2z", ...T, key: "t" }],
+  ["path", { d: "M20 9V4.5A2.5 2.5 0 0 0 17.5 2H4a2 2 0 0 1 2 2v15a3 3 0 0 0 3 3h3", strokeWidth: 1.8, key: "a" }],
+  ["path", { d: "M6 7.5H3a1 1 0 0 1-1-1V4a2 2 0 0 1 4 0", strokeWidth: 1.8, key: "b" }],
+  ["path", { d: "M9.3 5.2H8v3.6h1.3M8 7h1.1M10.3 5.2l1.7 3.6M12 5.2l-1.7 3.6M13 8.8l.95-3.6.95 3.6M15.9 8.8V5.2l.85 1.7.85-1.7v3.6", strokeWidth: 1, key: "x" }],
+  ["path", { d: "M9.5 13h5M9.5 17h2", strokeWidth: 1.8, key: "l" }],
+  ["path", { d: "M21.4 13.2a1.5 1.5 0 0 0-2.1-.1l-4.8 5-.7 2.9 2.9-.7 4.8-5a1.5 1.5 0 0 0-.1-2.1z", strokeWidth: 1.8, key: "p" }],
 ]);
-export const ClipboardList = i("nd-clipboard", [
-  ["rect", { x: 4.5, y: 4, width: 15, height: 17, rx: 2.5, ...T, key: "t" }],
-  ["rect", { x: 4.5, y: 4, width: 15, height: 17, rx: 2.5, key: "a" }],
-  ["rect", { x: 8.5, y: 2.5, width: 7, height: 3.5, rx: 1.2, key: "b" }],
-  ["path", { d: "M8.5 11h7M8.5 14.5h7M8.5 18h4", key: "c" }],
+export const ClipboardList = i("nd-clipboard-list", [
+  ["rect", { width: 8, height: 4, x: 8, y: 2, rx: 1, ry: 1, key: "a" }],
+  ["path", { d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2", key: "b" }],
+  ["path", { d: "M12 11h4", key: "c" }],
+  ["path", { d: "M12 16h4", key: "d" }],
+  ["path", { d: "M8 11h.01", key: "e" }],
+  ["path", { d: "M8 16h.01", key: "f" }],
 ]);
 
 export const ListChecks = i("nd-list-checks", [
-  ["path", { d: "m3.5 6 1.6 1.6L8 4.7M3.5 12.5l1.6 1.6L8 11.2", key: "a" }],
-  ["rect", { x: 3.5, y: 17, width: 4, height: 4, rx: 1, key: "b" }],
-  ["path", { d: "M11.5 6h9M11.5 12.5h9M11.5 19h6", key: "c" }],
+  ["path", { d: "M13 5h8", key: "a" }],
+  ["path", { d: "M13 12h8", key: "b" }],
+  ["path", { d: "M13 19h8", key: "c" }],
+  ["path", { d: "m3 17 2 2 4-4", key: "d" }],
+  ["path", { d: "m3 7 2 2 4-4", key: "e" }],
 ]);
 
-export const NotebookPen = i("nd-notes", [
-  ["rect", { x: 4, y: 3, width: 14, height: 18, rx: 2.5, ...T, key: "t" }],
-  ["path", { d: "M18 10.5V5.5A2.5 2.5 0 0 0 15.5 3h-9A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21H11", key: "a" }],
-  ["path", { d: "M8 8h6M8 11.5h6M8 15h3", key: "b" }],
-  ["path", { d: "m19.5 12.5 2 2-6.2 6.2-2.8.8.8-2.8z", key: "c" }],
+export const NotebookPen = i("nd-notebook-pen", [
+  ["path", { d: "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z", ...T, key: "t0" }],
+  ["path", { d: "M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4", key: "a" }],
+  ["path", { d: "M2 6h4", key: "b" }],
+  ["path", { d: "M2 10h4", key: "c" }],
+  ["path", { d: "M2 14h4", key: "d" }],
+  ["path", { d: "M2 18h4", key: "e" }],
+  ["path", { d: "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z", key: "f" }],
 ]);
 
-export const FileText = i("nd-file", [
-  ["path", { d: "M6.5 3h8L19 7.5v11A2.5 2.5 0 0 1 16.5 21h-10A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z", ...T, key: "t" }],
-  ["path", { d: "M6.5 3h8L19 7.5v11A2.5 2.5 0 0 1 16.5 21h-10A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z", key: "a" }],
-  ["path", { d: "M14 3v5h5M8 12.5h7M8 16h5", key: "b" }],
+export const FileText = i("nd-file-text", [
+  ["path", { d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", ...T, key: "t0" }],
+  ["path", { d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", key: "a" }],
+  ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "b" }],
+  ["path", { d: "M10 9H8", key: "c" }],
+  ["path", { d: "M16 13H8", key: "d" }],
+  ["path", { d: "M16 17H8", key: "e" }],
 ]);
 
 export const Bookmark = i("nd-bookmark", [
-  ["path", { d: "M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z", ...T, key: "t" }],
-  ["path", { d: "M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z", key: "a" }],
+  ["path", { d: "M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z", ...T, key: "t0" }],
+  ["path", { d: "M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z", key: "a" }],
 ]);
 
 export const Award = i("nd-award", [
-  ["circle", { cx: 12, cy: 9.5, r: 6.5, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 9.5, r: 6.5, key: "a" }],
-  ["path", { d: "m8.6 15-1.6 6.5 5-2.4 5 2.4-1.6-6.5", key: "b" }],
-  ["path", { d: "m9.4 9.6 1.8 1.8 3.4-3.4", key: "c" }],
+  ["circle", { cx: 12, cy: 8, r: 6, ...T, key: "t0" }],
+  ["path", { d: "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526", key: "a" }],
+  ["circle", { cx: 12, cy: 8, r: 6, key: "b" }],
 ]);
-export const Medal = Award;
-export const BadgeCheck = i("nd-badge", [
-  ["path", { d: "M12 2.8l2.3 1.7 2.8-.1.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.1L12 21.2l-2.3-1.7-2.8.1-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.1z", ...T, key: "t" }],
-  ["path", { d: "M12 2.8l2.3 1.7 2.8-.1.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.1L12 21.2l-2.3-1.7-2.8.1-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.1z", key: "a" }],
-  ["path", { d: "m8.8 12 2.2 2.2 4.2-4.4", key: "b" }],
+export const Medal = i("nd-medal", [
+  ["circle", { cx: 12, cy: 17, r: 5, ...T, key: "t0" }],
+  ["path", { d: "M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15", key: "a" }],
+  ["path", { d: "M11 12 5.12 2.2", key: "b" }],
+  ["path", { d: "m13 12 5.88-9.8", key: "c" }],
+  ["path", { d: "M8 7h8", key: "d" }],
+  ["circle", { cx: 12, cy: 17, r: 5, key: "e" }],
+  ["path", { d: "M12 18v-2h-.5", key: "f" }],
+]);
+export const BadgeCheck = i("nd-badge-check", [
+  ["path", { d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", ...T, key: "t0" }],
+  ["path", { d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", key: "a" }],
+  ["path", { d: "m16 9-5.5 5.5L8 12", key: "b" }],
 ]);
 
 export const Star = i("nd-star", [
-  ["path", { d: "m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z", ...T, key: "t" }],
-  ["path", { d: "m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z", key: "a" }],
+  ["path", { d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z", ...T, key: "t0" }],
+  ["path", { d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z", key: "a" }],
 ]);
 
 export const Target = i("nd-target", [
-  ["circle", { cx: 12, cy: 12, r: 9, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 12, r: 9, key: "a" }],
-  ["circle", { cx: 12, cy: 12, r: 5, key: "b" }],
-  ["circle", { cx: 12, cy: 12, r: 1.4, ...DOT, key: "c" }],
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["circle", { cx: 12, cy: 12, r: 6, key: "b" }],
+  ["circle", { cx: 12, cy: 12, r: 2, key: "c" }],
 ]);
 
-export const Lightbulb = i("nd-idea", [
-  ["path", { d: "M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z", ...T, key: "t" }],
-  ["path", { d: "M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z", key: "a" }],
-  ["path", { d: "M9.5 19h5M10.5 21.5h3", key: "b" }],
+export const Lightbulb = i("nd-lightbulb", [
+  ["path", { d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5", ...T, key: "t0" }],
+  ["path", { d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5", key: "a" }],
+  ["path", { d: "M9 18h6", key: "b" }],
+  ["path", { d: "M10 22h4", key: "c" }],
 ]);
 
 export const Sparkles = i("nd-sparkles", [
-  ["path", { d: "M10 3.5 11.7 8 16 9.7 11.7 11.4 10 16 8.3 11.4 4 9.7 8.3 8z", ...T, key: "t" }],
-  ["path", { d: "M10 3.5 11.7 8 16 9.7 11.7 11.4 10 16 8.3 11.4 4 9.7 8.3 8z", key: "a" }],
-  ["path", { d: "M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM18 2.5v3M16.5 4h3", key: "b" }],
+  ["path", { d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z", ...T, key: "t0" }],
+  ["path", { d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z", key: "a" }],
+  ["path", { d: "M20 2v4", key: "b" }],
+  ["path", { d: "M22 4h-4", key: "c" }],
+  ["circle", { cx: 4, cy: 20, r: 2, key: "d" }],
 ]);
 
 export const Flame = i("nd-flame", [
-  ["path", { d: "M12 21a7 7 0 0 0 7-7c0-4-3-6.5-4-10-2 1.5-3 3.5-3 5.5-1-.5-2-1.5-2.5-3C7 8.5 5 11 5 14a7 7 0 0 0 7 7z", ...T, key: "t" }],
-  ["path", { d: "M12 21a7 7 0 0 0 7-7c0-4-3-6.5-4-10-2 1.5-3 3.5-3 5.5-1-.5-2-1.5-2.5-3C7 8.5 5 11 5 14a7 7 0 0 0 7 7z", key: "a" }],
-  ["path", { d: "M12 21a3 3 0 0 1-3-3c0-1.7 1.5-2.8 3-4.5 1.5 1.7 3 2.8 3 4.5a3 3 0 0 1-3 3z", key: "b" }],
+  ["path", { d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4", ...T, key: "t0" }],
+  ["path", { d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4", key: "a" }],
 ]);
 
 /* ---------------------------------------------------------------- time */
 
 export const Clock = i("nd-clock", [
-  ["circle", { cx: 12, cy: 12, r: 9, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 12, r: 9, key: "a" }],
-  ["path", { d: "M12 7v5l3.5 2", key: "b" }],
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["path", { d: "M12 6v6l4 2", key: "b" }],
 ]);
 
 export const Timer = i("nd-timer", [
-  ["circle", { cx: 12, cy: 13.5, r: 7.5, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 13.5, r: 7.5, key: "a" }],
-  ["path", { d: "M10 2.5h4M12 2.5v3.5M12 13.5l3-3M18.5 6.5l1.5-1.5", key: "b" }],
+  ["circle", { cx: 12, cy: 14, r: 8, ...T, key: "t0" }],
+  ["line", { x1: 10, x2: 14, y1: 2, y2: 2, key: "a" }],
+  ["line", { x1: 12, x2: 15, y1: 14, y2: 11, key: "b" }],
+  ["circle", { cx: 12, cy: 14, r: 8, key: "c" }],
 ]);
 
 export const Hourglass = i("nd-hourglass", [
-  ["path", { d: "M7 3.5h10M7 20.5h10M8 3.5c0 4 4 5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5-4 8.5s4 4.5 4 8.5", key: "a" }],
-  ["path", { d: "M9 19.5c.5-2 3-3 3-4.5 0 1.5 2.5 2.5 3 4.5z", ...T, fillOpacity: 0.35, key: "t" }],
+  ["path", { d: "M5 22h14", key: "a" }],
+  ["path", { d: "M5 2h14", key: "b" }],
+  ["path", { d: "M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22", key: "c" }],
+  ["path", { d: "M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2", key: "d" }],
 ]);
 
-export const CalendarDays = i("nd-calendar", [
-  ["rect", { x: 3.5, y: 5, width: 17, height: 15.5, rx: 3, ...T, key: "t" }],
-  ["rect", { x: 3.5, y: 5, width: 17, height: 15.5, rx: 3, key: "a" }],
-  ["path", { d: "M3.5 10h17M8 3v4M16 3v4", key: "b" }],
-  ["circle", { cx: 8, cy: 14, r: 0.9, ...DOT, key: "c" }],
-  ["circle", { cx: 12, cy: 14, r: 0.9, ...DOT, key: "d" }],
-  ["circle", { cx: 16, cy: 14, r: 0.9, ...DOT, key: "e" }],
-  ["circle", { cx: 8, cy: 17.2, r: 0.9, ...DOT, key: "f" }],
-  ["circle", { cx: 12, cy: 17.2, r: 0.9, ...DOT, key: "g" }],
+export const CalendarDays = i("nd-calendar-days", [
+  ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2, ...T, key: "t0" }],
+  ["path", { d: "M8 2v3", key: "a" }],
+  ["path", { d: "M16 2v3", key: "b" }],
+  ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2, key: "c" }],
+  ["path", { d: "M3 9h18", key: "d" }],
+  ["path", { d: "M8 13h.01", key: "e" }],
+  ["path", { d: "M12 13h.01", key: "f" }],
+  ["path", { d: "M16 13h.01", key: "g" }],
+  ["path", { d: "M8 17h.01", key: "h" }],
+  ["path", { d: "M12 17h.01", key: "i" }],
+  ["path", { d: "M16 17h.01", key: "j" }],
 ]);
-export const Calendar = CalendarDays;
+export const Calendar = i("nd-calendar", [
+  ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2, ...T, key: "t0" }],
+  ["path", { d: "M8 2v3", key: "a" }],
+  ["path", { d: "M16 2v3", key: "b" }],
+  ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2, key: "c" }],
+  ["path", { d: "M3 9h18", key: "d" }],
+]);
 
 export const CalendarClock = i("nd-calendar-clock", [
-  ["path", { d: "M11 20.5H6.5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v2.5", key: "a" }],
-  ["path", { d: "M3.5 10h17M8 3v4M16 3v4", key: "b" }],
-  ["circle", { cx: 17, cy: 17, r: 4.5, ...T, key: "t" }],
-  ["circle", { cx: 17, cy: 17, r: 4.5, key: "c" }],
-  ["path", { d: "M17 15v2l1.3 1", key: "d" }],
+  ["path", { d: "M3 9V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4z", ...T, key: "t0" }],
+  ["path", { d: "M16 2v3", key: "a" }],
+  ["path", { d: "M17 15.5v1.7l1 .625", key: "b" }],
+  ["path", { d: "M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935", key: "c" }],
+  ["path", { d: "M3 9h9.873", key: "d" }],
+  ["path", { d: "M8 2v3", key: "e" }],
+  ["circle", { cx: 17, cy: 17, r: 5, key: "f" }],
 ]);
 
 /* ---------------------------------------------------------------- progress & data */
@@ -341,244 +402,287 @@ export const Progress = i("nd-progress", [
   ["path", { d: "M12 3.5a8.5 8.5 0 0 0-8.5 8.5", strokeOpacity: 0.35, key: "b" }],
   ["path", { d: "m8.5 12.2 2.4 2.3 4.6-4.7", key: "c" }],
 ]);
-export const BarChart3 = i("nd-bars", [
-  ["rect", { x: 4, y: 12, width: 4, height: 8, rx: 1.2, ...T, key: "t1" }],
-  ["rect", { x: 10, y: 6, width: 4, height: 14, rx: 1.2, ...T, key: "t2" }],
-  ["rect", { x: 16, y: 9, width: 4, height: 11, rx: 1.2, ...T, key: "t3" }],
-  ["rect", { x: 4, y: 12, width: 4, height: 8, rx: 1.2, key: "a" }],
-  ["rect", { x: 10, y: 6, width: 4, height: 14, rx: 1.2, key: "b" }],
-  ["rect", { x: 16, y: 9, width: 4, height: 11, rx: 1.2, key: "c" }],
+export const BarChart3 = i("nd-bar-chart-3", [
+  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "a" }],
+  ["path", { d: "M18 17V9", key: "b" }],
+  ["path", { d: "M13 17V5", key: "c" }],
+  ["path", { d: "M8 17v-3", key: "d" }],
 ]);
-export const ChartColumn = BarChart3;
+export const ChartColumn = i("nd-chart-column", [
+  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "a" }],
+  ["path", { d: "M18 17V9", key: "b" }],
+  ["path", { d: "M13 17V5", key: "c" }],
+  ["path", { d: "M8 17v-3", key: "d" }],
+]);
 
-export const TrendingUp = i("nd-trend", [
-  ["path", { d: "M3 17.5 9 11.5l4 4 8-8", key: "a" }],
-  ["path", { d: "M15.5 7.5H21V13", key: "b" }],
+export const TrendingUp = i("nd-trending-up", [
+  ["path", { d: "M16 7h6v6", key: "a" }],
+  ["path", { d: "m22 7-8.5 8.5-5-5L2 17", key: "b" }],
 ]);
 
 export const Gauge = i("nd-gauge", [
-  ["path", { d: "M3.5 16a8.5 8.5 0 1 1 17 0z", ...T, key: "t" }],
-  ["path", { d: "M3.5 16a8.5 8.5 0 1 1 17 0", key: "a" }],
-  ["path", { d: "m12 16 4-5", key: "b" }],
-  ["circle", { cx: 12, cy: 16, r: 1.5, ...DOT, key: "c" }],
-  ["path", { d: "M3.5 19.5h17", key: "d" }],
+  ["path", { d: "m12 14 4-4", key: "a" }],
+  ["path", { d: "M3.34 19a10 10 0 1 1 17.32 0", key: "b" }],
 ]);
 
 export const Database = i("nd-database", [
-  ["ellipse", { cx: 12, cy: 5.5, rx: 8, ry: 2.8, ...T, key: "t" }],
-  ["ellipse", { cx: 12, cy: 5.5, rx: 8, ry: 2.8, key: "a" }],
-  ["path", { d: "M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8", key: "b" }],
+  ["ellipse", { cx: 12, cy: 5, rx: 9, ry: 3, ...T, key: "t0" }],
+  ["ellipse", { cx: 12, cy: 5, rx: 9, ry: 3, key: "a" }],
+  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "b" }],
+  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "c" }],
 ]);
 
 export const Layers = i("nd-layers", [
-  ["path", { d: "m12 3 9 4.5-9 4.5-9-4.5z", ...T, key: "t" }],
-  ["path", { d: "m12 3 9 4.5-9 4.5-9-4.5z", key: "a" }],
-  ["path", { d: "m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5", key: "b" }],
+  ["path", { d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z", ...T, key: "t0" }],
+  ["path", { d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z", key: "a" }],
+  ["path", { d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12", key: "b" }],
+  ["path", { d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17", key: "c" }],
 ]);
 
 /* ---------------------------------------------------------------- devices & world */
 
-export const Smartphone = i("nd-phone", [
-  ["rect", { x: 6, y: 2.5, width: 12, height: 19, rx: 3, ...T, key: "t" }],
-  ["rect", { x: 6, y: 2.5, width: 12, height: 19, rx: 3, key: "a" }],
-  ["path", { d: "M10.5 5.5h3", key: "b" }],
-  ["circle", { cx: 12, cy: 18, r: 0.9, ...DOT, key: "c" }],
+export const Smartphone = i("nd-smartphone", [
+  ["rect", { x: 6, y: 2, width: 12, height: 20, rx: 2, ry: 2, ...T, key: "t0" }],
+  ["rect", { x: 6, y: 2, width: 12, height: 20, rx: 2, ry: 2, key: "a" }],
+  ["path", { d: "M12 18h.01", key: "b" }],
 ]);
 
 export const Monitor = i("nd-monitor", [
-  ["rect", { x: 2.5, y: 4, width: 19, height: 12.5, rx: 2.5, ...T, key: "t" }],
-  ["rect", { x: 2.5, y: 4, width: 19, height: 12.5, rx: 2.5, key: "a" }],
-  ["path", { d: "M12 16.5v4M8 20.5h8", key: "b" }],
+  ["rect", { width: 20, height: 14, x: 2, y: 3, rx: 2, ...T, key: "t0" }],
+  ["rect", { width: 20, height: 14, x: 2, y: 3, rx: 2, key: "a" }],
+  ["line", { x1: 8, x2: 16, y1: 21, y2: 21, key: "b" }],
+  ["line", { x1: 12, x2: 12, y1: 17, y2: 21, key: "c" }],
 ]);
-export const Laptop = Monitor;
+export const Laptop = i("nd-laptop", [
+  ["path", { d: "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z", ...T, key: "t0" }],
+  ["path", { d: "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z", key: "a" }],
+  ["path", { d: "M20.054 15.987H3.946", key: "b" }],
+]);
 
 export const Globe = i("nd-globe", [
-  ["circle", { cx: 12, cy: 12, r: 9, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 12, r: 9, key: "a" }],
-  ["path", { d: "M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z", key: "b" }],
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "b" }],
+  ["path", { d: "M2 12h20", key: "c" }],
 ]);
-export const Globe2 = Globe;
+export const Globe2 = i("nd-globe-2", [
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["path", { d: "M21.54 15H17a2 2 0 0 0-2 2v4.54", key: "a" }],
+  ["path", { d: "M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17", key: "b" }],
+  ["path", { d: "M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05", key: "c" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "d" }],
+]);
 
 export const Infinity = i("nd-infinity", [
-  ["path", { d: "M12 12c-1.8-2.4-3.5-4-5.6-4a4 4 0 0 0 0 8c2.1 0 3.8-1.6 5.6-4zm0 0c1.8 2.4 3.5 4 5.6 4a4 4 0 0 0 0-8c-2.1 0-3.8 1.6-5.6 4z", ...T, key: "t" }],
-  ["path", { d: "M12 12c-1.8-2.4-3.5-4-5.6-4a4 4 0 0 0 0 8c2.1 0 3.8-1.6 5.6-4zm0 0c1.8 2.4 3.5 4 5.6 4a4 4 0 0 0 0-8c-2.1 0-3.8 1.6-5.6 4z", key: "a" }],
+  ["path", { d: "M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8", ...T, key: "t0" }],
+  ["path", { d: "M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8", key: "a" }],
 ]);
 
-export const MapPin = i("nd-pin", [
-  ["path", { d: "M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z", ...T, key: "t" }],
-  ["path", { d: "M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z", key: "a" }],
-  ["circle", { cx: 12, cy: 9.5, r: 2.6, key: "b" }],
+export const MapPin = i("nd-map-pin", [
+  ["path", { d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", ...T, key: "t0" }],
+  ["path", { d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", key: "a" }],
+  ["circle", { cx: 12, cy: 10, r: 3, key: "b" }],
 ]);
 
-export const Building2 = i("nd-building", [
-  ["path", { d: "M4 21V5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5V21", ...T, key: "t" }],
-  ["path", { d: "M4 21V5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5V21M16 9h2.5A1.5 1.5 0 0 1 20 10.5V21M2.5 21h19", key: "a" }],
-  ["path", { d: "M8 7.5h1.5M11 7.5h1M8 11h1.5M11 11h1M8 14.5h1.5M11 14.5h1M9 21v-3h2v3", key: "b" }],
+export const Building2 = i("nd-building-2", [
+  ["path", { d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", ...T, key: "t0" }],
+  ["path", { d: "M10 12h4", key: "a" }],
+  ["path", { d: "M10 8h4", key: "b" }],
+  ["path", { d: "M14 21v-3a2 2 0 0 0-4 0v3", key: "c" }],
+  ["path", { d: "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2", key: "d" }],
+  ["path", { d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", key: "e" }],
 ]);
 
 export const School = i("nd-school", [
-  ["path", { d: "M3 10 12 4l9 6v10.5H3z", ...T, key: "t" }],
-  ["path", { d: "M3 10 12 4l9 6M5 9v11.5M19 9v11.5M2.5 20.5h19", key: "a" }],
-  ["path", { d: "M10 20.5V16a2 2 0 0 1 4 0v4.5", key: "b" }],
-  ["circle", { cx: 12, cy: 10.5, r: 2, key: "c" }],
+  ["path", { d: "M14 21v-3a2 2 0 0 0-4 0v3", key: "a" }],
+  ["path", { d: "M18 4.933V21", key: "b" }],
+  ["path", { d: "m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6", key: "c" }],
+  ["path", { d: "m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11", key: "d" }],
+  ["path", { d: "M6 4.933V21", key: "e" }],
+  ["circle", { cx: 12, cy: 9, r: 2, key: "f" }],
 ]);
 
 /* ---------------------------------------------------------------- actions & states */
 
 export const Lock = i("nd-lock", [
-  ["rect", { x: 4.5, y: 10.5, width: 15, height: 10.5, rx: 2.8, ...T, key: "t" }],
-  ["rect", { x: 4.5, y: 10.5, width: 15, height: 10.5, rx: 2.8, key: "a" }],
-  ["path", { d: "M8 10.5V7.5a4 4 0 0 1 8 0v3", key: "b" }],
-  ["path", { d: "M12 14.5v2.5", key: "c" }],
+  ["rect", { width: 18, height: 11, x: 3, y: 11, rx: 2, ry: 2, ...T, key: "t0" }],
+  ["rect", { width: 18, height: 11, x: 3, y: 11, rx: 2, ry: 2, key: "a" }],
+  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "b" }],
 ]);
 
-export const ShieldCheck = i("nd-shield", [
-  ["path", { d: "M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z", ...T, key: "t" }],
-  ["path", { d: "M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z", key: "a" }],
-  ["path", { d: "m8.8 12 2.2 2.2 4.2-4.4", key: "b" }],
+export const ShieldCheck = i("nd-shield-check", [
+  ["path", { d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z", ...T, key: "t0" }],
+  ["path", { d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z", key: "a" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "b" }],
 ]);
 
-export const KeyRound = i("nd-key", [
-  ["circle", { cx: 8.5, cy: 15.5, r: 4.5, ...T, key: "t" }],
-  ["circle", { cx: 8.5, cy: 15.5, r: 4.5, key: "a" }],
-  ["path", { d: "m11.7 12.3 8.3-8.3M17 7l2.5 2.5M14.5 9.5 16.5 11.5", key: "b" }],
+export const KeyRound = i("nd-key-round", [
+  ["path", { d: "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z", ...T, key: "t0" }],
+  ["path", { d: "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z", key: "a" }],
+  ["circle", { cx: 16.5, cy: 7.5, r: .5, fill: "currentColor", key: "b" }],
 ]);
 
-export const Trash2 = i("nd-trash", [
-  ["path", { d: "M6 7h12l-.9 12.2A2 2 0 0 1 15.1 21H8.9a2 2 0 0 1-2-1.8z", ...T, key: "t" }],
-  ["path", { d: "M4 7h16M9.5 7V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V7M6 7l.9 12.2A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.8L18 7", key: "a" }],
-  ["path", { d: "M10 11v6M14 11v6", key: "b" }],
+export const Trash2 = i("nd-trash-2", [
+  ["path", { d: "M10 11v6", key: "a" }],
+  ["path", { d: "M14 11v6", key: "b" }],
+  ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", key: "c" }],
+  ["path", { d: "M3 6h18", key: "d" }],
+  ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", key: "e" }],
 ]);
 
 export const Pencil = i("nd-pencil", [
-  ["path", { d: "M15.5 4.5 19.5 8.5 8.5 19.5 3.5 20.5l1-5z", ...T, key: "t" }],
-  ["path", { d: "M15.5 4.5 19.5 8.5 8.5 19.5 3.5 20.5l1-5z", key: "a" }],
-  ["path", { d: "m13.5 6.5 4 4", key: "b" }],
+  ["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", ...T, key: "t0" }],
+  ["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", key: "a" }],
+  ["path", { d: "m15 5 4 4", key: "b" }],
 ]);
-export const PenLine = Pencil;
-export const SquarePen = Pencil;
+export const PenLine = i("nd-pen-line", [
+  ["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", ...T, key: "t0" }],
+  ["path", { d: "M13 21h8", key: "a" }],
+  ["path", { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", key: "b" }],
+]);
+export const SquarePen = i("nd-square-pen", [
+  ["path", { d: "M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z", ...T, key: "t0" }],
+  ["path", { d: "M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7", key: "a" }],
+  ["path", { d: "M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z", key: "b" }],
+]);
 
 export const Download = i("nd-download", [
-  ["path", { d: "M12 3.5v11M7.5 10.5 12 15l4.5-4.5", key: "a" }],
-  ["path", { d: "M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2", key: "b" }],
+  ["path", { d: "M12 15V3", key: "a" }],
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "b" }],
+  ["path", { d: "m7 10 5 5 5-5", key: "c" }],
 ]);
 export const Upload = i("nd-upload", [
-  ["path", { d: "M12 15V4M7.5 8.5 12 4l4.5 4.5", key: "a" }],
-  ["path", { d: "M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2", key: "b" }],
+  ["path", { d: "M12 3v12", key: "a" }],
+  ["path", { d: "m17 8-5-5-5 5", key: "b" }],
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "c" }],
 ]);
 
 export const Eye = i("nd-eye", [
-  ["path", { d: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z", ...T, key: "t" }],
-  ["path", { d: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z", key: "a" }],
+  ["path", { d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0", ...T, key: "t0" }],
+  ["path", { d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0", key: "a" }],
   ["circle", { cx: 12, cy: 12, r: 3, key: "b" }],
 ]);
 
 export const Heart = i("nd-heart", [
-  ["path", { d: "M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9C20 15.3 12 20 12 20z", ...T, key: "t" }],
-  ["path", { d: "M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9C20 15.3 12 20 12 20z", key: "a" }],
+  ["path", { d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5", ...T, key: "t0" }],
+  ["path", { d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5", key: "a" }],
 ]);
 
-export const ThumbsUp = i("nd-like", [
-  ["path", { d: "M7 10.5h-2.5A1.5 1.5 0 0 0 3 12v7a1.5 1.5 0 0 0 1.5 1.5H7z", ...T, key: "t" }],
-  ["path", { d: "M7 10.5h-2.5A1.5 1.5 0 0 0 3 12v7a1.5 1.5 0 0 0 1.5 1.5H7zM7 10.5 10.5 3a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.4 7.2a2.5 2.5 0 0 1-2.5 1.9H7", key: "a" }],
+export const ThumbsUp = i("nd-thumbs-up", [
+  ["path", { d: "M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z", ...T, key: "t0" }],
+  ["path", { d: "M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z", key: "a" }],
+  ["path", { d: "M7 10v12", key: "b" }],
 ]);
 
 export const Flag = i("nd-flag", [
-  ["path", { d: "M5 4.5c3-2 6 1 9 0s4.5-1 5-.5v9c-.5-.5-2-.5-5 .5s-6-2-9 0z", ...T, key: "t" }],
-  ["path", { d: "M5 21V4.5c3-2 6 1 9 0s4.5-1 5-.5v9c-.5-.5-2-.5-5 .5s-6-2-9 0", key: "a" }],
+  ["path", { d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528", key: "a" }],
 ]);
 
 export const Info = i("nd-info", [
-  ["rect", { x: 3.5, y: 3.5, width: 17, height: 17, rx: 5, ...T, key: "t" }],
-  ["rect", { x: 3.5, y: 3.5, width: 17, height: 17, rx: 5, key: "a" }],
-  ["path", { d: "M12 11v5.5", key: "b" }],
-  ["circle", { cx: 12, cy: 7.8, r: 1, ...DOT, key: "c" }],
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["path", { d: "M12 16v-4", key: "b" }],
+  ["path", { d: "M12 8h.01", key: "c" }],
 ]);
 
-export const LifeBuoy = i("nd-support", [
-  ["circle", { cx: 12, cy: 12, r: 9, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 12, r: 9, key: "a" }],
-  ["circle", { cx: 12, cy: 12, r: 3.8, key: "b" }],
-  ["path", { d: "m5.6 5.6 3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7", key: "c" }],
+export const LifeBuoy = i("nd-life-buoy", [
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "a" }],
+  ["path", { d: "m4.93 4.93 4.24 4.24", key: "b" }],
+  ["path", { d: "m14.83 9.17 4.24-4.24", key: "c" }],
+  ["path", { d: "m14.83 14.83 4.24 4.24", key: "d" }],
+  ["path", { d: "m9.17 14.83-4.24 4.24", key: "e" }],
+  ["circle", { cx: 12, cy: 12, r: 4, key: "f" }],
 ]);
 
 export const Play = i("nd-play", [
-  ["path", { d: "M7 4.8v14.4a1 1 0 0 0 1.5.9l11.4-7.2a1 1 0 0 0 0-1.8L8.5 3.9A1 1 0 0 0 7 4.8z", ...T, fillOpacity: 0.3, key: "t" }],
-  ["path", { d: "M7 4.8v14.4a1 1 0 0 0 1.5.9l11.4-7.2a1 1 0 0 0 0-1.8L8.5 3.9A1 1 0 0 0 7 4.8z", key: "a" }],
+  ["path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z", ...T, key: "t0" }],
+  ["path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z", key: "a" }],
 ]);
 export const PlayCircle = i("nd-play-circle", [
-  ["circle", { cx: 12, cy: 12, r: 9, ...T, key: "t" }],
-  ["circle", { cx: 12, cy: 12, r: 9, key: "a" }],
-  ["path", { d: "M10 8.5v7a.6.6 0 0 0 .9.5l5.4-3.5a.6.6 0 0 0 0-1L10.9 8a.6.6 0 0 0-.9.5z", key: "b" }],
+  ["circle", { cx: 12, cy: 12, r: 10, ...T, key: "t0" }],
+  ["path", { d: "M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z", key: "a" }],
+  ["circle", { cx: 12, cy: 12, r: 10, key: "b" }],
 ]);
 
 export const Video = i("nd-video", [
-  ["rect", { x: 2.5, y: 6, width: 13, height: 12, rx: 2.8, ...T, key: "t" }],
-  ["rect", { x: 2.5, y: 6, width: 13, height: 12, rx: 2.8, key: "a" }],
-  ["path", { d: "m15.5 10.5 6-3.5v10l-6-3.5", key: "b" }],
+  ["rect", { x: 2, y: 6, width: 14, height: 12, rx: 2, ...T, key: "t0" }],
+  ["path", { d: "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5", key: "a" }],
+  ["rect", { x: 2, y: 6, width: 14, height: 12, rx: 2, key: "b" }],
 ]);
 
 export const Gift = i("nd-gift", [
-  ["rect", { x: 4, y: 11, width: 16, height: 10, rx: 2, ...T, key: "t" }],
-  ["path", { d: "M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM3 7.5h18V11H3zM12 7.5V21", key: "a" }],
-  ["path", { d: "M12 7.5C10.5 4 7 3.5 7 5.8 7 7.5 12 7.5 12 7.5zm0 0c1.5-3.5 5-4 5-1.7 0 1.7-5 1.7-5 1.7z", key: "b" }],
+  ["rect", { x: 3, y: 7, width: 18, height: 4, rx: 1, ...T, key: "t0" }],
+  ["path", { d: "M12 7v14", key: "a" }],
+  ["path", { d: "M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8", key: "b" }],
+  ["path", { d: "M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5", key: "c" }],
+  ["rect", { x: 3, y: 7, width: 18, height: 4, rx: 1, key: "d" }],
 ]);
 
 export const Wallet = i("nd-wallet", [
-  ["rect", { x: 3, y: 6, width: 18, height: 14, rx: 3, ...T, key: "t" }],
-  ["path", { d: "M18 6V5a2 2 0 0 0-2.4-2L5 5.5A2.5 2.5 0 0 0 3 8v9a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3H5", key: "a" }],
-  ["circle", { cx: 16.5, cy: 13, r: 1.2, ...DOT, key: "b" }],
+  ["path", { d: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", key: "a" }],
+  ["path", { d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4", key: "b" }],
 ]);
 
 export const Crown = i("nd-crown", [
-  ["path", { d: "m3 7.5 4.5 4L12 5l4.5 6.5L21 7.5 19 18H5z", ...T, key: "t" }],
-  ["path", { d: "m3 7.5 4.5 4L12 5l4.5 6.5L21 7.5 19 18H5zM5 21h14", key: "a" }],
+  ["path", { d: "M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z", ...T, key: "t0" }],
+  ["path", { d: "M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z", key: "a" }],
+  ["path", { d: "M5 21h14", key: "b" }],
 ]);
 
 export const Zap = i("nd-zap", [
-  ["path", { d: "M13 2.5 4.5 13.5H11L10 21.5l8.5-11H12z", ...T, key: "t" }],
-  ["path", { d: "M13 2.5 4.5 13.5H11L10 21.5l8.5-11H12z", key: "a" }],
+  ["path", { d: "M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z", ...T, key: "t0" }],
+  ["path", { d: "M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z", key: "a" }],
 ]);
 
 export const Puzzle = i("nd-puzzle", [
-  ["path", { d: "M10 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V7a1 1 0 0 1 1-1h4z", ...T, key: "t" }],
-  ["path", { d: "M10 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V7a1 1 0 0 1 1-1h4z", key: "a" }],
+  ["path", { d: "M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z", ...T, key: "t0" }],
+  ["path", { d: "M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z", key: "a" }],
 ]);
 
 export const Inbox = i("nd-inbox", [
-  ["path", { d: "M3 13.5h5l1.5 2.5h5l1.5-2.5h5V18a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18z", ...T, key: "t" }],
-  ["path", { d: "M3 13.5h5l1.5 2.5h5l1.5-2.5h5M5.5 4.5h13L21 13.5V18a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18v-4.5z", key: "a" }],
+  ["path", { d: "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z", ...T, key: "t0" }],
+  ["polyline", { points: "22 12 16 12 14 15 10 15 8 12 2 12", key: "a" }],
+  ["path", { d: "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z", key: "b" }],
 ]);
 
 export const Camera = i("nd-camera", [
-  ["path", { d: "M3 9a2.5 2.5 0 0 1 2.5-2.5h2L9 4h6l1.5 2.5h2A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z", ...T, key: "t" }],
-  ["path", { d: "M3 9a2.5 2.5 0 0 1 2.5-2.5h2L9 4h6l1.5 2.5h2A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z", key: "a" }],
-  ["circle", { cx: 12, cy: 13, r: 3.5, key: "b" }],
+  ["path", { d: "M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z", ...T, key: "t0" }],
+  ["path", { d: "M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z", key: "a" }],
+  ["circle", { cx: 12, cy: 13, r: 3, key: "b" }],
 ]);
 
-export const LogIn = i("nd-login", [
-  ["path", { d: "M14 3.5h3.5A2.5 2.5 0 0 1 20 6v12a2.5 2.5 0 0 1-2.5 2.5H14", key: "a" }],
-  ["path", { d: "M3.5 12h11M10.5 7.5 15 12l-4.5 4.5", key: "b" }],
+export const LogIn = i("nd-log-in", [
+  ["path", { d: "m10 17 5-5-5-5", key: "a" }],
+  ["path", { d: "M15 12H3", key: "b" }],
+  ["path", { d: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4", key: "c" }],
 ]);
-export const LogOut = i("nd-logout", [
-  ["path", { d: "M10 3.5H6.5A2.5 2.5 0 0 0 4 6v12a2.5 2.5 0 0 0 2.5 2.5H10", key: "a" }],
-  ["path", { d: "M9.5 12h11M16 7.5l4.5 4.5-4.5 4.5", key: "b" }],
+export const LogOut = i("nd-log-out", [
+  ["path", { d: "m16 17 5-5-5-5", key: "a" }],
+  ["path", { d: "M21 12H9", key: "b" }],
+  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "c" }],
 ]);
 
-export const LayoutDashboard = i("nd-dashboard", [
-  ["rect", { x: 3.5, y: 3.5, width: 7.5, height: 9, rx: 2, ...T, key: "t" }],
-  ["rect", { x: 3.5, y: 3.5, width: 7.5, height: 9, rx: 2, key: "a" }],
-  ["rect", { x: 13, y: 3.5, width: 7.5, height: 5.5, rx: 2, key: "b" }],
-  ["rect", { x: 13, y: 11, width: 7.5, height: 9.5, rx: 2, key: "c" }],
-  ["rect", { x: 3.5, y: 14.5, width: 7.5, height: 6, rx: 2, key: "d" }],
+export const LayoutDashboard = i("nd-layout-dashboard", [
+  ["rect", { width: 7, height: 9, x: 3, y: 3, rx: 1, ...T, key: "t0" }],
+  ["rect", { width: 7, height: 9, x: 3, y: 3, rx: 1, key: "a" }],
+  ["rect", { width: 7, height: 5, x: 14, y: 3, rx: 1, key: "b" }],
+  ["rect", { width: 7, height: 9, x: 14, y: 12, rx: 1, key: "c" }],
+  ["rect", { width: 7, height: 5, x: 3, y: 16, rx: 1, key: "d" }],
 ]);
 
 export const Briefcase = i("nd-briefcase", [
-  ["rect", { x: 3, y: 7, width: 18, height: 13, rx: 3, ...T, key: "t" }],
-  ["rect", { x: 3, y: 7, width: 18, height: 13, rx: 3, key: "a" }],
-  ["path", { d: "M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18", key: "b" }],
+  ["rect", { width: 20, height: 14, x: 2, y: 6, rx: 2, ...T, key: "t0" }],
+  ["path", { d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", key: "a" }],
+  ["rect", { width: 20, height: 14, x: 2, y: 6, rx: 2, key: "b" }],
 ]);
-export const BriefcaseBusiness = Briefcase;
+export const BriefcaseBusiness = i("nd-briefcase-business", [
+  ["rect", { width: 20, height: 14, x: 2, y: 6, rx: 2, ...T, key: "t0" }],
+  ["path", { d: "M12 12h.01", key: "a" }],
+  ["path", { d: "M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2", key: "b" }],
+  ["path", { d: "M22 13a18.15 18.15 0 0 1-20 0", key: "c" }],
+  ["rect", { width: 20, height: 14, x: 2, y: 6, rx: 2, key: "d" }],
+]);
 
 /* ---------------------------------------------------------------- social (own names) */
 
@@ -600,17 +704,6 @@ export const FeedIcon = i("nd-feed", [
   ["path", { d: "M3 12.5h18", key: "b" }],
   ["circle", { cx: "7.5", cy: "7.75", r: "1.6", fill: "currentColor", stroke: "none", key: "c" }],
   ["path", { d: "M11 6.5h6M11 9h6", key: "d" }],
-]);
-
-/** Tutor: a teacher holding a book, pointing at the board. */
-export const TutorIcon = i("nd-tutor", [
-  ["circle", { cx: "9", cy: "5", r: "3", ...T, key: "t" }],
-  ["circle", { cx: "9", cy: "5", r: "3", key: "a" }],
-  ["path", { d: "M3.5 21v-3.2a5.5 5.5 0 0 1 3.2-5", key: "b" }],
-  ["path", { d: "M11.3 12.8a5.5 5.5 0 0 1 2.6 1.9l2.3-1.6", key: "c" }],
-  ["path", { d: "M16.2 13.1 21.5 4.5", key: "d" }],
-  ["path", { d: "M5.5 15.8c1.2-.6 2.3-.6 3.5 0 1.2-.6 2.3-.6 3.5 0v4.7c-1.2-.6-2.3-.6-3.5 0-1.2-.6-2.3-.6-3.5 0z", key: "e" }],
-  ["path", { d: "M9 15.8v4.7", key: "f" }],
 ]);
 
 /** Profile: one person, a round head over open shoulders (the phone bar's profile tab). */
