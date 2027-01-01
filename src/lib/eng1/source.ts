@@ -35,12 +35,12 @@ export type Eng1Item = Of<"read", ReadSource> | Of<"gaps", GapSource> | Of<"orde
 
 /** Questions 1 to 11, in the paper's order. */
 export const ENG1_ITEMS: Eng1Item[] = [
-  { shape: "read", item: { id: "passage", module: 1, name: "MCQ and short questions", ask: "Read the passage and answer the questions: A. choose the correct answer from the alternatives; B. answer in your own words.", each: 15, read: true }, sets: [...QUESTIONS_A, ...QUESTIONS_B], models: QUESTIONS_M },
+  { shape: "read", item: { id: "passage", module: 1, name: "MCQ and short questions", ask: "Read the passage and answer the questions: A. choose the correct answer from the alternatives; B. answer in your own words.", each: 15, minutes: 25, read: true }, sets: [...QUESTIONS_A, ...QUESTIONS_B], models: QUESTIONS_M },
   { shape: "read", item: { id: "transfer", module: 2, name: "Flow chart and information transfer", each: 10, read: true }, sets: TRANSFER, models: TRANSFER_M },
   { shape: "write", item: { id: "summary", module: 3, name: "Summary", each: 10, write: true }, sets: SUMMARIES, models: SUMMARIES_M },
-  { shape: "gaps", item: { id: "clues", module: 4, name: "Cloze test with clues", ask: "Fill in the blanks with suitable words from the box. There are more words than you need. Make grammatical changes if necessary.", each: 0.5, typed: true }, sets: CLUES, models: CLUES_M },
-  { shape: "gaps", item: { id: "cloze", module: 5, name: "Cloze test without clues", ask: "Fill in the blanks with an appropriate word in each gap.", each: 1 }, sets: CLOZE, models: CLOZE_M },
-  { shape: "order", item: { id: "rearrange", module: 6, name: "Rearranging", ask: "Put the sentences in the right order. Write only the letters, not the sentences.", each: 1, order: true }, sets: [...ORDER_STORIES, ...ORDER_TOPICS], models: ORDER_MODELS },
+  { shape: "gaps", item: { id: "clues", module: 4, name: "Cloze test with clues", ask: "Fill in the blanks with suitable words from the box. There are more words than you need. Make grammatical changes if necessary.", each: 0.5, minutes: 8, typed: true }, sets: CLUES, models: CLUES_M },
+  { shape: "gaps", item: { id: "cloze", module: 5, name: "Cloze test without clues", ask: "Fill in the blanks with an appropriate word in each gap.", each: 1, minutes: 15 }, sets: CLOZE, models: CLOZE_M },
+  { shape: "order", item: { id: "rearrange", module: 6, name: "Rearranging", ask: "Put the sentences in the right order. Write only the letters, not the sentences.", each: 1, minutes: 15, order: true }, sets: [...ORDER_STORIES, ...ORDER_TOPICS], models: ORDER_MODELS },
   { shape: "write", item: { id: "paragraph", module: 7, name: "Paragraph", each: 10, write: true }, sets: PARAGRAPHS, models: PARAGRAPHS_M },
   { shape: "write", item: { id: "story", module: 8, name: "Completing a story", each: 7, write: true }, sets: STORIES, models: STORIES_M },
   { shape: "write", item: { id: "letter", module: 9, name: "Informal letter and e-mail", each: 5, write: true }, sets: LETTERS, models: LETTERS_M },

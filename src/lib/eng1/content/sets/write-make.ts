@@ -71,7 +71,7 @@ export const topics = (kind: keyof typeof COMMON, from: number, rows: Topic[]): 
     const len = wordsOf((r.passage ?? []).join(" ")).length;
     const words: [number, number] = r.words ?? (k === "summary" ? [Math.round((len * 0.2) / 5) * 5, Math.round((len * 0.45) / 5) * 5] : c.words);
     const poem = r.passage?.some((p) => p.includes("\n"));
-    const ask = r.ask ?? (k === "theme" ? ASK.theme.replace("{x}", poem ? "poem" : "story") : k === "graph" ? ASK.graph.replace("{x}", r.chart!.kind === "pie" ? "pie chart" : r.chart!.kind === "table" ? "table" : "graph").replace("{y}", r.chart!.title.replace(/^[A-Z](?=[a-z])/, (x) => x.toLowerCase())) : (ASK as Record<string, string>)[k]);
+    const ask = r.ask ?? (k === "theme" ? ASK.theme.replace("{x}", poem ? "poem" : "story") : k === "graph" ? ASK.graph.replace("{x}", r.chart!.kind === "pie" ? "pie chart" : r.chart!.kind === "table" ? "table" : "graph").replace("{y}", r.chart!.title.replace(/\b(?!Bangladesh|English)[A-Z](?=[a-z]|\b)/g, (x) => x.toLowerCase())) : (ASK as Record<string, string>)[k]);
     const level = (x?: Level) => (x ? { text: x[0].trim(), why: x.slice(1) } : undefined);
     return {
       id: String(i + from).padStart(2, "0"),

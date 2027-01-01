@@ -23,11 +23,11 @@ describe.each([
     const bad: string[] = [];
     for (const t of topics) {
       for (const k of LEVELS3) {
-        const c = checkWriting(t.paper, t.models[k].text);
+        const c = checkWriting(t.paper, t.models[k]!.text);
         for (const x of c) if (x.ok === false || (x.ok === null && k === "top" && x.id !== "end")) bad.push(`${t.id} ${k} ${x.id} ${x.n ?? ""} ${x.at?.join("; ") ?? ""}`);
-        expect(t.models[k].why.length).toBeGreaterThanOrEqual(k === "top" ? 3 : 2);
+        expect(t.models[k]!.why.length).toBeGreaterThanOrEqual(k === "top" ? 3 : 2);
       }
-      const [a, b, d] = LEVELS3.map((k) => wordsOf(t.models[k].text).length);
+      const [a, b, d] = LEVELS3.map((k) => wordsOf(t.models[k]!.text).length);
       expect(d, t.id).toBeGreaterThan(Math.max(a, b));
       expect(t.paper.ideas.length).toBe(4);
       expect(t.paper.phrases.length).toBeGreaterThanOrEqual(5);

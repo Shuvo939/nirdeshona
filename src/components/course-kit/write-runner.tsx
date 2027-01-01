@@ -221,7 +221,8 @@ export function WriteRunner({ slug, paper: p, marks, rules, lessons, base, next,
     <section className={card}>
       <p className="text-sm text-muted-foreground">{t.question}</p>
       <p lang="en" className="mt-1 text-[17px] font-semibold leading-relaxed">{p.ask}</p>
-      <p className="mt-2 flex flex-wrap gap-1.5 text-sm">
+      <WriteAbout paper={p} />
+      <p className="mt-3 flex flex-wrap gap-1.5 text-sm">
         {[t.marksN.replace("{n}", n(marks)), t.wordsN.replace("{a}", n(low)).replace("{b}", n(high)), t.minutesN.replace("{n}", n(p.minutes))].map((x) => <span key={x} className="rounded-full bg-muted px-3 py-1 font-semibold">{x}</span>)}
       </p>
     </section>

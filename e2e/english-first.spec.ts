@@ -54,9 +54,10 @@ test.describe("an enrolled learner", () => {
     await expect(page.getByText(set.lines[0].why)).toBeVisible();
     await expect(page.getByText("ফল তোমার অগ্রগতিতে রাখা হয়েছে")).toBeVisible();
     await page.goto("/bn/english-1st/tests");
-    // The sets of a question come when it is opened.
+    // Every question of the paper stands in its own tab, beside the model tests; its sets come when it is opened.
     const item = page.locator("[data-item=rearrange]");
     await expect(async () => {
+      await page.getByRole("tab", { name: "প্রশ্ন ধরে" }).click();
       if ((await item.locator("> button").getAttribute("aria-expanded")) !== "true") await item.locator("> button").click();
       await expect(item.getByRole("link", { name: new RegExp(set.title) })).toContainText("/১০", { timeout: 2000 });
     }).toPass({ timeout: 30_000 });
