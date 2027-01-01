@@ -80,12 +80,12 @@ test.describe("an enrolled learner", () => {
     await expect(async () => {
       await page.getByRole("radio", { name: "HSC ২০২৮" }).click();
       const t = await text();
-      expect(t.indexOf("পুরাণ ও সাহিত্য")).toBeLessThan(t.indexOf("শিক্ষা ও জীবন"));
+      expect(t.indexOf("Myths and Literature")).toBeLessThan(t.indexOf("Education and Life"));
     }).toPass({ timeout: 30_000 });
     await page.getByRole("radio", { name: "HSC ২০২৭" }).click();
     await expect(async () => {
       const t = await text();
-      expect(t.indexOf("শিক্ষা ও জীবন")).toBeLessThan(t.indexOf("পুরাণ ও সাহিত্য"));
+      expect(t.indexOf("Education and Life")).toBeLessThan(t.indexOf("Myths and Literature"));
     }).toPass({ timeout: 10_000 });
   });
 
