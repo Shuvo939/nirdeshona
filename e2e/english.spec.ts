@@ -306,7 +306,7 @@ test("synonyms: a word of the list is right, its opposite wrong, an unknown one 
   await expect(page.getByRole("tab", { name: "পরীক্ষা" })).toBeVisible({ timeout: 45_000 });
   // A board's own question keeps that paper's number of words and marks (Dhaka 2024: 14 words, 7 marks).
   await page.getByRole("tab", { name: "পরীক্ষা" }).click();
-  await page.getByRole("button", { name: /^ঢাকা১৪টি শব্দ, ৭ নম্বর/ }).click();
+  await page.getByRole("button", { name: /^ঢাকা\s*১৪টি শব্দ, ৭ নম্বর/ }).click();
   await expect(page.getByRole("textbox")).toHaveCount(14);
   await page.getByLabel("dream, synonym").fill("vision");
   await page.getByLabel("short, synonym").fill("long");
