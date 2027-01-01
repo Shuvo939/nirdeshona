@@ -82,6 +82,7 @@ Migration `0080` (additive):
 - `ict_projects` — a student's saved code; kinds and limits: `lib/ict/studio.ts`
 - `ict_shares` (0126) — read-only links to projects; the newest without `ended_at` is open. `blocked_at` = closed by staff after a report, the project can't be shared again. The page (`/ict/code/shared/<id>`) is asked each time, noindex, shows no name; somebody's web page runs through `guarded()` (`lib/ict/web-page.ts`: no requests at all) in a frame without an origin, and the page's own CSP says `frame-src 'self'` (next.config.ts)
 - `ict_challenge_passes (user_id, challenge)` — practice passes and the passing code
+- Challenges: `content/challenges.ts` (first ones), `challenges-c.ts`, `challenges-more.ts` (HTML, SQL, Python). Each has steps of hints, an explanation and a `solution` the tests run (`c-run`, `sql-run`, e2e for HTML; Python solutions are run by hand). HTML is judged by its tags inside the page's own sandbox (`lib/ict/web-check.ts`), SQL by rows, a change by the table after it (`tests[0].input`)
 - Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
   each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks
   (`src/lib/ict/content/bank/board-cq/`). `cq-source.test.ts` fails when they are out of step. Raise the pack in `VERSIONS` after a change that is live.

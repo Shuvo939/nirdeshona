@@ -52,7 +52,7 @@ export const ictBn = {
   playground: "কোড স্টুডিও",
   playgroundText: "যেকোনো C, Python, HTML বা SQL প্রোগ্রাম লেখো, চালাও, সেভ করো।",
   challenges: "কোডিং চ্যালেঞ্জ",
-  challengesText: "সহজ থেকে কঠিন — উদাহরণ টেস্টে মিলিয়ে নিজের সমাধান যাচাই করো।",
+  challengesText: "HTML, C আর SQL: সহজ থেকে কঠিন। নিজে লিখে সঙ্গে সঙ্গে যাচাই করো।",
   practice: "অধ্যায়ভিত্তিক MCQ পরীক্ষা",
   practiceText: "প্রশ্নব্যাংক থেকে এলোমেলো প্রশ্নে কুইজ — সার্ভারে মূল্যায়ন, ফলাফল ও ব্যাখ্যাসহ।",
   practiceBtn: "এই অধ্যায়ে MCQ কুইজ",

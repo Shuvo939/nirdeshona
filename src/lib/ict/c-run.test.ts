@@ -5,6 +5,8 @@ import { buildSync } from "esbuild";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "./content";
+import { CHALLENGES } from "./content/challenges";
+import { sameOutput } from "./output";
 import { codeOf, inputOf, samplesOf } from "./samples-file";
 
 /*
@@ -95,6 +97,14 @@ describe("every C program in the course", () => {
     const programs = answers.flatMap((a) => [...a.matchAll(/```c\n([\s\S]*?)```/g)].map((m) => m[1])).filter((c) => /\bmain\s*\(/.test(c) && !/\bgoto\b/.test(c)); // the worker has no goto
     if (programs.length) it(`${ch.slug}: model answers`, () => programs.forEach((c) => expect(`${c}\n${run(c, NUMBERS).error ?? ""}`).toBe(`${c}\n`)));
   }
+});
+
+it.each(CHALLENGES.filter((c) => c.lang === "c").map((c) => [c.key, c] as const))("challenge %s: the solution passes, what the learner starts with runs and does not", (_, c) => {
+  const passes = (code: string) => c.tests.map((t) => run(code, t.input)).every((r, i) => r.ok && sameOutput(r.out, c.tests[i].out));
+  for (const t of c.tests) expect(run(c.solution, t.input), t.input).toMatchObject({ ok: true });
+  expect(passes(c.solution)).toBe(true);
+  expect(run(c.starter, c.tests[0].input).error).toBeUndefined();
+  expect(passes(c.starter)).toBe(false);
 });
 
 it("the studio's sample programs", () => {

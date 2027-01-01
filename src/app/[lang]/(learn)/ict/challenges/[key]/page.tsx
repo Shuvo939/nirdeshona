@@ -27,7 +27,7 @@ export default async function ChallengePage({ params }: PageProps<"/[lang]/ict/c
   const L = getDict(lang).ict;
   return (
     <div data-course-col>
-      <PageHero compact title={c.title} eyebrow={<span className="text-xs font-bold text-muted-foreground">{L.level[c.level]} · {c.lang.toUpperCase()}</span>}>
+      <PageHero compact title={c.title} eyebrow={<span className="text-xs font-bold text-muted-foreground">{L.level[c.level]} · {{ c: "C", python: "Python", sql: "SQL", web: "HTML" }[c.lang]}</span>}>
         <IctMarkdown className="prose-nd mt-2 max-w-none">{c.md}</IctMarkdown>
       </PageHero>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-2">

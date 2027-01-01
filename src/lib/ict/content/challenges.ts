@@ -1,10 +1,13 @@
 import type { Challenge } from "../types";
 
+import { C_CHALLENGES } from "./challenges-c";
+import { PY_CHALLENGES, SQL_CHALLENGES, WEB_CHALLENGES } from "./challenges-more";
+
 /*
  * Coding challenges. Tests run in the student's browser (the same runners as the lessons), so a
  * pass is practice, not an exam mark — the server stores only that it passed and the code.
  */
-export const CHALLENGES: Challenge[] = [
+const FIRST: Challenge[] = [
   {
     key: "c-even-odd",
     chapter: 5,
@@ -20,6 +23,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "-3", out: "Odd" },
     ],
     hints: ["n % 2 দিয়ে ভাগশেষ দেখো।", "ঋণাত্মক বিজোড় সংখ্যার ক্ষেত্রে C-এ n % 2 এর মান −1 হয় — তাই == 0 দিয়ে জোড় যাচাই করাই নিরাপদ।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    if (n % 2 == 0)\n        printf("Even\\n");\n    else\n        printf("Odd\\n");\n    return 0;\n}\n',
     explain: "n % 2 == 0 হলে জোড়, না হলে বিজোড়। ঋণাত্মক সংখ্যায় -3 % 2 = -1, তাই 'n % 2 == 1' লিখলে ভুল হয়।",
   },
   {
@@ -37,6 +41,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "4 4 4", out: "4" },
     ],
     hints: ["প্রথমে max = a ধরো।", "তারপর b আর c-এর সঙ্গে তুলনা করে বড় হলে max বদলাও।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int a, b, c, max;\n    scanf("%d %d %d", &a, &b, &c);\n    max = a;\n    if (b > max)\n        max = b;\n    if (c > max)\n        max = c;\n    printf("%d\\n", max);\n    return 0;\n}\n',
     explain: "max = a; if (b > max) max = b; if (c > max) max = c; — এভাবে সমান মান বা ঋণাত্মক সংখ্যাতেও ঠিক কাজ করে।",
   },
   {
@@ -53,6 +58,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "100", out: "5050" },
     ],
     hints: ["for (i = 1; i <= n; i++) লুপে sum-এ i যোগ করো।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int n, i, sum = 0;\n    scanf("%d", &n);\n    for (i = 1; i <= n; i++)\n        sum += i;\n    printf("%d\\n", sum);\n    return 0;\n}\n',
     explain: "লুপ ছাড়াও সূত্রে করা যায়: n(n+1)/2।",
   },
   {
@@ -69,6 +75,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "10", out: "3628800" },
     ],
     hints: ["fact = 1 দিয়ে শুরু করো।", "i = 1 থেকে n পর্যন্ত fact = fact * i।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int n, i, f = 1;\n    scanf("%d", &n);\n    for (i = 2; i <= n; i++)\n        f *= i;\n    printf("%d\\n", f);\n    return 0;\n}\n',
     explain: "fact = 1 দিয়ে শুরু করলে n = 0 হলে লুপ একবারও চলে না আর উত্তর 1 থাকে — 0! = 1।",
   },
   {
@@ -86,6 +93,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "1", out: "Not prime" },
     ],
     hints: ["1 মৌলিক নয়।", "2 থেকে √n পর্যন্ত কোনো সংখ্যা দিয়ে বিভাজ্য হলে মৌলিক নয় (i * i <= n)।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int n, i, prime = 1;\n    scanf("%d", &n);\n    if (n < 2)\n        prime = 0;\n    for (i = 2; i * i <= n; i++)\n        if (n % i == 0) {\n            prime = 0;\n            break;\n        }\n    if (prime)\n        printf("Prime\\n");\n    else\n        printf("Not prime\\n");\n    return 0;\n}\n',
     explain: "√n পর্যন্ত দেখলেই যথেষ্ট: n = a × b হলে a বা b-এর একটি অবশ্যই √n-এর সমান বা ছোট।",
   },
   {
@@ -102,6 +110,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "120", out: "21" },
     ],
     hints: ["n % 10 শেষ অঙ্ক দেয়।", "rev = rev * 10 + n % 10; তারপর n = n / 10।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int n, rev = 0;\n    scanf("%d", &n);\n    while (n > 0) {\n        rev = rev * 10 + n % 10;\n        n /= 10;\n    }\n    printf("%d\\n", rev);\n    return 0;\n}\n',
     explain: "প্রতি ধাপে শেষ অঙ্ক কেটে rev-এর ডানে বসাই; n শূন্য হলে থামি।",
   },
   {
@@ -118,6 +127,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "4\n1 2 3 10", out: "1" },
     ],
     hints: ["প্রথম লুপে যোগফল বের করো, গড় = যোগফল / n (দশমিকে)।", "দ্বিতীয় লুপে গুনো কতগুলো গড়ের চেয়ে বড়।"],
+    solution: '#include <stdio.h>\n\nint main() {\n    int n, i, a[100], sum = 0, count = 0;\n    float avg;\n    scanf("%d", &n);\n    for (i = 0; i < n; i++) {\n        scanf("%d", &a[i]);\n        sum += a[i];\n    }\n    avg = (float) sum / n;\n    for (i = 0; i < n; i++)\n        if (a[i] > avg)\n            count++;\n    printf("%d\\n", count);\n    return 0;\n}\n',
     explain: "দুইবার অ্যারে পেরোতে হয়: আগে গড়, তারপর তুলনা। গড় দশমিকে রাখো (sum / (float)n), নইলে ভাগে দশমিক কেটে যায়।",
   },
   {
@@ -134,6 +144,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "100 75", out: "25" },
     ],
     hints: ["ইউক্লিডের পদ্ধতি: b শূন্য না হওয়া পর্যন্ত (a, b) = (b, a % b)।"],
+    solution: '#include <stdio.h>\n\nint gcd(int a, int b) {\n    while (b != 0) {\n        int t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main() {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d\\n", gcd(a, b));\n    return 0;\n}\n',
     explain: "gcd(a, b) = gcd(b, a % b), আর gcd(a, 0) = a। রিকার্শন বা while লুপ — দুভাবেই লেখা যায়।",
   },
   {
@@ -149,6 +160,7 @@ export const CHALLENGES: Challenge[] = [
       { input: "-3", out: "Odd" },
     ],
     hints: ["Python-এ -3 % 2 এর মান 1 — C-এর থেকে আলাদা!"],
+    solution: 'n = int(input())\nif n % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")\n',
     explain: "Python-এ % এর ফল ভাজকের চিহ্ন অনুসরণ করে, তাই -3 % 2 = 1। n % 2 == 0 দিয়ে যাচাই দুই ভাষাতেই নিরাপদ।",
   },
   {
@@ -162,6 +174,7 @@ export const CHALLENGES: Challenge[] = [
     setup: "students",
     tests: [{ input: "", out: "SELECT name, marks FROM student WHERE marks > 80 ORDER BY marks DESC" }],
     hints: ["WHERE marks > 80", "ORDER BY marks DESC"],
+    solution: "SELECT name, marks FROM student WHERE marks > 80 ORDER BY marks DESC",
     explain: "SELECT name, marks FROM student WHERE marks > 80 ORDER BY marks DESC; — ফলাফলের সারি ও ক্রম দুটোই মিলিয়ে দেখা হয়।",
   },
   {
@@ -175,6 +188,10 @@ export const CHALLENGES: Challenge[] = [
     setup: "students",
     tests: [{ input: "", out: "SELECT section, COUNT(*) AS total, AVG(marks) AS average FROM student GROUP BY section ORDER BY section" }],
     hints: ["COUNT(*) আর AVG(marks)", "GROUP BY section"],
+    solution: "SELECT section, COUNT(*) AS total, AVG(marks) AS average FROM student GROUP BY section ORDER BY section",
     explain: "GROUP BY দিয়ে শাখা অনুযায়ী দল বানিয়ে প্রতিটি দলে COUNT ও AVG হিসাব হয়।",
   },
 ];
+
+/** By chapter, from easy to hard. */
+export const CHALLENGES: Challenge[] = [...FIRST, ...C_CHALLENGES, ...PY_CHALLENGES, ...WEB_CHALLENGES, ...SQL_CHALLENGES].sort((a, b) => a.chapter - b.chapter || a.level - b.level);

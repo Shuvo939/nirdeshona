@@ -69,7 +69,16 @@ describe("SQL in the course", () => {
     }
   });
   it("runs every SQL challenge", async () => {
-    for (const c of CHALLENGES.filter((x) => x.lang === "sql")) for (const t of c.tests) expect(await run(t.out, SQL_PRESETS[c.setup ?? "students"].sql), c.key).toMatchObject({ ok: true });
+    const last = (r: Out) => r.results?.filter((x) => x.columns.length).at(-1);
+    for (const c of CHALLENGES.filter((x) => x.lang === "sql")) {
+      const setup = SQL_PRESETS[c.setup ?? "students"].sql;
+      expect(await run(c.solution, setup), c.key).toMatchObject({ ok: true });
+      const see = c.tests[0].input;
+      const after = last(await run(see || c.solution));
+      expect(after?.rows.length, c.key).toBeGreaterThan(0);
+      // A change must show: the table is not what it was before.
+      if (see) expect(JSON.stringify(after), c.key).not.toBe(JSON.stringify(last(await run(see, setup))));
+    }
   });
 });
 

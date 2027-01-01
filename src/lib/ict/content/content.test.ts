@@ -33,6 +33,11 @@ describe("HSC ICT content", () => {
     expect(f.at(-2)?.out).toBe("sum = 6");
     expect(FLOWS.gcd.run({ a: 48, b: 36 }).at(-2)?.out).toBe("গসাগু = 12");
     expect(FLOWS.celsius.run({ C: 37 }).at(-2)?.out).toBe("F = 98.6");
-    for (const c of CHALLENGES) expect(c.tests.length, c.key).toBeGreaterThan(0);
+    expect(new Set(CHALLENGES.map((c) => c.key)).size).toBe(CHALLENGES.length);
+    for (const c of CHALLENGES) {
+      expect(c.tests.length + (c.checks?.length ?? 0), c.key).toBeGreaterThan(0);
+      expect(c.hints.length, c.key).toBeGreaterThan(0);
+      expect(c.solution, c.key).not.toBe(c.starter);
+    }
   });
 });
