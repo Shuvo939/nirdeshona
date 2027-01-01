@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { KitSoon } from "@/components/course-kit/pages/soon";
+import { KitChallenges } from "@/components/course-kit/pages/challenges";
 import { kitContent } from "@/lib/course-kit/all";
 import { kitMeta } from "@/lib/course-kit/meta";
 import { isLocale } from "@/lib/i18n/config";
@@ -20,6 +20,5 @@ export default async function EnglishFirstChallenges({ params }: PageProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const course = await kitContent("eng1");
-  const L = course.labels(lang);
-  return <KitSoon course={course} lang={lang} title={L.challenges} text={L.challengesText} />;
+  return <KitChallenges course={course} lang={lang} />;
 }
