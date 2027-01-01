@@ -6,7 +6,7 @@ type Common = Pick<WritePaper, "words" | "minutes" | "plan" | "openers" | "phras
 const COMMON: Record<Exclude<WriteKind, "email" | "report" | "composition" | "letter">, Common> = {
   summary: {
     words: [45, 75], minutes: 18,
-    plan: [{ part: "দুবার পড়া", say: "প্রথমবার বিষয়, দ্বিতীয়বার প্রতিটি অনুচ্ছেদের এক লাইনের কথা" }, { part: "বাছাই", say: "মূল কথা থাকবে; উদাহরণ, নাম, সংখ্যা আর উদ্ধৃতি বাদ" }, { part: "নিজের ভাষায় জোড়া", say: "দুটি ছোট কথা and, because, which দিয়ে এক sentence-এ" }, { part: "মিলিয়ে দেখা", say: "এক অনুচ্ছেদ, এক-তৃতীয়াংশের মতো, টোকা লাইন নেই" }],
+    plan: [{ part: "দুবার পড়া", say: "প্রথমবার বিষয়, দ্বিতীয়বার প্রতিটি paragraph-এর এক লাইনের কথা" }, { part: "বাছাই", say: "মূল কথা থাকবে; উদাহরণ, নাম, সংখ্যা আর quotation বাদ" }, { part: "নিজের ভাষায় জোড়া", say: "দুটি ছোট কথা and, because, which দিয়ে এক sentence-এ" }, { part: "মিলিয়ে দেখা", say: "এক paragraph, এক-তৃতীয়াংশের মতো, টোকা লাইন নেই" }],
     openers: ["The passage is about ___.", "___ plays an important part in ___.", "Though ___, ___."], phrases: ["as a result", "because of this", "not only … but also", "instead of", "in this way"],
   },
   paragraph: {
@@ -21,7 +21,7 @@ const COMMON: Record<Exclude<WriteKind, "email" | "report" | "composition" | "le
   },
   friend: {
     words: [90, 170], minutes: 10,
-    plan: [{ part: "ঠিকানা ও তারিখ", say: "ডান বা বাঁ কোণে" }, { part: "Dear …,", say: "নামের পরে কমা" }, { part: "কুশল ও কারণ", say: "এক-দুই sentence, তারপর কেন লিখছ" }, { part: "মূল কথা", say: "প্রশ্নে যা চাওয়া হয়েছে, এক-দুই অনুচ্ছেদ" }, { part: "শেষ ও নাম", say: "Yours ever, তার নিচে নাম" }],
+    plan: [{ part: "ঠিকানা ও তারিখ", say: "ডান বা বাঁ কোণে" }, { part: "Dear …,", say: "নামের পরে কমা" }, { part: "কুশল ও কারণ", say: "এক-দুই sentence, তারপর কেন লিখছ" }, { part: "মূল কথা", say: "প্রশ্নে যা চাওয়া হয়েছে, এক-দুই paragraph" }, { part: "শেষ ও নাম", say: "Yours ever, তার নিচে নাম" }],
     openers: ["I was so glad to get your letter.", "Sorry for not writing earlier.", "You wanted to know about ___."], phrases: ["By the way", "I am sure", "You will be happy to know that", "Give my love to", "Write to me soon"],
   },
   mail: {

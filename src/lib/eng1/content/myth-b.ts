@@ -70,7 +70,7 @@ const gazi: Lesson = {
     fill("The jungle was dangerous. ___, people lived there. (Still / For example)", "Still", "বিপদ সত্ত্বেও: still।"),
     fill("Tigers were kept away. ___, farmers could plough their land. (Consequently / However)", "Consequently", "ফল বোঝায়।"),
     fill("Gazi was credited ___ many miracles. (with / for)", "with", "**be credited with**।"),
-    fill("The scrolls ___ preserved in a museum. (is / are)", "are", "scrolls বহুবচন।"),
+    fill("The scrolls ___ preserved in a museum. (is / are)", "are", "scrolls plural।"),
     multi("গাজীর গল্প কোথায় কোথায় বেঁচে আছে?", ["folk literature", "scroll paintings", "a law book", "village theatre"], [0, 1, 3], "আইনের বইয়ে নয়, শিল্পে।"),
     syn("depict", "portray|show|describe|represent|illustrate", "ছবিতে দেখানো।"),
     ant("docile", "wild|fierce|aggressive|disobedient|unruly", "শান্তর উল্টো হিংস্র।"),

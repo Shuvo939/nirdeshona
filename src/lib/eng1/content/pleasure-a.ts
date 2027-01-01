@@ -46,7 +46,7 @@ export const sultana: Lesson = {
     ask(match("আবিষ্কার আর কাজ মেলাও।", [["the balloon with pipes", "drawing water from the clouds"], ["the heat store", "cooking and defence"], ["the air-car", "travelling without roads"], ["electricity", "ploughing the fields"]], "বিজ্ঞান চারদিকে।")),
     mcq("How did the women defeat the enemy?", ["with swords", "by paying money", "by hiding in the forest", "with concentrated heat of the sun"], 3, "দুই হাজার ছাত্রী আর সূর্যতাপ।"),
     mcq("Why does the writer put men in the mardana?", ["to show how unfair it is to shut anyone in", "to prove that men cannot cook", "to praise prisons", "because it really happened"], 0, "উল্টো আয়না।"),
-    ask(fill("They won the war not by arms but by ___. (মাথা)", "brain|brains", "গল্পের মূল বাক্য।")),
+    ask(fill("They won the war not by arms but by ___. (মাথা)", "brain|brains", "গল্পের মূল sentence।")),
     shorts([
       ["What is the theme of 'Sultana's Dream'?", "The theme is the freedom and education of women. It shows that women can run a country well if they get the chance to learn."],
       ["Why do the women call Sultana 'mannish'?", "She is shy and afraid to walk in the street. In Ladyland only men behave like that, so they call her mannish."],

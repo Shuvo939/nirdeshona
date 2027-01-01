@@ -111,7 +111,7 @@ const mountain: Lesson = {
       "dedication | noun | ডেডিকেশন | নিষ্ঠা | Her dedication won the prize. | devotion | laziness",
       "ambassador | noun | অ্যাম্বাসেডর | দূত | He is an ambassador of peace. | representative",
     ),
-    ask(order("বাক্যগুলো সাজিয়ে নিশাতের গল্প বানাও।", ["Nishat was born in a village of Lakshmipur.", "From her mother she learnt to be strong in bad times.", "To get ready for a climb, she walked in Dhaka with a heavy bag.", "She reached the top of Keokradong in 2003.", "Later she took training in Darjeeling.", "At last she stood on the highest peak in the world."], "জন্ম, শেখা, প্রস্তুতি, ছোট পাহাড়, প্রশিক্ষণ, এভারেস্ট।")),
+    ask(order("Sentence-গুলো সাজিয়ে নিশাতের গল্প বানাও।", ["Nishat was born in a village of Lakshmipur.", "From her mother she learnt to be strong in bad times.", "To get ready for a climb, she walked in Dhaka with a heavy bag.", "She reached the top of Keokradong in 2003.", "Later she took training in Darjeeling.", "At last she stood on the highest peak in the world."], "জন্ম, শেখা, প্রস্তুতি, ছোট পাহাড়, প্রশিক্ষণ, এভারেস্ট।")),
     ask(match("তথ্য মেলাও।", [["1981", "birth of Nishat"], ["2003", "Keokradong"], ["2007", "training in Darjeeling"], ["2012", "Mount Everest"]], "সাল-ঘটনা জোড়া।")),
     mcq("What does the order 'impossible, improbable, inevitable' show?", ["Dreams become nearer when we work for them.", "Dreams are always false.", "Hard words are useful.", "Actors know mountains well."], 0, "অসম্ভব থেকে অনিবার্য: ইচ্ছাশক্তির পথ।"),
     mcq("How did she make her body ready in a city without hills?", ["by swimming in a pool", "by climbing trees", "by walking with a 15 kg bag for three days", "by running on a beach"], 2, "পরপর তিন দিন।"),
@@ -139,7 +139,7 @@ const mountain: Lesson = {
     fill("Mountaineering is an ___ sport. (expense-এর adjective)", "expensive", "expense → expensive।"),
     fill("A girl can do ___ a boy can do. (whatever / whoever)", "whatever", "যা কিছু: whatever।"),
     multi("নিশাতের তিন গর্ব কোনগুলো?", ["supportive parents", "a rich uncle", "a freedom fighter father", "climbing Everest"], [0, 2, 3], "ধনী মামার কথা নেই।"),
-    syn("summit", "peak|top", "peak-এর সমার্থক, দুটোই চূড়া।"),
+    syn("summit", "peak|top", "peak-এর synonym, দুটোই চূড়া।"),
     ant("improbable", "probable|likely", "im- বাদ দাও।"),
   ],
 };

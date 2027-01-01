@@ -15,7 +15,7 @@ const time: Lesson = {
   objectives: ["১১টি প্রশ্নে ১৮০ মিনিট ভাগ করতে পারবে", "কোন প্রশ্ন আগে ধরবে ঠিক করতে পারবে", "সময় পেরোলে কখন থামতে হয় জানবে"],
   blocks: [
     { t: "md", md: "### পড়া ৬০, লেখা ৪০\n\n১ থেকে ৬ নম্বর প্রশ্ন **Reading**, ৭ থেকে ১১ **Writing**। সবচেয়ে বেশি সময় হারায় passage-এ: বারবার পড়তে গিয়ে। তাই প্রতিটি প্রশ্নের জন্য আলাদা মিনিট বেঁধে নাও।" },
-    { t: "table", caption: "১৮০ মিনিটের ভাগ", rows: [["প্রশ্ন", "নম্বর", "মিনিট"], ["১. MCQ ও ছোট প্রশ্ন", "১৫", "২৫"], ["২. Flow chart বা ছক", "১০", "১০"], ["৩. Summary", "১০", "১৮"], ["৪. Cloze with clues", "৫", "৮"], ["৫. Cloze without clues", "১০", "১৫"], ["৬. Rearranging", "১০", "১৫"], ["৭. Paragraph", "১০", "২০"], ["৮. Completing story", "৭", "১৫"], ["৯. Letter বা e-mail", "৫", "১০"], ["১০. Graph বা chart", "১০", "২০"], ["১১. Theme", "৮", "১২"], ["মিলিয়ে দেখা", "", "১২"]], why: ["দুবার পড়া ধরে। আগে প্রশ্ন, পরে passage।", "পড়া একবার, phrase-এ উত্তর।", "খসড়ায় মূল কথা, তারপর এক অনুচ্ছেদ।", "দশটি ফাঁক, শব্দ দেওয়া।", "শব্দ নিজের, তাই বেশি সময়।", "নিয়ম জানলে পুরো দশ।", "ছক ৩, লেখা ১৭।", "পাঁচ ধাপ।", "কাঠামো মুখস্থ, তাই দ্রুত।", "সব তথ্য ছবিতেই।", "তিন-চার sentence।", "ফাঁকা ঘর, verb, নম্বর।"] },
+    { t: "table", caption: "১৮০ মিনিটের ভাগ", rows: [["প্রশ্ন", "নম্বর", "মিনিট"], ["১. MCQ ও ছোট প্রশ্ন", "১৫", "২৫"], ["২. Flow chart বা ছক", "১০", "১০"], ["৩. Summary", "১০", "১৮"], ["৪. Cloze with clues", "৫", "৮"], ["৫. Cloze without clues", "১০", "১৫"], ["৬. Rearranging", "১০", "১৫"], ["৭. Paragraph", "১০", "২০"], ["৮. Completing story", "৭", "১৫"], ["৯. Letter বা e-mail", "৫", "১০"], ["১০. Graph বা chart", "১০", "২০"], ["১১. Theme", "৮", "১২"], ["মিলিয়ে দেখা", "", "১২"]], why: ["দুবার পড়া ধরে। আগে প্রশ্ন, পরে passage।", "পড়া একবার, phrase-এ উত্তর।", "খসড়ায় মূল কথা, তারপর এক paragraph।", "দশটি ফাঁক, শব্দ দেওয়া।", "শব্দ নিজের, তাই বেশি সময়।", "নিয়ম জানলে পুরো দশ।", "ছক ৩, লেখা ১৭।", "পাঁচ ধাপ।", "কাঠামো মুখস্থ, তাই দ্রুত।", "সব তথ্য ছবিতেই।", "তিন-চার sentence।", "ফাঁকা ঘর, verb, নম্বর।"] },
     { t: "q", q: { kind: "number", q: "Writing-এর পাঁচটি প্রশ্নে (৭ থেকে ১১) মোট কত মিনিট?", a: "77", why: "২০ + ১৫ + ১০ + ২০ + ১২ = ৭৭।" } },
     { t: "timeline", title: "ঘড়ি ধরে এগোনো (পরীক্ষা ১০টায় শুরু ধরে)", items: [{ when: "১০:০০", what: "পুরো প্রশ্ন এক নজর, তারপর ১ ও ২" }, { when: "১০:৩৫", what: "Summary শুরু" }, { when: "১০:৫৩", what: "দুটি cloze আর rearranging" }, { when: "১১:৩১", what: "Writing শুরু: paragraph, story, letter" }, { when: "১২:১৬", what: "Graph, তারপর theme" }, { when: "১২:৪৮", what: "মিলিয়ে দেখা" }] },
     { t: "figure", fig: "sentence-parts", caption: "১০০ নম্বর কোথায় আছে", props: { parts: [{ text: "২৫", role: "প্রশ্ন ১, ২", on: true }, { text: "১০", role: "Summary" }, { text: "১৫", role: "দুই cloze" }, { text: "১০", role: "Rearranging" }, { text: "৪০", role: "Writing", on: true }] } },
@@ -57,11 +57,11 @@ const script: Lesson = {
   blocks: [
     { t: "md", md: "### জানা উত্তরে নম্বর হারানো\n\nঅনেক নম্বর যায় না-জানার জন্য নয়, **ভুলভাবে লেখার জন্য**: flow chart-এ পুরো sentence, summary-তে টুকে দেওয়া লাইন, cloze-এ শুধু শব্দ লিখে নম্বর না দেওয়া।" },
     { t: "table", caption: "কোন প্রশ্নে কেমন উত্তর", rows: [["প্রশ্ন", "যেভাবে লিখবে", "যা করবে না"], ["MCQ", "(a) ii. harmful: অক্ষর ও উত্তর", "পুরো প্রশ্ন টোকা"], ["ছোট প্রশ্ন", "২-৩টি পুরো sentence", "passage-এর লাইন টোকা"], ["Flow chart", "একই গঠনের phrase, নম্বরসহ", "পুরো sentence"], ["Cloze", "(a) শব্দ, (b) শব্দ", "দাগ ছাড়া শব্দের সারি"], ["Rearranging", "অক্ষর ক্রমে: d, a, f …", "পুরো sentence লেখা"], ["Writing", "নির্দিষ্ট কাঠামো", "উত্তরের মাঝে প্রশ্ন নম্বর"]], why: ["দুটিই থাকলে সন্দেহ থাকে না।", "নিজের ভাষা না হলে নম্বর কমে।", "Loss of sleep, Loss of money: সব একই রকম।", "কোনটি কোন ফাঁকের, পরীক্ষক খুঁজবেন না।", "প্রশ্নে চাইলে তবেই sentence।", "আলাদা পাতায় শুরু করলে সবচেয়ে পরিষ্কার।"] },
-    { t: "q", q: fill("In a flow chart we write ___, not full sentences. (phrase)", "phrases", "বহুবচন: phrases।") },
+    { t: "q", q: fill("In a flow chart we write ___, not full sentences. (phrase)", "phrases", "Plural: phrases।") },
     { t: "figure", fig: "page-sheet", caption: "খাতার একটি পাতা", props: { page: true, lines: [{ text: "Answer to the question no. 5", note: "মাঝখানে, দাগ টেনে" }, { text: "(a) because  (b) of  (c) grown", note: "এক সারিতে তিনটি" }, { text: "(d) their  (e) never  (f) which", note: "অক্ষর স্পষ্ট" }, { text: "———", note: "শেষ হলে দাগ" }] } },
     { t: "figure", fig: "let-steps", caption: "শেষ ১২ মিনিট", props: { steps: [{ text: "দাগ দেওয়া ফাঁক", note: "৪ মিনিট, খালি রেখো না" }, { text: "প্রশ্নের নম্বর ও অক্ষর", note: "২ মিনিট" }, { text: "graph-এর সংখ্যা", note: "২ মিনিট, প্রশ্নের সঙ্গে মেলাও" }, { text: "verb ও s", note: "৪ মিনিট, writing-এ চোখ বুলিয়ে" }] } },
     { t: "example", title: "দুই মিনিটে চার ভুল", given: "The graph show the number of user. It increase from 20% to 45%. Everybody like internet.", steps: ["The graph show → shows।", "number of user → users।", "It increase → increased, সাল পেরিয়েছে।", "Everybody like → likes।"], answer: "The graph shows the number of users. It increased from 20% to 45%. Everybody likes the internet." },
-    { t: "q", q: fill("Everybody ___ to be happy. (want)", "wants", "Everybody একবচন।") },
+    { t: "q", q: fill("Everybody ___ to be happy. (want)", "wants", "Everybody singular।") },
     { t: "compare", left: { title: "কাটাকাটি", md: "ভুল শব্দের ওপর ঘষে আবার লেখা, তীর, ছোট অক্ষর।" }, right: { title: "এক দাগে কাটা", md: "ভুলের ওপর একটি সোজা দাগ, পাশে ঠিক শব্দ।" }, why: ["পড়া না গেলে নম্বর দেওয়াও যায় না।", "দেখতে পরিষ্কার, সময়ও কম।"] },
     { t: "exam", items: ["cloze আর rearranging-এ ভুলের জন্য নম্বর কাটে না, তাই কোনো ঘর খালি রেখো না।", "একই ফাঁকে দুটি উত্তর লিখো না। পরীক্ষক যেটি ভুল সেটিই ধরতে পারেন।"] },
     { t: "tricks", items: ["নিজের তিনটি সবচেয়ে বেশি হওয়া ভুল একটি কার্ডে লেখো, পরীক্ষার আগের রাতে সেটিই পড়ো।", "লেখা শেষে উল্টো দিক থেকে, শেষ sentence থেকে শুরু করে পড়লে ভুল বেশি চোখে পড়ে।"] },
@@ -72,16 +72,16 @@ const script: Lesson = {
   checks: [
     { kind: "match", q: "প্রশ্নের সঙ্গে উত্তরের ধরন মেলাও।", pairs: [["Flow chart", "phrases of the same form"], ["Rearranging", "letters in order"], ["Short question", "two or three sentences"], ["Summary", "one paragraph in own words"]], why: "ধরন ভুল হলে ঠিক উত্তরেও নম্বর কমে।" },
     { kind: "multi", q: "একটি flow chart-এ কোন দুটি একই গঠনের?", options: ["Loss of sleep", "He loses money", "Waste of time", "Eyes become weak"], a: [0, 2], why: "দুটিই noun + of + noun।" },
-    fill("Each of the boxes ___ one point. (need)", "needs", "Each of … একবচন।"),
-    fill("One of the answers ___ wrong. (be, present)", "is", "One of the + বহুবচন, verb একবচন।"),
+    fill("Each of the boxes ___ one point. (need)", "needs", "Each of … singular।"),
+    fill("One of the answers ___ wrong. (be, present)", "is", "One of the + plural, verb singular।"),
     fill("The students were asked to write ___ their own words.", "in", "in one's own words।"),
     fill("Do not leave any gap ___. (খালি)", "blank|empty", "leave … blank।"),
     { kind: "order", q: "শেষ ১২ মিনিটের কাজ সাজাও।", items: ["fill the gaps I left", "check the question numbers", "check the numbers of the graph", "look for missing s and wrong verbs"], why: "যেখানে সবচেয়ে সহজে নম্বর ফেরে, সেটি আগে।" },
     { kind: "tf", q: "Cloze-এ নিশ্চিত না হলে ফাঁকা রাখা ভালো।", a: false, why: "ভুলে বাড়তি নম্বর কাটে না, তাই সবচেয়ে মানানসই শব্দটি লেখো।" },
     { kind: "tf", q: "চিঠিতে প্রশ্নে দেওয়া নাম থাকলে সেই নামই লিখতে হয়।", a: true, why: "নিজের পরিচয় নয়, প্রশ্নের নাম।" },
-    fill("The number of mistakes ___ gone down. (have)", "has", "The number of … একবচন।"),
-    fill("People who ___ late lose marks. (come)", "come", "People বহুবচন।"),
-    { q: "কোন খাতাটি পরীক্ষকের জন্য সবচেয়ে সহজ?", options: ["উত্তরের নম্বর নেই, কিন্তু হাতের লেখা সুন্দর", "সব উত্তর এক অনুচ্ছেদে", "প্রতিটি উত্তরের ওপরে প্রশ্নের নম্বর, শেষে দাগ", "রঙিন কালিতে লেখা"], a: 2, why: "কোথায় কী আছে এক নজরে বোঝা যায়।" },
+    fill("The number of mistakes ___ gone down. (have)", "has", "The number of … singular।"),
+    fill("People who ___ late lose marks. (come)", "come", "People plural।"),
+    { q: "কোন খাতাটি পরীক্ষকের জন্য সবচেয়ে সহজ?", options: ["উত্তরের নম্বর নেই, কিন্তু হাতের লেখা সুন্দর", "সব উত্তর এক paragraph-এ", "প্রতিটি উত্তরের ওপরে প্রশ্নের নম্বর, শেষে দাগ", "রঙিন কালিতে লেখা"], a: 2, why: "কোথায় কী আছে এক নজরে বোঝা যায়।" },
   ],
 };
 
@@ -121,7 +121,7 @@ const week: Lesson = {
     fill("She has been practising ___ three weeks.", "for", "কতদিন ধরে: for।"),
     fill("He gets up ___ six every morning.", "at", "ঘড়ির সময়ের আগে at।"),
     fill("It is no use ___ about the last paper. (worry)", "worrying", "It is no use + verb-ing।"),
-    { q: "Reading-এ ৬০-এ ৩০ পাচ্ছ, পরীক্ষা ৬ দিন পরে। আগে কী ধরবে?", options: ["সব কবিতা মুখস্থ", "rearranging আর flow chart", "নতুন একটি উপন্যাস", "শুধু ব্যাকরণ বই"], a: 1, why: "২০ নম্বর, নিয়ম শিখলে দ্রুত বাড়ে।" },
+    { q: "Reading-এ ৬০-এ ৩০ পাচ্ছ, পরীক্ষা ৬ দিন পরে। আগে কী ধরবে?", options: ["সব কবিতা মুখস্থ", "rearranging আর flow chart", "নতুন একটি উপন্যাস", "শুধু grammar বই"], a: 1, why: "২০ নম্বর, নিয়ম শিখলে দ্রুত বাড়ে।" },
   ],
 };
 
