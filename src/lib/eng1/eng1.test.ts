@@ -10,9 +10,12 @@ import { ROW_MARKS, UNITS } from "./content";
 import { MARKS } from "./kit";
 import { ORDER_RULES } from "./order-rules";
 import { ORDER_TEXTS } from "./order-texts";
-import { ENG1_ITEMS } from "./source";
+import { ORDER_MODELS } from "./content/sets/order-models";
+import { ORDER_STORIES } from "./content/order-stories";
+import { ORDER_TOPICS } from "./content/order-topics";
 
-const sets = ENG1_ITEMS[0].sets;
+const own = [...ORDER_STORIES, ...ORDER_TOPICS];
+const sets = [...own, ...ORDER_MODELS];
 
 describe("rearranging sets", () => {
   it.each(sets.map((s) => [s.id, s] as const))("%s: ten sentences, each with a clue that is in it and leans on an earlier one", (_, s) => {
@@ -30,10 +33,10 @@ describe("rearranging sets", () => {
     expect(s.lines.slice(1).filter((l) => !l.from).length).toBeLessThanOrEqual(2);
     expect(new Set(s.lines.map((l) => l.t)).size).toBe(10);
   });
-  it("20 sets, stories and topics alike, no two with the same sentence", () => {
-    expect(sets).toHaveLength(20);
-    expect(sets.filter((s) => s.kind === "topic")).toHaveLength(10);
-    expect(new Set(sets.flatMap((s) => s.lines.map((l) => l.t))).size).toBe(200);
+  it("20 sets and 8 for the models, stories and topics alike, no two with the same sentence", () => {
+    expect([own.length, ORDER_MODELS.length]).toEqual([20, 8]);
+    expect(own.filter((s) => s.kind === "topic")).toHaveLength(10);
+    expect(new Set(sets.flatMap((s) => s.lines.map((l) => l.t))).size).toBe(280);
   });
   it("the printed order gives nothing away and is always the same", () => {
     for (const s of sets) {

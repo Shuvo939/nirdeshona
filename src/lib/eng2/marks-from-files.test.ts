@@ -23,7 +23,7 @@ it("every set is marked from its file as from the text it was made of", async ()
     }
   for (const { sets: own, ...item } of WRITE_ITEMS)
     for (const t of [...own, ...(MODEL_TOPICS[item.id] ?? [])]) {
-      const given = [t.models.good.text];
+      const given = [t.models.good!.text];
       expect(await sets!.mark(setSlug(item, t), given), t.id).toEqual(JSON.parse(JSON.stringify(markWriting(t, given))));
       n++;
     }

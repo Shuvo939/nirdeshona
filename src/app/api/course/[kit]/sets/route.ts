@@ -8,7 +8,7 @@ import { recordKitLesson } from "@/lib/course-kit/store";
 import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 
-const Body = z.object({ set: z.string().regex(/^[a-z0-9]{2,20}-\d{2}$/), given: z.array(z.string().max(240)).max(20) });
+const Body = z.object({ set: z.string().regex(/^[a-z0-9]{2,20}-\d{2}$/), given: z.array(z.string().max(600)).max(20) });
 
 /** Marks a practice set by its rules (no AI). A signed-in learner's result is kept; a guest only sees it. A Pro set gives nothing back, not even for an empty paper. */
 export const POST = courseApi<RouteContext<"/api/course/[kit]/sets">>("sets POST", async (req, ctx, gate) => {

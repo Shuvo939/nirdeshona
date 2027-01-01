@@ -3,7 +3,7 @@ import type { KitDef } from "../../src/lib/course-kit/content";
 import type { KitId } from "../../src/lib/course-kit/kit";
 import type { SetItem, SetPaper, SetUse } from "../../src/lib/course-kit/sets";
 import { ENG1 } from "../../src/lib/eng1/kit";
-import { ENG1_ITEMS, ENG1_UNITS, orderPaper } from "../../src/lib/eng1/source";
+import { allSets as eng1Sets, ENG1_ITEMS, ENG1_UNITS } from "../../src/lib/eng1/source";
 import { ENG2 } from "../../src/lib/eng2/kit";
 import { MODEL_TOPICS } from "../../src/lib/eng2/content/models";
 import { allSets, ENG2_UNITS, paperOf, SET_ITEMS, setKey, setSlug, WRITE_ITEMS, writePaper } from "../../src/lib/eng2/source";
@@ -40,7 +40,7 @@ export const SOURCES: Partial<Record<KitId, () => Source>> = {
   eng1: () => ({
     def: ENG1,
     units: ENG1_UNITS,
-    items: ENG1_ITEMS.map(({ sets, ...item }) => ({ ...item, sets: sets.map((s, i) => ({ ...kept(item, i, sets.length), slug: `${item.id}-${s.id}`, key: `set${item.module}/${item.id}-${s.id}`, title: s.title, level: s.level, paper: orderPaper(item, s), answers: s })) })),
+    items: ENG1_ITEMS.map((x) => ({ ...x.item, sets: eng1Sets(x).map(({ s, slug, key, paper }, i) => ({ slug, key, title: s.title, level: s.level, paper, answers: s, ...(i < x.sets.length ? kept(x.item, i, x.sets.length) : MODEL) })) })),
   }),
 };
 

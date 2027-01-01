@@ -3,7 +3,12 @@
  * alone: the parts of the form, length, paragraphs, words used too often, common slips. No AI, no guess about how good the ideas
  * are: that is said openly. Runs in the browser while the learner writes, and on the server when the text is handed in.
  */
-export type WriteKind = "letter" | "email" | "report" | "paragraph" | "composition";
+import type { Chart } from "@/lib/eng1/chart";
+import { numbersIn } from "@/lib/eng1/chart";
+
+import { copied, tells } from "./read-set";
+
+export type WriteKind = "letter" | "email" | "report" | "paragraph" | "composition" | "summary" | "story" | "friend" | "mail" | "graph" | "theme";
 export type ParagraphSort = "listing" | "story" | "compare" | "cause";
 export type Level3 = "pass" | "good" | "top";
 export const LEVELS3: Level3[] = ["pass", "good", "top"];
@@ -12,6 +17,10 @@ export const LEVELS3: Level3[] = ["pass", "good", "top"];
 export type WritePaper = {
   kind: WriteKind;
   sort?: ParagraphSort;
+  /** What the text is about: a passage to sum up, a story or poem, the beginning of a story. */
+  passage?: string[];
+  /** The chart to describe. */
+  chart?: Chart;
   /** The question, as a paper would put it. */
   ask: string;
   words: [from: number, to: number];
@@ -26,13 +35,14 @@ export type WritePaper = {
   vocab: [word: string, bn: string][];
 };
 /** What comes after handing in: three answers to the same question, and why each is where it is. */
-export type WriteModels = Record<Level3, { text: string; why: string[] }>;
-export type WriteTopic = { id: string; title: string; level: 1 | 2 | 3; paper: WritePaper; models: WriteModels };
+export type WriteModels = Partial<Record<Level3, { text: string; why: string[] }>>;
+export type WriteTopic = { id: string; title: string; level: 1 | 2 | 3; paper: WritePaper; models: WriteModels; /** What a full answer says: looked for on the server only. */ points?: { say: string; any: string[] }[] };
 
 export type CheckId =
   | "date" | "to" | "subject" | "greeting" | "body" | "closing" | "name" | "order"
   | "headline" | "byline" | "facts" | "voice" | "past"
   | "one" | "topic" | "links" | "end" | "title" | "paras"
+  | "own" | "points" | "names" | "chart" | "figures" | "compare" | "talk"
   | "length" | "repeat" | "long" | "starts" | "slips";
 /** `ok` null: looked at and worth a thought, but not counted as wrong. */
 export type Check = { id: CheckId; ok: boolean | null; /** Bits of the text it is about. */ at?: string[]; n?: number };
@@ -46,6 +56,9 @@ const MONTH = "(?:January|February|March|April|May|June|July|August|September|Oc
 const DATE = new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?,? (?:of )?${MONTH}\\b|\\b${MONTH} \\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}\\b`, "i");
 const GREET = /^(dear\b.{0,40}|(respected )?(sir|madam|sir or madam|sir\/madam|editor))\s*[,:]?$/i;
 const CLOSE = /^(yours (faithfully|sincerely|obediently|truly)|(best|kind|warm) regards|regards|with (best )?regards|sincerely|thank you|thanking you)\s*[,.]?$/i;
+/** To a friend or at home. */
+const HELLO = /^((my )?dear(est)?\b.{1,40}|(hi|hello)\b.{0,30})\s*[,!]?$/i;
+const BYE = /^(yours? (ever|loving|loving(ly)?|affectionate(ly)?|sincerely|truly)\b.{0,20}|(with |lots of |much )?love|(your )?(loving|affectionate|ever loving) \w+( \w+)?|your (dear |best )?(friend|brother|sister|son|daughter|cousin)|(with )?(best|warm|all my good) wishes|take care|see you( soon)?|cheers)\s*[,.!]?$/i;
 const TITLE_TO = /\b(principal|headmaster|head teacher|headmistress|teacher|manager|editor|chairman|mayor|officer|commissioner|director|secretary|president|engineer|coordinator|librarian)\b/i;
 
 /** Links between sentences, by what they do. */
@@ -100,7 +113,7 @@ const SLIPS: [RegExp, string][] = [
   [/\blook(?:ing)? forward to (?:hear|see|receive|meet|get)\b/gi, "look forward to + verb-ing"],
   [/\b(?:for|about) (?:set up|increase|establish|provide|repair) (?:the|a|an)\b/gi, "for + verb-ing"],
   [/\bsince (?:two|three|four|five|six|seven|many|several|a few|\d+) (?:days|weeks|months|years|hours)\b/gi, "for + সময়ের দৈর্ঘ্য"],
-  [/\bin the last (?:Monday|Friday|Sunday|week|month|year)\b/gi, "last week (in the ছাড়া)"],
+  [/\bin the last (?:Monday|Friday|Sunday|week|month|year)\b(?! of)/gi, "last week (in the ছাড়া)"],
 ];
 /** Slips found: what was written, what is meant. */
 export function slipsIn(text: string): { at: string; say: string }[] {
@@ -132,21 +145,37 @@ export function repeatsIn(text: string, given = ""): { w: string; n: number }[] 
   return [...n].filter(([, c]) => c >= Math.max(5, Math.ceil(all.length * 0.03))).sort((a, b) => b[1] - a[1]).map(([w, c]) => ({ w, n: c }));
 }
 
-/** The body of a letter or e-mail: between the greeting and the closing. */
-function parts(text: string) {
+/** The body of a letter or e-mail: between the greeting and the closing. To a friend both are of another kind. */
+function parts(text: string, friend = false) {
   const lines = linesOf(text);
-  const greet = lines.findIndex((l) => GREET.test(l));
+  const greet = lines.findIndex((l) => (friend ? HELLO : GREET).test(l));
   let close = -1;
   for (let i = lines.length - 1; i > Math.max(greet, 0); i--)
-    if (/^(yours|(best |kind |warm )?regards|with (best )?regards|sincerely)\b/i.test(lines[i]) && CLOSE.test(lines[i])) {
+    if (friend ? BYE.test(lines[i]) : /^(yours|(best |kind |warm )?regards|with (best )?regards|sincerely)\b/i.test(lines[i]) && CLOSE.test(lines[i])) {
       close = i;
       break;
     }
   return { lines, greet, close, body: lines.slice(greet + 1, close < 0 ? undefined : close).filter(Boolean) };
 }
 
+/** Numbers a description may give: those of the chart, its names (years), and what comes of two of them. */
+function unknownNumbers(c: Chart, text: string) {
+  const v = c.series.flatMap((s) => s.values);
+  const ok = new Set([...v, ...c.x.flatMap(numbersIn), ...numbersIn(c.title), ...numbersIn(c.label ?? ""), 100]);
+  const years = c.x.flatMap(numbersIn);
+  for (const list of [v, years]) for (const a of list) for (const b of list) ok.add(Math.abs(a - b)), list === v && ok.add(a + b);
+  // Some of one row added together ("gas, oil and coal give 82%"), and what each column comes to.
+  for (const s of c.series) for (let m = 1; s.values.length <= 8 && m < 1 << s.values.length; m++) ok.add(s.values.reduce((a, x, i) => a + (m & (1 << i) ? x : 0), 0));
+  if (c.series.length > 1) c.x.forEach((_, i) => ok.add(c.series.reduce((a, s) => a + s.values[i], 0)));
+  const near = (n: number) => [...ok].some((x) => Math.abs(x - n) < 0.051 || (x % 1 !== 0 && Math.round(x) === n));
+  return [...new Set(numbersIn(text).filter((n) => !near(n) && n > c.x.length))];
+}
+const PAST = /\b(was|were|had|said|told|took|began|came|went|saw|ran|gave|found|felt|got|left|knew|thought|could|did|stood|sat|fell|heard|put|held|kept|broke|brought|caught|made|met|rose|sent|shook|spoke|threw|woke|wrote|ate|lay|hung|grew|flew|drew|drove|dug|bent|bit|beat|sang|rang|read|swept|tore|wore|won|lost|paid|sold|bought|built|taught|slept|\w{3,}ed)\b/gi;
+const STORY_TIME = /\b(then|after|before|when|while|until|till|as soon as|suddenly|at last|finally|soon|later|meanwhile|at first|first|next|now|once|at once|one day|one evening|that evening|that night|that day|this time|for a while|just then|since then|from that day|in the evening|in the morning|at night|at noon|at dawn|by dawn|by now|the next (?:day|morning|evening))\b/gi;
+const COMPARE = /\b(more|less|fewer|higher|lower|larger|smaller|greater|highest|lowest|largest|smallest|most|least|than|while|whereas|compared|twice|double[ds]?|half|equals?|equally|same|times|as (?:many|much))\b/gi;
+
 /** Everything that rules can say of a text, in the order a reader meets it. Empty text: nothing is said. */
-export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "ask">, text: string): Check[] {
+export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "ask" | "passage" | "chart">, text: string): Check[] {
   if (wordsOf(text).length < 5) return [];
   const out: Check[] = [];
   const add = (id: CheckId, ok: boolean | null, more: Omit<Check, "id" | "ok"> = {}) => out.push({ id, ok, ...more });
@@ -168,6 +197,54 @@ export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "as
     const seq = [to, subject, greet, close].filter((x) => x >= 0);
     if (seq.length > 2) add("order", seq.every((x, i) => !i || x > seq[i - 1]));
     prose = body.join("\n");
+  } else if (p.kind === "friend" || p.kind === "mail") {
+    const { lines, greet, close, body } = parts(text, true);
+    const head = lines.slice(0, greet < 0 ? 6 : greet);
+    const at = (re: RegExp) => head.findIndex((l) => re.test(l));
+    const [to, subject] = [at(/^to\s*:\s*\S/i), at(/^sub(ject)?\s*[:.]\s*\S/i)];
+    if (p.kind === "friend") add("date", head.some((l) => DATE.test(l)));
+    else add("to", to >= 0), add("subject", subject >= 0);
+    add("greeting", greet >= 0 && /[,!]$/.test(lines[greet]));
+    add("body", body.length >= 2, { n: body.length });
+    add("closing", close >= 0, {});
+    add("name", close >= 0 && lines.slice(close + 1).some((l) => /[A-Za-z]/.test(l)));
+    prose = body.join("\n");
+  } else if (p.kind === "summary" || p.kind === "theme") {
+    const ps = parasOf(text);
+    add("one", ps.length === 1, { n: ps.length });
+    prose = ps.join("\n");
+    const from = (p.passage ?? []).join(" ");
+    const run = copied(prose, from);
+    add("own", run.split(" ").length < 8, run.split(" ").length < 8 ? {} : { at: [`“${run}”`] });
+    if (p.kind === "theme") {
+      // The people of the story: names inside its sentences, and the nouns given with "a".
+      const names = [...new Set(from.match(/(?<=[a-z,;]["”]? )[A-Z][a-z]{2,}\b/g) ?? [])].filter((w) => !/^(God|Bangladesh|English|Bangla|Bengali)$/.test(w));
+      const used = names.filter((w) => new RegExp(`\\b${w}\\b`).test(prose));
+      add("names", used.length === 0, { at: used });
+    }
+  } else if (p.kind === "story") {
+    const ps = parasOf(text);
+    const titled = ps.length > 1 && wordsOf(ps[0]).length <= 10 && !/[.?!”"]$/.test(ps[0]);
+    prose = (titled ? ps.slice(1) : ps).join("\n");
+    // What people say may be in any tense; a line of the teller's own ("Kindness has no size.") may be in the present.
+    const outside = prose.replace(/"[^"]*"/g, " ").replace(/“[^”]*”/g, " ");
+    const told = sentencesOf(outside).length;
+    add("past", (outside.match(PAST) ?? []).length >= Math.max(3, told / 2) && (outside.match(/\b(is|are|goes|comes|says|sees|has)\b/g) ?? []).length <= Math.max(2, told / 8));
+    const then = [...new Set((prose.match(STORY_TIME) ?? []).map((w) => w.toLowerCase()))];
+    add("links", then.length >= 2, { at: then });
+    add("talk", /["“][^"”]{2,}["”]/.test(prose) ? true : null);
+    add("end", /[.!?]["”]?$/.test(prose));
+  } else if (p.kind === "graph" && p.chart) {
+    const ps = parasOf(text);
+    prose = ps.join("\n");
+    add("chart", /\b(graph|chart|table|diagram|figure)\b/i.test(sentencesOf(prose)[0] ?? "") && /\b(shows?|presents?|illustrates?|gives?|describes?|depicts?|compares?|displays?)\b/i.test(sentencesOf(prose)[0] ?? ""));
+    const wrong = unknownNumbers(p.chart, prose);
+    const given = new Set(numbersIn(prose).filter((n) => p.chart!.series.some((s) => s.values.includes(n))));
+    add("figures", !wrong.length && given.size >= Math.min(4, new Set(p.chart.series.flatMap((s) => s.values)).size), { at: wrong.map(String), n: given.size });
+    add("compare", new Set((prose.match(COMPARE) ?? []).map((w) => w.toLowerCase())).size >= 2);
+    const mine = prose.match(/\b(I|my|we should|should)\b/g) ?? [];
+    add("voice", mine.length === 0, { at: [...new Set(mine)] });
+    add("end", linksIn(sentencesOf(prose).at(-1) ?? "", ["sum", "result"]).length > 0 || /\b(overall|clear|evident|seen)\b/i.test(sentencesOf(prose).at(-1) ?? "") || null);
   } else if (p.kind === "report") {
     const ps = parasOf(text);
     const head = ps[0] ?? "";
@@ -205,7 +282,7 @@ export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "as
   }
   const n = wordsOf(prose).length;
   add("length", n >= p.words[0] && n <= Math.round(p.words[1] * 1.15), { n });
-  const twice = repeatsIn(prose, p.ask);
+  const twice = repeatsIn(prose, [p.ask, ...(p.passage ?? []), p.chart?.title ?? "", ...(p.chart?.x ?? []), ...(p.chart?.series.map((x) => x.name) ?? [])].join(" "));
   add("repeat", twice.length ? null : true, { at: twice.map((x) => `${x.w} (${x.n})`) });
   const all = sentencesOf(prose);
   const long = all.filter((s) => wordsOf(s).length > 32);
@@ -213,7 +290,8 @@ export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "as
   const start = all.map((s) => (wordsOf(s)[0] ?? "").toLowerCase());
   const same = start.filter((w, i) => w && w === start[i + 1] && w === start[i + 2]);
   add("starts", same.length ? null : true, { at: [...new Set(same)] });
-  const slips = slipsIn(text);
+  // A story goes on from the words of the question, so it may begin in the middle of a sentence.
+  const slips = slipsIn(p.kind === "story" ? prose.replace(/^[a-z]/, (x) => x.toUpperCase()) : text);
   add("slips", slips.length === 0, { at: slips.map((s) => `${s.at} → ${s.say}`) });
   return out;
 }
@@ -224,6 +302,11 @@ export const checkScore = (c: Check[]) => ({ right: c.filter((x) => x.ok === tru
 export function markWriting(t: WriteTopic, given: string[]) {
   const text = given.join("");
   const checks = checkWriting(t.paper, text);
+  // What the answer should say. Words are looked for, not meaning: one missing is only worth a thought.
+  if (checks.length && t.points?.length) {
+    const out = t.points.filter((p) => !tells(text, p.any)).map((p) => p.say);
+    checks.unshift({ id: "points", ok: !out.length || (out.length === 1 ? null : false), at: out, n: t.points.length - out.length });
+  }
   return { ...checkScore(checks), checks, models: t.models };
 }
 export type WriteResult = ReturnType<typeof markWriting>;

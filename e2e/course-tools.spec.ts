@@ -88,8 +88,12 @@ test("search is in the bottom bar; the tour shows every feature and opens one", 
   test.setTimeout(150_000);
   await page.goto("/bn/ict");
   const bar = page.locator("nav[data-bottom-bar]");
-  await bar.getByRole("button", { name: "খোঁজো" }).click();
-  await expect(page.getByRole("dialog", { name: "খোঁজো" })).toBeVisible();
+  // On a fast machine the first press comes before the page is awake: pressed again until the window is open.
+  const search = page.getByRole("dialog", { name: "খোঁজো" });
+  await expect(async () => {
+    if (!(await search.isVisible())) await bar.getByRole("button", { name: "খোঁজো" }).click();
+    await expect(search).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
   await page.keyboard.press("Escape");
   await bar.getByRole("button", { name: "আরও" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "ফিচার ট্যুর" }).click();

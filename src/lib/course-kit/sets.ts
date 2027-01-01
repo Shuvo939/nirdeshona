@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n/config";
 
 import type { KitContent } from "./content";
+import type { ReadPaper } from "./read-set";
 import type { WritePaper } from "./write";
 
 /*
@@ -18,12 +19,16 @@ export type SetItem = {
   ask?: string;
   /** Marks for each answer. */
   each: number;
+  /** Minutes for one set of it; missing: ten. */
+  minutes?: number;
   /** How many answers count where a paper gives more ("any five of seven"). Missing: all of them. */
   need?: number;
   /** Gaps picked from a list (articles), not typed. */
   choices?: string[];
   /** Each set has its own box of phrases to choose from. */
   box?: true;
+  /** The words of the box are typed in, in the form the gap asks for, not chosen (English 1st, question 4). */
+  typed?: true;
   /** The learner writes in their own words; the frame is checked, samples are shown. */
   open?: true;
   /** Whole sentences to rewrite as asked. */
@@ -38,6 +43,8 @@ export type SetItem = {
   write?: true;
   /** Sentences to put in order (./order-set.ts). */
   order?: true;
+  /** Questions on a passage (./read-set.ts). */
+  read?: true;
   /** What a whole question of it is worth, when that is not its unit's marks (KitDef.marks). */
   worth?: number;
   /** Every set of it is for the unit's check. */
@@ -54,7 +61,7 @@ export type SetUse = "check" | "model";
 export type OpenSet = { id: string; title: string; level: 1 | 2 | 3; marks: number; pieces: string[]; cues: string[] };
 /** A word or phrase of the box printed above a passage, with the forms it may take. */
 export type BoxPhrase = { label: string; forms: string[] };
-export type SetPaper = { open: OpenSet; box: BoxPhrase[] | null; write?: WritePaper };
+export type SetPaper = { open: OpenSet; box: BoxPhrase[] | null; write?: WritePaper; read?: ReadPaper };
 
 export type KitSets = {
   items: (SetItem & { rows: SetRow[] })[];

@@ -4,12 +4,14 @@ import { Fragment, useState } from "react";
 
 import { OrderBoard } from "@/components/course-kit/order-board";
 import { OrderExplained } from "@/components/course-kit/order-runner";
-import { WriteChecks, WriteDisha, WriteModelsView } from "@/components/course-kit/write-runner";
+import { ReadExplained, ReadFields, ReadPassage, ReadPrint } from "@/components/course-kit/read-board";
+import { WriteAbout, WriteChecks, WriteDisha, WriteModelsView } from "@/components/course-kit/write-runner";
 import { blankSet, filledIn, SetExplained, SetFields, WeakRules } from "@/components/eng2/set-fields";
 import type { PaperMark } from "@/lib/db/schema";
 import { packText } from "@/lib/course-kit/marks-text";
 import { letterAt, type OrderResult } from "@/lib/course-kit/order-set";
 import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
+import type { ReadResult } from "@/lib/course-kit/read-set";
 import { wordsOf, type CheckId, type WriteResult } from "@/lib/course-kit/write";
 import type { SetResult } from "@/lib/eng2/marking";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -25,7 +27,7 @@ const orderOf = (given: string[], total: number) => given.map((l) => l.charCodeA
 
 /** Has anything been written? */
 export function touched({ item, paper }: PaperPart, given: string[] = []) {
-  if (item.write || item.order) return given.some((x) => x.trim());
+  if (item.write || item.order || item.read) return given.some((x) => x.trim());
   return filledIn(paper.open, item, given) > 0;
 }
 
@@ -39,6 +41,7 @@ export function PartFields({ part, given, onGiven, locale }: Own & { onGiven: (g
     return (
       <div className="flex flex-col gap-4">
         <p lang="en" className="text-[17px] font-semibold leading-relaxed">{w.ask}</p>
+        <WriteAbout paper={w} />
         {w.ideas.length > 0 && (
           <details className="rounded-2xl border border-border px-4 py-3 print:hidden">
             <summary className="min-h-7 cursor-pointer font-semibold">{t.help}</summary>
@@ -59,6 +62,7 @@ export function PartFields({ part, given, onGiven, locale }: Own & { onGiven: (g
       </div>
     );
   }
+  if (paper.read) return <ReadFields paper={paper.read} given={given} onGiven={onGiven} locale={locale} />;
   if (item.order) return <OrderBoard sentences={paper.open.cues} order={orderOf(given, paper.open.cues.length)} onChange={(o) => onGiven(paper.open.cues.map((_, i) => (i < o.length ? letterAt(o[i]) : "")))} locale={locale} />;
   return <SetFields set={paper.open} item={item} box={paper.box ?? undefined} given={given.length ? given : blankSet(paper.open, item)} onGiven={onGiven} locale={locale} />;
 }
@@ -69,7 +73,8 @@ export function PrintPart({ part }: { part: PaperPart }) {
   const set = paper.open;
   const letter = (i: number) => `(${String.fromCharCode(97 + i)})`;
   const line = (w: string) => <span className={`mx-1 inline-block border-b border-foreground ${w}`}>&nbsp;</span>;
-  if (paper.write) return <p lang="en" className="text-[17px] font-semibold leading-relaxed">{paper.write.ask}</p>;
+  if (paper.write) return <div><p lang="en" className="text-[17px] font-semibold leading-relaxed">{paper.write.ask}</p><WriteAbout paper={paper.write} /></div>;
+  if (paper.read) return <ReadPrint paper={paper.read} />;
   const cue = (c: string) => {
     if (item.id === "narration") return c.split(" → ")[0];
     if (item.rewrite) return <><u>{c.split(" → ")[0]}</u> <b>({c.split(" → ")[1]})</b></>;
@@ -109,6 +114,7 @@ export function PartResult({ part, given, mark, base, onSelf, locale }: Own & { 
       <div className="flex flex-col gap-5">
         <section className={card}>
           <p lang="en" className="font-semibold leading-relaxed">{paper.write.ask}</p>
+          <WriteAbout paper={paper.write} />
           <h3 className="mt-3 text-sm font-bold text-muted-foreground">{t.mine}</h3>
           {text.trim() ? <p lang="en" className="mt-1 whitespace-pre-line text-[17px] leading-relaxed">{text}</p> : <p className="mt-1">{t.nothing}</p>}
         </section>
@@ -134,6 +140,16 @@ export function PartResult({ part, given, mark, base, onSelf, locale }: Own & { 
       </div>
     );
   }
+  if (paper.read) {
+    const res = part.res as ReadResult;
+    return (
+      <div className="flex flex-col gap-5">
+        <section className={card}><ReadPassage paper={paper.read} locale={locale} />{paper.read.ask && <p lang="en" className="mt-3 font-semibold">{paper.read.ask}</p>}</section>
+        <ReadExplained paper={paper.read} res={res} locale={locale} />
+        {onSelf && res.self < res.marks && <OwnMarks marks={part.marks} had={mark?.self ?? res.self} onSelf={onSelf} locale={locale} />}
+      </div>
+    );
+  }
   const res = part.res as SetResult;
   return (
     <div className="flex flex-col gap-5">
@@ -143,6 +159,22 @@ export function PartResult({ part, given, mark, base, onSelf, locale }: Own & { 
       </section>
       <SetExplained set={paper.open} item={item} res={res} rules={rules} lessons={lessons} locale={locale} />
     </div>
+  );
+}
+
+/** The proposed marks of a passage question, to be put right by the learner where a good answer was told in other words. */
+function OwnMarks({ marks, had, onSelf, locale }: { marks: number; had: number; onSelf: (marks: number) => void; locale: Locale }) {
+  const t = HALL[locale];
+  const [at, setAt] = useState(had);
+  const go = (x: number) => (setAt(x), onSelf(x));
+  const btn = "grid size-11 place-items-center rounded-full bg-muted text-xl font-bold transition active:scale-95 disabled:opacity-40";
+  return (
+    <section data-self className="flex flex-wrap items-center gap-3 rounded-3xl bg-card p-4 shadow-soft print:hidden sm:p-5">
+      <div className="mr-auto min-w-0 basis-52 flex-1"><h3 className="font-bold">{t.fix}</h3><p className="text-sm text-muted-foreground">{t.fixText}</p></div>
+      <button type="button" aria-label={t.less} disabled={at <= 0} onClick={() => go(at - 0.5)} className={btn}>−</button>
+      <output className="min-w-16 text-center text-lg font-bold tabular-nums">{formatNumber(at, locale)}/{formatNumber(marks, locale)}</output>
+      <button type="button" aria-label={t.more} disabled={at >= marks} onClick={() => go(at + 0.5)} className={btn}>+</button>
+    </section>
   );
 }
 
