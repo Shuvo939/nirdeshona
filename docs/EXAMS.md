@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-Part 2: the exam centre on the hall that is there.
+2.5: eight whole models of English 2nd (sets marked `use: "model"`, groups in `KitDef.models`), then part 3.
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -39,13 +39,13 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 1.1 | English 2nd: a grammar module's check is one whole board question of its item; 5 sets of each item kept for checks; "another one"; practice and exam-hall mode; rule and lesson beside each mistake | every grammar module opens such a check, marks as in ENGLISH2.md, 60% passes, old results stay | live (#527) |
 | 1.2 | English 2nd: writing modules' check is a piece of writing: question, time, word count, checks of form, own marking by checklist, model answers, Disha's estimate with its price first | letter, report, paragraph, composition | live (#527) |
 | 1.3 | Foundation and strategy: a short mixed board-style question | no MCQ in either check | live (#527) |
-| 1.4 | MCQ and true/false at most 30% of a module's lesson questions; last questions in board form | counts before and after stand below, CI keeps the limit | made: see "Lesson questions, before and after" |
+| 1.4 | MCQ and true/false at most 30% of a module's lesson questions; last questions in board form | counts before and after stand below, CI keeps the limit | live (#529): see "Lesson questions, before and after" |
 | 1.5 | CI is red for an MCQ in a check, set or model, or for a number of parts or marks unlike the board's | test in `src/lib/eng2` | live (#527) |
-| 1.6 | Shuvo, 30 Dec (added while part 1 was being made): a list of appropriate prepositions, and one of synonyms and antonyms, in English 2nd, made from an analysis of all the books and past board papers; as a section, a tool or whatever serves best. How often each came, in which boards and years, by counting the real papers; own meanings and example sentences | every count can be traced to a paper; nothing copied; search, practice, "hard ones" | made: `/english-2nd/lab/words`, 45 papers of question 2 and 36 of question 11, 2017–2024 |
-| 2.1 | Exam centre in the kit: go on, four ways in, last results, two weakest items | `/tests` of all three courses | |
-| 2.2 | By item: one line each, its sets on touch, level and done filters | no page with every set on it | |
-| 2.3 | Own exam: contents, how many, source, level, time, when results show, ready-made setups, saved setups, link for a friend, three steps on a phone | says plainly how many questions there are; cannot open locked things (test) | |
-| 2.4 | Exam hall, the same everywhere: paper head, question list, marks for later, warning, autosave, offline, going on later, server clock and marks, result by item with lessons, comparison, print with answers apart | e2e in one course, looked at in all | |
+| 1.6 | Shuvo, 30 Dec (added while part 1 was being made): a list of appropriate prepositions, and one of synonyms and antonyms, in English 2nd, made from an analysis of all the books and past board papers; as a section, a tool or whatever serves best. How often each came, in which boards and years, by counting the real papers; own meanings and example sentences | every count can be traced to a paper; nothing copied; search, practice, "hard ones" | live (#528): `/english-2nd/lab/words`, 45 papers of question 2 and 36 of question 11, 2017–2024 |
+| 2.1 | Exam centre in the kit: go on, four ways in, last results, two weakest items | `/tests` of all three courses | made for both English courses (`exam-centre.tsx`); HSC ICT joins in part 4 |
+| 2.2 | By item: one line each, its sets on touch, level and done filters | no page with every set on it | made: one line an item, sets on touch |
+| 2.3 | Own exam: contents, how many, source, level, time, when results show, ready-made setups, saved setups, link for a friend, three steps on a phone | says plainly how many questions there are; cannot open locked things (test) | made: `/tests/own` (`own-exam.ts`, `own-exam.tsx`); cannot open Pro or kept sets (`papers.db.test.ts`) |
+| 2.4 | Exam hall, the same everywhere: paper head, question list, marks for later, warning, autosave, offline, going on later, server clock and marks, result by item with lessons, comparison, print with answers apart | e2e in one course, looked at in all | made for the kit: mistakes again, compared with the average before, print with and without answers; ICT in part 4 |
 | 2.5 | English 2nd: 8 whole models (16 questions, 100 marks, 3 hours), grammar 60, writing 40, all new questions | each solved twice; no empty "board" tab | |
 | 3.1 | English 1st, the book: all units, each lesson with at least 2 kinds of activity of its own, words, listening, evidence; 2027 and 2028 orders | the shape test of ENGLISH1.md, compared with the books after each unit | |
 | 3.2 | English 1st, the paper: modules 0 to 12, 20 sets for each of questions 1 to 6, topics for 7 to 11, labs, studio kinds, 8 models; charts drawn from data and tested | marks and number of parts as the board's (test) | modules 0 to 6 made |

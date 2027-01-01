@@ -1,65 +1,61 @@
-import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
+import { Suspense } from "react";
+
 import { CourseColumns } from "@/components/course-kit/course-right";
-import { Segments } from "@/components/course-kit/segments";
-import { SetList } from "@/components/course-kit/set-list";
+import { ExamCentre, type CentreItem } from "@/components/course-kit/exam-centre";
+import { OwnExam } from "@/components/course-kit/own-exam";
 import { PartGate } from "@/components/course-kit/tool-gate";
 import { PageHero } from "@/components/ui/page-hero";
 import { lockedPage } from "@/lib/course-kit/access";
 import type { KitContent } from "@/lib/course-kit/content";
-import { itemOfUnit, practiceRows, type findSet } from "@/lib/course-kit/sets";
+import { worthOf } from "@/lib/course-kit/papers";
+import { itemOfUnit, modelSets, practiceRows, type findSet } from "@/lib/course-kit/sets";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { CENTRE } from "@/lib/i18n/exam-centre";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
-import { href } from "@/lib/utils";
 
-/** Practice for the paper: sets for each question, and the parts that are still being made, said plainly (KitDef.papers). */
+/** The course's items with sets, as the exam pages in the browser need them. */
+const centreItems = (course: KitContent, lang: Locale): (CentreItem & { module: number })[] =>
+  (course.sets?.items ?? [])
+    .filter((i) => practiceRows(i).length)
+    .map((i) => {
+      const u = course.units.find((x) => x.n === i.module)!;
+      return { id: i.id, name: i.name, unit: lang === "bn" ? u.title : u.en, module: i.module, worth: worthOf(course, i), each: i.each, ...(i.marks ? { marks: true as const } : {}), ...(i.write ? { write: true as const } : {}), rows: practiceRows(i) };
+    });
+
+/** The exam centre: go on, four ways to sit an exam, last results, and every question of the paper with its sets. What is still being made is said plainly. */
 export function KitTests({ course, lang }: { course: KitContent; lang: Locale }) {
   const L = course.labels(lang);
-  const bn = lang === "bn";
-  const base = href(lang, course.kit.path);
-  const marks = (n: number) => {
-    const m = course.marks?.[n - course.kit.first];
-    return m ? (bn ? `${formatNumber(m, lang)} নম্বর` : `${m} marks`) : undefined;
-  };
-  const panel = (from: number, to: number) => {
-    const units = course.units.filter((u) => u.n >= from && u.n <= to);
-    const coming = units.filter((u) => !itemOfUnit(course.sets, u.n));
-    const ready = units.length > coming.length;
-    const list = (
-      <AppList cols>
-        {coming.map((u) => (
-          <AppRow key={u.n} title={bn ? u.title : u.en} sub={marks(u.n)} trail={<span className="shrink-0 text-sm text-muted-foreground">{L.soon}</span>} />
-        ))}
-      </AppList>
-    );
-    if (!ready) return list;
-    return (
-      <div className="flex flex-col gap-8">
-        {units.map((u) => {
-          const item = itemOfUnit(course.sets, u.n);
-          return item ? (
-            <section key={u.n}>
-              <GroupTitle note={marks(u.n)}>{bn ? u.title : u.en}</GroupTitle>
-              <SetList rows={practiceRows(item)} base={base} locale={lang} item={item} />
-            </section>
-          ) : null;
-        })}
-        {coming.length > 0 && (
-          <section>
-            <GroupTitle>{bn ? "যে সেটগুলো তৈরি হচ্ছে" : "Sets being made"}</GroupTitle>
-            {list}
-          </section>
-        )}
-      </div>
-    );
-  };
+  const items = centreItems(course, lang);
+  const soon = (course.papers ?? []).flatMap((p) => course.units.filter((u) => u.n >= p.from && u.n <= p.to && !itemOfUnit(course.sets, u.n)));
+  const models = (course.models ?? []).map((m) => ({
+    id: m.id,
+    name: m[lang],
+    minutes: m.minutes,
+    marks: m.items.reduce((s, id) => s + worthOf(course, course.sets!.items.find((i) => i.id === id)!), 0),
+    // Only those that are whole.
+    count: Array.from({ length: m.count }, (_, i) => i + 1).filter((n) => modelSets(course, m.id, n)).length,
+  }));
   return (
     <CourseColumns course={course} locale={lang}>
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
         <PageHero compact className="max-sm:mt-0" title={L.testsPage.title} text={L.testsPage.text} />
-        <Segments
-          label={L.testsPage.title}
-          items={(course.papers ?? []).map((p) => ({ id: p.id, label: p[lang], panel: "from" in p ? panel(p.from, p.to) : <p className="rounded-3xl bg-card p-8 text-center shadow-soft">{p.soon[lang]}</p> }))}
-        />
+        <ExamCentre items={items} models={models.filter((m) => m.count > 0)} soon={soon.map((u) => ({ title: lang === "bn" ? u.title : u.en, marks: course.marks?.[u.n - course.kit.first] ?? 0 }))} locale={lang} />
+      </div>
+    </CourseColumns>
+  );
+}
+
+/** An exam of the learner's own: one page for everybody, which exam it is stands in the address. */
+export function KitOwnExam({ course, lang }: { course: KitContent; lang: Locale }) {
+  const items = centreItems(course, lang);
+  const groups = (course.papers ?? []).map((p) => ({ id: p.id, name: p[lang], items: items.filter((i) => i.module >= p.from && i.module <= p.to) })).filter((g) => g.items.length);
+  return (
+    <CourseColumns course={course} locale={lang}>
+      <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
+        <PageHero compact className="max-sm:mt-0" title={CENTRE[lang].ownTitle} />
+        <Suspense>
+          <OwnExam groups={groups} locale={lang} />
+        </Suspense>
       </div>
     </CourseColumns>
   );

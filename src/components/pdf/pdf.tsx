@@ -1,7 +1,7 @@
 "use client";
 
 import { FileDown, Loader2 } from "@/components/icons";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /*
@@ -14,13 +14,15 @@ import { createPortal } from "react-dom";
 /** `labelClass`: e.g. "sr-only sm:not-sr-only" for an icon-only button on phones. */
 export function PdfButton({ filename, label, className, labelClass, children }: { filename: string; label: string; className?: string; labelClass?: string; children: ReactNode }) {
   const [active, setActive] = useState(false);
+  // The same function at every render: a page with a clock renders each second, and a new one would print again.
+  const done = useCallback(() => setActive(false), []);
   return (
     <>
       <button type="button" onClick={() => setActive(true)} disabled={active} className={className} aria-label={labelClass ? label : undefined} title={labelClass ? label : undefined}>
         {active ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />} {labelClass ? <span className={labelClass}>{label}</span> : label}
       </button>
       {active && (
-        <PdfDocument filename={filename} onDone={() => setActive(false)}>
+        <PdfDocument filename={filename} onDone={done}>
           {children}
         </PdfDocument>
       )}

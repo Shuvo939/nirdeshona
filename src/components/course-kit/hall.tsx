@@ -6,22 +6,25 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { useMarkExamRunning } from "@/components/exam/running";
-import { ArrowLeft, ArrowRight, Bookmark, Check, CircleCheck, Clock, Loader2, Printer, RotateCcw } from "@/components/icons";
+import { ArrowLeft, ArrowRight, Bookmark, Check, CircleCheck, Clock, Loader2, RotateCcw, Share2 } from "@/components/icons";
+import { PdfButton } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
 import type { PaperMark } from "@/lib/db/schema";
 import type { LearnerState } from "@/lib/course-kit/learner";
 import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { CENTRE } from "@/lib/i18n/exam-centre";
 import { HALL } from "@/lib/i18n/hall";
 import { cn } from "@/lib/utils";
 
 import { checkChapter } from "@/lib/ict/chapter-check";
 
 import { useStartPaper } from "./board-check";
+import { sendLink } from "./own-exam";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
-import { PartFields, PartResult, totalOf, touched } from "./paper-part";
+import { PartFields, PartResult, PrintPart, totalOf, touched } from "./paper-part";
 
 type Given = Record<string, string[]>;
 const btn = "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition active:scale-95 disabled:opacity-50";
@@ -83,7 +86,7 @@ function Head({ view, name, locale }: { view: PaperView; name: string; locale: L
   return (
     <header className="text-center">
       <p className="text-sm text-muted-foreground">{name}</p>
-      <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{view.title || t.hall}</h1>
+      <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{view.title || (view.kind === "own" ? CENTRE[locale].ownTitle : t.hall)}</h1>
       <p className="mx-auto mt-3 flex max-w-xl justify-between gap-4 border-y border-border py-2 text-[15px] font-semibold">
         <span>{minutes === null ? t.noTime : `${t.time}: ${t.minutesN.replace("{n}", n(minutes))}`}</span>
         <span>{t.full}: {n(marks)}</span>
@@ -297,6 +300,7 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
           <PartResult part={part} given={given[part.slug] ?? []} mark={marks[part.slug]} base={`/${locale}${kit.path}`} locale={locale} />
         ) : (
           <section className={cn(card, "sm:p-6")}>
+            {part.item.ask && <p lang="en" className="mb-2 text-[17px] font-semibold leading-relaxed">{part.item.ask}</p>}
             <PartFields key={part.slug} part={part} given={given[part.slug] ?? []} onGiven={(g) => write(part.slug, g)} locale={locale} />
           </section>
         )}
@@ -308,8 +312,27 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
           {!last && <button type="button" onClick={() => go(at + 1)} className={cn(btn, "ml-auto", each && !part.res ? "bg-muted" : "bg-go text-white")}>{t.next} <ArrowRight className="size-4" /></button>}
           {last && (!each || (!!part.res && parts.length > 1)) && <button type="button" disabled={busy} onClick={() => void handIn(false, parts.length - written)} className={cn(btn, "ml-auto bg-go text-white")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} {each ? t.see : t.hand}</button>}
         </div>
+        <div className="mt-6 flex justify-center"><PrintPaper view={view} name={name} locale={locale} /></div>
       </div>
     </div>
+  );
+}
+
+/** The questions alone, to be written on paper: no answers, before handing in or after. */
+function PrintPaper({ view, name, locale }: { view: PaperView; name: string; locale: Locale }) {
+  const n = (x: number) => formatNumber(x, locale);
+  return (
+    <PdfButton filename={view.title || name} label={HALL[locale].printPaper} className={cn(btn, "bg-muted")}>
+      <div className="pdf-doc course-ui pdf-paper">
+        <Head view={view} name={name} locale={locale} />
+        {view.parts.map((p, i) => (
+          <section key={p.slug} className="mt-5">
+            <h2 className="mb-2 flex justify-between gap-4 text-lg font-bold"><span>{n(i + 1)}. <span lang="en">{p.name}</span></span><span>{n(p.marks)}</span></h2>
+            <PrintPart part={p} />
+          </section>
+        ))}
+      </div>
+    </PdfButton>
   );
 }
 
@@ -340,8 +363,21 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
         </div>
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
           {view.kind === "check" && <button type="button" disabled={!!busy} onClick={() => void start("again", { check: checkChapter(view.ref ?? ""), timed: !!view.expiresAt })} className={cn(btn, "bg-go text-white")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {t.another}</button>}
+          {many && view.parts.some((p) => ((m) => !!m && (m.score ?? m.self ?? 0) < m.marks)(view.result?.[p.slug])) && <button type="button" disabled={!!busy} onClick={() => void start("wrong", { wrong: view.id })} className={cn(btn, "bg-go text-white")}>{busy === "wrong" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {CENTRE[locale].wrongAgain}</button>}
+          {view.kind === "own" && <button type="button" onClick={() => void sendLink(`${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}`, CENTRE[locale].copied)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
           <Back label={t.back} locale={locale} view={view} />
-          <button type="button" onClick={() => window.print()} className={cn(btn, "bg-muted")}><Printer className="size-4" /> {t.print}</button>
+          <PrintPaper view={view} name={name} locale={locale} />
+          <PdfButton filename={view.title || name} label={t.printAll} className={cn(btn, "bg-muted")}>
+            <div className="pdf-doc course-ui pdf-paper">
+              <Head view={view} name={name} locale={locale} />
+              {view.parts.map((p, i) => (
+                <section key={p.slug} className="mt-5">
+                  <h2 className="mb-2 text-lg font-bold">{n(i + 1)}. <span lang="en">{p.name}</span></h2>
+                  <PartResult part={p} given={view.given[p.slug] ?? []} mark={view.result?.[p.slug]} base={base} locale={locale} />
+                </section>
+              ))}
+            </div>
+          </PdfButton>
         </div>
         {err && <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-3 py-2 text-sm">{err}</p>}
       </section>
@@ -356,7 +392,7 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
                 <li key={p.slug} className="border-t border-border first:border-t-0">
                   <a href={`#q${i + 1}`} className="flex min-h-11 items-center gap-3 py-2 text-[15px]">
                     <span className="w-6 shrink-0 text-muted-foreground">{n(i + 1)}</span>
-                    <span lang="en" className="min-w-0 flex-1 font-semibold">{p.name}</span>
+                    <span className="min-w-0 flex-1"><span lang="en" className="block font-semibold leading-snug">{p.name}</span>{view.past[p.item.id]?.marks > 0 && <span className="block text-[13px] text-muted-foreground">{t.usual.replace("{a}", `${n(Math.round((view.past[p.item.id].score / view.past[p.item.id].marks) * p.marks * 2) / 2)}/${n(p.marks)}`)}</span>}</span>
                     <span className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-muted sm:block"><span className={cn("block h-full rounded-full", (got ?? 0) / p.marks >= 0.6 ? "bg-success" : "bg-warning")} style={{ width: `${((got ?? 0) / p.marks) * 100}%` }} /></span>
                     <span className="w-14 shrink-0 text-right font-bold tabular-nums">{got === undefined ? "–" : n(got)}/{n(p.marks)}</span>
                   </a>

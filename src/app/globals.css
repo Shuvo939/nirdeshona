@@ -863,6 +863,8 @@ html[data-motion="reduce"] *::after {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+/* A paper of the exam hall with its answers: nothing to press. */
+.pdf-paper button, .pdf-paper textarea { display: none !important; }
 .pdf-head {
   display: flex;
   align-items: center;

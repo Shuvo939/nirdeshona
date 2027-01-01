@@ -1,13 +1,14 @@
 import "server-only";
 
-import { and, count, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { kitPapers, type PaperMark } from "@/lib/db/schema";
+import { kitPapers, kitProgress, type PaperMark } from "@/lib/db/schema";
 import { checkChapter, checkKey } from "@/lib/ict/chapter-check";
 
 import type { KitContent } from "./content";
-import { checkRounds, findSet, type KitSets, type SetItem, type SetPaper } from "./sets";
+import { chooseSets, MAX_SETS, minutesFor, type Own, type Tried } from "./own-exam";
+import { checkRounds, findSet, modelSets, practiceRows, type KitSets, type SetItem, type SetPaper } from "./sets";
 import { recordKitLesson, recordKitSets } from "./store";
 
 /*
@@ -20,13 +21,8 @@ type Item = KitSets["items"][number];
 
 /** After the last second there is still this long for the answers to arrive. */
 const GRACE = 60_000;
-/** A board paper: 100 marks in 180 minutes. */
-const MINUTES_A_MARK = 1.8;
-export const MAX_SETS = 40;
-
 /** What a question of this item is worth in the paper. */
 export const worthOf = (c: KitContent, item: Pick<SetItem, "module" | "worth">) => item.worth ?? (c.marks?.[item.module - c.kit.first] || 5);
-export const minutesFor = (marks: number) => Math.ceil(marks * MINUTES_A_MARK);
 
 const mine = (c: KitContent, userId: string, id: string) => and(eq(kitPapers.id, id), eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id));
 
@@ -126,7 +122,7 @@ async function finish(c: KitContent, r: Row, more: Record<string, string[]>) {
 async function keep(c: KitContent, r: Row) {
   const marks = Object.entries(r.result ?? {});
   const sum = marks.reduce((s, [, m]) => ({ right: s.right + m.right, total: s.total + m.total }), { right: 0, total: 0 });
-  if (r.ref) return recordKitLesson(c, r.userId, r.ref, { score: Math.min(50, Math.round(sum.total > 50 ? (sum.right / sum.total) * 50 : sum.right)), total: Math.min(50, sum.total), done: sum.total > 0 && sum.right / sum.total >= 0.6, id: r.id }, true);
+  if (r.kind === "check" && r.ref) return recordKitLesson(c, r.userId, r.ref, { score: Math.min(50, Math.round(sum.total > 50 ? (sum.right / sum.total) * 50 : sum.right)), total: Math.min(50, sum.total), done: sum.total > 0 && sum.right / sum.total >= 0.6, id: r.id }, true);
   const rows = marks.flatMap(([slug, m]) => {
     const f = findSet(c.sets, slug);
     const some = (r.given[slug] ?? []).some((x) => x.trim());
@@ -170,11 +166,13 @@ export type PaperView = {
   parts: PaperPart[];
   /** The one before it of the same kind, to compare with. */
   before: { score: number; marks: number; at: string } | null;
+  /** What the learner got before in the same items, over their last papers (in the whole paper's marks). */
+  past: Record<string, { score: number; marks: number }>;
 };
 
 const partOfItem = (c: KitContent, item: Item) => {
-  const { id, each, choices, box, open, rewrite, hunt, words, marks, write, order } = item;
-  return { item: { id, each, choices, box, open, rewrite, hunt, words, marks, write, order }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
+  const { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order } = item;
+  return { item: { id, ask, each, choices, box, open, rewrite, hunt, words, marks, write, order }, name: item.name, marks: worthOf(c, item), unit: c.units.find((u) => u.n === item.module)!.slug };
 };
 
 /** The learner's own paper. One whose time ran out while nobody looked is handed in first. */
@@ -193,11 +191,21 @@ export async function readPaper(c: KitContent, userId: string, id: string): Prom
       return { slug, ...partOfItem(c, f.item), title: f.row.title, paper: { ...paper, ...(write ? { write } : {}) }, ...(marked ? { res: marked.res, rules: c.rules?.(f.item.id) } : {}) };
     }),
   );
-  const [last] = r.submittedAt && r.ref ? await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), eq(kitPapers.ref, r.ref), sql`${kitPapers.submittedAt} < ${r.submittedAt.toISOString()}::timestamptz`)).orderBy(desc(kitPapers.submittedAt)).limit(1) : [];
+  // A model test is compared with the one before it of the same shape, a check with the unit's one before it.
+  const [last] = r.submittedAt && r.ref ? await db.select().from(kitPapers).where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), r.kind === "model" ? like(kitPapers.ref, r.ref.replace(/\d+$/, "%")) : eq(kitPapers.ref, r.ref), sql`${kitPapers.submittedAt} < ${r.submittedAt.toISOString()}::timestamptz`)).orderBy(desc(kitPapers.submittedAt)).limit(1) : [];
+  const earlier = r.submittedAt
+    ? await db
+        .select({ result: kitPapers.result })
+        .from(kitPapers)
+        .where(and(eq(kitPapers.userId, userId), eq(kitPapers.course, c.kit.id), sql`${kitPapers.submittedAt} < ${r.submittedAt.toISOString()}::timestamptz`))
+        .orderBy(desc(kitPapers.submittedAt))
+        .limit(10)
+    : [];
   return {
     id: r.id,
     kind: r.kind,
     ref: r.ref,
+    past: byItem(earlier.flatMap((e) => Object.entries(e.result ?? {}))),
     home: c.units.find((u) => u.n === checkChapter(r.ref ?? ""))?.slug ?? null,
     title: r.title,
     show: r.show === "each" ? "each" : "end",
@@ -219,6 +227,19 @@ export function scoreOf(result: Record<string, PaperMark> | null) {
   return { score: list.reduce((n, m) => n + (m.score ?? m.self ?? 0), 0), marks: list.reduce((n, m) => n + m.marks, 0) };
 }
 
+/** Marks by item; a text without marks yet doesn't count. */
+function byItem(marks: [string, PaperMark][]) {
+  const items: Record<string, { score: number; marks: number }> = {};
+  for (const [slug, m] of marks) {
+    const got = m.score ?? m.self;
+    if (got === undefined) continue;
+    const at = (items[slug.replace(/-\d+$/, "")] ??= { score: 0, marks: 0 });
+    at.score += got;
+    at.marks += m.marks;
+  }
+  return items;
+}
+
 export type PaperRow = { id: string; kind: string; ref: string | null; title: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; items: Record<string, { score: number; marks: number }> };
 /** The learner's last papers, and the ones still open. */
 export async function listPapers(c: KitContent, userId: string, ref?: string | null, most = 20): Promise<PaperRow[]> {
@@ -226,13 +247,7 @@ export async function listPapers(c: KitContent, userId: string, ref?: string | n
   return rows
     .filter((r) => r.submittedAt || !over(r))
     .map((r) => {
-      const items: PaperRow["items"] = {};
-      for (const [slug, m] of Object.entries(r.result ?? {})) {
-        const id = slug.replace(/-\d+$/, "");
-        const at = (items[id] ??= { score: 0, marks: 0 });
-        const got = m.score ?? m.self;
-        if (got !== undefined) Object.assign(at, { score: at.score + got, marks: at.marks + m.marks });
-      }
+      const items = byItem(Object.entries(r.result ?? {}));
       return { id: r.id, kind: r.kind, ref: r.ref, title: r.title, at: (r.submittedAt ?? r.startedAt).toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null, open: !r.submittedAt, ...scoreOf(r.result), sets: r.sets.length, items };
     });
 }
@@ -248,3 +263,40 @@ export async function startCheck(c: KitContent, userId: string, n: number, timed
   return startPaper(c, userId, { kind: "check", ref, title: c.units.find((u) => u.n === n)?.title, sets, minutes: timed ? minutesFor(marks) : null, show: timed ? "end" : "each" });
 }
 
+/** What the learner did with each practice set so far. */
+async function triedSets(c: KitContent, userId: string): Promise<Tried> {
+  const rows = await db
+    .select({ key: kitProgress.lesson, last: kitProgress.lastScore, total: kitProgress.total })
+    .from(kitProgress)
+    .where(and(eq(kitProgress.userId, userId), eq(kitProgress.course, c.kit.id), like(kitProgress.lesson, "set%")));
+  return Object.fromEntries(rows.map((r) => [r.key, r]));
+}
+/** The items an own exam can be made of, in the order of the paper. */
+export const ownItems = (c: KitContent) => (c.sets?.items ?? []).filter((i) => practiceRows(i).length).map((i) => ({ id: i.id, rows: i.rows, worth: worthOf(c, i) }));
+
+/** An exam of the learner's own choosing. `most`: how many sets of each item are open to them. Null: nothing fits the choice. */
+export async function startOwn(c: KitContent, userId: string, own: Own, most: number, title?: string) {
+  const sets = chooseSets(ownItems(c), own, await triedSets(c, userId), most);
+  return sets.length ? startPaper(c, userId, { kind: own.source === "wrong" ? "mistakes" : "own", title, sets, minutes: own.minutes, show: own.show }) : null;
+}
+
+/** The very same questions as a friend's exam (its link names them). Null: one of them is no practice set, or shut for this learner. */
+export async function startSame(c: KitContent, userId: string, slugs: string[], most: number, p: { minutes: number | null; show: "end" | "each"; title?: string }) {
+  const sets = [...new Set(slugs)];
+  const ok = sets.length > 0 && sets.length <= MAX_SETS && sets.every((slug) => ((f) => !!f && !f.row.use && f.row.n <= most)(findSet(c.sets, slug)));
+  return ok ? startPaper(c, userId, { kind: "own", ...p, sets }) : null;
+}
+
+/** The questions of a paper of theirs that lost marks, once more. Null: there is no such paper, or it was all right. */
+export async function startWrong(c: KitContent, userId: string, id: string) {
+  const [r] = await db.select().from(kitPapers).where(mine(c, userId, id));
+  if (!r?.submittedAt) return null;
+  const sets = r.sets.filter((slug) => ((m) => !!m && ((m.score ?? m.self ?? 0) < m.marks))(r.result?.[slug]));
+  return sets.length ? startPaper(c, userId, { kind: "mistakes", title: r.title, sets, minutes: null, show: "each" }) : null;
+}
+
+/** A model test against the clock. Null: there is no such one. */
+export async function startModel(c: KitContent, userId: string, group: string, n: number) {
+  const sets = modelSets(c, group, n);
+  return sets && startPaper(c, userId, { kind: "model", ref: `model:${group}-${n}`, title: `${c.models!.find((m) => m.id === group)!.bn} ${n}`, sets, minutes: c.models!.find((m) => m.id === group)!.minutes, show: "end" });
+}

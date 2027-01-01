@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { OrderBoard } from "@/components/course-kit/order-board";
 import { OrderExplained } from "@/components/course-kit/order-runner";
@@ -61,6 +61,36 @@ export function PartFields({ part, given, onGiven, locale }: Own & { onGiven: (g
   }
   if (item.order) return <OrderBoard sentences={paper.open.cues} order={orderOf(given, paper.open.cues.length)} onChange={(o) => onGiven(paper.open.cues.map((_, i) => (i < o.length ? letterAt(o[i]) : "")))} locale={locale} />;
   return <SetFields set={paper.open} item={item} box={paper.box ?? undefined} given={given.length ? given : blankSet(paper.open, item)} onGiven={onGiven} locale={locale} />;
+}
+
+/** The question on paper: its instruction and its text, with lines for the answers and nothing to press. */
+export function PrintPart({ part }: { part: PaperPart }) {
+  const { item, paper } = part;
+  const set = paper.open;
+  const letter = (i: number) => `(${String.fromCharCode(97 + i)})`;
+  const line = (w: string) => <span className={`mx-1 inline-block border-b border-foreground ${w}`}>&nbsp;</span>;
+  if (paper.write) return <p lang="en" className="text-[17px] font-semibold leading-relaxed">{paper.write.ask}</p>;
+  const cue = (c: string) => {
+    if (item.rewrite) return <><u>{c.split(" → ")[0]}</u> <b>({c.split(" → ")[1]})</b></>;
+    if (item.words) return <u>{c.split(" (")[0]}</u>;
+    return <>{line(item.open ? "w-52" : "w-24")}{c && <> ({c})</>}</>;
+  };
+  return (
+    <div lang="en" className="text-[17px] leading-loose">
+      {item.ask && <p className="mb-2 font-semibold leading-relaxed">{item.ask}</p>}
+      {paper.box && <p className="mb-2 border border-foreground px-3 py-1 text-center">{paper.box.map((b) => b.label).join("; ")}</p>}
+      {item.order ? (
+        <>
+          {set.cues.map((x, i) => <p key={i}>{letter(i)} {x}</p>)}
+          <p className="mt-2">{set.cues.map((_, i) => <Fragment key={i}>{line("w-8")}</Fragment>)}</p>
+        </>
+      ) : (
+        <p>{item.marks || item.hunt ? set.pieces[0] : set.pieces.map((x, i) => <Fragment key={i}>{x}{i < set.cues.length && <>{letter(i)} {cue(set.cues[i])}</>}</Fragment>)}</p>
+      )}
+      {item.words && <ol className="mt-2 grid grid-cols-2 gap-x-8">{set.cues.map((c, i) => <li key={i}>{letter(i)} {c}{line("w-28")}</li>)}</ol>}
+      {item.rewrite && <ol className="mt-2">{set.cues.map((_, i) => <li key={i} className="flex">{letter(i)} <span className="ml-1 flex-1 border-b border-foreground" /></li>)}</ol>}
+    </div>
+  );
 }
 
 /** Marked: what was right, why the rest was not, and where that is taught. */

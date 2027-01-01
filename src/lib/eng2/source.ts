@@ -50,18 +50,18 @@ export const writePaper = (item: SetItem, t: WriteTopic): SetPaper => ({ open: {
 
 export const SET_ITEMS: Item[] = [
   { id: "foundation", module: 0, name: "Foundation", each: 0.5, checkOnly: true, sets: FOUNDATION_SETS },
-  { id: "articles", module: 1, name: "Articles", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
-  { id: "prepositions", module: 2, name: "Prepositions", each: 0.5, sets: PREP_SETS },
-  { id: "phrases", module: 3, name: "Special uses", each: 0.5, box: true, sets: PHRASE_SETS },
-  { id: "complete", module: 4, name: "Completing sentences", each: 0.5, open: true, sets: COMPLETE_SETS },
-  { id: "verbs", module: 5, name: "Right form of verbs", each: 0.5, sets: VERB_SETS },
-  { id: "change", module: 6, name: "Changing sentences", each: 1, rewrite: true, sets: CHANGE_SETS },
-  { id: "narration", module: 7, name: "Narration", each: 1, rewrite: true, sets: NARRATION_SETS },
-  { id: "pronouns", module: 8, name: "Pronoun reference", each: 1, hunt: true, sets: PRONOUN_SETS },
-  { id: "modifiers", module: 9, name: "Modifiers", each: 0.5, open: true, sets: MODIFIER_SETS },
-  { id: "connectors", module: 10, name: "Connectors", each: 0.5, sets: CONNECTOR_SETS },
-  { id: "synonyms", module: 11, name: "Synonyms and antonyms", each: 0.5, words: true, sets: SYNONYM_SETS },
-  { id: "punctuation", module: 12, name: "Punctuation", each: 5, marks: true, sets: MARKS_SETS },
+  { id: "articles", module: 1, name: "Articles", ask: "Fill in the gaps with suitable articles. Put a cross (×) where no article is needed.", each: 0.5, choices: ["a", "an", "the", "×"], sets: ARTICLE_SETS },
+  { id: "prepositions", module: 2, name: "Prepositions", ask: "Fill in the gaps with suitable prepositions.", each: 0.5, sets: PREP_SETS },
+  { id: "phrases", module: 3, name: "Special uses", ask: "Complete the sentences with suitable words or phrases from the box.", each: 0.5, box: true, sets: PHRASE_SETS },
+  { id: "complete", module: 4, name: "Completing sentences", ask: "Complete the sentences with suitable clauses or phrases.", each: 0.5, open: true, sets: COMPLETE_SETS },
+  { id: "verbs", module: 5, name: "Right form of verbs", ask: "Complete the passage with the right forms of the verbs in brackets.", each: 0.5, sets: VERB_SETS },
+  { id: "change", module: 6, name: "Changing sentences", ask: "Change the underlined sentences as directed in brackets.", each: 1, rewrite: true, sets: CHANGE_SETS },
+  { id: "narration", module: 7, name: "Narration", ask: "Change the underlined parts into the narrative style asked for in brackets.", each: 1, rewrite: true, sets: NARRATION_SETS },
+  { id: "pronouns", module: 8, name: "Pronoun reference", ask: "Some pronouns in the passage are wrong or unclear. Underline them and write the right words.", each: 1, hunt: true, sets: PRONOUN_SETS },
+  { id: "modifiers", module: 9, name: "Modifiers", ask: "Fill in the gaps with modifiers as directed in brackets.", each: 0.5, open: true, sets: MODIFIER_SETS },
+  { id: "connectors", module: 10, name: "Connectors", ask: "Complete the passage with suitable sentence connectors.", each: 0.5, sets: CONNECTOR_SETS },
+  { id: "synonyms", module: 11, name: "Synonyms and antonyms", ask: "Write a synonym or an antonym of each underlined word, as directed.", each: 0.5, words: true, sets: SYNONYM_SETS },
+  { id: "punctuation", module: 12, name: "Punctuation", ask: "Rewrite the passage with capital letters and punctuation marks where necessary.", each: 5, marks: true, sets: MARKS_SETS },
 ];
 
 /** The address of a set, and where a learner's result of it is kept (kit_progress.lesson). */

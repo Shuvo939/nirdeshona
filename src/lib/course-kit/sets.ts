@@ -14,6 +14,8 @@ export type SetItem = {
   /** The unit it belongs to. */
   module: number;
   name: string;
+  /** The instruction as a question paper gives it. */
+  ask?: string;
   /** Marks for each answer. */
   each: number;
   /** Gaps picked from a list (articles), not typed. */
@@ -70,6 +72,13 @@ export function findSet(sets: KitSets | undefined, slug: string) {
 export const practiceRows = (item: { rows: SetRow[] }) => item.rows.filter((r) => !r.use);
 /** The sets kept for the unit's check. */
 export const checkRows = (item: { rows: SetRow[] }) => item.rows.filter((r) => r.use === "check");
+/** The sets of a model test (`n` from 1), in the paper's order; null: there is no such one, or a part of it is still missing. */
+export function modelSets(c: Pick<KitContent, "sets" | "models">, group: string, n: number): string[] | null {
+  const g = c.models?.find((m) => m.id === group);
+  if (!g || !Number.isInteger(n) || n < 1 || n > g.count) return null;
+  const slugs = g.items.map((id) => c.sets?.items.find((i) => i.id === id)?.rows.filter((r) => r.use === "model")[g.from + n - 1]?.slug);
+  return slugs.every((s) => !!s) ? (slugs as string[]) : null;
+}
 /** A set by its own address. One kept for a check or a model test has none: it opens in the exam hall only (./papers.ts). */
 export const practiceSet = (sets: KitSets | undefined, slug: string) => {
   const f = findSet(sets, slug);
