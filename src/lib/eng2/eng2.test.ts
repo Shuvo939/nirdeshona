@@ -350,13 +350,15 @@ describe("narration", () => {
 });
 
 describe("pronoun reference", () => {
-  it("25 passages with five wrong pronouns, each of which can be touched and is a word of its own", () => {
+  it("25 passages with five to seven wrong pronouns where five count, as in the papers, each of which can be touched and is a word of its own", () => {
     expect(PRONOUN_SETS).toHaveLength(25);
     const n = new Map<string, number>();
+    const sizes = new Set(PRONOUN_SETS.map((s) => parseSet(s.text).gaps.length));
+    expect([...sizes].sort()).toEqual([5, 6, 7]);
     for (const s of [...PRONOUN_SETS, ...MODEL_SETS.pronouns]) {
       const { gaps } = parseSet(s.text);
-      expect(gaps, s.id).toHaveLength(5);
-      // Finding all five and writing the last answer each allows gives full marks: every place is counted right.
+      expect([5, 6, 7], s.id).toContain(gaps.length);
+      // Finding all and writing the last answer each allows gives full marks: every place is counted right.
       const at = markHunt(s, []).gaps.map((g) => g.at!);
       const words = pieces(passageOf(s)).filter((x) => x.n !== undefined);
       gaps.forEach((g, i) => {
