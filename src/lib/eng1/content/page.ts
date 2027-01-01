@@ -9,9 +9,9 @@ import { fill } from "@/lib/eng2/content/say";
  */
 const BOOK = "[NCTB-র ওয়েবসাইট](https://nctb.gov.bd/)";
 
-export const bookNote = (unit: string, lesson: number, pages: string): Block => ({
+export const bookNote = (unit: string, lesson: number | string, pages: string): Block => ({
   t: "note",
-  md: `মূল লেখাটি তোমার English For Today বইয়ের **${unit}, Lesson ${lesson}** (২০২৫-২৬ সংস্করণে পৃষ্ঠা ${pages})। বইটি পাশে খুলে রেখে পড়ো। বই না থাকলে ${BOOK} থেকে নামাতে পারো। লেখার স্বত্ব NCTB ও লেখকের, তাই এখানে পুরো লেখা নেই, আছে বোঝার পথ।`,
+  md: `মূল লেখাটি তোমার English For Today বইয়ের **${unit}, ${typeof lesson === "number" ? `Lesson ${lesson}` : lesson}** (২০২৫-২৬ সংস্করণে পৃষ্ঠা ${pages})। বইটি পাশে খুলে রেখে পড়ো। বই না থাকলে ${BOOK} থেকে নামাতে পারো। লেখার স্বত্ব NCTB ও লেখকের, তাই এখানে পুরো লেখা নেই, আছে বোঝার পথ।`,
 });
 
 /** The parts of the text in order: what happens in each and what to hold on to. */

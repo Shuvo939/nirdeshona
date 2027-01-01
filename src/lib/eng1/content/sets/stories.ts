@@ -2,7 +2,7 @@ import { topics } from "./write-make";
 
 /* Question 8: the beginning is given. Old tales the boards ask are told again in our words; the rest are ours. */
 const M = (moral: string) => `শেষে শিক্ষাটি এক sentence-এ: ${moral}`;
-const TALK = "কথোপকথন এক-দুটি, উদ্ধৃতি চিহ্নসহ: গল্প জীবন্ত হয়।";
+const TALK = "কথোপকথন এক-দুটি, quotation mark-সহ: গল্প জীবন্ত হয়।";
 
 export const STORIES = topics("story", 1, [
   { title: "A Lost Money Bag", passage: ["Rahat was going to college. Suddenly he saw a money bag lying on the road. He picked it up and opened it. There was …"],

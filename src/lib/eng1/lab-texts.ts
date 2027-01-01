@@ -133,7 +133,7 @@ export const GAP_TEXTS: { name: string; pieces: string[]; gaps: LabGap[] }[] = [
     name: "বই পড়া",
     pieces: ["Reading is ", " good habit. A book can take us to places we have ", " seen. It also gives us new words and ", ". ", " many young people read very little today. They ", " hours on their phones. If they kept one book ", " their bed, they would soon enjoy it."],
     gaps: [
-      { kind: "det", near: ["is", "good habit"], say: "**good habit** একবচন, গোনা যায়।", answers: ["a", "one"], why: "একবচন countable noun-এর আগে **a**।" },
+      { kind: "det", near: ["is", "good habit"], say: "**good habit** singular, গোনা যায়।", answers: ["a", "one"], why: "Singular countable noun-এর আগে **a**।" },
       { kind: "adv", near: ["have", "seen"], say: "**have** আর **seen**-এর মাঝখানে।", answers: ["never", "not"], why: "না-দেখা জায়গায় নিয়ে যায়: **have never seen**।" },
       { kind: "noun", near: ["new words and"], say: "**and**-এর আগে noun **words**, তাই পরেও তেমন শব্দ।", answers: ["ideas", "knowledge", "thoughts", "information", "facts"], why: "**and** দুই পাশে একই ধরনের শব্দ চায়: **words and ideas**।" },
       { kind: "link", near: ["many young people read very little"], say: "sentence-এর শুরুতে। আগের কথার উল্টো কথা আসছে।", answers: ["but", "yet", "still"], why: "বই ভালো, **কিন্তু** কম পড়া হয়। পরে কমা নেই, তাই **However** নয়, **Yet** বা **But**।" },

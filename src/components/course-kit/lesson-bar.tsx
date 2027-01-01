@@ -13,13 +13,15 @@ import { useCourseMe } from "./me";
 import { useCourseTalk } from "./talk";
 import { openSathi } from "@/components/help/open-sathi";
 import { useKit } from "./kit-context";
+import { useWay, type UnitWay } from "./unit-way";
 
 /**
  * Previous / next for a lesson on phones: a bar fixed at the bottom (previous · questions · tutor · search ·
  * more · next), always at hand while reading. Wider screens have DeskBar. The course is one line:
  * a chapter's lessons, its check, then the next chapter's lessons.
  */
-export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapter's page and check. */ lesson?: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string; search: string } }) {
+export function LessonBar({ lesson, labels, ...step }: { /** None on a chapter's page and check. */ lesson?: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string; search: string }; way?: UnitWay }) {
+  const { prev, next } = useWay(step);
   const kit = useKit();
   const { me } = useCourseMe();
   const enrolled = !!me?.enrolled;

@@ -117,7 +117,7 @@ const douglass: Lesson = {
     ask(order("মায়ের এক রাতের পথ সাজাও।", ["She finished her day's work in the field.", "She walked twelve miles in the dark.", "She lay down beside her little son.", "She waited until he was asleep.", "She left before he woke up.", "She was back in the field at sunrise."], "সূর্য ডোবা থেকে সূর্য ওঠা।")),
     mcq("Why did the masters keep slaves ignorant of their age?", ["They had lost the papers.", "They did not know numbers.", "Ignorance made slaves easier to control.", "The slaves did not want to know."], 2, "নিজেকে না চিনলে মানুষ অধিকারও চায় না।"),
     mcq("How did Douglass feel at the news of his mother's death?", ["almost as if a stranger had died", "very angry with her", "happy for her freedom", "unable to believe it"], 0, "এত কম কাছে পেয়েছেন যে শোকটাও চুরি হয়ে গেছে।"),
-    ask(fill("Each of the slaves ___ a story to tell. (have / has)", "has", "each একবচন।")),
+    ask(fill("Each of the slaves ___ a story to tell. (have / has)", "has", "each singular।")),
     shorts([
       ["Why did Douglass not know his age?", "There was no record that he could see, and slaves were not told their birthdays. When he wanted to ask his master, such questions were thought to be rude."],
       ["Why were slave children separated from their mothers?", "Douglass thinks that it was done to stop love from growing between mother and child. People without family ties were easier to control and sell."],
@@ -137,7 +137,7 @@ const douglass: Lesson = {
   checks: [
     { q: "'A want of information' means —", options: ["a love of news", "a long report", "a secret wish", "a lack of knowledge"], a: 3, why: "want এখানে noun: অভাব।" },
     tf("Douglass often saw his mother in daylight.", false, "দিনের আলোয় মাকে দেখার কোনো স্মৃতি নেই।"),
-    fill("Slaves ___ not allowed to ask questions. (was / were)", "were", "slaves বহুবচন।"),
+    fill("Slaves ___ not allowed to ask questions. (was / were)", "were", "slaves plural।"),
     fill("Douglass ___ his own story in a book. (write-এর past)", "wrote", "write-wrote-written।"),
     fill("He was separated ___ his mother as an infant. (from / to)", "from", "**separate from**।"),
     fill("A slave was whipped ___ he came late to the field. (if / unless)", "if", "দেরি হলে শাস্তি: if।"),

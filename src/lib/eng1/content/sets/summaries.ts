@@ -11,7 +11,7 @@ const A = (id: string) => ({ passage: from([...QUESTIONS_A, ...QUESTIONS_B], id)
 const T = (id: string) => ({ passage: from(TRANSFER, id), words: [35, 65] as [number, number] });
 
 const WHY_PASS = "বেশির ভাগ sentence passage-এর, শুধু ছোট করা। নিজের ভাষা না হলে নম্বর কমে।";
-const WHY_TOP = "উদাহরণ ও সংখ্যা বাদ, প্রতিটি অনুচ্ছেদের মূল কথা আছে, ভাষা নিজের।";
+const WHY_TOP = "উদাহরণ ও সংখ্যা বাদ, প্রতিটি paragraph-এর মূল কথা আছে, ভাষা নিজের।";
 
 export const SUMMARIES = topics("summary", 1, [
   { title: "A Library on a Boat", ...A("01"), ideas: ["নৌকাটি কী কাজ করে?|brings books to an island", "কোন বাধা ছিল, কীভাবে কাটল?|parents feared the river; mothers were shown it was safe"], vocab: "floating library = ভাসমান গ্রন্থাগার; remote island = দূরের চর; convince = রাজি করানো",
@@ -52,7 +52,7 @@ export const SUMMARIES = topics("summary", 1, [
   { title: "A Language with Few Speakers", ...A("08"), ideas: ["ভাষা কেন মরে?|speakers feel it is useless", "কী করলে বাঁচে?|speaking it at home"], vocab: "extinct = বিলুপ্ত; community = সম্প্রদায়; preserve = সংরক্ষণ করা",
     points: ["নতুন প্রজন্ম আর বলে না|children|parents|young", "ভাষা হারালে জ্ঞান ও গান হারায়|lose|loss|lost|song|knowledge|culture", "রেকর্ড ও অভিধান|record|dictionar", "ঘরে বলতে হবে|home|daily|family|every day"],
     pass: ["A woman of Bandarban talks to herself in her childhood language. Only a few people know it. When a language dies we lose names of plants and songs. Young people are recording stories on phones. A language must be spoken at breakfast.", WHY_PASS, "breakfast table মানে রোজকার পরিবার, কথাটি খুলে বলতে হতো।"],
-    good: ["Some languages of the hills have very few speakers, as children use other languages at school and on the phone. When a language dies, its songs and knowledge die too. Young people are recording them, but a language lives only if families speak it.", "সব অনুচ্ছেদের কথা আছে।", "শেষে passage-এর মূল মত।"],
+    good: ["Some languages of the hills have very few speakers, as children use other languages at school and on the phone. When a language dies, its songs and knowledge die too. Young people are recording them, but a language lives only if families speak it.", "সব paragraph-এর কথা আছে।", "শেষে passage-এর মূল মত।"],
     top: ["Small languages are dying because their speakers are made to think them useless and no longer teach them to their children. With each of them we lose songs, knowledge and a way of seeing the world. Young people are trying to save these languages with recordings and dictionaries, but only daily use at home can really keep them alive.", WHY_TOP] },
   { title: "The Price of a Like", ...A("09"), ideas: ["সামাজিক মাধ্যম কী অনুভূতি দেয়?|feeling judged, sleeping badly", "মাহি কী করল?|fixed limits"], vocab: "compare = তুলনা করা; limit = সীমা বেঁধে দেওয়া; design = নকশা",
     points: ["লাইকের তুলনায় মন খারাপ|like|compar|unhappy|fail", "ঘুম ও একাকীত্ব|sleep|lonel", "ইচ্ছা করেই আটকে রাখার নকশা|design|made to|bring|keep|attract", "সীমা বেঁধে ব্যবহার|limit|rule|control"],

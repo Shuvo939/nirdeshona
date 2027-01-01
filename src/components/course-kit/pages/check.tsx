@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { lockedPage } from "@/lib/course-kit/access";
 import { partOf } from "@/components/course-kit/parts";
+import { NextUnit } from "@/components/course-kit/unit-way";
 import { ProGate } from "@/components/course-kit/pro-gate";
 
 /** A unit's last step: questions from every lesson, timed tests, and the way on to the next chapter. */
@@ -30,9 +31,11 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
   // The next chapter begins at its own page, not at its first lesson.
   const nextHref = next ? `${base}/${next.slug}` : `${base}/tests`;
   const nextLabel = next ? T.startNext.replace("{n}", no(next)) : T.lastGo;
+  const stops = units.map((u) => ({ n: u.n, href: `${base}/${u.slug}`, title: u.title }));
   const step = {
     prev: `${base}/${c.slug}/${c.lessons[c.lessons.length - 1].slug}`,
     next: nextHref,
+    way: { n: c.n, units: stops, side: "next" as const, edge: `${base}/tests` },
     labels: { prev: L.prev, next: nextLabel, prevShort: L.prevShort, nextShort: next ? L.nextShort : L.app.test, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search },
   };
   return (
@@ -62,6 +65,9 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
           </AppList>
         </section>}
 
+        {course.kit.batches ? (
+          <NextUnit n={c.n} units={stops} text={{ kicker: T.nextTitle, go: T.startNext }} last={{ href: `${base}/tests`, kicker: T.lastTitle, title: T.lastText, go: T.lastGo }} />
+        ) : (
         <section className="rounded-3xl bg-foreground p-5 text-background sm:p-6">
           <p className="text-sm font-semibold opacity-75">{next ? T.nextTitle.replace("{n}", no(next)) : T.lastTitle}</p>
           <p className="mt-1 text-xl font-bold leading-snug">{next ? next.title : T.lastText}</p>
@@ -71,6 +77,7 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
             </Link>
           </div>
         </section>
+        )}
 
         <LessonBar {...step} />
       </div>

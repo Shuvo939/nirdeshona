@@ -139,7 +139,7 @@ const images: Lesson = {
     { q: "'To depict' means —", options: ["to show in a picture", "to break", "to hide", "to sell"], a: 0, why: "ছবিতে দেখানো।" },
     tf("A caption usually tells where and when a picture was taken.", true, "কে, কোথায়, কখন।"),
     order("ছবি নিয়ে লেখার ধাপ সাজাও।", ["Read the caption.", "Say what you can see.", "Say what the people seem to feel.", "Say how it makes you feel.", "Say why the picture is important."], "জানা, দেখা, অনুমান, অনুভূতি, গুরুত্ব।"),
-    fill("The woman ___ to be afraid. (seem-এর ঠিক রূপ)", "seems", "the woman একবচন।"),
+    fill("The woman ___ to be afraid. (seem-এর ঠিক রূপ)", "seems", "the woman singular।"),
     fill("The photo reminds us ___ the cruelty of war.", "of", "**remind somebody of**।"),
     fill("The picture was ___ by Sayeeda Khanam. (take-এর V3)", "taken", "was + V3।"),
     fill("The children are walking ___ the rubble. (through / between of)", "through", "ধ্বংসস্তূপের মাঝ দিয়ে।"),

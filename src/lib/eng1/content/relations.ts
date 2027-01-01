@@ -57,7 +57,7 @@ const family: Lesson = {
     passage("The table for five", "The dining table in our house was made for five, and for years it was full. Then my sister was married, my brother went to Malaysia, and Grandfather died. Mother still laid five plates every night. Father said it was a habit. I thought it was foolish, and one evening, being angry about something else, I said so.", "She did not answer. She picked up the three extra plates, washed them though they were clean, and put them away. The next night there were two plates and mine, and the table looked as long as a road. Nobody talked. I could hear the clock, the fan and our spoons. On the third day, coming home from college, I saw the old night guard of our lane eating puffed rice alone on his stool.", "Now Karim Chacha takes the chair near the window. On Fridays there is also the girl who rents the roof room, who has no family in this city. Mother asks her if she has written home. Last night I laid the table myself. Mother counted the plates, looked at me, and went quickly to the kitchen, saying that she had left something on the fire."),
     flowchart("Make a flow chart showing how the table became full again.", "Three members leaving the house one by one", ["Mother laying five plates every night", "The writer calling it foolish", "Eating in silence with only three plates", "Seeing the night guard eating alone", "Inviting him and the girl from the roof room"]),
     summary("When three members of the family were gone, the writer's mother still laid five plates every night. The writer called it foolish, but the silent meals that followed taught him how lonely she was. He invited an old night guard and a girl living alone to eat with them, and the table was full again. A family grows when we open our doors to lonely people."),
-    exam("**My Family / A Member of My Family** লেখায় একটি ছোট সত্যি ঘটনা দাও। সবাই একই বিশেষণ লেখে, ঘটনা আলাদা হয়।", "উদ্ধৃতি কাজে লাগাও: *Man is by nature a social animal*, says Aristotle।", "**relation** আর **relationship**: আত্মীয় বোঝাতে relation, মনের টান বোঝাতে relationship।"),
+    exam("**My Family / A Member of My Family** লেখায় একটি ছোট সত্যি ঘটনা দাও। সবাই একই বিশেষণ লেখে, ঘটনা আলাদা হয়।", "Quotation কাজে লাগাও: *Man is by nature a social animal*, says Aristotle।", "**relation** আর **relationship**: আত্মীয় বোঝাতে relation, মনের টান বোঝাতে relationship।"),
     memory("**বিশ্বাস, সম্মান, ভালোবাসা। ভাগে সুখ বাড়ে, দুখ কমে।**"),
   ],
   mistakes: ["Human are social animal লেখা: Humans are social animals", "discuss about my family লেখা: discuss my family", "joys gets redouble লেখা: is redoubled"],
@@ -128,7 +128,7 @@ const warmth: Lesson = {
     exam("কবিতার **speaker** লেখো, poet নয়: *The speaker remembers …*", "**My Father / Parents' Love** paragraph-এ নীরব কাজের উদাহরণ দাও: কাজের ভাষাই ভালোবাসার ভাষা।", "**take for granted**: মূল্য না বুঝে স্বাভাবিক ধরে নেওয়া। এই পাঠের জন্য সেরা phrase।"),
     memory("**আগুন জ্বালান, জুতা মাজেন, মুখে বলেন না।**"),
   ],
-  mistakes: ["angers দেখে অবাক হওয়া: কবিতায় বহুবচন চলে, তুমি anger লেখো", "indifferent-কে different-এর উল্টো ভাবা: মানে উদাসীন", "thankful for him যখন মানুষকে: thankful to him"],
+  mistakes: ["angers দেখে অবাক হওয়া: কবিতায় plural চলে, তুমি anger লেখো", "indifferent-কে different-এর উল্টো ভাবা: মানে উদাসীন", "thankful for him যখন মানুষকে: thankful to him"],
   task: { title: "না-বলা ধন্যবাদ", md: "যাঁকে কখনো ধন্যবাদ দাওনি, তাঁকে তিন sentence-এ ইংরেজিতে লেখো। শুরু: *I never told you, but …*" },
   checks: [
     { q: "'Chronic' means —", options: ["sudden", "lasting for a long time", "very loud", "pleasant"], a: 1, why: "দীর্ঘদিনের।" },
@@ -204,7 +204,7 @@ const mannville: Lesson = {
   checks: [
     { q: "Where did the writer stay?", options: ["in the orphanage", "in Mannville", "in a cabin near the orphanage", "in a hotel"], a: 2, why: "এতিমখানার খামার থেকে আধ মাইল দূরের কেবিন।" },
     tf("Jerry was paid by the orphanage to care for the dog.", false, "লেখিকা এক ডলার দিয়েছিলেন।"),
-    match("উদ্ধৃতির ভাব কার?", [["Size is not important in chopping wood.", "Jerry"], ["Such a son should never be left.", "the writer"], ["He has no mother.", "Miss Clark"]], "কে কী ভাবে, সেটাই গল্প।"),
+    match("Quotation-এর ভাব কার?", [["Size is not important in chopping wood.", "Jerry"], ["Such a son should never be left.", "the writer"], ["He has no mother.", "Miss Clark"]], "কে কী ভাবে, সেটাই গল্প।"),
     fill("Jerry chopped as much wood ___ a man. (as / than)", "as", "**as much … as**।"),
     fill("He put dry wood aside of his own ___. (নিজের ইচ্ছায়)", "accord", "**of one's own accord**।"),
     fill("The dog was left ___ Jerry's charge. (in / at)", "in", "**in somebody's charge** কারও দায়িত্বে।"),
