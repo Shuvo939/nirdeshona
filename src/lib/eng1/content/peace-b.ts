@@ -142,7 +142,7 @@ const images: Lesson = {
     fill("The woman ___ to be afraid. (seem-এর ঠিক রূপ)", "seems", "the woman singular।"),
     fill("The photo reminds us ___ the cruelty of war.", "of", "**remind somebody of**।"),
     fill("The picture was ___ by Sayeeda Khanam. (take-এর V3)", "taken", "was + V3।"),
-    fill("The children are walking ___ the rubble. (through / between of)", "through", "ধ্বংসস্তূপের মাঝ দিয়ে।"),
+    fill("The children are walking ___ the rubble. (through / of)", "through", "ধ্বংসস্তূপের মাঝ দিয়ে।"),
     syn("mourn", "grieve|lament|weep for", "শোক করা।"),
     ant("resistance", "surrender|submission|obedience", "প্রতিরোধের উল্টো আত্মসমর্পণ।"),
   ],

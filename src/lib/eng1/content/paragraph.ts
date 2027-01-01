@@ -36,7 +36,7 @@ const plan: Lesson = {
     fill("Price hike means a sudden ___ in the prices of goods. (rise / fall)", "rise", "hike মানে বেড়ে যাওয়া।"),
     fill("The main ___ of price hike is that some traders store goods and wait. (cause / effect)", "cause", "কেন হয়, সেটি cause।"),
     fill("Poor people are the worst ___. (suffer)", "sufferers", "যে ভোগে: sufferer, এখানে plural।"),
-    turn("Some traders are greedy. They store goods.", "who দিয়ে এক sentence-এ, Some দিয়ে শুরু", "Some traders who are greedy store goods|Some greedy traders who store goods|Some traders, who are greedy, store goods", "who দিয়ে দুই ছোট sentence এক হয়।"),
+    turn("Some traders are greedy. They store goods.", "who দিয়ে এক sentence-এ, Some দিয়ে শুরু", "Some traders who are greedy store goods|Some traders, who are greedy, store goods", "who দিয়ে দুই ছোট sentence এক হয়।"),
     fill("The government should punish those ___ sell bad food.", "who|that", "মানুষের জন্য who।"),
     { q: "'An Ideal Student' শিরোনামে কোন sentence-টি বাদ যাবে?", options: ["He asks questions when he does not understand.", "He helps the weak ones in his class.", "My cousin has a new school bag.", "He keeps his promises."], a: 2, why: "ব্যাগ কেনা কোনো গুণ নয়।" },
     { kind: "tf", q: "ইঙ্গিতে 'How can it be stopped?' থাকলে সমাধান না লিখলেও চলে।", a: false, why: "প্রতিটি ইঙ্গিত আসলে একটি প্রশ্ন, উত্তর না থাকলে নম্বর কমে।" },

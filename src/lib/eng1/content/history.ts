@@ -139,7 +139,7 @@ const speeches: Lesson = {
     tf("Mandela said that foreigners had planned his struggle.", false, "তিনি বলেন, নিজের অভিজ্ঞতা থেকেই লড়েছেন।"),
     fill("King said that his children should not be judged by the ___ of their skin.", "colour|color", "রং দিয়ে নয়।"),
     fill("The repeated phrase 'I have a dream' is an example of ___. (repeat-এর noun)", "repetition", "repeat → repetition।"),
-    fill("He was sent to prison ___ twenty-seven years. (for / since)", "for", "সময়ের দৈর্ঘ্যে for।"),
+    fill("He was kept in prison ___ twenty-seven years. (for / since)", "for", "সময়ের দৈর্ঘ্যে for।"),
     fill("They protested ___ unjust laws. (against / about)", "against", "**protest against**।"),
     order("Mandela-র কথামতো ANC-র পথ সাজাও।", ["The ANC was formed to defend African rights.", "It sent demands and delegations to the government.", "It began peaceful defiance of unjust laws.", "People were shot at Sharpeville.", "It was banned and went underground."], "আবেদন, অমান্য, গুলি, নিষেধ।"),
     syn("cherish", "treasure|value|prize|adore|hold dear", "মনে লালন করা।"),

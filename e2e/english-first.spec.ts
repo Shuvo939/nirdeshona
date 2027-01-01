@@ -4,31 +4,24 @@ import { printed } from "../src/lib/course-kit/order-set";
 import { ORDER_STORIES } from "../src/lib/eng1/content/order-stories";
 import { authFile } from "./global-setup";
 
-/* HSC English 1st Paper: a draft, so outsiders read nothing of it; a rearranging set put in order and marked on the server; the lab. */
+/* HSC English 1st Paper: what a visitor sees and what waits for enrolling; a rearranging set put in order and marked on the server; the challenge; the lab. */
 const set = ORDER_STORIES[0];
 
-test.describe("while it is a draft", () => {
-  test("a visitor finds it nowhere and reads no lesson", async ({ page, request }) => {
-    expect((await request.get("/bn/courses/hsc-english-1st")).status()).toBe(404);
-    expect(await (await request.get("/bn/courses")).text()).not.toContain("hsc-english-1st");
+test.describe("a visitor", () => {
+  test("finds the course in the list and the sitemap, and reads only its demo", async ({ page, request }) => {
+    expect((await request.get("/bn/courses/hsc-english-1st")).status()).toBe(200);
+    expect(await (await request.get("/bn/courses")).text()).toContain("hsc-english-1st");
     const files = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>[^<]*?(\/sitemap\/[^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(files.length).toBeGreaterThan(4);
     const maps = await Promise.all(files.map(async (f) => (await request.get(f)).text()));
-    expect(maps.join()).toContain("/bn/english-2nd");
-    expect(maps.join()).not.toContain("/bn/english-1st");
+    expect(maps.join()).toContain("/bn/english-1st");
     expect((await request.get("/sitemap/blog-99.xml")).status()).toBe(404);
-    const html = await (await request.get("/bn/english-1st/lifestyle/consumerism")).text();
-    expect(html).toContain("noindex");
-    // Of our own passage, deep in the lesson.
-    expect(html).not.toContain("The box under the bed");
+    // Of our own passage, deep in a lesson that is no demo.
+    expect(await (await request.get("/bn/english-1st/lifestyle/consumerism")).text()).not.toContain("The box under the bed");
     await page.goto("/bn/english-1st/tests/rearrange-01");
     await expect(page.getByRole("button", { name: "উত্তর মেলাও" })).toHaveCount(0);
-  });
-  test("staff can enter it to look, others can't", async ({ browser }) => {
-    const c = await browser.newContext({ storageState: authFile("editor") });
-    const p = await c.newPage();
-    expect((await p.goto("/bn/courses/hsc-english-1st"))!.status()).toBe(200);
-    await c.close();
+    // No round of the challenge either.
+    expect((await request.post("/api/course/eng1/sprint", { data: { n: 10 }, headers: { origin: new URL(page.url()).origin } })).status()).toBe(401);
   });
 });
 
@@ -72,6 +65,17 @@ test.describe("an enrolled learner", () => {
       await expect(page.getByText("It took her three years to pay the debt.")).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 30_000 });
     await expect(page.getByText("বইয়ের বিষয়ে আমাদের লেখা passage, বইয়ের লেখা নয়।")).toBeVisible();
+  });
+
+  test("plays the challenge to its end: every mistake with its reason and its lesson", async ({ page }) => {
+    await page.goto("/bn/english-1st/challenges");
+    await page.getByRole("button", { name: "১০টি প্রশ্ন, ৩ মিনিট" }).click({ timeout: 45_000 });
+    await page.getByRole("button", { name: "শুরু করো", exact: true }).click();
+    await expect(page.getByText("১ / ১০")).toBeVisible({ timeout: 45_000 });
+    for (let i = 0; i < 10; i++) await page.getByRole("button", { name: "বাদ দাও" }).click();
+    await expect(page.getByText("০/১০")).toBeVisible();
+    await expect(page.getByRole("link", { name: "পাঠটি দেখো" })).toHaveCount(10);
+    await expect(page.getByRole("link", { name: "পাঠটি দেখো" }).first()).toHaveAttribute("href", /^\/bn\/english-1st\/[a-z0-9-]+\/[a-z0-9-]+$/);
   });
 
   test("the book's units follow the exam year chosen", async ({ page }) => {

@@ -5,7 +5,7 @@ Shuvo, 30 December 2026: "একপর্যান্ত যাকিছু ত�
 So: no stop at "show me" or "after my yes" points. No secret or personal detail is ever written here.
 
 ## Decided on their behalf
-- Disha, English 2nd, PR 5b and the English 1st samples go on without a stop. English 1st stays a draft until Shuvo says to publish it.
+- Disha, English 2nd, PR 5b and the English 1st samples go on without a stop. English 1st was published on 1 January 2027, free, as the exams command (3.3) asked.
 - Onboarding asks only who, class, subjects and goal. "What are you interested in", "how long" and "when" are gone: the first held a few topics only (the feed learns far more by itself), the other two were only repeated as words on the home page. Earlier answers stay in the database.
 - Home, right column: "useful tools" became "close at hand": notes, the routine, then the tools the person starred or used last, else what people like them use most. The live-exam card shows only while there is one; circulars closing soon are there.
 
@@ -20,7 +20,7 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - "Unused" pictures in the admin (30 Dec): 609 were quotes' share pictures; 290 of them are in use and were called unused because the library did not look at quotes, profile covers, groups, notices, circulars, ads and others. 319 are really left over; they go by themselves over a few cron runs, a day after nobody uses them.
 
 - English 1st, the books (30 Dec): your copy of English For Today lacks pages 41 to 48 ("Art" and the start of "Craft"); NCTB's older copy has them. The 2026-27 edition of the book was not found anywhere: if you have it, put it in the folder. Marks agree in all sources, but no NCTB paper with them was found. Details: `docs/ENGLISH1.md`, phase 0.
-- English 1st, to see the draft: log in as admin, open `/bn/courses/hsc-english-1st`, press enrol. Nobody else can open it.
+- English 1st is public now: `/bn/courses/hsc-english-1st`. To hide it again: admin, Courses, set its status to draft; progress stays.
 
 ## Not verified
 - English 2nd (30 Dec): all 18 modules are written (145 lessons, 300 sets, 32 writing topics with three model answers each). An English teacher should read `docs/english2/*.md`, above all the 96 model answers and the splits of marks we could not find officially.

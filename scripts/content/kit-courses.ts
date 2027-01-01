@@ -32,8 +32,8 @@ export const syncIctCourse = (db: DB, ownerId: string | null) => sync(db, ownerI
 
 export const syncEnglishCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng2CourseRow, subject: "english", start: { status: "published", featured: false }, modules: eng2ModuleRows(), lessons: eng2LessonRows() });
 
-/** A draft until Shuvo publishes it (docs/ENGLISH1.md). */
-export const syncEnglishFirstCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng1CourseRow, subject: "english", start: { status: "draft", featured: false }, modules: eng1ModuleRows(), lessons: eng1LessonRows() });
+/** Published when every lesson, set and model test was there (docs/EXAMS.md 3.3). */
+export const syncEnglishFirstCourse = (db: DB, ownerId: string | null) => sync(db, ownerId, { row: eng1CourseRow, subject: "english", start: { status: "published", featured: false }, modules: eng1ModuleRows(), lessons: eng1LessonRows() });
 
 async function sync(db: DB, ownerId: string | null, b: Built) {
   let [course] = await db.select({ id: s.courses.id }).from(s.courses).where(eq(s.courses.builtin, b.row.builtin));

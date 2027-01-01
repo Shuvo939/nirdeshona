@@ -15,14 +15,14 @@ export const PAGE_DOORS: Record<string, Door> = {
   "[chapter]/[lesson]": "gate",
   "[chapter]/test": "gate", // questions from the unit's lessons
   book: "all", // names of the book's units
-  challenges: "all", // names and one line each
+  challenges: "all", // names and one line each; a round of short questions is asked for (sprint POST)
   "challenges/[key]": "gate",
   code: "gate",
   "code/[id]": "gate",
   lab: "all", // names of the labs
   "lab/[lab]": "gate",
   progress: "all", // the learner's own
-  studio: "all", // still being made
+  studio: "all", // tasks and the learner's own texts
   tests: "gate",
   "tests/[set]": "gate",
   "tests/own": "all", // names of the questions and their marks; starting is what is asked about (papers POST)
@@ -37,6 +37,7 @@ export const API_DOORS = {
   "prefs POST": "all", // the learner's own settings
   "progress POST": "gate",
   "sets POST": "gate",
+  "sprint POST": "gate",
   "papers GET": "all", // the learner's own results
   "papers POST": "gate",
   "papers/[id] GET": "all", // a paper they were let into when it began

@@ -31,8 +31,8 @@ describe.each(Object.entries(ALL))("topics of %s", (_, [own, models]) => {
     }
     expect(bad).toEqual([]);
   });
-  it("has at least six questions answered at three levels", () => {
-    expect(own.filter((t) => t.models.pass && t.models.good).length).toBeGreaterThanOrEqual(4);
+  it("has eight questions answered at three levels", () => {
+    expect(own.filter((t) => t.models.pass && t.models.good).length).toBeGreaterThanOrEqual(8);
     expect(checkScore([]).total).toBe(0);
   });
 });
