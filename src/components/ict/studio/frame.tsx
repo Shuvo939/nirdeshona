@@ -18,7 +18,7 @@ import { isOffline, offlineSupported, removeOffline, saveOffline } from "@/lib/o
 import { cn } from "@/lib/utils";
 
 import { CodeEditor, KEYS, useSiteDark, type EditorHandle, type Mark } from "../code-editor";
-import { DEFAULT_PREFS, readPrefs, writePrefs, type EditorPrefs } from "../editor-prefs";
+import { readPrefs, writePrefs, type EditorPrefs } from "../editor-prefs";
 import { useFreeScreen, useLook, useWide } from "./look";
 import { SidePanel, type SideTab } from "./side";
 import { Splitter } from "./splitter";

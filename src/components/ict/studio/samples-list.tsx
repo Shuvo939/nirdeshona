@@ -30,6 +30,7 @@ export function SamplesList({ kind, locale, T, action, onPick, busy, grid }: { k
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   useEffect(() => {
     let dead = false;
     load(kind).then(
@@ -45,6 +46,7 @@ export function SamplesList({ kind, locale, T, action, onPick, busy, grid }: { k
   const topic = (s: CodeSample) => (locale === "bn" ? s.group : s.groupEn);
   const groups = useMemo(() => [...new Map((list ?? []).map((s) => [s.group, s])).values()], [list]);
   const shown = useMemo(() => findSamples(list ?? [], q).filter((s) => !group || q || s.group === group), [list, q, group]);
+  const few = grid && !all && !q && !group ? shown.slice(0, 8) : shown;
   if (!list)
     return have.kind === kind && have.failed ? (
       <p className="py-3 text-sm text-muted-foreground">
@@ -73,7 +75,7 @@ export function SamplesList({ kind, locale, T, action, onPick, busy, grid }: { k
       )}
       {!shown.length && <p className="text-sm text-muted-foreground">{T.noSamples}</p>}
       <ul className={cn("grid items-start gap-2", grid && "sm:grid-cols-2")}>
-        {shown.map((s) => (
+        {few.map((s) => (
           <li key={s.id} className={cn("min-w-0 rounded-2xl border border-border", open === s.id && "bg-muted/40", grid && open === s.id && "sm:col-span-2")}>
             <button type="button" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)} className="flex w-full flex-col px-3.5 py-2.5 text-left">
               <span className="text-sm font-semibold">{name(s)}</span>
@@ -95,6 +97,11 @@ export function SamplesList({ kind, locale, T, action, onPick, busy, grid }: { k
           </li>
         ))}
       </ul>
+      {few.length < shown.length && (
+        <button type="button" onClick={() => setAll(true)} className="h-10 w-fit rounded-full bg-muted px-4 text-sm font-semibold">
+          {T.more.replace("{n}", formatNumber(shown.length - few.length, locale))}
+        </button>
+      )}
     </div>
   );
 }

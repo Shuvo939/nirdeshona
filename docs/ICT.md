@@ -131,7 +131,12 @@ Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accu
 **The lab bench.** `labs/bench.tsx` keeps a lab's whole state as one object (`useBench`) and gives undo/redo, guided experiments, a notebook of readings
 and saved set-ups (localStorage, `nd.ict.bench.<lab>`), full screen and the step player (`usePlayer`). The maths behind the labs is in `lib/ict/{number,logic,net}.ts`, tested in `lab-tools.test.ts`.
 
-**The code playground.** `lib/ict/tune.ts` finds the values in a program or page (`findKnobs`, `findPageKnobs`) and `components/ict/knobs.tsx` puts a slider, colour box or list on each;
+**The code studio** (`/ict/code`, 2 January 2027). `components/ict/studio`: `start.tsx` (where you were, projects, new one, samples), `open.tsx` → `studio.tsx` → a room for each kind (`program-room` for C, Python and JavaScript, `web-room`, `sql-room`) inside `frame.tsx` (header, files, samples, versions, what runs, editor, output).
+Rules for files, limits, tests and CSV are in `lib/ict/studio.ts`, tidying in `tidy.ts`, the web page with its files in `web-page.ts`. `use-project.ts` saves by itself: on the device at once, on the server after a moment; what could not be sent waits.
+Earlier versions stay on the device (`lib/browser/code-versions.ts`, 30 a project). Samples are text files (`public/code-samples`, format in `samples.ts`); C and SQL ones run in the tests. "Download to run without internet" keeps the page, the language's files and the samples in the service worker's cache.
+Student code never reaches the server to be run: 5 seconds, 64 MB and a limited output in the browser.
+
+**Values, tags and queries.** `lib/ict/tune.ts` finds the values in a program or page (`findKnobs`, `findPageKnobs`) and `components/ict/knobs.tsx` puts a slider, colour box or list on each;
 turning one edits the code, and the runner runs it again while that tab is open. The runner also runs one program with many inputs, or ten values of one knob, and opens the trace lab on a C program.
 The web lab has a tag menu, the page's tree and its mistakes (`lib/ict/html-tools.ts`); the SQL lab a query builder (`buildQuery`). Samples and guided experiments are in `lib/ict/playground.ts`:
 every C and SQL one runs in the tests. A project keeps the program's input in `input.txt` (not shown as a tab).
