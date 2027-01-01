@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Check, Sparkles, Timer } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { duration, plannerText } from "@/lib/i18n/planner";
-import type { Locale } from "@/lib/i18n/config";
+import { dateText, type Locale } from "@/lib/i18n/config";
 import { startPath, type PlanItem } from "@/lib/study/plan-items";
 import { hm } from "@/lib/study/planner-rules";
 import { cn, href } from "@/lib/utils";
@@ -24,7 +24,7 @@ export const weekdayOf = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay
 
 /** "28 December" (with the weekday when asked) for a calendar day. */
 export function dayLabel(day: string, lang: Locale, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" }) {
-  return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { timeZone: "UTC", ...o }).format(new Date(`${day}T00:00:00Z`));
+  return dateText(`${day}T00:00:00Z`, lang, { weekday: !!o.weekday, day: !!o.day, month: o.month === "short" ? "short" : "long", year: !!o.year, zone: "utc" });
 }
 
 export function Label({ text, children, className }: { text: string; children: ReactNode; className?: string }) {
