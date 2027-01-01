@@ -3,6 +3,7 @@ import { followUps, freshOnly } from "./ask";
 import { fromBanglish } from "./banglish";
 import { closedFor, greetingFor, noticeFor, ruleFor, withOwn } from "./behaviour-apply";
 import { chatIntent, chatReply } from "./chat";
+import { chatSubject } from "./chat-subject";
 import { aboutHere, leansOn, pointsHere } from "./disha-rules";
 import { frontReply, kbDocs, KIND_WORDS, L, liveText, topicWords, type AgentCard, type AgentReply, type Doc } from "./front";
 import { jobOf, modeOf, understand, type Job } from "./intent";
@@ -12,6 +13,7 @@ import { formOnly, normOf, sameQuestion } from "./same";
 import type { Manifest, Shard, ShardAnswer, ShardCard } from "./shard-rules";
 import { pageKind, starters } from "./starters";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
+import { insideKit, KIT_LIST } from "@/lib/course-kit/kit";
 import { foldWord, oneSlip } from "@/lib/tools/find";
 import { keepsMode } from "@/lib/tutor/keep";
 
@@ -210,7 +212,7 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
   // A member whose exams we don't know yet: the server knows.
   if (ask.member && ask.examUntil === undefined) return null;
   const inExam = !!ask.examUntil && ask.examUntil > now;
-  const inCourse = /^\/(bn|en)\/ict(\/|$)/.test(ask.path);
+  const inCourse = KIT_LIST.some((k) => insideKit(k, ask.path) !== null);
   if ((page === "lesson" || page === "read") && (aboutHere(ask.message) || (!lastUser && pointsHere(ask.message, lang)))) return null;
 
   /** Younger readers get the simple telling first, when there is one. */
@@ -233,11 +235,13 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
     return { lang, job, text: localiseLinks(hit.text, lang), sources: hit.sources.length ? hit.sources : undefined, suggestions: freshOnly(followUps(ask.message, hit.text, lang, mode), [ask.message]), source: "learned", sourceId: `learned:${hit.id}`, of: hit.worked ? undefined : hit.id };
   }
   const message = fromBanglish(ask.message, lang);
+  // The same again after its rule was told: for the server, which can go further.
+  const again = ask.history.some((h) => h.role === "user" && h.text.trim() === ask.message.trim());
   let results: number | undefined;
   let r: LocalReply | null = null;
   try {
     const front = await frontReply(
-      { message, lang, history: ask.history, member: ask.member, inCourse, before },
+      { message, lang, history: ask.history, member: ask.member, inCourse, before, rules: again ? undefined : chatSubject([], ask.path) === "english" ? "english" : true },
       {
         kept: async () => store.kept(ask.message, before, now, way),
         first: async () => withOwn(rules, page, lang, starters({ signedIn: ask.member, level: ask.level, live: soon(list.say, now) }, ask.path, lang, now)),

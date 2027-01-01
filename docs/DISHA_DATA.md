@@ -74,7 +74,7 @@ Asked live and never copied: the questions of the bank (`lib/help/bank.ts`, unde
 | `category` | Blog topics | `categories` | Everybody, while shown | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `exam` | Exams | `exams` | Everybody: name, subject, time and rules, never a question. Private quizzes and quizzes with a code: nobody | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `course` | Courses | `courses` | Everybody, once published | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
-| `lesson` | Course lessons | `course_lessons`, `course_modules` | Previews and free ICT lessons: everybody. Free courses: members. Pro lessons: those who may open them | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
+| `lesson` | Course lessons | `course_lessons`, `course_modules` | Previews and free lessons of the built-in courses (HSC ICT, English 1st and 2nd; their words come from the course files): everybody. Free courses: members. Pro lessons: those who may open them | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `chapter` | Syllabus chapters | `chapters`, `levels`, `subjects` | Everybody: names and how many practice questions there are | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `document` | Documents | `documents` | Everybody, once published | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `quote` | Quotes | `quotes` | Everybody, once published | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
@@ -92,7 +92,8 @@ Asked live and never copied: the questions of the bank (`lib/help/bank.ts`, unde
 | `credit-pack` | Credit packs | `credit_packs` | Everybody, while sold | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |
 | `tool` | Tools | the code | Everybody | with each release | `lib/registry/code.ts` |
 | `guide` | Documentation | the code | Everybody; the team's part: nobody | with each release | `lib/registry/code.ts` |
-| `ict-lab` | ICT labs | the code | Everybody (some open with Pro) | with each release | `lib/registry/code.ts` |
+| `rule` | Grammar rules | the code (`lib/eng2/rules.ts`, `lib/eng1/rules.ts`) | Everybody: the rule in a line; the lesson behind it opens as the course says | with each release | `lib/registry/code.ts` |
+| `ict-lab` | Course labs | the code | Everybody (some open with Pro) | with each release | `lib/registry/code.ts` |
 | `ict-challenge` | ICT challenges | the code | Everybody: the task, never its solution | with each release | `lib/registry/code.ts` |
 | `answer` | Common questions | the code | Everybody | with each release | `lib/registry/code.ts` |
 | `learned` | Kept answers | `sathi_answers` | Everybody, once kept and not hidden. Never a personal one | 1 to 2 minutes after a change | `lib/registry/connectors.ts` |

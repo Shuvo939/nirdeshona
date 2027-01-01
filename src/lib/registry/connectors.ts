@@ -15,9 +15,9 @@ import {
 import { autoTopics } from "@/lib/feed/auto-topics";
 import { topicVocab } from "@/lib/feed/topics";
 import { kitContent } from "@/lib/course-kit/all";
-import { byKeyIn } from "@/lib/course-kit/content";
+import { allLessons, rowKeyIn, type KitContent } from "@/lib/course-kit/content";
+import { isKitId, kitSubject } from "@/lib/course-kit/kit";
 import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
-import { lessonKeyOfRow } from "@/lib/ict/renamed";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { quotePath } from "@/lib/quotes/path";
 
@@ -102,13 +102,13 @@ const course: Connector = {
     const [rows, n] = await Promise.all([db.select().from(courses).where(and(eq(courses.status, "published"), only(courses.id, refs))), syllabus()]);
     return rows.map((c) => ({
       ref: c.id, locale: lang(c.locale), alone: true, access: "all", title: c.title, sub: c.subtitle, body: join(c.description, ...((c.outcomes ?? []) as string[])), path: builtinHome(c.builtin) ?? `/courses/${c.slug}`,
-      level: n.level.get(c.levelId ?? "")?.slug ?? (c.builtin === "ict" ? "hsc" : null), subject: n.subject.get(c.subjectId ?? "")?.slug ?? (c.builtin === "ict" ? "ict" : null),
+      level: n.level.get(c.levelId ?? "")?.slug ?? (isKitId(c.builtin ?? "") ? "hsc" : null), subject: n.subject.get(c.subjectId ?? "")?.slug ?? kitSubject(c.builtin),
     }));
   },
   touches: async (refs) => [{ kind: "lesson", refs: (await db.select({ id: courseLessons.id }).from(courseLessons).where(inArray(courseLessons.courseId, refs))).map((r) => r.id) }],
 };
 
-/** A lesson of the ICT course has its words in its file; only its row says whether it is Pro. */
+/** A lesson of a built-in course has its words in its file; only its row says whether it is Pro. */
 const lesson: Connector = {
   kind: "lesson", label: "Course lessons", tables: ["course_lessons", "course_modules"], who: "Previews and free lessons of the built-in courses: everybody. Free courses: members. Pro lessons: those who may open them",
   read: async (refs) => {
@@ -121,23 +121,32 @@ const lesson: Connector = {
         .where(and(eq(courses.status, "published"), only(courseLessons.id, refs))),
       syllabus(),
     ]);
-    const course = rows.some((r) => r.c.builtin === "ict") ? await kitContent("ict", true) : null;
+    const kits = new Map<string, { content: KitContent; /** The row's key → the lesson now: a renamed one keeps its old row. */ lessons: Map<string, ReturnType<typeof allLessons>[number]> }>();
+    for (const id of new Set(rows.map((r) => r.c.builtin ?? ""))) {
+      if (!isKitId(id)) continue;
+      const content = await kitContent(id, true);
+      kits.set(id, { content, lessons: new Map(allLessons(content).map((x) => [rowKeyIn(content.kit, x.chapter, x.lesson), x])) });
+    }
+    const inKit = (builtin: string | null, rowKey: string | null) => {
+      const k = kits.get(builtin ?? "");
+      const found = rowKey ? k?.lessons.get(rowKey) : undefined;
+      return k && found ? { ...found, content: k.content } : null;
+    };
     const texts = new Map<string, string>();
     // A few at a time: a Worker opens at most six connections at once.
-    const keys = rows.flatMap(({ l, c }) => (course && c.builtin === "ict" && l.builtinKey && byKeyIn(course, lessonKeyOfRow(l.builtinKey)) ? [lessonKeyOfRow(l.builtinKey)] : []));
+    const left = rows.flatMap(({ l, c }) => inKit(c.builtin, l.builtinKey) ?? []);
     await Promise.all(Array.from({ length: 5 }, async () => {
-      for (let key = keys.pop(); key; key = keys.pop()) texts.set(key, lessonText((await course!.lesson(key)).blocks));
+      for (let x = left.pop(); x; x = left.pop()) texts.set(`${x.content.kit.id}:${x.key}`, lessonText((await x.content.lesson(x.key)).blocks));
     }));
     return rows.map(({ l, c, module }): Doc => {
-      const key = c.builtin === "ict" && l.builtinKey ? lessonKeyOfRow(l.builtinKey) : null;
-      const ict = key && course ? byKeyIn(course, key) : null;
+      const own = inKit(c.builtin, l.builtinKey);
       const open = l.preview || (!!c.builtin && !lessonIsPro(c.access, l));
       return {
         ref: l.id, locale: lang(c.locale), alone: true,
         access: open ? "all" : lessonIsPro(c.access, l) ? `course:${c.id}` : "member",
-        title: l.title, sub: dots(c.title, module), body: ict ? `${ict.lesson.en}\n${texts.get(key!)}` : l.body,
+        title: l.title, sub: dots(c.title, module), body: own ? `${own.lesson.en}\n${texts.get(`${own.content.kit.id}:${own.key}`)}` : l.body,
         path: builtinLessonPath(c.builtin, l.builtinKey) ?? `/courses/${c.slug}`,
-        level: n.level.get(c.levelId ?? "")?.slug ?? (ict ? "hsc" : null), subject: n.subject.get(c.subjectId ?? "")?.slug ?? (ict ? "ict" : null), chapter: ict?.chapter.slug,
+        level: n.level.get(c.levelId ?? "")?.slug ?? (own ? "hsc" : null), subject: n.subject.get(c.subjectId ?? "")?.slug ?? (own ? kitSubject(own.content.kit.id) : null), chapter: own?.chapter.slug,
       };
     });
   },
@@ -289,13 +298,15 @@ const learned: Connector = {
     const [rows, vocab] = await Promise.all([db.select().from(sathiAnswers).where(and(eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), isNull(sathiAnswers.access), only(sathiAnswers.id, refs))), topicVocab()]);
     return rows.map((r) => {
       const about = autoTopics(`${r.question} ${r.answers[0] ?? ""}`.slice(0, 1500), vocab, r.question);
+      // Written from a lesson of a built-in course ("eng2:m5/x").
+      const from = r.basis.map((b) => /^([a-z0-9]+):([^/@]+)/.exec(b)).find((m) => m && isKitId(m[1]!));
       const first = (key: string) => about.find((t) => t.startsWith(key))?.slice(key.length) ?? null;
       return {
         ref: r.id, locale: lang(r.locale), alone: true, access: "all" as const, title: r.question, path: "/", core: r.source === "admin", endsAt: r.expiresAt,
         // Only the mark of it: the words themselves stay where they are.
         body: createHash("sha256").update(JSON.stringify([r.answers, r.forms, r.rule, r.sources, r.keys, r.keywords, r.aliases, r.checked, r.first, r.human])).digest("hex"),
-        level: r.level ?? (r.basis.some((b) => b.startsWith("ict:")) ? "hsc" : null), subject: r.subject ?? (r.basis.some((b) => b.startsWith("ict:")) ? "ict" : r.kind === "study" ? first("sub:") : null),
-        chapter: r.chapter ?? /^ict:([^/@]+)/.exec(r.basis.find((b) => b.startsWith("ict:")) ?? "")?.[1],
+        level: r.level ?? (from ? "hsc" : null), subject: r.subject ?? (from ? kitSubject(from[1]!) : r.kind === "study" ? first("sub:") : null),
+        chapter: r.chapter ?? from?.[2],
       };
     });
   },

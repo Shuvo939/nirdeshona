@@ -3,6 +3,7 @@ import { wantedSaying } from "@/lib/quotes/ask-rules";
 import { bestPassage, isFollowUp, localiseLinks, pick, smallTalk, type Lang } from "./agent-core";
 import { followUps, selfKind, wantsCircular, wantsThing, wantsWriting, type SelfKind } from "./ask";
 import { chatIntent, chatReply, vary } from "./chat";
+import { fromGrammar, grammarReply } from "./grammar";
 import { KB } from "./kb";
 import type { LearnedHit } from "./kept-match";
 import { knowledgeAnswer } from "./knowledge";
@@ -245,6 +246,8 @@ export type AskFront = {
   /** Signed in. */
   member: boolean;
   inCourse: boolean;
+  /** Ask the grammar rules too; "english": asked inside an English course. */
+  rules?: true | "english";
   /** The question this one follows, when it can't stand alone. */
   before?: string;
 };
@@ -283,6 +286,15 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
     hands.used(fixed.id);
     await hands.note(1);
     return { ...fromLearned(fixed), why: "A correction by an editor, which comes before everything else" };
+  }
+
+  // 0c. English grammar from the courses' own rules (on the server disha.ts has asked them already).
+  const ruled = ask.rules && lang === "bn" ? grammarReply(message, ask.rules === "english") : null;
+  if (ruled) {
+    const closed = await hands.locked();
+    if (closed) return closed;
+    await hands.note(1);
+    return { lang, ...fromGrammar(ruled, lang), why: "The courses' own grammar rules" };
   }
 
   // 1. Small talk and asking for a person.

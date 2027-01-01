@@ -81,6 +81,22 @@ describe.runIf(process.env.ITEST)("Disha's ladder (local Postgres, AI pretended)
     if (people.length) await db.delete(s.users).where(inArray(s.users.id, people));
   });
 
+  it("English grammar: our own rule first, for free and without AI; the teacher only after a yes, with the lesson on screen", async () => {
+    const p = await person();
+    const had = await left(p);
+    const q = "had better এর পরে base form কেন?";
+    const r = await ask(p, q, { path: "/bn/english-2nd" });
+    expect(r).toMatchObject({ source: "kb", sources: [{ path: "/bn/english-2nd/special-uses/would-rather-had-better" }] });
+    expect(calls).toEqual([]);
+    expect(await left(p)).toBe(had);
+    // Yes to the teacher: the rule doesn't stand in the way, and the lesson on screen goes along.
+    says = (x) => (x.feature === "study" ? '{"found": false}' : reply("এখানে better-এর পরে সব সময় base form বসে, কারণ এটি modal-এর মতো।", { question: q }));
+    const t = await ask(p, "এই পাঠের মূল কথাটা সহজ করে বোঝাও", { path: "/bn/english-2nd/right-form-of-verbs/passive-verbs", pay: 4 });
+    expect(t.error).toBeUndefined();
+    expect(calls.some((c) => c.feature !== "study") || t.source === "ai").toBe(true);
+    expect(t.sources?.[0]?.path).toBe("/bn/english-2nd/right-form-of-verbs/passive-verbs");
+  });
+
   it("50 questions: the second person pays nothing and no AI is asked; reworded ones too once checked", async () => {
     const wrongTexts: string[] = [];
     let same = 0;

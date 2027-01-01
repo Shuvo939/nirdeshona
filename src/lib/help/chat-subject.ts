@@ -15,6 +15,8 @@ const RULES: [ChatSubject, RegExp][] = [
   ["site", /অ্যাকাউন্ট|পাসওয়ার্ড|লগইন|প্ল্যান|ক্রেডিট|সার্টিফিকেট|নির্দেশনা|ফলাফল|নোটিফিকেশন|\b(account|password|log ?in|plan|credit|certificate|nirdeshona)\b/],
 ];
 
+const PAGES: [ChatSubject, RegExp][] = [["ict", /^\/(bn|en)\/ict(\/|$)/], ["english", /^\/(bn|en)\/english-(1st|2nd)(\/|$)/]];
+
 /** By the first question that says it, else by the page it was asked on. */
 export function chatSubject(questions: string[], path = ""): ChatSubject {
   for (const q of questions) {
@@ -22,5 +24,5 @@ export function chatSubject(questions: string[], path = ""): ChatSubject {
     const hit = RULES.find(([, re]) => re.test(t))?.[0];
     if (hit) return hit;
   }
-  return /^\/(bn|en)\/ict(\/|$)/.test(path) ? "ict" : "other";
+  return PAGES.find(([, re]) => re.test(path))?.[0] ?? "other";
 }
