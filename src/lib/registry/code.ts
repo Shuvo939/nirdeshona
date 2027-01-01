@@ -10,6 +10,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { ictBn, ictEn } from "@/lib/i18n/ict";
 import { studioText } from "@/lib/i18n/studios";
 import { kitContent } from "@/lib/course-kit/all";
+import { ALL_RULES } from "@/lib/help/grammar";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { CHAPTER_SLUGS } from "@/lib/ict/lesson-path";
 import { letterPath, LETTERS } from "@/lib/tools/letters";
@@ -20,6 +21,7 @@ import type { Connector, Doc } from "./types";
 
 /* Content that lives in the code: it changes with a release, and is matched after every release and once a day. */
 
+const ENGLISH = ["eng2", "eng1"] as const;
 const both = (make: (l: Locale) => Omit<Doc, "locale">): Doc[] => (["bn", "en"] as const).map((locale) => ({ ...make(locale), locale }));
 const wanted = (docs: Doc[], refs: string[] | null) => (refs ? docs.filter((d) => refs.includes(d.ref)) : docs);
 const policy = (p: PolicyDoc) => [p.intro, ...p.summary, ...p.sections.flatMap((s) => [s.title, ...s.body])].join("\n");
@@ -50,10 +52,19 @@ const guide: Connector = {
   },
 };
 
-const ictLab: Connector = {
-  kind: "ict-lab", label: "ICT labs", tables: [], who: "Everybody (some open with Pro)",
+const lab: Connector = {
+  kind: "ict-lab", label: "Course labs", tables: [], who: "Everybody (some open with Pro)",
   read: async (refs) =>
-    wanted(LAB_LIST.flatMap((x) => both((l) => ({ ref: x.id, access: "all", title: (l === "bn" ? ictBn : ictEn).labNames[x.id] ?? x.id, sub: (l === "bn" ? ictBn : ictEn).labText[x.id], path: `/ict/lab/${x.id}`, level: "hsc", subject: "ict", chapter: CHAPTER_SLUGS[x.chapter - 1] }))), refs),
+    wanted(LAB_LIST.flatMap((x) => both((l) => ({ ref: x.id, access: "all", title: (l === "bn" ? ictBn : ictEn).labNames[x.id] ?? x.id, sub: (l === "bn" ? ictBn : ictEn).labText[x.id], path: `/ict/lab/${x.id}`, level: "hsc", subject: "ict", chapter: CHAPTER_SLUGS[x.chapter - 1] }))).concat(...(await Promise.all(ENGLISH.map(async (id) => {
+      const c = await kitContent(id, true);
+      const ids = c.labs?.map((x) => x.id) ?? c.homeLabs;
+      return ids.flatMap((x) => both((l) => ({ ref: `${id}:${x}`, access: "all", title: c.labels(l).labNames[x] ?? x, sub: c.labels(l).labText[x], path: `${c.kit.path}/lab/${x}`, level: "hsc", subject: c.kit.subject })));
+    })))), refs),
+};
+/** The rules behind the answers of the English courses' practice: a line each, and the lesson that teaches it. */
+const rule: Connector = {
+  kind: "rule", label: "Grammar rules", tables: [], who: "Everybody: the rule in a line, the lesson behind it opens as the course says",
+  read: async (refs) => wanted(ALL_RULES.map((r) => ({ ref: r.ref, locale: "bn" as const, alone: true, access: "all" as const, title: r.name, sub: r.course, body: r.why, path: r.path, level: "hsc", subject: "english" })), refs),
 };
 const ictChallenge: Connector = {
   kind: "ict-challenge", label: "ICT challenges", tables: [], who: "Everybody: the task, never its solution",
@@ -81,4 +92,4 @@ const page: Connector = {
   },
 };
 
-export const CODE_CONNECTORS: Connector[] = [tool, guide, ictLab, ictChallenge, answer, page];
+export const CODE_CONNECTORS: Connector[] = [tool, guide, lab, rule, ictChallenge, answer, page];

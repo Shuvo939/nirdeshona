@@ -237,7 +237,7 @@ async function notHereYet(kind: "exam" | "course", message: string, lang: Lang, 
   // Perhaps it goes by another name and only its text says so.
   const there = await findContent(words.join(" "), lang, { member, kinds: [kind], limit: 4 }).catch(() => []);
   if (there.length) return { lang, text: L[lang].site, cards: there.map((f) => cardOf(f, lang)), suggestions: [], source: "site" };
-  const near = await findContent(words.join(" "), lang, { member, any: true, limit: 4, kinds: ["course", "exam", "lesson", "article", "chapter", "ict-lab"] }).catch(() => []);
+  const near = await findContent(words.join(" "), lang, { member, any: true, limit: 4, kinds: ["course", "exam", "lesson", "article", "chapter", "ict-lab", "rule"] }).catch(() => []);
   const bn = lang === "bn";
   const all = kind === "course" ? `[${bn ? "সব কোর্স" : "All courses"}](/${lang}/courses)` : `[${bn ? "সব পরীক্ষা" : "All exams"}](/${lang}/exams)`;
   const said = bn ? `এই ${kind === "course" ? "কোর্সটা" : "পরীক্ষাটা"} এখনো আসেনি। আপনি চেয়েছেন, সেটা আমাদের দলের তালিকায় লিখে রাখলাম।` : `We don't have this ${kind} yet. I've put it on our team's list of what people ask for.`;
@@ -331,7 +331,7 @@ function liveReply(what: LiveAsk, message: string, lang: Lang, viewer: Viewer, p
 
 /**
  * `teach` is Disha's AI teacher (disha.ts), asked for a study question nothing here answers; null
- * from it lets the short study companion try. `inCourse`: the reader is inside HSC ICT, where a
+ * from it lets the short study companion try. `inCourse`: the reader is inside a built-in course, where a
  * question is about the lesson unless it plainly names something of the site.
  */
 export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; inCourse?: boolean; path?: string; /** The question this one follows, when it can't stand alone. */ before?: string; /** May they read an answer from a paid lesson? */ may?: May; /** A reply instead of any study answer: their own exam is running. */ locked?: () => Promise<AgentReply | null>; teach?: () => Promise<AgentReply | null>; /** False: a temporary chat, nothing is kept. */ keep?: boolean; /** A test from the admin: nothing is counted or kept. */ dry?: boolean; tune?: AgentTune }): Promise<AgentReply> {

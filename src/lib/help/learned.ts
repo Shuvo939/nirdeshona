@@ -4,6 +4,7 @@ import { and, arrayOverlaps, eq, getTableColumns, gt, inArray, isNotNull, isNull
 
 import { db } from "@/lib/db";
 import { paged, totalRows } from "@/lib/db/paged";
+import { isKitId, KIT_LIST } from "@/lib/course-kit/kit";
 import { articles, contentIndex, courseLessons, dishaWorking, sathiAnswers } from "@/lib/db/schema";
 import { forget, memo } from "@/lib/memo";
 import { nudgeDisha } from "@/lib/registry/nudge";
@@ -206,10 +207,10 @@ export async function rememberAnswer(v: NewAnswer): Promise<string | null> {
   return row?.id ?? null;
 }
 
-/** A lesson as a source ("ict:ch3/x", "lesson:<id>"), with a mark of its text, by which a change is seen. */
+/** A lesson as a source ("ict:ch3/x", "eng2:m5/x", "lesson:<id>"), with a mark of its text, by which a change is seen. */
 export const markedRef = (ref: string, text: string) => `${ref}@${textHash(text, "bn").slice(0, 8)}`;
 /** Answers whose source text changed since are checked again; until then only the very same question gets them (the 3-hourly cron). */
-export async function basisUpkeep(ictText: (key: string) => Promise<string | null>): Promise<number> {
+export async function basisUpkeep(courseText: (ref: string) => Promise<string | null>): Promise<number> {
   const again = { checked: 0, checking: "want" as const, updatedAt: new Date() };
   const ai = and(eq(sathiAnswers.source, "ai"), eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt));
   const changed = await db
@@ -223,7 +224,7 @@ export async function basisUpkeep(ictText: (key: string) => Promise<string | nul
     )
     .returning({ id: sathiAnswers.id });
   let n = changed.length;
-  const refs = await db.execute<{ ref: string }>(sql`select distinct b ref from ${sathiAnswers}, unnest(${sathiAnswers.basis}) b where (b like 'ict:%' or b like 'lesson:%' or b like 'content:%') and ${ai}`);
+  const refs = await db.execute<{ ref: string }>(sql`select distinct b ref from ${sathiAnswers}, unnest(${sathiAnswers.basis}) b where (split_part(b, ':', 1) in (${sql.join(KIT_LIST.map((k) => sql`${k.id}`), sql`, `)}) or b like 'lesson:%' or b like 'content:%') and ${ai}`);
   const ids = [...refs].flatMap(({ ref }) => (ref.startsWith("lesson:") ? [ref.slice(7).split("@")[0]!] : []));
   const bodies = new Map(ids.length ? (await db.select({ id: courseLessons.id, body: courseLessons.body }).from(courseLessons).where(inArray(courseLessons.id, ids))).map((l) => [l.id, l.body]) : []);
   // Answers made beforehand from our own texts (lib/help/fill): "content:<kind>:<id>@<mark>".
@@ -231,7 +232,7 @@ export async function basisUpkeep(ictText: (key: string) => Promise<string | nul
   const marks = new Map(made.length ? (await db.select({ kind: contentIndex.kind, ref: contentIndex.ref, hash: contentIndex.hash }).from(contentIndex).where(and(inArray(contentIndex.ref, made), eq(contentIndex.access, "all")))).map((c) => [`content:${c.kind}:${c.ref}`, c.hash.slice(0, 8)]) : []);
   for (const { ref } of refs) {
     const bare = ref.split("@")[0]!;
-    const text = bare.startsWith("ict:") ? await ictText(bare.slice(4)) : (bare.startsWith("lesson:") ? (bodies.get(bare.slice(7)) ?? null) : null);
+    const text = isKitId(bare.split(":")[0]!) ? await courseText(bare) : (bare.startsWith("lesson:") ? (bodies.get(bare.slice(7)) ?? null) : null);
     const now = marks.has(bare) ? `${bare}@${marks.get(bare)}` : text === null ? null : markedRef(bare, text);
     if (now === ref) continue;
     const rows = await db

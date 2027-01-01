@@ -34,6 +34,8 @@ export type Kit = {
   first: number;
   /** The units' addresses, in order. */
   units: readonly string[];
+  /** The subject it teaches, by its address in the syllabus. */
+  subject: string;
   /** Its subject in the question bank (the levels' and subjects' addresses), for timed tests inside the course. */
   bank?: { level: string; subject: string };
   /** In the order they are shown. */
@@ -46,6 +48,7 @@ export const KITS: Record<KitId, Kit> = {
   ict: {
     id: "ict",
     path: "/ict",
+    subject: "ict",
     slug: "hsc-ict",
     api: "/api/ict",
     store: "nd.ict",
@@ -57,6 +60,7 @@ export const KITS: Record<KitId, Kit> = {
   eng2: {
     id: "eng2",
     path: "/english-2nd",
+    subject: "english",
     slug: "hsc-english-2nd",
     api: "/api/course/eng2",
     store: "nd.eng2",
@@ -86,6 +90,7 @@ export const KITS: Record<KitId, Kit> = {
   eng1: {
     id: "eng1",
     path: "/english-1st",
+    subject: "english",
     slug: "hsc-english-1st",
     api: "/api/course/eng1",
     store: "nd.eng1",
@@ -154,6 +159,8 @@ export const KITS: Record<KitId, Kit> = {
 export const KIT_LIST = Object.values(KITS);
 
 export const isKitId = (x: string): x is KitId => Object.hasOwn(KITS, x);
+/** What a built-in course teaches, by its id in the courses table. */
+export const kitSubject = (id: string | null | undefined): string | null => (id && isKitId(id) ? KITS[id].subject : null);
 
 /** Pages of a course that are not a unit. */
 export const KIT_ROOTS = ["lab", "code", "studio", "challenges", "tests", "progress", "plan", "book"];

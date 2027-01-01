@@ -9,7 +9,8 @@ import { inLiveExam } from "@/lib/exam/in-live";
 import { kitContent } from "@/lib/course-kit/all";
 import { byKeyIn } from "@/lib/course-kit/content";
 import { kitMay } from "@/lib/course-kit/access";
-import { lessonFor } from "@/lib/ict/lesson-find";
+import { KITS } from "@/lib/course-kit/kit";
+import { kitsAbout, lessonFor } from "@/lib/course-kit/lesson-find";
 import { askIctTutor } from "@/lib/ict/tutor";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { askTutor, type TutorSource } from "@/lib/tutor";
@@ -29,7 +30,8 @@ import { claimQuestion, countUse, keptFor, keptForm, releaseQuestion, rememberAn
 import { aboutHere, leansOn, studyQuestion, pointsHere } from "./disha-rules";
 import { jobOf, modeOf, understand, type Job } from "./intent";
 import { paidFor } from "./pay-back";
-import { placeOf, type Place } from "./place";
+import { fromGrammar, grammarReply } from "./grammar";
+import { placeName, placeOf, type Place } from "./place";
 import { countReply } from "./replies";
 import { exactKey, followKey, formOnly, keepable } from "./same";
 import { pageKind } from "./starters";
@@ -115,30 +117,46 @@ async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaRep
     return rule.kind === "banned" ? { lang, text: rule.text, suggestions: [], source: "chat", why: `Closed topic: ${rule.word}` } : { lang, text: TO_PERSON[lang], suggestions: [], handoff: true, source: "handoff", why: `Always passed to a person: ${rule.word}` };
   }
   const manner = mannerNote(behaviour);
-  const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
+  const place: Place = input.lesson ? { kind: "course", kit: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
   const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text;
   const here = place.kind !== "page" && (aboutHere(message) || (!lastAsked && pointsHere(message, lang)));
-  const on = place.kind === "read" ? place.path : place.kind === "ict" ? `/ict/${place.lesson ?? ""}` : "";
   const a: Asking = {
     input, lang, place, manner, here,
     free: dry || !input.person ? undefined : freeTurn(input.person, "help"),
     may: async (access) => dry?.plan === "pro" || (!!viewer && access.startsWith("course:") && (await courseTier(viewer.id, access.slice(7))) === "pro"),
-    before: here ? `page:${on}` : lastAsked && leansOn(message, lang) ? lastAsked : undefined,
+    before: here ? `page:${placeName(place)}` : lastAsked && leansOn(message, lang) ? lastAsked : undefined,
   };
   const reply = await climb(a);
   return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
 }
 
+/** English grammar from our own rules (./grammar.ts): free and before any AI. Not when they already said yes to the teacher, or ask the same again. */
+async function fromRules(a: Asking): Promise<DishaReply | null> {
+  const { input, lang, place } = a;
+  const { message, history } = input;
+  if (lang !== "bn" || input.photo || input.pictured || input.code?.trim() || input.pay !== undefined || history.some((h) => h.role === "user" && h.text.trim() === message.trim())) return null;
+  const r = grammarReply(message, place.kind === "course" && KITS[place.kit].subject === "english");
+  if (!r) return null;
+  const closed = await locked(a);
+  if (closed) return closed;
+  // What an editor corrected comes before our rules too.
+  const kept = await keptFor({ message, lang, before: a.before, may: a.may, dry: !!input.dry });
+  if (kept.fixed) return fromKept(a, kept.fixed);
+  return { lang, ...fromGrammar(r, input.uiLocale), why: "The courses' own grammar rules" };
+}
+
 async function climb(a: Asking): Promise<DishaReply> {
   const { input, lang, place, here } = a;
   const { message, history, viewer, mode, dry } = input;
+  const ruled = await fromRules(a);
+  if (ruled) return ruled;
   // A photo, code, a hint, a new test, or something only this person can be helped with: step 4, never a kept answer.
   if (input.photo || input.pictured || input.code?.trim() || !keepsMode(mode)) return (await locked(a)) ?? teacher(a, null, true);
   const again = await anotherWay(a);
   if (again) return again;
   const teach = async (): Promise<DishaReply> => study(a);
   if (here || (mode && mode !== "explain")) return ((await locked(a)) ?? (here ? null : await keptReply(a))) ?? teach();
-  return agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, before: a.before, may: a.may, locked: () => locked(a) as Promise<AgentReply | null>, teach: ((a.before && studyQuestion(a.before, lang)) || studyQuestion(message, lang) || place.kind === "ict" ? teach : undefined) as (() => Promise<AgentReply | null>) | undefined, keep: !input.temp, dry: !!dry, tune: { manner: a.manner, free: a.free, noAi: dry?.noAi, plan: dry?.plan === "pro" ? "pro" : undefined } });
+  return agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "course", path: input.path, before: a.before, may: a.may, locked: () => locked(a) as Promise<AgentReply | null>, teach: ((a.before && studyQuestion(a.before, lang)) || studyQuestion(message, lang) || place.kind === "course" ? teach : undefined) as (() => Promise<AgentReply | null>) | undefined, keep: !input.temp, dry: !!dry, tune: { manner: a.manner, free: a.free, noAi: dry?.noAi, plan: dry?.plan === "pro" ? "pro" : undefined } });
 }
 
 /** During their own exam every study answer is closed, the kept ones too. */
@@ -245,9 +263,10 @@ const langOf = (input: DishaInput): Lang => {
 async function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]): Promise<TutorSource[] | undefined> {
   const { message } = input;
   let lesson: TutorSource | null = null;
-  if (place.kind === "ict" || chatSubject([message], input.path) === "ict") {
-    const here = place.kind === "ict" && place.lesson && aboutHere(message) ? byKeyIn(await kitContent("ict", true), place.lesson) : null;
-    lesson = here ? { title: here.lesson.title, path: `/ict/${here.chapter.slug}/${here.lesson.slug}` } : await lessonFor(message);
+  const kits = place.kind === "course" ? [place.kit] : kitsAbout(chatSubject([message], input.path));
+  if (kits.length) {
+    const here = place.kind === "course" && place.lesson && aboutHere(message) ? byKeyIn(await kitContent(place.kit, true), place.lesson) : null;
+    lesson = here ? { title: here.lesson.title, path: `${KITS[kits[0]!].path}/${here.chapter.slug}/${here.lesson.slug}` } : await lessonFor(message, kits);
   }
   const all = [...(lesson ? [{ title: lesson.title, path: `/${input.uiLocale}${lesson.path}` }] : []), ...cited];
   return all.length ? all : undefined;
@@ -260,7 +279,7 @@ async function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]):
 async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: { form: string; of?: string }): Promise<DishaReply> {
   const { input, lang, place, manner } = a;
   const { viewer, message, history, dry } = input;
-  const course = place.kind === "ict";
+  const course = place.kind === "course" ? place.kit : null;
   if (dry?.noAi) return viewer ? { lang, text: "(The AI teacher would write this answer.)", suggestions: [], source: "ai", model: "not asked" } : { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" };
   const photo = !!input.photo || !!input.pictured;
   const cards = (): Promise<AgentCard[]> => (photo || !message || way ? Promise.resolve([]) : siteCards(message, lang, !!viewer).catch(() => []));
@@ -269,7 +288,7 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
     return { lang, text: `${found.length ? `${SAY[lang].foundSome} ` : ""}${LOGIN[lang]}${a.free?.over ? ` ${SAY[lang].freeOver}` : ""}`, cards: found.length ? found : undefined, login: true, suggestions: [], source: "account" };
   }
   if (!dry && (await rateLimited("strict", `tutor:${viewer.id}`))) return failed(lang, "slow");
-  const open = course && dry?.plan !== "pro" ? await kitMay(await kitContent("ict", true), viewer.id, { tool: "tutor" }) : "open";
+  const open = course && dry?.plan !== "pro" ? await kitMay(await kitContent(course, true), viewer.id, { tool: "tutor" }) : "open";
   // (Asking her needs no enrolment, only Pro where the course has made her Pro.)
   if (open !== "open" && open !== "enrol") return failed(lang, open === "pro" ? "pro" : "unavailable");
 
@@ -296,9 +315,10 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   const page = left ?? (await pageText(place, viewer.id, dry?.plan === "pro" ? "pro" : undefined).catch((): Awaited<ReturnType<typeof pageText>> => ({ access: null, locked: true })));
   const again = async () => !a.free || a.free.take();
   const common = { userId: viewer.id, question: message, photo: input.photo, code: input.code, output: input.output, manner, trial: !!dry, key: dry ? undefined : key, again, onStep: input.onStep, stopped: input.stopped };
-  const r = course
-    ? await askIctTutor({ ...common, mode: input.mode ?? "explain", lesson: page.locked ? undefined : place.lesson, lang: input.codeLang, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })) })
-    : await askTutor({ ...common, mode: input.mode, lang, history: history.map((h) => ({ role: h.role === "user" ? "user" : "tutor", text: h.text })), here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text, ref: place.ref } : undefined, found: left?.passages });
+  // HSC ICT has its own teacher (code, output, the syllabus); the other courses' lessons are the text in front of the ordinary one.
+  const r = course === "ict"
+    ? await askIctTutor({ ...common, mode: input.mode ?? "explain", lesson: page.locked || place.kind !== "course" ? undefined : place.lesson, lang: input.codeLang, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })) })
+    : await askTutor({ ...common, mode: input.mode, lang, history: history.map((h) => ({ role: h.role === "user" ? "user" : "tutor", text: h.text })), here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text, ref: place.ref } : page.locked ? undefined : page.here, found: left?.passages });
   if (input.stopped?.aborted) return failed(lang, "unavailable");
   if (!r.ok) return failed(lang, r.error);
   const cited = "sources" in r ? (r.sources as TutorSource[]) : [];

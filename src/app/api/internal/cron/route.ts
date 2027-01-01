@@ -1,3 +1,4 @@
+import { textOfRef } from "@/lib/help/study";
 import { runMaintenance } from "@/lib/exam/service";
 import { isInternal, json } from "@/lib/http";
 import { fillOldCosts } from "@/lib/ai/costs";
@@ -10,9 +11,6 @@ import { factsUpkeep } from "@/lib/course-kit/facts";
 import { renewTests, tellPages } from "@/lib/course-kit/renew";
 import { testsUpkeep } from "@/lib/course-kit/tests-file";
 import { sendDishaWeek } from "@/lib/help/insights";
-import { kitContent } from "@/lib/course-kit/all";
-import { byKeyIn } from "@/lib/course-kit/content";
-import { lessonText } from "@/lib/ict/tutor-rules";
 import { basisUpkeep, keysUpkeep } from "@/lib/help/learned";
 import { fillRun } from "@/lib/help/fill";
 import { secondChecks } from "@/lib/help/second-check";
@@ -55,11 +53,7 @@ export async function POST(req: Request) {
   const disha = await purgeReplies((await liveConfig()).settings.keepDays).catch((e: unknown) => String(e).slice(0, 200));
   // Answers asked for again are checked a second time, in a batch at half the price (lib/help/second-check).
   await keysUpkeep().catch((e: unknown) => console.error("[disha keys]", e));
-  const ictText = async (key: string) => {
-    const ict = await kitContent("ict", true);
-    return byKeyIn(ict, key) ? lessonText((await ict.lesson(key)).blocks) : null;
-  };
-  await basisUpkeep(ictText).catch((e: unknown) => console.error("[disha basis]", e));
+  await basisUpkeep(textOfRef).catch((e: unknown) => console.error("[disha basis]", e));
   const dishaChecks = await secondChecks().catch((e: unknown) => String(e).slice(0, 200));
   // Disha's store, filled beforehand (lib/help/fill).
   const dishaFill = await fillRun().catch((e: unknown) => String(e).slice(0, 200));

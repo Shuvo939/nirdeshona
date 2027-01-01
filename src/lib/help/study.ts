@@ -9,9 +9,9 @@ import { sathiAnswers } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { kitContent } from "@/lib/course-kit/all";
 import { byKeyIn } from "@/lib/course-kit/content";
-import { ictCourse, ictTier } from "@/lib/ict/course";
-import { kitVerdict } from "@/lib/course-kit/access";
-import { lessonFor } from "@/lib/ict/lesson-find";
+import { kitCourse, kitTier, kitVerdict } from "@/lib/course-kit/access";
+import { isKitId, KITS, type KitId } from "@/lib/course-kit/kit";
+import { kitsAbout, lessonFor } from "@/lib/course-kit/lesson-find";
 import { lessonText } from "@/lib/ict/tutor-rules";
 import { findPassages, type TutorSource } from "@/lib/tutor";
 import { searchTerms, type Passage } from "@/lib/tutor/rules";
@@ -43,21 +43,21 @@ export type StudyLeft = { by: "none"; /** Found on the way: the teacher needn't 
 /** The page on screen as a text to work from, when this reader may read it; and who else may have an answer from it. */
 export async function pageText(place: Place, viewer: string | null, tier?: "pro"): Promise<{ here?: Passage; access: string | null; locked?: boolean }> {
   if (place.kind === "read") return { here: { title: place.title, path: place.path, text: place.text, ref: place.ref }, access: place.access ?? null };
-  if (place.kind !== "ict" || !place.lesson) return { access: null };
-  return ictText(place.lesson, viewer, tier);
+  if (place.kind !== "course" || !place.lesson) return { access: null };
+  return kitText(place.kit, place.lesson, viewer, tier);
 }
-async function ictText(key: string, viewer: string | null, tier?: "pro"): Promise<{ here?: Passage; access: string | null; locked?: boolean }> {
-  const ict = await kitContent("ict", true);
-  const found = byKeyIn(ict, key);
+async function kitText(kit: KitId, key: string, viewer: string | null, tier?: "pro"): Promise<{ here?: Passage; access: string | null; locked?: boolean }> {
+  const content = await kitContent(kit, true);
+  const found = byKeyIn(content, key);
   if (!found) return { access: null };
-  const c = await ictCourse().catch(() => null);
-  const open = kitVerdict(ict, c, { lesson: key }, "free");
+  const c = await kitCourse(content).catch(() => null);
+  const open = kitVerdict(content, c, { lesson: key }, "free");
   // Not known whether it is Pro: treated as closed.
   if (!c || open === "unknown") return { access: null, locked: true };
   const pro = open === "pro";
-  if (pro && (tier ?? (await ictTier(viewer, c).catch(() => "free"))) !== "pro") return { access: null, locked: true };
-  const text = lessonText((await ict.lesson(key)).blocks);
-  return { here: { title: found.lesson.title, path: `/bn/ict/${found.chapter.slug}/${found.lesson.slug}`, text, ref: markedRef(`ict:${key}`, text) }, access: pro ? `course:${c.id}` : null };
+  if (pro && (tier ?? (await kitTier(viewer, c).catch(() => "free"))) !== "pro") return { access: null, locked: true };
+  const text = lessonText((await content.lesson(key)).blocks);
+  return { here: { title: found.lesson.title, path: `/bn${KITS[kit].path}/${found.chapter.slug}/${found.lesson.slug}`, text, ref: markedRef(`${kit}:${key}`, text) }, access: pro ? `course:${c.id}` : null };
 }
 
 /** Is there enough in these texts to answer from? The words asked about must be there, not just one common one. */
@@ -126,11 +126,11 @@ export async function studyWithoutCredits(a: StudyAsk): Promise<StudyFound | Stu
   // The texts to answer from. A sum isn't in any of them: nothing is asked of the free model for one.
   const search = a.before && !aboutPage ? `${a.before} ${a.message}` : a.message;
   const sum = (sumKey(a.message, a.lang)?.numbers.length ?? 0) >= 2;
-  const course = a.place.kind === "ict" || chatSubject([search], a.path) === "ict";
+  const kits = a.place.kind === "course" ? [a.place.kit] : kitsAbout(chatSubject([search], a.path));
   const [passages, other, lesson] = await Promise.all([
     quiet(aboutPage ? Promise.resolve([]) : findPassages(search, a.lang), [] as Passage[]),
     a.before || sum ? null : quiet(otherLanguage(a.message, a.lang), null),
-    course && !aboutPage && !sum ? quiet(ownLesson(search, a.viewer, a.dry), null) : null,
+    kits.length && !aboutPage && !sum ? quiet(ownLesson(kits, search, a.viewer, a.dry), null) : null,
   ]);
   const left: StudyLeft = { by: "none", passages, keep, access: page.access, here: page.here, locked: page.locked };
   if (sum) return left;
@@ -175,9 +175,17 @@ export async function studyWithoutCredits(a: StudyAsk): Promise<StudyFound | Stu
   }
 }
 
-async function ownLesson(question: string, viewer: string | null, dry?: boolean) {
-  const l = await lessonFor(question);
-  return l ? ictText(l.key, viewer, dry ? "pro" : undefined) : null;
+async function ownLesson(kits: KitId[], question: string, viewer: string | null, dry?: boolean) {
+  const l = await lessonFor(question, kits);
+  return l ? kitText(l.kit, l.key, viewer, dry ? "pro" : undefined) : null;
+}
+
+/** A course lesson's words by the ref of a kept answer ("ict:ch3/x", "eng2:m5/x"); null when it is gone. Throws when the files can't be read. */
+export async function textOfRef(ref: string): Promise<string | null> {
+  const [kit, key] = ref.split(":") as [string, string];
+  if (!isKitId(kit)) return null;
+  const c = await kitContent(kit, true);
+  return byKeyIn(c, key) ? lessonText((await c.lesson(key)).blocks) : null;
 }
 
 /** The last answer told another way by the free model, from that answer alone. Null = it couldn't. */

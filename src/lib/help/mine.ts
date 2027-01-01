@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
 import { coachStats } from "@/lib/coach";
+import { kitSubject } from "@/lib/course-kit/kit";
 import { db } from "@/lib/db";
 import { courses, enrollments, examAttempts, levels, subjects } from "@/lib/db/schema";
 import { myClass } from "@/lib/prefs";
@@ -50,7 +51,7 @@ export async function mineOf(userId: string) {
       const s = names.find((x) => x.id === w.subjectId);
       return s ? [{ level: s.level, subject: s.slug, chapter: w.chapterId ?? null }] : [];
     }),
-    courses: running.flatMap((c) => (c.builtin === "ict" ? [{ level: "hsc", subject: "ict" }] : c.builtin === "eng2" || c.builtin === "eng1" ? [{ level: "hsc", subject: "english" }] : c.subject ? [{ level: c.level, subject: c.subject }] : [])),
+    courses: running.flatMap((c) => (kitSubject(c.builtin) ? [{ level: "hsc", subject: kitSubject(c.builtin)! }] : c.subject ? [{ level: c.level, subject: c.subject }] : [])),
     examUntil: exam,
   };
 }
