@@ -22,6 +22,7 @@ export const PAGE_DOORS: Record<string, Door> = {
   "code/shared/[id]": "all", // one learner's own code, opened by its link; nothing of the course is in it
   lab: "all", // names of the labs
   "lab/[lab]": "gate",
+  plan: "all", // names, minutes and marks; the learner's own results are added in the browser
   progress: "all", // the learner's own
   studio: "all", // tasks and the learner's own texts
   tests: "gate",

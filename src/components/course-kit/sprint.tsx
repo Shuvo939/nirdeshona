@@ -16,7 +16,7 @@ import { useKit } from "./kit-context";
 import { M } from "./maths-text";
 import { useCourseMe } from "./me";
 
-const T = {
+export const SPRINT_T = {
   bn: {
     from: "কোন পাঠ থেকে", mine: "যা পড়েছি", all: "পুরো কোর্স", unit: "একটি অধ্যায়", pick: "অধ্যায় বাছো", long: "কতক্ষণ", size: "{n}টি প্রশ্ন, {m} মিনিট",
     best: "তোমার সেরা: {r}/{n}", start: "শুরু করো", busy: "প্রশ্ন আসছে…", few: "এখান থেকে যথেষ্ট প্রশ্ন হয় না। অন্য পাঠ বাছো।", none: "এখনো কোনো পাঠ শেষ করোনি। পুরো কোর্স থেকে শুরু করো।", failed: "প্রশ্ন আনা গেল না। আবার চেষ্টা করো।",
@@ -33,7 +33,7 @@ const T = {
   },
 };
 type From = "mine" | "all" | "unit";
-type Round = { asks: SprintAsk[]; seconds: number };
+export type Round = { asks: SprintAsk[]; seconds: number };
 const btn = "inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-6 font-semibold transition active:scale-95 disabled:opacity-50";
 
 const bestKey = (kit: string, n: number) => `nd-sprint-${kit}-${n}`;
@@ -55,7 +55,7 @@ function keepBest(kit: string, n: number, v: number) {
 
 /** Short questions of the course's lessons against the clock. Practice: marked here, kept nowhere but the best result on this device. */
 export function Sprint({ locale }: { locale: Locale }) {
-  const t = T[locale];
+  const t = SPRINT_T[locale];
   const kit = useKit();
   const { me, outline } = useCourseMe();
   const [from, setFrom] = useState<From | null>(null);
@@ -114,7 +114,8 @@ function Best({ kitId, n, text }: { kitId: string; n: number; text: (r: number) 
   return best === null ? null : <p className="text-sm font-semibold text-muted-foreground">{text(best)}</p>;
 }
 
-function Running({ round, t, locale, kitId, busy, again, change }: { round: Round; t: (typeof T)["bn"]; locale: Locale; kitId: string; busy: boolean; again: () => void; change: () => void }) {
+/** One round, question by question, then what went wrong. `onEnd`: the level check (course-kit/plan.tsx) makes something else of it; no best is kept then. */
+export function Running({ round, t, locale, kitId, busy, again, change, onEnd }: { round: Round; t: (typeof SPRINT_T)["bn"]; locale: Locale; kitId: string; busy: boolean; again: () => void; change: () => void; onEnd?: (given: (Answer | null)[]) => void }) {
   const { asks, seconds } = round;
   const [given, setGiven] = useState<(Answer | null)[]>([]);
   const [text, setText] = useState("");
@@ -145,12 +146,15 @@ function Running({ round, t, locale, kitId, busy, again, change }: { round: Roun
   }, [at]);
   useEffect(() => {
     if (!ended) return;
+    if (onEnd) return onEnd(given);
     const had = readBest(kitId, asks.length);
     if (right > 0 && (had === null || right > had)) {
       keepBest(kitId, asks.length, right);
       queueMicrotask(() => setRecord(true));
     }
-  }, [ended, right, kitId, asks.length]);
+    // Once, when it ends.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended]);
 
   const give = (a: Answer | null) => {
     setGiven([...given, a]);
@@ -164,7 +168,7 @@ function Running({ round, t, locale, kitId, busy, again, change }: { round: Roun
     const wrong = asks.map((a, i) => ({ ...a, mine: given[i] ?? null })).filter((a) => !a.mine || !isRight(a.q, a.mine));
     return (
       <div className="flex flex-col gap-4">
-        <section role="status" className="rounded-3xl bg-card p-6 text-center shadow-soft">
+        {!onEnd && <section role="status" className="rounded-3xl bg-card p-6 text-center shadow-soft">
           <p className="text-4xl font-bold tabular-nums">{num(right)}/{num(asks.length)}</p>
           <p className="mt-1 text-[15px] text-muted-foreground">{over ? t.timeUp : t.done.replace("{t}", clock(seconds - left))}{record ? `, ${t.record}` : ""}</p>
           {!wrong.length && <p className="mt-1 font-semibold">{t.perfect}</p>}
@@ -172,7 +176,7 @@ function Running({ round, t, locale, kitId, busy, again, change }: { round: Roun
             <button type="button" onClick={change} className={cn(btn, "bg-muted max-sm:px-2")}>{t.change}</button>
             <button type="button" onClick={again} disabled={busy} className={cn(btn, "bg-go text-white max-sm:px-2")}>{busy ? <Loader2 className="size-5 animate-spin" /> : <RotateCcw className="size-5" />} {t.again}</button>
           </div>
-        </section>
+        </section>}
         {wrong.length > 0 && (
           <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
             <h2 className="text-lg font-bold">{t.wrong}</h2>
@@ -233,4 +237,4 @@ function Running({ round, t, locale, kitId, busy, again, change }: { round: Roun
   );
 }
 
-const told = (a: { q: SprintAsk["q"]; mine: Answer | null }, t: (typeof T)["bn"]) => (a.mine?.kind === "mcq" ? (a.q as { options: string[] }).options[a.mine.pick] : a.mine?.kind === "tf" ? (a.mine.value ? t.yes : t.no) : a.mine && "text" in a.mine ? a.mine.text : "");
+const told = (a: { q: SprintAsk["q"]; mine: Answer | null }, t: (typeof SPRINT_T)["bn"]) => (a.mine?.kind === "mcq" ? (a.q as { options: string[] }).options[a.mine.pick] : a.mine?.kind === "tf" ? (a.mine.value ? t.yes : t.no) : a.mine && "text" in a.mine ? a.mine.text : "");

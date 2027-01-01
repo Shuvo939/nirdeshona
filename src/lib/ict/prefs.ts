@@ -28,6 +28,10 @@ export type IctSettings = {
   /** The day of the exam (YYYY-MM-DD) and the lessons planned for a day. */
   examDate: string | null;
   daily: number;
+  /** Minutes a day for the course: what the day's list is fitted to (lib/course-kit/plan.ts). */
+  minutes: number;
+  /** The result of the level check, unit by unit; null: not taken. */
+  level: { at: string; by: Record<string, [right: number, asked: number]> } | null;
   /** The exam year, in a course whose book differs by year (Kit.batches); null: not chosen. */
   batch: string | null;
   /** Own exams kept by name (lib/course-kit/own-exam.ts packOwn). */
@@ -35,7 +39,8 @@ export type IctSettings = {
 };
 export type Setup = { name: string; own: string };
 export const MAX_SETUPS = 12;
-export const DEFAULTS: IctSettings = { spacing: "normal", paper: "plain", motion: true, mode: "full", board: true, practice: true, autoNext: false, vibrate: false, examDate: null, daily: 2, batch: null, setups: [] };
+export const MINUTES = [15, 30, 45, 60, 90] as const;
+export const DEFAULTS: IctSettings = { spacing: "normal", paper: "plain", motion: true, mode: "full", board: true, practice: true, autoNext: false, vibrate: false, examDate: null, daily: 2, minutes: 30, level: null, batch: null, setups: [] };
 export type IctPrefs = { settings: IctSettings; marks: Marks };
 
 /** Whole days from `today` to `date` (both YYYY-MM-DD); negative when it has passed. */

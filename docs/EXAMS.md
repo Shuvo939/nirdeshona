@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-Part 6 (plan, mistakes, routine, Disha, teacher, search for both English courses), then the last look (7).
+Part 6: the plan is made (docs/COURSES.md, "The plan"); then Disha on the courses (rules from our own texts, a hint first), the teacher's page for every course, one-page notes, a place for a video, badges, search. Then the last look (7).
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -59,8 +59,8 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 5.3 | Files, saving, versions, search, tidy, hints, errors in Bangla, stepping, own tests, preview, CSV, ZIP, offline, Disha with price first; sample programs | | live 2 Jan 2027; versions stay on the device (30 a project); 90 sample programs in `public/code-samples`, run by the tests |
 | 5.4 | Read-only sharing: owner can end it, noindex, report, nothing runs by itself, web pages in a sandbox | security test | live 2 Jan 2027 (#555): `/ict/code/shared/<id>`, `lib/ict/share.ts`; a shared page can fetch, load and reach nothing and is taken away when it leaves; staff can close a reported link for good; e2e "a shared project", `share.db.test.ts` |
 | 5.5 | Student code never on our servers; limits of time, memory, output; old projects open | | holds: everything runs in the browser; 5 seconds, 64 MB, limited output; old projects open in the studio |
-| 5.6 | Challenges by chapter and level, solved marks, hints in steps, answer only after a try or "show" | | made 2 Jan 2027: 76 challenges (HTML 16, C and Python by chapter 5, SQL by chapter 6), every solution run by the tests; e2e `challenges.spec.ts` |
-| 6 | Both English courses (and ICT where it fits): plan by weak items, mistakes coming back, routine by exam date, Disha's help, teacher's part, search | ENGLISH2.md phases 5 to 8, ENGLISH1.md phase 5 on | |
+| 5.6 | Challenges by chapter and level, solved marks, hints in steps, answer only after a try or "show" | | live (#556), 2 Jan 2027: 76 challenges (HTML 16, C and Python by chapter 5, SQL by chapter 6), every solution run by the tests; e2e `challenges.spec.ts` |
+| 6 | Both English courses (and ICT where it fits): plan by weak items, mistakes coming back, routine by exam date, Disha's help, teacher's part, search | ENGLISH2.md phases 5 to 8, ENGLISH1.md phase 5 on | the plan page of all three courses made (`/<course>/plan`: today, route, mistakes, marks, level check); Disha, teacher, notes, video and search to do |
 | 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | | |
 
 ## Added on 1 January 2027 (Shuvo's messages of the day)

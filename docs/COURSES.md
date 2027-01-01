@@ -29,3 +29,13 @@ Nobody finds or reads it: 404 on the course page, no demo lessons, noindex. Edit
 - [ ] Row in `docs/DISHA_DATA.md`.
 - [ ] Repo private before anything is sold.
 - [ ] Shuvo says so.
+
+## The plan
+
+`/<course>/plan` (`components/course-kit/plan.tsx`, `pages/plan.tsx`): one static page with the names, minutes and marks of the course (`plan-course.ts`); everything about the learner is reckoned in the browser from `/me` and `/papers` (`lib/course-kit/plan.ts`, tested), so it costs no query of its own.
+
+- **Today**: an old mistake, something weak, a new lesson, five words, fitted to the minutes a day; made once a day and kept on the device. With `KitDef.pair` (the other paper) and a learner in both, one list for both.
+- **Route**: counted back from the exam: the last 7 days model tests, the 14 before them practice, before that lessons. Too little time: what brings the most marks for its minutes goes first, and what won't fit is named.
+- **Mistakes**: a set or lesson check ever wrong comes back after 1, 3 and 7 days and leaves after three right days. What went wrong is marked again from the kept answers (`sets POST` with `look`, nothing is saved).
+- **Marks**: a range, only for questions with 3 results or more, only when those are worth half the paper. Written work counts by its exams, never by its checks. The level check (`sprint POST` with `level`, 20 minutes, kept as counts per unit in the settings) only points at weak units.
+- A new course gets it with its thin route; `marks`, `wordLab` and `pair` in its `KitDef` make it fuller.
