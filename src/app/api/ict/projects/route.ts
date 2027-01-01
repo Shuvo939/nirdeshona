@@ -9,7 +9,7 @@ import { cleanFiles, createProject, listProjects } from "@/lib/ict/progress";
 
 const Create = z.object({
   title: z.string().trim().min(1).max(80),
-  kind: z.enum(["c", "python", "web", "sql"]),
+  kind: z.enum(["c", "python", "web", "sql", "js"]),
   files: z.array(z.object({ name: z.string(), code: z.string() })),
 });
 

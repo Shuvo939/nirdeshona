@@ -6,7 +6,7 @@
  */
 const OFFLINE = "nd-offline-v1";
 const INDEX = "/__offline/index.json";
-const ASSET = /^\/(_next\/static|fonts|brand|pwa|api\/media)\//;
+const ASSET = /^\/(_next\/static|fonts|brand|pwa|api\/media|vendor\/(?:ict|pyodide|sqljs)|code-samples)\//;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) =>

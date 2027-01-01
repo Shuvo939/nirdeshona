@@ -5,9 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
-import { addToBody, HTML_PIECES, noLocalFiles, readHtml } from "@/lib/ict/html-tools";
+import { addToBody, HTML_PIECES, readHtml } from "@/lib/ict/html-tools";
 import { WEB_EXPERIMENTS } from "@/lib/ict/playground";
 import { findPageKnobs, turn } from "@/lib/ict/tune";
+import { composePage } from "@/lib/ict/web-page";
 import { cn } from "@/lib/utils";
 
 import { CodeEditor } from "../code-editor";
@@ -24,7 +25,7 @@ export const WEB_TEMPLATES: Record<string, { label: string; html: string; css: s
   },
   profile: {
     label: "পরিচিতি পাতা",
-    html: '<div class="card">\n  <img src="/apple-icon.png" alt="ছবি" width="72">\n  <h2>রাফি আহমেদ</h2>\n  <p>একাদশ শ্রেণি · বিজ্ঞান</p>\n  <ul>\n    <li>প্রিয় বিষয়: ICT</li>\n    <li>শখ: প্রোগ্রামিং</li>\n  </ul>\n  <a href="https://www.nirdeshona.com" target="_blank">নির্দেশনা</a>\n</div>\n',
+    html: '<div class="card">\n  <img src="/apple-icon.png" alt="ছবি" width="72">\n  <h2>দিশা হক</h2>\n  <p>একাদশ শ্রেণি · বিজ্ঞান</p>\n  <ul>\n    <li>প্রিয় বিষয়: ICT</li>\n    <li>শখ: প্রোগ্রামিং</li>\n  </ul>\n  <a href="https://www.nirdeshona.com" target="_blank">নির্দেশনা</a>\n</div>\n',
     css: "body { font-family: sans-serif; background: #f4f4f5; display: grid; place-items: center; min-height: 90vh; }\n.card { background: white; padding: 24px; border-radius: 20px; box-shadow: 0 4px 20px #0001; max-width: 320px; text-align: center; }\nul { text-align: left; }\n",
     js: "",
   },
@@ -52,16 +53,9 @@ const VIEWPORTS = { phone: 375, tablet: 768, desktop: 0 } as const;
 type Page = { html: string; css: string; js: string };
 const EXPERIMENTS = WEB_EXPERIMENTS.map((e) => ({ title: e.title, ask: e.ask, see: e.see, set: { html: e.html, css: e.css ?? "", js: "" } }));
 
-/** Console and the element inspector, injected into the sandboxed preview. */
-const BRIDGE = `<script>(function(){var send=function(t,a){try{parent.postMessage({ndWeb:1,t:t,a:a},"*")}catch(e){}};["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){send(k,[].map.call(arguments,function(x){try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" "));o&&o.apply(console,arguments)}});window.onerror=function(m,s,l){send("error",m+" (লাইন "+l+")")};window.alert=function(m){send("alert",String(m))};document.addEventListener("click",function(e){if(!window.__ndInspect)return;e.preventDefault();e.stopPropagation();var el=e.target,p=[];while(el&&el.tagName&&p.length<5){p.unshift(el.tagName.toLowerCase()+(el.id?"#"+el.id:"")+(el.className&&typeof el.className==="string"?"."+el.className.trim().split(/\\s+/).join("."):""));el=el.parentElement}send("inspect",p.join(" > "))},true);window.addEventListener("message",function(e){if(e.data&&e.data.ndInspect!==undefined)window.__ndInspect=e.data.ndInspect})})();</script>`;
-
-function compose({ html, css, js }: Page, bridge = BRIDGE) {
-  const style = css.trim() ? `<style>${css}</style>` : "";
-  const script = js.trim() ? `<script>${js.replace(/<\/script/gi, "<\\/script")}</script>` : "";
-  const doc = /<html[\s>]/i.test(html) ? html : `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`;
-  const withHead = /<head[^>]*>/i.test(doc) ? doc.replace(/<head[^>]*>/i, (m) => `${m}<meta charset="utf-8">${bridge}${style}`) : `${bridge}${style}${doc}`;
-  return /<\/body>/i.test(withHead) ? withHead.replace(/<\/body>/i, `${script}</body>`) : withHead + script;
-}
+const asFiles = ({ html, css, js }: Page) => [{ name: "index.html", code: html }, { name: "style.css", code: css }, { name: "script.js", code: js }];
+/** The page as one document: the same as in the code studio (lib/ict/web-page). */
+const compose = (p: Page, bridge = true) => composePage(asFiles(p), "index.html", bridge);
 
 /**
  * HTML & Web Design Lab: HTML, CSS and JavaScript side by side with a live preview. The preview is
@@ -79,7 +73,7 @@ export function WebLab({ L, html, css, js, template, onChange, compact }: { loca
   const [group, setGroup] = useState(0);
   const [width, setWidth] = useState(0);
   const [auto, setAuto] = useState(true);
-  const [doc, setDoc] = useState(() => noLocalFiles(compose(code)));
+  const [doc, setDoc] = useState(() => compose(code));
   const [logs, setLogs] = useState<{ t: string; a: string }[]>([]);
   const [inspect, setInspect] = useState(false);
   const [picked, setPicked] = useState("");
@@ -102,13 +96,13 @@ export function WebLab({ L, html, css, js, template, onChange, compact }: { loca
   }, [code]);
   const show = () => {
     setLogs([]);
-    setDoc(noLocalFiles(compose(code)));
+    setDoc(compose(code));
   };
   useEffect(() => {
     if (!auto) return;
     const id = setTimeout(() => {
       setLogs([]);
-      setDoc(noLocalFiles(compose(code)));
+      setDoc(compose(code));
     }, 300);
     return () => clearTimeout(id);
   }, [code, auto]);
@@ -116,7 +110,7 @@ export function WebLab({ L, html, css, js, template, onChange, compact }: { loca
     const on = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow || !e.data?.ndWeb) return;
       if (e.data.t === "inspect") setPicked(String(e.data.a));
-      else setLogs((l) => [...l.slice(-49), { t: String(e.data.t), a: String(e.data.a) }]);
+      else if (e.data.t !== "go") setLogs((l) => [...l.slice(-49), { t: String(e.data.t), a: String(e.data.a) }]);
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
@@ -133,7 +127,7 @@ export function WebLab({ L, html, css, js, template, onChange, compact }: { loca
   };
   const download = () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([compose(code, "")], { type: "text/html" }));
+    a.href = URL.createObjectURL(new Blob([compose(code, false)], { type: "text/html" }));
     a.download = "index.html";
     a.click();
     URL.revokeObjectURL(a.href);

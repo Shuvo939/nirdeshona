@@ -1479,3 +1479,9 @@ html[data-cl-left] [data-grip="left"], html[data-cl-right] [data-grip="right"], 
 @keyframes nd-shimmer { from { background-position: 125% 0; } to { background-position: -25% 0; } }
 @media (prefers-reduced-motion: reduce) { .nd-shimmer { animation: none; } }
 html[data-motion="reduce"] .nd-shimmer { animation: none; }
+
+/* The code studio in its light look: the dark panels of every code box (white words, pale greens and reds) turn over by their colours alone. */
+.ide-light {
+  --color-white: #18181b; --color-ide: #ffffff; --color-ide-bar: #f4f4f5; --color-ide-deep: #fafafa; --color-ide-text: #18181b;
+  --color-emerald-200: #065f46; --color-emerald-300: #047857; --color-rose-300: #be123c; --color-amber-200: #92400e; --color-amber-300: #b45309; --color-sky-300: #0369a1;
+}

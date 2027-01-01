@@ -1,0 +1,327 @@
+## পেজের কাঠামো | Page structure
+# প্রথম পেজ | A first page
+? title বদলাও। প্রিভিউতে নয়, ব্রাউজারের ট্যাবে এটি দেখা যায়।
+<!DOCTYPE html>
+<html>
+<head>
+    <title>আমার প্রথম পেজ</title>
+</head>
+<body>
+    <h1>স্বাগতম</h1>
+    <p>আমার নাম দিশা হক। আমি একাদশ শ্রেণিতে পড়ি।</p>
+    <hr>
+    <p>এটি <b>মোটা</b>, এটি <i>বাঁকা</i>, এটি <u>দাগ দেওয়া</u>।</p>
+</body>
+</html>
+# শিরোনাম, উপরে-নিচে লেখা | Headings, superscript and subscript
+? H₂SO₄ আর (a+b)² লেখো।
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>h1 শিরোনাম</h1>
+    <h3>h3 শিরোনাম</h3>
+    <h6>h6 শিরোনাম</h6>
+    <p>পানি: H<sub>2</sub>O</p>
+    <p>বর্গ: x<sup>2</sup> + y<sup>2</sup></p>
+</body>
+</html>
+## তালিকা | Lists
+# ক্রমিক ও বুলেট তালিকা | Ordered and bulleted lists
+? type="A" করো, start="3" যোগ করো। কোন বর্ণ থেকে শুরু হলো?
+<!DOCTYPE html>
+<html>
+<body>
+    <h3>বিষয়</h3>
+    <ol type="1">
+        <li>বাংলা</li>
+        <li>ইংরেজি</li>
+        <li>আইসিটি</li>
+    </ol>
+    <h3>নাশতা</h3>
+    <ul type="square">
+        <li>চা</li>
+        <li>বিস্কুট</li>
+    </ul>
+</body>
+</html>
+# তালিকার ভেতরে তালিকা | A list inside a list
+? ভেতরের তালিকাটি ol করো।
+<!DOCTYPE html>
+<html>
+<body>
+    <ul>
+        <li>কম্পিউটার
+            <ul>
+                <li>হার্ডওয়্যার</li>
+                <li>সফটওয়্যার</li>
+            </ul>
+        </li>
+        <li>মোবাইল</li>
+    </ul>
+</body>
+</html>
+## টেবিল | Tables
+# ফলাফলের টেবিল | A table of results
+? “গঠন” ট্যাবে সারি আর ঘরগুলো দেখো। আরেকজনের সারি যোগ করো।
+<!DOCTYPE html>
+<html>
+<body>
+    <table border="1" cellpadding="8">
+        <caption>প্রথম সাময়িক পরীক্ষা</caption>
+        <tr>
+            <th>রোল</th>
+            <th>নাম</th>
+            <th>নম্বর</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>দিশা</td>
+            <td>92</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>রাফি</td>
+            <td>67</td>
+        </tr>
+    </table>
+</body>
+</html>
+# colspan ও rowspan | colspan and rowspan
+? “মান” ট্যাবে colspan বদলে দেখো টেবিল কোথায় ভাঙে।
+<!DOCTYPE html>
+<html>
+<body>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th rowspan="2">নাম</th>
+            <th colspan="2">আইসিটি</th>
+        </tr>
+        <tr>
+            <th>MCQ</th>
+            <th>CQ</th>
+        </tr>
+        <tr>
+            <td>দিশা</td>
+            <td>22</td>
+            <td>45</td>
+        </tr>
+    </table>
+</body>
+</html>
+# ক্লাস রুটিন | A class routine
+? আজকের দিনের সারিতে bgcolor="lightyellow" দাও।
+<!DOCTYPE html>
+<html>
+<body>
+    <h2 align="center">ক্লাস রুটিন</h2>
+    <table border="1" cellpadding="8" align="center">
+        <tr bgcolor="lightblue">
+            <th>বার</th>
+            <th>১০টা</th>
+            <th>১১টা</th>
+            <th>১২টা</th>
+        </tr>
+        <tr align="center">
+            <td>রবি</td>
+            <td>বাংলা</td>
+            <td>ইংরেজি</td>
+            <td>আইসিটি</td>
+        </tr>
+        <tr align="center">
+            <td>সোম</td>
+            <td>পদার্থ</td>
+            <td colspan="2">ব্যবহারিক</td>
+        </tr>
+    </table>
+</body>
+</html>
+## লিংক ও ছবি | Links and pictures
+# ছবি আর ছবিতে লিংক | A picture, and a picture as a link
+? width বাড়াও। height না দিলেও ছবি ঠিক থাকে কেন?
+<!DOCTYPE html>
+<html>
+<body>
+    <h3>ছবি</h3>
+    <img src="/apple-icon.png" alt="নির্দেশনার লোগো" width="100">
+    <h3>ছবিতে চাপলে সাইট</h3>
+    <a href="https://www.nirdeshona.com"><img src="/apple-icon.png" alt="নির্দেশনা" width="60" border="0"></a>
+</body>
+</html>
+# একই পেজে লিংক | A link inside the page
+? নিচে “ওপরে যাও” লিংকটি কাজ করে কেমন করে?
+<!DOCTYPE html>
+<html>
+<body>
+    <h2 id="top">সূচি</h2>
+    <a href="#history">ইতিহাসে যাও</a>
+    <p style="height: 900px">মাঝের লেখা</p>
+    <h2 id="history">ইতিহাস</h2>
+    <p>১৯৬৯ সালে ARPANET চালু হয়।</p>
+    <a href="#top">ওপরে যাও</a>
+</body>
+</html>
+# কয়েক পেজের ওয়েবসাইট | A website of several pages
+? contact.html নামে আরেকটি পেজ বানাও, মেনুতে তার লিংক দাও।
+@ index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>আমাদের কলেজ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">প্রথম পাতা</a>
+        <a href="about.html">পরিচিতি</a>
+    </nav>
+    <h1>আমাদের কলেজ</h1>
+    <p>ভর্তি চলছে।</p>
+</body>
+</html>
+@ about.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>পরিচিতি</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">প্রথম পাতা</a>
+        <a href="about.html">পরিচিতি</a>
+    </nav>
+    <h1>পরিচিতি</h1>
+    <p>কলেজটি নদীর পাড়ে।</p>
+</body>
+</html>
+@ style.css
+body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 16px;
+}
+nav {
+    background: #1d4ed8;
+    padding: 12px;
+    border-radius: 12px;
+}
+nav a {
+    color: white;
+    margin-right: 16px;
+}
+## ফর্ম | Forms
+# ভর্তির ফর্ম | An admission form
+? “পাঠাও” চাপো, তারপর “কনসোল” ট্যাবে দেখো কী কী পাঠানো হতো।
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>ভর্তির ফর্ম</h2>
+    <form action="#" method="post">
+        <p>নাম: <input type="text" name="name"></p>
+        <p>পাসওয়ার্ড: <input type="password" name="pass"></p>
+        <p>
+            বিভাগ:
+            <input type="radio" name="dept" value="science"> বিজ্ঞান
+            <input type="radio" name="dept" value="arts"> মানবিক
+        </p>
+        <p>
+            শখ:
+            <input type="checkbox" name="hobby" value="book"> বই
+            <input type="checkbox" name="hobby" value="game"> খেলা
+        </p>
+        <p>
+            জেলা:
+            <select name="district">
+                <option>ঢাকা</option>
+                <option>খুলনা</option>
+            </select>
+        </p>
+        <input type="submit" value="পাঠাও">
+        <input type="reset" value="মুছো">
+    </form>
+</body>
+</html>
+## CSS ও JavaScript (সিলেবাসের বাইরে) | CSS and JavaScript (beyond the syllabus)
+# পরিচিতি কার্ড | A profile card
+? border-radius আর box-shadow-এর মান বদলাও।
+@ index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>পরিচিতি</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card">
+        <h2>দিশা হক</h2>
+        <p>একাদশ শ্রেণি, বিজ্ঞান</p>
+        <a href="https://www.nirdeshona.com">নির্দেশনা</a>
+    </div>
+</body>
+</html>
+@ style.css
+body {
+    font-family: sans-serif;
+    background: #f4f4f5;
+    display: grid;
+    place-items: center;
+    min-height: 90vh;
+}
+.card {
+    background: white;
+    padding: 24px 40px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px #0002;
+    text-align: center;
+}
+# বোতামে গোনা | A counter on a button
+? গোনা ১০ হলে লেখার রং লাল করো।
+@ index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>গোনা</title>
+</head>
+<body>
+    <h1 id="n">0</h1>
+    <button id="add">এক বাড়াও</button>
+    <button id="zero">শূন্য করো</button>
+    <script src="script.js"></script>
+</body>
+</html>
+@ script.js
+let n = 0;
+const show = () => {
+    document.getElementById("n").textContent = n;
+    console.log("এখন", n);
+};
+document.getElementById("add").onclick = () => {
+    n++;
+    show();
+};
+document.getElementById("zero").onclick = () => {
+    n = 0;
+    show();
+};
+# ছোট ক্যালকুলেটর | A small calculator
+? গুণ আর ভাগের বোতামও যোগ করো।
+@ index.html
+<!DOCTYPE html>
+<html>
+<body>
+    <input id="a" type="number" value="12">
+    <input id="b" type="number" value="5">
+    <p>
+        <button onclick="work('+')">+</button>
+        <button onclick="work('-')">-</button>
+    </p>
+    <h2 id="out">?</h2>
+    <script src="script.js"></script>
+</body>
+</html>
+@ script.js
+function work(op) {
+    const a = Number(document.getElementById("a").value);
+    const b = Number(document.getElementById("b").value);
+    document.getElementById("out").textContent = op === "+" ? a + b : a - b;
+}

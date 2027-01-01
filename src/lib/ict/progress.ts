@@ -15,7 +15,7 @@ import { checkChapter } from "./chapter-check";
 import { ictCompleteLesson } from "./course";
 import type { LessonPart } from "./left";
 import type { IctPrefs } from "./prefs";
-import type { CodeLang } from "./types";
+import { MAX_FILE, tooBig, type ProjectKind } from "./studio";
 
 /*
  * What a student did in HSC ICT. Lessons and labs are public pages (cached for everyone); a
@@ -26,8 +26,7 @@ import type { CodeLang } from "./types";
 export { dhakaDay, streakOf } from "@/lib/course-kit/summary";
 
 export const PROJECT_LIMIT = 60;
-export const FILE_LIMIT = 6;
-export const FILE_BYTES = 64 * 1024;
+export const FILE_BYTES = MAX_FILE;
 export const ACTIVITY_KINDS = ["lesson", "check", "lab", "run", "challenge", "tutor"] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -112,7 +111,7 @@ export async function passChallenge(userId: string, key: string, code: string) {
 export type ProjectFile = { name: string; code: string };
 
 export function cleanFiles(files: ProjectFile[]): ProjectFile[] | null {
-  if (!Array.isArray(files) || files.length === 0 || files.length > FILE_LIMIT) return null;
+  if (!Array.isArray(files) || files.length === 0) return null;
   const out: ProjectFile[] = [];
   const names = new Set<string>();
   for (const f of files) {
@@ -122,7 +121,7 @@ export function cleanFiles(files: ProjectFile[]): ProjectFile[] | null {
     names.add(name);
     out.push({ name, code });
   }
-  return out;
+  return tooBig(out) ? null : out;
 }
 
 export async function listProjects(userId: string) {
@@ -143,7 +142,7 @@ export async function getProject(userId: string, id: string) {
   return row ?? null;
 }
 
-export async function createProject(userId: string, input: { title: string; kind: CodeLang; files: ProjectFile[] }) {
+export async function createProject(userId: string, input: { title: string; kind: ProjectKind; files: ProjectFile[] }) {
   const [{ n }] = await db.select({ n: count() }).from(ictProjects).where(eq(ictProjects.userId, userId));
   if (n >= PROJECT_LIMIT) return { error: "limit" as const };
   const [row] = await db.insert(ictProjects).values({ userId, title: input.title.slice(0, 80), kind: input.kind, files: input.files }).returning({ id: ictProjects.id });

@@ -1,0 +1,628 @@
+## ইনপুট ও হিসাব | Input and sums
+# দুটি সংখ্যার যোগ, বিয়োগ, গুণ, ভাগ | Four sums of two numbers
+? b-তে 0 দিয়ে চালাও। তারপর ভাগের আগে `if (b != 0)` বসিয়ে ভুলটি ঠেকাও।
+< 17 5
+#include <stdio.h>
+int main() {
+    int a, b;
+    printf("দুটি সংখ্যা দাও: ");
+    scanf("%d %d", &a, &b);
+    printf("\nযোগ = %d\n", a + b);
+    printf("বিয়োগ = %d\n", a - b);
+    printf("গুণ = %d\n", a * b);
+    printf("ভাগফল = %d, ভাগশেষ = %d\n", a / b, a % b);
+    return 0;
+}
+# ত্রিভুজের ক্ষেত্রফল, ভূমি ও উচ্চতা | Triangle area from base and height
+? `0.5` বদলে `1 / 2` লিখে চালাও। উত্তর 0 কেন আসে?
+< 12 7.5
+#include <stdio.h>
+int main() {
+    float base, height, area;
+    scanf("%f %f", &base, &height);
+    area = 0.5 * base * height;
+    printf("Area = %.2f\n", area);
+    return 0;
+}
+# ত্রিভুজের ক্ষেত্রফল, তিন বাহু | Triangle area from three sides
+? 1 2 9 দাও। এমন ত্রিভুজ হয় না, প্রোগ্রাম কী বলে?
+< 3 4 5
+#include <stdio.h>
+#include <math.h>
+int main() {
+    float a, b, c, s, area;
+    scanf("%f %f %f", &a, &b, &c);
+    if (a + b <= c || b + c <= a || c + a <= b) {
+        printf("এই তিন বাহুতে ত্রিভুজ হয় না\n");
+        return 0;
+    }
+    s = (a + b + c) / 2;
+    area = sqrt(s * (s - a) * (s - b) * (s - c));
+    printf("Area = %.2f\n", area);
+    return 0;
+}
+# বৃত্তের ক্ষেত্রফল ও পরিধি | Circle area and circumference
+? ব্যাসার্ধ দ্বিগুণ করো। পরিধি আর ক্ষেত্রফল কি একই গুণ বাড়ে?
+< 7
+#include <stdio.h>
+#define PI 3.1416
+int main() {
+    float r;
+    scanf("%f", &r);
+    printf("Area = %.2f\n", PI * r * r);
+    printf("Circumference = %.2f\n", 2 * PI * r);
+    return 0;
+}
+# সেলসিয়াস থেকে ফারেনহাইট | Celsius to Fahrenheit
+? উল্টোটা লেখো: ফারেনহাইট নিয়ে সেলসিয়াস দেখাবে।
+< 37
+#include <stdio.h>
+int main() {
+    float c, f;
+    scanf("%f", &c);
+    f = c * 9 / 5 + 32;
+    printf("%.1f C = %.1f F\n", c, f);
+    return 0;
+}
+# সেকেন্ডকে ঘণ্টা, মিনিট ও সেকেন্ডে | Seconds to hours, minutes and seconds
+? 86399 দাও। দিনের শেষ মুহূর্তটি আসে?
+< 7385
+#include <stdio.h>
+int main() {
+    int t, h, m, s;
+    scanf("%d", &t);
+    h = t / 3600;
+    m = t % 3600 / 60;
+    s = t % 60;
+    printf("%02d:%02d:%02d\n", h, m, s);
+    return 0;
+}
+# দুটি চলকের মান বদল | Swap two variables
+? তৃতীয় চলক ছাড়া, শুধু যোগ আর বিয়োগ দিয়ে একই কাজ করো।
+< 10 20
+#include <stdio.h>
+int main() {
+    int a, b, temp;
+    scanf("%d %d", &a, &b);
+    temp = a;
+    a = b;
+    b = temp;
+    printf("a = %d, b = %d\n", a, b);
+    return 0;
+}
+## শর্ত | Conditions
+# জোড় না বিজোড় | Even or odd
+? ঋণাত্মক বিজোড় সংখ্যা দিয়ে দেখো। `n % 2 == 1` লিখলে -7-এ কী হতো?
+< 24
+#include <stdio.h>
+int main() {
+    int n;
+    scanf("%d", &n);
+    if (n % 2 == 0)
+        printf("%d জোড়\n", n);
+    else
+        printf("%d বিজোড়\n", n);
+    return 0;
+}
+# তিন সংখ্যার মধ্যে বড়টি | Largest of three
+? তিনটি সমান সংখ্যা দাও। `>=` বদলে `>` করলে কী হয়?
+< 45 78 12
+#include <stdio.h>
+int main() {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    if (a >= b && a >= c)
+        printf("Largest = %d\n", a);
+    else if (b >= a && b >= c)
+        printf("Largest = %d\n", b);
+    else
+        printf("Largest = %d\n", c);
+    return 0;
+}
+# লিপ ইয়ার | Leap year
+? 1900, 2000 আর 2028 পরপর চালাও। 1900 কেন লিপ ইয়ার নয়?
+< 2028
+#include <stdio.h>
+int main() {
+    int y;
+    scanf("%d", &y);
+    if ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)
+        printf("%d is a leap year\n", y);
+    else
+        printf("%d is not a leap year\n", y);
+    return 0;
+}
+# নম্বর থেকে গ্রেড | Grade from marks
+? 79, 80, 32, 33 দাও, মানে সীমানার মানগুলো। সবগুলো ঠিক আসে?
+< 72
+#include <stdio.h>
+int main() {
+    int m;
+    scanf("%d", &m);
+    if (m < 0 || m > 100)
+        printf("নম্বর ঠিক নয়\n");
+    else if (m >= 80)
+        printf("A+\n");
+    else if (m >= 70)
+        printf("A\n");
+    else if (m >= 60)
+        printf("A-\n");
+    else if (m >= 50)
+        printf("B\n");
+    else if (m >= 40)
+        printf("C\n");
+    else if (m >= 33)
+        printf("D\n");
+    else
+        printf("F\n");
+    return 0;
+}
+# ধনাত্মক, ঋণাত্মক না শূন্য | Positive, negative or zero
+? `else if`-এর বদলে শুধু `if` দিলে কোন ইনপুটে দুটি লাইন আসে?
+< -8
+#include <stdio.h>
+int main() {
+    int n;
+    scanf("%d", &n);
+    if (n > 0)
+        printf("Positive\n");
+    else if (n < 0)
+        printf("Negative\n");
+    else
+        printf("Zero\n");
+    return 0;
+}
+# switch দিয়ে ক্যালকুলেটর | Calculator with switch
+? একটি `break` মুছে দাও। এবার কোন হিসাবে দুটি উত্তর আসে?
+< 12 * 5
+#include <stdio.h>
+int main() {
+    float a, b;
+    char op;
+    scanf("%f %c %f", &a, &op, &b);
+    switch (op) {
+        case '+':
+            printf("%.2f\n", a + b);
+            break;
+        case '-':
+            printf("%.2f\n", a - b);
+            break;
+        case '*':
+            printf("%.2f\n", a * b);
+            break;
+        case '/':
+            if (b == 0)
+                printf("0 দিয়ে ভাগ হয় না\n");
+            else
+                printf("%.2f\n", a / b);
+            break;
+        default:
+            printf("+ - * / এর একটি দাও\n");
+    }
+    return 0;
+}
+# স্বরবর্ণ না ব্যঞ্জনবর্ণ | Vowel or consonant
+? একটি সংখ্যা দাও। প্রোগ্রামটিকে শেখাও যে সেটি বর্ণ নয়।
+< e
+#include <stdio.h>
+int main() {
+    char c;
+    scanf("%c", &c);
+    switch (c) {
+        case 'a': case 'e': case 'i': case 'o': case 'u':
+        case 'A': case 'E': case 'I': case 'O': case 'U':
+            printf("%c is a vowel\n", c);
+            break;
+        default:
+            printf("%c is a consonant\n", c);
+    }
+    return 0;
+}
+## লুপ | Loops
+# ১ থেকে n-এর যোগফল | Sum from 1 to n
+? n দ্বিগুণ করো। যোগফল কি দ্বিগুণ হয়? n(n+1)/2 সূত্র দিয়ে মেলাও।
+< 100
+#include <stdio.h>
+int main() {
+    int i, n, sum = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++)
+        sum = sum + i;
+    printf("1 + 2 + ... + %d = %d\n", n, sum);
+    return 0;
+}
+# 1² + 2² + 3² + … + n² | Sum of squares
+? ঘনের যোগফল বের করো: 1³ + 2³ + … + n³।
+< 5
+#include <stdio.h>
+int main() {
+    int i, n, sum = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++)
+        sum += i * i;
+    printf("Sum = %d\n", sum);
+    return 0;
+}
+# বিজোড় সংখ্যার ধারা 1 + 3 + 5 + … | Series of odd numbers
+? শেষ সংখ্যা 9, 19, 29 দাও। যোগফলগুলোতে কোন ধরন দেখো?
+< 19
+#include <stdio.h>
+int main() {
+    int i, last, sum = 0;
+    scanf("%d", &last);
+    for (i = 1; i <= last; i = i + 2)
+        sum = sum + i;
+    printf("Sum = %d\n", sum);
+    return 0;
+}
+# নামতা | Times table
+? 1 থেকে 10 সব সংখ্যার নামতা একসাথে দেখাও, লুপের ভেতরে লুপ দিয়ে।
+< 7
+#include <stdio.h>
+int main() {
+    int i, n;
+    scanf("%d", &n);
+    for (i = 1; i <= 10; i++)
+        printf("%d x %2d = %3d\n", n, i, n * i);
+    return 0;
+}
+# ফ্যাক্টোরিয়াল | Factorial
+? 12 পর্যন্ত ঠিক আসে। `long long` বদলে `int` করে 13 দাও। কী হলো?
+< 10
+#include <stdio.h>
+int main() {
+    int i, n;
+    long long f = 1;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++)
+        f = f * i;
+    printf("%d! = %lld\n", n, f);
+    return 0;
+}
+# গ.সা.গু. ও ল.সা.গু. | GCD and LCM
+? “ধাপে ধাপে” ট্যাবে চালিয়ে দেখো x আর y কীভাবে ছোট হয়।
+< 48 36
+#include <stdio.h>
+int main() {
+    int a, b, x, y, r;
+    scanf("%d %d", &a, &b);
+    x = a;
+    y = b;
+    while (y != 0) {
+        r = x % y;
+        x = y;
+        y = r;
+    }
+    printf("GCD = %d\n", x);
+    printf("LCM = %d\n", a * b / x);
+    return 0;
+}
+# মৌলিক সংখ্যা কি না | Prime or not
+? 1 দাও। তারপর 2 আর 49 দাও। `i * i <= n` কেন যথেষ্ট?
+< 29
+#include <stdio.h>
+int main() {
+    int i, n, prime = 1;
+    scanf("%d", &n);
+    if (n < 2)
+        prime = 0;
+    for (i = 2; i * i <= n; i++)
+        if (n % i == 0) {
+            prime = 0;
+            break;
+        }
+    if (prime)
+        printf("%d is prime\n", n);
+    else
+        printf("%d is not prime\n", n);
+    return 0;
+}
+# ফিবোনাচ্চি ধারা | Fibonacci series
+? শুরুর দুটি মান 2 আর 1 করো। এটিকে বলে লুকাস ধারা।
+< 10
+#include <stdio.h>
+int main() {
+    int i, n, a = 0, b = 1, c;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        printf("%d ", a);
+        c = a + b;
+        a = b;
+        b = c;
+    }
+    printf("\n");
+    return 0;
+}
+# অঙ্কের যোগফল ও উল্টো সংখ্যা | Sum of digits and the reverse
+? 1221 দাও। উল্টো সংখ্যা সমান হলে “Palindrome” লেখাও।
+< 4582
+#include <stdio.h>
+int main() {
+    int n, d, sum = 0, rev = 0;
+    scanf("%d", &n);
+    while (n > 0) {
+        d = n % 10;
+        sum = sum + d;
+        rev = rev * 10 + d;
+        n = n / 10;
+    }
+    printf("Sum of digits = %d\nReverse = %d\n", sum, rev);
+    return 0;
+}
+# do while: ঠিক উত্তর না আসা পর্যন্ত | do while until it is right
+? ইনপুট ট্যাব খালি করে চালাও। প্রোগ্রাম নিজে থেমে তোমার কাছে সংখ্যা চাইবে।
+< 30
+< 70
+< 42
+#include <stdio.h>
+int main() {
+    int secret = 42, n;
+    do {
+        printf("সংখ্যাটি আন্দাজ করো: ");
+        scanf("%d", &n);
+        if (n < secret)
+            printf("আরও বড়\n");
+        else if (n > secret)
+            printf("আরও ছোট\n");
+    } while (n != secret);
+    printf("ঠিক ধরেছ!\n");
+    return 0;
+}
+# তারার ত্রিভুজ | Triangle of stars
+? ভেতরের লুপে `j <= i` বদলে `j <= n - i + 1` করো।
+< 5
+#include <stdio.h>
+int main() {
+    int i, j, n;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        for (j = 1; j <= i; j++)
+            printf("* ");
+        printf("\n");
+    }
+    return 0;
+}
+# সংখ্যার পিরামিড | Pyramid of numbers
+? তারা দিয়ে একই পিরামিড বানাও।
+< 5
+#include <stdio.h>
+int main() {
+    int i, j, n;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        for (j = 1; j <= n - i; j++)
+            printf(" ");
+        for (j = 1; j <= i; j++)
+            printf("%d ", j);
+        printf("\n");
+    }
+    return 0;
+}
+# goto দিয়ে লুপ | A loop with goto
+? একই কাজ for আর while দিয়ে লেখো। কোনটি পড়তে সহজ?
+#include <stdio.h>
+int main() {
+    int i = 1;
+again:
+    printf("%d ", i);
+    i++;
+    if (i <= 10)
+        goto again;
+    printf("\n");
+    return 0;
+}
+# break আর continue | break and continue
+? `continue` আর `break` অদলবদল করলে কোন সংখ্যাগুলো আসে?
+#include <stdio.h>
+int main() {
+    int i;
+    for (i = 1; i <= 20; i++) {
+        if (i % 3 == 0)
+            continue;
+        if (i > 14)
+            break;
+        printf("%d ", i);
+    }
+    printf("\n");
+    return 0;
+}
+## অ্যারে | Arrays
+# সবচেয়ে বড় ও ছোট সংখ্যা | Largest and smallest
+? সব সংখ্যা ঋণাত্মক দাও। `max = 0` দিয়ে শুরু করলে ভুল হতো কেন?
+< 5
+< 12 45 7 60 33
+#include <stdio.h>
+int main() {
+    int a[100], i, n, max, min;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    max = min = a[0];
+    for (i = 1; i < n; i++) {
+        if (a[i] > max)
+            max = a[i];
+        if (a[i] < min)
+            min = a[i];
+    }
+    printf("Max = %d\nMin = %d\n", max, min);
+    return 0;
+}
+# নম্বরের গড়, কে কে ওপরে | Average, and who is above it
+? একজনের নম্বর 0 করে দাও। গড়ের ওপরে কতজন হলো?
+< 6
+< 70 85 62 90 48 77
+#include <stdio.h>
+int main() {
+    int mark[50], i, n, sum = 0;
+    float avg;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &mark[i]);
+        sum += mark[i];
+    }
+    avg = (float) sum / n;
+    printf("Average = %.2f\n", avg);
+    for (i = 0; i < n; i++)
+        if (mark[i] > avg)
+            printf("রোল %d: %d\n", i + 1, mark[i]);
+    return 0;
+}
+# ছোট থেকে বড় সাজানো | Sort from small to large
+? তুলনার `>` বদলে `<` করো। ক্রম উল্টে গেল?
+< 6
+< 34 8 50 12 3 27
+#include <stdio.h>
+int main() {
+    int a[100], i, j, n, t;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    for (i = 0; i < n - 1; i++)
+        for (j = 0; j < n - 1 - i; j++)
+            if (a[j] > a[j + 1]) {
+                t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+    for (i = 0; i < n; i++)
+        printf("%d ", a[i]);
+    printf("\n");
+    return 0;
+}
+# দুটি ম্যাট্রিক্সের যোগ | Add two matrices
+? বিয়োগ করো। তারপর ভাবো, গুণ করতে কয়টি লুপ লাগবে?
+#include <stdio.h>
+int main() {
+    int a[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    int b[2][3] = {{6, 5, 4}, {3, 2, 1}};
+    int i, j;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 3; j++)
+            printf("%3d", a[i][j] + b[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+## লেখা (string) | Strings
+# নাম নিয়ে সম্ভাষণ | Greet by name
+? gets বদলে scanf("%s", name) দাও। দুই শব্দের নামে কী হয়?
+< Disha Haque
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char name[50];
+    gets(name);
+    printf("Hello, %s!\n", name);
+    printf("Length = %d\n", (int) strlen(name));
+    return 0;
+}
+# শব্দ উল্টো করা | Reverse a word
+? level লিখে দেখো। উল্টো আর সোজা সমান হলে জানাও।
+< Bangla
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char s[100];
+    int i;
+    gets(s);
+    for (i = strlen(s) - 1; i >= 0; i--)
+        putchar(s[i]);
+    printf("\n");
+    return 0;
+}
+# কয়টি স্বরবর্ণ | Count the vowels
+? বড় হাতের বর্ণও যেন গোনে, সেজন্য tolower() সরিয়ে দেখো কী বদলায়।
+< I love Bangladesh
+#include <stdio.h>
+#include <ctype.h>
+int main() {
+    char s[100], c;
+    int i, n = 0;
+    gets(s);
+    for (i = 0; s[i] != '\0'; i++) {
+        c = tolower(s[i]);
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')
+            n++;
+    }
+    printf("Vowels = %d\n", n);
+    return 0;
+}
+## ফাংশন ও আরও | Functions and more
+# নিজের ফাংশন: দুই সংখ্যার বড়টি | Your own function
+? তিন সংখ্যার বড়টি বের করো, max() ফাংশনটি দুবার ডেকে।
+< 14 29
+#include <stdio.h>
+int max(int a, int b) {
+    if (a > b)
+        return a;
+    return b;
+}
+int main() {
+    int x, y;
+    scanf("%d %d", &x, &y);
+    printf("Larger = %d\n", max(x, y));
+    return 0;
+}
+# রিকার্সিভ ফ্যাক্টোরিয়াল | Recursive factorial
+? `n <= 1` শর্তটি মুছে চালাও। প্রোগ্রাম থামে না কেন?
+< 6
+#include <stdio.h>
+long long fact(int n) {
+    if (n <= 1)
+        return 1;
+    return n * fact(n - 1);
+}
+int main() {
+    int n;
+    scanf("%d", &n);
+    printf("%d! = %lld\n", n, fact(n));
+    return 0;
+}
+# struct: ছাত্রের তথ্য | struct: a student's record
+? আরেকটি ঘর যোগ করো: char section; তারপর সেটিও দেখাও।
+#include <stdio.h>
+struct student {
+    int roll;
+    char name[30];
+    float gpa;
+};
+int main() {
+    struct student s[3] = {{1, "Disha", 5.00}, {2, "Rafi", 4.67}, {3, "Mitu", 4.83}};
+    int i;
+    for (i = 0; i < 3; i++)
+        printf("%d  %-8s %.2f\n", s[i].roll, s[i].name, s[i].gpa);
+    return 0;
+}
+# পয়েন্টার দিয়ে মান বদল | Swap through pointers
+? `*` আর `&` সরিয়ে দাও। main()-এ মান বদলায় না কেন?
+#include <stdio.h>
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+int main() {
+    int x = 5, y = 9;
+    swap(&x, &y);
+    printf("x = %d, y = %d\n", x, y);
+    return 0;
+}
+# কয়েকটি ফাইলের প্রোগ্রাম | A program of several files
+? area.c-তে square() নামে আরেকটি ফাংশন যোগ করো, area.h-তেও তার নাম লেখো।
+< 6 4
+@ main.c
+#include <stdio.h>
+#include "area.h"
+int main() {
+    float l, w;
+    scanf("%f %f", &l, &w);
+    printf("Area = %.2f\n", rectangle(l, w));
+    return 0;
+}
+@ area.h
+float rectangle(float l, float w);
+@ area.c
+#include "area.h"
+float rectangle(float l, float w) {
+    return l * w;
+}

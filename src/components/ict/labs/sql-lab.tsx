@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, Download, Loader2, Play, RotateCcw, Table2 } from "@/components/icons";
+import { Loader2, Play, RotateCcw } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -15,20 +15,10 @@ import { openSathi } from "@/components/help/open-sathi";
 import { Bench, useBench, type Experiment } from "@/components/course-kit/bench";
 import { QueryBuilder } from "./query-builder";
 import { chip, chipRow } from "./shared";
+import { SqlResults, SqlSchema } from "./sql-parts";
 
 /** `seed` counts up to ask for fresh tables. */
 type S = { preset: string; sql: string; seed: number };
-type Table = NonNullable<SqlResult["results"]>[number];
-
-function saveCsv(r: Table) {
-  const cell = (v: unknown) => (v === null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\ufeff", [r.columns, ...r.rows].map((x) => x.map(cell).join(",")).join("\n")], { type: "text/csv" }));
-  a.download = "result.csv";
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
 /**
  * Database Lab: SQLite in the browser (its own worker, its own database, never Nirdeshona's).
  * A preset fills the tables; every run shows each statement's result and the current schema. A query can
@@ -148,79 +138,11 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, 
             </details>
           )}
         </div>
-        <aside className="rounded-2xl bg-muted/50 p-3 text-sm">
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-            <Database className="size-3.5" /> {T.tables}
-          </p>
-          {!res?.schema?.length ? (
-            <p className="text-xs text-muted-foreground">{T.noTables}</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {res.schema.map((t) => (
-                <li key={t.name}>
-                  <button type="button" onClick={() => (bench.set({ sql: `SELECT * FROM ${t.name};` }), void run(`SELECT * FROM ${t.name};`))} className="flex w-full items-center gap-1.5 font-mono text-sm font-bold hover:underline">
-                    <Table2 className="size-3.5" /> {t.name} <span className="ml-auto font-sans text-xs font-normal text-muted-foreground">{T.rows.replace("{n}", String(t.count))}</span>
-                  </button>
-                  <ul className="mt-0.5 pl-5 font-mono text-xs text-muted-foreground">
-                    {t.columns.map((c) => (
-                      <li key={c.name}>
-                        {c.pk ? "🔑 " : t.fks.some((f) => f.from === c.name) ? "🔗 " : ""}
-                        {c.name} <span className="opacity-70">{c.type}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>
+        <SqlSchema schema={res?.schema} T={T} onTable={(n) => (bench.set({ sql: `SELECT * FROM ${n};` }), void run(`SELECT * FROM ${n};`))} className="rounded-2xl bg-muted/50 p-3" />
       </div>
       <div className="mt-3 flex flex-col gap-3" aria-live="polite">
         {res && !res.ok && <pre className="whitespace-pre-wrap rounded-2xl bg-danger-soft p-3 font-mono text-sm">{res.error}</pre>}
-        {res?.results?.map((r, i) => (
-          <div key={i} className="overflow-hidden rounded-2xl border border-border">
-            <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-3 py-1 font-mono text-xs text-muted-foreground">
-              <p className="min-w-0 flex-1 truncate py-0.5">{r.sql}</p>
-              {r.rows.length > 0 && (
-                <button type="button" onClick={() => saveCsv(r)} aria-label="CSV নামাও" title="CSV নামাও" className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-muted">
-                  <Download className="size-3.5" />
-                </button>
-              )}
-            </div>
-            {r.columns.length ? (
-              <div className="nd-scroll-thin max-h-72 overflow-auto">
-                <table className="w-full min-w-max text-sm">
-                  <thead className="sticky top-0 bg-card">
-                    <tr>
-                      {r.columns.map((c) => (
-                        <th key={c} className="px-3 py-1.5 text-left font-mono text-xs">
-                          {c}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.rows.map((row, j) => (
-                      <tr key={j} className="border-t border-border/60">
-                        {row.map((v, k) => (
-                          <td key={k} className={cn("px-3 py-1.5", typeof v === "number" && "font-mono")}>
-                            {v === null ? <span className="text-muted-foreground">NULL</span> : String(v)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="border-t border-border/60 px-3 py-1 text-xs text-muted-foreground">{T.rows.replace("{n}", String(r.rows.length + (r.more ?? 0)))}</p>
-              </div>
-            ) : (
-              <p className="px-3 py-2 text-sm text-success">
-                {T.ok}
-                {r.changes ? ` · ${T.changes.replace("{n}", String(r.changes))}` : ""}
-              </p>
-            )}
-          </div>
-        ))}
+        {res?.results && <SqlResults results={res.results} T={T} />}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">{T.isolated}</p>
     </Bench>

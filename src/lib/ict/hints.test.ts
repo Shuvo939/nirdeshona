@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "./content";
 import { hintsC, readPython } from "./hints";
-import { C_SAMPLES } from "./playground";
+import { codeOf, samplesOf } from "./samples-file";
 
 const main = (body: string) => `#include <stdio.h>\nint main() {\n${body}\nreturn 0;\n}`;
 const texts = (body: string) => hintsC(main(body)).map((h) => `${h.line} ${h.text}`);
@@ -20,7 +20,7 @@ describe("notes beside C code", () => {
     expect(texts('char n[9]; int a[3], i = 0, *p = a;\nscanf("%s", n);\nscanf("%d", &a[i]);\nscanf("%d", p);\nprintf("%s %5.2f %% %*d\\n", n, 2.0, 3, i);\ndo { i++; } while (i < 3);\nif (i == 3 && a[0] >= 1) i = 0;\nwhile ((i = getchar()) != 10);')).toEqual([]);
   });
   it("says nothing wrong about the programs the course teaches with", () => {
-    const codes = [...C_SAMPLES.flatMap((g) => g.items.map((x) => x.code)), ...CHAPTERS.flatMap((c) => c.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.t === "code" && b.lang === "c" && !/ইচ্ছা করে|ভুল/.test(b.caption ?? "") ? [b.code] : []))))];
+    const codes = [...samplesOf("c").flatMap((x) => codeOf(x).map((f) => f.code)), ...CHAPTERS.flatMap((c) => c.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.t === "code" && b.lang === "c" && !/ইচ্ছা করে|ভুল/.test(b.caption ?? "") ? [b.code] : []))))];
     expect(codes.length).toBeGreaterThan(40);
     for (const c of codes) expect(hintsC(c).map((h) => `${h.line} ${h.text}\n${c}`)).toEqual([]);
   });

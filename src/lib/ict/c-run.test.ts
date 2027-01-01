@@ -5,7 +5,7 @@ import { buildSync } from "esbuild";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "./content";
-import { C_SAMPLES } from "./playground";
+import { codeOf, inputOf, samplesOf } from "./samples-file";
 
 /*
  * Every C program the course shows runs in the real worker file the browser loads: code blocks,
@@ -18,7 +18,7 @@ const script = buildSync({
     contents: `import { makeC } from "./src/lib/ict/cc/cc"; import { readFileSync } from "node:fs"; import { workerData } from "node:worker_threads";
       const run = makeC(new WebAssembly.Module(readFileSync("scripts/ict/xcc/cc.wasm")), JSON.parse(readFileSync("scripts/ict/xcc/usr.json", "utf8")), readFileSync("scripts/ict/xcc/rt.c", "utf8"));
       const { flag, port } = workerData; const done = (m) => { port.postMessage(m); Atomics.store(flag, 0, 1); Atomics.notify(flag, 0); };
-      port.on("message", ({ code, input }) => done(run([{ name: "main.c", code }], input))); done({});`,
+      port.on("message", ({ code, input }) => done(run(typeof code === "string" ? [{ name: "main.c", code }] : code, input))); done({});`,
     resolveDir: process.cwd(),
     loader: "ts",
   },
@@ -35,7 +35,7 @@ function wait(ms: number): Result | null {
   Atomics.store(t.flag, 0, 0);
   return done ? (receiveMessageOnPort(t.port)!.message as Result) : null;
 }
-function run(code: string, input = ""): Result {
+function run(code: string | { name: string; code: string }[], input = ""): Result {
   if (!thread) {
     const { port1, port2 } = new MessageChannel();
     const flag = new Int32Array(new SharedArrayBuffer(4));
@@ -97,15 +97,31 @@ describe("every C program in the course", () => {
   }
 });
 
-it("the playground's sample programs", () => {
-  const got = Object.fromEntries(C_SAMPLES.flatMap((g) => g.items).map((x) => [x.title, run(x.code, x.input)]));
+it("the studio's sample programs", () => {
+  const all = samplesOf("c");
+  const got = Object.fromEntries(all.map((x) => [x.titleEn, run(codeOf(x), inputOf(x))]));
   for (const [title, r] of Object.entries(got)) expect(`${title}: ${r.error ?? "ok"}`).toBe(`${title}: ok`);
-  expect(got["গ.সা.গু."].out).toContain("GCD = 12");
-  expect(got["সবচেয়ে বড় সংখ্যা"].out).toContain("max = 60");
-  expect(got["ফ্যাক্টোরিয়াল ফাংশন"].out).toContain("5! = 120");
-  const c = C_SAMPLES[0].items[0].code;
-  expect(run(c, "-40").out).toContain("-40.0 C = -40.0 F");
-  expect(run(C_SAMPLES[1].items[1].code, "1900").out).toContain("not leap");
+  const out = (t: string, input?: string) => (input === undefined ? got[t] : run(codeOf(all.find((x) => x.titleEn === t)!), input)).out;
+  expect(out("GCD and LCM")).toBe("GCD = 12\nLCM = 144\n");
+  expect(out("Largest and smallest")).toBe("Max = 60\nMin = 7\n");
+  expect(out("Factorial")).toContain("10! = 3628800");
+  expect(out("Factorial", "13")).toContain("6227020800");
+  expect(out("Recursive factorial")).toContain("6! = 720");
+  expect(out("Celsius to Fahrenheit", "-40")).toContain("-40.0 C = -40.0 F");
+  expect(out("Leap year", "1900")).toContain("not a leap");
+  expect(out("Seconds to hours, minutes and seconds", "86399")).toBe("23:59:59\n");
+  expect(out("Triangle area from three sides")).toContain("6.00");
+  expect(out("Triangle area from three sides", "1 2 9")).toContain("ত্রিভুজ হয় না");
+  expect(out("Fibonacci series")).toBe("0 1 1 2 3 5 8 13 21 34 \n");
+  expect(out("Prime or not", "1")).toContain("not prime");
+  expect(out("Prime or not", "49")).toContain("not prime");
+  expect(out("Sum of digits and the reverse")).toContain("Sum of digits = 19\nReverse = 2854");
+  expect(out("Sort from small to large")).toBe("3 8 12 27 34 50 \n");
+  expect(out("break and continue")).toBe("1 2 4 5 7 8 10 11 13 14 \n");
+  expect(out("A program of several files")).toContain("24.00");
+  expect(out("Count the vowels")).toContain("Vowels = 6");
+  expect(out("Calculator with switch")).toContain("60.00");
+  expect(out("Swap through pointers")).toContain("x = 9, y = 5");
 });
 
 it("the creative practice paper: its program prints the sum worked out in the answer", () => {

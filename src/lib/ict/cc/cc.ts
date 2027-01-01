@@ -57,7 +57,7 @@ export function makeC(compiler: WebAssembly.Module, usr: Record<string, string |
       const first = built.log.match(/\/home\/([\w.\-]+)\(\d+\)/)?.[1];
       const src = ready.find((f) => f.name === first) ?? units[0];
       const { errors, text } = readErrors(built.log, src?.code ?? "");
-      return { ok: false, out: "", errors, error: units.length > 1 && first ? `${first}\n${text}` : text, compiled: performance.now() - t };
+      return { ok: false, out: "", errors: errors.map((e) => ({ ...e, file: src?.name })), error: units.length > 1 && first ? `${first}\n${text}` : text, compiled: performance.now() - t };
     }
     const compiled = performance.now() - t;
     let out = "";

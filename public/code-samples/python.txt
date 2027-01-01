@@ -1,0 +1,168 @@
+## শুরু | First steps
+# নাম আর বয়স নিয়ে কথা | Talk with name and age
+? `int()` সরিয়ে দাও। ভুলটা কী বলে?
+< দিশা
+< 17
+name = input("তোমার নাম? ")
+age = int(input("বয়স? "))
+print(f"{name}, পাঁচ বছর পর তোমার বয়স হবে {age + 5}")
+# জোড় না বিজোড় | Even or odd
+? 0 আর -3 দাও। ঠিক আসে?
+< 24
+n = int(input())
+if n % 2 == 0:
+    print(n, "জোড়")
+else:
+    print(n, "বিজোড়")
+# নম্বর থেকে গ্রেড | Grade from marks
+? সীমানার মান 79, 80 আর 33 দিয়ে দেখো।
+< 72
+m = int(input())
+if m >= 80:
+    grade = "A+"
+elif m >= 70:
+    grade = "A"
+elif m >= 60:
+    grade = "A-"
+elif m >= 50:
+    grade = "B"
+elif m >= 40:
+    grade = "C"
+elif m >= 33:
+    grade = "D"
+else:
+    grade = "F"
+print("গ্রেড:", grade)
+## লুপ | Loops
+# ধারার যোগফল | Sum of a series
+? `n + 1`-এর বদলে শুধু `n` লেখো। কোন সংখ্যাটি বাদ পড়ে?
+< 100
+n = int(input())
+total = 0
+for i in range(1, n + 1):
+    total += i
+print(f"1 + 2 + ... + {n} = {total}")
+# নামতা | Times table
+? range(1, 11) বদলে range(10, 0, -1) দাও।
+< 9
+n = int(input())
+for i in range(1, 11):
+    print(f"{n} x {i:2} = {n * i:3}")
+# মৌলিক সংখ্যার তালিকা | List of primes
+? 100 পর্যন্ত কয়টি মৌলিক সংখ্যা আছে?
+< 50
+last = int(input())
+primes = []
+for n in range(2, last + 1):
+    if all(n % p for p in primes):
+        primes.append(n)
+print(primes)
+print("মোট:", len(primes))
+# সংখ্যা আন্দাজের খেলা | Guess the number
+? ইনপুট ট্যাব খালি রেখে চালাও, তাহলে একবারে একটি করে সংখ্যা দিতে পারবে।
+< 50
+< 20
+< 37
+secret = 37
+tries = 0
+while True:
+    n = int(input("সংখ্যা? "))
+    tries += 1
+    if n == secret:
+        print("ঠিক ধরেছ,", tries, "বারে!")
+        break
+    print("আরও ছোট" if n > secret else "আরও বড়")
+## তালিকা ও অভিধান | Lists and dictionaries
+# গড়, সর্বোচ্চ আর সাজানো | Average, highest and sorted
+? তালিকায় আরেকটি নম্বর যোগ করো। কোন কোন লাইন বদলায়?
+marks = [85, 92, 67, 78, 45]
+print("গড়:", sum(marks) / len(marks))
+print("সর্বোচ্চ:", max(marks))
+print("সাজানো:", sorted(marks, reverse=True))
+# কোন বর্ণ কতবার | How often each letter comes
+? নিজের একটি বাক্য দাও। সবচেয়ে বেশি কোনটি আসে?
+< hello bangladesh
+text = input().replace(" ", "")
+count = {}
+for c in text:
+    count[c] = count.get(c, 0) + 1
+for c, n in sorted(count.items(), key=lambda x: -x[1]):
+    print(c, "*" * n, n)
+# ছোট ফোনবুক | A small phone book
+? একটি নাম মুছতে `del book["Rafi"]` লেখো, তারপর আবার খোঁজো।
+< Mitu
+book = {"Disha": "ext 101", "Rafi": "ext 102", "Mitu": "ext 103"}
+name = input()
+print(book.get(name, "এই নামে কিছু নেই"))
+## ফাংশন ও ক্লাস | Functions and classes
+# নিজের ফাংশন | Your own function
+? discount() ফাংশনে সর্বোচ্চ ছাড় 500 টাকা বেঁধে দাও।
+def discount(price, percent=10):
+    return price - price * percent / 100
+
+print(discount(1200))
+print(discount(1200, 25))
+# গ.সা.গু. ও ল.সা.গু. | GCD and LCM
+? “ধাপে ধাপে” ট্যাবে চালিয়ে a আর b-এর মান দেখো।
+< 48 36
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+x, y = map(int, input().split())
+print("GCD =", gcd(x, y))
+print("LCM =", x * y // gcd(x, y))
+# ক্লাস দিয়ে ব্যাংক হিসাব | A bank account as a class
+? জমার চেয়ে বেশি টাকা তুলতে চাও। কী হয়?
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, taka):
+        self.balance += taka
+
+    def withdraw(self, taka):
+        if taka > self.balance:
+            print("এত টাকা নেই")
+        else:
+            self.balance -= taka
+
+a = Account("দিশা হক", 500)
+a.deposit(1000)
+a.withdraw(300)
+print(a.owner, a.balance)
+# কয়েকটি ফাইল আর import | Several files and import
+? shapes.py-তে triangle() যোগ করে main.py থেকে ডাকো।
+@ main.py
+from shapes import circle, square
+
+print("বর্গ:", square(5))
+print("বৃত্ত:", round(circle(7), 2))
+@ shapes.py
+from math import pi
+
+def square(a):
+    return a * a
+
+def circle(r):
+    return pi * r * r
+## মজার কাজ | For fun
+# লুডুর ছক্কা | Roll a die
+? 6000 বার ফেলো। প্রতিটি কি প্রায় 1000 বার আসে?
+import random
+
+times = 60
+got = [0] * 7
+for _ in range(times):
+    got[random.randint(1, 6)] += 1
+for side in range(1, 7):
+    print(side, "#" * got[side], got[side])
+# বাইনারি, অক্টাল, হেক্সাডেসিমাল | Binary, octal and hexadecimal
+? উল্টো পথে যাও: int("11111111", 2) কত?
+< 255
+n = int(input())
+print("বাইনারি:", bin(n)[2:])
+print("অক্টাল:", oct(n)[2:])
+print("হেক্সাডেসিমাল:", hex(n)[2:].upper())
