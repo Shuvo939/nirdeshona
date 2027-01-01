@@ -135,7 +135,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             return (
               <div key={i} className="grid gap-2 sm:grid-cols-2">
                 {[b.left, b.right].map((s, k) => (
-                  <div key={k} className={cn("rounded-2xl p-4", k ? "bg-muted/60" : "bg-success-soft/70")}>
+                  <div key={k} className="rounded-2xl border border-border bg-card p-4">
                     <p className="mb-1 font-bold"><M>{s.title}</M></p>
                     {md(dotList(s.md))}
                     {b.why?.[k] && <p className="mt-2 border-l-2 border-go/50 pl-2.5 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
