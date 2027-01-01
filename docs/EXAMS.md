@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-Part 3: English 1st, modules 7 to 12, sets, models, then the book (docs/ENGLISH1.md).
+First the added list below (A3 to A6), then part 3: English 1st, chapters 8 to 12, sets, models, then the book (docs/ENGLISH1.md).
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -62,6 +62,19 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 5.6 | Challenges by chapter and level, solved marks, hints in steps, answer only after a try or "show" | | |
 | 6 | Both English courses (and ICT where it fits): plan by weak items, mistakes coming back, routine by exam date, Disha's help, teacher's part, search | ENGLISH2.md phases 5 to 8, ENGLISH1.md phase 5 on | |
 | 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | | |
+
+## Added on 1 January 2027 (Shuvo's three messages of the day)
+
+| No | What | Done when | State |
+|---|---|---|---|
+| A1 | The own-exam page: a way back and the other ways beside it; tidy, handy; sending opens the phone's share sheet or a window | looked at in 390 and 1280; e2e | made |
+| A2 | The chapter check: which question, how many, how long, when results show, practice by level, mistakes, what to go over first; Next leads to the next chapter's own page | e2e, DB test | made |
+| A3 | অধ্যায় / Chapter everywhere, never module; grammar terms in English, as in *Advanced Learner's* | `kit.test.ts` | made |
+| A4 | Questions as the paper prints them, all items looked at again beside the real papers and the books' model questions: nothing marked that the paper does not mark (pronoun reference: any word can be chosen), and as many to choose from as the paper gives (5, 6 or 7 where 5 count) | a table of what the papers do, item by item, and the sets follow it | |
+| A5 | Synonyms and antonyms: a much smarter tool, well kept, many choices; practice from every board, model and college question of the books given, not only the boards' | the words of all those papers with where they were asked; own practice modes | |
+| A6 | The same care for every other item, and for English 1st from the start | | |
+
+Word for word, the third one: "তোমার প্রশ্ন তৈরির পদ্ধতি আরো মানসম্মত হওয়া উচিত, যেমন Pronoun Reference এর ক্ষেত্রে তুমি আগে থেকেই মার্ক করে দিছ যে কোনগুলো Pronoun, এটা তো ঠিক না, বোর্ডে তো এমন হয় না। তোমার এমন অপশন রাখা উচিত যে ইউজার তার ইচ্ছে মতো যেকোনোটা চুজ করতে পারবে আর সেটার পরিবর্তে নিজের উত্তর বসাবে। … বোর্ডে কিন্তু কিছু ক্ষেত্রে ৫ এর অধিক দেওয়া থাকে, মানে ৬/৭ টা ভুল দেওয়া থাকে, ইউজার এর মধ্য থেকে ৫ টা সঠিক করলেই হয়, এটা তুমিও বজায় রাখবা। … তোমাকে যেসব ডাটা দেওয়া আছে সেসবে যদি ৫ টা থাকে তাহলে ৫ টা রাখবা, ৬ টা হলে ৬ টা, ৭ টা হলে ৭ টা, আবার তুমি নিজে তৈরি করলেও সবকিছু বিবেচনা করে ঠিক করবা। তারপর Synonym, Antonymy এর ক্ষেত্রে তোমার উচিত অনেক বেশি স্মার্ট ওয়ে অবলম্বন করা, অনেক বেশি মানসম্মত করে তৈরি করা, অনেক অনেক ফিচার রাখা, অনেক সুন্দর আর গোছানো UI রাখা। অনেক বেশি নিয়ন্ত্রণ রাখা। আর অনুশীলন হিসেবে শুধু বোর্ড না, তোমাকে যেসব বই দেওয়া হলো, সেসব বইয়ের সব মডেল প্রশ্ন, বোর্ড প্রশ্ন, কলেজ প্রশ্ন থেকে তুমি এগুলো তুলে এনে ব্যবহার করবা। এভাবে সকল আইটেমের সবকিছু ঠিক করো।"
 
 ## The command, word for word
 

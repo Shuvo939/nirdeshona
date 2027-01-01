@@ -27,7 +27,8 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
   const base = href(lang, course.kit.path);
   const no = (u: { n: number }) => formatNumber(unitNo(course.kit, u.n), lang);
   const next = units[units.indexOf(c) + 1] ?? null;
-  const nextHref = next ? `${base}/${next.slug}/${next.lessons[0].slug}` : `${base}/tests`;
+  // The next chapter begins at its own page, not at its first lesson.
+  const nextHref = next ? `${base}/${next.slug}` : `${base}/tests`;
   const nextLabel = next ? T.startNext.replace("{n}", no(next)) : T.lastGo;
   const step = {
     prev: `${base}/${c.slug}/${c.lessons[c.lessons.length - 1].slug}`,
@@ -52,14 +53,14 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
           </section>
         )}
 
-        <section>
+        {c.cq + c.short > 0 && <section>
           <GroupTitle>{T.written}</GroupTitle>
           <AppList>
             {c.cq > 0 && <AppRow href={`${base}/${c.slug}#cq`} lead={<RowIcon><FileText /></RowIcon>} title={L.bank.cqTitle} />}
             {c.short > 0 && <AppRow href={`${base}/${c.slug}#short`} lead={<RowIcon><ClipboardList /></RowIcon>} title={L.bank.shortTitle} />}
             <AppRow href={`${base}/${c.slug}`} lead={<RowIcon><BookOpen /></RowIcon>} title={`${L.homeChapterPage}: ${c.title}`} />
           </AppList>
-        </section>
+        </section>}
 
         <section className="rounded-3xl bg-foreground p-5 text-background sm:p-6">
           <p className="text-sm font-semibold opacity-75">{next ? T.nextTitle.replace("{n}", no(next)) : T.lastTitle}</p>
@@ -68,11 +69,6 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
             <Link href={nextHref} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-go px-5 text-[15px] font-semibold text-white transition hover:opacity-90 active:scale-95">
               {nextLabel} <ArrowRight className="size-4" />
             </Link>
-            {next && (
-              <Link href={`${base}/${next.slug}`} className="inline-flex min-h-11 items-center rounded-2xl bg-background/15 px-5 text-[15px] font-semibold transition hover:bg-background/25 active:scale-95">
-                {L.homeChapterPage}
-              </Link>
-            )}
           </div>
         </section>
 

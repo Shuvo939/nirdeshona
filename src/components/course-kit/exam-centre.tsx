@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
 import { ArrowRight, ChevronDown, ClipboardCheck, ListChecks, Loader2, RotateCcw, SlidersHorizontal } from "@/components/icons";
 import Link from "@/components/ui/link";
-import { packOwn, poolOf, standing, weakest, type Level, type Tried } from "@/lib/course-kit/own-exam";
+import { packOwn, standing, weakest, wrongAgain, type Level, type Tried } from "@/lib/course-kit/own-exam";
 import type { PaperRow } from "@/lib/course-kit/papers";
 import type { SetItem, SetRow } from "@/lib/course-kit/sets";
 import { CENTRE } from "@/lib/i18n/exam-centre";
@@ -52,9 +52,8 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
   const open = papers.filter((p) => p.open).slice(0, 3);
   const past = papers.filter((p) => !p.open).slice(0, 5);
   const weak = weakest(items, tried);
-  const wrong = items.map((i) => ({ i, n: poolOf(i, { source: "wrong", level: 0 }, tried).length })).filter((x) => x.n);
-  const wrongs = wrong.reduce((s, x) => s + x.n, 0);
-  const again = packOwn({ pick: Object.fromEntries(wrong.slice(0, 10).map((x) => [x.i.id, Math.min(2, x.n)])), source: "wrong", level: 0, minutes: null, show: "each" });
+  const { sets: wrongs, own: wrongOwn } = wrongAgain(items, tried);
+  const again = packOwn(wrongOwn);
 
   return (
     <div className="flex flex-col gap-7">

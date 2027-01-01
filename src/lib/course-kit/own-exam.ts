@@ -108,3 +108,9 @@ export function quickPick(items: (Item & { worth: number })[], tried: Tried, min
   }
   return pick;
 }
+
+/** The sets with mistakes last time, as an exam without a clock: two of an item, ten items at most. `sets`: how many there are in all. */
+export function wrongAgain(items: Item[], tried: Tried): { sets: number; own: Own } {
+  const has = items.map((i) => ({ id: i.id, n: poolOf(i, { source: "wrong", level: 0 }, tried).length })).filter((x) => x.n);
+  return { sets: has.reduce((s, x) => s + x.n, 0), own: { pick: Object.fromEntries(has.slice(0, 10).map((x) => [x.id, Math.min(2, x.n)])), source: "wrong", level: 0, minutes: null, show: "each" } };
+}

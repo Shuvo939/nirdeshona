@@ -43,7 +43,8 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
         <header>
           {l.extra && <p className="mb-2"><span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold">{L.extra}</span></p>}
           <h1 className="font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{l.title}</h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">{l.en}</p>
+          {/* A title that is English terms already ("Noun ও Pronoun") needs no second line. */}
+          {(l.title.match(/[\u0980-\u09ff]/g)?.length ?? 0) > (l.title.match(/[a-z]/gi)?.length ?? 0) && <p className="mt-1 text-[15px] text-muted-foreground">{l.en}</p>}
           <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-4" /> {L.minutesN.replace("{n}", formatNumber(l.minutes, lang))}

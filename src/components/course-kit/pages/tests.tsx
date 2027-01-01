@@ -54,7 +54,7 @@ export function KitOwnExam({ course, lang }: { course: KitContent; lang: Locale 
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4">
         <PageHero compact className="max-sm:mt-0" title={CENTRE[lang].ownTitle} />
         <Suspense>
-          <OwnExam groups={groups} locale={lang} />
+          <OwnExam groups={groups} models={(course.models ?? []).some((m) => modelSets(course, m.id, 1))} locale={lang} />
         </Suspense>
       </div>
     </CourseColumns>

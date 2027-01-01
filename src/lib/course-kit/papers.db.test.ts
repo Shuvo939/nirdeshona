@@ -59,6 +59,20 @@ describe.runIf(process.env.ITEST)("papers (local Postgres)", { timeout: 60_000 }
     expect((await start({ check: 5, timed: true })).status).toBe(200);
   });
 
+  it("a check as the learner wants it: which question, how many, the clock's pace, results at the end without a clock", async () => {
+    as(1);
+    const { checkRounds } = await import("./sets");
+    const eng2 = await (await import("./all")).kitContent("eng2");
+    const rounds = checkRounds(eng2, 5)!;
+    const { paper } = await read(await begin({ check: 5, timed: true, pace: 1.5, many: 2, round: 2 }));
+    expect(paper.parts.map((p: { slug: string }) => p.slug)).toEqual([...rounds[2], ...rounds[0]]);
+    expect(Date.parse(paper.expiresAt) - Date.parse(paper.startedAt)).toBe(Math.ceil(10 * 1.8 * 1.5) * 60_000);
+    const free = (await read(await begin({ check: 5, timed: false, show: "end" }))).paper;
+    expect(free).toMatchObject({ expiresAt: null, show: "end" });
+    expect((await start({ check: 6, timed: true, round: 40 })).status).toBe(404);
+    expect((await start({ check: 6, timed: true, many: 50 })).status).toBe(400);
+  });
+
   it("a timed check: no answer before handing in, saved bit by bit, marked by the server, another question the next time", async () => {
     as(0);
     const id = await begin({ check: 5, timed: true });

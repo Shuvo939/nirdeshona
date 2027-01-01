@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chooseSets, minutesFor, packOwn, poolOf, quickPick, sizeOf, standing, unpackOwn, weakest, type Own } from "./own-exam";
+import { chooseSets, minutesFor, packOwn, poolOf, quickPick, sizeOf, standing, unpackOwn, weakest, wrongAgain, type Own } from "./own-exam";
 import type { SetRow } from "./sets";
 
 const rows = (id: string, n: number, kept = 2): SetRow[] => Array.from({ length: n }, (_, i) => ({ slug: `${id}-${i + 1}`, key: `set1/${id}-${i + 1}`, title: "", level: ((i % 3) + 1) as 1 | 2 | 3, n: i + 1, ...(i >= n - kept ? { use: "check" as const } : {}) }));
@@ -38,6 +38,8 @@ describe("an exam of one's own", () => {
     expect(standing(items[0], {})).toBeNull();
     expect(standing(items[0], tried)).toEqual({ done: 2, part: 0.7 });
     expect(weakest(items, tried).map((w) => w.item.id)).toEqual(["verbs"]);
+    expect(wrongAgain(items, tried)).toMatchObject({ sets: expect.any(Number), own: { source: "wrong", minutes: null, show: "each", pick: { verbs: expect.any(Number) } } });
+    expect(wrongAgain(items, {})).toMatchObject({ sets: 0, own: { pick: {} } });
     expect(quickPick(items, tried, 30)).toEqual({ verbs: 1, letter: 1 });
     expect(quickPick(items, tried, 12)).toEqual({ verbs: 1 });
   });

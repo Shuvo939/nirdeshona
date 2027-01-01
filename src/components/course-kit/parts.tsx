@@ -9,8 +9,8 @@ import { openChecks, type Ask, type Asked } from "@/lib/course-kit/access";
 import { minutesFor } from "@/lib/course-kit/own-exam";
 import { worthOf } from "@/lib/course-kit/papers";
 import { checkKey } from "@/lib/ict/chapter-check";
-import { byKeyIn, type KitContent } from "@/lib/course-kit/content";
-import { checkRounds, findSet, practiceSet } from "@/lib/course-kit/sets";
+import { byKeyIn, lessonKeyIn, type KitContent } from "@/lib/course-kit/content";
+import { checkRounds, findSet, practiceRows, practiceSet } from "@/lib/course-kit/sets";
 import type { Locale } from "@/lib/i18n/config";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 
@@ -45,7 +45,7 @@ export async function partOf(k: KitContent, name: string): Promise<Part | null> 
     if (rounds) {
       const parts = rounds[0].map((s) => findSet(k.sets, s)!.item);
       const marks = parts.reduce((n, i) => n + worthOf(k, i), 0);
-      return { ask: { check: unit.n }, view: async (locale) => <BoardCheck unit={unit.n} keyOf={checkKey(unit.n, k.kit.unit)} name={parts.map((i) => i.name).join(", ")} marks={marks} minutes={minutesFor(marks)} write={parts.some((i) => i.write)} rounds={rounds.length} locale={locale} /> };
+      return { ask: { check: unit.n }, view: async (locale) => <BoardCheck unit={unit.n} keyOf={checkKey(unit.n, k.kit.unit)} name={parts.map((i) => i.name).join(", ")} marks={marks} minutes={minutesFor(marks)} write={parts.some((i) => i.write)} rounds={rounds} items={parts.map((i) => ({ id: i.id, name: i.name, rows: practiceRows(i) }))} unitSlug={unit.slug} lessons={unit.lessons.filter((l) => !l.extra).map((l) => ({ key: lessonKeyIn(k.kit, unit, l), slug: l.slug, title: locale === "bn" ? l.title : l.en }))} locale={locale} /> };
     }
     // As far as this learner's lessons go.
     return { ask: { check: unit.n }, view: async (locale, by) => {

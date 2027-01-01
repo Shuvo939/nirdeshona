@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, Bookmark, Check, CircleCheck, Clock, Loader2, Ro
 import { PdfButton } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
+import { shareLink } from "@/components/ui/share-link";
 import type { PaperMark } from "@/lib/db/schema";
 import type { LearnerState } from "@/lib/course-kit/learner";
 import type { PaperPart, PaperView } from "@/lib/course-kit/papers";
@@ -21,7 +22,6 @@ import { cn } from "@/lib/utils";
 import { checkChapter } from "@/lib/ict/chapter-check";
 
 import { titleIn, useStartPaper } from "./board-check";
-import { sendLink } from "./own-exam";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
 import { PartFields, PartResult, PrintPart, totalOf, touched } from "./paper-part";
@@ -368,7 +368,7 @@ function Result({ view, onView, name, locale }: { view: PaperView; onView: (v: P
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
           {view.kind === "check" && <button type="button" disabled={!!busy} onClick={() => void start("again", { check: checkChapter(view.ref ?? ""), timed: !!view.expiresAt })} className={cn(btn, "bg-go text-white")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {t.another}</button>}
           {many && view.parts.some((p) => ((m) => !!m && (m.score ?? m.self ?? 0) < m.marks)(view.result?.[p.slug])) && <button type="button" disabled={!!busy} onClick={() => void start("wrong", { wrong: view.id })} className={cn(btn, "bg-go text-white")}>{busy === "wrong" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {CENTRE[locale].wrongAgain}</button>}
-          {view.kind === "own" && <button type="button" onClick={() => void sendLink(`${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}`, CENTRE[locale].copied)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
+          {view.kind === "own" && <button type="button" onClick={() => shareLink({ url: `${base}/tests/own?same=${view.parts.map((p) => p.slug).join(",")}&t=${view.expiresAt ? Math.round((Date.parse(view.expiresAt) - Date.parse(view.startedAt)) / 60_000) : 0}&r=${view.show}`, text: `${titleIn(view, locale) || CENTRE[locale].ownTitle}, ${name}`, note: CENTRE[locale].sameNote }, locale)} className={cn(btn, "bg-muted")}><Share2 className="size-4" /> {CENTRE[locale].sameLink}</button>}
           <Back label={t.back} locale={locale} view={view} />
           <PrintPaper view={view} name={name} locale={locale} />
           <PdfButton filename={titleIn(view, locale) || name} label={t.printAll} className={cn(btn, "bg-muted")}>

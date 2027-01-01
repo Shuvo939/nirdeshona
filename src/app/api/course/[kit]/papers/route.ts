@@ -26,7 +26,7 @@ const show = z.enum(["end", "each"]);
 const title = z.string().trim().max(60).optional();
 const Body = z.union([
   /** A unit's check. */
-  z.object({ check: z.number().int().min(0).max(60), timed: z.boolean() }),
+  z.object({ check: z.number().int().min(0).max(60), timed: z.boolean(), pace: z.number().min(1).max(3).optional(), show: show.optional(), many: z.number().int().min(1).max(5).optional(), round: z.number().int().min(0).max(40).optional() }),
   /** A model test. */
   z.object({ model: z.string().regex(/^[a-z]{2,20}$/), n: z.number().int().min(1).max(60) }),
   /** What was got wrong in a paper of theirs. */
@@ -51,7 +51,9 @@ export const POST = courseApi<RouteContext<"/api/course/[kit]/papers">>("papers 
   if ("check" in b) {
     if (!checkRounds(c, b.check)) return json({ error: "not_found" }, 404);
     const closed = await gate.ask(c, user.id, { check: b.check });
-    return closed ?? own(json({ id: await startCheck(c, user.id, b.check, b.timed) }));
+    if (closed) return closed;
+    const id = await startCheck(c, user.id, b.check, b);
+    return id ? own(json({ id })) : json({ error: "not_found" }, 404);
   }
   if ("model" in b) {
     if (!modelSets(c, b.model, b.n)) return json({ error: "not_found" }, 404);

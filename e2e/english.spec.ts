@@ -354,6 +354,8 @@ test("a module's check is a whole board question in the exam hall: saved as it i
   await page.goto("/bn/english-2nd/right-form-of-verbs/test");
   const box = page.locator("[data-board-check]");
   await expect(box).toBeVisible({ timeout: 45_000 });
+  // On to the next chapter: its own page, not its first lesson.
+  await expect(page.getByRole("link", { name: /অধ্যায় ৭ শুরু করো/ }).first()).toHaveAttribute("href", /\/english-2nd\/[a-z-]+$/);
   await box.getByRole("button", { name: /পরীক্ষার হল/ }).click();
   await expect(page).toHaveURL(/\/tests\/hall\?id=/, { timeout: 45_000 });
   const gaps = page.locator('[data-hall="open"] form input, [data-hall="open"] section input');
