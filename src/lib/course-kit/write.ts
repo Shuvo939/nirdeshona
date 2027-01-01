@@ -113,7 +113,7 @@ const SLIPS: [RegExp, string][] = [
   [/\blook(?:ing)? forward to (?:hear|see|receive|meet|get)\b/gi, "look forward to + verb-ing"],
   [/\b(?:for|about) (?:set up|increase|establish|provide|repair) (?:the|a|an)\b/gi, "for + verb-ing"],
   [/\bsince (?:two|three|four|five|six|seven|many|several|a few|\d+) (?:days|weeks|months|years|hours)\b/gi, "for + সময়ের দৈর্ঘ্য"],
-  [/\bin the last (?:Monday|Friday|Sunday|week|month|year)\b/gi, "last week (in the ছাড়া)"],
+  [/\bin the last (?:Monday|Friday|Sunday|week|month|year)\b(?! of)/gi, "last week (in the ছাড়া)"],
 ];
 /** Slips found: what was written, what is meant. */
 export function slipsIn(text: string): { at: string; say: string }[] {
@@ -164,10 +164,15 @@ function unknownNumbers(c: Chart, text: string) {
   const ok = new Set([...v, ...c.x.flatMap(numbersIn), ...numbersIn(c.title), ...numbersIn(c.label ?? ""), 100]);
   const years = c.x.flatMap(numbersIn);
   for (const list of [v, years]) for (const a of list) for (const b of list) ok.add(Math.abs(a - b)), list === v && ok.add(a + b);
+  // Some of one row added together ("gas, oil and coal give 82%"), and what each column comes to.
+  for (const s of c.series) for (let m = 1; s.values.length <= 8 && m < 1 << s.values.length; m++) ok.add(s.values.reduce((a, x, i) => a + (m & (1 << i) ? x : 0), 0));
+  if (c.series.length > 1) c.x.forEach((_, i) => ok.add(c.series.reduce((a, s) => a + s.values[i], 0)));
   const near = (n: number) => [...ok].some((x) => Math.abs(x - n) < 0.051 || (x % 1 !== 0 && Math.round(x) === n));
   return [...new Set(numbersIn(text).filter((n) => !near(n) && n > c.x.length))];
 }
-const COMPARE = /\b(more|less|fewer|higher|lower|larger|smaller|greater|highest|lowest|largest|smallest|most|least|than|while|whereas|compared|twice|double[ds]?|half|equal|same)\b/gi;
+const PAST = /\b(was|were|had|said|told|took|began|came|went|saw|ran|gave|found|felt|got|left|knew|thought|could|did|stood|sat|fell|heard|put|held|kept|broke|brought|caught|made|met|rose|sent|shook|spoke|threw|woke|wrote|ate|lay|hung|grew|flew|drew|drove|dug|bent|bit|beat|sang|rang|read|swept|tore|wore|won|lost|paid|sold|bought|built|taught|slept|\w{3,}ed)\b/gi;
+const STORY_TIME = /\b(then|after|before|when|while|until|till|as soon as|suddenly|at last|finally|soon|later|meanwhile|at first|first|next|now|once|at once|one day|one evening|that evening|that night|that day|this time|for a while|just then|since then|from that day|in the evening|in the morning|at night|at noon|at dawn|by dawn|by now|the next (?:day|morning|evening))\b/gi;
+const COMPARE = /\b(more|less|fewer|higher|lower|larger|smaller|greater|highest|lowest|largest|smallest|most|least|than|while|whereas|compared|twice|double[ds]?|half|equals?|equally|same|times|as (?:many|much))\b/gi;
 
 /** Everything that rules can say of a text, in the order a reader meets it. Empty text: nothing is said. */
 export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "ask" | "passage" | "chart">, text: string): Check[] {
@@ -221,11 +226,14 @@ export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "as
     const ps = parasOf(text);
     const titled = ps.length > 1 && wordsOf(ps[0]).length <= 10 && !/[.?!”"]$/.test(ps[0]);
     prose = (titled ? ps.slice(1) : ps).join("\n");
-    const outside = prose.replace(/["“][^"”]*["”]/g, " ");
-    add("past", (outside.match(/\b(was|were|had|said|told|took|began|came|went|saw|ran|gave|found|felt|got|left|knew|thought|could|did|\w{3,}ed)\b/gi) ?? []).length >= Math.max(3, sentencesOf(outside).length / 2) && !/\b(is|are|goes|comes|says|sees|has)\b/.test(outside));
-    add("links", linksIn(prose, ["time"]).length >= 2, { at: linksIn(prose, ["time"]) });
+    // What people say may be in any tense; a line of the teller's own ("Kindness has no size.") may be in the present.
+    const outside = prose.replace(/"[^"]*"/g, " ").replace(/“[^”]*”/g, " ");
+    const told = sentencesOf(outside).length;
+    add("past", (outside.match(PAST) ?? []).length >= Math.max(3, told / 2) && (outside.match(/\b(is|are|goes|comes|says|sees|has)\b/g) ?? []).length <= Math.max(2, told / 8));
+    const then = [...new Set((prose.match(STORY_TIME) ?? []).map((w) => w.toLowerCase()))];
+    add("links", then.length >= 2, { at: then });
     add("talk", /["“][^"”]{2,}["”]/.test(prose) ? true : null);
-    add("end", /[.!?]["”]?$/.test(prose) && wordsOf(sentencesOf(prose).at(-1) ?? "").length >= 4);
+    add("end", /[.!?]["”]?$/.test(prose));
   } else if (p.kind === "graph" && p.chart) {
     const ps = parasOf(text);
     prose = ps.join("\n");
@@ -282,7 +290,8 @@ export function checkWriting(p: Pick<WritePaper, "kind" | "sort" | "words" | "as
   const start = all.map((s) => (wordsOf(s)[0] ?? "").toLowerCase());
   const same = start.filter((w, i) => w && w === start[i + 1] && w === start[i + 2]);
   add("starts", same.length ? null : true, { at: [...new Set(same)] });
-  const slips = slipsIn(text);
+  // A story goes on from the words of the question, so it may begin in the middle of a sentence.
+  const slips = slipsIn(p.kind === "story" ? prose.replace(/^[a-z]/, (x) => x.toUpperCase()) : text);
   add("slips", slips.length === 0, { at: slips.map((s) => `${s.at} → ${s.say}`) });
   return out;
 }

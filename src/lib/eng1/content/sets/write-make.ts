@@ -10,12 +10,12 @@ const COMMON: Record<Exclude<WriteKind, "email" | "report" | "composition" | "le
     openers: ["The passage is about ___.", "___ plays an important part in ___.", "Though ___, ___."], phrases: ["as a result", "because of this", "not only … but also", "instead of", "in this way"],
   },
   paragraph: {
-    words: [120, 200], minutes: 20,
+    words: [100, 200], minutes: 20,
     plan: [{ part: "Topic sentence", say: "বিষয়টি কী, এক sentence-এ" }, { part: "প্রশ্নের ইঙ্গিত ধরে", say: "প্রতিটি ইঙ্গিতের জন্য দুই-তিন sentence" }, { part: "একটি উদাহরণ", say: "চেনা কোনো ছবি বা ঘটনা" }, { part: "শেষ sentence", say: "কী করা দরকার বা মূল কথাটি আবার, অন্য শব্দে" }],
     openers: ["___ is one of the ___ in our country.", "___ means ___.", "Nothing is more ___ than ___."], phrases: ["First of all", "Besides", "For example", "As a result", "In short"],
   },
   story: {
-    words: [120, 220], minutes: 15,
+    words: [110, 220], minutes: 15,
     plan: [{ part: "দেওয়া শুরু", say: "যা আছে তা থেকে কে, কোথায়, কী সমস্যা বুঝে নাও" }, { part: "চেষ্টা", say: "চরিত্র কী করল" }, { part: "মোড়", say: "এমন কিছু যা পাঠক ভাবেনি" }, { part: "ফল ও শেষ", say: "এক ছবি বা এক কথায় শেষ" }],
     openers: ["At first ___, but ___.", "Suddenly ___.", "\"___,\" he said."], phrases: ["After a while", "Just then", "To his surprise", "Without saying a word", "From that day"],
   },
@@ -69,7 +69,7 @@ export const topics = (kind: keyof typeof COMMON, from: number, rows: Topic[]): 
     const k = r.kind ?? kind;
     const c = COMMON[k];
     const len = wordsOf((r.passage ?? []).join(" ")).length;
-    const words: [number, number] = r.words ?? (k === "summary" ? [Math.round((len * 0.25) / 5) * 5, Math.round((len * 0.45) / 5) * 5] : c.words);
+    const words: [number, number] = r.words ?? (k === "summary" ? [Math.round((len * 0.2) / 5) * 5, Math.round((len * 0.45) / 5) * 5] : c.words);
     const poem = r.passage?.some((p) => p.includes("\n"));
     const ask = r.ask ?? (k === "theme" ? ASK.theme.replace("{x}", poem ? "poem" : "story") : k === "graph" ? ASK.graph.replace("{x}", r.chart!.kind === "pie" ? "pie chart" : r.chart!.kind === "table" ? "table" : "graph").replace("{y}", r.chart!.title.replace(/^[A-Z](?=[a-z])/, (x) => x.toLowerCase())) : (ASK as Record<string, string>)[k]);
     const level = (x?: Level) => (x ? { text: x[0].trim(), why: x.slice(1) } : undefined);
