@@ -5,6 +5,7 @@ import type { WriteTopic } from "@/lib/course-kit/write";
 import type { SetItem, SetPaper } from "@/lib/course-kit/sets";
 
 import { MODULES } from "./content";
+import { MODEL_SETS } from "./content/models";
 import { LETTER_TOPICS } from "./content/write-letters";
 import { COMPOSITION_TOPICS } from "./content/write-compositions";
 import { PARAGRAPH_TOPICS } from "./content/write-paragraphs";
@@ -63,6 +64,9 @@ export const SET_ITEMS: Item[] = [
   { id: "synonyms", module: 11, name: "Synonyms and antonyms", ask: "Write a synonym or an antonym of each underlined word, as directed.", each: 0.5, words: true, sets: SYNONYM_SETS },
   { id: "punctuation", module: 12, name: "Punctuation", ask: "Rewrite the passage with capital letters and punctuation marks where necessary.", each: 5, marks: true, sets: MARKS_SETS },
 ];
+
+/** Every set of an item: those of the lists and checks, then the ones only the model tests use. */
+export const allSets = (item: Item): SetSource[] => [...item.sets, ...(MODEL_SETS[item.id] ?? [])];
 
 /** The address of a set, and where a learner's result of it is kept (kit_progress.lesson). */
 export const setSlug = (item: SetItem, s: { id: string }) => `${item.id}-${s.id}`;

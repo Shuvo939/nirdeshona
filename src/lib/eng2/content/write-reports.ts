@@ -4,7 +4,7 @@ import type { WriteTopic } from "@/lib/course-kit/write";
  * The writing studio, question 14: reports for a newspaper (8 marks). Eight topics, three model answers each. Every place, person,
  * event and number is made up; nothing here is a real event or a real statistic.
  */
-const PLAN = [
+export const PLAN = [
   { part: "শিরোনাম", say: "৫ থেকে ১০ শব্দ, শেষে full stop নেই" },
   { part: "কে লিখছে", say: "By a staff reporter, জায়গা" },
   { part: "প্রথম অনুচ্ছেদ", say: "কী, কোথায়, কবে, কারা: এক-দুই বাক্যে সব" },

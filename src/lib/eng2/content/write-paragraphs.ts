@@ -3,10 +3,10 @@ import type { WriteTopic } from "@/lib/course-kit/write";
 /* The writing studio, question 15: paragraphs (10 marks). Two topics of each sort (listing, story, compare, cause), three model answers each, all our own. */
 const words: [number, number] = [110, 200];
 const plan = (body: { part: string; say: string }[]) => [{ part: "Topic sentence", say: "প্রথম বাক্যে পুরো অনুচ্ছেদের মূল কথা" }, ...body, { part: "শেষ বাক্য", say: "মূল কথাটি নতুন শব্দে, বা একটি ছোট সিদ্ধান্ত" }];
-const LIST = plan([{ part: "প্রথম দিক", say: "First of all … আর একটি উদাহরণ" }, { part: "দ্বিতীয় দিক", say: "Besides / In addition …" }, { part: "তৃতীয় দিক", say: "Another … / Moreover …" }]);
-const STORY = plan([{ part: "শুরু", say: "কবে, কোথায়, কে" }, { part: "ঘটনা", say: "ক্রমে: then, after that, suddenly" }, { part: "মোড়", say: "সবচেয়ে মনে রাখার মুহূর্ত, একটু থামো" }]);
-const COMPARE = plan([{ part: "প্রথম তুলনা", say: "একটি দিক নিয়ে দুটিকেই বলো" }, { part: "দ্বিতীয় তুলনা", say: "আরেকটি দিক: whereas, while" }, { part: "মিল বা উল্টো কথা", say: "However, both …" }]);
-const CAUSE = plan([{ part: "কারণ", say: "দুটি বা তিনটি: One reason is … because …" }, { part: "ফল", say: "As a result …, so …" }, { part: "কী করা যায়", say: "একটি বা দুটি বাস্তব কাজ" }]);
+export const LIST = plan([{ part: "প্রথম দিক", say: "First of all … আর একটি উদাহরণ" }, { part: "দ্বিতীয় দিক", say: "Besides / In addition …" }, { part: "তৃতীয় দিক", say: "Another … / Moreover …" }]);
+export const STORY = plan([{ part: "শুরু", say: "কবে, কোথায়, কে" }, { part: "ঘটনা", say: "ক্রমে: then, after that, suddenly" }, { part: "মোড়", say: "সবচেয়ে মনে রাখার মুহূর্ত, একটু থামো" }]);
+export const COMPARE = plan([{ part: "প্রথম তুলনা", say: "একটি দিক নিয়ে দুটিকেই বলো" }, { part: "দ্বিতীয় তুলনা", say: "আরেকটি দিক: whereas, while" }, { part: "মিল বা উল্টো কথা", say: "However, both …" }]);
+export const CAUSE = plan([{ part: "কারণ", say: "দুটি বা তিনটি: One reason is … because …" }, { part: "ফল", say: "As a result …, so …" }, { part: "কী করা যায়", say: "একটি বা দুটি বাস্তব কাজ" }]);
 
 export const PARAGRAPH_TOPICS: WriteTopic[] = [
   {

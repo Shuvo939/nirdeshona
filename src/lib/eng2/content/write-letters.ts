@@ -4,7 +4,7 @@ import type { WriteTopic } from "@/lib/course-kit/write";
  * The writing studio, question 13: formal letters and e-mails (8 marks). Eight topics, three model answers each: one that passes,
  * a good one, a full one. Places, colleges and people are made up. The models pass the studio's own checks (eng2.test.ts).
  */
-const LETTER = [
+export const LETTER = [
   { part: "তারিখ", say: "প্রথম লাইনে: 12 May 2027" },
   { part: "প্রাপক", say: "পদ, প্রতিষ্ঠান, ঠিকানা: তিন লাইনে" },
   { part: "Subject", say: "এক লাইনে পুরো চাওয়া, ১০টির মতো শব্দে" },
@@ -14,7 +14,7 @@ const LETTER = [
   { part: "অনুচ্ছেদ ৩", say: "ভদ্রভাবে কী চাও, আর তাতে কী ভালো হবে" },
   { part: "শেষ", say: "Yours faithfully, তারপর নাম ও পরিচয়" },
 ];
-const EMAIL = [
+export const EMAIL = [
   { part: "To", say: "প্রাপকের ঠিকানা" },
   { part: "Subject", say: "ছোট, নির্দিষ্ট: পড়েই যেন কাজটি বোঝা যায়" },
   { part: "সম্বোধন", say: "Dear Sir or Madam, শেষে কমা" },

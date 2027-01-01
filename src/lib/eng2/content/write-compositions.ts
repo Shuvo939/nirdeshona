@@ -2,7 +2,7 @@ import type { WriteTopic } from "@/lib/course-kit/write";
 
 /* The writing studio, question 16: compositions (14 marks). Eight topics, three model answers each, all our own; no statistics are quoted, because none were checked. */
 const words: [number, number] = [180, 300];
-const plan = (body: [string, string][]) => [{ part: "শিরোনাম", say: "প্রশ্নের বিষয়টিই" }, { part: "শুরু", say: "একটি ছবি, প্রশ্ন বা ছোট ঘটনা, তারপর মূল কথা" }, ...body.map(([part, say]) => ({ part, say })), { part: "শেষ", say: "In short / Therefore …: মূল কথা নতুন শব্দে, সামনে তাকিয়ে" }];
+export const plan = (body: [string, string][]) => [{ part: "শিরোনাম", say: "প্রশ্নের বিষয়টিই" }, { part: "শুরু", say: "একটি ছবি, প্রশ্ন বা ছোট ঘটনা, তারপর মূল কথা" }, ...body.map(([part, say]) => ({ part, say })), { part: "শেষ", say: "In short / Therefore …: মূল কথা নতুন শব্দে, সামনে তাকিয়ে" }];
 
 export const COMPOSITION_TOPICS: WriteTopic[] = [
   {
