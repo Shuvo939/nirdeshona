@@ -3,7 +3,7 @@ import type { Chapter, Lesson } from "@/lib/ict/types";
 import { fill } from "@/lib/eng2/content/say";
 
 import { etiquetteNetiquette, foodAndCulture, mannersAroundTheWorld } from "./lifestyle-a";
-import { bookNote, flowchart, guide, mcq, passage, shorts, summary, word, words } from "./page";
+import { ant, ask, bookNote, flowchart, guide, mcq, passage, shorts, summary, syn, word, words } from "./page";
 
 /* The book's unit "Lifestyle", lessons 4 and 5. The explanations, questions and passages are ours (docs/ENGLISH1.md). */
 const fitness: Lesson = {
@@ -44,11 +44,11 @@ const fitness: Lesson = {
     ]),
     { t: "cards", title: "চারটি উপমা, চারটি মানে", items: [{ title: "mental muscles", md: "মনও চর্চায় শক্ত হয়" }, { title: "torrent of thoughts", md: "স্রোতের মতো একের পর এক চিন্তা" }, { title: "pass like a cloud", md: "চিন্তা আসবে, নিজেই চলে যাবে" }, { title: "a spa within us", md: "আরামের জায়গা নিজের ভেতরেই" }] },
     { t: "figure", fig: "let-steps", caption: "এক মিনিটের ধ্যান", props: { steps: [{ text: "sit", note: "পিঠ সোজা" }, { text: "breathe", note: "ধীরে, গভীর" }, { text: "notice", note: "বাতাস আসে, যায়" }, { text: "let go", note: "চিন্তা ভেসে যাক" }] } },
-    mcq("What is the common aim of all types of meditation?", ["building muscles", "learning Japanese", "calming the mind", "winning medals"], 2, "ধরন অনেক, লক্ষ্য এক: মন শান্ত করা।"),
-    mcq("What did the young archer do for two hours every day?", ["ran", "meditated", "practised shooting", "slept"], 1, "তার প্রস্তুতির সবচেয়ে দরকারি অংশ ছিল ধ্যান।"),
+    ask(fill("There are many types of meditation, but all of them try to calm the ___.", "mind", "ধরন অনেক, লক্ষ্য এক: মন শান্ত করা।")),
+    ask(fill("The young archer used to ___ for two hours every day. (meditation-এর verb)", "meditate", "তার প্রস্তুতির সবচেয়ে দরকারি অংশ ছিল ধ্যান।")),
     mcq("What mistake do beginners often make?", ["They worry about doing it perfectly.", "They sit too straight.", "They breathe through the nose.", "They stop after an hour."], 0, "একদম ঠিক হচ্ছে কি না, সেই চিন্তাই বাধা।"),
     mcq("What does 'antidote' mean in the lesson?", ["something that works against a problem", "a funny story", "a poison", "a phone app"], 0, "ফোনের বিরক্তির বিপরীতে ধ্যান প্রতিষেধকের মতো।"),
-    mcq("The writers compare a passing thought to a —", ["bird", "river", "stone", "cloud"], 3, "মেঘের মতো আসে, ভেসে যায়।"),
+    ask(fill("A passing thought is compared to a ___ that floats away.", "cloud", "মেঘের মতো আসে, ভেসে যায়।")),
     shorts([
       ["How is yoga different from going to a gym?", "Yoga uses special postures to join the body with the mind, and no machine is needed. In a gym people exercise with machines, often with the help of a trainer, mainly to make the body fit."],
       ["How should a beginner meditate?", "A beginner should sit with a straight back and give full attention to breathing. When other thoughts come, one should let them pass without worrying."],
@@ -66,10 +66,10 @@ const fitness: Lesson = {
   mistakes: ["meditation (ধ্যান) আর medication (ওষুধ) গুলিয়ে ফেলা", "breath (noun) আর breathe (verb) গুলিয়ে ফেলা", "fitness মানে শুধু শরীর লেখা"],
   task: { title: "এক মিনিট করে দেখো", md: "এক মিনিট চোখ বন্ধ করে শুধু শ্বাসে মন দাও। তারপর তিনটি ইংরেজি sentence-এ লেখো কেমন লাগল। শুরু করো: *At first …, Then …, After a minute …*" },
   checks: [
-    { q: "Which activity is done to music?", options: ["yoga", "meditation", "aerobics", "archery"], a: 2, why: "Aerobics: গানের তালে, সাধারণত trainer-এর সাথে।" },
-    { q: "What does 'ikigai' mean?", options: ["a kind of exercise", "a reason to live", "a brain wave", "a Japanese food"], a: 1, why: "জাপানি শব্দ, বেঁচে থাকার কারণ।" },
+    fill("Exercise done to music, usually with a trainer, is called ___.", "aerobics", "গানের তালে, সাধারণত trainer-এর সাথে।"),
+    fill("The Japanese word 'ikigai' means a reason to ___.", "live", "জাপানি শব্দ, বেঁচে থাকার কারণ।"),
     { q: "How long may a beginner need to feel the relaxing brain waves?", options: ["a few seconds", "about half an hour", "two hours", "a week"], a: 1, why: "নতুনদের প্রায় আধা ঘণ্টা, অভ্যস্তদের সঙ্গে সঙ্গে।" },
-    { q: "The opposite of 'profound' is —", options: ["shallow", "deep", "quiet", "holy"], a: 0, why: "profound গভীর, shallow অগভীর।" },
+    ant("profound", "shallow|superficial|slight", "profound গভীর, shallow অগভীর।"),
     { kind: "match", q: "শব্দের সাথে সংজ্ঞা মেলাও।", pairs: [["nirvana", "a state of complete peace"], ["centrifuge", "a machine that spins very fast"], ["posture", "the way one sits or stands"], ["torrent", "a strong rush of water"]], why: "বইয়ের অনুশীলনেও শব্দ ও সংজ্ঞা মেলাতে হয়।" },
     { kind: "tf", q: "According to the writers, one must reach complete silence of mind to gain anything from meditation.", a: false, why: "কয়েক সেকেন্ডের জন্য মন ধীর হলেও লাভ।" },
     fill("We went ___ a walk after dinner. (for / to)", "for", "go for a walk: নির্দিষ্ট preposition।"),
@@ -116,10 +116,10 @@ const consumerism: Lesson = {
       word("surge", "noun", "সার্জ", "হঠাৎ অনেক বেড়ে যাওয়া", "There was a surge in online orders.", "sharp rise", "fall"),
     ]),
     { t: "figure", fig: "form-ladder", caption: "কেনার আগে চারটি প্রশ্ন", props: { steps: [{ ask: "এটি ছাড়া কি আমার চলে?", then: "চললে রেখে দাও", eg: "I can do without it." }, { ask: "একই রকম জিনিস কি আমার আছে?", then: "থাকলে সেটিই ব্যবহার করো", eg: "I have two already." }, { ask: "ধার করে কিনতে হবে?", then: "হলে টাকা জমাও, পরে কেনো", eg: "Save first, buy later." }, { ask: "শুধু বিজ্ঞাপন বা বন্ধুকে দেখে চাইছি?", then: "এক সপ্তাহ অপেক্ষা করো", eg: "Wait for a week." }], last: "চারটিতেই না হলে নিশ্চিন্তে কেনো" } },
-    mcq("When does spending make life stressful?", ["when we help others", "when we travel", "when we buy food", "when it becomes compulsive"], 3, "নেশার মতো হয়ে গেলে।"),
+    ask(fill("Spending makes life stressful when it becomes ___. (compulsive / careful)", "compulsive", "নেশার মতো হয়ে গেলে।")),
     mcq("Why do salespeople praise their customers?", ["They want to make friends.", "They are told to be truthful.", "They want to sell more.", "They like the customers' dress."], 2, "যত বিক্রি তত লাভ, আর একই কথা সবাইকে বলে।"),
-    mcq("Using a credit card is compared to —", ["winning a prize", "saving money", "taking a loan", "getting a gift"], 2, "হাতে টাকা না থাকলেও কেনা, পরে শোধ করতে হয়।"),
-    mcq("What does 'burden' mean here?", ["a birthday gift", "a heavy duty or worry", "a wall", "a bank"], 1, "মা-বাবার ওপর আর্থিক চাপ।"),
+    ask(fill("Using a credit card is like taking a ___.", "loan", "হাতে টাকা না থাকলেও কেনা, পরে শোধ করতে হয়।")),
+    ask(syn("burden", "load|weight|pressure", "মা-বাবার ওপর আর্থিক চাপ।")),
     mcq("Which question does the writer advise us to ask?", ["Can I do without it?", "How much is it?", "Who else has it?", "Is it a famous brand?"], 0, "\"এটি ছাড়া কি আমার চলে?\""),
     shorts([
       ["What are the bad effects of overspending?", "Overspending may lead a person to debt and bring unhappiness to the family. In time it becomes an addiction and may cause psychological problems."],
@@ -138,10 +138,10 @@ const consumerism: Lesson = {
   mistakes: ["debt-এর b উচ্চারণ করা", "advertisement-এর s বাদ দেওয়া: advertisement", "economic (অর্থনীতির) আর economical (সাশ্রয়ী) গুলিয়ে ফেলা", "chart-এর সংখ্যা না দেখে বর্ণনা মুখস্থ লেখা"],
   task: { title: "এক সপ্তাহের খরচ", md: "এক সপ্তাহের খরচ লেখো, পাশে **need** বা **want** বসাও। তারপর *I spent … on …* দিয়ে তিনটি sentence লেখো।" },
   checks: [
-    { q: "According to the lesson, people who overspend are —", options: ["always satisfied", "seldom tempted", "usually rich", "never satisfied"], a: 3, why: "যা আছে তাতে কখনো খুশি হয় না।" },
-    { q: "Children often insist on buying things because —", options: ["they earn money", "the things are cheap", "their teachers ask them", "their friends have them"], a: 3, why: "বন্ধুদের আছে বলে তারাও চায়।" },
+    fill("People who overspend are never ___ with what they have. (satisfy-এর ঠিক রূপ)", "satisfied", "যা আছে তাতে কখনো খুশি হয় না।"),
+    fill("Children often insist ___ buying things that their friends have.", "on", "**insist on** + V-ing।"),
     { q: "In the charts of the book, which item fell from 19% to 8%?", options: ["books", "gift items", "video games", "food and beverage"], a: 2, why: "Video games অর্ধেকেরও নিচে নেমেছে।" },
-    { q: "'Genuine' is the opposite of —", options: ["real", "fake", "new", "costly"], a: 1, why: "genuine আসল, fake নকল।" },
+    ant("genuine", "fake|false|artificial|bogus", "genuine আসল, fake নকল।"),
     { kind: "match", q: "কারণের সাথে ফল মেলাও।", pairs: [["using credit cards carelessly", "falling into a debt trap"], ["ordering too much food", "wasting most of it"], ["believing sellers' praise", "buying useless things"], ["spending within our limit", "living without stress"]], why: "কারণ ও ফল মেলাতে পারলে flow chart-ও সহজ।" },
     { kind: "tf", q: "The writer says that all spending is bad.", a: false, why: "দরকারে ও সীমার মধ্যে খরচ ভালো।" },
     fill("The sale of phones rose from 20% to 26%. It rose ___ 6 percentage points. (by / to)", "by", "কতটুকু বাড়ল বলতে by, কত হলো বলতে to।"),
