@@ -106,7 +106,6 @@ export function ResultFrame({ L, work, onReset, result, data, choices, children,
           <p className="px-1 text-xs text-muted-foreground">{L.saved}</p>
         </DeskSide>
       </div>
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
       <nav data-studio-bar aria-label={L.save} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1fr_auto] border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <p className="flex h-15 items-baseline gap-2 self-center px-4 pt-3" aria-live="polite">
           <span className="text-sm text-muted-foreground">{result?.label ?? L.gpa}</span>

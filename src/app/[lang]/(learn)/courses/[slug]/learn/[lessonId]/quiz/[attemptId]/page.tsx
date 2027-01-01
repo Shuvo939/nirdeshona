@@ -76,6 +76,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
           attemptId={view.attempt.id}
           title={view.exam.title}
           live={view.exam.mode === "live"}
+          back={lessonHref}
           negative={view.negative}
           locked={view.attempt.layout.locked}
           expiresAt={view.attempt.expiresAt.toISOString()}

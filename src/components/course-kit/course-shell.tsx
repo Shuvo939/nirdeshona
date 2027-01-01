@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { ArrowLeft } from "@/components/icons";
 import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, PenIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/course-kit/course-icons";
 
+import { GO_BACK, HEADER_BACK } from "@/components/layout/header-btn";
 import { AppMark } from "@/components/layout/brand";
 import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -116,12 +117,16 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-(--header-h) max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 [&_.nd-hdr-icon]:size-[22px] max-lg:[&_button:has(>.nd-hdr-icon)]:size-9">
-          <Link href={href(locale, `/courses/${course.kit.slug}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
+          <Link href={href(locale, `/courses/${course.kit.slug}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground lg:hidden">
             <ArrowLeft className="size-[26px]" />
           </Link>
           <CourseContents outline={outlineOf(course)} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title, soon: L.soon }} base={home} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
+          </Link>
+          {/* Laptops: the way back stands after the logo, in words. */}
+          <Link href={href(locale, `/courses/${course.kit.slug}`)} title={S.courseInfo} className={HEADER_BACK}>
+            <ArrowLeft className="size-5" /> {GO_BACK[locale]}
           </Link>
           <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { courseApi, kitOfRoute } from "@/lib/course-kit/api";
-import { handInOne, readPaper, savePaper, submitPaper } from "@/lib/course-kit/papers";
+import { cancelPaper, handInOne, readPaper, savePaper, submitPaper } from "@/lib/course-kit/papers";
 import { stateAfter } from "@/lib/course-kit/progress-api";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
@@ -46,6 +46,15 @@ export const PATCH = courseApi<Ctx>("papers/[id] PATCH", async (req, ctx) => {
   const p = Save.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
   return (await savePaper(w.c, w.user.id, w.id, p.data)) ? own(json({ ok: true })) : json({ error: "over" }, 409);
+});
+
+/** Calls it off: started by mistake, or not ready yet. What was handed in stays. */
+export const DELETE = courseApi<Ctx>("papers/[id] DELETE", async (req, ctx) => {
+  const w = await who(req, ctx, true);
+  if (w instanceof Response) return w;
+  if (await cancelPaper(w.c, w.user.id, w.id)) return own(json({ ok: true }));
+  const there = await readPaper(w.c, w.user.id, w.id);
+  return json({ error: there ? "over" : "not_found" }, there ? 409 : 404);
 });
 
 const Hand = z.object({ given: Given.optional(), one: slug.optional() });

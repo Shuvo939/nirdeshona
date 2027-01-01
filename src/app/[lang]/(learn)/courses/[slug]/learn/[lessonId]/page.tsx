@@ -31,6 +31,7 @@ import { newestNews } from "@/lib/courses/news";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { setting } from "@/lib/settings";
 import { CourseView } from "@/components/course-kit/course-view";
+import { GO_BACK, HEADER_BACK } from "@/components/layout/header-btn";
 import { AppMark } from "@/components/layout/brand";
 import { accountLabels } from "@/components/layout/account-labels";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -126,11 +127,14 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
       {/* Course bar */}
       <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur" data-site-header>
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-(--header-h)">
-          <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted" aria-label={course.title}>
+          <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted lg:hidden" aria-label={course.title}>
             <ArrowLeft className="size-4" />
           </Link>
           <Link href={href(locale, "/")} aria-label={t.brand} className="shrink-0 max-sm:hidden">
             <AppMark className="size-9" alt={t.brand} />
+          </Link>
+          <Link href={href(locale, `/courses/${course.slug}`)} title={course.title} className={HEADER_BACK}>
+            <ArrowLeft className="size-5" /> {GO_BACK[locale]}
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base text-brand-deep">{course.title}</p>

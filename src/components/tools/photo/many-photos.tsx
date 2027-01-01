@@ -161,7 +161,6 @@ export function ManyPhotos({ start, locale, T }: { start: "convert" | "many"; lo
         </Group>
         <Limit title={M.kb} value={how.maxKb} onChange={(maxKb) => change({ maxKb })} T={T} locale={locale} />
       </DeskSide>
-      <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden" />
       <div data-studio-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">{action}</div>
     </div>
   );

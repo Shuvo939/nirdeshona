@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
+import { CancelExam } from "@/components/exam/cancel-exam";
 import { ArrowRight, BookOpen, Clock, Loader2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { packOwn, type Own } from "@/lib/course-kit/own-exam";
 import type { PaperRow } from "@/lib/course-kit/papers";
 import type { SetRow } from "@/lib/course-kit/sets";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+import { CENTRE } from "@/lib/i18n/exam-centre";
 import { HALL } from "@/lib/i18n/hall";
 import { cn } from "@/lib/utils";
 
@@ -117,10 +119,7 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
           )}
         </div>
         {open && (
-          <Link href={`${base}/tests/hall?id=${open.id}`} className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3">
-            <span className="min-w-0 flex-1 font-semibold">{t.open}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-bold">{t.goOn} <ArrowRight className="size-4" /></span>
-          </Link>
+          <div className="mt-4"><OpenPaper paper={open} title={t.open} locale={locale} onGone={() => setRows((x) => x.filter((y) => y.id !== open.id))} /></div>
         )}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {modes.map((m) => (
@@ -188,6 +187,25 @@ export function BoardCheck({ unit, unitSlug, keyOf, name, marks, minutes, write,
 
 /** A paper's name in the reader's language. */
 export const titleIn = (p: { title: string; titleEn?: string }, locale: Locale) => (locale === "en" && p.titleEn) || p.title;
+
+const nowMs = () => Date.now();
+/** A paper left in the middle: go on with it, or call it off. */
+export function OpenPaper({ paper: p, title, onGone, locale }: { paper: PaperRow; title?: string; onGone: () => void; locale: Locale }) {
+  const kit = useKit();
+  const t = CENTRE[locale];
+  return (
+    <div className="flex items-center gap-1 rounded-3xl bg-warning-soft pr-2">
+      <Link href={`/${locale}${kit.path}/tests/hall?id=${p.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2">
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold leading-snug">{title || titleIn(p, locale) || t.goOnText}</span>
+          <span className="block text-sm">{p.expiresAt ? t.left.replace("{n}", formatNumber(Math.max(1, Math.ceil((Date.parse(p.expiresAt) - nowMs()) / 60_000)), locale)) : t.noClock}</span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1 font-bold">{t.goOn} <ArrowRight className="size-4" /></span>
+      </Link>
+      <CancelExam small locale={locale} send={() => fetch(`${kit.api}/papers/${p.id}`, { method: "DELETE" }).catch(() => null)} done={onGone} />
+    </div>
+  );
+}
 
 /** Papers handed in, each with its marks. */
 export function PaperRows({ title, rows, locale }: { title: string; rows: PaperRow[]; locale: Locale }) {

@@ -1279,6 +1279,11 @@ html[data-focus="exam"] footer.dark {
   html:not([data-focus]) footer.dark:has(+ div[data-tabbar]) { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
 }
 
+/* A tool's own bar at the bottom of phones and tablets (data-studio-bar): the whole page ends above it, the list of other tools too. */
+@media (max-width: 1023.98px) {
+  main:has([data-studio-bar]) { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+}
+
 /* The visual equation box (MathLive) inside the equation editor. */
 .nd-mathfield { display: block; width: 100%; min-height: 3rem; background: transparent; border: 0; outline: none; font-size: 1.5rem; color: var(--foreground); --caret-color: var(--foreground); --selection-background-color: color-mix(in srgb, var(--foreground) 15%, transparent); --contains-highlight-background-color: transparent; }
 .nd-mathfield::part(menu-toggle) { display: none; }

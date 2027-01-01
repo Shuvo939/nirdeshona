@@ -54,6 +54,7 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         guest={guestAttempt}
         title={view.exam.title}
         live={view.exam.mode === "live"}
+        back={view.exam.custom ? `/${lang}/exams` : `/${lang}/exams/${view.exam.slug}`}
         negative={view.negative}
           locked={view.attempt.layout.locked}
         expiresAt={view.attempt.expiresAt.toISOString()}

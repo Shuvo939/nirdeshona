@@ -281,7 +281,7 @@ function Builder({ groups, items, first, locale }: { groups: OwnGroup[]; items: 
               </li>
             ))}
           </ul>
-          <p className="text-[15px]">{t.sources[own.source]}, {t.levels[own.level]}, {t.results.replace("{x}", t.shows[own.show].toLowerCase())}</p>
+          <p className="text-[15px]">{t.sources[own.source]}, {t.levels[own.level]}, {t.resultsWhen.replace("{x}", t.shows[own.show].toLowerCase())}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <form onSubmit={(e) => (e.preventDefault(), keep())} className="flex gap-2">
               <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label={t.keep} placeholder={t.keepName} className="h-12 min-w-0 flex-1 rounded-2xl border border-border bg-background px-3 text-base" />

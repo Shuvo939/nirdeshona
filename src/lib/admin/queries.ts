@@ -165,7 +165,9 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
   if (f.status === "reported") where.push(sql`${openReports} > 0`);
   // Live questions the AI marks without usable criteria (a stimulus itself never counts).
   else if (f.status === "no_criteria") where.push(eq(questions.status, "active"), withoutCriteria);
-  else if (f.status) where.push(eq(questions.status, f.status as "active"));
+  // "all": with the retired ones too; without a choice they stay out (earlier versions of exams that were renewed).
+  else if (f.status && f.status !== "all") where.push(eq(questions.status, f.status as "active"));
+  else if (!f.status && !f.q && !f.job) where.push(ne(questions.status, "retired"));
   if (f.q) where.push(ilike(questions.stem, like(f.q)));
   // Questions one AI factory job made.
   if (f.job && /^[0-9a-f-]{36}$/i.test(f.job)) where.push(sql`exists (select 1 from question_ai_meta m where m.question_id = ${questions.id} and m.job_id = ${f.job}::uuid)`);
@@ -225,7 +227,19 @@ export async function getQuestionFull(id: string) {
 
 /* ------------------------------------------------------------------ exams */
 
-export async function listExamsAdmin(page: number, q?: string) {
+/** An exam that a newer version of the same pack replaced (lib/packs/write.ts keeps it under this slug). The newer one is open at the old address. */
+const replacedExam = sql`(${exams.status} = 'archived' and ${exams.slug} ~ '-old-[0-9a-z]+$')`;
+
+/** How many exams there are, and how many earlier versions are kept beside them. */
+export async function examCounts() {
+  const [n] = await db
+    .select({ now: sql<number>`count(*) filter (where not ${replacedExam})::int`, earlier: sql<number>`count(*) filter (where ${replacedExam})::int` })
+    .from(exams)
+    .where(eq(exams.custom, false));
+  return { now: n?.now ?? 0, earlier: n?.earlier ?? 0 };
+}
+
+export async function listExamsAdmin(page: number, q?: string, earlier = false) {
   const rows = await db
     .select({
       total: totalRows,
@@ -238,7 +252,7 @@ export async function listExamsAdmin(page: number, q?: string) {
     .from(exams)
     .leftJoin(levels, eq(levels.id, exams.levelId))
     .leftJoin(subjects, eq(subjects.id, exams.subjectId))
-    .where(and(eq(exams.custom, false), q ? or(ilike(exams.title, like(q)), ilike(exams.slug, like(q))) : undefined))
+    .where(and(eq(exams.custom, false), earlier ? replacedExam : sql`not ${replacedExam}`, q ? or(ilike(exams.title, like(q)), ilike(exams.slug, like(q))) : undefined))
     .orderBy(desc(exams.updatedAt))
     .limit(PAGE)
     .offset((page - 1) * PAGE);

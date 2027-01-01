@@ -349,7 +349,6 @@ export function PackStudio({ locale, L }: { locale: Locale; L: PackText }) {
         <p className="mt-3 lg:hidden px-1 text-xs leading-relaxed text-muted-foreground">{L.device}</p>
       </DeskSide>
 
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
       <nav data-studio-bar aria-label={L.zip} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <button type="button" data-pack-zip disabled={busy || !have} onClick={() => void download()} className="flex h-15 items-center justify-center gap-2 bg-primary font-semibold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground">{busy ? <Loader2 className="size-5 animate-spin" /> : <Download className="size-5" />} {have ? zipName : L.zipShort}</button>
       </nav>

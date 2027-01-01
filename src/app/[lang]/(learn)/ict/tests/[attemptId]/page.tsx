@@ -52,6 +52,7 @@ export default async function IctTestAttempt({ params, searchParams }: PageProps
         attemptId={view.attempt.id}
         title={view.exam.title}
         live={false}
+        back={back}
         negative={view.negative}
         locked={view.attempt.layout.locked}
         expiresAt={view.attempt.expiresAt.toISOString()}

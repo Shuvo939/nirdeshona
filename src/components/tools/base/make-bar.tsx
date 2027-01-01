@@ -8,7 +8,6 @@ export type MakeView = "write" | "design" | "page";
 export function MakeBar({ view, setView, onSave, tabs, label }: { view: MakeView; setView: (v: MakeView) => void; onSave: () => void; tabs: { write: string; design: string; page: string; save: string }; label: string }) {
   return (
     <>
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
       <nav data-studio-bar aria-label={label} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         {([["write", Pencil], ["design", Palette], ["page", Eye]] as const).map(([v, Icon]) => (
           <button key={v} type="button" aria-pressed={view === v} onClick={() => (setView(v), window.scrollTo({ top: 0 }))} className="flex h-15 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground aria-pressed:bg-foreground/[0.07] aria-pressed:text-foreground">

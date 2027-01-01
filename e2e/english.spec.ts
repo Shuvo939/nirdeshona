@@ -70,7 +70,7 @@ test.describe("a signed-in learner", () => {
     await page.screenshot({ path: "e2e/shots/eng2-result-360.png", fullPage: true });
     const forged = await page.evaluate(() => fetch("/api/course/eng2/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson: "set5/verbs-03", score: 10, total: 10 }) }).then((r) => r.status));
     expect(forged).toBe(404);
-    await page.goto("/bn/english-2nd/tests");
+    await page.goto("/bn/english-2nd/tests#items");
     await expect(async () => {
       await page.locator("[data-item=verbs] > button").click();
       await expect(page.getByRole("link", { name: /A Tea Stall/ })).toContainText("/৫", { timeout: 2000 });

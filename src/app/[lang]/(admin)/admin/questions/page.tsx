@@ -45,7 +45,8 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
           {QUESTION_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
         </FilterSelect>
         <FilterSelect name="status" value={f.status} label="Status">
-          <option value="">Any status</option>
+          <option value="">In use</option>
+          <option value="all">Any status</option>
           {QUESTION_STATUSES.map((x) => <option key={x} value={x}>{x.replace("_", " ")}</option>)}
           <option value="reported">reported by readers</option>
           <option value="no_criteria">active, no marking criteria</option>
