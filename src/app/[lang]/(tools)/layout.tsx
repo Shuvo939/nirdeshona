@@ -11,7 +11,7 @@ export default async function ToolsLayout({ children, params }: LayoutProps<"/[l
     <>
       <TopStrip locale={locale} />
       <SocialHeader locale={locale} space="tools" />
-      <main id="main" className="flex-1">
+      <main id="main" className="flex-1 max-lg:pb-4">
         {children}
       </main>
       <SiteTabBar locale={locale} />

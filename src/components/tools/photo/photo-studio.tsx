@@ -418,7 +418,6 @@ export function PhotoStudio({ job, locale, T }: { job: Job; locale: Locale; T: P
       </div>
 
       {/* Phones: the studio's own bar, in the place of the site's */}
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:h-16 lg:hidden" />
       <nav data-studio-bar aria-label={T.stage.label} style={{ gridTemplateColumns: `repeat(${TABS[job].length + 1}, minmax(0, 1fr))` }} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         {TABS[job].map((v) => {
           const Icon = TAB_ICON[v];

@@ -42,6 +42,7 @@ export const API_DOORS = {
   "papers/[id] GET": "all", // a paper they were let into when it began
   "papers/[id] PATCH": "all",
   "papers/[id] POST": "all",
+  "papers/[id] DELETE": "all", // their own, while it is being written
   "terms GET": "gate",
   "test POST": "gate",
   "challenge POST": "gate",

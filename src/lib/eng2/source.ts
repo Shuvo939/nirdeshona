@@ -58,7 +58,7 @@ export const SET_ITEMS: Item[] = [
   { id: "verbs", module: 5, name: "Right form of verbs", ask: "Read the text and fill in the gaps with the correct form of verbs as per subject and context.", each: 0.5, sets: VERB_SETS },
   { id: "change", module: 6, name: "Changing sentences", ask: "Read the text and change the sentences as directed.", each: 1, rewrite: true, sets: CHANGE_SETS },
   { id: "narration", module: 7, name: "Narration", ask: "Change the narrative style by using indirect speeches.", each: 1, rewrite: true, sets: NARRATION_SETS },
-  { id: "pronouns", module: 8, name: "Pronoun reference", ask: "Identify the unclear pronoun references in the following paragraph. Where necessary, rewrite the sentences so that all pronoun references are clear.", each: 1, hunt: true, sets: PRONOUN_SETS },
+  { id: "pronouns", module: 8, name: "Pronoun reference", ask: "Identify the unclear pronoun references in the following paragraph. Where necessary, rewrite the sentences so that all pronoun references are clear.", each: 1, need: 5, hunt: true, sets: PRONOUN_SETS },
   { id: "modifiers", module: 9, name: "Modifiers", ask: "Read the following text and use modifiers as directed in the blank spaces.", each: 0.5, open: true, sets: MODIFIER_SETS },
   { id: "connectors", module: 10, name: "Connectors", ask: "Use appropriate sentence connectors in the blank spaces of the following passage.", each: 0.5, sets: CONNECTOR_SETS },
   { id: "synonyms", module: 11, name: "Synonyms and antonyms", ask: "Read the passage and then write the antonym or synonym of the words as directed below.", each: 0.5, words: true, sets: SYNONYM_SETS },
@@ -73,4 +73,4 @@ export const setSlug = (item: SetItem, s: { id: string }) => `${item.id}-${s.id}
 export const setKey = (item: SetItem, s: { id: string }) => `set${item.module}/${setSlug(item, s)}`;
 
 /** A set as it is printed: its passage without the answers. */
-export const paperOf = (item: SetItem, s: SetSource): SetPaper => (item.marks ? { open: { id: s.id, title: s.title, level: s.level, marks: item.each, pieces: [spoilt(s.text)], cues: [] }, box: null } : { open: openSet(s, item.each, item.hunt), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });
+export const paperOf = (item: SetItem, s: SetSource): SetPaper => (item.marks ? { open: { id: s.id, title: s.title, level: s.level, marks: item.each, pieces: [spoilt(s.text)], cues: [] }, box: null } : { open: openSet(s, item.each, item.hunt, item.need), box: item.box ? boxOf(parseSet(s.text).gaps.map((g) => g.answers[0])) : null });

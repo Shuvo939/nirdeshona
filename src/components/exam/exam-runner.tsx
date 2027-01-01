@@ -28,6 +28,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { optionLetter, qLang, tfText } from "@/lib/exam/labels";
 import { gapCount } from "@/lib/exam/blanks";
 import { GapArea, hasGapArea, OrderList } from "./gaps";
+import { CancelExam } from "./cancel-exam";
 import { useMarkExamRunning } from "./running";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +58,8 @@ type Props = {
   guest?: boolean;
   title: string;
   live: boolean;
+  /** Where the learner goes after calling the exam off. */
+  back: string;
   negative: boolean;
   /** Single-answer questions whose answer can't change once given (BCS rules). */
   locked?: string[];
@@ -203,6 +206,24 @@ export function ExamRunner(p: Props) {
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     window.location.reload();
   }, [flush, p.attemptId, p.guest]);
+
+  // Called off (never a live exam; the server says so too).
+  const cancel = !p.live && (
+    <CancelExam
+      locale={locale}
+      send={() => fetch(`/api/attempts/${p.attemptId}/cancel`, { method: "POST", headers: guestHeader(p.guest) }).catch(() => null)}
+      done={() => {
+        submittedRef.current = true;
+        pending.current = {};
+        try {
+          localStorage.removeItem(storageKey(p.attemptId));
+        } catch {
+          /* ignore */
+        }
+        window.location.assign(p.back);
+      }}
+    />
+  );
 
   /* ---------------------------------------------------------------- clock, time per question */
 
@@ -619,6 +640,7 @@ export function ExamRunner(p: Props) {
           ) : (
             <div className="flex flex-col gap-5">{p.questions.map((x, i) => card(x, i))}</div>
           )}
+          {cancel && <div className="mt-6 flex justify-center lg:hidden">{cancel}</div>}
         </div>
 
         <aside className="hidden lg:block">
@@ -628,6 +650,7 @@ export function ExamRunner(p: Props) {
             <button type="button" onClick={() => setConfirming(true)} className="mt-4 w-full rounded-full bg-warning py-2.5 font-semibold text-background">
               {t.submit}
             </button>
+            {cancel && <div className="mt-2 flex justify-center">{cancel}</div>}
           </div>
         </aside>
       </div>

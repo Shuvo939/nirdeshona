@@ -33,7 +33,14 @@ describe("questions have the board's shape", () => {
       const sets = allSets(SET_ITEMS.find((x) => x.id === item.id)!);
       const [answers, each] = BOARD.eng2[item.id];
       expect(item.each, item.id).toBe(each);
-      if (!item.marks) for (const s of sets) expect(parseSet(s.text).gaps.length, `${item.id}-${s.id}`).toBe(answers);
+      if (item.marks) continue;
+      // Where the paper has a few more mistakes than it counts (pronoun reference: five to seven, five count), so do the sets, never more than that.
+      if (item.need) expect(item.need, item.id).toBe(answers);
+      for (const s of sets) {
+        const n = parseSet(s.text).gaps.length;
+        if (item.need) expect(n >= answers && n <= answers + 2, `${item.id}-${s.id}: ${n}`).toBe(true);
+        else expect(n, `${item.id}-${s.id}`).toBe(answers);
+      }
     }
   });
   it("punctuation: ten errors in every text", () => {

@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AppList, AppRow, GroupTitle } from "@/components/course-kit/app-list";
-import { ArrowRight, ChevronDown, ClipboardCheck, ListChecks, Loader2, RotateCcw, SlidersHorizontal } from "@/components/icons";
+import { ChevronDown, ChevronRight, Loader2, Lock, RotateCcw, SlidersHorizontal } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { modelNth } from "@/lib/course-kit/model-name";
 import { packOwn, standing, weakest, wrongAgain, type Level, type Tried } from "@/lib/course-kit/own-exam";
 import type { PaperRow } from "@/lib/course-kit/papers";
 import type { SetItem, SetRow } from "@/lib/course-kit/sets";
@@ -12,9 +13,10 @@ import { CENTRE } from "@/lib/i18n/exam-centre";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-import { PaperRows, titleIn, useStartPaper } from "./board-check";
+import { OpenPaper, PaperRows, useStartPaper } from "./board-check";
 import { useKit } from "./kit-context";
 import { useCourseMe } from "./me";
+import { Segments } from "./segments";
 import { SetList } from "./set-list";
 
 /** An item as the exam pages need it: what it is worth and its practice sets, no texts. */
@@ -22,7 +24,6 @@ export type CentreItem = { id: string; name: string; unit: string; worth: number
 export type CentreModel = { id: string; name: string; marks: number; minutes: number; count: number };
 
 const card = "rounded-3xl bg-card p-4 shadow-soft";
-const nowMs = () => Date.now();
 const pill = (on: boolean) => cn("inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-semibold transition active:scale-95", on ? "border-foreground bg-foreground text-background" : "border-border bg-card");
 
 /** The learner's tries by set, from what the course page already knows. */
@@ -31,7 +32,7 @@ export function useTried(): Tried {
   return useMemo(() => Object.fromEntries(Object.entries(me?.lessons ?? {}).filter(([k]) => k.startsWith("set"))), [me]);
 }
 
-/** A course's exam centre: what is open, four ways to sit an exam, weak items, last results, and every item with its sets on touch. */
+/** A course's exam centre: what is open, an exam of one's own, mistakes again; then model tests, every question of the paper with its sets, and results, each in its tab. */
 export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[]; models: CentreModel[]; soon: { title: string; marks: number }[]; locale: Locale }) {
   const t = CENTRE[locale];
   const kit = useKit();
@@ -50,40 +51,17 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
       .catch(() => {});
   }, [kit, signed]);
   const open = papers.filter((p) => p.open).slice(0, 3);
-  const past = papers.filter((p) => !p.open).slice(0, 5);
+  const past = papers.filter((p) => !p.open);
   const weak = weakest(items, tried);
   const { sets: wrongs, own: wrongOwn } = wrongAgain(items, tried);
   const again = packOwn(wrongOwn);
+  const parts = [
+    { id: "grammar", title: t.grammarPart, items: items.filter((i) => !i.write) },
+    { id: "write", title: t.writePart, items: items.filter((i) => i.write) },
+  ].filter((g) => g.items.length);
 
-  return (
+  const byItem = (
     <div className="flex flex-col gap-7">
-      {open.length > 0 && (
-        <section className="flex flex-col gap-2" data-open-papers>
-          {open.map((p) => (
-            <Link key={p.id} href={`${base}/tests/hall?id=${p.id}`} className="flex min-h-16 items-center gap-3 rounded-3xl bg-warning-soft px-4 py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">{titleIn(p, locale) || t.goOnText}</span>
-                <span className="block text-sm">{p.expiresAt ? t.left.replace("{n}", n(Math.max(1, Math.ceil((Date.parse(p.expiresAt) - nowMs()) / 60_000)))) : t.noClock}</span>
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 font-bold">{t.goOn} <ArrowRight className="size-4" /></span>
-            </Link>
-          ))}
-        </section>
-      )}
-
-      <section>
-        <GroupTitle>{t.ways}</GroupTitle>
-        <div className="grid grid-cols-2 gap-3 max-[339px]:grid-cols-1">
-          {models.length > 0 && <Way href="#models" icon={<ClipboardCheck />} title={t.model} text={t.modelText} />}
-          <Way href="#items" icon={<ListChecks />} title={t.byItem} text={t.byItemText} />
-          <Way href={`${base}/tests/own`} icon={<SlidersHorizontal />} title={t.own} text={t.ownText} />
-          <button type="button" disabled={!wrongs || !!busy} onClick={() => void start("wrong", { own: again, title: t.wrong })} className={cn(WAY, "text-left disabled:opacity-60")}>
-            <WayBody icon={busy === "wrong" ? <Loader2 className="animate-spin" /> : <RotateCcw />} title={t.wrong} text={wrongs ? t.wrongText.replace("{n}", n(wrongs)) : t.wrongNone} />
-          </button>
-        </div>
-        {err && <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-3 py-2 text-sm">{err}</p>}
-      </section>
-
       {weak.length > 0 && (
         <section>
           <GroupTitle>{t.weak}</GroupTitle>
@@ -99,30 +77,16 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
           </AppList>
         </section>
       )}
-
-      {models.length > 0 && (
-        <section id="models" className="scroll-mt-24">
-          <GroupTitle>{t.models}</GroupTitle>
-          <div className="flex flex-col gap-3">
-            {models.map((g) => (
-              <Models key={g.id} group={g} papers={papers} start={start} busy={busy} locale={locale} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {past.length > 0 && <PaperRows title={t.last} rows={past} locale={locale} />}
-
-      {items.length > 0 && (
-        <section id="items" className="scroll-mt-24">
-          <GroupTitle>{t.items}</GroupTitle>
+      {parts.map((g) => (
+        <section key={g.id}>
+          <GroupTitle>{parts.length > 1 ? g.title : t.allItems}</GroupTitle>
           <div className="overflow-hidden rounded-3xl bg-card shadow-soft">
-            {items.map((item) => (
+            {g.items.map((item) => (
               <ItemRow key={item.id} item={item} tried={tried} base={base} locale={locale} />
             ))}
           </div>
         </section>
-      )}
+      ))}
       {soon.length > 0 && (
         <section>
           <GroupTitle>{t.soon}</GroupTitle>
@@ -135,41 +99,102 @@ export function ExamCentre({ items, models, soon, locale }: { items: CentreItem[
       )}
     </div>
   );
+
+  return (
+    <div className="flex flex-col gap-6">
+      {open.length > 0 && (
+        <section className="flex flex-col gap-2" data-open-papers>
+          {open.map((p) => <OpenPaper key={p.id} paper={p} locale={locale} onGone={() => setPapers((x) => x.filter((y) => y.id !== p.id))} />)}
+        </section>
+      )}
+
+      <section>
+        <div className="grid divide-border overflow-hidden rounded-3xl bg-card shadow-soft max-sm:divide-y sm:grid-cols-2 sm:divide-x">
+          <Link href={`${base}/tests/own`} className={WAY}><WayBody icon={<SlidersHorizontal />} title={t.own} text={t.ownText} /></Link>
+          <button type="button" disabled={!wrongs || !!busy} onClick={() => void start("wrong", { own: again, title: t.wrong })} className={cn(WAY, "text-left disabled:opacity-60")}>
+            <WayBody icon={busy === "wrong" ? <Loader2 className="animate-spin" /> : <RotateCcw />} title={t.wrong} text={wrongs ? t.wrongText.replace("{n}", n(wrongs)) : t.wrongNone} />
+          </button>
+        </div>
+        {err && <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-3 py-2 text-sm">{err}</p>}
+      </section>
+
+      <Segments
+        label={t.ways}
+        items={[
+          ...(models.length > 0 ? [{ id: "models", label: t.models, panel: <Models groups={models} papers={papers} start={start} busy={busy} locale={locale} /> }] : []),
+          { id: "items", label: t.byItem, panel: byItem },
+          {
+            id: "results",
+            label: t.results,
+            panel: past.length > 0 ? <PaperRows title={t.last} rows={past} locale={locale} /> : <p className={cn(card, "p-8 text-center text-[15px] text-muted-foreground")}>{t.noResults}</p>,
+          },
+        ]}
+      />
+    </div>
+  );
 }
 
-const WAY = cn(card, "flex h-full flex-col gap-2 transition active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3.5");
+const WAY = "flex min-h-20 items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/50 active:bg-muted";
 const WayBody = ({ icon, title, text }: { icon: ReactNode; title: string; text: string }) => (
   <>
     <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-muted [&_svg]:size-[22px]">{icon}</span>
-    <span className="min-w-0">
+    <span className="min-w-0 flex-1">
       <span className="block font-bold leading-snug">{title}</span>
       <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{text}</span>
     </span>
+    <ChevronRight className="size-5 shrink-0 text-muted-foreground/60" aria-hidden />
   </>
 );
-const Way = ({ href, ...p }: { href: string; icon: ReactNode; title: string; text: string }) => (
-  <Link href={href} className={WAY}><WayBody {...p} /></Link>
-);
 
-function Models({ group: g, papers, start, busy, locale }: { group: CentreModel; papers: PaperRow[]; start: (id: string, body: unknown) => Promise<void>; busy: string | null; locale: Locale }) {
+/** Nirdeshona's own model tests: the next one to sit on top, then each as a paper of its own, by name. */
+function Models({ groups, papers, start, busy, locale }: { groups: CentreModel[]; papers: PaperRow[]; start: (id: string, body: unknown) => Promise<void>; busy: string | null; locale: Locale }) {
   const t = CENTRE[locale];
   const n = (x: number) => formatNumber(x, locale);
   const { setLocked } = useCourseMe();
+  const time = (min: number) => {
+    const [h, m] = [Math.floor(min / 60), min % 60];
+    return (!h ? t.minutesOnly : m ? t.hoursMin : t.hours).replace("{h}", n(h)).replace("{m}", n(m));
+  };
+  const last = (g: CentreModel, k: number) => papers.find((p) => p.ref === `model:${g.id}-${k}` && !p.open);
+  const ks = (g: CentreModel) => Array.from({ length: g.count }, (_, i) => i + 1);
+  const whole = groups[0];
+  const next = ks(whole).find((k) => !last(whole, k)) ?? 1;
+  const go = (g: CentreModel, k: number) => void start(`${g.id}-${k}`, { model: g.id, n: k });
   return (
-    <div className={card}>
-      <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span className="font-bold">{g.name}</span><span className="text-sm text-muted-foreground">{t.modelMeta.replace("{n}", n(g.marks)).replace("{t}", n(g.minutes))}</span></p>
-      <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">
-        {Array.from({ length: g.count }, (_, i) => i + 1).map((k) => {
-          const id = `${g.id}-${k}`;
-          const got = papers.find((p) => p.ref === `model:${id}` && !p.open);
-          return (
-            <button key={k} type="button" disabled={!!busy} aria-label={`${g.name} ${n(k)}`} onClick={() => void start(id, { model: g.id, n: k })} className={cn("flex min-h-14 flex-col items-center justify-center rounded-2xl border border-border font-bold tabular-nums transition active:scale-95", got && "bg-success-soft", setLocked(k) && "text-muted-foreground")}>
-              {busy === id ? <Loader2 className="size-5 animate-spin" /> : n(k)}
-              {got && got.marks > 0 && <span className="text-xs font-semibold">{n(got.score)}/{n(got.marks)}</span>}
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-7">
+      <article className="matte rounded-3xl p-5 text-white sm:flex sm:items-center sm:gap-6 sm:p-6">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold opacity-80">{t.byNd}</p>
+          <h2 className="mt-1 font-display text-2xl font-bold leading-tight">{t.nextModel}: {modelNth(next, locale)}</h2>
+          <p className="mt-1 text-[15px] font-semibold">{t.marks.replace("{n}", n(whole.marks))}, {time(whole.minutes)}</p>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed opacity-80">{t.byNdText}</p>
+        </div>
+        <button type="button" disabled={!!busy} onClick={() => go(whole, next)} className="mt-4 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-black transition active:scale-95 disabled:opacity-60 max-sm:w-full sm:mt-0">
+          {busy === `${whole.id}-${next}` && <Loader2 className="size-5 animate-spin" />} {t.begin}
+        </button>
+      </article>
+      {groups.map((g) => (
+        <section key={g.id}>
+          <GroupTitle note={t.modelsDone.replace("{a}", n(ks(g).filter((k) => last(g, k)).length)).replace("{b}", n(g.count))}>{g.name}</GroupTitle>
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {ks(g).map((k) => {
+              const id = `${g.id}-${k}`;
+              const got = last(g, k);
+              return (
+                <button key={k} type="button" data-model={id} disabled={!!busy} onClick={() => go(g, k)} className={cn(card, "flex flex-col text-left transition hover:shadow-float active:scale-[0.98] disabled:opacity-60")}>
+                  <span className="text-xs font-semibold text-muted-foreground">{t.nd}</span>
+                  <span className="mt-0.5 block font-bold leading-snug">{modelNth(k, locale)}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">{t.marks.replace("{n}", n(g.marks))}, {time(g.minutes)}</span>
+                  <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3 text-sm font-semibold">
+                    <span className="inline-flex items-center gap-1.5">{busy === id ? <Loader2 className="size-4 animate-spin" /> : setLocked(k) ? <Lock className="size-4" /> : null}{got ? t.again : t.begin}</span>
+                    {got && got.marks > 0 && <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold tabular-nums", got.score / got.marks >= 0.6 ? "bg-success-soft text-success" : "bg-warning-soft")}>{n(got.score)}/{n(got.marks)}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

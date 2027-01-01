@@ -283,6 +283,27 @@ async function gradingData(questionIds: string[]): Promise<GradingData> {
 }
 
 /**
+ * The student calls off an exam started by mistake or unprepared: the running attempt is taken away, so it gives no result
+ * and doesn't count against the exam's number of tries. Never a live exam, and never one that was handed in.
+ */
+export async function cancelAttempt(attemptId: string, userId: string): Promise<void> {
+  const [row] = await db
+    .select({ userId: examAttempts.userId, guestId: examAttempts.guestId, status: examAttempts.status, mode: exams.mode })
+    .from(examAttempts)
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .where(eq(examAttempts.id, attemptId));
+  // Somebody else's looks like none at all.
+  if (!row || ownerOf(row) !== userId) throw new ExamError("not_found");
+  if (row.mode === "live" || row.status !== "in_progress") throw new ExamError("closed");
+  // Handed in a moment ago, and on its way to the database.
+  const live = await withLive(attemptId, (s) => s.snapshot(userId));
+  if (live && (isFail(live) || live.status !== "open")) throw new ExamError("closed");
+  const gone = await db.delete(examAttempts).where(and(eq(examAttempts.id, attemptId), ownerWhere(userId), eq(examAttempts.status, "in_progress"))).returning({ id: examAttempts.id });
+  if (!gone.length) throw new ExamError("closed");
+  await liveStore(attemptId)?.done().catch(() => {});
+}
+
+/**
  * Write submitted attempts to Postgres and grade them: used by the submit queue (a batch at a time),
  * the cron (expired attempts) and the non-Workers submit. Each attempt costs one read, one
  * transaction of three statements and, for written answers, one queue message — never one statement

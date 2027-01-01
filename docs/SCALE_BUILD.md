@@ -318,6 +318,7 @@ PR ১-এর manifest অংশ আপাতত বাদ। staging run 526202
 - One step back: GitHub → Actions → "Course texts, one step back" (every course is in its list; a test asks for it).
 - Only from main. The key: `COURSES_R2_KEY` and `COURSES_R2_SECRET`, an R2 token "Object Read & Write" for `nirdeshona-private` alone. Such a token doesn't open Cloudflare's ordinary API, so `scripts/courses/bucket.ts` speaks the S3 one with it. Until Shuvo adds them, the deploy's own token is used.
 - After a code deploy `scripts/ci/warm.mjs` opens the 100 most read public pages, two at a time. Kept pages belong to one build (OpenNext keeps them under the build's id), so an old build's HTML is never shown by a new one.
+- A page kept in the seconds between the new Worker and the new texts holds the old text; it is marked old and made again by the Worker's request to itself (`src/lib/edge/own-visit.mjs` lets that one in; until 1 Jan 2027 the guard against scripts answered it 403, so such pages stayed old). To look: Workers logs, "Revalidation failed".
 - `/sitemap.xml` names the files (`/sitemap/courses-1.xml`, …), each at most 20,000 addresses; a group that grows gets the next file by itself (`lib/sitemap`).
 
 ## Proofs asked for

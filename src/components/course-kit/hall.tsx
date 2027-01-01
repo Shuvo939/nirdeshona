@@ -1,10 +1,11 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
+import { CancelExam } from "@/components/exam/cancel-exam";
 import { useMarkExamRunning } from "@/components/exam/running";
 import { ArrowLeft, ArrowRight, Bookmark, Check, CircleCheck, Clock, Loader2, RotateCcw, Share2 } from "@/components/icons";
 import { PdfButton } from "@/components/pdf/pdf";
@@ -99,6 +100,7 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
   const t = HALL[locale];
   const kit = useKit();
   const { take } = useCourseMe();
+  const router = useRouter();
   const n = (x: number) => formatNumber(x, locale);
   const url = `${kit.api}/papers/${view.id}`;
   const store = `${kit.store}.paper.${view.id}`;
@@ -316,7 +318,21 @@ function Sitting({ view, onView, reload, name, locale }: { view: PaperView; onVi
           {!last && <button type="button" onClick={() => go(at + 1)} className={cn(btn, "ml-auto", each && !part.res ? "bg-muted" : "bg-go text-white")}>{t.next} <ArrowRight className="size-4" /></button>}
           {last && (!each || (!!part.res && parts.length > 1)) && <button type="button" disabled={busy} onClick={() => void handIn(false, parts.length - written)} className={cn(btn, "ml-auto bg-go text-white")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} {each ? t.see : t.hand}</button>}
         </div>
-        <div className="mt-6 flex justify-center"><PrintPaper view={view} name={name} locale={locale} /></div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <PrintPaper view={view} name={name} locale={locale} />
+          <CancelExam
+            locale={locale}
+            send={() => fetch(url, { method: "DELETE" }).catch(() => null)}
+            done={() => {
+              over.current = true;
+              window.clearTimeout(timer.current);
+              try {
+                localStorage.removeItem(store);
+              } catch {}
+              router.replace(`/${locale}${kit.path}/${view.home ? `${view.home}/test` : "tests"}`);
+            }}
+          />
+        </div>
       </div>
     </div>
   );

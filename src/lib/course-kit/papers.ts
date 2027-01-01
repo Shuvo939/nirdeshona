@@ -4,10 +4,10 @@ import { and, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { kitPapers, kitProgress, type PaperMark } from "@/lib/db/schema";
-import { formatNumber } from "@/lib/i18n/config";
 import { checkChapter, checkKey } from "@/lib/ict/chapter-check";
 
 import type { KitContent } from "./content";
+import { modelTitle } from "./model-name";
 import { chooseSets, MAX_SETS, minutesFor, type Own, type Tried } from "./own-exam";
 import { checkRounds, findSet, modelSets, practiceRows, type KitSets, type SetItem, type SetPaper } from "./sets";
 import { recordKitLesson, recordKitSets } from "./store";
@@ -102,6 +102,11 @@ export async function submitPaper(c: KitContent, userId: string, id: string, giv
   if (!r) return false;
   if (!r.submittedAt) await finish(c, r, over(r) ? {} : clean(r, given));
   return true;
+}
+
+/** Calls off a paper that is still being written: it goes, with what was written. False: none, or it was handed in. */
+export async function cancelPaper(c: KitContent, userId: string, id: string): Promise<boolean> {
+  return (await db.delete(kitPapers).where(and(mine(c, userId, id), isNull(kitPapers.submittedAt))).returning({ id: kitPapers.id })).length > 0;
 }
 
 async function finish(c: KitContent, r: Row, more: Record<string, string[]>) {
@@ -247,7 +252,9 @@ function byItem(marks: [string, PaperMark][]) {
 function titlesOf(c: KitContent, r: { ref: string | null; title: string }) {
   const [, group, no] = /^model:(.+)-(\d+)$/.exec(r.ref ?? "") ?? [];
   const m = group && c.models?.find((g) => g.id === group);
-  return m ? { title: `${m.bn} ${formatNumber(no, "bn")}`, titleEn: `${m.en} ${no}` } : { title: r.title };
+  if (!m) return { title: r.title };
+  const part = m !== c.models![0];
+  return { title: modelTitle(Number(no), "bn", part ? m.bn : undefined), titleEn: modelTitle(Number(no), "en", part ? m.en : undefined) };
 }
 
 export type PaperRow = { id: string; kind: string; ref: string | null; title: string; titleEn?: string; at: string; expiresAt: string | null; open: boolean; score: number; marks: number; sets: number; slugs: string[]; items: Record<string, { score: number; marks: number }> };
@@ -312,5 +319,5 @@ export async function startWrong(c: KitContent, userId: string, id: string) {
 /** A model test against the clock. Null: there is no such one. */
 export async function startModel(c: KitContent, userId: string, group: string, n: number) {
   const sets = modelSets(c, group, n);
-  return sets && startPaper(c, userId, { kind: "model", ref: `model:${group}-${n}`, title: `${c.models!.find((m) => m.id === group)!.bn} ${n}`, sets, minutes: c.models!.find((m) => m.id === group)!.minutes, show: "end" });
+  return sets && startPaper(c, userId, { kind: "model", ref: `model:${group}-${n}`, title: modelTitle(n, "bn", group === c.models![0].id ? undefined : c.models!.find((m) => m.id === group)!.bn), sets, minutes: c.models!.find((m) => m.id === group)!.minutes, show: "end" });
 }

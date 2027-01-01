@@ -2,7 +2,9 @@ import { accountLabels } from "@/components/layout/account-labels";
 import { headerKit } from "@/components/layout/header";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
+import { GO_BACK } from "@/components/layout/header-btn";
 import type { Locale } from "@/lib/i18n/config";
+import { href } from "@/lib/utils";
 
 import { CourseView } from "@/components/course-kit/course-view";
 import { CourseTopBar } from "./course-top-bar";
@@ -15,7 +17,8 @@ export async function CourseHead({ title, back, locale }: { title: string; back:
       <CourseTopBar
         title={title}
         fallback={back}
-        labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }}
+        home={href(locale, "/")}
+        labels={{ back: t.courses.back, goBack: GO_BACK[locale], brand: t.brand, share: t.courses.share, copied: t.courses.copied }}
         account={
           <>
             <CourseView locale={locale} />

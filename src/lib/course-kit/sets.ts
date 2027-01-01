@@ -18,6 +18,8 @@ export type SetItem = {
   ask?: string;
   /** Marks for each answer. */
   each: number;
+  /** How many answers count where a paper gives more ("any five of seven"). Missing: all of them. */
+  need?: number;
   /** Gaps picked from a list (articles), not typed. */
   choices?: string[];
   /** Each set has its own box of phrases to choose from. */

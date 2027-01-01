@@ -446,7 +446,6 @@ export function PdfStudio({ job, locale, T }: { job: PdfJob; locale: Locale; T: 
         {tabs}
         <div className="p-4">{panel}</div>
       </Overlay>
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] lg:hidden" />
       <nav data-studio-bar aria-label={T.bar.settings} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         <button type="button" onClick={take} disabled={opening} className="flex h-15 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground active:bg-foreground/[0.07]">{opening ? <Loader2 className="size-5 animate-spin" /> : job === "scan" ? <Camera className="size-5" /> : <FilePlus className="size-5" />} {T.bar.add}</button>
         <button type="button" data-settings onClick={() => setSheet(true)} className="flex h-15 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground active:bg-foreground/[0.07]"><SlidersHorizontal className="size-5" /> {T.bar.settings}</button>

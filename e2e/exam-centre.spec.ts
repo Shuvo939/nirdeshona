@@ -4,7 +4,7 @@ import { authFile } from "./global-setup";
 
 /* The exam centre of a kit course (docs/EXAMS.md, part 2): sets by question, an exam of one's own in three steps, its link for a friend. */
 test("every question's sets come on touch, by level", async ({ page }) => {
-  await page.goto("/bn/english-2nd/tests");
+  await page.goto("/bn/english-2nd/tests#items");
   const item = page.locator("[data-item=prepositions]");
   await expect(page.locator('a[href*="/tests/prepositions-"]')).toHaveCount(0);
   await expect(async () => {
@@ -71,5 +71,34 @@ test.describe("a learner", () => {
     await page.getByRole("button", { name: "ভুলগুলো আবার" }).click();
     await expect(page.locator("[data-hall=open]")).toBeVisible({ timeout: 45_000 });
     await expect(page.getByRole("timer")).toHaveCount(0);
+  });
+
+  test("an exam started by mistake is called off: from its own page, and from the list of open ones", async ({ page }) => {
+    test.setTimeout(120_000);
+    const start = async () => {
+      await page.goto("/bn/english-2nd/tests");
+      const model = page.locator("[data-model=whole-3]");
+      await expect(model).toContainText("তৃতীয় মডেল টেস্ট");
+      await expect(async () => {
+        if (!/\/hall\?id=/.test(page.url())) await model.click({ timeout: 2000 });
+        await expect(page).toHaveURL(/\/tests\/hall\?id=/, { timeout: 15_000 });
+      }).toPass({ timeout: 45_000 });
+      await expect(page.locator("[data-hall=open]")).toBeVisible({ timeout: 45_000 });
+    };
+    const yes = () => page.getByRole("dialog").getByRole("button", { name: "বাতিল করো" }).click();
+    await start();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("নির্দেশনার তৃতীয় মডেল টেস্ট");
+    const hall = page.url();
+    await page.locator("[data-cancel-exam]").click();
+    await yes();
+    await expect(page).toHaveURL(/\/english-2nd\/tests$/, { timeout: 45_000 });
+    await page.goto(hall);
+    await expect(page.getByText("এই খাতাটি পাওয়া গেল না")).toBeVisible({ timeout: 45_000 });
+    await start();
+    await page.goto("/bn/english-2nd/tests");
+    const open = page.locator("[data-open-papers] > div", { hasText: "তৃতীয় মডেল টেস্ট" });
+    await open.locator("[data-cancel-exam]").click();
+    await yes();
+    await expect(open).toHaveCount(0);
   });
 });

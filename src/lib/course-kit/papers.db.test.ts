@@ -73,6 +73,20 @@ describe.runIf(process.env.ITEST)("papers (local Postgres)", { timeout: 60_000 }
     expect((await start({ check: 6, timed: true, many: 50 })).status).toBe(400);
   });
 
+  it("called off while it is being written: gone without a trace; not somebody else's, and not once handed in", async () => {
+    as(0);
+    const id = await begin({ model: "whole", n: 1 });
+    as(1);
+    expect((await one.DELETE(req("DELETE"), at(id))).status).toBe(404);
+    as(0);
+    expect((await one.DELETE(req("DELETE"), at(id))).status).toBe(200);
+    expect((await one.GET(req("GET"), at(id))).status).toBe(404);
+    const next = await begin({ check: 6, timed: false });
+    expect((await one.POST(req("POST", {}), at(next))).status).toBe(200);
+    expect((await one.DELETE(req("DELETE"), at(next))).status).toBe(409);
+    expect((await one.GET(req("GET"), at(next))).status).toBe(200);
+  });
+
   it("a timed check: no answer before handing in, saved bit by bit, marked by the server, another question the next time", async () => {
     as(0);
     const id = await begin({ check: 5, timed: true });
