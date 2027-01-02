@@ -5,9 +5,12 @@ import { LessonLeft, PracticeWatch } from "@/components/course-kit/left";
 import { LessonDone } from "@/components/course-kit/lesson-client";
 import { LessonTests } from "@/components/course-kit/lesson-tests";
 import { M } from "@/components/course-kit/maths-text";
+import { LessonVideo } from "@/components/course-kit/lesson-video";
 import { TutorButton } from "./tutor-button";
 import Link from "@/components/ui/link";
-import { findIn, lessonKeyIn, type KitContent } from "@/lib/course-kit/content";
+import { findIn, lessonKeyIn, rowKeyIn, type KitContent } from "@/lib/course-kit/content";
+import { pageFacts } from "@/lib/course-kit/facts";
+import { videoEmbed } from "@/lib/courses/video";
 import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
@@ -20,9 +23,11 @@ export async function LessonBody({ course, chapterSlug, lessonSlug, locale }: { 
   const L = course.labels(locale);
   const base = href(locale, course.kit.path);
   const key = lessonKeyIn(course.kit, c, f.lesson);
-  const [l, checks, board] = await Promise.all([course.lesson(key), course.checks(key), course.board(key)]);
+  const [l, checks, board, facts] = await Promise.all([course.lesson(key), course.checks(key), course.board(key), pageFacts(course.kit.id)]);
+  const video = videoEmbed(facts?.lessons[rowKeyIn(course.kit, c, f.lesson)]?.video);
   return (
     <>
+          {video && <LessonVideo video={video} title={f.lesson.title} />}
           <PracticeWatch lesson={key}>
             <Blocks blocks={l.blocks} locale={lang} L={L} lesson={key} />
           </PracticeWatch>

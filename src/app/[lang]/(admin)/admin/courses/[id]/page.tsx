@@ -19,9 +19,6 @@ import { formatDate, isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "Edit course" };
 
-/** Built-in courses with a page of figures of their own. */
-const USAGE: Record<string, string> = { ict: "/ict" };
-
 export default async function EditCourse({ params }: PageProps<"/[lang]/admin/courses/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
@@ -43,8 +40,8 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
         action={
           <span className="flex items-center gap-2">
             <Badge value={course.status} />
-            {course.builtin && USAGE[course.builtin] && (
-              <Link href={`/${lang}/admin${USAGE[course.builtin]}`} className={btnGhost}>
+            {course.builtin && (
+              <Link href={`/${lang}/admin/courses/learning?course=${course.builtin}`} className={btnGhost}>
                 <ChartNoAxesColumn className="size-4" /> Usage
               </Link>
             )}

@@ -39,3 +39,12 @@ Nobody finds or reads it: 404 on the course page, no demo lessons, noindex. Edit
 - **Mistakes**: a set or lesson check ever wrong comes back after 1, 3 and 7 days and leaves after three right days. What went wrong is marked again from the kept answers (`sets POST` with `look`, nothing is saved).
 - **Marks**: a range, only for questions with 3 results or more, only when those are worth half the paper. Written work counts by its exams, never by its checks. The level check (`sprint POST` with `level`, 20 minutes, kept as counts per unit in the settings) only points at weak units.
 - A new course gets it with its thin route; `marks`, `wordLab` and `pair` in its `KitDef` make it fuller.
+
+## One-page notes, a lesson's video, and where learners get stuck
+
+- `/<course>/<chapter>/notes` (`lib/course-kit/notes.ts`, `components/course-kit/notes.tsx`): chosen by rule from the study sheet, every lesson one line before any gets
+  more, never shortened. The print size follows from the amount of text so that the PDF is one A4 page; all 50 chapters were printed and counted on 2 Jan 2027.
+  After a large change of a chapter's formulas or key points print it once more.
+- A lesson's video: the lesson in the admin, field "Video" (`course_lessons.video_url` → the course's facts file → the top of `LessonBody`). It is part of the lesson: whoever may not open
+  the lesson gets neither the picture nor the address. The content seed never touches it.
+- `/admin/courses/learning` (`lib/course-kit/teach.ts`): counts only, no names, nothing under five learners, written answers are not read.

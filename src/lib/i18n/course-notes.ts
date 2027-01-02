@@ -1,0 +1,26 @@
+export const NOTES = {
+  bn: {
+    title: "এক পাতার নোট",
+    sub: "পরীক্ষার আগে দেখার জন্য, PDF সহ",
+    text: "অধ্যায়ের সূত্র, নিয়ম আর মনে রাখার কথাগুলো এক পাতায়। পরীক্ষার আগের দিন এটুকু দেখলেই পুরো অধ্যায় মনে পড়বে।",
+    pdf: "PDF নামাও",
+    enrol: "এক পাতার নোট দেখতে কোর্সে ভর্তি হও",
+    remember: "মনে রাখো",
+    none: "এই অধ্যায়ের নোট এখনো নেই। অধ্যায়ের পাঠগুলো পড়ো।",
+    failed: "নোট আনা গেল না। ইন্টারনেট দেখে পাতাটি আবার খোলো।",
+    back: "অধ্যায়ে ফিরে যাও",
+    loading: "নোট আসছে…",
+  },
+  en: {
+    title: "One-page notes",
+    sub: "To look over before the exam, with a PDF",
+    text: "The chapter's formulas, rules and memory aids on one page: enough to bring the whole chapter back the day before the exam.",
+    pdf: "Download PDF",
+    enrol: "Enrol to open the one-page notes",
+    remember: "Remember",
+    none: "This chapter has no notes yet. Read its lessons.",
+    failed: "The notes could not be fetched. Check your connection and open the page again.",
+    back: "Back to the chapter",
+    loading: "Fetching the notes…",
+  },
+} as const;

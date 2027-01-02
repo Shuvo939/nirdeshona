@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects, ictShares } from "@/lib/db/schema";
@@ -169,31 +169,3 @@ export async function savePrefs(userId: string, p: IctPrefs) {
   const row = { settings: p.settings, marks: p.marks, updatedAt: new Date() };
   await db.insert(ictPrefs).values({ userId, ...row }).onConflictDoUpdate({ target: ictPrefs.userId, set: row });
 }
-
-/* ---------- admin ---------- */
-
-export async function ictAdminStats() {
-  const since = dhakaDay(new Date(Date.now() - 30 * 86400_000));
-  const [students, lessons, perLesson, projects, passes, activity] = await Promise.all([
-    db.select({ n: sql<number>`count(distinct ${ictProgress.userId})::int` }).from(ictProgress),
-    db.select({ n: sql<number>`count(*) filter (where ${ictProgress.done} is not null and ${ictProgress.lesson} not like '%/test')::int` }).from(ictProgress),
-    db
-      .select({
-        lesson: ictProgress.lesson,
-        readers: sql<number>`count(*)::int`,
-        done: sql<number>`count(*) filter (where ${ictProgress.done} is not null)::int`,
-        accuracy: sql<number | null>`round(avg(case when ${ictProgress.total} > 0 then ${ictProgress.lastScore}::numeric / ${ictProgress.total} end) * 100)::int`,
-      })
-      .from(ictProgress)
-      .groupBy(ictProgress.lesson),
-    db.select({ n: count() }).from(ictProjects),
-    db.select({ challenge: ictChallengePasses.challenge, n: sql<number>`count(*)::int` }).from(ictChallengePasses).groupBy(ictChallengePasses.challenge),
-    db
-      .select({ kind: ictActivity.kind, n: sql<number>`sum(${ictActivity.count})::int`, people: sql<number>`count(distinct ${ictActivity.userId})::int` })
-      .from(ictActivity)
-      .where(gte(ictActivity.day, since))
-      .groupBy(ictActivity.kind),
-  ]);
-  return { students: students[0]?.n ?? 0, lessonsDone: lessons[0]?.n ?? 0, perLesson, projects: projects[0]?.n ?? 0, passes, activity };
-}
-

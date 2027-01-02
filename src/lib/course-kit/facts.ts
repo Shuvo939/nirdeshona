@@ -29,7 +29,7 @@ export type Facts = {
   popup: boolean;
   newsAt: string | null;
   /** By the course row's key. */
-  lessons: Record<string, { id: string; pro: boolean; preview: boolean }>;
+  lessons: Record<string, { id: string; pro: boolean; preview: boolean; /** Added by staff; part of the lesson, so never given to whoever may not open it. */ video?: string }>;
 };
 
 const nameOf = (kit: KitId) => `${KITS[kit].id}/facts.v1.json`;
@@ -42,7 +42,7 @@ export async function factsNow(kit: KitId): Promise<Facts | null> {
     .where(eq(courses.builtin, kit));
   if (!c) return null;
   const [rows, set, [news]] = await Promise.all([
-    db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview }).from(courseLessons).where(eq(courseLessons.courseId, c.id)).orderBy(courseLessons.builtinKey),
+    db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview, video: courseLessons.videoUrl }).from(courseLessons).where(eq(courseLessons.courseId, c.id)).orderBy(courseLessons.builtinKey),
     db.select({ key: siteSettings.key, value: siteSettings.value }).from(siteSettings).where(eq(siteSettings.key, "courses.popup")),
     db.select({ at: courseAnnouncements.createdAt }).from(courseAnnouncements).where(eq(courseAnnouncements.courseId, c.id)).orderBy(desc(courseAnnouncements.createdAt)).limit(1),
   ]);
@@ -51,7 +51,7 @@ export async function factsNow(kit: KitId): Promise<Facts | null> {
     ...c,
     popup: resolveSettings(set)["courses.popup"] > 0,
     newsAt: news ? news.at.toISOString() : null,
-    lessons: Object.fromEntries(rows.filter((r) => r.key).map((r) => [r.key!, { id: r.id, pro: r.pro, preview: r.preview }])),
+    lessons: Object.fromEntries(rows.filter((r) => r.key).map((r) => [r.key!, { id: r.id, pro: r.pro, preview: r.preview, ...(r.video && { video: r.video }) }])),
   };
 }
 

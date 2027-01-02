@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { courseGrants, courseLessons, courseModules, courseReviews, courses, enrollments, exams, media, users } from "@/lib/db/schema";
 import { courseNewsFresh, removeNews, ringNews, saveNews, type Announcement } from "@/lib/courses/news";
 import { isProTool } from "@/lib/courses/access-rules";
+import { videoEmbed } from "@/lib/courses/video";
 import { slugify } from "@/lib/slug";
 
 /*
@@ -372,16 +373,18 @@ const LessonInput = z
 
 export async function saveLesson(_p: ActionState, form: FormData): Promise<ActionState> {
   const user = await actionUser("teacher");
-  // A lesson of a built-in course: only who may open it changes (free preview, Pro).
+  // A lesson of a built-in course: only who may open it (free preview, Pro) and its video change.
   const builtinId = z.uuid().safeParse(form.get("id"));
   if (builtinId.success) {
     const [l] = await db.select({ courseId: courseLessons.courseId, title: courseLessons.title, builtinKey: courseLessons.builtinKey }).from(courseLessons).where(eq(courseLessons.id, builtinId.data));
     if (l?.builtinKey) {
       if (!(await canEditCourse(user, l.courseId))) return { error: NOT_YOURS };
       const flags = { preview: checkbox.parse(form.get("preview") ?? undefined), pro: checkbox.parse(form.get("pro") ?? undefined) };
-      await db.update(courseLessons).set(flags).where(eq(courseLessons.id, builtinId.data));
+      const videoUrl = String(form.get("videoUrl") ?? "").trim() || null;
+      if (videoUrl && (videoUrl.length > 500 || !videoUrl.startsWith("https://") || !videoEmbed(videoUrl))) return { fieldErrors: { videoUrl: "Give a YouTube or Vimeo link, or a video file's address starting with https://" } };
+      await db.update(courseLessons).set({ ...flags, videoUrl }).where(eq(courseLessons.id, builtinId.data));
       await touch(l.courseId);
-      await logActivity(user.id, "course.lesson.access", { type: "course", id: l.courseId }, { lesson: l.title, ...flags });
+      await logActivity(user.id, "course.lesson.access", { type: "course", id: l.courseId }, { lesson: l.title, ...flags, video: !!videoUrl });
       // Only the pages that show this lesson, and the course's page with its list.
       const told = await tellPages(await builtinOf(l.courseId), { row: l.builtinKey });
       revalidatePath("/[lang]/courses/[slug]", "page");
