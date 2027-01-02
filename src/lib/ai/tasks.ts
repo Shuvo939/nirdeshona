@@ -53,6 +53,9 @@ export const TASKS = {
   scan: gemini("Reading a photographed page", "“Try again”, credits given back", 40_000, 8000),
   grading: gemini("Marking exam answers", "A teacher marks it", 200_000, 12_000, 90_000),
   "grading-shadow": gemini("Marking by checks, only to compare", "Nothing: the student has their mark", 200_000, 12_000, 90_000),
+  // Solved without the answer by a stronger model where there is one: a wrong "the key is wrong" costs a teacher's time.
+  "explain-solve": { ...gemini("Explanations: solving the question first", "The next run", 60_000, 6000), chain: [{ provider: "gemini", model: "gemini-3.8-flash" }, G] },
+  explain: gemini("Explanations: writing why", "The next run", 60_000, 6000),
   qgen: gemini("Making questions, reading question papers", "Tried again later", 400_000, 40_000, 280_000),
   "article-translation": gemini("Blog post translation", "Tried again later", 400_000, 40_000, 280_000),
   "disha-draft": gemini("Draft of a corrected Disha answer", "The editor writes it", 40_000, 2000),

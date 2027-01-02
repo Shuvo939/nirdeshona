@@ -150,6 +150,17 @@ priority level first, the emptiest units first, MCQ at 30/50/20, Bangla (English
 review limit (300), questions per job (20). The page estimates the cost to fill the gaps from the pilot's cost per
 published question. Questions not linked to a chapter of a subject that has chapters don't count towards a chapter.
 
+## Explanations made by AI (`lib/exam/explain*.ts`, `question_explanations`)
+
+Only for active questions marked by rules, without pictures or gaps, that say nothing about their answer yet.
+1. The model solves the question without seeing our answer. Another answer than ours → list "Answer needs checking", nothing is written.
+2. Same answer → a second call writes 2 to 5 sentences: why right, why the others are wrong. Option letters are refused (options are shuffled).
+3. A draft. Staff approve, change or reject it on `/admin/questions/explanations`, many at once. Approval writes `questions.explanation` with a revision;
+   when students see it follows the usual rules (never before the result of an exam).
+
+`questions.explainTo` says how many questions to try (30 at first, 0 stops). The 3-hourly cron sends batches; when Google refuses them (no billing)
+it goes by 8 ordinary calls a run, never while answers wait to be marked. An edited question begins anew.
+
 ## 5. Rules for every phase
 - One PR per phase (or smaller); review current code first; unit + e2e tests; load test where traffic changes.
 - Additive migrations only; nothing in production is deleted or reset without Shuvo's OK.

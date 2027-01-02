@@ -7,7 +7,8 @@ Read `docs/ARCHITECTURE.md` before structural changes, `docs/ICT.md` for the HSC
 
 ## Working agreement
 - Reply to Shuvo in **Bengali**. Code, comments, commits and docs in English. UI copy in natural Bengali (and English for /en).
-- Never commit to `main`. One feature branch per task → push → PR. **Shuvo merges.**
+- Never commit to `main`. One feature branch per task → push → PR. Claude merges when CI is green, one deploy at a time (Shuvo, 2 Jan 2027).
+  **What to do next: "Next" in `docs/NEXT_BIG.md`.**
 - Development: work freely. Production: ask first before deleting data, destructive migrations, DNS, billing or secrets.
 - Never print, request in chat, or commit secrets. Shuvo sets them with `wrangler secret put` or the dashboard.
 - Verify before reporting: `npm run typecheck && npm test && npm run build`, screenshots at **360, 390, 1280px**

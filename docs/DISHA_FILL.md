@@ -1,5 +1,8 @@
 # Filling Disha's store by hand ("কাজ ২")
 
+> **Since 2 January 2027 this work is part ঘ of [NEXT_BIG.md](NEXT_BIG.md), done by the same session as the site. Where the two differ, NEXT_BIG.md counts.**
+> Here stay the table of batches, the method and what was measured.
+
 30,000 checked answers for `sathi_answers`, written by Claude Code in its own sessions, without any paid AI.
 A new session, or "চালিয়ে যাও": read this file first and go on from **Next**. The command itself is at the end, word for word.
 
