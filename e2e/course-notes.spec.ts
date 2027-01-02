@@ -5,7 +5,7 @@ import { authFile } from "./global-setup";
 /* One-page notes of a chapter (/<course>/<chapter>/notes): for those in the course, and its PDF is one A4 page. */
 
 test.describe("in the course", () => {
-  test.use({ storageState: authFile("admin") });
+  test.use({ storageState: authFile("student") });
 
   // The fullest chapters of each course.
   for (const path of ["ict/programming-language", "english-1st/relationships", "english-2nd/right-form-of-verbs"])
@@ -16,7 +16,10 @@ test.describe("in the course", () => {
       });
       await page.goto(`/bn/${path}/notes`);
       const pdf = page.getByRole("button", { name: "PDF নামাও" });
-      await expect(pdf).toBeVisible({ timeout: 30_000 });
+      const wall = page.locator("[data-enrol]");
+      await expect(wall.or(pdf).first()).toBeVisible({ timeout: 45_000 });
+      if (await wall.count()) await wall.first().click();
+      await expect(pdf).toBeVisible({ timeout: 45_000 });
       // The sheet closes by itself after a moment on phones; here it stays open to be counted.
       await page.evaluate(() => {
         const later = window.setTimeout.bind(window);

@@ -13,7 +13,7 @@ test("the last lesson leads to the chapter's check and on to the next chapter", 
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/bn/ict/ict-world-bangladesh");
-  const last = page.getByRole("tabpanel").first().locator("ol li a").nth(-2);
+  const last = page.getByRole("tabpanel").first().locator('ol li a:not([href$="/test"]):not([href$="/notes"])').last();
   await page.goto((await last.getAttribute("href"))!);
   const bar = page.locator("nav[data-bottom-bar]");
   await bar.getByRole("link", { name: "অধ্যায় মূল্যায়ন" }).click();
