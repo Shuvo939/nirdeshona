@@ -93,7 +93,7 @@ export function EnrolButton({ locale, className }: { locale: Locale; className?:
   };
   return (
     <>
-      <button type="button" data-enrol disabled={state === "busy" || status === "loading" || (!course && loading)} onClick={() => void enrol()} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-95 disabled:opacity-60", className ?? "bg-background text-foreground")}>
+      <button type="button" data-enrol disabled={state === "busy" || status === "loading" || (!course && loading)} onClick={() => void enrol()} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-95 disabled:opacity-60", className ?? "bg-white text-neutral-950")}>
         {state === "busy" ? L.busy : user ? L.cta : L.login}
       </button>
       {state === "failed" && <p role="alert" className="w-full text-sm">{L.failed}</p>}
@@ -107,8 +107,8 @@ export function EnrolWall({ locale, title, busy }: { locale: Locale; title: stri
   const kit = useKit();
   const { course } = useCourseMe();
   return (
-    <section data-enrol-wall className="relative overflow-hidden rounded-3xl bg-foreground p-6 text-background sm:p-8">
-      <p className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1 text-xs font-bold">
+    <section data-enrol-wall className="matte relative overflow-hidden rounded-3xl p-6 text-white sm:p-8">
+      <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">
         <Lock className="size-3.5" /> {L.enrol.badge}
       </p>
       <h2 className="mt-3 font-display text-xl font-bold">{title}</h2>
@@ -117,7 +117,7 @@ export function EnrolWall({ locale, title, busy }: { locale: Locale; title: stri
       </p>
       <div className={cn("mt-4 flex flex-wrap gap-2 transition-opacity", busy && "opacity-0")}>
         <EnrolButton locale={locale} />
-        <Link href={href(locale, `/courses/${course?.slug ?? kit.slug}`)} className="inline-flex h-11 items-center rounded-full border border-background/30 px-5 text-sm font-semibold">
+        <Link href={href(locale, `/courses/${course?.slug ?? kit.slug}`)} className="inline-flex h-11 items-center rounded-full border border-white/30 px-5 text-sm font-semibold">
           {L.seeCourse}
         </Link>
       </div>
@@ -131,7 +131,7 @@ export function DemoEnd({ locale }: { locale: Locale }) {
   const { enrolled } = useCourseMe();
   if (enrolled !== false) return null;
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded-3xl bg-foreground p-5 text-background">
+    <section className="flex flex-wrap items-center gap-3 matte rounded-3xl p-5 text-white">
       <div className="mr-auto min-w-0">
         <p className="text-lg font-bold">{L.demoTitle}</p>
         <p className="text-sm opacity-85">{L.demoText}</p>
@@ -149,9 +149,9 @@ export function ProWall({ locale, title, compact }: { locale: Locale; title?: st
   const { user, status } = useAccount();
   const courseHref = href(locale, `/courses/${course?.slug ?? kit.slug}`);
   return (
-    <section className={`relative overflow-hidden rounded-3xl bg-foreground text-background ${compact ? "p-4" : "p-6 sm:p-8"}`}>
-      <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-background/10 blur-2xl" aria-hidden />
-      <p className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1 text-xs font-bold">
+    <section className={`relative overflow-hidden matte rounded-3xl text-white ${compact ? "p-4" : "p-6 sm:p-8"}`}>
+      <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-white/10 blur-2xl" aria-hidden />
+      <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">
         <Lock className="size-3.5" /> {L.badge}
       </p>
       <h2 className="mt-3 font-display text-xl font-bold">{title ?? L.toolTitle}</h2>
@@ -164,15 +164,15 @@ export function ProWall({ locale, title, compact }: { locale: Locale; title?: st
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         {user || status === "loading" ? (
-          <Link href={href(locale, `/pricing?course=${encodeURIComponent(course?.slug ?? kit.slug)}`)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-5 text-sm font-semibold text-foreground">
+          <Link href={href(locale, `/pricing?course=${encodeURIComponent(course?.slug ?? kit.slug)}`)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-neutral-950">
             <Sparkles className="size-4" /> {L.cta}
           </Link>
         ) : (
-          <Link href={href(locale, `/login?next=${encodeURIComponent(courseHref)}`)} className="inline-flex h-10 items-center rounded-full bg-background px-5 text-sm font-semibold text-foreground">
+          <Link href={href(locale, `/login?next=${encodeURIComponent(courseHref)}`)} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-neutral-950">
             {L.login}
           </Link>
         )}
-        <Link href={courseHref} className="inline-flex h-10 items-center rounded-full border border-background/30 px-5 text-sm font-semibold">
+        <Link href={courseHref} className="inline-flex h-10 items-center rounded-full border border-white/30 px-5 text-sm font-semibold">
           {L.seeCourse}
         </Link>
       </div>

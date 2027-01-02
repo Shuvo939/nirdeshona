@@ -68,7 +68,7 @@ export async function KitCheck({ course, unit: c, lang, tests }: { course: KitCo
         {course.kit.batches ? (
           <NextUnit n={c.n} units={stops} text={{ kicker: T.nextTitle, go: T.startNext }} last={{ href: `${base}/tests`, kicker: T.lastTitle, title: T.lastText, go: T.lastGo }} />
         ) : (
-        <section className="rounded-3xl bg-foreground p-5 text-background sm:p-6">
+        <section className="matte rounded-3xl p-5 text-white sm:p-6">
           <p className="text-sm font-semibold opacity-75">{next ? T.nextTitle.replace("{n}", no(next)) : T.lastTitle}</p>
           <p className="mt-1 text-xl font-bold leading-snug">{next ? next.title : T.lastText}</p>
           <div className="mt-4 flex flex-wrap gap-2">

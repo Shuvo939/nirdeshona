@@ -13,9 +13,11 @@ import {
 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useLayoutEffect } from "react";
 
 import { openSearch } from "@/components/search/search-dialog";
 import { Orbits } from "@/components/ui/backdrop";
+import { themeInitScript } from "@/components/theme/init-script";
 
 type L = {
   nfPill: string;
@@ -40,6 +42,13 @@ export function NotFoundView({ labels }: { labels: { bn: L; en: L } }) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const locale = pathname.startsWith("/en") ? "en" : "bn";
+  // A missing address is drawn by the browser alone, so the theme script of <head> never ran there.
+  useLayoutEffect(() => {
+    const s = document.createElement("script");
+    s.textContent = themeInitScript;
+    document.head.append(s);
+    s.remove();
+  }, []);
   const t = labels[locale];
   const base = `/${locale}`;
   const links = [

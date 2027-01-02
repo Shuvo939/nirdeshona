@@ -1261,8 +1261,8 @@ body { --page: var(--canvas); background: var(--page); }
   :is([data-course-col], [data-area-col]) > div { padding-inline: 0; padding-top: 0; }
   [data-area-col] { margin-inline: auto; width: 100%; max-width: 68rem; }
   [data-area-col] > :is(div, section, article) { max-width: none; }
-  [data-course-col] > .matte { margin-bottom: 1.5rem; border: 0; border-radius: 1.25rem; }
-  [data-course-col] > .matte > div { padding: 1.75rem; }
+  [data-course-col] > .matte:not(.rounded-3xl) { margin-bottom: 1.5rem; border: 0; border-radius: 1.25rem; }
+  [data-course-col] > .matte:not(.rounded-3xl) > div { padding: 1.75rem; }
 
   /* The widest page column is as wide as the header, so both start on the same line. */
   main { --container-6xl: 80rem; }
@@ -1431,7 +1431,7 @@ html[data-cl-left] [data-grip="left"], html[data-cl-right] [data-grip="right"], 
 .ict-lesson .hover\:shadow-hover:hover { box-shadow: none; }
 
 /* Dark boxes in a lesson (formula, task): bold words follow the box's light text. */
-.ict-blocks .bg-foreground .prose-nd strong { color: inherit; }
+.ict-blocks :is(.bg-foreground, .matte) .prose-nd strong { color: inherit; }
 
 /* A formula in a table cell stays on one line; the table scrolls sideways instead. */
 .prose-nd :is(td, th) .katex { white-space: nowrap; }

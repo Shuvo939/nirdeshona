@@ -203,7 +203,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             );
           case "formula":
             return (
-              <div key={i} className="not-prose rounded-3xl bg-foreground p-5 text-background sm:p-6">
+              <div key={i} className="not-prose matte rounded-3xl p-5 text-white sm:p-6">
                 <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide opacity-70">
                   <Sigma className="size-4" /> {b.title}
                 </p>
@@ -218,7 +218,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     ))}
                   </dl>
                 )}
-                {b.md && <div className="mt-3 [&_*]:!text-background">{md(b.md, "opacity-90")}</div>}
+                {b.md && <div className="mt-3 [&_*]:!text-white">{md(b.md, "opacity-90")}</div>}
               </div>
             );
           case "flow":

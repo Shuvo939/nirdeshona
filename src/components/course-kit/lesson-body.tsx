@@ -48,14 +48,14 @@ export async function LessonBody({ course, chapterSlug, lessonSlug, locale }: { 
           )}
 
           {l.task && (
-            <section className="rounded-3xl bg-foreground p-4 text-background sm:p-5">
+            <section className="matte rounded-3xl p-4 text-white sm:p-5">
               <h2 className="flex items-center gap-2 font-bold">
                 <Hammer className="size-4" /> {L.task}: {l.task.title}
               </h2>
               {l.task.md.includes("```") ? (
                 l.task.md.split(/```\w*\n([\s\S]*?)```/).map((part, k) =>
                   k % 2 ? (
-                    <pre key={k} className="my-2 w-fit rounded-xl bg-background/10 px-4 py-2.5 font-mono text-[15px] leading-relaxed">{part.trimEnd()}</pre>
+                    <pre key={k} className="my-2 w-fit rounded-xl bg-white/10 px-4 py-2.5 font-mono text-[15px] leading-relaxed">{part.trimEnd()}</pre>
                   ) : (
                     <p key={k} className="mt-1 text-[15px] leading-relaxed opacity-90"><M>{part.trim()}</M></p>
                   ),
@@ -66,7 +66,7 @@ export async function LessonBody({ course, chapterSlug, lessonSlug, locale }: { 
                 </p>
               )}
               {l.task.lab && (
-                <Link href={`${base}/lab/${l.task.lab}`} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground">
+                <Link href={`${base}/lab/${l.task.lab}`} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-neutral-950">
                   <FlaskConical className="size-4" /> {L.openLab}: {L.labNames[l.task.lab]}
                 </Link>
               )}
