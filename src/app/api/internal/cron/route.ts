@@ -1,5 +1,7 @@
 import { textOfRef } from "@/lib/help/study";
+import { resumeRuns } from "@/lib/ai/eval";
 import { runMaintenance } from "@/lib/exam/service";
+import { draftWaiting } from "@/lib/grading/checks-admin";
 import { isInternal, json } from "@/lib/http";
 import { fillOldCosts } from "@/lib/ai/costs";
 import { purgeFreeUse } from "@/lib/ai/free-use";
@@ -80,6 +82,8 @@ export async function POST(req: Request) {
   const credits = await creditUpkeep().catch((e: unknown) => String(e).slice(0, 200));
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
+  // Model tests whose queue message was lost, and drafts of marking checks (lib/ai/eval, lib/grading/checks-admin).
+  const ai = await Promise.all([resumeRuns(), draftWaiting()]).then(() => "ok", (e: unknown) => String(e).slice(0, 200));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, courseTests, pictures });
+  return json({ ...(await runMaintenance()), ai, publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, courseTests, pictures });
 }

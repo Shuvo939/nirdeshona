@@ -58,6 +58,16 @@ const LIMITS = {
   "ai.checks": { group: "AI answers", label: "Check AI answers before showing them", help: "1 = PDF assistant, tutors, summary, quiz, coach and written-answer replies are checked by code (pages, sources, language, made-up numbers); one that fails is asked for once more, and never shown if it fails again. Adds up to one AI call. 0 = off.", min: 0, max: 1, def: 0 },
   "ai.own": { group: "AI answers", label: "Members' own AI accounts", help: "0 = off. 1 = only the owner (to try it). 2 = every member. Needs the secret AI_KEYS_SECRET; without it nobody can connect one.", min: 0, max: 2, def: 1 },
   "grading.v2": { group: "AI answers", label: "Mark written answers by checks (grade-v2)", help: "1 = the AI only says which approved checks an answer meets, and code adds the marks. Needs a fixed model in GRADING_MODEL and approved checks on the question; every other answer is marked the old way. 0 = off.", min: 0, max: 1, def: 0 },
+  "grading.autoDraft": { group: "AI answers", label: "Drafts of checks per maintenance run", help: "Every 3 hours the AI drafts checks for up to this many written questions that have none. A draft marks nothing until a teacher approves it (Question bank → Marking checks). 0 = off.", min: 0, max: 300, def: 0 },
+  "eval.samples": { group: "Model test", label: "Teacher-judged answers needed", help: "Fewer than this and no model may mark.", min: 10, max: 5000, def: 100 },
+  "eval.perSubject": { group: "Model test", label: "Of them, needed in a subject", help: "A model may mark a subject only when it passes there with at least this many answers.", min: 5, max: 1000, def: 20 },
+  "eval.agree": { group: "Model test", label: "Verdicts like the teachers'", help: "Share of single checks judged the same.", min: 50, max: 100, def: 90, unit: "%" },
+  "eval.close": { group: "Model test", label: "Marks within 0.5 of the teachers'", help: "", min: 50, max: 100, def: 90, unit: "%" },
+  "eval.baseClose": { group: "Model test", label: "Marks within 0.5 of our own model's", help: "Compared with the model in GRADING_MODEL, when it was tested on the same answers.", min: 50, max: 100, def: 90, unit: "%" },
+  "eval.bias": { group: "Model test", label: "Average difference allowed", help: "In hundredths of a mark: 25 = 0.25 marks.", min: 0, max: 200, def: 25 },
+  "eval.valid": { group: "Model test", label: "Usable replies with real quotes", help: "", min: 50, max: 100, def: 98, unit: "%" },
+  "eval.same": { group: "Model test", label: "The same mark three times", help: "", min: 50, max: 100, def: 95, unit: "%" },
+  "eval.tool": { group: "Model test", label: "Other tools: answers that pass the checks", help: "", min: 50, max: 100, def: 95, unit: "%" },
   "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
 } satisfies Record<string, Def>;
 

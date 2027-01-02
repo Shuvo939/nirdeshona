@@ -80,6 +80,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     links: [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
       { href: "/questions/review", label: "Question review", icon: CheckCheck, need: "staff", keywords: "approve publish ai checked queue" },
+      { href: "/questions/checks", label: "Marking checks", icon: ListChecks, need: "staff", keywords: "rubric checks written answers approve draft marks grade" },
       { href: "/questions/papers", label: "Past papers", icon: ScrollText, need: "editor", keywords: "board question import pdf scan bcs ssc hsc admission" },
       { href: "/questions/factory", label: "AI factory", icon: Sparkles, need: "editor", keywords: "generate ai question mcq create pilot" },
       { href: "/questions/starter", label: "Starter bank", icon: Layers, need: "editor", keywords: "coverage targets gaps fill bank ssc hsc batch" },
@@ -211,6 +212,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     under: "Business",
     links: [
       { href: "/ai", label: "AI tasks", icon: Bot, need: "owner", keywords: "model provider gemini workers cloudflare which ai job backup quality check" },
+      { href: "/ai/models", label: "Model test", icon: CheckCheck, need: "owner", keywords: "model marks pass fail quality teachers samples eval grade" },
       { href: "/ai/costs", label: "AI costs", icon: ChartNoAxesColumn, need: "owner", keywords: "cost spending month dollar alerts neurons" },
       { href: "/credits", label: "AI credits", icon: Coins, need: "owner", keywords: "ai quota gift ledger price margin" },
     ],

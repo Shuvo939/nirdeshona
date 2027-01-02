@@ -93,10 +93,6 @@ export const OWN_TOOLS = ["tutor", "pdf", "writing", "summary", "quizmaker", "co
 export type OwnTool = (typeof OWN_TOOLS)[number];
 export const isOwnTool = (s: string | undefined): s is OwnTool => OWN_TOOLS.includes(s as OwnTool);
 
-/** Models that passed our marking test, and so may give marks (Step 10 fills this). None yet. */
-export const MAY_MARK: readonly string[] = [];
-export const mayMark = (p: string, model: string): boolean => MAY_MARK.includes(`${p}:${model}`);
-
 /** What the browser may know about a connection. */
 export type OwnView = { provider: OwnProvider; last4: string; model: string | null; /** The model really asked. */ runs: string; primary: boolean; status: "active" | "invalid" | "paused"; error: OwnErrorCode | null; today: number; usedAt: string | null; marks: boolean; sees: boolean };
 export type OwnModel = { id: string; name: string; sees: boolean; free: boolean; marks: boolean };

@@ -25,3 +25,4 @@ export * from "./feed";
 export * from "./ict";
 export * from "./registry";
 export * from "./course-kit";
+export * from "./ai";

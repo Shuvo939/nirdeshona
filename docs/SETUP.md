@@ -63,6 +63,8 @@ npx wrangler secret put GOOGLE_CLIENT_SECRET # redirect URI: https://nirdeshona.
 Optional: `npx wrangler secret put ADMIN_EMAIL`, the address for contact messages, job applications and AI alerts.
 Without it, AI alerts go to the super admins' own addresses, and the other two send no e-mail.
 
+**Marking model.** `GRADING_MODEL` (`provider/model`, a fixed name, never `-latest`) is used by marking by checks (`grade-v2`, setting `grading.v2`); pick it on Admin → AI → Model test. Without it written answers are marked as before.
+
 **Members' own AI accounts.** Without `AI_KEYS_SECRET` (32 characters or more) no key is kept and the feature is closed.
 Order: set the secret; sign in as super admin, Account → My AI, connect and ask Disha something; then Admin → Settings →
 "Members' own AI accounts" = 2 opens it for everybody (0 closes it at once; keys stay, sealed).
