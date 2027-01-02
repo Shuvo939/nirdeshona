@@ -11,6 +11,7 @@ import { byKeywords, hitOf, lookFor, ranked, type Found, type Kept, type Learned
 import { clean } from "./talk";
 import { formOnly, normOf, sameQuestion } from "./same";
 import type { Manifest, Shard, ShardAnswer, ShardCard } from "./shard-rules";
+import { kitOfPath } from "./marks";
 import { pageKind, starters } from "./starters";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { insideKit, KIT_LIST } from "@/lib/course-kit/kit";
@@ -241,7 +242,7 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
   let r: LocalReply | null = null;
   try {
     const front = await frontReply(
-      { message, lang, history: ask.history, member: ask.member, inCourse, before, rules: again ? undefined : chatSubject([], ask.path) === "english" ? "english" : true },
+      { message, lang, history: ask.history, member: ask.member, inCourse, before, rules: again ? undefined : chatSubject([], ask.path) === "english" ? "english" : true, kit: kitOfPath(ask.path) },
       {
         kept: async () => store.kept(ask.message, before, now, way),
         first: async () => withOwn(rules, page, lang, starters({ signedIn: ask.member, level: ask.level, live: soon(list.say, now) }, ask.path, lang, now)),

@@ -31,6 +31,7 @@ import { aboutHere, leansOn, studyQuestion, pointsHere } from "./disha-rules";
 import { jobOf, modeOf, understand, type Job } from "./intent";
 import { paidFor } from "./pay-back";
 import { fromGrammar, grammarReply } from "./grammar";
+import { fromMarks, marksReply } from "./marks";
 import { placeName, placeOf, type Place } from "./place";
 import { countReply } from "./replies";
 import { exactKey, followKey, formOnly, keepable } from "./same";
@@ -130,19 +131,21 @@ async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaRep
   return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
 }
 
-/** English grammar from our own rules (./grammar.ts): free and before any AI. Not when they already said yes to the teacher, or ask the same again. */
+/** The marks of a paper (./marks.ts) and English grammar from our own rules (./grammar.ts): free and before any AI. Not when they already said yes to the teacher, or ask the same again. */
 async function fromRules(a: Asking): Promise<DishaReply | null> {
   const { input, lang, place } = a;
   const { message, history } = input;
-  if (lang !== "bn" || input.photo || input.pictured || input.code?.trim() || input.pay !== undefined || history.some((h) => h.role === "user" && h.text.trim() === message.trim())) return null;
-  const r = grammarReply(message, place.kind === "course" && KITS[place.kit].subject === "english");
-  if (!r) return null;
+  if (input.photo || input.pictured || input.code?.trim() || input.pay !== undefined || history.some((h) => h.role === "user" && h.text.trim() === message.trim())) return null;
+  const shared = marksReply(message, place.kind === "course" ? place.kit : null, lang);
+  const r = shared || lang !== "bn" ? null : grammarReply(message, place.kind === "course" && KITS[place.kit].subject === "english");
+  if (!shared && !r) return null;
   const closed = await locked(a);
   if (closed) return closed;
   // What an editor corrected comes before our rules too.
   const kept = await keptFor({ message, lang, before: a.before, may: a.may, dry: !!input.dry });
   if (kept.fixed) return fromKept(a, kept.fixed);
-  return { lang, ...fromGrammar(r, input.uiLocale), why: "The courses' own grammar rules" };
+  if (shared) return { lang, ...fromMarks(shared), why: "The marks of the paper, from the courses" };
+  return { lang, ...fromGrammar(r!, input.uiLocale), why: "The courses' own grammar rules" };
 }
 
 async function climb(a: Asking): Promise<DishaReply> {
