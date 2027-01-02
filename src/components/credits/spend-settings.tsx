@@ -61,19 +61,7 @@ export function SpendSettings({ lang, first, className }: { lang: Locale; first:
   const stands = standsNow(v);
   const forNow = stands && stands.by !== "upto" ? stands : null;
   const unread = state === "unread";
-  const row = (label: string, options: readonly (number | null)[], now: number | null | undefined, name: (x: number | null) => string, set: (x: number | null) => void) => (
-    <fieldset className="mt-5" disabled={state === "saving"}>
-      <legend className="text-sm font-semibold">{label}</legend>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {/* A number chosen elsewhere that isn't in the list is still shown. */}
-        {(now === undefined || options.includes(now) ? options : [...options, now]).map((x) => (
-          <button key={String(x)} type="button" aria-pressed={x === now && !unread} onClick={() => set(x)} className={cn("min-h-11 rounded-full border px-4 text-sm font-medium tabular-nums transition disabled:opacity-60", x === now && !unread ? "border-foreground bg-foreground text-background" : "border-border hover:bg-muted")}>
-            {name(x)}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
+  const look = { saving: state === "saving", unread };
   return (
     <section className={className ?? "rounded-3xl bg-card p-5 shadow-soft sm:p-6"} data-spend-settings={state} aria-busy={state === "saving"}>
       <h2 className="text-lg font-semibold">{T.title}</h2>
@@ -84,7 +72,7 @@ export function SpendSettings({ lang, first, className }: { lang: Locale; first:
         </p>
       )}
       {/* While something is allowed for a while, "every time" isn't what stands: pressing it takes that back. */}
-      {row(T.upTo, UP_TO, forNow ? undefined : v.upTo, (x) => (x ? T.upToN.replace("{n}", n(x)) : T.ask), (x) => void save({ upTo: x ?? 0 }))}
+      <Row label={T.upTo} options={UP_TO} now={forNow ? undefined : v.upTo} {...look} name={(x) => (x ? T.upToN.replace("{n}", n(x)) : T.ask)} onPick={(x) => void save({ upTo: x ?? 0 })} />
       {forNow && !unread && (
         <p className="mt-2 flex flex-wrap items-center gap-x-3 rounded-2xl bg-muted px-4 py-1 text-sm" data-spend-now={forNow.by}>
           <span className="py-2">{standsText(forNow, lang)}</span>
@@ -93,9 +81,25 @@ export function SpendSettings({ lang, first, className }: { lang: Locale; first:
           </button>
         </p>
       )}
-      {row(T.perDay, LIMITS.perDay, v.perDay, (x) => (x === null ? T.none : n(x)), (x) => void save({ perDay: x }))}
-      {row(T.perMonth, LIMITS.perMonth, v.perMonth, (x) => (x === null ? T.none : n(x)), (x) => void save({ perMonth: x }))}
+      <Row label={T.perDay} options={LIMITS.perDay} now={v.perDay} {...look} name={(x) => (x === null ? T.none : n(x))} onPick={(x) => void save({ perDay: x })} />
+      <Row label={T.perMonth} options={LIMITS.perMonth} now={v.perMonth} {...look} name={(x) => (x === null ? T.none : n(x))} onPick={(x) => void save({ perMonth: x })} />
       <p className="mt-4 text-xs text-muted-foreground">{T.exams}</p>
     </section>
+  );
+}
+
+function Row({ label, options, now, unread, saving, name, onPick }: { label: string; options: readonly (number | null)[]; /** undefined: none of these stands. */ now: number | null | undefined; unread: boolean; saving: boolean; name: (x: number | null) => string; onPick: (x: number | null) => void }) {
+  return (
+    <fieldset className="mt-5" disabled={saving}>
+      <legend className="text-sm font-semibold">{label}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {/* A number chosen elsewhere that isn't in the list is still shown. */}
+        {(now === undefined || options.includes(now) ? options : [...options, now]).map((x) => (
+          <button key={String(x)} type="button" aria-pressed={x === now && !unread} onClick={() => onPick(x)} className={cn("min-h-11 rounded-full border px-4 text-sm font-medium tabular-nums transition disabled:opacity-60", x === now && !unread ? "border-foreground bg-foreground text-background" : "border-border hover:bg-muted")}>
+            {name(x)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
