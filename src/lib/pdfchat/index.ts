@@ -28,7 +28,7 @@ export type Picture = { data: ArrayBuffer; pages: number[] };
 /** With no reader of pictures at hand the text still goes. */
 const shown = (p?: Picture) => (p && fileReaderConfigured() ? { photo: p.data, note: pictureNote(p.pages) } : { photo: undefined, note: "" });
 
-export type PdfResult = { ok: true; /** Their own AI made it. */ own?: boolean; answer: string; pages: number[]; remaining: number | null } | { ok: false; error: "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
+export type PdfResult = { ok: true; /** Their own AI made it. */ own?: boolean; answer: string; pages: number[]; remaining: number | null } | { ok: false; error: "exam" | "quota" | "limit" | "price" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function askPdf(userId: string, input: { question: string; fileName: string; chunks: Chunk[]; history: PdfTurn[]; lang: PdfLang; picture?: Picture }): Promise<PdfResult> {
   const { photo, note } = shown(input.picture);

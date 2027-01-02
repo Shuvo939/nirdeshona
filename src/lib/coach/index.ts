@@ -191,7 +191,7 @@ export async function savedAdvice(userId: string, stats: CoachStats, lang: Coach
 
 export type AdviceResult =
   | { ok: true; /** Their own AI made it. */ own?: boolean; plan: CoachPlan; batch: string | null; tasks: PlanTask[]; createdAt: string; cached: boolean; remaining: number | null }
-  | { ok: false; error: "few" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
+  | { ok: false; error: "few" | "exam" | "quota" | "limit" | "price" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function coachAdvice(userId: string, lang: CoachLang): Promise<AdviceResult> {
   const stats = await coachStats(userId, lang);

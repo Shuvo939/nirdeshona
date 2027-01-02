@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const page = Number(q.get("page"));
   // Disha's settings inside the chat.
-  if (q.has("choice")) return json((await creditChoice(user.id)) ?? { upTo: 0, perDay: null, perMonth: null });
+  if (q.has("choice")) return json((await creditChoice(user.id)) ?? { upTo: 0, times: 0, today: false, perDay: null, perMonth: null });
   if (!q.has("page")) return json({ left: (await creditBalance(user.id)).total });
   if (!Number.isInteger(page) || page < 1 || page > 5000) return json({ error: "invalid" }, 400);
   const only = q.get("only");
@@ -28,6 +28,6 @@ export async function PUT(req: Request) {
   if (await rateLimited("normal", `credits:${user.id}`)) return json({ error: "slow_down" }, 429);
   const p = Choice.safeParse(await req.json().catch(() => null));
   if (!p.success || !Object.keys(p.data).length) return json({ error: "invalid" }, 400);
-  await chooseCredits(user.id, p.data);
-  return json({ ok: true });
+  // What stands now, read back: the page shows this, not what it hoped for.
+  return json(await chooseCredits(user.id, p.data));
 }

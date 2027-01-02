@@ -8,7 +8,7 @@ import { creditCharges, creditChoices, creditGrants, creditLedger, creditPrices,
 import { notify } from "@/lib/community/notify";
 import { activePlan } from "@/lib/plans";
 
-import { allowanceOf, dhakaStart, priceList, type Action, type Allowance, type Prices } from "./rules";
+import { allowanceOf, allowed, dhakaStart, permitFor, priceList, standing, type Action, type Allow, type Allowance, type Prices, type Standing } from "./rules";
 
 export * from "./rules";
 
@@ -88,16 +88,16 @@ export async function creditBalance(userId: string): Promise<CreditBalance> {
 }
 
 /** Everything that changes a balance runs in here: one at a time per person, with the period brought up to date first. */
-async function change<T>(userId: string, work: (tx: Tx, s: { grants: Grant[]; current: Grant | null; log: (e: { delta: number; kind: LedgerKind; action?: string; ref?: string | null; chargeId?: string; grantId?: string }) => Promise<void> }) => Promise<T>): Promise<T> {
+async function change<T>(userId: string, work: (tx: Tx, s: { grants: Grant[]; current: Grant | null; log: (e: { delta: number; kind: LedgerKind; action?: string; ref?: string | null; chargeId?: string; grantId?: string; why?: string }) => Promise<void> }) => Promise<T>): Promise<T> {
   const now = new Date();
   const { allowance, plan } = await myAllowance(userId, now);
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`credits:${userId}`}, 0))`);
+    await lock(tx, userId);
     const grants = await tx.select().from(creditGrants).where(and(eq(creditGrants.userId, userId), eq(creditGrants.feature, FEATURE), or(gt(creditGrants.remaining, 0), gt(creditGrants.parked, 0), eq(creditGrants.periodKey, allowance.key))));
     const [last] = await tx.select({ seq: creditLedger.seq, balance: creditLedger.balance }).from(creditLedger).where(eq(creditLedger.userId, userId)).orderBy(desc(creditLedger.seq)).limit(1);
     let seq = last?.seq ?? 0;
     let balance = last?.balance ?? 0;
-    const log = async (e: { delta: number; kind: LedgerKind; action?: string; ref?: string | null; chargeId?: string; grantId?: string }) => {
+    const log = async (e: { delta: number; kind: LedgerKind; action?: string; ref?: string | null; chargeId?: string; grantId?: string; why?: string }) => {
       if (!e.delta) return;
       balance += e.delta;
       await tx.insert(creditLedger).values({ userId, seq: ++seq, balance, ...e });
@@ -141,27 +141,38 @@ async function change<T>(userId: string, work: (tx: Tx, s: { grants: Grant[]; cu
 }
 
 export type Charge = { id: string; userId: string; amount: number; remaining: number };
-/** `limit`: the person's own ceiling for the day or month is reached (credit_choices). */
-export type ChargeResult = { ok: true; charge: Charge; repeat: boolean } | { ok: false; remaining: number; price: number; limit?: "day" | "month" };
+/** What the person said about this price. `pay`: the price on the button they pressed; left out, only a permission that stands now can take it. */
+export type Consent = { pay?: number; allow?: Allow };
+/** `limit`: the person's own ceiling for the day or month is reached (credit_choices). `ask`: nobody said yes to this price. */
+export type ChargeResult = { ok: true; charge: Charge; repeat: boolean; /** The permission that stands after it, for the line in the chat. */ stands: Standing | null } | { ok: false; remaining: number; price: number; limit?: "day" | "month"; ask?: true };
+const lock = (tx: Tx, userId: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`credits:${userId}`}, 0))`);
 
 /**
  * Take credits before the work. `key` names the job: asked for again (a retry, a queue delivering
  * twice) it returns the first charge and takes nothing. `atMost` takes what there is when there is
  * too little, as long as one credit is left (an exam's written answers are never half marked).
+ *
+ * Whether the person agreed is decided here and nowhere else: the press with this price, or a permission
+ * read in this same transaction. So a setting changed a moment ago, in another tab or on another device,
+ * counts for the very next charge, and "the next 5 times" is five however many requests come at once.
  */
-export async function takeCredits(userId: string, a: { action: Action; key: string; times?: number; ref?: string | null; atMost?: boolean; settled?: boolean }): Promise<ChargeResult> {
+export async function takeCredits(userId: string, a: { action: Action; key: string; times?: number; ref?: string | null; atMost?: boolean; settled?: boolean; /** Left out: the person pressed a button that showed the price. */ consent?: Consent }): Promise<ChargeResult> {
   const price = (await creditPriceList())[a.action] * (a.times ?? 1);
   const done = await change(userId, async (tx, { grants, current, log }) => {
     const now = new Date();
     const pay = grants.filter((g) => open(g, now)).sort(inOrder);
     const had = sum(pay);
     const [old] = await tx.select().from(creditCharges).where(and(eq(creditCharges.userId, userId), eq(creditCharges.key, a.key)));
-    if (old && old.status !== "released") return { ok: true as const, repeat: true, charge: { id: old.id, userId, amount: old.amount, remaining: had }, alert: 0 };
+    if (old && old.status !== "released") return { ok: true as const, repeat: true, charge: { id: old.id, userId, amount: old.amount, remaining: had }, alert: 0, stands: null };
     const amount = a.atMost ? Math.min(price, had) : price;
     if (had < amount || (a.atMost && had < 1)) return { ok: false as const, remaining: had, price };
+    const [mine] = a.action === "grade" ? [] : await tx.select().from(creditChoices).where(eq(creditChoices.userId, userId));
+    const pressed = !a.consent || (a.consent.pay ?? -1) >= price;
+    const permit = pressed ? null : permitFor(mine, price, now);
+    if (!pressed && !permit) return { ok: false as const, remaining: had, price, ask: true as const };
+    const why = a.action === "grade" ? "exam" : permit === "upto" ? `upto:${mine!.upTo}` : (permit ?? "pressed");
     // Their own ceilings, read inside the person's lock so requests at the same moment can't slip past. Exam answers are always marked.
     if (a.action !== "grade") {
-      const [mine] = await tx.select().from(creditChoices).where(eq(creditChoices.userId, userId));
       for (const limit of ["day", "month"] as const) {
         const most = limit === "day" ? mine?.perDay : mine?.perMonth;
         if (most == null) continue;
@@ -181,36 +192,72 @@ export async function takeCredits(userId: string, a: { action: Action; key: stri
       parts.push({ grant: g.id, n });
       left -= n;
     }
-    const values = { action: a.action, amount, parts, status: a.settled ? ("done" as const) : ("held" as const), settledAt: a.settled ? now : null, createdAt: now };
+    const values = { action: a.action, amount, parts, status: a.settled ? ("done" as const) : ("held" as const), settledAt: a.settled ? now : null, why, createdAt: now };
     const [row] = await tx
       .insert(creditCharges)
       .values({ userId, key: a.key, ...values })
       .onConflictDoUpdate({ target: [creditCharges.userId, creditCharges.key], set: values })
       .returning({ id: creditCharges.id });
-    await log({ delta: -amount, kind: "use", action: a.action, ref: a.ref, chargeId: row.id });
+    await log({ delta: -amount, kind: "use", action: a.action, ref: a.ref, why, chargeId: row.id });
+    const said = pressed && a.consent?.allow ? allowed(a.consent.allow, price, now) : null;
+    // This answer is the first of the five.
+    const next = said?.times ? { ...said, times: said.times - 1 } : said;
+    if (next) await tx.insert(creditChoices).values({ userId, ...next, updatedAt: now }).onConflictDoUpdate({ target: creditChoices.userId, set: { ...next, updatedAt: now } });
+    else if (permit === "times") await tx.update(creditChoices).set({ times: mine!.times - 1 }).where(eq(creditChoices.userId, userId));
+    const then = { ...(mine ?? { upTo: 0, times: 0, timesUpTo: 0, dayUntil: null, dayUpTo: 0 }), ...next, ...(permit === "times" && { times: mine!.times - 1 }) };
     // Told once per period when a fifth is left, and once when nothing is.
     const after = had - amount;
     const level = after === 0 ? 2 : current && after <= current.amount / 5 ? 1 : 0;
     const alert = current && level > current.alerted ? level : 0;
     if (alert && current) await tx.update(creditGrants).set({ alerted: alert }).where(eq(creditGrants.id, current.id));
-    return { ok: true as const, repeat: false, charge: { id: row.id, userId, amount, remaining: after }, alert };
+    return { ok: true as const, repeat: false, charge: { id: row.id, userId, amount, remaining: after }, alert, stands: a.consent ? standing(then, price, now) : null };
   });
   if (!done.ok) return done;
   if (done.alert) await tell(userId, done.alert, done.charge.remaining).catch((err) => console.warn("[credits] notice", err instanceof Error ? err.message : err));
-  return { ok: true, charge: done.charge, repeat: done.repeat };
+  return { ok: true, charge: done.charge, repeat: done.repeat, stands: done.stands };
 }
 
 /* ------------------------------------------------------- how a person wants to spend */
 
-export type CreditChoice = { /** Up to this many without asking; 0 = always ask. */ upTo: number; perDay: number | null; perMonth: number | null };
+export type CreditChoice = {
+  /** Up to this many without asking; 0 = always ask. */
+  upTo: number;
+  /** Times left that need no asking, and whether all of today does. */
+  times: number; today: boolean;
+  perDay: number | null; perMonth: number | null;
+};
+const COLUMNS = { upTo: creditChoices.upTo, times: creditChoices.times, timesUpTo: creditChoices.timesUpTo, dayUntil: creditChoices.dayUntil, dayUpTo: creditChoices.dayUpTo, perDay: creditChoices.perDay, perMonth: creditChoices.perMonth };
 /** null = never chosen: they are asked, with the explanation. */
 export async function creditChoice(userId: string): Promise<CreditChoice | null> {
-  const [row] = await db.select({ upTo: creditChoices.upTo, perDay: creditChoices.perDay, perMonth: creditChoices.perMonth }).from(creditChoices).where(eq(creditChoices.userId, userId));
-  return row ?? null;
+  const [row] = await db.select(COLUMNS).from(creditChoices).where(eq(creditChoices.userId, userId));
+  return row ? { upTo: row.upTo, times: row.times, today: !!row.dayUntil && row.dayUntil > new Date(), perDay: row.perDay, perMonth: row.perMonth } : null;
 }
-export async function chooseCredits(userId: string, v: Partial<CreditChoice>): Promise<void> {
-  const row = { ...v, updatedAt: new Date() };
-  await db.insert(creditChoices).values({ userId, ...row }).onConflictDoUpdate({ target: creditChoices.userId, set: row });
+/** Only to choose what to show: whether credits may really be taken is settled in takeCredits. */
+export async function mayTake(userId: string, price: number): Promise<{ chosen: boolean; yes: boolean }> {
+  const [row] = await db.select(COLUMNS).from(creditChoices).where(eq(creditChoices.userId, userId));
+  return { chosen: !!row, yes: !!permitFor(row, price, new Date()) };
+}
+/**
+ * Saved under the same lock as the charges, so it counts from this moment. Saying when to ask takes
+ * back what was allowed for a while (the times left, the day). Returns what stands now.
+ */
+export async function chooseCredits(userId: string, v: Partial<Pick<CreditChoice, "upTo" | "perDay" | "perMonth">>): Promise<CreditChoice> {
+  const row = { ...v, ...(v.upTo !== undefined && { times: 0, timesUpTo: 0, dayUntil: null, dayUpTo: 0 }), updatedAt: new Date() };
+  await db.transaction(async (tx) => {
+    await lock(tx, userId);
+    await tx.insert(creditChoices).values({ userId, ...row }).onConflictDoUpdate({ target: creditChoices.userId, set: row });
+  });
+  return (await creditChoice(userId))!;
+}
+/** They said "the next 5 times" and the answer then cost nothing (somebody else's came first): the word still stands, whole. */
+export async function allowCredits(userId: string, a: Allow, price: number): Promise<void> {
+  const now = new Date();
+  const said = allowed(a, price, now);
+  if (!said) return;
+  await db.transaction(async (tx) => {
+    await lock(tx, userId);
+    await tx.insert(creditChoices).values({ userId, ...said, updatedAt: now }).onConflictDoUpdate({ target: creditChoices.userId, set: { ...said, updatedAt: now } });
+  });
 }
 
 /** Was this job paid for before (and the credits not given back)? */
@@ -245,6 +292,8 @@ export async function refundCharge(c: Pick<Charge, "id" | "userId">): Promise<bo
     const [row] = await tx.update(creditCharges).set({ status: "released", settledAt: new Date() }).where(and(eq(creditCharges.id, c.id), eq(creditCharges.status, "held"))).returning();
     if (!row) return false;
     for (const p of row.parts) await tx.update(creditGrants).set({ remaining: sql`${creditGrants.remaining} + ${p.n}` }).where(eq(creditGrants.id, p.grant));
+    // One of the "next 5 times" went to nothing: it comes back too, unless they have chosen anew since.
+    if (row.why === "times") await tx.update(creditChoices).set({ times: sql`${creditChoices.times} + 1` }).where(and(eq(creditChoices.userId, c.userId), gt(creditChoices.timesUpTo, 0), lt(creditChoices.updatedAt, row.createdAt)));
     await log({ delta: row.amount, kind: "refund", action: row.action, chargeId: row.id });
     return true;
   });
@@ -271,6 +320,12 @@ export async function returnPart(userId: string, key: string, credits: number): 
   });
 }
 
+/** The owner gives back a use that should not have been taken, once. */
+export async function giveBack(chargeId: string): Promise<{ userId: string; credits: number }> {
+  const [row] = await db.select({ userId: creditCharges.userId, key: creditCharges.key }).from(creditCharges).where(eq(creditCharges.id, chargeId));
+  return row ? { userId: row.userId, credits: await returnPart(row.userId, row.key, Number.MAX_SAFE_INTEGER) } : { userId: "", credits: 0 };
+}
+
 /** Add bought or gifted credits. `days` null = they don't end. `once`: a name for this gift, which then can't be given twice. */
 export async function addCredits(userId: string, g: { amount: number; source: "pack" | "gift"; days: number | null; by?: string | null; note?: string | null; once?: string }): Promise<void> {
   await change(userId, async (tx, { log }) => {
@@ -292,20 +347,21 @@ async function tell(userId: string, level: number, left: number) {
 
 /* ------------------------------------------------------------- history */
 
-export type LedgerRow = { id: string; delta: number; balance: number; kind: LedgerKind; action: string | null; ref: string | null; at: string };
+export type LedgerRow = { id: string; delta: number; balance: number; kind: LedgerKind; action: string | null; ref: string | null; /** Of a use (rules.ts readWhy); null: taken before reasons were kept. */ why: string | null; chargeId: string | null; /** Nothing of this use is left to give back. */ back: boolean; at: string };
 
 /** A person's history, newest first. */
 export async function creditHistory(userId: string, q: { page?: number; per?: number; only?: "use" | "add" } = {}) {
   const per = q.per ?? 20;
   const page = Math.max(1, q.page ?? 1);
   const rows = await db
-    .select({ ...getTableColumns(creditLedger), total: totalRows })
+    .select({ ...getTableColumns(creditLedger), total: totalRows, settled: creditCharges.status, kept: creditCharges.amount })
     .from(creditLedger)
+    .leftJoin(creditCharges, eq(creditCharges.id, creditLedger.chargeId))
     .where(and(eq(creditLedger.userId, userId), q.only === "use" ? lt(creditLedger.delta, 0) : q.only === "add" ? gt(creditLedger.delta, 0) : undefined))
     .orderBy(desc(creditLedger.seq))
     .limit(per)
     .offset((page - 1) * per);
-  return { page, pages: paged(rows, page, per).pages, rows: rows.map((r): LedgerRow => ({ id: r.id, delta: r.delta, balance: r.balance, kind: r.kind, action: r.action, ref: r.ref, at: r.createdAt.toISOString() })) };
+  return { page, pages: paged(rows, page, per).pages, rows: rows.map((r): LedgerRow => ({ id: r.id, delta: r.delta, balance: r.balance, kind: r.kind, action: r.action, ref: r.ref, why: r.why, chargeId: r.chargeId, back: r.settled !== "done" || !r.kept, at: r.createdAt.toISOString() })) };
 }
 
 /** Credits spent in the last 30 days (Dhaka days), by day and by job; refunds are taken off. */

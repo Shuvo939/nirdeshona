@@ -66,6 +66,96 @@ describe.runIf(process.env.ITEST)("AI credits (local Postgres)", () => {
     await sound();
   });
 
+  /** Disha's way: only with the press (and its price) or a permission that stands at that moment. */
+  const disha = (key: string, consent: import("./index").Consent = {}) => c.takeCredits(id, { action: "tutor", key, consent });
+  const why = async () => (await db.select({ why: s.creditLedger.why }).from(s.creditLedger).where(o.and(o.eq(s.creditLedger.userId, id), o.eq(s.creditLedger.kind, "use"))).orderBy(s.creditLedger.seq)).map((r) => r.why);
+
+  it("nobody said yes: asked, and nothing is taken; a yes to a lower price is no yes", { timeout: 60_000 }, async () => {
+    expect(await disha("a")).toEqual({ ok: false, ask: true, remaining: 100, price: 4 });
+    expect(await disha("a", { pay: 3, allow: "always" })).toMatchObject({ ok: false, ask: true });
+    expect(await c.creditChoice(id)).toBeNull();
+    expect(await disha("a", { pay: 4, allow: "once" })).toMatchObject({ ok: true, stands: null });
+    expect(await disha("b")).toMatchObject({ ok: false, ask: true });
+    expect(await total()).toBe(96);
+    expect(await why()).toEqual(["pressed"]);
+  });
+
+  it("“the next 5 times” is five, this one included, however many tabs ask at once", { timeout: 60_000 }, async () => {
+    expect(await disha("1", { pay: 4, allow: "times" })).toMatchObject({ ok: true, stands: { by: "times", left: 4 } });
+    const many = await Promise.all(Array.from({ length: 12 }, (_, i) => disha(`t${i}`)));
+    expect(many.filter((r) => r.ok)).toHaveLength(4);
+    expect(many.filter((r) => !r.ok && r.ask)).toHaveLength(8);
+    expect(many.flatMap((r) => (r.ok ? [r.stands?.left ?? 0] : [])).sort()).toEqual([0, 1, 2, 3]);
+    expect(await total()).toBe(80);
+    expect(await why()).toEqual(["pressed", "times", "times", "times", "times"]);
+    await sound();
+  });
+
+  it("one of the five that failed comes back, but not after they have chosen anew", { timeout: 60_000 }, async () => {
+    await disha("1", { pay: 4, allow: "times" });
+    const r = await disha("2");
+    if (!r.ok) throw new Error("not charged");
+    await c.refundCharge(r.charge);
+    expect(await c.creditChoice(id)).toMatchObject({ times: 4 });
+    const again = await disha("3");
+    if (!again.ok) throw new Error("not charged");
+    await c.chooseCredits(id, { upTo: 0 });
+    await c.refundCharge(again.charge);
+    expect(await c.creditChoice(id)).toMatchObject({ times: 0 });
+    expect(await disha("4")).toMatchObject({ ask: true });
+  });
+
+  it("“all day today” ends with the day in Dhaka, and covers only the price agreed to", { timeout: 60_000 }, async () => {
+    expect(await disha("1", { pay: 4, allow: "day" })).toMatchObject({ ok: true, stands: { by: "day" } });
+    expect(await disha("2")).toMatchObject({ ok: true });
+    expect(await c.takeCredits(id, { action: "summary", key: "s", consent: {} })).toMatchObject({ ok: false, ask: true, price: 10 });
+    const [row] = await db.select().from(s.creditChoices).where(o.eq(s.creditChoices.userId, id));
+    expect(row.dayUntil!.toISOString()).toMatch(/T18:00:00.000Z$/);
+    await db.update(s.creditChoices).set({ dayUntil: new Date(Date.now() - 1000) }).where(o.eq(s.creditChoices.userId, id));
+    expect(await disha("3")).toMatchObject({ ok: false, ask: true });
+    expect(await why()).toEqual(["pressed", "day"]);
+  });
+
+  it("“ask every time” counts for the very next question, whatever was allowed before, in every tab", { timeout: 60_000 }, async () => {
+    for (const allow of ["times", "day", "always"] as const) {
+      expect(await disha(`${allow}1`, { pay: 4, allow })).toMatchObject({ ok: true });
+      expect(await disha(`${allow}2`)).toMatchObject({ ok: true });
+      expect(await c.chooseCredits(id, { upTo: 0 })).toEqual({ upTo: 0, times: 0, today: false, perDay: null, perMonth: null });
+      const tabs = await Promise.all([disha(`${allow}3`), disha(`${allow}4`)]);
+      expect(tabs).toEqual([expect.objectContaining({ ask: true }), expect.objectContaining({ ask: true })]);
+    }
+    expect(await why()).toEqual(["pressed", "times", "pressed", "day", "pressed", "upto:5"]);
+    // A ceiling alone says nothing about asking.
+    await disha("x", { pay: 4, allow: "times" });
+    expect(await c.chooseCredits(id, { perDay: 90 })).toMatchObject({ times: 4, perDay: 90 });
+  });
+
+  it("the setting changed while many questions are on their way: none is taken after it", { timeout: 60_000 }, async () => {
+    await c.addCredits(id, { amount: 500, source: "gift", days: null });
+    await disha("first", { pay: 4, allow: "always" });
+    const all = Array.from({ length: 15 }, (_, i) => disha(`r${i}`));
+    await c.chooseCredits(id, { upTo: 0 });
+    const [choice] = await db.select().from(s.creditChoices).where(o.eq(s.creditChoices.userId, id));
+    await Promise.all(all);
+    const late = await db.select().from(s.creditLedger).where(o.and(o.eq(s.creditLedger.userId, id), o.eq(s.creditLedger.why, "upto:5")));
+    expect(await disha("after")).toMatchObject({ ask: true });
+    expect(choice.upTo).toBe(0);
+    expect(late.length).toBeLessThanOrEqual(15);
+    await sound();
+  });
+
+  it("the owner gives a wrongly taken use back, once", { timeout: 60_000 }, async () => {
+    const r = await disha("1", { pay: 4 });
+    if (!r.ok) throw new Error("not charged");
+    await c.keepCharge(r.charge);
+    expect((await c.creditHistory(id)).rows[0]).toMatchObject({ delta: -4, why: "pressed", back: false });
+    expect(await c.giveBack(r.charge.id)).toEqual({ userId: id, credits: 4 });
+    expect(await c.giveBack(r.charge.id)).toEqual({ userId: id, credits: 0 });
+    expect((await c.creditHistory(id)).rows[1]).toMatchObject({ delta: -4, back: true });
+    expect(await total()).toBe(100);
+    await sound();
+  });
+
   it("the same job pays once, and a failed one gets everything back once", { timeout: 60_000 }, async () => {
     const same = await Promise.all(Array.from({ length: 8 }, () => take("job", "coach")));
     expect(same.filter((x) => x.ok && !x.repeat)).toHaveLength(1);

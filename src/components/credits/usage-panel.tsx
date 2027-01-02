@@ -79,7 +79,7 @@ export async function UsagePanel({ userId, lang }: { userId: string; lang: Local
         <p className="mt-2 text-sm text-muted-foreground">{T.rule}</p>
       </section>
 
-      <SpendSettings lang={lang} first={choice ?? { upTo: 0, perDay: null, perMonth: null }} />
+      <SpendSettings lang={lang} first={choice ?? { upTo: 0, times: 0, today: false, perDay: null, perMonth: null }} />
 
       <section className={card}>
         <div className="flex items-baseline justify-between gap-3">

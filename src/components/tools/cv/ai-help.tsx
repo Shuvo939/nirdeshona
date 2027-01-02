@@ -80,7 +80,7 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
     setError("");
     const body = ask.job === "polish" ? { job: "polish", lang: ask.lang, about: ask.about, headline: ask.headline.slice(0, 200), text: ask.text.slice(0, 3000) } : ask.job === "application" ? { job: "application", lang: ask.lang, about, to: ask.to.slice(0, 200), points } : { job: "letter", lang: ask.lang, post, company, points, cv: ask.cv };
     try {
-      const r = await fetch("/api/tools/cv-write", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify(body) });
+      const r = await fetch("/api/tools/cv-write", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders(credits?.cost) }, body: JSON.stringify(body) });
       const got = (await r.json()) as { ok?: boolean; own?: boolean; text?: string; remaining?: number | null; error?: string };
       if (got.ok && got.text) {
         setText(got.text);

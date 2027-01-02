@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { CreditsForm, GiftForm } from "@/components/admin/forms/credits-form";
 import { PackForm } from "@/components/admin/forms/purchase-forms";
+import { GiveBack } from "@/components/admin/give-back";
 import { AdminHeader, btnGhost, Card, Empty, input, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { sp } from "@/lib/admin/params";
@@ -10,7 +11,7 @@ import { ACTIONS, creditBalance, creditHistory, isAction } from "@/lib/credits";
 import { creditsAdmin, findPeople } from "@/lib/credits/admin";
 import { allPacks, pendingPurchases } from "@/lib/purchases";
 import { formatDate, isLocale } from "@/lib/i18n/config";
-import { creditText } from "@/lib/i18n/credits";
+import { creditText, whyText } from "@/lib/i18n/credits";
 
 export const metadata = { title: "AI credits" };
 
@@ -86,14 +87,15 @@ export default async function CreditsAdmin({ params, searchParams }: PageProps<"
             {ledger[1].rows.length === 0 ? (
               <Empty>No credits used or added yet.</Empty>
             ) : (
-              <Table head={["When", "What", "For", "Change", "After"]}>
+              <Table head={["When", "What", "For", "Change", "After", ""]}>
                 {ledger[1].rows.map((r) => (
                   <tr key={r.id} className="tabular-nums">
                     <td className="px-4 py-2.5">{formatDate(r.at, "en", true)}</td>
                     <td className="px-4 py-2.5">{kinds[r.kind]}</td>
-                    <td className="px-4 py-2.5">{r.action && isAction(r.action) ? ACTIONS[r.action].en : "—"}{r.ref && <span className="block text-xs text-muted-foreground">{r.ref}</span>}</td>
+                    <td className="px-4 py-2.5">{r.action && isAction(r.action) ? ACTIONS[r.action].en : "—"}{r.why && <span className="block text-xs text-muted-foreground">{whyText(r.why, "en")}</span>}{r.ref && <span className="block text-xs text-muted-foreground">{r.ref}</span>}</td>
                     <td className="px-4 py-2.5 font-semibold">{r.delta > 0 ? `+${r.delta}` : r.delta}</td>
                     <td className="px-4 py-2.5">{r.balance}</td>
+                    <td className="px-4 py-2.5 text-right">{r.kind === "use" && r.chargeId && !r.back && <GiveBack chargeId={r.chargeId} credits={-r.delta} />}</td>
                   </tr>
                 ))}
               </Table>

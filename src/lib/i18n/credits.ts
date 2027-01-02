@@ -1,14 +1,18 @@
 /* UI strings about AI credits, for client components too (import `creditText`, no props to pass down). */
-import type { Locale } from "./config";
+import { readWhy, type Standing } from "@/lib/credits/rules";
+
+import { formatNumber, type Locale } from "./config";
 
 const bn = {
   title: "AI ক্রেডিট",
   tab: "ব্যবহার",
   spend: {
     title: "ক্রেডিট খরচের নিয়ম", note: "দিশার জানা উত্তর, সাইটের সাহায্য আর হিসাব সবসময় ফ্রি। নতুন করে ভাবতে হলেই ক্রেডিট লাগে।",
-    upTo: "দিশা কখন জিজ্ঞেস করবে?", ask: "প্রতিবার জিজ্ঞেস করবে", upToN: "{n} ক্রেডিট পর্যন্ত নয়", perDay: "দিনে সর্বোচ্চ কত ক্রেডিট?", perMonth: "মাসে সর্বোচ্চ কত ক্রেডিট?", none: "সীমা নেই",
-    exams: "পরীক্ষার লিখিত উত্তর দেখার ক্রেডিট এই সীমায় ধরা হয় না, যাতে খাতা অর্ধেক দেখা না থাকে।", saved: "সেভ হয়েছে", failed: "সেভ হয়নি। আবার চেষ্টা করুন।",
+    upTo: "দিশা কখন জিজ্ঞেস করবে?", ask: "প্রতিবার জিজ্ঞেস করবে", upToN: "প্রতি উত্তরে {n} ক্রেডিট পর্যন্ত জিজ্ঞেস করবে না", perDay: "দিনে সর্বোচ্চ কত ক্রেডিট?", perMonth: "মাসে সর্বোচ্চ কত ক্রেডিট?", none: "সীমা নেই",
+    exams: "পরীক্ষার লিখিত উত্তর দেখার ক্রেডিট এই সীমায় ধরা হয় না, যাতে খাতা অর্ধেক দেখা না থাকে।", saved: "সেভ হয়েছে", failed: "সেভ হয়নি, আগের নিয়মই আছে। আবার চেষ্টা করুন।", unread: "এখনকার নিয়ম জানা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।", stop: "বন্ধ করুন",
   },
+  stands: { times: "আর {n} বার জিজ্ঞেস করব না", day: "আজ আর জিজ্ঞেস করব না", upto: "প্রতি উত্তরে {n} ক্রেডিট পর্যন্ত জিজ্ঞেস করব না", change: "বদলান" },
+  why: { pressed: "আপনি চেপে দিয়েছেন", times: "“পরের ৫ বার” অনুমতিতে", day: "“আজ সারাদিন” অনুমতিতে", upto: "“প্রতি উত্তরে {n} ক্রেডিট পর্যন্ত” অনুমতিতে", exam: "পরীক্ষা জমা দেওয়ায়" },
   cost: "{n} ক্রেডিট লাগবে",
   costShort: "{n} ক্রেডিট",
   left: "{n} বাকি",
@@ -71,9 +75,11 @@ const en: typeof bn = {
   tab: "Usage",
   spend: {
     title: "How credits are spent", note: "What Disha already knows, help with the site and sums are always free. Only new thinking takes credits.",
-    upTo: "When should Disha ask first?", ask: "Every time", upToN: "Not up to {n} credits", perDay: "At most how many a day?", perMonth: "At most how many a month?", none: "No limit",
-    exams: "Marking written exam answers is not counted here, so that an exam is never left half marked.", saved: "Saved", failed: "Not saved. Please try again.",
+    upTo: "When should Disha ask first?", ask: "Every time", upToN: "Not for up to {n} credits an answer", perDay: "At most how many a day?", perMonth: "At most how many a month?", none: "No limit",
+    exams: "Marking written exam answers is not counted here, so that an exam is never left half marked.", saved: "Saved", failed: "Not saved: the rule from before still stands. Please try again.", unread: "Couldn't see what stands now. Check your internet and try again.", stop: "Stop this",
   },
+  stands: { times: "I won't ask {n} more time(s)", day: "I won't ask again today", upto: "I don't ask up to {n} credits an answer", change: "Change" },
+  why: { pressed: "You pressed the button", times: "Under “the next 5 times”", day: "Under “all day today”", upto: "Under “up to {n} credits an answer”", exam: "For handing in an exam" },
   cost: "Uses {n} credits",
   costShort: "{n} credits",
   left: "{n} left",
@@ -132,3 +138,10 @@ const en: typeof bn = {
 };
 
 export const creditText = (lang: Locale) => (lang === "en" ? en : bn);
+/** What needs no asking now, in a few words. */
+export const standsText = (s: Standing, lang: Locale) => creditText(lang).stands[s.by].replace("{n}", formatNumber((s.by === "times" ? s.left : s.upTo) ?? 0, lang));
+/** On whose word a use was taken (the history). */
+export function whyText(why: string | null, lang: Locale): string | null {
+  const w = readWhy(why);
+  return w && creditText(lang).why[w.why].replace("{n}", formatNumber(w.upTo ?? 0, lang));
+}

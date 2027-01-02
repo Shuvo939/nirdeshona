@@ -120,7 +120,7 @@ export function ReadDialog({ lang, doc, unread, now, credits, onClose, onRead, o
         if (!live()) return;
         if (ai) {
           abort.current = new AbortController();
-          const res = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ photo: pageJpeg(pic), hand: false }), signal: abort.current.signal });
+          const res = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders(credits?.cost) }, body: JSON.stringify({ photo: pageJpeg(pic), hand: false }), signal: abort.current.signal });
           const r = (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; remaining?: number | null; error?: string };
           if (!live()) return;
           if (typeof r.remaining === "number") onLeft(r.remaining);

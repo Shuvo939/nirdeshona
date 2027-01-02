@@ -13,12 +13,12 @@ export function useAsk<R>(url: string) {
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
   const ask = useCallback(
-    async (body: unknown): Promise<{ status: number; body: R } | "stopped" | null> => {
+    async (body: unknown, /** The price beside the button. */ cost?: number): Promise<{ status: number; body: R } | "stopped" | null> => {
       const c = new AbortController();
       abort.current = c;
       setBusy(true);
       try {
-        const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify(body), signal: c.signal });
+        const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...ownHeaders(cost) }, body: JSON.stringify(body), signal: c.signal });
         const got = (await res.json().catch(() => ({}))) as R;
         if (res.ok) sawOwn(url, (got as { own?: boolean }).own);
         return { status: res.status, body: got };

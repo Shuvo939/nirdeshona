@@ -2,18 +2,19 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-import { SpendSettings, type Choice } from "@/components/credits/spend-settings";
+import { SpendSettings } from "@/components/credits/spend-settings";
 import { Bell, ChevronRight, Coins, SlidersHorizontal, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { readSpend, type Spend } from "@/lib/browser/spend";
 import { dishaText } from "@/lib/i18n/disha";
 import { cn } from "@/lib/utils";
 
 import { DishaKnown } from "./disha-known";
 
 /** What the menu button in Disha's header opens: the conversations (`children`) and Disha's settings, side by side as tabs. */
-export function DishaMenu({ locale, userId, children }: { locale: "bn" | "en"; userId: string; children: ReactNode }) {
+export function DishaMenu({ locale, userId, first = "chats", children }: { locale: "bn" | "en"; userId: string; first?: "chats" | "settings"; children: ReactNode }) {
   const T = dishaText(locale).menu;
-  const [tab, setTab] = useState<"chats" | "settings">("chats");
+  const [tab, setTab] = useState<"chats" | "settings">(first);
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-disha-menu>
       <div role="tablist" aria-label={T.open} className="mx-4 mt-3 grid shrink-0 grid-cols-2 gap-1 rounded-full bg-muted p-1">
@@ -31,13 +32,10 @@ export function DishaMenu({ locale, userId, children }: { locale: "bn" | "en"; u
 function DishaSettings({ locale, userId }: { locale: "bn" | "en"; userId: string }) {
   const T = dishaText(locale).menu;
   /** undefined: on its way; null: couldn't be had. */
-  const [choice, setChoice] = useState<Choice | null | undefined>(undefined);
+  const [choice, setChoice] = useState<Spend | null | undefined>(undefined);
   useEffect(() => {
     const stop = new AbortController();
-    void fetch("/api/credits?choice", { cache: "no-store", signal: stop.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<Choice>) : null))
-      .catch(() => null)
-      .then((c) => !stop.signal.aborted && setChoice(c));
+    void readSpend(stop.signal).then((c) => !stop.signal.aborted && setChoice(c));
     return () => stop.abort();
   }, []);
   const rows = [

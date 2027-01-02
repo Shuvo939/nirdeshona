@@ -472,6 +472,13 @@ changes nothing. Model test shows both marks side by side and against a teacher'
 - `credit_grants` holds what a person has (one plan grant per month, `period_key`; packs and gifts with an end date), `credit_charges` one row per
   use (unique per user + key, so a retry never charges twice) and `credit_ledger` every change with the balance after it. The sum of the
   ledger always equals the balance; `creditMismatches()` proves it on `/admin/credits`.
+- Whether the person agreed is settled inside `takeCredits()`, in the charge's own locked transaction, and nowhere else: `consent.pay` is the price on
+  the button they pressed; without it only a permission read there and then counts (`permitFor()`: always up to N, all day, the next 5 times, which is
+  counted down there). `chooseCredits()` takes the same lock, so a changed setting holds from that moment in every tab and on every device, and
+  choosing when to ask clears the times left and the day. A tool's button sends its price as `x-pay`; a higher one is refused (`price`), never taken.
+  `why` on the charge and the ledger keeps the reason; the member sees it in the history, and the owner can give a use back (`giveBack()`).
+- `components/credits/spend-settings.tsx` shows the server's word only: read at once, again when the page is looked at, and told by other tabs
+  (`lib/browser/spend.ts`). A press is always sent, also on the choice that looks chosen.
 - Order of use: plan credits first, then the grant that ends first. One advisory lock per user, so parallel requests can't overspend.
 - Plan months run from the subscription's own start day (29–31 fall back to the month's last day). When a plan starts, unused Free credits are
   parked and come back only if Free returns in the same month. A trial gives `trial_credits` once.

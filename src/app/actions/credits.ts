@@ -7,7 +7,7 @@ import { z } from "zod";
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { notify } from "@/lib/community/notify";
-import { addCredits } from "@/lib/credits";
+import { addCredits, giveBack } from "@/lib/credits";
 import { findPeople } from "@/lib/credits/admin";
 import { ACTION_KEYS, ACTIONS } from "@/lib/credits/rules";
 import { db } from "@/lib/db";
@@ -68,5 +68,17 @@ export async function giftCredits(_p: ActionState, form: FormData): Promise<Acti
   }
   revalidatePath("/[lang]/admin/credits", "page");
   revalidatePath("/[lang]/admin/users/[id]", "page");
+  return { ok: true };
+}
+
+/** A use that should not have been taken goes back to its owner, once; they are told. */
+export async function giveBackUse(chargeId: string): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  if (!z.uuid().safeParse(chargeId).success) return { error: "Not found" };
+  const r = await giveBack(chargeId);
+  if (!r.credits) return { error: "Nothing left to give back" };
+  await logActivity(me.id, "credits.back", { type: "user", id: r.userId }, { charge: chargeId, credits: r.credits });
+  await notify(r.userId, { kind: "system", title: "ক্রেডিট ফেরত এসেছে", body: `${r.credits.toLocaleString("bn-BD")} ক্রেডিট আপনার হিসাবে ফেরত দেওয়া হয়েছে।`, href: "/account?tab=usage", email: { title: "Credits given back", body: `${r.credits} credits were returned to your account.` } });
+  revalidatePath("/[lang]/admin/credits", "page");
   return { ok: true };
 }

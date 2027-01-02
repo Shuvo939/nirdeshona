@@ -106,7 +106,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
     if (!userId) return router.push(`/${lang}/login?next=${encodeURIComponent(href(lang, "/study/writing"))}`);
     setError(null);
     const question = bank ? bank.stem : d.question.trim();
-    const r = await ask({ question, parts: parts.map(({ label, answer, marks: m }) => ({ label, answer, marks: m })), level: bank ? null : d.level || null, bankId: bank?.id ?? null, parentId: d.parent?.id ?? null, lang });
+    const r = await ask({ question, parts: parts.map(({ label, answer, marks: m }) => ({ label, answer, marks: m })), level: bank ? null : d.level || null, bankId: bank?.id ?? null, parentId: d.parent?.id ?? null, lang }, credits?.cost);
     if (r === "stopped") return setNote(S.stopped);
     if (r?.body.ok) {
       const { feedback, runId, remaining } = r.body;

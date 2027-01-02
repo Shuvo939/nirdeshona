@@ -1,6 +1,6 @@
 import "server-only";
 
-import { keepCharge, refundCharge, takeCredits, type Action } from "@/lib/credits";
+import { keepCharge, refundCharge, takeCredits, type Action, type Consent, type Standing } from "@/lib/credits";
 import { inLiveExam } from "@/lib/exam/in-live";
 import { setting } from "@/lib/settings";
 
@@ -25,9 +25,9 @@ import { mendTex } from "./tex";
  * translation, question making, autopilot) never comes here: it calls lib/ai directly.
  */
 
-/** "limit": the person's own ceiling on spending. */
-export type RunError = "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "invalid" | "rejected" | `own_${OwnErrorCode}`;
-export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform" | "user"; /** Who answered; with "user" it is the company of their own account. */ provider: string; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
+/** "limit": the person's own ceiling on spending. "price": they said yes to a lower price, or to none. */
+export type RunError = "exam" | "quota" | "limit" | "price" | "busy" | "photo" | "unavailable" | "invalid" | "rejected" | `own_${OwnErrorCode}`;
+export type RunResult<T> = { ok: true; value: T; remaining: number | null; /** Credits really taken for it now: 0 from their own AI, or when it was paid before. */ cost: number; /** What needs no asking after this one. */ stands: Standing | null; source: "platform" | "user"; /** Who answered; with "user" it is the company of their own account. */ provider: string; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
 
 /** Where a job is, for the person waiting: gathering what to work from, writing, checking, writing it again. */
 export type RunStep = "read" | "write" | "check" | "again";
@@ -44,6 +44,8 @@ export async function runForUser<T, C>(job: {
   key?: string;
   /** The job was paid for before: may it run once more? (It still costs the site.) */
   again?: () => Promise<boolean>;
+  /** What they said about the price (Disha). Left out: they pressed a tool's button, which shows it ("x-pay"). */
+  consent?: Consent;
   photo?: ArrayBuffer;
   /** Built only when the call will really be made (retrieval and the like happen here). */
   request: (by: { /** Their own AI answers. */ own: boolean }) => Prompt | Promise<Prompt>;
@@ -63,7 +65,8 @@ export async function runForUser<T, C>(job: {
   save?: (value: T) => Promise<void>;
 }): Promise<RunResult<T>> {
   const inExam = !job.trial && (await inLiveExam(job.userId));
-  const want = !job.trial && !inExam && (job.own ?? (await askedOwn()));
+  const sent = job.trial || (job.own !== undefined && job.consent) ? { own: false } : await fromTool();
+  const want = !job.trial && !inExam && (job.own ?? sent.own);
   const mine = job.trial || inExam ? { ready: false, auto: false, first: false } : await ownFor(job.userId, job.contract.budget);
   const ownFirst = want || mine.first;
   // They asked for theirs: never quietly ours, at a price, instead.
@@ -71,7 +74,9 @@ export async function runForUser<T, C>(job: {
   const platform = configuredProviders().length > 0 && (!job.photo || fileReaderConfigured());
   if (!platform && !inExam && !(mine.ready && (ownFirst || mine.auto))) return { ok: false, error: job.photo && configuredProviders().length > 0 ? "photo" : "unavailable" };
   const receipt = `run:${job.key ?? crypto.randomUUID()}`;
-  const use = job.trial ? { ok: true as const, charge: null } : inExam || (mine.ready && ownFirst) ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
+  const use = job.trial ? { ok: true as const, charge: null } : inExam || (mine.ready && ownFirst) ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref, consent: job.consent ?? sent.consent });
+  // Never on to their own AI from here: that is for credits that ran out, not for a price nobody agreed to.
+  if (use && !use.ok && use.ask) return { ok: false, error: "price" };
   const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: mine.ready && (ownFirst || mine.auto), ownFirst });
   if (payer === "exam") return { ok: false, error: "exam" };
   const theirs = payer === "user";
@@ -140,18 +145,20 @@ export async function runForUser<T, C>(job: {
     done = true;
     // If this fails the upkeep job gives the credits back; the person still has the answer.
     if (charge && !repeat) await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
-    return { ok: true, value, remaining: charge?.remaining ?? null, source: theirs ? "user" : "platform", provider: r.provider, model: r.model, receipt };
+    return { ok: true, value, remaining: charge?.remaining ?? null, cost: charge && !repeat ? charge.amount : 0, stands: use?.ok && "stands" in use ? use.stands : null, source: theirs ? "user" : "platform", provider: r.provider, model: r.model, receipt };
   } finally {
     if (!done && charge && !repeat) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
   }
 }
 
-/** The tool's own button "with my AI" sends this; not in a request (a queue, a test): no. */
-async function askedOwn(): Promise<boolean> {
+/** What a tool's button sends along: "with my AI", and the price that stood beside it. Not in a request (a queue, a test): neither. */
+async function fromTool(): Promise<{ own: boolean; consent?: Consent }> {
   try {
-    return (await (await import("next/headers")).headers()).get("x-own-ai") === "1";
+    const h = await (await import("next/headers")).headers();
+    const pay = Number(h.get("x-pay") ?? NaN);
+    return { own: h.get("x-own-ai") === "1", ...(Number.isInteger(pay) && pay >= 0 && { consent: { pay } }) };
   } catch {
-    return false;
+    return { own: false };
   }
 }
 

@@ -1,33 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Coins, Sparkles } from "@/components/icons";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { ALLOWS, alwaysUpTo, type Allow } from "@/lib/credits/rules";
 import { dishaText } from "@/lib/i18n/disha";
 import { useOwn } from "@/lib/browser/own-ai";
 import { ownText } from "@/lib/i18n/own-ai";
+import { cn } from "@/lib/utils";
 
 /** Going on costs credits: the price is on the button, and nothing is taken until it is pressed. */
-export function DishaOffer({ locale, offer, onYes }: { locale: Locale; offer: { credits: number; left: number; first: boolean }; onYes: (always: boolean) => void }) {
+export function DishaOffer({ locale, offer, onYes }: { locale: Locale; offer: { credits: number; left: number; first: boolean }; onYes: (allow: Allow) => void }) {
   const T = dishaText(locale).offer;
   const n = (v: number) => formatNumber(v, locale);
-  const [always, setAlways] = useState(false);
-  const upTo = Math.max(5, offer.credits);
+  const [allow, setAllow] = useState<Allow>("once");
+  const name = useId();
   return (
     <div className="mt-2 rounded-2xl border border-border bg-background p-3.5" data-disha-offer={offer.credits}>
       {offer.first && <p className="mb-3 text-sm text-muted-foreground">{T.explain}</p>}
-      <button type="button" onClick={() => onYes(always)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-2 text-left text-sm font-semibold text-primary-foreground transition hover:opacity-90">
+      <button type="button" onClick={() => onYes(allow)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-2 text-left text-sm font-semibold text-primary-foreground transition hover:opacity-90">
         {T.go}
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary-foreground/15 px-2.5 py-1 text-xs tabular-nums">
           <Coins className="size-3.5" /> {T.cost.replace("{n}", n(offer.credits))}
         </span>
       </button>
-      <label className="mt-1.5 flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
-        <input type="checkbox" checked={always} onChange={(e) => setAlways(e.target.checked)} className="size-4 shrink-0 accent-foreground" />
-        {T.always.replace("{n}", n(upTo))}
-      </label>
-      <p className="text-xs text-muted-foreground">{T.left.replace("{n}", n(offer.left))}</p>
+      <fieldset className="mt-3">
+        <legend className="text-xs font-semibold text-muted-foreground">{T.allow}</legend>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {ALLOWS.map((k) => (
+            <label key={k} className={cn("flex min-h-10 cursor-pointer items-center rounded-2xl border px-3 py-1.5 text-[13px] font-medium transition has-focus-visible:ring-2 has-focus-visible:ring-ring", allow === k ? "border-foreground bg-muted font-semibold" : "border-border hover:bg-muted")}>
+              <input type="radio" name={name} value={k} checked={allow === k} onChange={() => setAllow(k)} className="sr-only" />
+              {T.allows[k].replace("{n}", n(alwaysUpTo(offer.credits)))}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p aria-live="polite" className="mt-2 text-xs text-muted-foreground">{T.notes[allow]}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{T.left.replace("{n}", n(offer.left))}</p>
     </div>
   );
 }

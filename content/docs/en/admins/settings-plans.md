@@ -55,6 +55,7 @@ Each plan sets **feature limits** — for example *build-your-own quizzes* per d
 All AI study tools share one balance. Each plan has **credits per month** and **credits in the trial**; **Admin → AI credits** (super admin) sets what each tool costs, gives credits to a person, and checks that every balance matches its history. The plan form and that page also show what a fully used plan leaves after AI costs. Those figures are for the admin only and are never shown to members.
 
 - Monthly credits are used first and don't carry over; gifted credits last until their end date.
+- **One member's ledger** on that page also says why each use was taken. **Give back** returns a use that should not have been taken, once, and tells the member.
 - A change of price applies to the next use; earlier charges stay as they were.
 
 ### Purchases

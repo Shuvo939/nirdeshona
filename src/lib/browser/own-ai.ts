@@ -32,8 +32,8 @@ export const switchOwn = (on: boolean) => set({ on });
 export const sawOwn = (key: string, own: unknown) => {
   if (!!here.last[key] !== !!own) set({ last: { ...here.last, [key]: !!own } });
 };
-/** For every request of a tool. */
-export const ownHeaders = (): Record<string, string> => (here.on ? { "x-own-ai": "1" } : {});
+/** For every request of a tool. `cost`: the price the person saw beside the button; a higher one is not taken (lib/ai/run). */
+export const ownHeaders = (cost?: number): Record<string, string> => ({ ...(here.on && { "x-own-ai": "1" }), ...(cost !== undefined && { "x-pay": String(cost) }) });
 export const ownWanted = () => here.on;
 
 export function useOwnState(): Here {
