@@ -90,3 +90,9 @@ export function autoTopics(text: string, vocab: Vocab, title = ""): string[] {
   hits.sort((a, b) => b.n - a.n);
   return [...hits.filter((h) => !THEMES.has(h.key)).slice(0, 4), ...hits.filter((h) => THEMES.has(h.key)).slice(0, 2)].map((h) => h.key);
 }
+
+/** The topics of a post: those its words name; only when they name none, the one it is nearest to in meaning. */
+export function topicsOfText(text: string, vocab: Vocab, title: string, nearest?: string): string[] {
+  const found = autoTopics(text, vocab, title);
+  return found.length || !nearest ? found : [nearest];
+}

@@ -252,7 +252,7 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
               {[...dups.exact, ...dups.near].map((d) => (
                 <li key={d.id} className="rounded-xl bg-muted/60 p-2.5">
                   <Link href={`${base}/${d.id}`} target="_blank" className="line-clamp-2 font-medium hover:text-primary">{d.stem.replace(/[#*_>`]/g, "").slice(0, 200)}</Link>
-                  <span className="text-xs text-muted-foreground">{dups.exact.some((e) => e.id === d.id) ? "exact copy" : d.similarity >= 0.99 ? "same text, different options" : `${Math.round(d.similarity * 100)}% similar`} · {d.status.replace("_", " ")}</span>
+                  <span className="text-xs text-muted-foreground">{dups.exact.some((e) => e.id === d.id) ? "exact copy" : d.byMeaning ? "probably the same question in other words" : d.similarity >= 0.99 ? "same text, different options" : `${Math.round(d.similarity * 100)}% similar`} · {d.status.replace("_", " ")}</span>
                 </li>
               ))}
             </ul>

@@ -6,6 +6,7 @@ import { formatNumber } from "@/lib/i18n/config";
 import { db } from "@/lib/db";
 import { answerKeys, questionOptions, questions, type AnswerResponse } from "@/lib/db/schema";
 import { gradeByRules } from "@/lib/grading/rules";
+import { questionsLike } from "@/lib/meaning/questions";
 
 import { verifiedPastPapers } from "./bank";
 import { boardLabel } from "./boards";
@@ -48,7 +49,10 @@ export function pastPaperLabel(p: { authority: string | null; exam: string | nul
 }
 
 export async function drawPractice(userId: string, input: PracticeRequest): Promise<PracticeQuestion[]> {
-  const picked = await pickQuestions(userId, input);
+  // "More like this one": the nearest questions, and the chapter's own where the bank has too few of them.
+  const near = input.like ? await pickQuestions(userId, { ...input, chapterIds: [], levelId: null, source: "all", among: await questionsLike(input.like, 40) }) : [];
+  const rest = near.length < input.count ? await pickQuestions(userId, { ...input, count: input.count - near.length, not: input.like ? [input.like, ...near.map((q) => q.id)] : undefined }) : [];
+  const picked = [...near, ...rest];
   if (!picked.length) return [];
   const ids = picked.map((p) => p.id);
   const [papers, qs, opts] = await Promise.all([

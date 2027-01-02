@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { AskedBefore } from "@/components/feed/asked-before";
 import { LiveField } from "@/components/editor/live-field";
 import { TextHint } from "@/components/moderation/text-hint";
 import { Overlay } from "@/components/ui/sheet";
@@ -101,6 +102,7 @@ export function PostDialog({
       </div>
       {quoting && <QuotePicker lang={lang} onClose={() => setQuoting(false)} onPick={(md) => setBody(`${body.trim() ? `${body.trimEnd()}\n\n` : ""}${md}\n\n`.slice(0, 8000))} />}
       <TextHint text={body} surface="post" className="mt-2" />
+      {open && <AskedBefore text={body} lang={lang} />}
     </Overlay>
   );
 }

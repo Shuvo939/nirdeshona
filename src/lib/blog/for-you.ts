@@ -6,7 +6,7 @@ import { rankFeed, type RankSignals } from "@/lib/blog/rank";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getCategory, getSection } from "@/lib/content/queries";
 import { feedKindOf, mixedByIds, mixedOrder, type MixedItem } from "@/lib/feed/mixed";
-import { learned, peerItems, seedTopics, topicChoices, topicNames } from "@/lib/feed/learn";
+import { learned, peerItems, seedTopics, tasteOf, topicChoices, topicNames } from "@/lib/feed/learn";
 import { isThin, levelCategory, type Why } from "@/lib/feed/learn-rules";
 import { feedActivities, studyOf } from "@/lib/feed/activity";
 import { activityItem } from "@/lib/feed/activity-item";
@@ -95,13 +95,14 @@ export async function forYouPage(b: { locale: Locale; cat?: string; offset: numb
     const items = await annotate(await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale), why, locale);
     return { items: weave<(typeof items)[number] | ReturnType<typeof activityItem>, ReturnType<typeof activityItem>>(items, cards.map(activityItem)), more: order.length > offset + PAGE, ...extra };
   }
-  const [cands, mine, mem, peers, extra, about] = await Promise.all([
+  const [cands, mine, mem, peers, extra, about, alike] = await Promise.all([
     feedCandidates(locale, sc.section.id, sc.categoryId),
     user ? viewerSignals(user.id, sc.section.id).catch((): RankSignals => ({})) : Promise.resolve({} as RankSignals),
     user ? learned(user.id).catch(() => null) : Promise.resolve(null),
     user ? peerItems(user.id).catch(() => ({}) as Record<string, number>) : Promise.resolve({} as Record<string, number>),
     start(),
     user ? seedTopics(user.id).catch(() => null) : Promise.resolve(null),
+    user ? tasteOf(user.id) : Promise.resolve({}),
   ]);
   const s = b.signals;
   const signals: RankSignals = {
@@ -115,6 +116,7 @@ export async function forYouPage(b: { locale: Locale; cat?: string; offset: numb
     prefs: s.prefs,
     profile: mem?.profile,
     peers,
+    alike,
     me: user?.id ?? null,
   };
   const order = rankFeed(cands, signals, { now: Date.now(), seed, why });

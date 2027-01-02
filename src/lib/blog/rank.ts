@@ -63,6 +63,8 @@ export type RankSignals = {
   profile?: Profile;
   /** "Readers like you also engaged with": post id → strength. */
   peers?: Record<string, number>;
+  /** Like what the reader lately liked, by meaning (lib/meaning/feed.ts): post id → 0..1. */
+  alike?: Record<string, number>;
   /** The reader answers questions (Quora's "questions for you"): unanswered ones in their topics come up. */
   answerer?: boolean;
   /** The reader's own exam level ("ssc", "hsc", "admission", "job"), when they said it. */
@@ -90,6 +92,9 @@ export type FeedPrefs = {
 };
 
 const JITTER = { low: 0.12, normal: 0.35, high: 0.8 } as const;
+
+/** The most that likeness by meaning may add. */
+const ALIKE = 0.15;
 
 const DAY = 86_400_000;
 
@@ -151,7 +156,9 @@ export function levelFit(levels: string[] | undefined, mine: string | null | und
   return Math.max(0.15, ...levels.map((l) => NEAR[mine]?.[l] ?? 0.15));
 }
 
-const rel = (v: number, max: number) => (max > 0 ? Math.max(-3, Math.min(1, v / max)) : 0);
+/** What "less like this" weighs for somebody we know nothing else about yet (a dislike with no like to set it against). */
+const UNMET = 10;
+const rel = (v: number, max: number) => (max > 0 ? Math.max(-3, Math.min(1, v / max)) : v < 0 ? Math.max(-3, v / UNMET) : 0);
 
 function interest(c: RankCandidate, s: RankSignals, x: Ctx) {
   const ts = topicsOf(c);
@@ -192,6 +199,8 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   affinity *= 1 + 0.6 * i.word;
   // Readers with the same taste liked it.
   affinity *= 1 + 0.7 * i.peer;
+  // About the same as what they lately liked. Small, and never for what they want less of or have already read.
+  if (i.neg >= 0 && i.writer >= 0 && !(s.less?.[cat] ?? 0) && !s.read?.[c.id]) affinity *= 1 + ALIKE * Math.min(1, s.alike?.[c.id] ?? 0);
   // Someone who answers sees open questions in their own topics first.
   if (s.answerer && c.unanswered && i.topic > 0.15) affinity *= 1.45;
 

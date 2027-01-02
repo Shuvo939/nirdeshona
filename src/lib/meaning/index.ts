@@ -20,7 +20,7 @@ const tables = () => memo("meaning:tables", 3_600_000, async () => !!(await db.e
 /** Is there anything to ask? False on a computer whose Postgres has no pgvector. */
 export const meaningReady = (): Promise<boolean> => tables().catch(() => false);
 
-const hashOf = (text: string) => createHash("sha256").update(text).digest("base64url").slice(0, 22);
+export const hashOf = (text: string) => createHash("sha256").update(text).digest("base64url").slice(0, 22);
 /** Texts in one call; the model takes 60,000 tokens together. */
 const TOGETHER = 20;
 

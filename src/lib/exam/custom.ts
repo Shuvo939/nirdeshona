@@ -109,7 +109,11 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string | nu
   return [...rows].map((r) => ({ ...r, parts: Number(r.parts), n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved), board: Number(r.board) }));
 }
 
-type Wanted = Pick<PracticeRequest, "levelId" | "subjectIds" | "chapterIds" | "types" | "difficulties" | "source" | "questionIds" | "count" | "locale">;
+type Wanted = Pick<PracticeRequest, "levelId" | "subjectIds" | "chapterIds" | "types" | "difficulties" | "source" | "questionIds" | "count" | "locale"> & {
+  /** Only these, in this order (the other rules still hold). */
+  among?: string[];
+  not?: string[];
+};
 
 /** Picks random usable question ids for the builder's filters (shared by quizzes and practice): no repeats, passages together. `long`: written questions instead. */
 export async function pickQuestions(userId: string, input: Wanted, long = false): Promise<{ id: string }[]> {
@@ -134,6 +138,11 @@ export async function pickQuestions(userId: string, input: Wanted, long = false)
   if (input.difficulties.length) where.push(sql`q.difficulty::text in (${list(input.difficulties)})`);
   // Chosen ones: only from what they saved themselves.
   if (input.questionIds?.length) where.push(sql`q.id in (${list(input.questionIds)}) and b.question_id is not null`);
+  if (input.among) {
+    if (!input.among.length) return [];
+    where.push(sql`q.id in (${list(input.among)})`);
+  }
+  if (input.not?.length) where.push(sql`q.id not in (${list(input.not)})`);
   const { source } = input;
   if (source === "unseen") where.push(sql`m.question_id is null`);
   if (source === "mistakes") where.push(sql`m.wrong`);
@@ -149,8 +158,9 @@ export async function pickQuestions(userId: string, input: Wanted, long = false)
       left join ${mine(userId)} m on m.question_id = q.id
       left join question_bookmarks b on b.question_id = q.id and b.user_id = ${userId} and b.trashed_at is null
       where ${sql.join(where, sql` and `)}
-      order by md5(${seed} || split_part(q.stem, E'\n\n', 1)), random() limit ${Math.max(40, input.count * 3)}`);
+      order by md5(${seed} || split_part(q.stem, E'\n\n', 1)), random() limit ${Math.max(40, input.count * 3, input.among?.length ?? 0)}`);
   const pool = [...rows].map((r) => ({ id: r.id, s: sketch(r) }));
+  if (input.among) pool.sort((a, b) => input.among!.indexOf(a.id) - input.among!.indexOf(b.id));
   return keepTogether(pickApart(pool, input.count, (q) => q.s), (q) => q.s.group).map(({ id }) => ({ id }));
 }
 

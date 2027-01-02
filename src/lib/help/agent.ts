@@ -16,6 +16,8 @@ import { termText } from "@/lib/i18n/shop";
 import { onSale, shelf, termOf } from "@/lib/purchases";
 import { FEATURES, type Feature } from "@/lib/plans/features";
 import { listOpenExams } from "@/lib/content/queries";
+import { findByMeaning } from "@/lib/meaning";
+import { MEANING_KINDS } from "@/lib/meaning/rules";
 import { findContent, indexReady, type Found } from "@/lib/registry/find";
 import { findToolHits, search as siteSearch } from "@/lib/search";
 
@@ -171,7 +173,17 @@ async function liveAnswer(lang: Lang): Promise<AgentReply> {
 /* -------------------------------------------------------------- site content */
 
 /** What the site has on a question, shown beside an offer or a login. */
-export const siteCards = async (message: string, lang: Lang, member = false): Promise<AgentCard[]> => relevantCards(message, await siteAnswer(message, lang, member)).slice(0, 3);
+export const siteCards = async (message: string, lang: Lang, member = false): Promise<AgentCard[]> => (await onSite(message, lang, member)).slice(0, 3);
+
+/** Kinds that answer a question; a quote or the name of a topic near to it doesn't. */
+const ANSWERS = MEANING_KINDS.filter((k) => !["quote", "category", "group", "post"].includes(k));
+
+/** What the site has: by the words, and where they find nothing, by what was meant (lib/meaning), so a good text of ours comes before an AI. */
+async function onSite(message: string, lang: Lang, member: boolean): Promise<AgentCard[]> {
+  const found = relevantCards(message, await siteAnswer(message, lang, member));
+  if (found.length || meaningfulTerms(message).length < 2) return found;
+  return (await findByMeaning(topicWords(message), { lang, member, kinds: ANSWERS, limit: 3, least: 0.6 }).catch(() => [])).map((f) => cardOf(f, lang));
+}
 
 /** A member's post is shown as somebody's words, never as something Nirdeshona says. */
 const cardOf = (f: Found, lang: Lang): AgentCard => ({
@@ -385,7 +397,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
 
   // 5. The site's own content on the topic (for real questions and topics, not chat).
-  const cards = remark ? [] : relevantCards(message, await siteAnswer(message, lang, !!viewer));
+  const cards = remark ? [] : await onSite(message, lang, !!viewer);
   if (cards.length) {
     await note(lang, message, cards.length);
     return { lang, text: T.site, cards, suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "site" };

@@ -44,7 +44,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
         userId={user?.id ?? null}
         t={t.exams}
         q={t.quiz}
-        initial={{ subject: one(sp.subject), chapter: one(sp.chapter), source: sp.source === "board" ? "board" : undefined, set: one(sp.set) }}
+        initial={{ subject: one(sp.subject), chapter: one(sp.chapter), source: sp.source === "board" ? "board" : undefined, set: one(sp.set), like: one(sp.like) }}
         mine={mine}
         weak={(stats?.weak ?? []).flatMap((w) => (w.chapterId ? [w.chapterId] : []))}
         credits={credits ? { left: credits.left, perAnswer: credits.prices.grade } : null}
