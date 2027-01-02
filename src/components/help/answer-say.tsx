@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { addMyCards } from "@/app/actions/own-cards";
 import { toast } from "@/components/community/toast";
 import { Check, Coins, Copy, Ellipsis, Flag, Loader2, Pause, RefreshCw, Repeat, ThumbsDown, ThumbsUp, Volume2, X } from "@/components/icons";
-import { useListen } from "@/components/quotes/use-listen";
+import { useListen } from "@/lib/voice/say";
 import { spoken } from "@/lib/help/spoken";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";

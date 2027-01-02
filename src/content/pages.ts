@@ -6,7 +6,7 @@
 export type PolicySection = { title: string; body: string[] };
 export type PolicyDoc = { title: string; intro: string; summary: string[]; updated: string; sections: PolicySection[] };
 
-const UPDATED = "2026-12-29";
+const UPDATED = "2027-01-02";
 
 export const privacy: Record<"bn" | "en", PolicyDoc> = {
   bn: {
@@ -50,6 +50,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
         body: [
           "সৃজনশীল বা লিখিত উত্তর মূল্যায়নে ও পড়ার টুলে আমরা Google Gemini ব্যবহার করি; দিশার সাইট-সংক্রান্ত সাহায্য, কমেন্টের অনুবাদ, লেখা-ছবির নিরাপত্তা যাচাই আর অর্থ বুঝে খোঁজায় Cloudflare Workers AI। সার্চে কম ফল মিললে শুধু খোঁজার শব্দগুলো সেখানে যায়, কে খুঁজছেন তা নয়। গ্রুপে প্রশ্ন লেখার সময়ও তা-ই হয়, যাতে আগের একই রকম প্রশ্নগুলো দেখানো যায়: লেখাটা জমা থাকে না, ফোন নম্বর আর ইমেইল আগেই বাদ যায়।",
           "AI-কে শুধু প্রশ্ন, মূল্যায়নের রুব্রিক আর উত্তরের লেখাটুকু পাঠানো হয় — আপনার নাম, ইমেইল বা পরিচয় নয়। দিশার উত্তর যেন মানানসই হয়, তাই সঙ্গে শুধু আপনার শ্রেণি আর আপনি কেমন উত্তর চান (যেমন ছোট), তা যায়।",
+          "কণ্ঠে লিখলে আপনার ব্রাউজারের নিজের ব্যবস্থাই কথাকে লেখায় বদলায়, সেখানে ব্রাউজারের কোম্পানির নিয়ম চলে। যে ব্রাউজারে তা নেই, সেখানে সর্বোচ্চ ৩০ সেকেন্ডের রেকর্ডিং Cloudflare-এ গিয়ে লেখা হয়ে ফেরে। রেকর্ডিং আমরা কোথাও জমা রাখি না, আর প্রথমবার পাঠানোর আগে আপনাকে জিজ্ঞেস করা হয়।",
           "নিজের AI অ্যাকাউন্ট যুক্ত করলে আপনার অনুমতিতে ওই টুলগুলোর প্রশ্ন, পাঠ বা ছবি, আর আপনি বাটন চেপে চাইলে অনুশীলন পরীক্ষার লিখিত উত্তর, আপনার বাছা কোম্পানির কাছে যায়, আর সেখানে তাদের নিয়ম চলে। আপনার key এনক্রিপ্ট করে রাখা হয়, কেউ দেখতে পায় না; বিচ্ছিন্ন করলে তখনই মুছে যায়।",
           "AI যেখানে নিশ্চিত নয়, সেখানে শিক্ষক উত্তর যাচাই করে নম্বর চূড়ান্ত করেন। প্রতিটি AI মূল্যায়নের রেকর্ড রাখা হয়।",
         ],
@@ -120,6 +121,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
         body: [
           "Written answers and the study tools use Google Gemini; Disha's help about the site, comment translations, safety checks of posts and pictures and search by meaning use Cloudflare Workers AI. When a search finds little, only the words you searched for go there, never who is searching. The same goes for a question you are writing for a group, so that posts that asked it before can be shown: it is not kept, and phone numbers and e-mail addresses are taken out first.",
           "Only the question, the grading rubric and the answer text are sent — never your name, email or identity. So that Disha answers in a fitting way, your class and how you like the answers (short, for example) go along.",
+          "When you type by voice, your browser's own service turns speech into text, under the rules of the browser's maker. Where a browser has none, a recording of at most 30 seconds goes to Cloudflare and comes back as text. We never store the recording, and we ask you before the first one is sent.",
           "If you connect your own AI account, the question, text or picture in those tools, and written answers of a practice exam when you press the button for it, go, with your permission, to the company you chose, under its own rules. Your key is kept encrypted and nobody can see it; disconnecting deletes it at once.",
           "When the AI is unsure, a teacher reviews the answer and finalises the marks. Every AI grade is recorded.",
         ],

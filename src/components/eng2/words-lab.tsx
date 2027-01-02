@@ -5,7 +5,7 @@ import { useContext, useMemo, useState } from "react";
 import { BenchPlace } from "@/components/course-kit/bench";
 import { ArrowRight, Check, ChevronDown, RotateCcw, Search, Star, Volume2, X } from "@/components/icons";
 import { chip, chipRow, LabFrame, useLabUse } from "@/components/ict/labs/shared";
-import { useListen } from "@/components/quotes/use-listen";
+import { useListen } from "@/lib/voice/say";
 import { PAPERS, paperName, PREP_ANSWERS, PREP_LIST, yearOf, type PrepRow } from "@/lib/eng2/board-words";
 import { askPreps, hardFrom, judgePrep, prepKey, type Ask } from "@/lib/eng2/word-practice";
 import { formatNumber } from "@/lib/i18n/config";

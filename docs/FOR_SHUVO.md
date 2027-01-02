@@ -42,8 +42,13 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - "Answer needs checking" সবার আগে দেখুন: AI ওখানে আমাদের উত্তরের সাথে একমত হয়নি, তাই উত্তরটা ভুলও হতে পারে।
 - বিল চালু না থাকায় Google একসাথে অনেক প্রশ্ন নেয় না, তাই এখন ৩ ঘণ্টায় ৮টা করে এগোবে।
 
+### কণ্ঠে লেখা, যে ব্রাউজারে ব্যবস্থা নেই (২ জানুয়ারি ২০২৭)
+- কম্পিউটারে Firefox দিয়ে নিজের অ্যাকাউন্টে ঢুকে যেকোনো খোঁজার ঘরের মাইকে চাপুন, বাংলায় কয়েকটা কথা বলুন। Chrome, Edge ও Safari আগের মতো নিজেরাই লেখে।
+- লেখা ঠিকমতো এলে অ্যাডমিন → Settings → "Voice typing where the browser has none" = 2। ততদিন আপনি ছাড়া কেউ বোতামটা দেখবে না।
+- খরচ মিনিটে প্রায় $০.০০০৫। বাংলা কতটা ঠিক লেখে তা আমি যাচাই করতে পারিনি, নকল শব্দ দিয়ে শুধু পথটা দেখেছি।
+
 ### নিজের AI যুক্ত করা (২ জানুয়ারি ২০২৭)
-1. `npx wrangler secret put AI_KEYS_SECRET` চালিয়ে একটা নতুন লম্বা মান দিন (`openssl rand -hex 32`)। এটা আর কোথাও ব্যবহার করবেন না, নিরাপদে রাখুন।
+1. `AI_KEYS_SECRET` বসানো হয়েছে।
 2. নিজের অ্যাকাউন্টে সেটিংস → আমার AI থেকে একটা সংযোগ দিন, তারপর দিশাকে "আমার AI দিয়ে" একটা প্রশ্ন করুন।
 3. ঠিক চললে অ্যাডমিন → Settings → "Members' own AI accounts" = 2। এর আগে আপনি ছাড়া কেউ এটা দেখবে না।
 - আসল OpenRouter বা অন্য কোম্পানির অ্যাকাউন্ট দিয়ে আমি দেখিনি, নকল সার্ভার দিয়ে দেখেছি।
@@ -73,10 +78,8 @@ So: no stop at "show me" or "after my yes" points. No secret or personal detail 
 - **ছোট চাবি বানাবেন:** Cloudflare → R2 → Manage R2 API tokens → Create → "Object Read & Write" → শুধু `nirdeshona-private` bucket। Access Key ID ও Secret Access Key দুটো GitHub → repo Settings → Secrets → Actions-এ `COURSES_R2_KEY` ও `COURSES_R2_SECRET` নামে রাখুন (চ্যাটে দেবেন না)। না দেওয়া পর্যন্ত এখনকার চাবিতেই চলবে। নতুন চাবির পথ আসল চাবি ছাড়া যাচাই করা যায়নি।
 - Google Search Console-এ `/sitemap.xml` আগের মতোই থাকবে, নতুন করে কিছু দিতে হবে না।
 
-## দিশার উত্তর-ভাণ্ডার: আপনার একটা কাজ
-- প্রথম ব্যাচ (৪০টা বিষয়) Google নেয়নি: "HTTP 400, FAILED_PRECONDITION"। একটা উত্তরও তৈরি হয়নি, খরচও হয়নি।
-- সম্ভাব্য কারণ: Gemini-র চাবিটা ফ্রি স্তরে, আর সস্তা Batch পথ শুধু বিল চালু থাকলে চলে (নিশ্চিত হতে AI Studio দেখতে হবে)। সমাধান: Google AI Studio → API keys → ওই প্রজেক্টে **Set up billing**, সাথে মাসিক খরচের সীমা।
-- বিল চালু হলে আর কিছু করতে হবে না: দিনে একবার নিজে থেকে আবার চেষ্টা করবে। প্রথম ব্যাচের আসল খরচ দেখে মোট হিসাব তখন দেওয়া যাবে।
+## দিশার উত্তর-ভাণ্ডার
+- উত্তর এখন হাতে লেখা ও যাচাই করা হয়, Gemini-র বিল লাগে না। নমুনা, ভুলের হার ও শিক্ষকের তালিকা `docs/FOR_SHUVO_DISHA.md`-তে।
 
 ## বোর্ডে আসা শব্দের তালিকা (ইংরেজি ২য় পত্র)
 - কোথায়: Preposition `/english-2nd/lab/words`, Synonym-Antonym `/english-2nd/lab/vocab`। Preposition-এর ৪৫টি আর Synonym-Antonym-এর ৩৬টি বোর্ড প্রশ্নপত্র মিলিয়ে গোনা, ২০১৭ থেকে ২০২৪।

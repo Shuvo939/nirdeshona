@@ -10,6 +10,7 @@ import { readUserState, seedUserState } from "@/lib/counters/user-state";
 import { db } from "@/lib/db";
 import { json } from "@/lib/http";
 import { liveTicket } from "@/lib/live/ticket";
+import { mayBeHeard } from "@/lib/voice/allowed";
 
 /** Unread notifications, unread conversations and the first-run flag in one round trip (this runs on every page load of a signed-in visitor). */
 async function extras(userId: string, cached: { unread: number; dm: number; onboard: boolean } | null) {
@@ -64,6 +65,8 @@ export async function GET() {
           ...(await extras(user.id, user.id === signed ? cached : null)),
           // For the live connection (messages, the bell); see lib/live/ticket.ts.
           live: await liveTicket(user.id),
+          // Voice typing where the browser has none (ui/voice-button).
+          voice: await mayBeHeard(user.role),
         },
       }
     : { user: null };

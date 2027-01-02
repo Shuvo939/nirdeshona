@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { ChevronDown, Languages, Volume2 } from "@/components/icons";
-import { useListen } from "@/components/quotes/use-listen";
+import { useListen } from "@/lib/voice/say";
 import type { Locale } from "@/lib/i18n/config";
 import type { Word } from "@/lib/ict/types";
 

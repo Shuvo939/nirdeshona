@@ -15,7 +15,7 @@ import { useQuoteState } from "./quote-state";
 import { sheetRow } from "./share-sheet";
 import { SetPicker } from "./set-picker";
 import { quoteLess, quoteSignal } from "./signals";
-import { useListen } from "./use-listen";
+import { useListen } from "@/lib/voice/say";
 
 // Opened by few: their code comes when they are asked for.
 export const QuoteStudio = dynamic(() => import("./studio/studio").then((m) => m.QuoteStudio), { ssr: false });
