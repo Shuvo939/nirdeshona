@@ -15,6 +15,11 @@ on:
     # Notes only: nothing here to check.
     paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
+    inputs:
+      # Opens every page of every course instead of the usual tests (e2e/every-page.spec.ts).
+      every_page:
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -197,7 +202,9 @@ jobs:
           cat next.log; exit 1
 
       - name: End-to-end tests
-        run: npm run e2e -- --shard=${{ matrix.part }}/2
+        run: npm run e2e -- --shard=${{ matrix.part }}/2 ${{ inputs.every_page && 'every-page' || '' }}
+        env:
+          EVERY_PAGE: ${{ inputs.every_page && '1' || '' }}
 
       # Pictures of signed-in pages (course tests), to look at after a run.
       - uses: actions/upload-artifact@v4
