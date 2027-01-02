@@ -39,6 +39,8 @@ export type Connector = {
   who: string;
   /** Everything (null) or just these: only what may be shown comes back, so what is missing is taken out. */
   read: (refs: string[] | null) => Promise<Doc[]>;
+  /** For a kind that may hold tens of thousands: its ids after this one, in order, so everything is compared a page at a time and never lies in memory at once (a Worker has 128 MB). */
+  ids?: (after: string | null, n: number) => Promise<string[]>;
   /** Other things whose address or access hang on these. */
   touches?: (refs: string[]) => Promise<{ kind: string; refs: string[] }[]>;
 };

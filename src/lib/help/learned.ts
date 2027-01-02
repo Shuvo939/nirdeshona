@@ -402,27 +402,53 @@ export async function mergeLearned(into: string, from: string, by: string): Prom
 /** Pairs that answer much the same question, for an editor to join or correct. */
 /** Ways of asking the same thing: "কী", "কাকে বলে", "define". */
 const ASKING = new Set("কী কি কাকে বলে বলতে বোঝায় বোঝ সংজ্ঞা দাও লেখো অর্থ মানে define definition meaning mean explain what is".split(" ").map((w) => normalize(w)));
-export function similarPairs(rows: Pick<LearnedRow, "id" | "locale" | "question" | "answers">[], limit = 40): { a: string; b: string; same: boolean }[] {
-  const docs = rows.map((r) => ({ id: r.id, locale: r.locale, digits: numbersIn(r.question), words: new Set(meaningfulTerms(r.question).map((t) => normalize(t)).filter((t) => !ASKING.has(t))), answer: normalize(r.answers[0] ?? "") }));
+export function similarPairs(rows: (Pick<LearnedRow, "id" | "locale" | "question"> & { answers?: string[] })[], limit = 40): { a: string; b: string; same: boolean }[] {
+  const docs = rows.map((r) => ({ id: r.id, locale: r.locale, digits: numbersIn(r.question), words: new Set(meaningfulTerms(r.question).map((t) => normalize(t)).filter((t) => !ASKING.has(t))), answer: normalize(r.answers?.[0] ?? "") }));
   const out: { a: string; b: string; same: boolean; score: number }[] = [];
-  for (let i = 0; i < docs.length; i++)
-    for (let j = i + 1; j < docs.length; j++) {
-      const [x, y] = [docs[i]!, docs[j]!];
-      if (x.locale !== y.locale || x.digits !== y.digits || !x.words.size || !y.words.size) continue;
+  // Two that share three words of four share one of their rarest quarter: only those are compared, or 30,000 would be 450 million pairs.
+  const often = new Map<string, number>();
+  for (const d of docs) for (const w of d.words) often.set(w, (often.get(w) ?? 0) + 1);
+  const at = new Map<string, number[]>();
+  for (const [j, y] of docs.entries()) {
+    const near = new Set<number>();
+    for (const w of [...y.words].sort((a, b) => often.get(a)! - often.get(b)! || (a < b ? -1 : 1)).slice(0, y.words.size - Math.ceil(0.75 * y.words.size) + 1)) {
+      const key = `${y.locale} ${y.digits} ${w}`;
+      const list = at.get(key) ?? [];
+      for (const i of list) near.add(i);
+      at.set(key, [...list, j]);
+    }
+    for (const i of near) {
+      const x = docs[i]!;
       const common = [...x.words].filter((w) => y.words.has(w)).length;
       const score = common / (x.words.size + y.words.size - common);
       if (score >= 0.75) out.push({ a: x.id, b: y.id, same: x.answer === y.answer, score });
     }
+  }
   return out.sort((p, q) => q.score - p.score).slice(0, limit);
 }
 
 export async function similarLearned() {
-  const rows = await db.select().from(sathiAnswers).where(and(eq(sathiAnswers.status, "live"), kept)).orderBy(sql`${sathiAnswers.uses} desc`).limit(1500);
+  // The questions of all of them, the answers only of the pairs.
+  const all = await db.select({ id: sathiAnswers.id, locale: sathiAnswers.locale, question: sathiAnswers.question }).from(sathiAnswers).where(and(eq(sathiAnswers.status, "live"), kept)).orderBy(sql`${sathiAnswers.uses} desc`);
+  const pairs = similarPairs(all);
+  if (!pairs.length) return [];
+  const rows = await db.select().from(sathiAnswers).where(inArray(sathiAnswers.id, [...new Set(pairs.flatMap((p) => [p.a, p.b]))]));
   const by = new Map(rows.map((r) => [r.id, r]));
-  return similarPairs(rows).map((p) => ({ a: by.get(p.a)!, b: by.get(p.b)!, same: p.same }));
+  return pairs.flatMap((p) => {
+    const [a, b] = [by.get(p.a), by.get(p.b)];
+    return a && b ? [{ a, b, same: normalize(a.answers[0] ?? "") === normalize(b.answers[0] ?? "") }] : [];
+  });
 }
 
-export const allLearned = () => db.select().from(sathiAnswers).where(kept).orderBy(sathiAnswers.locale, sathiAnswers.question).limit(10_000);
+/** All of them, a page at a time: 30,000 answers are some 120 MB. */
+export async function* allLearned(n = 500) {
+  for (let after: string | null = null; ; ) {
+    const rows: LearnedRow[] = await db.select().from(sathiAnswers).where(and(kept, after ? gt(sathiAnswers.id, after) : undefined)).orderBy(sathiAnswers.id).limit(n);
+    if (!rows.length) return;
+    yield rows;
+    after = rows.at(-1)!.id;
+  }
+}
 
 /** Into the bin; its question is free to be answered anew. Back or erased from Admin → Trash. */
 export async function trashLearned(id: string, by: string): Promise<boolean> {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { dhakaToday } from "@/lib/circulars/rules";
@@ -294,6 +294,7 @@ const creditPack: Connector = {
 /** What Disha keeps from earlier answers. Found by its own keys, not by this row; here so that a change reaches the public files. */
 const learned: Connector = {
   kind: "learned", label: "Kept answers", tables: ["sathi_answers"], who: "Everybody, while in use. Written from a paid lesson: only by its own rule, never here",
+  ids: async (after, n) => (await db.select({ id: sathiAnswers.id }).from(sathiAnswers).where(and(eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), isNull(sathiAnswers.access), after ? gt(sathiAnswers.id, after) : undefined)).orderBy(asc(sathiAnswers.id)).limit(n)).map((r) => r.id),
   read: async (refs) => {
     const [rows, vocab] = await Promise.all([db.select().from(sathiAnswers).where(and(eq(sathiAnswers.status, "live"), isNull(sathiAnswers.trashedAt), isNull(sathiAnswers.access), only(sathiAnswers.id, refs))), topicVocab()]);
     return rows.map((r) => {

@@ -39,7 +39,7 @@ continues from the first step that is not done.
 | **11a** | One keyword table for all content (`docs/PERSONALISATION.md`) | live: `content_index.topics`, made with Disha part 2 |
 | **11 (W4, W5, half of W6)** | pgvector and `bge-m3`, related results in search, read next on posts and lessons | live 2 Jan 2027 (#574) |
 | **11 (W6, W7)** | More questions like a wrong one, the feed's small signal, topics by meaning, questions that ask the same, "asked before" while writing, Disha looks by meaning before an AI | live 2 Jan 2027 (#575) |
-| **11 (W8)** | Explanations for questions without one: solved blind first, a draft only when that agrees with our key, approved by staff (`/admin/questions/explanations`). First 30; the big run waits for Gemini billing (batches are refused without it) | made 2 Jan 2027 |
+| **11 (W8)** | Explanations for questions without one: solved blind first, a draft only when that agrees with our key, approved by staff (`/admin/questions/explanations`). First 30; the big run waits for Gemini billing (batches are refused without it) | live 2 Jan 2027 (#576) |
 | 11 (rest) | Voice (W9) | next |
 | 11b | Personalisation everywhere (`docs/PERSONALISATION.md`) | to do |
 | 11c | Our own adverts and Pro messages (`docs/PERSONALISATION.md`) | to do |

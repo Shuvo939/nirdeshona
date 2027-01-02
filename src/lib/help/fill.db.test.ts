@@ -77,6 +77,10 @@ describe.runIf(process.env.ITEST)("filling Disha's store (local Postgres)", { ti
     const [held] = await db.select().from(s.sathiAnswers).where(and(isNotNull(s.sathiAnswers.fill), eq(s.sathiAnswers.status, "pending"))).limit(1);
     expect(held).toMatchObject({ checked: 0, checking: "failed", note: "It is false." });
     const map = await fill.fillMap();
+    expect(map.hand).toEqual([]);
+    await db.update(s.sathiAnswers).set({ fill: "claude/b001/hsc/physics/1", level: "hsc", subject: "physics" }).where(eq(s.sathiAnswers.id, held!.id));
+    expect((await fill.fillMap()).hand).toEqual([{ level: "hsc", subject: "physics", n: 1, live: 0 }]);
+    await db.update(s.sathiAnswers).set({ fill: held!.fill, level: held!.level, subject: held!.subject }).where(eq(s.sathiAnswers.id, held!.id));
     expect(map.subjects.reduce((a, x) => a + x.topics.reduce((b, t) => b + t.n, 0), 0) + map.own).toBe(160);
   });
 

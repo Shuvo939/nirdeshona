@@ -84,7 +84,6 @@ export function faults(i: Item, paths: Set<string>): string[] {
   }
   no(detectLang(i.q, i.lang) !== i.lang, "the question is in the other language");
   // sumKey() loses ² and ³: "a² + b²" and "a³ + b³" would share one rule (docs/DISHA_FILL.md, "For কাজ ১").
-  no(i.rule && /[a-zα-ω)|⁻][²³⁴-⁹ⁿ]/iu.test(i.q), "a rule for a question with powers");
   if (i.rule) no(!ruleOf(i), `rule doesn't give the answer: ${i.rule}`);
   for (const [f, v] of i.calc ?? []) {
     const got = workOut(f);

@@ -11,8 +11,7 @@ A new session, or "চালিয়ে যাও": read this file first and go
 
 ## Next
 
-1. **Put b001, b002 and b003 on the live site** (488 live, 9 pending). The session in the cloud can't: its network reaches neither Neon nor nirdeshona.com, and it has no `DATABASE_URL`. On Shuvo's laptop, in this clone, with the zip unpacked into `scripts/disha-fill/data/` and `.env.fill` made (how: `docs/FOR_SHUVO_DISHA.md`):
-   `npx tsx --conditions=react-server --env-file=.env.fill scripts/disha-fill/put.ts b001 --live`, then b002, b003. Then ask five reworded questions on the live site and fill in "Live checked" below.
+1. **Put b001, b002 and b003 on the live site**, by GitHub only: `bundle.ts b001`, the file into the private bucket, then the workflow "Disha's answers" (job `put`), see "How a batch goes", step 6. Before that `check.ts` again with the new keys and the 35 site answers read again beside today's code. Then ask five reworded questions on the live site and fill in "Live checked" below.
 2. Phase খ (3,000, b004 on). First: main pulled, this file's "For কাজ ১" looked at again, `data/paths.json` made anew. By the changed method: every batch gets the strict reading of everything (`again`), not the sample alone. Nothing that needs point 1 under "For কাজ ১" may pass 3,000.
    Order: what people ask (`help_searches`, `disha_replies`: only 5 unanswered questions so far, none of study), then site, then the chapters boards set most.
 
@@ -44,7 +43,8 @@ A new session, or "চালিয়ে যাও": read this file first and go
 | 4 Third reader: 20 at random and all that were mended | `settle.ts b001 third` | `third/`, `state.json` |
 | 5 The whole batch read strictly by others (always, since phase ক) | `settle.ts b001 again` | `again/`, `final-ask.json` |
 | 5b What was mended there is read by one more; what isn't right now waits for a person | `settle.ts b001 final` | `final/` |
-| 6 In, all or nothing | `put.ts b001` (local), `--env-file=.env.fill … put.ts b001 --live` (real) | |
+| 6 In, all or nothing | `put.ts b001` (local database `disha_fill_local`). Live: `bundle.ts b001`, then `npx wrangler r2 object put nirdeshona-private/disha-fill/b001.json --remote --file scripts/disha-fill/data/out/b001.json`, then `gh workflow run disha-fill.yml -f job=put -f batch=b001`. What was left out: `disha-fill/done-b001.json` in the bucket | `put.json` |
+| 6b What people asked, addresses, counts | `gh workflow run disha-fill.yml -f job=read` → `disha-fill/read.json` in the bucket | |
 | 7 The 300 questions, before and after | `exam.ts b001` | `data/exam.json`, `data/exam-b001.json` |
 
 - `map.ts` is the plan: 870 chapters, 31,629 places (about 5% more than 30,000, for what is thrown out). Chapter keys are never renumbered.
@@ -62,9 +62,10 @@ A new session, or "চালিয়ে যাও": read this file first and go
 - **Answers about the site** end after six months, because the site changes.
 - **A question somebody else answers first** (kb, small talk, a tool) is not written: `check.ts` asks the browser's own code (`local.ts`) each question and each other wording.
 
-## For কাজ ১
+## For কাজ ১ (one session does both since 2 January 2027)
 
-Nothing of this was changed here. Most important first.
+Mended on 2 January 2027 (branch `fill-code`, tests in `src/lib/help/mixed-up.test.ts`): 1, 4, 5, 6, 7, 8. Measured with the 498 answers: 2,198 of 2,234 other wordings now reach their answer without AI, before 1,904.
+30,000 made-up answers, compared in full with 128 MB allowed: 60 MB at most, 11 to 12 s (24 s when all are new). **Open: 2 and 3** (before 10,000), **9** (before part ক).
 
 1. **The nightly match reads every kept answer at once.** `match(c, null)` in `lib/registry/index.ts` calls `learned.read(null)`, which selects whole rows (`db.select().from(sathiAnswers)`), all in memory, and then builds a topic list for each.
    Fine with 4 answers; an answer is about 4 KB of plain text, so 30,000 are 120 MB and more; a Worker has 128 MB in all. It should read in parts (by id) before the store passes about 3,000. The release step `scripts/content/match.ts` does the same.

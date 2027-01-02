@@ -9,7 +9,7 @@ Update this table after every part.
 | 1 + 4a | The ladder of answers, consent and limits; what AI answered is kept and used again | Each question stops at the first good step; no credit goes without a yes or twice; the 50-question proof passes | live (#471) |
 | 2 | Registry: everything on the site joined to Disha, `docs/DISHA_DATA.md`, admin page | A test post, course, quote and exam are known within 5 minutes, changed when changed, gone when deleted; CI fails on a table left out | live (#472) |
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | live (#473); searches of guests still ask the server |
-| 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
+| 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); stopped (`disha.fillTo` is 0): the answers are written by hand now, `docs/DISHA_FILL.md` |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | live (#566, 2 Jan 2027): see "Part 6" below |
 | 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | **live** (#481, 29 Dec): new look, page held still while Disha or a chat is open. Pin and rename came with part 8. Left: a real screen reader and phone |
@@ -100,7 +100,7 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **Checked in code too:** finished, sums right, numbers only from the source when there is one.
 - **Wrong or doubtful** answers wait for an editor with the reason (Knowledge → Waiting).
 - **Our text changed:** its answers are checked again against the new text, and hidden when it no longer supports them.
-- **The money:** `disha.fillTo` (only the owner) says how many may be made; it is 200, so exactly one batch runs. The page shows its real cost and what 3,000 and 15,000 would cost. Reckoned before the first one: $1 to $1.50 a batch.
+- **The money:** `disha.fillTo` (only the owner) says how many may be made; it is 0 since 2 January 2027, because the store is filled by hand (`docs/DISHA_FILL.md`). The page shows its real cost and what 3,000 and 15,000 would cost. Reckoned before the first one: $1 to $1.50 a batch.
 - **The syllabus on the live site has chapters for ICT only**, so the topics are kept in the code, not in the syllabus tables.
 - **To 15,000:** needs more topics or rounds than are listed now.
 

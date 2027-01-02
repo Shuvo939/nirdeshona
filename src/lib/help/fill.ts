@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, like, notInArray, sql } from "drizzle-orm";
 
 import { batchReady, collectBatch, openBatches, sendBatch, type BatchAsk } from "@/lib/ai/batch";
 import { db } from "@/lib/db";
@@ -234,5 +234,12 @@ export async function fillMap() {
     if (!by.has(k)) by.set(k, { level: t.level, subject: t.subject, topics: [] });
     by.get(k)!.topics.push({ topic: t.topic, n: n.get(t.key) ?? 0 });
   }
-  return { subjects: [...by.values()], own: rows.filter((r) => isContent(r.fill!)).reduce((a, r) => a + r.n, 0) };
+  // What Claude Code wrote and checked by hand (docs/DISHA_FILL.md), by level and subject: its chapters have names of their own.
+  const hand = await db
+    .select({ level: sathiAnswers.level, subject: sathiAnswers.subject, n: sql<number>`count(*)::int`, live: sql<number>`count(*) filter (where ${sathiAnswers.status} = 'live')::int` })
+    .from(sathiAnswers)
+    .where(and(like(sathiAnswers.fill, "claude/%"), isNull(sathiAnswers.trashedAt)))
+    .groupBy(sathiAnswers.level, sathiAnswers.subject)
+    .orderBy(sathiAnswers.level, sathiAnswers.subject);
+  return { hand, subjects: [...by.values()], own: rows.filter((r) => isContent(r.fill!)).reduce((a, r) => a + r.n, 0) };
 }

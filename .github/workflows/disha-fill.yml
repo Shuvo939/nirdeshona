@@ -1,0 +1,54 @@
+name: Disha's answers
+
+# Answers written and checked on Shuvo's computer go into the live store (docs/DISHA_FILL.md). Only by hand, only from main,
+# and only these jobs: there is no place for SQL or a command. The repo is public and so is this log: numbers and ids only.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: put = one batch from the private bucket into the store; read = addresses, open questions and counts back to the bucket
+        type: choice
+        options: [put, read]
+        required: true
+      batch:
+        description: For "put", like b001
+        type: string
+        default: ""
+
+concurrency:
+  group: disha-fill
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Which Cloudflare account
+        run: node scripts/ci/cloudflare.mjs account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Run
+        run: |
+          [ "$JOB" = read ] || echo "$BATCH" | grep -qxE 'b[0-9]{3}' || { echo "A batch is called b001"; exit 1; }
+          npx tsx --conditions=react-server scripts/disha-fill/live.ts "$JOB" "$BATCH"
+        env:
+          JOB: ${{ inputs.job }}
+          BATCH: ${{ inputs.batch }}
+          COURSE_ROOT: disha-fill
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}

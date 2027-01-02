@@ -59,6 +59,7 @@ const PHRASES = SYNONYMS.flatMap((g) => g.filter((w) => w.includes(" ")).map((w)
 const WORDS = SYNONYMS.flatMap((g) => g.filter((w) => !w.includes(" ")).map((w) => [normalize(w), g[0]] as const));
 const isBangla = (w: string) => /[ঀ-৿]/.test(w);
 
+const LONG_END = new RegExp("^(?:গুলো|গুলি|গুলা|টা|টি|দের|েছি|েছে|ছি|তে|বেন|ব)".normalize("NFC"), "u");
 /** The concept a word belongs to, or null. Bangla stems (3+ letters) also match inflected forms. */
 export function conceptOf(word: string): string | null {
   for (const [w, c] of WORDS) if (word === w) return c;
@@ -66,7 +67,8 @@ export function conceptOf(word: string): string | null {
   let best: { len: number; c: string } | null = null;
   for (const [w, c] of WORDS) {
     const min = isBangla(w) ? 3 : 4;
-    if (w.length >= min && word.startsWith(w) && (!best || w.length > best.len)) best = { len: w.length, c };
+    // What follows a stem is an ending: মার্কনিকভ is not মার্ক.
+    if (w.length >= min && word.startsWith(w) && (!isBangla(w) || word.length - w.length <= 4 || LONG_END.test(word.slice(w.length))) && (!best || w.length > best.len)) best = { len: w.length, c };
   }
   return best?.c ?? null;
 }
@@ -131,6 +133,21 @@ export function search<T extends HelpDoc>(query: string, docs: T[], limit = 8): 
   return hits.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
+const nfc = (s: string) => new RegExp(s.normalize("NFC"), "u");
+const SB = "(?<![\\u0980-\\u09FF])";
+const WITH = "(?:সাথে|সঙ্গে|লগে)";
+const PERSON = nfc(
+  `(?:মানুষ|কর্মী|এডমিন|অ্যাডমিন|এজেন্ট|টিম|দল)(?:ের|র)? ${WITH} ?(?:কথা|যোগাযোগ|চ্যাট|আলাপ|বলতে|$)|${SB}(?:মানুষ|কর্মী|এজেন্ট)(?:কে)? (?:চাই|লাগবে|দরকার|দিন|দাও)|(?:এডমিন|অ্যাডমিন)(?:কে|ের)? (?:চাই|লাগবে|জানা|বল|নম্বর|ইমেইল)|সাপোর্ট|কাস্টমার কেয়ার|হেল্প ?লাইন|কল দিন` +
+    `|^যোগাযোগ$|যোগাযোগ(?:ের)? (?:করব|করবো|করতে|করা যাবে|করার|করি|করুন|নম্বর|নাম্বার|ঠিকানা|ফর্ম|ইমেইল)|(?:আপনাদের|নির্দেশনার|তোমাদের|টিমের|অফিসের).{0,16}(?:যোগাযোগ|ফোন|মোবাইল|নম্বর|নাম্বার|ইমেইল|ঠিকানা)`,
+);
+const PERSON_LATIN =
+  /\b(?:talk|speak|chat|connect|write|complain)(?:ing)? (?:to|with) (?:a |an |the |some |your )?(?:real |live |actual )?(?:human|person|someone|somebody|agent|admin|support|team|staff)|\b(?:need|want|get|give me) (?:a |an )?(?:real |live )?(?:human|person|agent)\b|\b(?:human|customer|live|tech(?:nical)?) (?:support|agent|help|care|service)\b|\breal person\b|\bsupport (?:team|number|e?mail|please)\b|^(?:support|contact|human|agent|admin)$|\bsupport(?=\s+[\u0980-\u09FF])|\bcontact (?:support|admin|us|you|info|form|page|number|details|nirdeshona|the (?:team|admin))\b|\bhow (?:do|can|to) (?:i )?contact\b|\bmanush(?:er)? (?:sathe|shathe|songe|chai|lagbe)|\badmin(?:er)? (?:sathe|shathe|chai|ke)\b|\bjogajog (?:korbo|korte|korar|number)/;
+/** They want somebody of the team, not an answer on people, agents or communication ("মানুষের হৃদপিণ্ড", "যোগাযোগ প্রযুক্তি"). */
+export const wantsPerson = (message: string) => {
+  const n = normalize(message);
+  return PERSON.test(n) || PERSON_LATIN.test(n);
+};
+
 /** What the assistant should do with a message, besides searching. */
 export type Intent = "my_results" | "contact" | "greeting" | null;
 
@@ -139,6 +156,6 @@ export function intentOf(message: string): Intent {
   const n = normalize(message);
   if (t.has("@mine") && (t.has("@result") || t.has("@exam"))) return "my_results";
   if (/^(হাই|হ্যালো|হেলো|সালাম|আসসালামু|hi|hello|hey)(?:\s|$)/.test(n) && t.size <= 3) return "greeting";
-  if (/(মানুষ|কর্মী|এডমিন|অ্যাডমিন|যোগাযোগ|human|agent|admin|contact|support)/.test(n)) return "contact";
+  if (wantsPerson(message)) return "contact";
   return null;
 }

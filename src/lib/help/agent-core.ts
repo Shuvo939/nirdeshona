@@ -17,9 +17,14 @@ const BANGLISH = new Set(
   ),
 );
 
+/** Asking in Bangla, in Latin letters: one of them is enough in a short question ("photosynthesis ki"). */
+const ASKS = new Set("ki kake keno kivabe kibhabe kothay bole bolo koto koyta lekho likho udahoron udaharon parthokko niyom sutro prokar songga shongga bujhao kemne bekkha kon konti konta koti koyti kotojon kemon naki ortho kokhon likhechen lagbe".split(" "));
+/** Small words that are Bangla only in Bangla company: "hole", "er" and "ta" are something else in English. */
+const COMPANY = new Set("er ar ba o e te ta ti hole kore kora kori korle koro hoy jay jai theke diye niye moddhe gulo kaj kaje lage ekta duita oi ei ekti duti tinti ebong othoba kintu jodi tahole moto cheye jon bose bosbe jete dike er por pore age upor niche songe sathe diya kori korlam bolte noy hobe hoyni jabe koren kora korar korle korlei hoye giye theke porjonto protita koto".split(" "));
+const ENGLISH = new Set("the a an is are was were be of in on to for and or with from by at as what who which when where why how does do did can could will would should you me my i it its this that these those explain define describe write give tell between difference find solve calculate".split(" "));
 /**
- * The language to answer in: Bangla script → Bangla; English → English; Banglish (two or more
- * Bangla words in Latin letters) → Bangla; nothing to go on (numbers, emoji) → `fallback`.
+ * The language to answer in: Bangla script → Bangla; English → English; Banglish (Bangla words in
+ * Latin letters, more of them than small English ones) → Bangla; nothing to go on (numbers, emoji) → `fallback`.
  */
 export function detectLang(text: string, fallback: Lang): Lang {
   const bn = (text.match(/[ঀ-৿]/g) ?? []).length;
@@ -28,8 +33,13 @@ export function detectLang(text: string, fallback: Lang): Lang {
   // "passive voice এর নিয়ম কী?": English terms inside a Bangla sentence stay Bangla.
   if (bn >= latin || (text.match(/[ঀ-৿]+/g) ?? []).length >= 2) return "bn";
   const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const english = words.filter((w) => ENGLISH.has(w)).length;
   const banglish = words.filter((w) => BANGLISH.has(w) || isBanglishWord(w)).length;
-  return banglish >= 2 && banglish / words.length >= 0.25 ? "bn" : "en";
+  if (banglish >= 2 && banglish / words.length >= 0.25 && banglish * 2 > english) return "bn";
+  // "ki" begins no Bangla question: the Ki of an enzyme does.
+  const asks = words.some((w, i) => ASKS.has(w) && (w !== "ki" || i > 0));
+  const all = words.filter((w) => BANGLISH.has(w) || isBanglishWord(w) || ASKS.has(w) || COMPANY.has(w)).length;
+  return (asks || all >= 4) && all > english ? "bn" : "en";
 }
 
 /** Remove what identifies a person (e-mail, phone, long numbers, links) before text leaves the site. */
