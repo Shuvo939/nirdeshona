@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Cake, CalendarDays, CircleAlert, CircleCheck, Copy } from "@/components/icons";
 import { addTo, ageBetween, limitDays, nextBirthday, parseYmd, withinLimit, type Ymd } from "@/lib/tools/age";
 import { toBanglaDigits, toLatinDigits } from "@/lib/tools/amount-words";
+import { weekdayText } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { chip, fill, iconBtn, softBtn } from "../base/parts";
@@ -52,11 +53,10 @@ function DateIn({ label, name, value, onChange, locale, L, onToday, hint }: Prop
     </fieldset>
   );
 }
-const tag = (l: string) => (l === "bn" ? "bn-BD" : "en-GB");
 /** Written out: a server and a browser may spell a month differently. */
 const MONTHS = { bn: "জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর".split(" "), en: "January February March April May June July August September October November December".split(" ") };
 const monthName = (m: number, l: "bn" | "en") => MONTHS[l][m];
-const dayName = (a: Ymd, l: string) => new Intl.DateTimeFormat(tag(l), { weekday: "long", timeZone: "UTC" }).format(Date.UTC(a.y, a.m, a.d));
+const dayName = (a: Ymd, l: "bn" | "en") => weekdayText(Date.UTC(a.y, a.m, a.d), l);
 
 /** Exact age for forms, a job's limit with its last day, the time between two dates, and a date some days on. */
 export function AgeTool({ locale, L }: Props) {

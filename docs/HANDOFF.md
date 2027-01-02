@@ -21,7 +21,7 @@ work done, where things stand, and what comes next. Read it with `CLAUDE.md` (ru
 - Always `Link` between pages, never `<a>`.
 - Every negative/destructive action gets a confirmation popup (`useConfirm` / `ConfirmButton`, never `window.confirm`).
 - Nothing that hurts SEO or UX. Must stay cheap at 20–50k concurrent exam takers. Ask (with the cost) before any load test.
-- Only our own custom icons (`@/components/icons`; duotone drawings in `nd-icons.ts` and `nd-icons-2.ts`). No duplicate
+- Only our own custom icons (`@/components/icons`; lucide outlines with a tint in `nd-icons*.ts`). No duplicate
   icons between the top header and the bottom bar. Close/back icons a little thicker; header icons muted, not black.
 - Never ask for or type passwords in chat. Secrets are set by Shuvo (`wrangler secret put` / dashboard / GitHub secrets).
 - No prettier config exists — **don't run prettier** (it rewrites whole files). Keep the existing formatting.

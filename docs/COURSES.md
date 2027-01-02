@@ -24,6 +24,7 @@ Nobody finds or reads it: 404 on the course page, no demo lessons, noindex. Edit
 - [ ] No sentence copied or reworded from a book; facts have a source.
 - [ ] An expert's look at the sample lessons.
 - [ ] 360, 390, 1280 px, light and dark, bn and en; keyboard; no sideways scroll.
+- [ ] Every page opened by a learner: `gh workflow run ci.yml --ref <branch> -f every_page=true` (`e2e/every-page.spec.ts`), nothing found.
 - [ ] Tests of the kit green for the course (`files`, `kit`, `access`, `security`, `doors`), its own e2e too.
 - [ ] Pro text in no public page, file, search result or Disha shard.
 - [ ] Row in `docs/DISHA_DATA.md`.

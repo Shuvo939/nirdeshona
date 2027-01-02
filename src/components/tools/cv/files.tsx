@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { CloudCheck, CloudOff, CloudUpload, CopyPlus, FileText, FileUp, FileUser, Heart, Mail, MoreHorizontal, Pencil, Trash2 } from "@/components/icons";
 import { Overlay } from "@/components/ui/sheet";
-import type { Locale } from "@/lib/i18n/config";
+import { clockText, dateText, type Locale } from "@/lib/i18n/config";
 import type { CvText } from "@/lib/i18n/cv-studio";
 import type { Doc, DocKind } from "@/lib/tools/cv/model";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function FilesSheet({ open, onClose, docs, now, onOpen, onNew, onBring, o
   const [naming, setNaming] = useState("");
   /** The file whose actions are shown. */
   const [acts, setActs] = useState("");
-  const when = (at: number) => (at ? new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(at) : "");
+  const when = (at: number) => (at ? `${dateText(at, locale, { month: "short", year: false })}, ${clockText(at, locale)}` : "");
   const act = "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium transition hover:bg-foreground/[0.06]";
   return (
     <Overlay open={open} onClose={onClose} side="bottom" title={D.title} closeLabel={T.bar.close}>

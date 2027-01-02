@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 
+import { dateText } from "@/lib/i18n/config";
 import { AiBudgetError, completeJson, taskReady } from "@/lib/ai";
 import type { FreeTurn } from "@/lib/ai/free-use";
 import { myCertificates, myCourses, listCourses } from "@/lib/courses";
@@ -50,7 +51,7 @@ const WOULD_ASK: AiOut = { versions: ["(AI would write this answer.)"], provider
 export const AGENT_NAME = { bn: "দিশা", en: "Disha" } as const;
 
 export type Viewer = { id: string; name: string } | null;
-const dateOf = (d: Date, lang: Lang) => d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+const dateOf = (d: Date, lang: Lang) => dateText(d, lang);
 
 async function docsFor(lang: Lang): Promise<Doc[]> {
   const help = await publishedHelp(lang).catch(() => []);

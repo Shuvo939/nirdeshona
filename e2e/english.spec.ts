@@ -165,11 +165,11 @@ test("completing sentences: own words are checked by their frame, samples shown,
 test("foundation labs: a word's job, naming the jobs oneself, and a time phrase's tense or an open 'can't say'", async ({ page }) => {
   await page.goto("/bn/english-2nd/lab/sentence");
   await expect(async () => {
-    await page.getByRole("button", { name: "শব্দের কাজ" }).click();
+    await page.getByRole("button", { name: "Parts of Speech" }).click();
     await expect(page.getByRole("button", { name: "নিজে চেনো" })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 45_000 });
   await page.getByRole("button", { name: "নিজে চেনো" }).click();
-  await page.getByRole("group", { name: "শব্দের কাজ" }).getByRole("button", { name: "Verb", exact: true }).click();
+  await page.getByRole("group", { name: "Parts of Speech" }).getByRole("button", { name: "Verb", exact: true }).click();
   await expect(page.getByText("তুমি বলেছ Verb।")).toBeVisible();
 
   await page.goto("/bn/english-2nd/lab/tense");

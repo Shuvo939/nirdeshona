@@ -1,6 +1,6 @@
 ---
 title: Building courses
-description: Creating courses, modules and lessons; reading, video, PDF and quiz lessons; publishing and archiving.
+description: Creating courses, chapters and lessons; reading, video, PDF and quiz lessons; publishing and archiving.
 order: 4
 updated: 2026-12-19
 ---
@@ -11,9 +11,9 @@ At [Dashboard → Studio → My courses](/dashboard/studio/courses), tap **New c
 
 Title, a one-line summary, description, cover image, what students will learn (one per line), class and subject, and the pass mark. An empty slug is made from the title; an empty instructor name uses your account name.
 
-## Modules and lessons
+## Chapters and lessons
 
-On the course's **Curriculum** tab, add modules, then lessons inside each module; a new lesson opens its editor straight away. Reorder with ↑ ↓, rename with the pencil. **Details** holds the description and status; **Learners** shows who enrolled, finished, and where they stop.
+On the course's **Curriculum** tab, add chapters, then lessons inside each chapter; a new lesson opens its editor straight away. Reorder with ↑ ↓, rename with the pencil. **Details** holds the description and status; **Learners** shows who enrolled, finished, and where they stop.
 
 | Lesson type | Needs |
 |---|---|

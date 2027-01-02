@@ -1,3 +1,4 @@
+import { clockText, dateText } from "@/lib/i18n/config";
 import { wantedSaying } from "@/lib/quotes/ask-rules";
 
 import { bestPassage, isFollowUp, localiseLinks, pick, smallTalk, type Lang } from "./agent-core";
@@ -232,7 +233,7 @@ export function liveText(lang: Lang, rows: { slug: string; title: string; starts
   return {
     lang,
     text: T.live,
-    cards: rows.map((r) => ({ title: r.title, href: `/${lang}/exams/${r.slug}`, sub: r.startsAt ? r.startsAt.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" }) : null })),
+    cards: rows.map((r) => ({ title: r.title, href: `/${lang}/exams/${r.slug}`, sub: r.startsAt ? `${dateText(r.startsAt, lang, { month: "short", year: false })}, ${clockText(r.startsAt, lang)}` : null })),
     suggestions: [lang === "bn" ? "বিসিএস নিয়মের পরীক্ষা কী?" : "What are BCS-rule exams?", lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"],
     source: "data",
   };

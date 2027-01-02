@@ -2,10 +2,10 @@
 title: Courses and certificates
 description: Enrolling, moving through lessons, notes, quiz lessons and verifying certificates.
 order: 3
-updated: 2026-12-10
+updated: 2027-01-02
 ---
 
-Each [course](/courses) is split into modules, and each module into lessons. A lesson can be reading, a video, a PDF or a quiz.
+Each [course](/courses) is split into chapters, and each chapter into lessons. A lesson can be reading, a video, a PDF or a quiz.
 
 ## Enrol and progress
 
@@ -16,6 +16,17 @@ Each [course](/courses) is split into modules, and each module into lessons. A l
 
 > [!NOTE]
 > A **quiz lesson** is a short exam. It counts as done only when you reach the course's pass mark — otherwise try again.
+
+## The HSC ICT and English courses
+
+[HSC ICT](/ict), [English 1st Paper](/english-1st) and [English 2nd Paper](/english-2nd) have more than lessons, and their lessons open in any order.
+
+- **Study plan:** give your exam date and the minutes you have a day. One page shows today's work, the weeks up to the exam, mistakes due again and the marks you are ready for now.
+- **Exams:** board questions, our own model tests and **your own exam** (you choose the questions, how many and how long; a link sends the same paper to a friend). One started by mistake can be cancelled.
+- **Chapter check:** questions in the board's style at the end of every chapter.
+- **One-page notes:** a chapter's formulas, rules and memory aids on one page, with a PDF to print.
+- **Hint:** stuck in a practice set? "Hint" shows the way without giving the answer.
+- **Labs and studios:** virtual labs and the [code studio](/ict/code) in ICT, grammar labs and the writing studio in English.
 
 ## Buying a course
 

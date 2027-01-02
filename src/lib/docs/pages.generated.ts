@@ -124,13 +124,18 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "কোর্স আর সার্টিফিকেট",
   "description": "কোর্সে ভর্তি, পাঠ এগোনো, নোট, কুইজ-পাঠ আর সার্টিফিকেট যাচাই।",
   "order": 3,
-  "updated": "2026-12-10",
-  "minutes": 2,
+  "updated": "2027-01-02",
+  "minutes": 3,
   "headings": [
    {
     "depth": 2,
     "id": "ভর্তি-আর-এগোনো",
     "text": "ভর্তি আর এগোনো"
+   },
+   {
+    "depth": 2,
+    "id": "hsc-ict-আর-ইংরেজি-কোর্স",
+    "text": "HSC ICT আর ইংরেজি কোর্স"
    },
    {
     "depth": 2,
@@ -546,7 +551,7 @@ export const DOC_PAGES: DocMeta[] = [
   "section": "teachers",
   "slug": "courses",
   "title": "কোর্স বানানো",
-  "description": "কোর্স, মডিউল আর পাঠ তৈরি; লেখা, ভিডিও, পিডিএফ আর কুইজ-পাঠ; প্রকাশ আর আর্কাইভ।",
+  "description": "কোর্স, অধ্যায় আর পাঠ তৈরি; লেখা, ভিডিও, পিডিএফ আর কুইজ-পাঠ; প্রকাশ আর আর্কাইভ।",
   "order": 4,
   "updated": "2026-12-19",
   "minutes": 1,
@@ -558,8 +563,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "মডিউল-আর-পাঠ",
-    "text": "মডিউল আর পাঠ"
+    "id": "অধ্যায়-আর-পাঠ",
+    "text": "অধ্যায় আর পাঠ"
    },
    {
     "depth": 2,
@@ -1622,13 +1627,18 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "Courses and certificates",
   "description": "Enrolling, moving through lessons, notes, quiz lessons and verifying certificates.",
   "order": 3,
-  "updated": "2026-12-10",
-  "minutes": 2,
+  "updated": "2027-01-02",
+  "minutes": 3,
   "headings": [
    {
     "depth": 2,
     "id": "enrol-and-progress",
     "text": "Enrol and progress"
+   },
+   {
+    "depth": 2,
+    "id": "the-hsc-ict-and-english-courses",
+    "text": "The HSC ICT and English courses"
    },
    {
     "depth": 2,
@@ -2044,7 +2054,7 @@ export const DOC_PAGES: DocMeta[] = [
   "section": "teachers",
   "slug": "courses",
   "title": "Building courses",
-  "description": "Creating courses, modules and lessons; reading, video, PDF and quiz lessons; publishing and archiving.",
+  "description": "Creating courses, chapters and lessons; reading, video, PDF and quiz lessons; publishing and archiving.",
   "order": 4,
   "updated": "2026-12-19",
   "minutes": 1,
@@ -2056,8 +2066,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "modules-and-lessons",
-    "text": "Modules and lessons"
+    "id": "chapters-and-lessons",
+    "text": "Chapters and lessons"
    },
    {
     "depth": 2,

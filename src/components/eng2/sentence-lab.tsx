@@ -44,7 +44,7 @@ export function SentenceLab(props: Partial<S>) {
   return (
     <Bench lab="sentence" bench={bench} experiments={EXPERIMENTS} reading={reading}>
       <div className="flex flex-col gap-4">
-        <Seg value={s.mode} onChange={(mode) => pick({ mode, on: 0 })} options={[["part", "Sentence-এর অংশ"], ["word", "শব্দের কাজ"], ["clause", "Clause"]] as const} />
+        <Seg value={s.mode} onChange={(mode) => pick({ mode, on: 0 })} options={[["part", "Sentence-এর অংশ"], ["word", "Parts of Speech"], ["clause", "Clause"]] as const} />
         <div>
           <span className={label}>একটি sentence বেছে নাও</span>
           <div className={chipRow} role="group" aria-label="Sentence">
@@ -81,7 +81,7 @@ export function SentenceLab(props: Partial<S>) {
         {quiz && !shown && (
           <div>
             <span className={label}>“{cur.text}” শব্দটির কাজ কী?</span>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="শব্দের কাজ">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parts of Speech">
               {(Object.keys(JOBS) as Job[]).map((j) => (
                 <button key={j} type="button" onClick={() => setSaid((x) => ({ ...x, [on]: j }))} className={chip(false)}>{JOBS[j].name}</button>
               ))}

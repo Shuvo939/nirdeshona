@@ -90,7 +90,7 @@ export const theBody: Lesson = {
   prereq: ["m16/the-opening"],
   objectives: ["প্রতিটি paragraph নিজের topic sentence দিয়ে শুরু করতে পারবে", "এক paragraph থেকে পরেরটিতে সেতু গড়তে পারবে", "উল্টো মত এনে উত্তর দিতে পারবে"],
   blocks: [
-    { t: "md", md: "### ছোট ছোট paragraph\n\nমাঝের প্রতিটি paragraph একটি **ছোট paragraph**: একটি কথা, একটি প্রমাণ, আর পরের paragraph-এর দিকে একটি হাত।" },
+    { t: "md", md: "### ছোট ছোট paragraph\n\nমাঝের প্রতিটি অংশ একটি **ছোট paragraph**: একটি কথা, একটি প্রমাণ, আর পরের paragraph-এর দিকে একটি হাত।" },
     { t: "flow", title: "একটি মাঝের paragraph", steps: [{ title: "কথা", md: "topic sentence" }, { title: "কেন", md: "because, since" }, { title: "যেমন", md: "একটি ছবি বা ঘটনা" }, { title: "তাই", md: "ফল, পরের কথার ইঙ্গিত" }], why: ["এক sentence।", "এক sentence।", "এক-দুই sentence।", "এক sentence।"] },
     { t: "figure", fig: "sentence-parts", caption: "সেতু: আগের কথা ধরে নতুন কথায়", props: { parts: [{ text: "This access,", role: "আগের paragraph", on: true }, { text: "however,", role: "মোড়" }, { text: "has a price.", role: "নতুন paragraph", on: true }] } },
     { t: "q", q: { q: "আগের paragraph খেলার উপকার নিয়ে, পরেরটি মাঠ হারানো নিয়ে। কোন সেতুটি ভালো?", options: ["However, the fields themselves are disappearing.", "Firstly, games are good.", "In conclusion, play more.", "For example, football."], a: 0, why: "games থেকে fields, আর however দিয়ে মোড়।" } },
