@@ -6,6 +6,7 @@ import { AiError, askChat, askGemini, timeoutOf, toBase64, type Reply } from "./
 import { capsFor } from "./body";
 import type { JsonSchema } from "./contract";
 import { laneOf, Rest, type Lane } from "./lanes";
+import { MEANING_MODEL, MEANING_SIZE } from "@/lib/meaning/rules";
 import type { Payer } from "./payer";
 import { isTask, SAFETY_MODEL, TASKS, type Step } from "./tasks";
 import { isAccountTrouble, isRetired, workersInput, workersText } from "./workers";
@@ -320,6 +321,29 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
     throw err instanceof AiError ? err : new AiError(msg, true);
   } finally {
     if (req.log !== false) await logAiCalls(req.feature ?? "other", attempts, { who: req.who });
+  }
+}
+
+/* ---------------------------------------------------------------- what a text means (lib/meaning) */
+
+/** Texts as numbers, on Cloudflare's own Workers AI. Null = no answer in time: the caller goes on without. */
+export async function embed(texts: string[], timeoutMs: number): Promise<number[][] | null> {
+  const ai = bindings().AI;
+  if (!ai || !texts.length || isResting("workers-ai", MEANING_MODEL, "front")) return null;
+  const started = Date.now();
+  const log = (a: Partial<AiAttempt>) => logAiCalls("meaning", [{ provider: "workers-ai", model: MEANING_MODEL, ok: false, status: null, error: null, latencyMs: Date.now() - started, restUntil: null, ...a }]);
+  try {
+    const out = (await Promise.race([ai.run(MEANING_MODEL, { text: texts }), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), timeoutMs))])) as { data?: number[][]; usage?: { prompt_tokens?: number } } | null;
+    const data = out?.data;
+    const ok = Array.isArray(data) && data.length === texts.length && data.every((v) => v.length === MEANING_SIZE);
+    // Roughly four characters a token when it doesn't say.
+    await log({ ok, error: ok ? null : "unreadable answer", inputTokens: out?.usage?.prompt_tokens ?? Math.ceil(texts.join("").length / 4), outputTokens: 0 });
+    return ok ? data : null;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const until = msg === "timeout" ? null : rest("workers-ai", MEANING_MODEL, isRetired(null, msg) ? DAY : isAccountTrouble(msg) ? 10 * 60_000 : 2 * 60_000, msg, "front");
+    await log({ error: msg.slice(0, 300), restUntil: until ? new Date(until) : null });
+    return null;
   }
 }
 

@@ -80,9 +80,9 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        # Docker Hub rate-limits anonymous pulls on shared runners (429 on 16 Dec 2026): use Google's mirror of the official image.
+        # Docker Hub rate-limits anonymous pulls on shared runners (429 on 16 Dec 2026): use Google's mirror. Postgres 17 with pgvector (lib/meaning).
         # (ECR Public, used before, refuses too: "Data limit exceeded", 27 Dec 2026.)
-        image: mirror.gcr.io/library/postgres:17
+        image: mirror.gcr.io/pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -150,9 +150,9 @@ jobs:
         part: [1, 2]
     services:
       postgres:
-        # Docker Hub rate-limits anonymous pulls on shared runners (429 on 16 Dec 2026): use Google's mirror of the official image.
+        # Docker Hub rate-limits anonymous pulls on shared runners (429 on 16 Dec 2026): use Google's mirror. Postgres 17 with pgvector (lib/meaning).
         # (ECR Public, used before, refuses too: "Data limit exceeded", 27 Dec 2026.)
-        image: mirror.gcr.io/library/postgres:17
+        image: mirror.gcr.io/pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres

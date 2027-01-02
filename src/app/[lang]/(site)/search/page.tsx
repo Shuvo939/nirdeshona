@@ -4,13 +4,13 @@ import { SathiLink } from "@/components/dashboard/sathi-link";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { PageHero } from "@/components/ui/page-hero";
 import { getNavTree } from "@/lib/content/queries";
-import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { search, searchIn, SEARCH_KINDS, type SearchKind } from "@/lib/search";
+import { ENOUGH, relatedHits, search, searchIn, SEARCH_KINDS, type SearchHit, type SearchKind } from "@/lib/search";
 import { scopeOf } from "@/lib/search/scope";
 import { cn, href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
@@ -40,6 +40,41 @@ const icons: Record<SearchKind, ReactNode> = {
   opening: <Briefcase className="size-5" />,
   quote: <Quote className="size-5" />,
 };
+
+function Hit({ h, lang }: { h: SearchHit; lang: Locale }) {
+  const t = getDict(lang);
+  return (
+    <li>
+      <Link href={href(h.lang, h.path)} className="group flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft hover:shadow-hover transition">
+        <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tintOf(h.kind)}`}>{icons[h.kind]}</span>
+        <span className="min-w-0">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t.ui.kinds[h.kind]}
+            {h.lang !== lang && <span className="ml-2 rounded-full border border-border px-2 py-0.5">{h.lang === "en" ? "English" : "বাংলা"}</span>}
+          </span>
+          <span className="block text-lg font-semibold leading-snug group-hover:text-primary">{h.title}</span>
+          {h.snippet && <span className="mt-1 line-clamp-2 text-[0.95rem] text-muted-foreground">{h.snippet}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** What is about the same in other words: comes after the page, and only when the words found little. */
+async function Related({ q, lang, had }: { q: string; lang: Locale; had: SearchHit[] }) {
+  const more = await relatedHits(q, lang, had);
+  if (!more.length) return null;
+  return (
+    <section className="mt-8" data-related>
+      <h2 className="mb-3 text-lg font-bold">{getDict(lang).ui.searchRelated}</h2>
+      <ul className="flex flex-col gap-3">
+        {more.map((h) => (
+          <Hit key={h.id} h={h} lang={lang} />
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[lang]/search">) {
   const { lang } = await params;
@@ -105,25 +140,18 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             ) : (
               <ul className="flex flex-col gap-3">
                 {hits.map((h) => (
-                  <li key={`${h.kind}-${h.id}`}>
-                    <Link href={href(h.lang, h.path)} className="group flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft hover:shadow-hover transition">
-                      <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tintOf(h.kind)}`}>{icons[h.kind]}</span>
-                      <span className="min-w-0">
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {t.ui.kinds[h.kind]}
-                          {h.lang !== lang && <span className="ml-2 rounded-full border border-border px-2 py-0.5">{h.lang === "en" ? "English" : "বাংলা"}</span>}
-                        </span>
-                        <span className="block text-lg font-semibold leading-snug group-hover:text-primary">{h.title}</span>
-                        {h.snippet && <span className="mt-1 line-clamp-2 text-[0.95rem] text-muted-foreground">{h.snippet}</span>}
-                      </span>
-                    </Link>
-                  </li>
+                  <Hit key={`${h.kind}-${h.id}`} h={h} lang={lang} />
                 ))}
               </ul>
             )}
             <SathiLink question={q} className="mt-4 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-semibold shadow-soft hover:bg-muted">
               <Sparkles className="size-4" /> {t.ui.searchAsk}
             </SathiLink>
+            {!scope && !kind && all.length < ENOUGH && (
+              <Suspense fallback={null}>
+                <Related q={q} lang={lang} had={all} />
+              </Suspense>
+            )}
           </>
         ) : (
           <div className="flex flex-wrap gap-2">

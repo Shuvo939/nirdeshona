@@ -16,6 +16,7 @@ const PRICES: { match: RegExp; inPerM: number; outPerM: number }[] = [
   { match: /gemini-4-carbon/i, inPerM: 4, outPerM: 20 },
   { match: /gemini.*flash/i, inPerM: 0.3, outPerM: 2.5 },
   { match: /deepseek/i, inPerM: 0.28, outPerM: 0.42 },
+  { match: /bge-m3/i, inPerM: 0.012, outPerM: 0 },
   { match: /gpt-oss-120b/i, inPerM: 0.15, outPerM: 0.6 },
 ];
 const FALLBACK = { inPerM: 0.5, outPerM: 1.5 };

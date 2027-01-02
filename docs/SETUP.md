@@ -101,6 +101,10 @@ npm run dev                     # http://localhost:3000 → /bn
 ```
 Without a queue binding, grading runs in-process after the response; without an email key, mails are logged as failed.
 
+Search by meaning needs the `pgvector` extension (Neon and CI have it). A local Postgres without it works, only without related results. To add it later:
+install pgvector, then run the statements inside `drizzle/0133_rich_dormammu.sql` by hand (the migration is already noted as done). `scripts/backup` and a restore
+need pgvector on the other side too, or leave out `embeddings` and `question_vectors`: both are made again by themselves.
+
 ## 6. Usage page keys (/admin/usage, super admin only)
 
 Read-only keys. Add them as GitHub Actions secrets; the deploy copies them into the Worker.

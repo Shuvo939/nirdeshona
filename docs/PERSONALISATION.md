@@ -11,7 +11,7 @@ Shuvo's command, word for word, then "Done when" for each part and the state. A 
 | Step | Part | State |
 |---|---|---|
 | 8c | Groups tabs, search beside "For you", courses page like exams | done, live (#445) |
-| 11a | One keyword table for everything | to do |
+| 11a | One keyword table for everything | live: `content_index.topics`, made with Disha part 2 (23 kinds, every 3 hours and with each change; no AI). Hidden, deleted or unpublished things never come back: `registry.db.test.ts` |
 | 11b | Personalisation everywhere | to do |
 | 11c | Our own adverts and Pro messages | to do |
 | 12+ | Admin page for it (with step 12) | to do |

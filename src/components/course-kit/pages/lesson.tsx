@@ -10,6 +10,7 @@ import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { LessonTalk } from "@/components/course-kit/course-popups";
 import { LessonBody } from "@/components/course-kit/lesson-body";
 import { DemoEnd, ProGate } from "@/components/course-kit/pro-gate";
+import { LikeLessons } from "@/components/course-kit/like-lessons";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import Link from "@/components/ui/link";
 import { formatNumber } from "@/lib/i18n/config";
@@ -108,6 +109,8 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
             notes={t.notes}
           />
         )}
+
+        {lessonRowId && <LikeLessons id={lessonRowId} lang={lang} not={[step.prev, step.next]} />}
 
         <CourseAd slot="lesson-end" />
 

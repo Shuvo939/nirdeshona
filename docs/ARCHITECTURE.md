@@ -445,6 +445,19 @@ judged by checks too and kept in `grading_shadows`. Chosen by the answer's id, n
 changes nothing. Model test shows both marks side by side and against a teacher's mark. The same page counts how often teachers change each model's marks
 (`model-marks.ts`, 30 days); above `eval.changed` percent after 20 reviews the owner gets a warning (`alert-rules.ts`).
 
+## By meaning (`src/lib/meaning`)
+
+- `embeddings` (pgvector, `bge-m3` on Workers AI, 1,024 numbers) holds what each row of `content_index` means. It hangs on that row by a foreign key, so what is
+  unpublished, hidden or deleted is gone in the same moment, and who may see a thing is asked of the index itself. Never in it: messages, notes, answers, drafts, exam questions.
+- `syncMeaning()` runs after every `syncAll()` (queue, 3-hourly, nightly): only rows whose hash changed, and only texts whose own hash changed, go to the model.
+  All of it cost about 2,000 neurons (2,346 things, Jan 2027; 10,000 a day are free).
+- **Search:** words first, as before. With fewer than 5 found, `/search` streams "related results" after the page (`relatedHits`): at most 800 ms for the model, question numbers
+  remembered an hour. Never while typing. `/api/search` doesn't use it.
+- **Read next:** blog posts (`relatedArticles`) and course lessons (`LikeLessons`) compare numbers that are there already; no AI call when a page opens.
+- Limits (`rules.ts`) were measured with 40 questions and 14 foreign ones; measure again when the model changes (its name is part of the key, so old and new never mix).
+- Exact search: a few thousand rows take milliseconds. Past about 50,000 add `USING hnsw (v vector_cosine_ops)`.
+- Without pgvector the migration leaves the tables out and everything goes by words (`docs/SETUP.md`). CI has pgvector; DB tests: PGlite with `@electric-sql/pglite-pgvector` is enough.
+
 ## AI credits (`src/lib/credits`)
 
 - Every AI action a member starts goes through `lib/ai/run.ts` with an `action` (`credits/rules.ts`). `takeCredits()` holds the price,

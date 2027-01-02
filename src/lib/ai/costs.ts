@@ -19,7 +19,7 @@ const back = sql.join(BACK_JOBS.map((j) => sql`${j}`), sql`, `);
 /** The start of a day in Dhaka, `ago` days back. */
 export const dhakaDay0 = (ago = 0, now = Date.now()) => new Date(Math.floor((now + 21_600_000) / 86_400_000 - ago) * 86_400_000 - 21_600_000);
 const at = (d: Date) => sql`${d.toISOString()}::timestamptz`;
-export const labelOf = (feature: string) => (Object.hasOwn(TASKS, feature) ? TASKS[feature as keyof typeof TASKS].label : feature === "ai-test" ? "Trying a model" : feature);
+export const labelOf = (feature: string) => (Object.hasOwn(TASKS, feature) ? TASKS[feature as keyof typeof TASKS].label : feature === "ai-test" ? "Trying a model" : feature === "meaning" ? "Search by meaning" : feature);
 
 /** Whose work it was: the team's jobs, a member by plan at that moment, a visitor, or the site itself. */
 const GROUP = sql`case when c.feature in (${back}) then 'staff'

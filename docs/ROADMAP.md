@@ -39,7 +39,7 @@ table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are t
 | 8e | Tools (টুলস) rebuilt as eight studios, command of 28 Dec 2026: `docs/TOOLS.md`. Phases 1–5 before step 9, 6–10 between the later steps, all before 12 | phase 1 live (#464); phase 2a (CV Studio itself) live (#465); 2b (keep in the account, AI help) live (#466); 3 (Photo Studio) live (#467); 4a (PDF Studio) live (#468); 4b (scanner, writing and signing) in `pdf-scan`; phase 5 and later wait for step 8f (Disha), asked for on 29 Dec 2026. The CV example fix is live (#446) |
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | live (#569), for the owner only until `AI_KEYS_SECRET` is set |
 | 10 | `grade-v2` and the model test | 10a (#570) and 10b (#571) live; 10c own AI in practice exams live (#572); 10d shadow mode made. Switches stay off until teachers approved checks and a model passed |
-| 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | to do |
+| 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | live as `content_index.topics` (Disha part 2) |
 | 11 | Search by meaning, related posts, explanations (with Gemini Batch for the big run), voice | to do |
 | 11b | Personalisation everywhere: one store of interests (`feed_interests`), skipping, something new in every ten, every list ordered by `lib/feed` | to do |
 | 11c | Our own adverts between feed cards and Pro messages at the right moment | to do |
