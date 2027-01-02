@@ -1,6 +1,8 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, isNotNull, like, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gt, isNotNull, like, ne, or, sql } from "drizzle-orm";
+
+import { MORE } from "./export-tables";
 
 import { db } from "@/lib/db";
 import { released } from "@/lib/exam/released";
@@ -11,6 +13,7 @@ import {
   accountDeletions,
   articleReactions,
   articles,
+  attemptAnswers,
   bookmarks,
   certificates,
   comments,
@@ -164,6 +167,29 @@ export async function exportAccount(userId: string) {
   const studied = await db.select({ day: studyFocus.day, seconds: studyFocus.seconds, label: studyFocus.label }).from(studyFocus).where(eq(studyFocus.userId, userId));
   const cards = await db.select({ front: ownCards.front, back: ownCards.back, createdAt: ownCards.createdAt }).from(ownCards).where(eq(ownCards.userId, userId));
   const reports = await db.select({ question: dishaReports.question, answer: dishaReports.answer, before: dishaReports.before, comment: dishaReports.comment, expected: dishaReports.expected, status: dishaReports.status, createdAt: dishaReports.createdAt }).from(dishaReports).where(eq(dishaReports.userId, userId));
+  // What they answered in exams; marks only once the results are out.
+  const answers = await db
+    .select({
+      exam: exams.title,
+      submittedAt: examAttempts.submittedAt,
+      question: attemptAnswers.questionId,
+      answer: attemptAnswers.response,
+      score: sql<number | null>`case when ${released(examAttempts.examId)} then ${attemptAnswers.score}::float end`,
+      feedback: sql<string | null>`case when ${released(examAttempts.examId)} then ${attemptAnswers.feedback} end`,
+      seconds: sql<number>`round(${attemptAnswers.timeSpentMs} / 1000.0)::int`,
+    })
+    .from(attemptAnswers)
+    .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .where(eq(examAttempts.userId, userId))
+    .orderBy(asc(examAttempts.startedAt));
+  // The rest, table by table; empty ones don't clutter the file.
+  const more: Record<string, unknown[]> = {};
+  for (const [name, m] of Object.entries(MORE)) {
+    const columns = Object.fromEntries(Object.entries(getTableColumns(m.table)).filter(([k, c]) => c !== m.by && !m.without?.includes(k)));
+    const rows = await db.select(columns).from(m.table).where(eq(m.by, userId));
+    if (rows.length) more[name] = rows;
+  }
   const { phone, guardianEmail, ...rest } = profile[0] ?? ({} as Record<string, unknown>);
   return {
     exportedAt: new Date().toISOString(),
@@ -171,6 +197,7 @@ export async function exportAccount(userId: string) {
     account: user,
     profile: profile[0] ? { ...rest, phone, guardianEmail } : null,
     examAttempts: attempts,
+    examAnswers: answers,
     comments: myComments,
     savedArticles: saved,
     reactions,
@@ -188,6 +215,7 @@ export async function exportAccount(userId: string) {
     applications,
     chatsWithDisha: chats.map((c) => ({ title: c.title, updatedAt: c.updatedAt, messages: c.msgs.map((m) => ({ from: m.from, text: m.text })) })),
     reportsOnDisha: reports,
+    more,
   };
 }
 

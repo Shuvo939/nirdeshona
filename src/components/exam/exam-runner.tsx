@@ -392,10 +392,15 @@ export function ExamRunner(p: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      // An option that was just clicked has the focus: that is no writing, the keys go on working.
+      const option = el instanceof HTMLInputElement && /^(radio|checkbox)$/.test(el.type);
+      if (el.isContentEditable || (!option && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (confirming) return;
-      if (e.key === "ArrowRight") return go(current + 1);
-      if (e.key === "ArrowLeft") return go(current - 1);
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        // Without this the browser would move the choice to the next option (up and down still do).
+        if (option) e.preventDefault();
+        return go(current + (e.key === "ArrowRight" ? 1 : -1));
+      }
       if (e.key.toLowerCase() === "f") return toggleFlag(q.id);
       if (!OPTION_TYPES.has(q.type)) return;
       const idx = /^[1-8]$/.test(e.key) ? Number(e.key) - 1 : "ABCDEFGH".indexOf(e.key.toUpperCase());

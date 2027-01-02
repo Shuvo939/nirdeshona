@@ -31,7 +31,7 @@ const bn = {
   },
   put: {
     title: "লেখা ও সই", lead: "পাতার যেকোনো জায়গায় লেখা, তারিখ, টিক, সই বা ছবি বসান।", text: "লেখা", sample: "এখানে লিখুন", words: "কী লেখা থাকবে", sign: "সই", date: "তারিখ", tick: "টিক", picture: "ছবি", size: "মাপ", all: "সব পাতায় দিন", allDone: "সব পাতায় বসানো হয়েছে", drop: "সরান", ok: "হয়েছে", before: "আগের পাতা", after: "পরের পাতা", other: "নতুন সই",
-    colours: { black: "কালো", blue: "নীল", red: "লাল" }, signTitle: "আপনার সই", signHere: "এখানে সই করুন", clear: "মুছুন", use: "পাতায় বসান", fromPhoto: "ছবি থেকে সই", empty: "আগে সই করুন।", noInk: "ছবিতে সই পাওয়া গেল না।", honest: "এটা আপনার সইয়ের ছবি, ডিজিটাল সার্টিফিকেট নয়। সই আমরা কোথাও জমা রাখি না।",
+    colours: { black: "কালো", blue: "নীল", red: "লাল" }, signTitle: "আপনার সই", signHere: "এখানে সই করুন", clear: "মুছুন", use: "পাতায় বসান", fromPhoto: "ছবি থেকে সই", empty: "আগে সই করুন।", noInk: "ছবিতে সই পাওয়া গেল না।", honest: "এটা আপনার সইয়ের ছবি, ডিজিটাল সার্টিফিকেট নয়। সই আমাদের কাছে আসে না; শেষ কাজটা শুধু এই ডিভাইসে এক দিন থাকে। অন্যের ডিভাইস হলে শেষে × চিহ্নে মুছে দিন।",
   },
   ask: { title: "এই PDF-এ তালা আছে", text: "{name} খুলতে পাসওয়ার্ড দিন। পাসওয়ার্ড আপনার ডিভাইসের বাইরে যায় না।", wrong: "পাসওয়ার্ড মেলেনি।", owner: "ফাইলের মালিক বদলানো বন্ধ রেখেছেন। বদলাতে মালিকের পাসওয়ার্ড লাগবে।", open: "খুলুন", skip: "বাদ দিন" },
 };
@@ -66,7 +66,7 @@ const en: PdfText = {
   },
   put: {
     title: "Write and sign", lead: "Put words, a date, a tick, your signature or a picture anywhere on a page.", text: "Text", sample: "Write here", words: "What it says", sign: "Signature", date: "Date", tick: "Tick", picture: "Picture", size: "Size", all: "Put on every page", allDone: "It is on every page now", drop: "Remove", ok: "Done", before: "Page before", after: "Page after", other: "New signature",
-    colours: { black: "Black", blue: "Blue", red: "Red" }, signTitle: "Your signature", signHere: "Sign here", clear: "Clear", use: "Put on the page", fromPhoto: "From a photo", empty: "Sign first.", noInk: "No signature was found in the photo.", honest: "This is a picture of your signature, not a digital certificate. We don't store it anywhere.",
+    colours: { black: "Black", blue: "Blue", red: "Red" }, signTitle: "Your signature", signHere: "Sign here", clear: "Clear", use: "Put on the page", fromPhoto: "From a photo", empty: "Sign first.", noInk: "No signature was found in the photo.", honest: "This is a picture of your signature, not a digital certificate. Your signature never reaches us; the last work stays on this device only, for a day. On somebody else's device, clear it with the × when you finish.",
   },
   ask: { title: "This PDF is locked", text: "Give the password of {name}. It does not leave your device.", wrong: "That password does not fit.", owner: "The owner allows no changes to this file. It takes the owner's password.", open: "Open", skip: "Leave it out" },
 };

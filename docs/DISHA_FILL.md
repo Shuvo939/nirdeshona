@@ -80,7 +80,7 @@ Mended on 2 January 2027 (branch `fill-code`, tests in `src/lib/help/mixed-up.te
    - "মানুষের …" goes to "talk to a person": "মানুষের হৃদপিণ্ডে রক্ত সঞ্চালন কীভাবে ঘটে?", "মানুষের ইন্দ্রিয় কয়টা আর কী কী?";
    - "… চাপ লাগে কেন?" goes to small talk, "মার্কনিকভের নিয়ম কী?" to `kb:exam-rules`, "প্রশ্ন বানানো" (grammar) to the quiz maker, a sum on the ages of father and son to the age tool;
    - "একাধিক পিডিএফ জোড়া লাগাব কীভাবে" and "পিডিএফ ছোট করা যাবে?" go to the PDF summary instead of the tools `/tools/pdf/join` and `/compress`.
-9. **Words on the site that don't agree with its code** (found while checking; not touched): the PDF tool says "সই আমরা কোথাও জমা রাখি না", but the last work stays in the browser for a day (`pdf-studio.tsx`, `photo-desk.ts`), and its "নতুন করে শুরু" is hidden on phones; the data export says "আপনার সব তথ্য" but leaves out points, purchases and English course progress (`lib/account/security.ts`); `content/docs/*/learners/exams.md` says leaving the tab is noted in every exam (only live ones); in an exam, after a click on an option the arrow keys change the answer chosen (`exam-runner.tsx`).
+9. **Words on the site that don't agree with its code** (found while checking; **all four mended 2 January 2027**): the PDF tool says "সই আমরা কোথাও জমা রাখি না", but the last work stays in the browser for a day (`pdf-studio.tsx`, `photo-desk.ts`), and its "নতুন করে শুরু" is hidden on phones; the data export says "আপনার সব তথ্য" but leaves out points, purchases and English course progress (`lib/account/security.ts`); `content/docs/*/learners/exams.md` says leaving the tab is noted in every exam (only live ones); in an exam, after a click on an option the arrow keys change the answer chosen (`exam-runner.tsx`).
 
 ## The command
 
