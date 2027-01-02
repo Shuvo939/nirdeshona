@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blendBlog, rankFeed, type RankCandidate } from "@/lib/blog/rank";
+import { blendBlog, rankFeed, scorePost, type RankCandidate } from "@/lib/blog/rank";
 
 import { decayed, deltasFor, isThin, rankGroups, tagTopic, toProfile } from "./learn-rules";
 
@@ -71,11 +71,30 @@ describe("ranking with what was learned", () => {
     const cands = [c("a", ["hsc"], { reactions: 20 }), c("b", ["ssc"])];
     expect(rank(cands, { profile: toProfile([{ key: "t:hsc", score: -10 }, { key: "t:ssc", score: 2 }]) })[0]).toBe("b");
   });
+  it("does so even when it is the first thing they ever said", () => {
+    const cands = [c("a", ["hsc"], { reactions: 20 }), c("b", ["ssc"])];
+    expect(rank(cands, {})[0]).toBe("a");
+    expect(rank(cands, { profile: toProfile([{ key: "t:hsc", score: -10 }]) })[0]).toBe("b");
+  });
   it("lifts what readers like them engaged with, and says why", () => {
     const cands = [c("a", ["x"], { reactions: 3 }), c("b", ["y"])];
     const why: Record<string, { code: string }> = {};
     expect(rank(cands, { peers: { b: 40 } }, why)[0]).toBe("b");
     expect(why.b.code).toBe("peers");
+  });
+  it("lifts a little what is like what they lately liked, never over what they said", () => {
+    const cands = [c("a", ["x"]), c("b", ["y"])];
+    expect(rank(cands, { alike: { b: 1 } })[0]).toBe("b");
+    expect(rank(cands, { alike: { a: 1 } })[0]).toBe("a");
+    // Real interest beats likeness; "less of this", a mute, a hidden or a read post get nothing from it.
+    expect(rank(cands, { alike: { b: 1 }, profile: toProfile([{ key: "t:x", score: 20 }]) })[0]).toBe("a");
+    const at = (id: string, s: Parameters<typeof scorePost>[1]) => scorePost(cands.find((k) => k.id === id)!, s, NOW, "s");
+    const less = { profile: toProfile([{ key: "t:y", score: -10 }]) };
+    expect(at("b", { ...less, alike: { b: 1 } })).toBe(at("b", less));
+    expect(at("b", { read: { b: NOW }, alike: { b: 1 } })).toBe(at("b", { read: { b: NOW } }));
+    expect(at("b", { alike: { b: 1 } }) / at("b", {})).toBeCloseTo(1.15, 5);
+    expect(rank(cands, { alike: { b: 1 }, hidden: ["b"] })).toEqual(["a"]);
+    expect(rank(cands, { alike: { b: 1 }, profile: toProfile([{ key: "a:w-b", score: -1000 }]) })).toEqual(["a"]);
   });
   it("explains a topic pick with the topic", () => {
     const why: Record<string, { code: string; topic?: string }> = {};

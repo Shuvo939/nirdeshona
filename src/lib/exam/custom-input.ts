@@ -45,7 +45,11 @@ export const PracticeSetup = z.object({
 export type PracticeSetup = z.output<typeof PracticeSetup>;
 
 /** A request: a setup and the language of the questions. Something must be asked. */
-export const PracticeRequest = PracticeSetup.extend({ locale: z.enum(["bn", "en"]) }).refine((x) => x.count >= COUNT_MIN || x.written > 0 || !!x.questionIds?.length, { message: "count" });
+export const PracticeRequest = PracticeSetup.extend({
+  locale: z.enum(["bn", "en"]),
+  /** More like this question (learning mode): the nearest ones first, then the chosen chapter. */
+  like: uuid.optional(),
+}).refine((x) => x.count >= COUNT_MIN || x.written > 0 || !!x.questionIds?.length, { message: "count" });
 export type PracticeRequest = z.output<typeof PracticeRequest>;
 
 /** Minutes of a timed or untimed paper. */

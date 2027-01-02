@@ -25,6 +25,7 @@ import {
   rubrics,
 } from "@/lib/db/schema";
 import { fillMissingHashes, findDuplicates, refreshHash, saveRevision, type DuplicateHit } from "@/lib/exam/bank";
+import { sameQuestions } from "@/lib/meaning/questions";
 import { correctVerdict } from "@/lib/exam/check-grader";
 import { lackingCriteria } from "@/lib/exam/criteria-guard";
 import { questionHash } from "@/lib/exam/dedupe";
@@ -250,6 +251,10 @@ export async function saveQuestion(payload: QuestionPayload, force = false): Pro
     const changed = !stored || stored.h !== (await questionHash(q.stem, optionTexts));
     if (changed) {
       const d = await findDuplicates({ id: q.id, stem: q.stem, options: optionTexts, subjectId: q.subjectId });
+      // The same question in other words, which letters alone don't show (lib/meaning): advice, as the rest.
+      const right = q.options.some((o) => o.isCorrect) ? q.options.filter((o) => o.isCorrect).map((o) => o.text) : (q.key?.accepted.slice(0, 1) ?? []);
+      const same = await sameQuestions({ id: q.id, stem: q.stem, options: optionTexts, right, subjectId: q.subjectId }, [...d.exact, ...d.near].map((x) => x.id)).catch(() => []);
+      d.near.push(...same.map((x) => ({ ...x, byMeaning: true })));
       if (d.exact.length || d.near.length) return { error: "duplicate", duplicates: { exact: d.exact, near: d.near } };
     }
   }

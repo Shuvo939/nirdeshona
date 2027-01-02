@@ -226,7 +226,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       flagged: q.flagged,
       saved: !!q.saved,
       ask: outcomes[i] === "pending" ? null : askText(q),
-      similar: q.place ? practiseHref(q) : null,
+      similar: q.place ? `${practiseHref(q)}&like=${q.id}` : null,
       canRevise: mine && outcomes[i] !== "pending",
       parentId: q.parentId,
       showParent: !!q.parentId && q.parentId !== qs[i - 1]?.parentId,

@@ -454,6 +454,13 @@ changes nothing. Model test shows both marks side by side and against a teacher'
 - **Search:** words first, as before. With fewer than 5 found, `/search` streams "related results" after the page (`relatedHits`): at most 800 ms for the model, question numbers
   remembered an hour. Never while typing. `/api/search` doesn't use it.
 - **Read next:** blog posts (`relatedArticles`) and course lessons (`LikeLessons`) compare numbers that are there already; no AI call when a page opens.
+- **Questions** (`meaning/questions.ts`): `question_vectors` is filled in the same runs (stem and options, never the answer key). "More like this" beside a wrong answer opens practice with
+  `like=<question>`: nearest of the subject first, then the chapter; every rule of `pickQuestions` holds (active, not in a live exam). "Perhaps the same question" in the question form, the question
+  factory and `/admin/questions/duplicates` needs 0.84 **and** the same right answer: nearness alone calls "the standard of Wi-Fi" and "of WiMAX" one question. Advice only, nothing merges itself.
+- **Feed** (`meaning/feed.ts`): posts like the last 8 a reader liked, saved or read for 20 s get at most ×1.15 (`rank.ts` `ALIKE`), none for what they want less of, muted or read, none when learning is
+  off, and nothing under expert review (health, law) counts as a taste. A group post whose words name no topic takes that of the nearest blog posts (0.66, or 0.58 when two agree).
+- **Writing a post:** after a pause a question is looked up among open posts (`askedBefore`, 20 a minute, personal details out first, nothing kept): up to three links, never in the way of posting.
+- **Disha** (`onSite` in `help/agent.ts`): where words find nothing on the site, `findByMeaning` (0.6) looks before an AI answers or credits are offered.
 - Limits (`rules.ts`) were measured with 40 questions and 14 foreign ones; measure again when the model changes (its name is part of the key, so old and new never mix).
 - Exact search: a few thousand rows take milliseconds. Past about 50,000 add `USING hnsw (v vector_cosine_ops)`.
 - Without pgvector the migration leaves the tables out and everything goes by words (`docs/SETUP.md`). CI has pgvector; DB tests: PGlite with `@electric-sql/pglite-pgvector` is enough.

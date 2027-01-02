@@ -24,7 +24,8 @@ import { setThreadReaction, threadReactionSummary } from "@/lib/forum/reactions"
 import { isReaction } from "@/lib/community/reaction-kinds";
 import type { ReactionSummary } from "@/lib/community/reactions";
 import { BODY_MAX } from "@/lib/forum/rules";
-import type { Locale } from "@/lib/i18n/config";
+import { stripPersonal } from "@/lib/help/agent-core";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 
 /*
  * Group posts. Members act on their own items; teachers and up moderate.
@@ -84,6 +85,26 @@ export async function createGroupPost(input: z.input<typeof Post>, locale: strin
   const r = await createThread(u, { body: p.data.body, groupId: p.data.groupId, anonymous: p.data.anonymous, locale: loc(locale) });
   if (r.ok && mod.flag) await flagForReview("thread", r.id);
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
+}
+
+export type AskedBefore = { title: string; path: string; replies: number; repliesBn: string };
+
+/** Up to three open posts that ask about the same (lib/meaning). Nothing of the draft is kept. */
+export async function askedBefore(text: string, locale: string): Promise<AskedBefore[]> {
+  const u = await me();
+  const q = z.string().trim().min(10).max(200).safeParse(text);
+  if (!u || !q.success || (await rateLimited("strict", `asked-before:${u.id}`))) return [];
+  const { findByMeaning } = await import("@/lib/meaning");
+  const near = await findByMeaning(stripPersonal(q.data), { lang: loc(locale), kinds: ["post"], limit: 3, least: 0.6 });
+  if (!near.length) return [];
+  const rows = await db
+    .select({ id: forumThreads.id, n: forumThreads.commentCount })
+    .from(forumThreads)
+    .where(and(inArray(forumThreads.id, near.map((x) => x.ref)), inArray(forumThreads.status, ["open", "closed"])));
+  return near.flatMap((x) => {
+    const row = rows.find((r) => r.id === x.ref);
+    return row ? [{ title: x.title, path: `/${loc(locale)}${x.path}`, replies: row.n, repliesBn: formatNumber(row.n, "bn") }] : [];
+  });
 }
 
 const Edit = z.object({ body: z.string().trim().min(2).max(BODY_MAX), tags: z.string().max(200).optional() });

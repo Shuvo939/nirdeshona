@@ -11,7 +11,9 @@ import type { Locale } from "@/lib/i18n/config";
 import { quoteMeta, sayingNames } from "@/lib/quotes/meta";
 
 import { aboutTopics } from "./about";
-import { autoTopics } from "./auto-topics";
+import { alikeItems, topicsByMeaning } from "@/lib/meaning/feed";
+
+import { autoTopics, topicsOfText } from "./auto-topics";
 import { keywordsOf } from "./keywords";
 import { autoTopicNames, topicVocab } from "./topics";
 
@@ -51,10 +53,10 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
       : [],
     aIds.length ? db.select({ id: articleTags.articleId, slug: tags.slug }).from(articleTags).innerJoin(tags, eq(tags.id, articleTags.tagId)).where(inArray(articleTags.articleId, aIds)) : [],
   ]);
-  const vocab = threads.length || arts.length ? await topicVocab() : [];
+  const [vocab, meant] = await Promise.all([threads.length || arts.length ? topicVocab() : [], threads.length ? topicsByMeaning() : new Map<string, string>()]);
   for (const t of threads) {
     const kind: ItemKind = "post";
-    const topics = [t.group, ...t.tags.map(tagTopic), ...autoTopics(t.text ?? "", vocab, t.title ?? "")].filter((x): x is string => !!x);
+    const topics = [t.group, ...t.tags.map(tagTopic), ...topicsOfText(t.text ?? "", vocab, t.title ?? "", meant.get(t.id))].filter((x): x is string => !!x);
     // An anonymous post still teaches its topic, never who wrote it.
     out.set(T + t.id, { topics, words: keywordsOf(t.title ?? "", t.text ?? ""), author: t.anonymous ? null : t.author, kind });
   }
@@ -66,6 +68,15 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
 export async function learnsFrom(userId: string): Promise<boolean> {
   const [p] = await db.select({ learn: sql<string | null>`${profiles.prefs}->>'learn'` }).from(profiles).where(eq(profiles.userId, userId));
   return p?.learn !== "false";
+}
+
+/** What is like the things they lately liked (lib/meaning/feed.ts); nothing for someone who switched learning off. */
+export async function tasteOf(userId: string): Promise<Record<string, number>> {
+  try {
+    return (await learnsFrom(userId)) ? await alikeItems(userId) : {};
+  } catch {
+    return {};
+  }
 }
 
 export type EventIn = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; /** A search: read for its topics and words, not kept. */ q?: string; /** Asked Disha about something they are stuck in. */ stuck?: string };

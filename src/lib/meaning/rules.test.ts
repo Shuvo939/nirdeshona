@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isShort, meaningText, nearEnough, queryKey, vectorText } from "./rules";
+import { isShort, likeness, meaningText, nearEnough, queryKey, questionText, sameAnswer, vectorText } from "./rules";
 
 const row = (id: string, near: number, short = false) => ({ id, near, short });
 const ids = (l: { id: string }[]) => l.map((x) => x.id);
@@ -24,4 +24,29 @@ describe("what is near enough", () => {
     expect(vectorText([0.12345678, -1])).toBe("[0.123457,-1]");
     expect(meaningText({ title: "t", sub: null, body: "b".repeat(5000) })).toHaveLength(1500);
   });
+});
+
+describe("questions that ask the same", () => {
+  it("compares words and options, without pictures and signs", () => {
+    expect(questionText("**HTML** কী?\n\n![বর্তনী](/a.svg)", ["ভাষা", " "])).toBe("HTML কী? বর্তনী\nভাষা");
+  });
+  it("needs the same right answer, whatever the signs and digits", () => {
+    expect(sameAnswer(["টিম বার্নার্স-লি"], ["টিম বার্নার্স লি"])).toBe(true);
+    expect(sameAnswer(["৪"], ["4"])).toBe(true);
+    expect(sameAnswer(["IEEE 802.11"], ["IEEE 802.16"])).toBe(false);
+    // In a formula the signs are the answer.
+    expect(sameAnswer(["$A+B$"], ["$A \\cdot B$"])).toBe(false);
+    expect(sameAnswer(["$A + B$"], ["$A+B$"])).toBe(true);
+    expect(sameAnswer([], [])).toBe(false);
+  });
+  it("takes “i ও ii” for no answer at all", () => {
+    expect(sameAnswer(["i ও ii"], ["i ও ii"])).toBe(false);
+    expect(sameAnswer(["i, ii ও iii"], ["i, ii ও iii"])).toBe(false);
+  });
+});
+
+it("likeness starts above what any two posts have in common", () => {
+  expect(likeness(0.5)).toBe(0);
+  expect(likeness(0.65)).toBe(0.5);
+  expect(likeness(0.9)).toBe(1);
 });

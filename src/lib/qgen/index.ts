@@ -8,6 +8,7 @@ import { queueWait } from "@/lib/ai/limits";
 import { db } from "@/lib/db";
 import { chapters, levels, qgenJobs, questionAiMeta, questionOptions, questionRevisions, questions, questionSources, subjects, users } from "@/lib/db/schema";
 import { findDuplicates } from "@/lib/exam/bank";
+import { sameQuestions } from "@/lib/meaning/questions";
 import { bindings } from "@/lib/env";
 import { subtreeIds } from "@/lib/syllabus";
 
@@ -227,6 +228,8 @@ export async function processQgenJob(jobId: string, queueNext = true): Promise<"
       continue;
     }
     if (dup.hash) seen.add(dup.hash);
+    // Other words, the same question (lib/meaning): a person looks at it, nothing is thrown away.
+    if (!dup.near.length) dup.near.push(...(await sameQuestions({ stem: d.stem, options: d.options, right: d.options[d.correct] ? [d.options[d.correct]!] : [], subjectId: job.subjectId }).catch(() => [])));
     kept.push({ d, hash: dup.hash, flags: dup.near.length ? [...c.flags, `similar_to:${dup.near[0].id}`] : c.flags, passed: c.passed, near: dup.near.length > 0 });
   }
 

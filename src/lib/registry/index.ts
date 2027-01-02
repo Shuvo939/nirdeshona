@@ -151,5 +151,7 @@ export async function syncAll(): Promise<{ changed: number; files: number; meant
   // What it means, as numbers (lib/meaning): only what is new, and never in the way of the rest.
   const { syncMeaning } = await import("@/lib/meaning");
   const meant = await syncMeaning().catch((e: unknown) => (console.error("[meaning]", e), 0));
+  const { syncQuestions } = await import("@/lib/meaning/questions");
+  await syncQuestions().catch((e: unknown) => console.error("[meaning]", e));
   return { changed, files, meant };
 }

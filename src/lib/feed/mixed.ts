@@ -12,11 +12,12 @@ import { postToCard, postsByIds } from "@/lib/forum/groups";
 import type { CardThread } from "@/lib/feed/card";
 import type { Locale } from "@/lib/i18n/config";
 import { followedIds } from "@/lib/people/follows";
-import { learned, peerItems, seedTopics } from "@/lib/feed/learn";
+import { learned, peerItems, seedTopics, tasteOf } from "@/lib/feed/learn";
 import { tagTopic, type Why } from "@/lib/feed/learn-rules";
-import { autoTopics, levelsOf } from "@/lib/feed/auto-topics";
+import { autoTopics, levelsOf, topicsOfText } from "@/lib/feed/auto-topics";
 import { keywordsOf } from "@/lib/feed/keywords";
 import { topicVocab } from "@/lib/feed/topics";
+import { topicsByMeaning } from "@/lib/meaning/feed";
 
 /*
  * The community feed: the team's blog posts and the posts in the groups, in one list. Blog posts keep
@@ -50,7 +51,7 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
 }
 
 async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
-  const vocab = await topicVocab();
+  const [vocab, meant] = await Promise.all([topicVocab(), topicsByMeaning()]);
   const rows = await db
     .select({
       id: forumThreads.id,
@@ -85,7 +86,7 @@ async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
     categorySlug: r.group,
     // What the feed learns from (lib/feed/learn.ts uses the same list): group, "#tags".
     // Plus topics found in its own words (subject, exam level), so an untagged post still has some.
-    topics: [r.group, ...r.tags.map(tagTopic), ...autoTopics(r.text ?? "", vocab, "")].filter((x): x is string => !!x),
+    topics: [r.group, ...r.tags.map(tagTopic), ...topicsOfText(r.text ?? "", vocab, "", meant.get(r.id))].filter((x): x is string => !!x),
     words: keywordsOf(r.title ?? "", r.text ?? ""),
     kind: "post" as const,
     authorId: r.anonymous ? null : r.authorId,
@@ -273,6 +274,7 @@ export async function mixedOrder(opts: {
   const personal = opts.sort === "foryou" && opts.viewer;
   const memory = personal ? learned(opts.viewer!.id).catch(() => null) : Promise.resolve(null);
   const peers = personal ? peerItems(opts.viewer!.id).catch(() => ({}) as Record<string, number>) : Promise.resolve({} as Record<string, number>);
+  const taste = personal ? tasteOf(opts.viewer!.id) : Promise.resolve({} as Record<string, number>);
   const [blog, threads, mineBlog, mineThreads] = await Promise.all([
     kind && kind !== "blog" ? Promise.resolve([] as RankCandidate[]) : feedCandidates(opts.locale, opts.blogSectionId),
     kind === "blog" ? Promise.resolve([] as ThreadCandidate[]) : threadCandidates().then((rows) => (kind ? rows.filter((r) => r.kinds.includes(kind)) : rows)),
@@ -292,7 +294,7 @@ export async function mixedOrder(opts: {
       .map((c) => c.id);
   }
   const s = opts.signals ?? {};
-  const [mem, peer, seed] = await Promise.all([memory, peers, personal ? seedTopics(opts.viewer!.id).catch(() => null) : Promise.resolve(null)]);
+  const [mem, peer, seed, alike] = await Promise.all([memory, peers, personal ? seedTopics(opts.viewer!.id).catch(() => null) : Promise.resolve(null), taste]);
   // Once the feed has learned about this member, likes / saves / comments already went into it
   // (as events); the older tallies only fill in the start.
   const tally = mem && Object.keys(mem.profile.topics).length ? 0.3 : 1;
@@ -309,6 +311,7 @@ export async function mixedOrder(opts: {
     prefs: s.prefs,
     profile: mem?.profile,
     peers: peer,
+    alike,
     me: opts.viewer?.id ?? null,
     level: opts.level ?? null,
     ...(await social),

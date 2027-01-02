@@ -55,8 +55,8 @@ export function PracticeTool({
   userId: string | null;
   t: Dict["exams"];
   q: Dict["quiz"];
-  /** From a link: ?subject=&chapter=&source=&set= */
-  initial?: { subject?: string; chapter?: string; source?: "board"; set?: string };
+  /** From a link: ?subject=&chapter=&source=&set=&like= */
+  initial?: { subject?: string; chapter?: string; source?: "board"; set?: string; /** A question to find more like. */ like?: string };
   mine: MinePick | null;
   /** Chapters the coach found weak. */
   weak: string[];
@@ -135,7 +135,7 @@ export function PracticeTool({
 
   const say = (e: unknown) => (e === "invalid" ? T.few : e === "max_attempts" ? T.limit : e === "slow_down" ? T.slow : T.failed);
 
-  async function begin(what: PracticeSetup, from: string) {
+  async function begin(what: PracticeSetup, from: string, like?: string) {
     if (!userId) return openLogin();
     if (busy) return;
     setBusy(from);
@@ -144,7 +144,7 @@ export function PracticeTool({
     const res = await fetch(learn ? "/api/exams/practice/draw" : "/api/exams/custom", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...what, locale: lang }),
+      body: JSON.stringify({ ...what, locale: lang, like }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     if (res?.status === 401) {
@@ -228,8 +228,17 @@ export function PracticeTool({
           <h2 className="mt-5 flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
             {T.quickTitle} <span className="text-xs font-normal text-muted-foreground">{everything ? T.quickText.own : T.quickText.picked}</span>
           </h2>
-          {last && (
-            <button type="button" data-last-practice disabled={!!busy} onClick={() => void begin(last.setup, last.id)} className="mt-2.5 flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-foreground px-4 py-2.5 text-left text-background transition disabled:opacity-60">
+          {initial?.like && (
+            <button type="button" data-like-practice disabled={!!busy} onClick={() => void begin({ ...setup, mode: "learn", types: [], difficulties: [], source: "all", questionIds: undefined, count: 10, written: 0 }, "like", initial.like)} className="mt-2.5 flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-foreground px-4 py-2.5 text-left text-background transition active:scale-[0.99] disabled:opacity-60">
+              {busy === "like" ? <Loader2 className="size-5 shrink-0 animate-spin" /> : <Target className="size-5 shrink-0" />}
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold leading-snug">{T.like.title}</span>
+                <span className="block text-xs leading-snug opacity-75">{T.like.text}</span>
+              </span>
+            </button>
+          )}
+          {last && !initial?.like && (
+            <button type="button" data-last-practice disabled={!!busy} onClick={() => void begin(last.setup, last.id)} className="mt-2.5 flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-foreground px-4 py-2.5 text-left text-background transition active:scale-[0.99] disabled:opacity-60">
               {busy === last.id ? <Loader2 className="size-5 shrink-0 animate-spin" /> : <RotateCcw className="size-5 shrink-0" />}
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-snug">{T.sets.last}</span>

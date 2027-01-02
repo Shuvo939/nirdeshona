@@ -14,7 +14,7 @@ import { questionHash } from "./dedupe";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Conn = Tx | typeof db;
 
-export type DuplicateHit = { id: string; stem: string; status: string; similarity: number };
+export type DuplicateHit = { id: string; stem: string; status: string; similarity: number; /** Other words, the same question (lib/meaning). */ byMeaning?: boolean };
 
 /** Similarity (pg_trgm, 0–1) at which another question counts as a near duplicate. */
 export const NEAR = 0.7;
