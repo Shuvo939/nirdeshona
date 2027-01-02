@@ -112,6 +112,21 @@ export default async function FilledBeforehand({ params }: PageProps<"/[lang]/ad
         ))}
       </div>
 
+      {map.hand.length > 0 && (
+        <Card className="mb-4">
+          <h2 className="font-bold">Written by hand</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{n(map.hand.reduce((a, h) => a + h.live, 0))} live answers, each read by three readers before it came here. No AI of the site was used.</p>
+          <ul className="mt-3 grid gap-x-8 text-sm sm:grid-cols-2 xl:grid-cols-3">
+            {map.hand.map((h) => (
+              <li key={`${h.level}/${h.subject}`} className="flex justify-between gap-3 border-b border-border py-2">
+                <span>{[h.level && (LEVEL[h.level] ?? h.level), h.subject].filter(Boolean).join(" · ") || "General"}</span>
+                <span className="tabular-nums text-muted-foreground">{h.n === h.live ? n(h.live) : `${n(h.live)}, ${n(h.n - h.live)} waiting`}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <Card>
         <h2 className="font-bold">Map of the syllabus</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">Topics that have answers, of all topics of the subject. Open a subject to see each.</p>

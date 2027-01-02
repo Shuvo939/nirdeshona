@@ -54,6 +54,10 @@ const TOOL = re(
   `${B}(?:সিভি|বায়োডাটা|জীবনবৃত্তান্ত)|কভার লেটার|আবেদনপত্র|পাসপোর্ট সাইজ|\\b(?:cv|resume|biodata|cover letter|passport size)\\b|(?:ছবি|ফটো|স্বাক্ষর|সিগনেচার|photo|picture|image|signature|chobi|sign).{0,40}(?:\\d{2,4}\\s*(?:x|×|\\*|বাই|by)\\s*\\d{2,4}|\\d+ ?kb|সাইজ|রিসাইজ|ছোট কর|ব্যাকগ্রাউন্ড|ক্রপ|resize|crop|compress|background|size|kb)|(?:ব্যাকগ্রাউন্ড|background).{0,20}(?:সাদা|বদল|মুছ|remove|white|change)` +
     `|(?:pdf|পিডিএফ).{0,40}(?:জোড়া|মার্জ|এক (?:কর|সাথে)|আলাদা|ভাগ|কমপ্রেস|ছোট|কমা|koma|ওয়ার্ড|jora|choto|merge|split|compress|convert|word|jpg|rotate|sign|password|lock|watermark)|(?:merge|split|compress|combine|convert|join|rotate|reduce|jora).{0,24}(?:pdf|পিডিএফ)|(?:ছবি|image|photo|jpg|chobi).{0,20}(?:থেকে|to|theke) ?(?:pdf|পিডিএফ)|বিজয় (?:থেকে|টু)|bijoy to|টাইপিং (?:টেস্ট|স্পিড)|typing (?:test|speed)|(?:লেখা|শব্দ|word) (?:গণনা|গুনব|গোনা|count)`,
 );
+/** Making a question is a lesson of grammar too: "Assertive থেকে প্রশ্ন বানানো হয় কীভাবে". */
+const QUESTION_FORM = re(`প্রশ্ন (?:বানানো|তৈরি|গঠন)(?:র|টা)? ?(?:হয়|নিয়ম|সূত্র|কাকে|কী|কি$)|(?:assertive|affirmative|interrogative|tag question|wh[- ]question|বাক্য|sentence).{0,24}প্রশ্ন|প্রশ্নবোধক`);
+/** A sum about the ages of several people, not somebody's own age. */
+const AGE_SUM = re(`${B}(?:পিতা|বাবা|পুত্র|ছেলে|মাতা|মায়ের|কন্যা|মেয়ে|ভাই|বোন|স্বামী|স্ত্রী)|সমষ্টি|গুণ|অনুপাত|গড়|বছর (?:আগে|পর|পূর্বে)|\\b(?:father|mother|son|daughter|ratio|times|years (?:ago|hence|later)|average|sum of)\\b`);
 const PDF = re(`${B}পিডিএফ|\\bpdfs?\\b`);
 const CALC_WORDS = re(`${B}(?:জিপিএ|সিজিপিএ|ভ্যাট|ইএমআই|কিস্তি) ?(?:হিসাব|কত|বের|ক্যাল)|(?:জন্ম|jonmo|born).{0,40}(?:বয়স|boyos|how old|age)|বয়স (?:কত|হিসাব|বের)|(?:how old|my age|age calculat)|\\b(?:c?gpa|vat|emi|percentage|age) (?:calculator|calculate|calculation|hisab|koto|ber)|(?:calculate|hisab).{0,12}\\b(?:c?gpa|vat|emi|age)\\b|\\b(?:usd|dollars?|euro|pound|riyal|ringgit)\\b.{0,16}(?:taka|bdt|টাকা)|(?:ডলার|ইউরো|রিয়াল|রিঙ্গিত|পাউন্ড).{0,16}(?:টাকা|কত)|ক্যালকুলেটর|calculator|(?:সুদ|লোন).{0,12}(?:ক্যালকুলেট)`);
 const PERSON = re(`মানুষের সাথে|মানুষ চাই|(?:কর্মীর|এডমিনের|অ্যাডমিনের|কারও|কারো) সাথে (?:কথা|যোগাযোগ)|সাপোর্ট টিম|কাস্টমার কেয়ার|হেল্পলাইন|(?:talk|speak|chat) (?:to|with) (?:a |an |the |some)?(?:human|person|agent|support|admin|someone|somebody|team)|real person|human support|customer (?:care|service)|manush(?:er)? sathe|admin er sathe`);
@@ -126,7 +130,7 @@ function plain({ message, photo, code, history = [], lang = "bn" }: Heard): Unde
   if (FIND_TOO.test(t) && !FIND_NOT.test(t) && m.split(/\s+/).length <= 12) return sure("find");
   if (PDF.test(t)) return sure("pdf");
   if (CODE.test(t)) return sure("code");
-  if (MAKE_QUIZ.test(t) && !re(`প্রশ্ন (?:আছে|হলো)|mcq test`).test(t)) return sure("make_quiz");
+  if (MAKE_QUIZ.test(t) && !QUESTION_FORM.test(t) && !re(`প্রশ্ন (?:আছে|হলো)|mcq test`).test(t)) return sure("make_quiz");
   if (QUIZ_GIVE.test(t)) return sure("quiz_me");
   if (re(`(?:go|went) wrong in (?:this|it)|এখানে ভুল`).test(t)) return sure("mistake");
   const self = selfKind(m);
@@ -134,7 +138,7 @@ function plain({ message, photo, code, history = [], lang = "bn" }: Heard): Unde
   if (self === "mistakes" || self === "next_lesson") return sure("account");
   if (self === "pick_course" || self === "pick_exam") return sure("find");
   if (MISTAKE.test(t) && !ACCOUNT.test(t)) return sure("mistake");
-  if (CALC_WORDS.test(t) || mood === "math" || convertIn(m, lang)) return sure("calc");
+  if ((CALC_WORDS.test(t) && !AGE_SUM.test(t)) || mood === "math" || convertIn(m, lang)) return sure("calc");
 
   // The site and one's own things in it.
   const words = clean(m).split(" ").length;

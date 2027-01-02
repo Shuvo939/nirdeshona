@@ -1,11 +1,13 @@
 /*
  * A batch that passed goes into sathi_answers, all of it or nothing (one transaction):
  *   npx tsx --conditions=react-server --env-file=.env.local scripts/disha-fill/put.ts b001          a local database
- *   npx tsx --conditions=react-server --env-file=.env.fill  scripts/disha-fill/put.ts b001 --live   the real one
+ *   … put.ts b001 --live   the real one: only GitHub runs this (.github/workflows/disha-fill.yml, ./live.ts), the address of the live database is nowhere else
  * The rows are made with the store's own rules (learned.ts `fit`, same.ts keys). Never changes or deletes a row that is there:
  * a question that has an answer already is left out and named. The database notes the new rows; the site publishes them to the
  * phones' files with its next run (every 3 hours, or "Match again" in the admin).
  */
+import { writeFileSync } from "node:fs";
+
 import { sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -40,9 +42,12 @@ async function main() {
   });
   const there = rows.filter((r) => !made.some((m) => m.q === r.question));
   console.log(`✓ ${batch}: ${made.filter((m) => m.status === "live").length} live, ${made.filter((m) => m.status === "pending").length} pending, ${there.length} left out (answered already)`);
-  for (const r of there) console.log("  there already:", r.question);
+  // The log of GitHub is public: numbers and ids there, the words in a file.
+  const ids = new Map(items.map((i) => [i.q.trim(), i.id]));
+  if (there.length) console.log("  left out:", there.map((r) => ids.get(r.question)).join(", "));
+  writeFileSync(`${dirOf(batch)}/put.json`, JSON.stringify({ batch, live: made.filter((m) => m.status === "live").length, pending: made.filter((m) => m.status === "pending").length, left: there.map((r) => ({ id: ids.get(r.question), q: r.question })) }, null, 1));
 }
 main().then(() => process.exit(0), (e: unknown) => {
-  console.error("Nothing was put in:", (e instanceof Error ? ((e.cause as Error | undefined)?.message ?? e.message) : String(e)).slice(0, 300));
+  console.error("Nothing was put in:", (e instanceof Error ? ((e.cause as Error | undefined)?.message ?? (e.message.startsWith("Failed query") ? "the query failed" : e.message)) : String(e)).slice(0, 300));
   process.exit(1);
 });

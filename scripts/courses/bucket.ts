@@ -31,6 +31,7 @@ async function ask(url: string, init: RequestInit = {}, none = false): Promise<R
 
 const url = (name: string) => `${base}/${`${root}/${name}`.split("/").map(encodeURIComponent).join("/")}`;
 export const put = (name: string, text: string) => ask(url(name), { method: "PUT", body: text, headers: { "content-type": "application/json" } });
+export const remove = (name: string) => ask(url(name), { method: "DELETE" }, true);
 export const get = async (name: string) => (await ask(url(name), {}, true))?.text() ?? null;
 
 /** Names (without the root) of everything below a folder. */

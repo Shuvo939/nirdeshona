@@ -109,6 +109,22 @@ describe.runIf(process.env.ITEST)("registry (local Postgres)", { timeout: 240_00
     expect(k!.status).toBe("hidden");
   });
 
+  it("compares kept answers a page at a time, and takes out one that went without a note", async () => {
+    const learned = reg.CONNECTORS.find((c) => c.kind === "learned")!;
+    const ids = (await db.insert(s.sathiAnswers).values([1, 2, 3].map((n) => ({ locale: "bn", question: `${tag} পাতা ${n}`, norm: `${tag} p${n}`, answers: ["উত্তর"], kind: "study", source: "ai", status: "live" }))).returning({ id: s.sathiAnswers.id })).map((r) => r.id).sort();
+    const first = await learned.ids!(null, 2);
+    expect(first).toEqual([...first].sort());
+    expect(await learned.ids!(first[1]!, 1)).not.toContain(first[1]);
+    await db.delete(s.contentChanges);
+    const [r] = await reg.matchAll("learned");
+    expect(r!.fixed).toBe(3);
+    await db.update(s.sathiAnswers).set({ status: "hidden" }).where(eq(s.sathiAnswers.id, ids[0]!));
+    await db.delete(s.contentChanges);
+    expect((await reg.matchAll("learned"))[0]!.fixed).toBe(1);
+    expect(await row("learned", ids[0]!)).toBeUndefined();
+    expect(await row("learned", ids[2]!)).toBeDefined();
+  });
+
   it("puts right what was missed", async () => {
     await db.delete(s.contentIndex).where(eq(s.contentIndex.kind, "tool"));
     const [r] = await reg.matchAll("tool");

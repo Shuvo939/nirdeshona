@@ -18,6 +18,17 @@ const nfc = (s: string) => s.normalize("NFC");
 const words = (s: string) => nfc(s).trim().split(/\s+/);
 export const toAscii = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
 
+const SMALL: Record<string, string> = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎"].map((c, i) => [c, "0123456789+-=()ni0123456789+-=()"[i]!]));
+const PART: Record<string, string> = { "½": "1/2", "⅓": "1/3", "⅔": "2/3", "¼": "1/4", "¾": "3/4", "⅕": "1/5", "⅛": "1/8" };
+/** One way of writing powers, indices, fractions and minus: "a²" is "a^2", "H₂O" is "H2O", "½" is "1/2". Without it a² + b² and a³ + b³ were one question. */
+export const typed = (s: string) =>
+  toAscii(s)
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ]+/g, (m) => `^${[...m].map((c) => SMALL[c]).join("")}`)
+    .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎]/g, (c) => SMALL[c]!)
+    .replace(/[½⅓⅔¼¾⅕⅛]/g, (c) => ` ${PART[c]} `)
+    .replace(/[−–](?=\s*[\d(a-z])/gi, "-")
+    .replace(/\s*\^\s*/g, "^");
+
 /** What kind of answer is wanted. A bare topic wants to know what it is. */
 type Kind = "what" | "why" | "how" | "when" | "where" | "who" | "many" | "types" | "diff" | "good" | "bad" | "use" | "example" | "rule" | "feature";
 const KIND: [Kind, RegExp][] = [
@@ -103,16 +114,16 @@ export function bones(w: string): string {
 export type Reading = { norm: string; kind: Kind | "what"; not: boolean; /** Numbers and signs, in the order they stand. */ sums: string[]; /** The words that matter, stemmed, in order. */ core: string[]; ordered: boolean };
 
 /** Numbers with the letters or signs fixed to them, and the signs of a formula. */
-const SUM = /\d+(?:[.,]\d+)*|[+\-−×÷*/=<>^%√()]/g;
+const SUM = /\d+(?:[.,]\d+)*|[+\-−×÷*/=<>≤≥≠±^%√∛∜∫∑()]/g;
 
 export function readQuestion(question: string, lang: Lang): Reading {
-  const plain = toAscii(fromBanglish(stripPersonal(nfc(question)), lang)).replace(/(\d),(?=\d{2,3})/g, "$1");
+  const plain = typed(fromBanglish(stripPersonal(nfc(question)), lang)).replace(/(\d),(?=\d{2,3})/g, "$1");
   const norm = normalize(plain);
   const lone = ` ${norm} `;
   const kind = KIND.find(([, re]) => re.test(lone))?.[0] ?? "what";
   const re = KIND.find(([k]) => k === kind)?.[1];
   // A formula's signs count only beside a number or a letter of it: a hyphen in prose doesn't.
-  const mathy = /[\d][^\p{L}]*[+\-−×÷*/=<>^%√]|[+\-−×÷*/=<>^√][^\p{L}]*[\da-z]/iu.test(plain);
+  const mathy = /[\d][^\p{L}]*[+\-−×÷*/=<>^%√]|[+\-−×÷*/=<>^√][^\p{L}]*[\da-z]|[≤≥≠±√∛∜∫∑]/iu.test(plain);
   const sums = (plain.match(SUM) ?? []).filter((x) => /\d/.test(x) || mathy);
   const core = norm
     .split(" ")
@@ -154,12 +165,18 @@ export const exactKey = (question: string, lang: Lang) => keysOf(question, lang)
 /** A follow-up is the same only after the same question. */
 export const followKey = (before: string, message: string, lang: Lang) => `u:${readQuestion(before, lang).norm.slice(0, 300)} → ${readQuestion(message, lang).norm}`;
 
+/** A number of the sum itself; one fixed to a letter ("H2O", "log2", "x1") or standing as a power belongs to what is asked. */
+const FREE = /(?<!\d|\d\.|\^|\^[+\-(]|\^\([+\-]|[a-z])\d+(?:\.\d+)?/g;
 /** The same sum with other numbers. Null when the question holds none. */
 export function sumKey(question: string, lang: Lang): { key: string; numbers: number[] } | null {
-  const plain = toAscii(fromBanglish(stripPersonal(nfc(question)), lang)).replace(/(\d),(?=\d{2,3})/g, "$1").toLowerCase();
-  const numbers = [...plain.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+  const plain = typed(fromBanglish(stripPersonal(nfc(question)), lang))
+    .replace(/(\d),(?=\d{2,3})/g, "$1")
+    .toLowerCase()
+    .replace(/(\d)\s*:\s*(?=\d)/g, "$1 ∶ ")
+    .replace(/(\d)!/g, "$1¡");
+  const numbers = [...plain.matchAll(FREE)].map((m) => Number(m[0]));
   if (!numbers.length || numbers.length > 8) return null;
-  const shape = plain.replace(/\d+(?:\.\d+)?/g, " # ").replace(/[^\p{L}\p{M}#+\-−×÷*/=<>^%√()]+/gu, " ").trim();
+  const shape = plain.replace(FREE, " # ").replace(/[^\p{L}\p{M}\d#+\-−×÷*/=<>≤≥≠±∶¡^%√∛∜∫∑()]+/gu, " ").trim();
   return { key: `t:${shape}`, numbers };
 }
 

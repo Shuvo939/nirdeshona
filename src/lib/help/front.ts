@@ -10,7 +10,7 @@ import { fromMarks, marksReply } from "./marks";
 import { KB } from "./kb";
 import type { LearnedHit } from "./kept-match";
 import { knowledgeAnswer } from "./knowledge";
-import { intentOf, normalize, search, terms, type Hit, type HelpDoc } from "./search";
+import { intentOf, normalize, search, terms, wantsPerson, type Hit, type HelpDoc } from "./search";
 import { skillReply, vague } from "./skills";
 import type { SkillPart } from "./skill-parts";
 import { STUDY } from "./starters";
@@ -138,8 +138,6 @@ export const L = {
     count: (n: number, u: string) => `${n} ${u}${n === 1 ? "" : "s"}`,
   },
 };
-
-const HUMAN = /(মানুষের সাথে|মানুষ চাই|কর্মীর সাথে|এডমিনের সাথে|অ্যাডমিনের সাথে|সাপোর্ট টিম|কাস্টমার কেয়ার|কল দিন|real person|human|talk to (a )?(person|someone|agent|admin)|customer (care|service)|support team|live agent|manush)/;
 
 export function kbDocs(lang: Lang): Doc[] {
   return KB.map((e) => ({ id: `kb:${e.id}`, kind: "kb", title: e[lang].q, body: e[lang].a, keywords: e.keys, next: e.next }));
@@ -285,6 +283,11 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
   const T = L[lang];
   const lastUser = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
   const fromLearned = (a: LearnedHit): AgentReply => (a.human ? { lang, text: localiseLinks(a.text, lang) || T.handoff, handoff: true, suggestions: [], source: "handoff", sourceId: `learned:${a.id}` } : { lang, text: localiseLinks(a.text, lang), sources: a.sources.length ? a.sources : undefined, suggestions: [], source: "learned", sourceId: `learned:${a.id}`, of: a.worked ? undefined : a.id });
+  const kept = async (a: LearnedHit, next?: string[]): Promise<AgentReply> => {
+    hands.used(a.id);
+    await hands.note(1);
+    return { ...fromLearned(a), why: "Asked before: a kept answer to the same or a close question", ...(!a.human && { suggestions: next ?? (ask.member ? followUps(message, a.text, lang) : []) }) };
+  };
   const seed = normalize(message);
 
   // 0. Everyday talk (feelings come first, before anything else): jokes, tips, nerves, the time, a sum.
@@ -315,6 +318,13 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
     return { lang, ...fromGrammar(ruled, lang), why: "The courses' own grammar rules" };
   }
 
+  // 0d. A kept study answer to this very question: words like "মানুষের", "নিয়ম" or "চাপ" must not send it elsewhere.
+  if (hit && !hit.human && !hit.worked && !SITE_WORDS.test(clean(message))) {
+    const closed = await hands.locked();
+    if (closed) return closed;
+    return kept(hit);
+  }
+
   // 1. Small talk and asking for a person.
   const st = smallTalk(message);
   if (st === "greeting") return { lang, text: vary(T.greeting, seed), suggestions: await hands.first(), source: "smalltalk" };
@@ -324,7 +334,7 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
   if (st === "who") return { lang, text: T.who, suggestions: await hands.first(), source: "smalltalk" };
   if (st === "bot") return { lang, text: T.bot, suggestions: [lang === "bn" ? "মানুষের সাথে কথা বলতে চাই" : "Talk to a person"], source: "smalltalk" };
   if (st === "ok") return { lang, text: vary(T.ok, seed), suggestions: (await hands.first()).slice(0, 3), source: "smalltalk" };
-  if (HUMAN.test(seed) || intentOf(message) === "contact") return { lang, text: T.handoff, handoff: true, suggestions: [], source: "handoff" };
+  if (wantsPerson(message)) return { lang, text: T.handoff, handoff: true, suggestions: [], source: "handoff" };
   // Their own study, a plain question about the site, open circulars: before any talk or search.
   const self = selfKind(message);
   if (self) return hands.live({ kind: "self", of: self });
@@ -409,11 +419,7 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
   // 4. Learned answers (learned.ts): asked before — by AI once, or written by an editor. Never
   //     an AI call for a question Disha already knows.
   const learned = remark ? null : hit;
-  if (learned) {
-    hands.used(learned.id);
-    await hands.note(1);
-    return { ...fromLearned(learned), why: "Asked before: a kept answer to the same or a close question", ...(!learned.human && { suggestions: aboutSite ? hits.slice(0, 2).map((h) => h.doc.title) : ask.member ? followUps(message, learned.text, lang) : [] }) };
-  }
+  if (learned) return kept(learned, aboutSite ? hits.slice(0, 2).map((h) => h.doc.title) : undefined);
   // 4b. General knowledge (knowledge-data.ts): Bangladesh, history, science, maths, grammar, study…
   //    In the course only for a plain "what is X": longer questions there deserve the teacher.
   const known = remark || writing || ask.before || (inCourse && message.trim().split(/\s+/).length > 4) ? null : knowledgeAnswer(message, lang);

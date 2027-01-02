@@ -89,6 +89,26 @@ async function match(c: Connector, refs: string[] | null): Promise<{ source: num
   return { source: left.size, fixed: write.length + gone.length };
 }
 
+/** At one time in memory, of a kind that is compared in pages. */
+const PAGE = 400;
+/** Everything of a kind against its source. In pages where the kind has `ids`: what the index knows and no page brought is gone. */
+async function matchWhole(c: Connector): Promise<{ source: number; fixed: number }> {
+  if (!c.ids) return match(c, null);
+  const seen = new Set<string>();
+  const sum = { source: 0, fixed: 0 };
+  const add = (r: { source: number; fixed: number }) => ((sum.source += r.source), (sum.fixed += r.fixed));
+  for (let after: string | null = null; ; ) {
+    const refs: string[] = await c.ids(after, PAGE);
+    if (!refs.length) break;
+    for (const r of refs) seen.add(r);
+    add(await match(c, refs));
+    after = refs.at(-1)!;
+  }
+  const known = await db.selectDistinct({ ref: contentIndex.ref }).from(contentIndex).where(eq(contentIndex.kind, c.kind));
+  for (const part of chunks(known.map((k) => k.ref).filter((r) => !seen.has(r)), PAGE)) add(await match(c, part));
+  return sum;
+}
+
 const say = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 const note = (kind: string, v: Partial<typeof contentSync.$inferInsert>) => db.insert(contentSync).values({ kind, ...v }).onConflictDoUpdate({ target: contentSync.kind, set: v });
 
@@ -131,7 +151,7 @@ export async function matchAll(kind?: string): Promise<{ kind: string; source: n
   const out = [];
   for (const c of CONNECTORS.filter((x) => !kind || x.kind === kind)) {
     try {
-      const r = await match(c, null);
+      const r = await matchWhole(c);
       await note(c.kind, { source: r.source, known: r.source, fixed: r.fixed, problem: null, matchedAt: new Date(), ...(r.fixed && { changedAt: new Date() }) });
       out.push({ kind: c.kind, ...r });
     } catch (err) {
