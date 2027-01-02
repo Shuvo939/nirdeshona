@@ -171,15 +171,22 @@ describe.runIf(process.env.ITEST)("Disha's ladder (local Postgres, AI pretended)
     expect(got).toMatchObject({ source: "ai", cost: 4 });
     expect(await left(p)).toBe(had - 4);
     // Nothing to keep for others (the AI said so), yet the same person doesn't pay for it twice, nor is asked again.
-    expect((await ask(p, q)).source).toBe("ai");
+    // What is shown as taken is what was taken: nothing, this time.
+    expect(await ask(p, q)).toMatchObject({ source: "ai", cost: 0 });
     expect(await left(p)).toBe(had - 4);
+    // Allowed for five, then "ask every time" from the settings: the very next question asks.
+    expect(await ask(p, "কোয়ান্টাম টানেলিং কেন ঘটে?", { pay: 4, allow: "times" })).toMatchObject({ source: "ai", cost: 4, stands: { by: "times", left: 4 } });
+    expect(await ask(p, "পজিট্রন কীভাবে তৈরি হয়?")).toMatchObject({ source: "ai", stands: { left: 3 } });
+    await credits.chooseCredits(p.id, { upTo: 0 });
+    expect(await ask(p, "বোস-আইনস্টাইন ঘনীভবন কেন হয়?")).toMatchObject({ source: "offer", offer: { credits: 4 } });
+    expect(await left(p)).toBe(had - 12);
   });
 
-  it("“don't ask up to 5” is kept, and the person's own ceiling holds even for requests at one moment", async () => {
+  it("“always, up to 5” is kept, and the person's own ceiling holds even for requests at one moment", async () => {
     const p = await person();
     const had = await left(p);
     says = (r) => (r.feature === "study" ? '{"found": false}' : reply("এই উত্তরটি শুধু আপনার জন্য লেখা, বিস্তারিত নিচে।"));
-    await ask(p, "হাইজেনবার্গের অনিশ্চয়তা নীতি কেন সত্যি?", { pay: 4, upTo: 5 });
+    await ask(p, "হাইজেনবার্গের অনিশ্চয়তা নীতি কেন সত্যি?", { pay: 4, allow: "always" });
     expect(await credits.creditChoice(p.id)).toMatchObject({ upTo: 5 });
     expect((await ask(p, "বোসন কণা কেন একই অবস্থায় থাকতে পারে?")).source).toBe("ai");
     expect(await left(p)).toBe(had - 8);

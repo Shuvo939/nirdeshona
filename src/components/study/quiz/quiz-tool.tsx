@@ -73,7 +73,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
     if (busy) return;
     setError(null);
     setNote(null);
-    const r = await ask({ text: from.text, title: from.title || undefined, count: from.count, type: from.type, hardness: from.hardness, avoid: avoid.map((q) => q.slice(0, 1200)).slice(-AVOID_MAX), parentId, lang });
+    const r = await ask({ text: from.text, title: from.title || undefined, count: from.count, type: from.type, hardness: from.hardness, avoid: avoid.map((q) => q.slice(0, 1200)).slice(-AVOID_MAX), parentId, lang }, credits?.costs[from.count]);
     if (r === "stopped") return setNote(S.stopped);
     if (r?.body.ok) {
       if (r.body.remaining !== null) setLeft(r.body.remaining);

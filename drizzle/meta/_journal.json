@@ -946,6 +946,13 @@
       "when": 1798884332671,
       "tag": "0134_simple_thunderball",
       "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1798889042251,
+      "tag": "0135_magical_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }

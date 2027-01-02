@@ -10,7 +10,7 @@ import { parsePage, scanPrompt, type Page } from "./rules";
  * One page of a photo read by AI, when the device's own reading isn't good enough. Paid with
  * credits, closed during a live exam. The photo is read once and stored nowhere.
  */
-export type ScanResult = ({ ok: true; /** Their own AI made it. */ own?: boolean; remaining: number | null } & Page) | { ok: false; error: "exam" | "quota" | "limit" | "busy" | "photo" | "empty" | "unavailable" | `own_${OwnErrorCode}` };
+export type ScanResult = ({ ok: true; /** Their own AI made it. */ own?: boolean; remaining: number | null } & Page) | { ok: false; error: "exam" | "quota" | "limit" | "price" | "busy" | "photo" | "empty" | "unavailable" | `own_${OwnErrorCode}` };
 
 export async function readPage(userId: string, photo: ArrayBuffer, hand: boolean): Promise<ScanResult> {
   const r = await runForUser({

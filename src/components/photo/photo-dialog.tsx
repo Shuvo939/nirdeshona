@@ -188,7 +188,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
   /** One page read by AI; null when this reading was stopped, a string when it failed (the reason). */
   async function aiPage(part: HTMLCanvasElement, live: () => boolean): Promise<{ text: string; unclear: string[] } | string | null> {
     abort.current = new AbortController();
-    const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
+    const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders(credits?.cost) }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
       .then(async (res) => ({ status: res.status, body: (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; unclear?: string[]; remaining?: number | null; error?: string } }))
       .catch(() => null);
     if (!live()) return null;

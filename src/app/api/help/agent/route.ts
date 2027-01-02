@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { personOf } from "@/lib/ai/free-use";
 import type { RunStep } from "@/lib/ai/run";
+import { ALLOWS } from "@/lib/credits/rules";
 import { getSessionUser } from "@/lib/auth/session";
 import { ipOf, rateLimited } from "@/lib/edge";
 import { dishaReply } from "@/lib/help/disha";
@@ -30,9 +31,9 @@ const Body = z.object({
   // A JPEG made by the browser (lib/browser/photo); read once by the AI, never stored.
   /** There is a photo; it follows once the price is agreed. */
   pictured: z.boolean().optional(),
-  /** The price they agreed to, and up to how much needs no asking from now on. */
+  /** The price they agreed to, and what they allowed with it: this and the next four, all day, or always. */
   pay: z.number().int().min(0).max(1000).optional(),
-  upTo: z.number().int().min(0).max(100).optional(),
+  allow: z.enum(ALLOWS).optional(),
   /** Answer with my own AI account (lib/ai/own). */
   own: z.boolean().optional(),
   /** The kept answer the last reply was. */

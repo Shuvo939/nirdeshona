@@ -7,7 +7,7 @@ import { Pagination } from "@/components/ui/pagination";
 import type { LedgerRow } from "@/lib/credits";
 import { ACTIONS, isAction } from "@/lib/credits/rules";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
-import { creditText } from "@/lib/i18n/credits";
+import { creditText, whyText } from "@/lib/i18n/credits";
 import { cn } from "@/lib/utils";
 
 type Page = { page: number; pages: number; rows: LedgerRow[] };
@@ -74,6 +74,7 @@ export function CreditHistory({ first, lang }: { first: Page; lang: Locale }) {
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {formatDate(r.at, lang, true)}
+                    {whyText(r.why, lang) && <span data-why={r.why}>, {whyText(r.why, lang)}</span>}
                     {to && <span className="font-semibold text-foreground">, {T.open}</span>}
                   </span>
                 </span>

@@ -28,7 +28,7 @@ import { enough, readFeedback, systemPrompt, userPrompt, withoutMarks, type Feed
  */
 
 export type WritingRequest = { question: string; parts: Part[]; level: string | null; bankId?: string | null; parentId?: string | null; lang: WritingLang };
-export type WritingResult = { ok: true; /** Their own AI made it. */ own?: boolean; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
+export type WritingResult = { ok: true; /** Their own AI made it. */ own?: boolean; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "limit" | "price" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function checkWriting(userId: string, req: WritingRequest): Promise<WritingResult> {
   const bank = req.bankId ? await bankQuestion(req.bankId) : null;

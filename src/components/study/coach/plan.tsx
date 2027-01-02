@@ -46,7 +46,7 @@ export function CoachPlanCard({ lang, saved, credits, enough, errors, sample }: 
     setBusy("ask");
     setError(null);
     try {
-      const res = await fetch("/api/study/coach", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ lang }) });
+      const res = await fetch("/api/study/coach", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders(credits.cost) }, body: JSON.stringify({ lang }) });
       const r = (await res.json().catch(() => ({ error: "unavailable" }))) as Reply;
       if (r.ok) {
         setAdvice({ plan: r.plan, batch: r.batch, tasks: r.tasks, createdAt: r.createdAt, current: true });

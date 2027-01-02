@@ -69,6 +69,8 @@ Every AI study tool uses **AI credits**. Each tool shows its cost before you pre
 
 - A free account gets credits every month; Pro gets more. They don't carry over to the next month. Credits you were given keep until their own end date and are used after the monthly ones.
 - Out of credits? Take a [credit pack](/pricing#packs); Pro is not needed. Bought credits don't vanish when the month changes. **My purchases** on the Usage page shows where your request stands.
+- **Disha asks before she takes credits.** Beside the price you can choose *just this once*, *the next 5 times*, *all day today* or *always, up to so many credits an answer*. A small line above the question box says what is allowed now; press **Change** there, or open **Account → Usage**. A change counts from your next question, in every tab and on every device; *Every time* also takes back the times that were left.
+- The history says why each use was taken: you pressed the button, or under which permission.
 - If a tool fails, the credits come back by themselves. Results made earlier open again for free.
 - Marking in live exams and competitions is always free.
 - **Account → Usage** (/en/account?tab=usage) shows what is left, when new credits come, and the full history. [Plans & pricing](/pricing) lists the cost of each tool.

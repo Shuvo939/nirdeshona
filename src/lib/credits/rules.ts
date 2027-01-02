@@ -34,6 +34,46 @@ export function dhakaStart(of: "day" | "month", now: Date): Date {
 }
 const DAY = 86_400_000;
 
+/* ------------------------------------------------------- may it be taken? */
+
+/** What a person may say beside the price: this once, this and the next four, all day, or from now on up to so many each. */
+export const ALLOWS = ["once", "times", "day", "always"] as const;
+export type Allow = (typeof ALLOWS)[number];
+export const TIMES = 5;
+/** "From now on": up to how many an answer may take, for one that costs this much now. */
+export const alwaysUpTo = (price: number) => Math.max(5, price);
+
+/** What stands now, without being asked. */
+export type Permissions = { /** Up to this many each; 0 = ask. */ upTo: number; times: number; timesUpTo: number; dayUntil: Date | null; dayUpTo: number };
+export type Permit = "times" | "day" | "upto";
+/** Which permission covers this price now; null: they must be asked. What doesn't run out is used before what does. */
+export function permitFor(p: Permissions | null | undefined, price: number, now: Date): Permit | null {
+  if (!p) return null;
+  if (p.upTo >= price) return "upto";
+  if (p.dayUntil && p.dayUntil > now && p.dayUpTo >= price) return "day";
+  return p.times > 0 && p.timesUpTo >= price ? "times" : null;
+}
+/** What the word they said changes. "Once" changes nothing. */
+export function allowed(a: Allow, price: number, now: Date): Partial<Permissions> | null {
+  const none = { times: 0, timesUpTo: 0, dayUntil: null, dayUpTo: 0 };
+  if (a === "times") return { ...none, times: TIMES, timesUpTo: price };
+  if (a === "day") return { ...none, dayUntil: new Date(dhakaStart("day", now).getTime() + DAY), dayUpTo: price };
+  return a === "always" ? { ...none, upTo: alwaysUpTo(price) } : null;
+}
+/** For the line in the chat: which permission stands, and how many times are left. */
+export type Standing = { by: Permit; left?: number; upTo?: number };
+export function standing(p: Permissions | null | undefined, price: number, now: Date): Standing | null {
+  const by = permitFor(p, price, now);
+  return by && { by, ...(by === "times" && { left: p!.times }), ...(by === "upto" && { upTo: p!.upTo }) };
+}
+/** Why a use was taken, as it is kept and shown in the history. */
+export const WHYS = ["pressed", "times", "day", "upto", "exam"] as const;
+export type Why = (typeof WHYS)[number];
+export function readWhy(v: string | null): { why: Why; upTo?: number } | null {
+  const [why, n] = (v ?? "").split(":");
+  return (WHYS as readonly string[]).includes(why) ? { why: why as Why, ...(n && { upTo: Number(n) }) } : null;
+}
+
 /** The same clock time `n` months after `start` in Dhaka; the 29th–31st fall back to a short month's last day. */
 export function addMonths(start: Date, n: number): Date {
   const d = new Date(start.getTime() + DHAKA_MS);

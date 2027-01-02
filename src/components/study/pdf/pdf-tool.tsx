@@ -233,7 +233,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
     setWorking(T.thinking);
     const best = pictureFor(about, picked, shown);
     const picture = await pictureOf(doc && best && (best.sure || (await figureOn(doc, best.page))) ? [best.page] : []);
-    const r = await asker.ask({ question: q, picture, fileName: pdf.name, chunks: picked, history: prior.map((m) => ({ role: m.role, text: m.text })).slice(-4), lang });
+    const r = await asker.ask({ question: q, picture, fileName: pdf.name, chunks: picked, history: prior.map((m) => ({ role: m.role, text: m.text })).slice(-4), lang }, credits?.costs.ask);
     setWorking(null);
     if (r === "stopped") return say(id, { role: "assistant", text: T.stopped, error: true });
     if (!r?.body.ok) {
@@ -254,7 +254,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
     const figures: number[] = [];
     if (whole && doc) for (const p of [...new Set(from.map((c) => c.page))].slice(0, 20)) if (await figureOn(doc, p)) figures.push(p);
     const picture = await pictureOf(whole ? picturesFor(from, shown, figures) : from.filter((c) => mathInside(c.text) && isHard(shown[c.page - 1])).map((c) => c.page).slice(0, 1));
-    const r = await worker.ask({ job, picture, fileName: pdf.name, chunks: from, pages, lang });
+    const r = await worker.ask({ job, picture, fileName: pdf.name, chunks: from, pages, lang }, credits?.costs.job);
     setWorking(null);
     if (r === "stopped") return say(id, { role: "assistant", text: whole ? S.stopped : T.stopped, error: true });
     if (!r?.body.ok) return say(id, failure(r));

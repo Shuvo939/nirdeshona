@@ -2,7 +2,7 @@ import "server-only";
 
 import { freeTurn, type FreeTurn, type Person } from "@/lib/ai/free-use";
 import type { RunStep } from "@/lib/ai/run";
-import { chooseCredits, creditBalance, creditChoice, creditPriceList, paidBefore } from "@/lib/credits";
+import { allowCredits, creditBalance, creditPriceList, mayTake, paidBefore, type Allow, type Standing } from "@/lib/credits";
 import { courseTier } from "@/lib/courses/access";
 import { rateLimited } from "@/lib/edge";
 import { ownFor } from "@/lib/ai/own";
@@ -57,17 +57,17 @@ import { honest, jobKey, pageText, retell, signSaid, studyWithoutCredits, type S
  * A photo, code, a hint or somebody's own mistake goes to step 4 at once: no kept answer fits those.
  * Whatever AI wrote and suits everybody is kept, so nobody pays for the same question again.
  */
-export type DishaError = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro" | `own_${OwnErrorCode}`;
+export type DishaError = "quota" | "limit" | "price" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro" | `own_${OwnErrorCode}`;
 /** Step 4 costs credits: nothing is taken until the reader agrees. `go`: they agreed already, only the photo is missing. */
 export type DishaOffer = { credits: number; left: number; /** Asked for the first time: explained. */ first: boolean; go?: boolean };
-export type DishaReply = Omit<AgentReply, "source"> & { /** Their own AI account wrote it. */ own?: boolean; /** They said how they like the answers: for their device to know. */ style?: ChatStyle; /** What was understood. */ job?: Job; /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer took. */ cost?: number; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
+export type DishaReply = Omit<AgentReply, "source"> & { /** Their own AI account wrote it. */ own?: boolean; /** They said how they like the answers: for their device to know. */ style?: ChatStyle; /** What was understood. */ job?: Job; /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits this answer really took. */ cost?: number; /** What needs no asking after it. */ stands?: Standing; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
 export type DishaTurn = AgentTurn & { sig?: string };
 export type DishaInput = {
   message: string; history: DishaTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; hinting?: boolean; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer;
   /** There is a photo, sent only once they agreed to the price. */ pictured?: boolean;
   /** The price they agreed to. */ pay?: number;
   /** With their own AI account, this time. */ own?: boolean;
-  /** With it: up to this many from now on without asking. */ upTo?: number;
+  /** With it: what else they allowed from now on. */ allow?: Allow;
   /** The kept answer the last reply came from. */ of?: string;
   /** A temporary conversation: nothing of it is kept. */ temp?: boolean;
   /** How they like the answers (style.ts). */ style?: ChatStyle;
@@ -384,10 +384,9 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   const price = (await creditPriceList()).tutor;
   if (own && input.pictured) return { lang, text: "", suggestions: [], source: "offer", offer: { credits: 0, left: 0, first: false, go: true } };
   if (!dry && !own) {
-    const [choice, paid] = await Promise.all([creditChoice(viewer.id), paidBefore(viewer.id, key)]);
-    if (input.upTo !== undefined) await chooseCredits(viewer.id, { upTo: input.upTo });
-    // The price may have changed since they saw it: a higher one is asked again.
-    const yes = paid || price === 0 || (input.pay ?? 0) >= price || Math.max(choice?.upTo ?? 0, input.upTo ?? 0) >= price;
+    const [may, paid] = await Promise.all([mayTake(viewer.id, price), paidBefore(viewer.id, key)]);
+    // The price may have changed since they saw it: a higher one is asked again. (Settled once more when it is taken.)
+    const yes = paid || price === 0 || (input.pay ?? 0) >= price || may.yes;
     if (!yes || !!input.pictured) {
       const [balance, found] = await Promise.all([creditBalance(viewer.id), yes ? [] : cards()]);
       if (!yes || balance.total < price) {
@@ -396,7 +395,7 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
         if (balance.total < price && !own) return { ...failed(lang, "quota"), cards: found.length ? found : undefined };
         if (!own) {
         const text = `${photo ? SAY[lang].photo : found.length ? SAY[lang].foundSome : SAY[lang].offer}${a.free?.over && !photo ? ` ${SAY[lang].freeOver}` : ""}`;
-        return { lang, text, cards: found.length ? found : undefined, suggestions: [], source: "offer", offer: { credits: price, left: balance.total, first: !choice } };
+        return { lang, text, cards: found.length ? found : undefined, suggestions: [], source: "offer", offer: { credits: price, left: balance.total, first: !may.chosen } };
         }
       }
       if (!own) return { lang, text: "", suggestions: [], source: "offer", offer: { credits: price, left: balance.total, first: false, go: true } };
@@ -404,15 +403,20 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   }
 
   const waited = await a.turn?.wait();
-  if (waited) return fromKept(a, waited);
+  if (waited) {
+    if (input.allow && (input.pay ?? -1) >= price && !dry && !own) await allowCredits(viewer.id, input.allow, price).catch(() => {});
+    return fromKept(a, waited);
+  }
   const page = left ?? (await pageText(place, viewer.id, dry?.plan === "pro" ? "pro" : undefined).catch((): Awaited<ReturnType<typeof pageText>> => ({ access: null, locked: true })));
   const again = async () => !a.free || a.free.take();
-  const common = { userId: viewer.id, question: message, photo: input.photo, code: input.code, output: input.output, manner: [manner, styleNote(style), course ? "" : await readerNote(viewer.id)].filter(Boolean).join("\n"), trial: !!dry, own: own || undefined, key: dry ? undefined : key, again, onStep: input.onStep, stopped: input.stopped };
+  const common = { userId: viewer.id, question: message, photo: input.photo, code: input.code, output: input.output, manner: [manner, styleNote(style), course ? "" : await readerNote(viewer.id)].filter(Boolean).join("\n"), trial: !!dry, own: own || undefined, key: dry ? undefined : key, consent: dry ? undefined : { pay: input.pay, allow: input.allow }, again, onStep: input.onStep, stopped: input.stopped };
   // HSC ICT has its own teacher (code, output, the syllabus); the other courses' lessons are the text in front of the ordinary one.
   const r = course === "ict"
     ? await askIctTutor({ ...common, mode: input.mode ?? "explain", lesson: page.locked || place.kind !== "course" ? undefined : place.lesson, lang: input.codeLang, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })) })
     : await askTutor({ ...common, mode: input.mode, lang, history: history.map((h) => ({ role: h.role === "user" ? "user" : "tutor", text: h.text })), here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text, ref: place.ref } : page.locked ? undefined : page.here, found: left?.passages });
   if (input.stopped?.aborted) return failed(lang, "unavailable");
+  // The setting was changed, or the last of the five times was used in another tab, since this began: ask after all.
+  if (!r.ok && r.error === "price") return { lang, text: SAY[lang].offer, suggestions: [], source: "offer", offer: { credits: price, left: (await creditBalance(viewer.id)).total, first: false } };
   if (!r.ok) return failed(lang, r.error);
   const cited = "sources" in r ? (r.sources as TutorSource[]) : [];
   const sources = await sourcesOf(input, place, cited).catch(() => cited);
@@ -430,5 +434,5 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
       }).catch((e: unknown) => (console.warn("[disha] keep", e instanceof Error ? e.message : e), null))) ?? undefined;
   }
   if (of && !dry) await paidFor(viewer.id, r.receipt, of).catch(() => {});
-  return { lang, cost: dry ? undefined : price, text: r.answer, sources, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", sourceId: of ? `learned:${of}` : undefined, of, model: r.model, version: r.version, receipt: r.receipt };
+  return { lang, cost: dry ? undefined : r.cost, stands: dry ? undefined : (r.stands ?? undefined), text: r.answer, sources, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", sourceId: of ? `learned:${of}` : undefined, of, model: r.model, version: r.version, receipt: r.receipt };
 }

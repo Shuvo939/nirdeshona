@@ -148,6 +148,8 @@ export const creditCharges = pgTable(
     /** Which grants paid, so a refund goes back where it came from. */
     parts: jsonb().$type<{ grant: string; n: number }[]>().notNull(),
     status: text().$type<"held" | "done" | "released">().notNull().default("held"),
+    /** On whose word it was taken: "pressed", "times", "day", "upto:<n>", "exam" (lib/credits/rules Why). Null: before 2 Jan 2027. */
+    why: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp({ withTimezone: true }),
   },
@@ -171,6 +173,8 @@ export const creditLedger = pgTable(
     action: text(),
     /** The post, exam attempt or course it was for: "attempt:<id>", "course:<id>". */
     ref: text(),
+    /** Of a use: the same as on its charge. */
+    why: text(),
     chargeId: uuid(),
     grantId: uuid(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -185,6 +189,12 @@ export const creditChoices = pgTable("credit_choices", {
     .references(() => users.id, { onDelete: "cascade" }),
   /** One answer may take this many without a question; 0 = always ask. */
   upTo: integer().notNull().default(0),
+  /** "The next 5 times": how many are left, each up to this price. Counted down in the charge's own transaction. */
+  times: integer().notNull().default(0),
+  timesUpTo: integer().notNull().default(0),
+  /** "All day today": until the end of the Dhaka day, each up to this price. */
+  dayUntil: timestamp({ withTimezone: true }),
+  dayUpTo: integer().notNull().default(0),
   perDay: integer(),
   perMonth: integer(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -45,7 +45,7 @@ export function NotesSummaryButton({
     setBusy(true);
     setMsg(null);
     try {
-      const res = await fetch("/api/notes/summary", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ courseId, lang: locale }) });
+      const res = await fetch("/api/notes/summary", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders(credits?.cost) }, body: JSON.stringify({ courseId, lang: locale }) });
       const r = (await res.json().catch(() => ({ ok: false, error: res.status === 429 ? "slow" : "unavailable" }))) as Result | { error: string };
       if ("ok" in r && r.ok) {
         sawOwn("summary", r.own);

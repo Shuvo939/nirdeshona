@@ -58,7 +58,7 @@ const bn = {
     pdf: { talk: "পড়ে সাহায্য করো", compress: "সাইজ ছোট করো", split: "পাতা আলাদা করো", "to-images": "ছবি বানাও" },
   },
   offer: {
-    go: "আরও ভালো করে সমাধান করি?", cost: "{n} ক্রেডিট", always: "{n} ক্রেডিট পর্যন্ত আর জিজ্ঞেস কোরো না", left: "আপনার {n} ক্রেডিট আছে। চাপ না দিলে কিছু কাটবে না।", settings: "সীমা বদলান", again: "ছবি বা কোডটা আর এখানে নেই। আবার দিয়ে পাঠান।",
+    go: "আরও ভালো করে সমাধান করি?", cost: "{n} ক্রেডিট", allow: "কখন আবার জিজ্ঞেস করব?", allows: { once: "শুধু এবার", times: "পরের ৫ বার", day: "আজ সারাদিন", always: "সবসময়, প্রতি উত্তরে {n} ক্রেডিট পর্যন্ত" }, notes: { once: "পরের বার আবার জিজ্ঞেস করব।", times: "এটিসহ ৫টি উত্তরে জিজ্ঞেস করব না।", day: "রাত ১২টা পর্যন্ত জিজ্ঞেস করব না।", always: "নিজে না বদলানো পর্যন্ত আর জিজ্ঞেস করব না।" }, left: "আপনার {n} ক্রেডিট আছে। চাপ না দিলে কিছু কাটবে না।", settings: "সীমা বদলান", again: "ছবি বা কোডটা আর এখানে নেই। আবার দিয়ে পাঠান।",
     explain: "নতুন কিছু ভেবে বের করতে AI ক্রেডিট লাগে। আমার জানা উত্তর আর সাইটের সাহায্য সবসময় ফ্রি। উত্তর দিতে না পারলে ক্রেডিট কাটে না, আর একই প্রশ্নে দ্বিতীয়বার লাগে না।",
   },
   hintNote: "এক ধাপ করে এগোবেন। শেষ উত্তর চাইলে তবেই দেখাবে।",
@@ -162,7 +162,7 @@ const en: typeof bn = {
     pdf: { talk: "Read it and help me", compress: "Make it smaller", split: "Split the pages", "to-images": "Turn into pictures" },
   },
   offer: {
-    go: "Shall I work it out properly?", cost: "{n} credits", always: "Don't ask again up to {n} credits", left: "You have {n} credits. Nothing is taken until you press.", settings: "Change my limits", again: "The photo or code is no longer here. Add it again and send.",
+    go: "Shall I work it out properly?", cost: "{n} credits", allow: "When shall I ask again?", allows: { once: "Just this once", times: "The next 5 times", day: "All day today", always: "Always, up to {n} credits an answer" }, notes: { once: "I'll ask again next time.", times: "I won't ask for 5 answers, this one included.", day: "I won't ask until midnight.", always: "I won't ask again until you change it." }, left: "You have {n} credits. Nothing is taken until you press.", settings: "Change my limits", again: "The photo or code is no longer here. Add it again and send.",
     explain: "Thinking something new through takes AI credits. What I already know and help with the site are always free. If I can't answer, nothing is taken, and the same question never costs twice.",
   },
   hintNote: "One step at a time. The final answer comes only when you ask for it.",

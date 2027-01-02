@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Menu, MessageCircleDashed, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
+import { ArrowDown, ArrowUp, Coins, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Menu, MessageCircleDashed, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
 import { stayHere } from "@/components/layout/nav-progress";
 import { usePathname, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -22,6 +22,9 @@ import { chatSubject } from "@/lib/help/chat-subject";
 import { CHAT_TURNS } from "@/lib/help/chat-text";
 import type { ChatStyle } from "@/lib/help/style";
 import { formatNumber } from "@/lib/i18n/config";
+import { onSpend, standsNow } from "@/lib/browser/spend";
+import type { Allow, Standing } from "@/lib/credits/rules";
+import { creditText, standsText } from "@/lib/i18n/credits";
 import { dishaText } from "@/lib/i18n/disha";
 import type { Dict } from "@/lib/i18n/dict";
 import { QUESTION_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
@@ -58,7 +61,7 @@ const DishaSkill = dynamic(() => import("./disha-skill"), { ssr: false });
 const DishaDesk = dynamic(() => import("./disha-desk").then((m) => m.DishaDesk), { ssr: false });
 
 type A = Dict["help"]["agent"];
-type Reply = { own?: boolean; style?: ChatStyle; job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
+type Reply = { own?: boolean; style?: ChatStyle; job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; stands?: Standing; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
 type Msg = DishaMsg;
 type ErrorKey = DishaErrorKey;
 /** When our side can't answer, their own AI account may, if they say so. */
@@ -171,14 +174,14 @@ export function DishaChat({
   const [place, setPlace] = useState<ReturnType<typeof placeOf>>("site");
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
-  const [list, setList] = useState(false);
+  const [list, setList] = useState<false | "chats" | "settings">(false);
   // The list of old conversations is a step inside the chat: a phone's "back" closes it first.
   const chat = useChat();
   const leaveList = useRef<(() => void) | null>(null);
-  const openList = () => {
+  const openList = (tab: "chats" | "settings" = "chats") => {
     const close = () => ((leaveList.current = null), setList(false));
     leaveList.current = (variant === "popup" ? chat?.step(close) : null) ?? close;
-    setList(true);
+    setList(tab);
   };
   const closeList = () => leaveList.current?.();
   const [text, setText] = useState("");
@@ -197,6 +200,9 @@ export function DishaChat({
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
+  /** What the next answers may take without asking, after the last one; changed at once with the settings, in any tab. */
+  const [stands, setStands] = useState<Standing | null>(null);
+  useEffect(() => onSpend((v) => setStands(standsNow(v))), []);
   const [confirm, dialog] = useConfirm(locale);
   const log = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -377,7 +383,7 @@ export function DishaChat({
   /** What was just asked with its photo or code, to go on with once they agree to the price. */
   const asking = useRef<{ id: number; photo: Photo | null; ctx: DishaAsk | null } | null>(null);
 
-  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { own?: boolean; pay?: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }, fresh = false) {
+  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { own?: boolean; pay?: number; allow?: Allow; photo: Photo | null; ctx: DishaAsk | null }, fresh = false) {
     q = q.trim();
     const how = as ?? chosen ?? undefined;
     const on = yes ? yes.ctx : ctx;
@@ -412,12 +418,12 @@ export function DishaChat({
     const hinting = [...before].reverse().flatMap((m) => (m.from === "user" ? [m.mode] : []))[0] === "hint" || undefined;
     try {
       const lastSaid = [...before].reverse().find((m) => m.from === "agent" && !m.offer && !m.error);
-      const ask = async (pay?: number) => {
+      const ask = async (pay?: number, withPhoto = pay !== undefined) => {
         const res = await fetch("/api/help/agent", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/x-ndjson" },
         signal: stop.signal,
-        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, style: styleOf(userId), lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, own: yes?.own || undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
+        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, style: styleOf(userId), lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, own: yes?.own || undefined, pay, allow: pay === undefined ? undefined : yes?.allow, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (withPhoto ? { photo: pic.data } : { pictured: true })) }),
         });
         if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
         return readReply(res, setStep);
@@ -428,8 +434,11 @@ export function DishaChat({
       if (stop.signal.aborted) throw new Error("stopped");
       // A photo leaves this device only once the price is agreed.
       let r: Reply = here ?? (await ask(yes?.pay));
-      if (r.offer?.go) r = await ask(r.offer.credits);
+      // (Allowed before: sent without a price, so what stands is looked at again when it is taken.)
+      if (r.offer?.go) r = await ask(undefined, true);
       if (r.remaining !== undefined) setLeft(r.remaining);
+      // An answer that took nothing says nothing about it.
+      if (r.stands || r.cost) setStands(r.stands ?? null);
       if (r.style) keepStyle(userId, r.style);
       // What it says about their studies, in a word or two; never of a temporary conversation (lib/help/chat-signals.ts).
       if (userId && tempId.current !== id && !r.error) learnFrom(mine.text, r.job, [...before].reverse().find((m) => m.from === "user")?.text);
@@ -469,7 +478,7 @@ export function DishaChat({
   }
 
   /** They agreed: the same question goes on, with what came with it. */
-  const agree = (m: Extract<Msg, { from: "agent" }>, always: boolean, own = false) => {
+  const agree = (m: Extract<Msg, { from: "agent" }>, allow: Allow, own = false) => {
     const mine = msgs.at(-2);
     if ((!m.offer && !own) || mine?.from !== "user") return;
     const had = asking.current?.id === mine.id ? asking.current : null;
@@ -480,7 +489,7 @@ export function DishaChat({
       setNote(T.offer.again);
       return;
     }
-    void send(mine.text, msgs.slice(0, -2), mine.mode, { ...(own ? { own } : { pay: m.offer!.credits, upTo: always ? Math.max(5, m.offer!.credits) : undefined }), photo: had?.photo ?? null, ctx: had?.ctx ?? null });
+    void send(mine.text, msgs.slice(0, -2), mine.mode, { ...(own ? { own } : { pay: m.offer!.credits, allow }), photo: had?.photo ?? null, ctx: had?.ctx ?? null });
   };
 
   /** Sends what is written as this job (the buttons above the box). */
@@ -639,7 +648,7 @@ export function DishaChat({
       <div className={cn("@container flex min-h-0 flex-col", desk ? "w-[25rem] shrink-0 border-r border-border @max-6xl/disha:hidden" : "min-w-0 flex-1")}>
       <div className={cn("flex shrink-0 items-center gap-0.5 px-1.5", full ? "min-h-14 sm:px-3" : "min-h-14 border-b border-border sm:min-h-13")}>
         {user && (
-          <button type="button" onClick={() => (list ? closeList() : openList())} aria-pressed={list} title={T.menu.open} aria-label={T.menu.open} aria-expanded={list} className={cn(iconBtn, list && "bg-muted text-foreground", full && !desk && "@4xl/disha:hidden")}>
+          <button type="button" onClick={() => (list ? closeList() : openList())} aria-pressed={!!list} title={T.menu.open} aria-label={T.menu.open} aria-expanded={!!list} className={cn(iconBtn, list && "bg-muted text-foreground", full && !desk && "@4xl/disha:hidden")}>
             <Menu className="size-5" />
           </button>
         )}
@@ -674,7 +683,7 @@ export function DishaChat({
       </div>
 
       {list && userId ? (
-        <DishaMenu locale={locale} userId={userId}>
+        <DishaMenu locale={locale} userId={userId} first={list}>
           <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onEmpty={() => fresh()} onAsk={(q) => (closeList(), void send(q))} />
         </DishaMenu>
       ) : (
@@ -770,8 +779,8 @@ export function DishaChat({
                     ) : (
                       m.cards && m.cards.length > 0 && <FoundCards cards={m.cards} />
                     )}
-                    {m.offer && m.id === last?.id && !busy && <DishaOffer locale={locale} offer={m.offer} onYes={(always) => agree(m, always)} />}
-                    {user && m.id === last?.id && !busy && (m.offer || OWN_MAY.includes(m.error ?? "")) && <DishaOwn locale={locale} add={m.error === "quota"} onYes={() => agree(m, false, true)} />}
+                    {m.offer && m.id === last?.id && !busy && <DishaOffer locale={locale} offer={m.offer} onYes={(allow) => agree(m, allow)} />}
+                    {user && m.id === last?.id && !busy && (m.offer || OWN_MAY.includes(m.error ?? "")) && <DishaOwn locale={locale} add={m.error === "quota"} onYes={() => agree(m, "once", true)} />}
                     {m.sources && m.sources.length > 0 && (
                       <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <span className="font-semibold">{L.sources}</span>
@@ -832,6 +841,15 @@ export function DishaChat({
           </div>
 
           <div className={cn("w-full shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]", full && "mx-auto max-w-[50rem]")}>
+            {stands && userId && (
+              <p className="mb-2 flex flex-wrap items-center gap-x-1.5 px-1 text-xs text-muted-foreground" data-disha-stands={stands.by}>
+                <Coins aria-hidden className="size-3.5" /> {standsText(stands, locale)}
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => openList("settings")} className="min-h-8 font-semibold text-foreground underline underline-offset-2">
+                  {creditText(locale).stands.change}
+                </button>
+              </p>
+            )}
             {!busy && <ChatSay locale={locale} reply={last?.from === "agent" ? last.ref : undefined} questions={msgs.filter((m) => m.from === "user").length} />}
             {/* What follows on from an answer the site gave itself; the teacher's have their own buttons. */}
             {!busy && last?.from === "agent" && !last.error && !last.receipt && !last.of && !last.offer && (last.suggestions?.length ?? 0) > 0 && (

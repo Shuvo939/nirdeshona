@@ -183,6 +183,8 @@ export const ownText = (lang: Locale) => (lang === "bn" ? bn : en);
 
 /** The message for a failure of one's own AI ("own_key" …); null when it was something else. */
 export function ownSay(lang: Locale, code: string | null | undefined): string | null {
+  // Said by every tool, whoever answers: the price went up after the page was opened.
+  if (code === "price") return lang === "en" ? "The price has changed since you opened this page. Nothing was taken. Reload the page to see the new price." : "পাতাটি খোলার পরে দাম বদলেছে। কোনো ক্রেডিট কাটেনি। নতুন দাম দেখতে পাতাটি আবার খুলুন।";
   const key = code?.startsWith("own_") ? (code.slice(4) as keyof typeof bn.errors) : null;
   return key ? (ownText(lang).errors[key] ?? null) : null;
 }

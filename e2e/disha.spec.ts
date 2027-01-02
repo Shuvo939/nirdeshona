@@ -20,7 +20,7 @@ test.beforeAll(async () => {
   await sql.end();
 });
 
-type Sent = { message: string; mode?: string; hinting?: boolean; photo?: string; pictured?: boolean; pay?: number; upTo?: number };
+type Sent = { message: string; mode?: string; hinting?: boolean; photo?: string; pictured?: boolean; pay?: number; allow?: string };
 /** Answers instead of the AI; `wait` holds the answer back, `price` asks first (step 4 of the ladder). */
 async function teacher(page: Page, wait = 0, price = false) {
   const sent: Sent[] = [];
@@ -189,11 +189,12 @@ test.describe("signed in", () => {
     expect(sent[0].photo).toBeUndefined();
     const offer = log.locator("[data-disha-offer]");
     await expect(offer).toContainText("৪ ক্রেডিট");
-    await offer.getByRole("checkbox").check();
+    await expect(offer.getByRole("radio", { name: "শুধু এবার" })).toBeChecked();
+    await offer.getByText("পরের ৫ বার").tap();
     await offer.getByRole("button").tap();
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].photo).toMatch(/^\/9j\//);
-    expect(sent[1]).toMatchObject({ pay: 4, upTo: 5 });
+    expect(sent[1]).toMatchObject({ pay: 4, allow: "times" });
     await expect(offer).toHaveCount(0);
   });
 });

@@ -18,7 +18,7 @@ import { MIN_GOOD, parseQuiz, systemPrompt, TEXT_MIN_WORDS, userPrompt, words, t
  */
 
 export type QuizRequest = { text: string; title?: string; count: number; type?: QuizType; hardness?: Hardness; avoid?: string[]; parentId?: string | null; lang: QuizLang };
-export type QuizResult = { ok: true; /** Their own AI made it. */ own?: boolean; questions: QuizQuestion[]; runId: string | null; remaining: number | null } | { ok: false; error: "too_short" | "exam" | "quota" | "limit" | "busy" | "empty" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
+export type QuizResult = { ok: true; /** Their own AI made it. */ own?: boolean; questions: QuizQuestion[]; runId: string | null; remaining: number | null } | { ok: false; error: "too_short" | "exam" | "quota" | "limit" | "price" | "busy" | "empty" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function makeQuiz(userId: string, input: QuizRequest): Promise<QuizResult> {
   if (words(input.text) < TEXT_MIN_WORDS) return { ok: false, error: "too_short" };
