@@ -5,6 +5,7 @@ import { ChapterTests } from "@/components/course-kit/chapter-tests";
 import { KitCheck } from "@/components/course-kit/pages/check";
 import { kitContent } from "@/lib/course-kit/all";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { getDict } from "@/lib/i18n/dict";
 import { unitBySlug } from "@/lib/course-kit/content";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapt
   const c = unitBySlug(course, chapter);
   if (!c || !isLocale(lang)) return {};
   const T = getDict(lang).ict.chapterCheck;
-  return { title: `${T.title.replace("{n}", formatNumber(c.n, lang))}: ${c.title} — HSC ICT`, description: T.text, alternates: { canonical: `/${lang}/ict/${c.slug}/test` } };
+  return kitMeta(course, lang, `/${c.slug}/test`, `${T.title.replace("{n}", formatNumber(c.n, lang))}: ${c.title} — HSC ICT`, T.text);
 }
 
 export default async function ChapterCheckPage({ params }: PageProps<"/[lang]/ict/[chapter]/test">) {

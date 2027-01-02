@@ -13,7 +13,7 @@ Update this table after every module and every phase.
 | 5 | Personal learning | Level check, plan for 90 / 60 / 30 days, 15 minutes a day, notebook of mistakes, expected marks only with enough answers | done (2 Jan 2027): `/english-2nd/plan`, one list for both papers (`lib/course-kit/plan.ts`) |
 | 6 | Disha knows the course | Questions on a rule answered from our own texts before any AI; a hint before the answer | done (2 Jan 2027): every lesson of the course in the index, the rules as rows of their own (`lib/help/grammar.ts`), "Hint" in every practice set of grammar |
 | 7 | Motivation and teacher | Challenges, badges, same set with a friend, notes PDF, video slot, admin page on where learners get stuck | done (2 Jan 2027): challenge, badges, the same paper with a friend, Q&A, news and certificate from the kit; `/<chapter>/notes` one page to read or print; a video field on every lesson in the admin; `/admin/courses/learning` |
-| 8 | Publishing | Modules 0 to 7 and the studio open, the rest "coming"; free and Pro split changeable in the admin; no claim without proof | to do |
+| 8 | Publishing | Modules 0 to 7 and the studio open, the rest "coming"; free and Pro split changeable in the admin; no claim without proof | done (2 Jan 2027): all 18 chapters open, free until Shuvo sets a price; free / Pro / mixed, each lesson, the number of free sets and the tools are set in Admin → Courses; every page in the sitemap with its own title, description, bn/en pair and its place in the course for search engines (`lib/course-kit/meta.ts`); no "best" or "sure A+" anywhere |
 
 Order: starts when part 5 of Disha (8f) is live. Phases 0 to 4 in one go (after module 5 a stop for Shuvo's yes), then the earlier
 order of steps goes on, with phases 5 to 8 in between.

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ChapterTests } from "@/components/course-kit/chapter-tests";
 import { KitUnit } from "@/components/course-kit/pages/unit";
 import { kitContent } from "@/lib/course-kit/all";
-import { isLocale } from "@/lib/i18n/config";
+import { kitMeta } from "@/lib/course-kit/meta";
+import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { unitBySlug } from "@/lib/course-kit/content";
 
 // Made when it is first opened, then kept until its text or who may open it changes (docs/COURSE_FILES.md). An address that is not in the index is a 404.
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapt
   const course = await kitContent("ict");
   const c = unitBySlug(course, chapter);
   if (!c) return {};
-  return { title: `${c.title} — HSC ICT অধ্যায় ${c.n}`, description: c.blurb, alternates: { canonical: `/${lang}/ict/${c.slug}` } };
+  return kitMeta(course, lang, `/${c.slug}`, `${c.title} — HSC ICT অধ্যায় ${formatNumber(c.n, "bn")}`, c.blurb);
 }
 
 export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[chapter]">) {

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { StudioStart } from "@/components/ict/studio/start";
 import { PageHero } from "@/components/ui/page-hero";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { isLocale } from "@/lib/i18n/config";
 import { STUDIO } from "@/lib/i18n/ict-studio";
 
@@ -14,7 +15,7 @@ export const generateStaticParams = () => [{ lang: "bn" }];
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/code">): Promise<Metadata> {
   const { lang } = await params;
   const T = STUDIO[isLocale(lang) ? lang : "bn"];
-  return { title: `${T.title} | HSC ICT`, description: T.text, alternates: { canonical: `/${lang}/ict/code` } };
+  return kitMeta(await kitContent("ict"), lang, `/code`, `${T.title} | HSC ICT`, T.text);
 }
 
 export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">) {

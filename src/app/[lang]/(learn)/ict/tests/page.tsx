@@ -11,6 +11,7 @@ import type { Paper } from "@/lib/course-kit/question-bank";
 import { kitTests } from "@/lib/course-kit/tests-file";
 import { kitContent } from "@/lib/course-kit/all";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { getDict } from "@/lib/i18n/dict";
 import type { IctLabels } from "@/lib/i18n/ict";
 
@@ -20,7 +21,7 @@ export const generateStaticParams = () => [{ lang: "bn" }];
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/tests">): Promise<Metadata> {
   const { lang } = await params;
   const L = getDict(isLocale(lang) ? lang : "bn").ict;
-  return { title: `${L.testsPage.title} — HSC ICT`, description: L.testsPage.text, alternates: { canonical: `/${lang}/ict/tests` } };
+  return kitMeta(await kitContent("ict"), lang, `/tests`, `${L.testsPage.title} — HSC ICT`, L.testsPage.text);
 }
 
 /** Every way to test yourself in the course: board-style model tests, chapter tests, mistakes and unseen questions. */

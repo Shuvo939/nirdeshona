@@ -9,6 +9,7 @@ import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { isLab, LAB_LIST } from "@/lib/ict/labs";
 import { kitContent } from "@/lib/course-kit/all";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict/lab/[l
   const { lang, lab } = await params;
   const L = getDict(isLocale(lang) ? lang : "bn").ict;
   if (!isLab(lab)) return {};
-  return { title: `${L.labNames[lab]} — HSC ICT ল্যাব`, description: L.labText[lab], alternates: { canonical: `/${lang}/ict/lab/${lab}` } };
+  return kitMeta(await kitContent("ict"), lang, `/lab/${lab}`, `${L.labNames[lab]} — HSC ICT ল্যাব`, L.labText[lab]);
 }
 
 /** One lab, full width, with the lessons that use it. */

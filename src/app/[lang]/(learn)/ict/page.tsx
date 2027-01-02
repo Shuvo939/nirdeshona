@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { KitHome } from "@/components/course-kit/pages/home";
 import { kitContent } from "@/lib/course-kit/all";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
@@ -12,7 +13,7 @@ export const generateStaticParams = () => [{ lang: "bn" }];
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict">): Promise<Metadata> {
   const { lang } = await params;
   const L = getDict(isLocale(lang) ? lang : "bn").ict;
-  return { title: L.name, description: L.text, alternates: { canonical: `/${lang}/ict`, languages: { bn: "/bn/ict", en: "/en/ict" } } };
+  return kitMeta(await kitContent("ict"), lang, "", L.name, L.text);
 }
 
 export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {

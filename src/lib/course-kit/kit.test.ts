@@ -8,6 +8,7 @@ import { ICT } from "@/lib/ict/kit";
 
 import { kitContent } from "./all";
 import { allLessons, lessonKeyIn, outlineOf, unitKey } from "./content";
+import { lessonAbout } from "./meta";
 import { insideKit, keyOfKit, KIT_LIST, KIT_ROOTS, KITS, lessonPathOf, readKey } from "./kit";
 
 vi.mock("server-only", () => ({}));
@@ -44,5 +45,12 @@ describe("course kit", () => {
   it("every course says chapter, never module, in both languages", () => {
     const flat = (x: unknown): string[] => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(flat) : []);
     for (const def of [ICT, ENG1, ENG2]) for (const l of ["bn", "en"] as const) expect(flat(def.labels(l)).filter((s) => /মডিউল|\bmodules?\b/i.test(s)), `${def.kit.id} ${l}`).toEqual([]);
+  });
+});
+
+describe("what a search result says under a lesson", () => {
+  it("has the English name when the title hasn't, and reads as a sentence", () => {
+    expect(lessonAbout({ title: "বিশ্বগ্রাম", en: "global village" }, ["ধারণা বলতে পারবে।", "উপাদান চিনবে"])).toBe("Global village. ধারণা বলতে পারবে; উপাদান চিনবে।");
+    expect(lessonAbout({ title: "Narration: say, tell", en: "Narration" }, ["বদলাতে পারবে"])).toBe("বদলাতে পারবে।");
   });
 });

@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { KitLesson } from "@/components/course-kit/pages/lesson";
 import { findIn, lessonKeyIn, movedIn } from "@/lib/course-kit/content";
 import { kitContent } from "@/lib/course-kit/all";
+import { kitMeta, lessonAbout } from "@/lib/course-kit/meta";
 import { isLocale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapt
   const f = findIn(course, chapter, lesson);
   if (!f) return {};
   const { objectives } = await course.lesson(lessonKeyIn(course.kit, f.chapter, f.lesson));
-  return { title: `${f.lesson.title} — HSC ICT`, description: objectives.join(" · "), alternates: { canonical: `/${lang}/ict/${f.chapter.slug}/${f.lesson.slug}` } };
+  return kitMeta(course, lang, `/${f.chapter.slug}/${f.lesson.slug}`, `${f.lesson.title} — HSC ICT`, lessonAbout(f.lesson, objectives));
 }
 
 export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[chapter]/[lesson]">) {
