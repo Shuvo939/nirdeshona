@@ -14,9 +14,20 @@ dropped: see "Where every earlier request lives" at the end.
 
 ---
 
-## Now: the final AI command (updated 28 Dec 2026)
+## Now: the big command (2 January 2027)
 
-**A new session starts here.** The steps run in order: build, test, merge, deploy, smoke check, next. The full command is
+**A new session starts at "Next" in [NEXT_BIG.md](NEXT_BIG.md)** (order, progress, "Done when" and the command word for word). Its four parts:
+
+| Step | Work | State |
+|---|---|---|
+| N1 | Disha at the level of the best assistants: asking before credits, remembering the talk, answers drafted in the admin, own AI, a store of 30,000 (ক) | to do |
+| N2 | "Lessons of the book" of Bangla 1st and English 1st as an interactive board book, and the exam year asked first (খ) | to do |
+| N3 | Messages, emoji, GIFs and stickers (গ) | to do |
+| N4 | 30,000 checked answers for Disha (ঘ) | 498 written, going live |
+
+## The final AI command (updated 28 Dec 2026; its leftovers run inside the order of NEXT_BIG.md)
+
+The steps run in order: build, test, merge, deploy, smoke check, next. The full command is
 `.tmp-local/final-command.md` (only on Shuvo's laptop); decisions taken on the way are in `docs/AI_PROGRESS.md`. Update this
 table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are the command of 28 Dec 2026: `docs/PERSONALISATION.md`, with "Done when" for each.
 
@@ -40,7 +51,7 @@ table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are t
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | live (#569), for the owner only until `AI_KEYS_SECRET` is set |
 | 10 | `grade-v2` and the model test | 10a (#570) and 10b (#571) live; 10c own AI in practice exams live (#572); 10d shadow mode made. Switches stay off until teachers approved checks and a model passed |
 | 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | live as `content_index.topics` (Disha part 2) |
-| 11 | Search by meaning, related posts, explanations (with Gemini Batch for the big run), voice | to do |
+| 11 | Search by meaning, related posts, explanations (with Gemini Batch for the big run), voice | live #574, #575; explanations made, voice to do |
 | 11b | Personalisation everywhere: one store of interests (`feed_interests`), skipping, something new in every ten, every list ordered by `lib/feed` | to do |
 | 11c | Our own adverts between feed cards and Pro messages at the right moment | to do |
 | 12 | Admin panel in line with the main site, with one page for personalisation and adverts, then one final report in Bengali | to do |

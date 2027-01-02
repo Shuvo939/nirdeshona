@@ -81,6 +81,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
       { href: "/questions/review", label: "Question review", icon: CheckCheck, need: "staff", keywords: "approve publish ai checked queue" },
       { href: "/questions/checks", label: "Marking checks", icon: ListChecks, need: "staff", keywords: "rubric checks written answers approve draft marks grade" },
+      { href: "/questions/explanations", label: "Explanations", icon: Lightbulb, need: "staff", keywords: "why right wrong answer key check ai draft approve solution" },
       { href: "/questions/papers", label: "Past papers", icon: ScrollText, need: "editor", keywords: "board question import pdf scan bcs ssc hsc admission" },
       { href: "/questions/factory", label: "AI factory", icon: Sparkles, need: "editor", keywords: "generate ai question mcq create pilot" },
       { href: "/questions/starter", label: "Starter bank", icon: Layers, need: "editor", keywords: "coverage targets gaps fill bank ssc hsc batch" },

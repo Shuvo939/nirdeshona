@@ -15,6 +15,7 @@ import { renewTests, tellPages } from "@/lib/course-kit/renew";
 import { testsUpkeep } from "@/lib/course-kit/tests-file";
 import { sendDishaWeek } from "@/lib/help/insights";
 import { basisUpkeep, keysUpkeep } from "@/lib/help/learned";
+import { explainRun } from "@/lib/exam/explain";
 import { fillRun } from "@/lib/help/fill";
 import { secondChecks } from "@/lib/help/second-check";
 import { purgeReplies } from "@/lib/help/replies";
@@ -60,6 +61,8 @@ export async function POST(req: Request) {
   const dishaChecks = await secondChecks().catch((e: unknown) => String(e).slice(0, 200));
   // Disha's store, filled beforehand (lib/help/fill).
   const dishaFill = await fillRun().catch((e: unknown) => String(e).slice(0, 200));
+  // Explanations for questions that have none (lib/exam/explain).
+  const explained = await explainRun().catch((e: unknown) => String(e).slice(0, 200));
   const dishaWeek = await sendDishaWeek().catch((e: unknown) => String(e).slice(0, 200));
   // What members cleared from their feed's memory: 30 days (lib/feed/learn).
   const feed = await purgeClearedMemory().catch((e: unknown) => String(e).slice(0, 200));
@@ -87,5 +90,5 @@ export async function POST(req: Request) {
   // Model tests whose queue message was lost, and drafts of marking checks (lib/ai/eval, lib/grading/checks-admin).
   const ai = await Promise.all([resumeRuns(), draftWaiting()]).then(() => "ok", (e: unknown) => String(e).slice(0, 200));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), ai, publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, courseTests, pictures });
+  return json({ ...(await runMaintenance()), ai, explained, publish, points, digests, reminders, quote, priorities, circulars, trash, moderation, credits, disha, dishaChecks, dishaFill, dishaWeek, feed, registry, seen, courses, courseTests, pictures });
 }

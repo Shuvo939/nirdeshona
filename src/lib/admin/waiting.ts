@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 
 import type { AdminAccess } from "@/components/admin/admin-sections";
 import { db } from "@/lib/db";
-import { articles, attemptAnswers, contactMessages, dishaReports, purchases, quotes, reports, sections, writerApplications } from "@/lib/db/schema";
+import { articles, attemptAnswers, contactMessages, dishaReports, purchases, questionExplanations, quotes, reports, sections, writerApplications } from "@/lib/db/schema";
 
 /** What waits for a decision, by admin page: the small numbers in the menu. */
 export type Waiting = Record<string, number>;
@@ -13,6 +13,7 @@ export type Waiting = Record<string, number>;
 export async function adminWaiting(a: AdminAccess): Promise<Waiting> {
   const parts: [string, boolean, ReturnType<typeof sql>][] = [
     ["/review", true, sql`(select count(*) from ${attemptAnswers} where ${attemptAnswers.status} = 'needs_review')`],
+    ["/questions/explanations", !!a.staff, sql`(select count(*) from ${questionExplanations} where ${questionExplanations.state} = 'key')`],
     ["/inbox", a.content, sql`(select count(*) from ${contactMessages} where ${contactMessages.status} = 'new')`],
     ["/reports", a.content, sql`(select count(distinct (${reports.targetType}, ${reports.targetId})) from ${reports} where ${reports.status} = 'open')`],
     ["/blog", a.content, sql`(select count(*) from ${articles} inner join ${sections} on ${sections.id} = ${articles.sectionId} where ${sections.slug} = 'blog' and ${articles.status} = 'review' and ${articles.trashedAt} is null)`],

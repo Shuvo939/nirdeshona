@@ -7,6 +7,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  real,
   smallint,
   text,
   timestamp,
@@ -887,4 +888,37 @@ export const gradingReviews = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.answerId)],
+);
+
+/**
+ * An explanation made by AI for a question that has none (lib/exam/explain). Nobody but staff sees it until
+ * somebody approves it: then it goes into `questions.explanation`.
+ * solve: waits to be solved blind · write: solved as the key says, waits for its text · draft: to be read ·
+ * key: the AI came to another answer, a person looks at the answer key · approved · rejected · failed.
+ */
+export const questionExplanations = pgTable(
+  "question_explanations",
+  {
+    questionId: uuid()
+      .primaryKey()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    state: text().$type<"solve" | "write" | "draft" | "key" | "approved" | "rejected" | "failed">().notNull().default("solve"),
+    /** In a batch on its way, since. */
+    sentAt: timestamp({ withTimezone: true }),
+    tries: smallint().notNull().default(0),
+    text: text(),
+    /** What the AI answered by itself, how sure it was (0..1) and what it found wrong with the question. */
+    solved: text(),
+    sure: real(),
+    note: text(),
+    /** Hash of the question and its key at that time. */
+    basis: text().notNull(),
+    model: text(),
+    version: text().notNull(),
+    reviewedBy: text().references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.state, t.updatedAt)],
 );
