@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Menu, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
+import { ArrowDown, ArrowUp, LifeBuoy, Loader2, LogIn, Maximize2, Megaphone, Menu, MessageCircleDashed, Minus, Paperclip, Send, Sparkles, Square, SquarePen, FileText, X } from "@/components/icons";
 import { stayHere } from "@/components/layout/nav-progress";
 import { usePathname, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -15,10 +15,11 @@ import { VoiceButton } from "@/components/ui/voice-button";
 import { addText } from "@/components/photo/photo-text";
 import { accountKey } from "@/lib/account-storage";
 import { chatTitle } from "@/lib/browser/chat-store";
-import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, syncChat, syncWaiting, trashAccountChat, writeChats, DRAFT, OPEN_CHAT, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
+import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, keepTemp, syncNow, syncSoon, syncWaiting, tempChat, trashAccountChat, writeChats, DRAFT, OPEN_CHAT, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
 import { askLocal, openLocal } from "@/lib/browser/disha-local";
 import type { Photo } from "@/lib/browser/photo";
 import { chatSubject } from "@/lib/help/chat-subject";
+import { CHAT_TURNS } from "@/lib/help/chat-text";
 import { formatNumber } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
 import type { Dict } from "@/lib/i18n/dict";
@@ -197,6 +198,9 @@ export function DishaChat({
   const voiceBase = useRef("");
   // The conversation on screen, for an answer that arrives after switching to another one.
   const chatNow = useRef<string | null>(null);
+  /** A temporary conversation: kept nowhere. */
+  const [temp, setTemp] = useState(false);
+  const tempId = useRef<string | null>(null);
   const course = place === "ict" || place === "ictLesson";
   const W = course ? L.course : L.site;
 
@@ -208,8 +212,12 @@ export function DishaChat({
 
   const keep = useCallback(
     (id: string, all: Msg[]) => {
-      const good = all.filter((m) => !(m.from === "agent" && m.error)).slice(-40);
+      const good = all.filter((m) => !(m.from === "agent" && m.error)).slice(-CHAT_TURNS);
       if (!good.length) return;
+      if (tempId.current === id) {
+        keepTemp(userId, good);
+        return;
+      }
       if (!userId) {
         keepGuest(good);
         return;
@@ -219,19 +227,31 @@ export function DishaChat({
       const old = readChats(userId);
       const had = old.find((c) => c.id === id);
       const subject = had?.extra?.subject && had.extra.subject !== "other" ? had.extra.subject : chatSubject(good.flatMap((m) => (m.from === "user" ? [m.text] : [])), window.location.pathname);
-      writeChats(userId, [{ id, title: chatTitle(title), updatedAt: stamp(), msgs: good, extra: { ...had?.extra, subject, dirty: true } }, ...old.filter((c) => c.id !== id)]);
+      writeChats(userId, [{ id, title: had?.extra?.named ? had.title : chatTitle(title), updatedAt: stamp(), msgs: good, extra: { ...had?.extra, subject, dirty: true } }, ...old.filter((c) => c.id !== id)]);
     },
     [userId, L.photoSent, L.name],
   );
   /** Into the account, for the other devices. If it had to become a conversation of its own, it goes on as that one. */
   const sync = (id: string) => {
-    if (!userId) return;
-    void syncChat(userId, id, (to) => {
+    if (!userId || tempId.current === id) return;
+    syncSoon(userId, id, (to) => {
       if (chatNow.current !== id) return;
       chatNow.current = to;
       setChatId(to);
-    }).catch(() => {});
+    });
   };
+  // Left, or put in the background: what waits goes to the account now.
+  useEffect(() => {
+    const hide = () => document.visibilityState === "hidden" && syncNow(true);
+    const leave = () => syncNow(true);
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", leave);
+      syncNow();
+    };
+  }, []);
   /** Everything the account doesn't have yet. */
   const syncAll = useCallback(async () => {
     if (!userId) return;
@@ -241,7 +261,12 @@ export function DishaChat({
       setChatId(to);
     });
   }, [userId]);
-  const show = (id: string, all: Msg[]) => {
+  const show = (id: string, all: Msg[], passing = false) => {
+    syncNow();
+    // A temporary one is gone once it is left.
+    keepTemp(userId, passing ? all : null);
+    tempId.current = passing ? id : null;
+    setTemp(passing);
     setNewest(null);
     setChosen(null);
     chatNow.current = id;
@@ -257,7 +282,12 @@ export function DishaChat({
     const guest = guestChat();
     let id = newDishaId();
     let all: Msg[] = guest;
-    if (userId) {
+    const passing = tempChat(userId);
+    tempId.current = passing ? id : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- known only in the browser
+    setTemp(!!passing);
+    if (passing) all = passing;
+    else if (userId) {
       if (guest.length) {
         keep(id, guest);
         clearGuest();
@@ -272,7 +302,7 @@ export function DishaChat({
       }
     }
     chatNow.current = id;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- kept in this browser, known only after hydration
+     
     setChatId(id);
     setMsgs(all);
     setText((v) => v || tabGet(DRAFT, userId));
@@ -282,11 +312,11 @@ export function DishaChat({
 
   // What is being written outlives a closed window, a reload and the way to the full page.
   useEffect(() => {
-    if (chatId) tabPut(DRAFT, userId, text);
-  }, [text, chatId, userId]);
+    if (chatId) tabPut(DRAFT, userId, temp ? "" : text);
+  }, [text, chatId, userId, temp]);
   useEffect(() => {
-    if (chatId) tabPut(OPEN_CHAT, userId, chatId);
-  }, [chatId, userId]);
+    if (chatId && !temp) tabPut(OPEN_CHAT, userId, chatId);
+  }, [chatId, userId, temp]);
 
   // Scrolled up: a button leads back down. At the end, the end stays in view when the room changes (a phone's keyboard).
   const [away, setAway] = useState(false);
@@ -377,7 +407,7 @@ export function DishaChat({
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/x-ndjson" },
         signal: stop.signal,
-        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
+        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
         });
         if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
         return readReply(res, setStep);
@@ -482,13 +512,13 @@ export function DishaChat({
     }
   };
 
-  const fresh = () => {
-    show(newDishaId(), []);
+  const fresh = (passing = false) => {
+    show(newDishaId(), [], passing);
     setText("");
     setPhoto(null);
     setPdf(null);
     setCtx(null);
-    if (!userId) clearGuest();
+    if (!userId && !passing) clearGuest();
     setTimeout(() => box.current?.focus(), 50);
   };
   const openRow = async (r: HistoryRow): Promise<"gone" | "offline" | void> => {
@@ -588,7 +618,7 @@ export function DishaChat({
     >
       {full && (userId || status === "loading") && !desk && (
         <aside className="hidden w-72 shrink-0 flex-col border-r border-border bg-muted/40 @4xl/disha:flex">
-          {userId && <DishaHistory side locale={locale} labels={L} userId={userId} now={chatId} onNew={fresh} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => void send(q)} />}
+          {userId && <DishaHistory side locale={locale} labels={L} userId={userId} now={chatId} onNew={() => fresh()} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onEmpty={() => fresh()} onAsk={(q) => void send(q)} />}
         </aside>
       )}
       <div className={cn("@container flex min-h-0 flex-col", desk ? "w-[25rem] shrink-0 border-r border-border @max-6xl/disha:hidden" : "min-w-0 flex-1")}>
@@ -599,10 +629,15 @@ export function DishaChat({
           </button>
         )}
         <p className={cn("flex min-w-0 flex-1 items-center gap-2 text-[15px] font-bold", !user && "pl-2")}>
-          <DishaFace className="size-7" dot={false} /> <span className="truncate">{L.name}</span>
+          <DishaFace className="size-7" dot={false} /> <span className="truncate">{temp ? T.temp.on : L.name}</span>
         </p>
+        {!list && (empty || temp) && (
+          <button type="button" aria-pressed={temp} onClick={() => fresh(!temp)} title={temp ? T.temp.off : T.temp.on} aria-label={temp ? T.temp.off : T.temp.on} className={cn(iconBtn, temp && "bg-foreground text-background hover:bg-foreground/85 hover:text-background")}>
+            <MessageCircleDashed className="size-[18px]" />
+          </button>
+        )}
         {(msgs.length > 0 || list) && (
-          <button type="button" onClick={fresh} title={L.newChat} aria-label={L.newChat} className={cn(iconBtn, full && user && !desk && "@4xl/disha:hidden")}>
+          <button type="button" onClick={() => fresh()} title={L.newChat} aria-label={L.newChat} className={cn(iconBtn, full && user && !desk && "@4xl/disha:hidden")}>
             <SquarePen className="size-[18px]" />
           </button>
         )}
@@ -625,7 +660,7 @@ export function DishaChat({
 
       {list && userId ? (
         <DishaMenu locale={locale}>
-          <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onAsk={(q) => (closeList(), void send(q))} />
+          <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onEmpty={() => fresh()} onAsk={(q) => (closeList(), void send(q))} />
         </DishaMenu>
       ) : (
         <div className={cn("flex min-h-0 flex-1 flex-col", full && empty && "justify-center pb-[8vh]", full && !chatId && "invisible")}>
@@ -642,6 +677,11 @@ export function DishaChat({
                   ) : (
                     <span className="font-medium">{start.notice.text}</span>
                   )}
+                </li>
+              )}
+              {temp && (
+                <li role="status" className="flex items-start gap-2.5 rounded-2xl border border-dashed border-border px-3.5 py-2.5 text-sm text-muted-foreground" data-disha-temp>
+                  <MessageCircleDashed aria-hidden className="mt-0.5 size-4 shrink-0" /> {T.temp.note}
                 </li>
               )}
               {empty && start?.closed && (

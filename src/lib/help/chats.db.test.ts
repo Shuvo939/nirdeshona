@@ -48,4 +48,44 @@ describe.runIf(process.env.ITEST)("conversations with Disha (local Postgres)", (
       await db.delete(s.users).where(inArray(s.users.id, [me, other]));
     }
   });
+
+  it("can be pinned, named, saved in parts and deleted together, each by its owner only", { timeout: 60_000 }, async () => {
+    const { db } = await import("@/lib/db");
+    const s = await import("@/lib/db/schema");
+    const { inArray } = await import("drizzle-orm");
+    const { ChatInput, chatsPart, keepChat, labelChat, listChats, trashAllChats } = await import("./chats");
+    const { memberTrash } = await import("@/lib/trash/member");
+
+    const stamp = Date.now();
+    const [me, other] = [`itest-chat-c-${stamp}`, `itest-chat-d-${stamp}`];
+    await db.insert(s.users).values([me, other].map((id) => ({ id, name: "Chat test", email: `${id}@example.invalid`, emailVerified: true })));
+    const chat = (id: string, title: string, base?: string) => ChatInput.parse({ id, title, subject: "math", msgs: [{ id: 1, from: "user", text: title }], base });
+    const ids = Array.from({ length: 23 }, () => crypto.randomUUID());
+    try {
+      const first = await keepChat(me, chat(ids[0], "প্রথম"));
+      for (const [i, id] of ids.entries()) if (i) await keepChat(me, chat(id, `কথা ${i}`));
+      const theirs = crypto.randomUUID();
+      await keepChat(other, chat(theirs, "অন্যের"));
+
+      expect(await labelChat(other, ids[0], { title: "চুরি", pinned: true })).toBe(false);
+      expect(await labelChat(me, ids[0], { title: "আমার নাম", pinned: true })).toBe(true);
+      expect((await listChats(me))[0]).toMatchObject({ id: ids[0], title: "আমার নাম", pinned: true });
+      // Naming it is no new version: the device that knew it goes on, and its old title doesn't come back.
+      expect(await keepChat(me, chat(ids[0], "প্রথম", first!))).toBeTruthy();
+      expect((await listChats(me))[0].title).toBe("আমার নাম");
+      expect(await labelChat(me, ids[0], { pinned: false })).toBe(true);
+      expect((await listChats(me)).some((c) => c.pinned)).toBe(false);
+
+      const [a, b] = [await chatsPart(me, 0), await chatsPart(me, 1)];
+      expect([a.chats.length, a.more, b.chats.length, b.more]).toEqual([20, true, 3, false]);
+      expect(a.chats[0].msgs).toHaveLength(1);
+
+      expect(await trashAllChats(me)).toBe(23);
+      expect(await listChats(me)).toEqual([]);
+      expect(await memberTrash(me)).toHaveLength(23);
+      expect((await listChats(other)).map((c) => c.id)).toEqual([theirs]);
+    } finally {
+      await db.delete(s.users).where(inArray(s.users.id, [me, other]));
+    }
+  });
 });

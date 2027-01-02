@@ -10,6 +10,7 @@ import { MODES } from "@/lib/ict/tutor-rules";
 import { likePattern } from "@/lib/search/variants";
 
 import { CHAT_SUBJECTS } from "./chat-subject";
+import { CHAT_TURNS } from "./chat-text";
 
 /*
  * Conversations with Disha kept in the account, so they are there on every device. The browser sends the
@@ -20,6 +21,8 @@ import { CHAT_SUBJECTS } from "./chat-subject";
 /** Kept per person; older ones go to the Trash first. */
 const MAX = 200;
 export const CHAT_BYTES = 300_000;
+/** Conversations in one part of the download of them all. */
+const PART = 20;
 
 const link = z.string().max(400);
 const Msg = z.object({
@@ -51,7 +54,7 @@ const Msg = z.object({
   sig: z.string().max(40).optional(),
   offer: z.object({ credits: z.number().int().min(0).max(1000), left: z.number().int().min(0), first: z.boolean() }).optional(),
 });
-export const ChatInput = z.object({ id: z.uuid(), title: z.string().trim().min(1).max(80), subject: z.enum(CHAT_SUBJECTS), msgs: z.array(Msg).min(1).max(40), base: z.iso.datetime().nullish() });
+export const ChatInput = z.object({ id: z.uuid(), title: z.string().trim().min(1).max(80), subject: z.enum(CHAT_SUBJECTS), msgs: z.array(Msg).min(1).max(CHAT_TURNS), base: z.iso.datetime().nullish() });
 export type ChatInput = z.output<typeof ChatInput>;
 
 const mine = (userId: string) => and(eq(dishaChats.userId, userId), isNull(dishaChats.trashedAt));
@@ -59,10 +62,10 @@ const mine = (userId: string) => and(eq(dishaChats.userId, userId), isNull(disha
 /** The newest first, without their messages. `q` also looks inside them. */
 export async function listChats(userId: string, q = "") {
   const rows = await db
-    .select({ id: dishaChats.id, title: dishaChats.title, subject: dishaChats.subject, at: dishaChats.updatedAt })
+    .select({ id: dishaChats.id, title: dishaChats.title, subject: dishaChats.subject, at: dishaChats.updatedAt, pinned: sql<boolean>`${dishaChats.pinnedAt} is not null` })
     .from(dishaChats)
     .where(and(mine(userId), q.trim() ? sql`(select string_agg(m->>'text', ' ') from jsonb_array_elements(${dishaChats.msgs}) m) ilike ${likePattern(q.trim())}` : undefined))
-    .orderBy(desc(dishaChats.updatedAt))
+    .orderBy(sql`${dishaChats.pinnedAt} desc nulls last`, desc(dishaChats.updatedAt))
     .limit(MAX);
   return rows.map((r) => ({ ...r, at: r.at.toISOString() }));
 }
@@ -77,21 +80,38 @@ export async function keepChat(userId: string, c: ChatInput): Promise<string | n
   const at = new Date();
   const { base, id, ...rest } = c;
   if (base) {
+    // The title stays: they may have given it a name of their own.
+    const { subject, msgs } = rest;
     const [r] = await db
       .update(dishaChats)
-      .set({ ...rest, updatedAt: at })
+      .set({ subject, msgs, updatedAt: at })
       .where(and(eq(dishaChats.id, id), mine(userId), sql`date_trunc('milliseconds', ${dishaChats.updatedAt}) = ${base}::timestamptz`))
       .returning({ id: dishaChats.id });
     return r ? at.toISOString() : null;
   }
   const [r] = await db.insert(dishaChats).values({ id, userId, ...rest, createdAt: at, updatedAt: at }).onConflictDoNothing().returning({ id: dishaChats.id });
   if (!r) return null;
-  const old = await db.select({ id: dishaChats.id }).from(dishaChats).where(mine(userId)).orderBy(desc(dishaChats.updatedAt)).offset(MAX).limit(50);
+  const old = await db.select({ id: dishaChats.id }).from(dishaChats).where(mine(userId)).orderBy(sql`${dishaChats.pinnedAt} desc nulls last`, desc(dishaChats.updatedAt)).offset(MAX).limit(50);
   if (old.length) await db.update(dishaChats).set({ trashedAt: at }).where(inArray(dishaChats.id, old.map((x) => x.id)));
   return at.toISOString();
 }
 
 export const trashChat = async (userId: string, id: string) => (await db.update(dishaChats).set({ trashedAt: new Date() }).where(and(eq(dishaChats.id, id), mine(userId))).returning({ id: dishaChats.id })).length > 0;
+
+/** Every one of them to the Trash. Returns how many. */
+export const trashAllChats = async (userId: string) => (await db.update(dishaChats).set({ trashedAt: new Date() }).where(mine(userId)).returning({ id: dishaChats.id })).length;
+
+/** A name of their own, or to the top of the list. Its version stays, so another device isn't told it changed. */
+export async function labelChat(userId: string, id: string, v: { title?: string; pinned?: boolean }): Promise<boolean> {
+  const set = { ...(v.title !== undefined && { title: v.title }), ...(v.pinned !== undefined && { pinnedAt: v.pinned ? new Date() : null }) };
+  return (await db.update(dishaChats).set(set).where(and(eq(dishaChats.id, id), mine(userId))).returning({ id: dishaChats.id })).length > 0;
+}
+
+/** Their conversations with the messages, a part at a time, to save on the device. */
+export async function chatsPart(userId: string, part: number) {
+  const rows = await db.select({ title: dishaChats.title, msgs: dishaChats.msgs, at: dishaChats.updatedAt }).from(dishaChats).where(mine(userId)).orderBy(desc(dishaChats.updatedAt), dishaChats.id).limit(PART + 1).offset(part * PART);
+  return { chats: rows.slice(0, PART).map((r) => ({ ...r, at: r.at.toISOString() })), more: rows.length > PART };
+}
 
 /* ------------------------------------------------------------------ the Trash (lib/trash/member) */
 

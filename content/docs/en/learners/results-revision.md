@@ -57,6 +57,8 @@ Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), a
 - **Photos:** press **+** to take or choose one, cut it down to the question and turn it if needed. You are told before sending if it looks blurry. If you only need the words, reading a photo or PDF is free and happens on your device.
 - Under an answer you can ask for something simpler, an example or a question, copy it, or put it in revision. **Stop** ends the wait and takes no credits.
 - Conversations are kept in your account, so you have them on every device. **Earlier chats** lists them by subject and can be searched; **New chat** starts afresh. A deleted one stays in the [Trash](/dashboard/trash) for 30 days. Photos are not kept, and only you can see your conversations. Details like phone numbers or e-mail addresses are removed before a question goes to the AI.
+- In the list, **More (⋯)** on a conversation lets you pin it, rename it, download it as a text file or delete it. At the end of the list: **Download all** and **Delete all**.
+- **Temporary chat:** press the dotted message icon at the top of a new chat. It is kept nowhere and is gone once you leave it.
 - **If an answer looks wrong:** press the flag under it, choose a reason, and write the right answer if you know it. Only the question and that answer are sent; earlier messages go only if you tick them, and photos never do. Your reports and where they stand are listed under **Earlier chats**. You are told when it is fixed, and credits a wrong answer took come back.
 - AI can make mistakes; check important facts with your book or teacher. Disha won't write essays or assignments for you — it helps you understand.
 

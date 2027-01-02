@@ -11,9 +11,9 @@ Update this table after every part.
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | live (#473); searches of guests still ask the server |
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
-| 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | **done** (2 Jan 2027): see "Part 6" below |
-| 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | **live** (#481, 29 Dec): new look, page held still while Disha or a chat is open. Left: pin and rename a conversation (with part 8), a real screen reader and phone |
-| 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | to do |
+| 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | live (#566, 2 Jan 2027): see "Part 6" below |
+| 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | **live** (#481, 29 Dec): new look, page held still while Disha or a chat is open. Pin and rename came with part 8. Left: a real screen reader and phone |
+| 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | **done** (2 Jan 2027): see "Part 8" below |
 | 9 | Learning from chats, personal Disha | Only signals, all of them seen and deletable; forbidden kinds never stored | to do |
 
 Order: 0, then 1 together with 4a, 2, 3, 4b (first 3,000), 5 to 9. More batches of 4b go between later steps.
@@ -47,6 +47,17 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **Written answers, PDF, quiz from own notes** open beside the talk on a computer and over the whole screen on a phone, as before, from words or "/". "+" has only photo, photo from the gallery, PDF, and text from a photo or PDF.
 - **Cost:** a quiz in the talk took the AI teacher's credits each time; now no AI and no credits where the bank has the topic (today HSC ICT whole, and a few small sets). One database read an hour for the list, the rest as in practice.
 - **Not done:** the two English courses' own question sets aren't in this bank, so "English grammar quiz" still goes to the teacher, with the lesson linked.
+
+## Part 8: saving chats
+
+- **When:** first on the device. To the account once nothing has been said for 12 seconds, when another conversation is opened, or when the page is put away; what didn't get there goes when Disha is opened next. Five questions in a row are one write instead of five.
+- **Guest:** in the tab only; signing in takes the conversation along.
+- **Temporary chat** (button in the header of an empty conversation, guests too): only in the memory of the page. Not in the browser's storage, not in the account, and the server neither keeps its answer for others nor its words in the count of open questions. Gone when left or reloaded.
+- **Text only:** a photo, PDF or sound never goes with it; only "there was a photo".
+- **Theirs to handle:** pin, rename, save one as a text file or all in one file, delete one or all (Trash, 30 days). A name of their own stays when the talk goes on, also on another device.
+- **Staff** have no page, query or search over conversations. A report carries the question and the answer only, and what came before only with the member's tick.
+- **Room:** at most 200 messages in a conversation and 200 conversations a person (the oldest unpinned goes to the Trash). Buttons and signatures of older answers are left out, and Postgres packs the text. Measured on made-up talks: 5 questions 4.9 KB, 20 questions 18 KB, 100 questions 90 KB, before leaving those out (a further 25–30% less). Reckoned: 20 talks of 5 questions is about 100 KB a member, 1 GB for 10,000 such members; the most one person can fill is about 23 MB.
+- **Loading:** the list comes without messages, 30 rows shown at a time; one conversation is read when opened; "save all" comes 20 at a time.
 
 ## Decisions
 

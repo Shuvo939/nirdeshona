@@ -81,6 +81,13 @@ const bn = {
     here: "শুধু এই ডিভাইসে",
     part: "নতুন অংশ শুধু এই ডিভাইসে",
     trash: "এটি ট্র্যাশে যাবে, ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।",
+    more: "আরও", pin: "ওপরে পিন করুন", unpin: "পিন খুলুন", pinned: "পিন করা", rename: "নাম বদলান", name: "নতুন নাম", save: "রাখুন", cancel: "বাতিল", download: "নামান", next: "আরও {n}টি দেখুন",
+    all2: { download: "সব নামান", remove: "সব মুছুন", title: "সব কথোপকথন মুছবেন?", text: "{n}টি কথোপকথন ট্র্যাশে যাবে, ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।", done: "সব কথোপকথন ট্র্যাশে গেছে", file: "দিশার সঙ্গে কথা" },
+    failed: "হলো না। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  },
+  temp: {
+    on: "অস্থায়ী চ্যাট", off: "অস্থায়ী চ্যাট বন্ধ করুন",
+    note: "এই কথা কোথাও রাখা হবে না, এখান থেকে কিছু শেখাও হবে না। চ্যাট ছাড়লে বা পাতা নতুন করে খুললে মুছে যাবে।",
   },
   subjects: { ict: "আইসিটি", math: "গণিত", physics: "পদার্থ", chemistry: "রসায়ন", biology: "জীববিজ্ঞান", bangla: "বাংলা", english: "ইংরেজি", gk: "সাধারণ জ্ঞান", site: "সাইটের সাহায্য", other: "অন্যান্য" },
 };
@@ -164,6 +171,13 @@ const en: typeof bn = {
     here: "Only on this device",
     part: "Newest part only on this device",
     trash: "It goes to the Trash; you can bring it back within 30 days.",
+    more: "More", pin: "Pin to the top", unpin: "Unpin", pinned: "Pinned", rename: "Rename", name: "New name", save: "Save", cancel: "Cancel", download: "Download", next: "Show {n} more",
+    all2: { download: "Download all", remove: "Delete all", title: "Delete every conversation?", text: "{n} conversations go to the Trash; you can bring them back within 30 days.", done: "Every conversation is in the Trash", file: "Talks with Disha" },
+    failed: "That didn't work. Check the internet and try again.",
+  },
+  temp: {
+    on: "Temporary chat", off: "End the temporary chat",
+    note: "This talk is kept nowhere and nothing is learned from it. It is gone when you leave it or open the page afresh.",
   },
   subjects: { ict: "ICT", math: "Maths", physics: "Physics", chemistry: "Chemistry", biology: "Biology", bangla: "Bangla", english: "English", gk: "General knowledge", site: "Help with the site", other: "Other" },
 };

@@ -1556,7 +1556,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Reading results, merit lists, revising mistakes, the question of the day and streaks.",
   "order": 2,
   "updated": "2026-12-28",
-  "minutes": 10,
+  "minutes": 11,
   "headings": [
    {
     "depth": 2,
