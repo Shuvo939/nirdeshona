@@ -14,7 +14,7 @@ export const FOUNDATION_RULES = {
   ing: { name: "be + V-ing", why: "আগে is, are, was বা were আছে আর কাজটি চলছে, তাই V-ing।", lesson: "tense-map" },
   pron: { name: "Pronoun-এর রূপ", why: "কাজ করে: he, she, they। কাজটি যার ওপর হয়: him, her, them। কার জিনিস: his, her, their।", lesson: "nouns-and-pronouns" },
   plural: { name: "একটি না অনেক", why: "two, many-র পরে বা অনেকের কথা হলে noun plural।", lesson: "nouns-and-pronouns" },
-  job: { name: "শব্দের কাজ", why: "Noun-এর আগে adjective (kind heart), কাজটি কীভাবে হয় বোঝাতে adverb (speak clearly)।", lesson: "word-jobs" },
+  job: { name: "Parts of Speech", why: "Noun-এর আগে adjective (kind heart), কাজটি কীভাবে হয় বোঝাতে adverb (speak clearly)।", lesson: "word-jobs" },
 } as const satisfies Record<string, Rule>;
 export const VERB_RULES = {
   present: { name: "Simple present", why: "অভ্যাস, সাধারণ সত্য বা সব সময়ের কথা, তাই simple present।", lesson: "present-signals" },

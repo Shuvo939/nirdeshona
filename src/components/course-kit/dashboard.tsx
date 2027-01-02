@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, BookOpenCheck } from "@/components/icons";
-import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { formatNumber, type Locale, weekdayText } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ export function IctDashboard({ L, locale }: { L: IctLabels; locale: Locale }) {
           {me.week.map((d) => (
             <span key={d.day} className="flex h-full flex-1 flex-col justify-end gap-1 text-center">
               <span title={`${d.day}: ${d.count}`} className={cn("block rounded-lg", d.count ? "bg-success" : "bg-muted")} style={{ height: `${Math.max(10, (d.count / max) * 100)}%` }} />
-              <span className="text-[11px] leading-none text-muted-foreground">{new Date(`${d.day.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB", { weekday: "short", timeZone: "UTC" })}</span>
+              <span className="text-[11px] leading-none text-muted-foreground">{weekdayText(`${d.day.slice(0, 10)}T00:00:00Z`, locale, { short: true })}</span>
             </span>
           ))}
         </div>

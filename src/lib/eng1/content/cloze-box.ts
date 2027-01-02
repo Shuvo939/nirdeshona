@@ -24,7 +24,7 @@ const seat: Lesson = {
     { t: "lab", lab: "gap", caption: "ফাঁকে চাপ দাও, যে শব্দগুলো উত্তর বলে দেয় সেগুলো রঙিন হবে" },
     mcq("\"The old man spoke so ___ that nobody heard him.\"", ["softly", "soft", "softness", "soften"], 0, "spoke কীভাবে? adverb: softly।"),
     { t: "figure", fig: "word-fan", caption: "শেষ অক্ষর দেখে ধরন চেনা", props: { word: "Ending", items: [{ p: "-tion, -ment, -ness, -ity", bn: "noun", eg: "kindness" }, { p: "-ful, -ous, -able, -ive", bn: "adjective", eg: "famous" }, { p: "-ly", bn: "adverb", eg: "quickly" }, { p: "-ize, -en, -fy", bn: "verb", eg: "widen" }] } },
-    { t: "note", md: "কোন শব্দ sentence-এ কী কাজ করে, পুরোটা ২য় পত্রের [শব্দের কাজ](/bn/english-2nd/foundation/word-jobs) পাঠে।" },
+    { t: "note", md: "কোন শব্দ sentence-এ কী কাজ করে, পুরোটা ২য় পত্রের [Parts of Speech](/bn/english-2nd/foundation/word-jobs) পাঠে।" },
     { t: "exam", items: ["উত্তর লেখো (a), (b) নম্বর দিয়ে, শুধু শব্দটি। পুরো passage তোলার দরকার নেই।", "প্রতিটি ০.৫, তাই একটি ফাঁকে এক মিনিটের বেশি নয়।", "প্রশ্নে লেখা থাকলে একটি শব্দ একাধিকবার বসতে পারে। না থাকলে একবার।"] },
     { t: "tricks", items: ["শুরুতে বাক্সের প্রতিটি শব্দের ওপরে n, v, adj, adv লিখে নাও।", "যেটা নিশ্চিত সেটা আগে বসাও, শব্দটি কেটে দাও। বাক্স ছোট হলে বাকিগুলো সহজ।", "-ly আছে মানেই adverb নয়: friendly, lovely, lonely adjective।"] },
     { t: "memory", md: "**আগে আসন, পরে অর্থ।** ভুল আসনে ভালো শব্দও ভুল।" },

@@ -8,7 +8,7 @@ import { PdfDocument } from "@/components/pdf/pdf";
 import { confirmNow } from "@/components/ui/confirm";
 import { Overlay } from "@/components/ui/sheet";
 import { saveFile } from "@/lib/browser/zip";
-import type { Locale } from "@/lib/i18n/config";
+import { dateText, type Locale } from "@/lib/i18n/config";
 import type { TextStudioText } from "@/lib/i18n/text-studio";
 import { DOCX_TYPE } from "@/lib/tools/cv/docx";
 import { transform } from "@/lib/tools/text";
@@ -196,7 +196,7 @@ function RefForm({ start, style, R, L, onKeep, onClose, onRemove }: { start: Ref
             <Input value={r.day} inputMode="numeric" maxLength={2} onChange={(e) => set({ day: e.target.value })} placeholder={R.day} aria-label={R.day} />
             <select value={r.month} onChange={(e) => set({ month: e.target.value })} aria-label={R.month} className={cn(field, "px-2")}>
               <option value="">{R.noMonth}</option>
-              {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{new Intl.DateTimeFormat(L.words === "Words" ? "en" : "bn", { month: "long" }).format(new Date(2026, i, 1))}</option>)}
+              {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{dateText(Date.UTC(2026, i, 1), L.words === "Words" ? "en" : "bn", { day: false, year: false, zone: "utc" })}</option>)}
             </select>
             <Input data-f="year" value={r.year} inputMode="numeric" maxLength={4} onChange={(e) => set({ year: e.target.value })} placeholder={R.year} aria-label={R.year} />
           </div>

@@ -7,7 +7,7 @@ import { Eraser, ExternalLink, FileDown, Images, Loader2, Undo2 } from "@/compon
 import { blank, makeFile, type FileType } from "@/lib/browser/photo-desk";
 import { loadJsPdf } from "@/lib/browser/libs";
 import { saveFile } from "@/lib/browser/zip";
-import type { Locale } from "@/lib/i18n/config";
+import { dateText, type Locale } from "@/lib/i18n/config";
 import type { PhotoText } from "@/lib/i18n/photo-studio";
 import { clampSize, mmPx, PRESETS, presetOf } from "@/lib/tools/photo/presets";
 import { layout, PAPERS } from "@/lib/tools/photo/print-sheet";
@@ -90,7 +90,7 @@ export function SizePanel({ job, c, locale, T, onPreset, onSize, onSet }: { job:
   const [unit, setUnit] = useState<"px" | "mm" | "inch">("px");
   const list = PRESETS.filter((p) => (job === "signature" ? p.use === "sign" : p.use === "photo" && (job !== "passport" || p.mm)));
   const own = presetOf(c.preset);
-  const day = (iso: string) => new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
+  const day = (iso: string) => dateText(iso, locale, { month: "short", zone: "utc" });
   const card = "flex min-h-14 flex-col items-start justify-center rounded-xl border border-border px-3 py-2 text-left transition hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
   const names = S.presets as Record<string, string>;
   return (

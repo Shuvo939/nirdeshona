@@ -61,7 +61,7 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 5.5 | Student code never on our servers; limits of time, memory, output; old projects open | | holds: everything runs in the browser; 5 seconds, 64 MB, limited output; old projects open in the studio |
 | 5.6 | Challenges by chapter and level, solved marks, hints in steps, answer only after a try or "show" | | live (#556), 2 Jan 2027: 76 challenges (HTML 16, C and Python by chapter 5, SQL by chapter 6), every solution run by the tests; e2e `challenges.spec.ts` |
 | 6 | Both English courses (and ICT where it fits): plan by weak items, mistakes coming back, routine by exam date, Disha's help, teacher's part, search | ENGLISH2.md phases 5 to 8, ENGLISH1.md phase 5 on | the plan page of all three courses made (`/<course>/plan`: today, route, mistakes, marks, level check), live (#557); Disha knows every course's lessons and rules and a practice set gives a hint, live (#558); one-page notes of every chapter (`/<course>/<chapter>/notes`), a video for any lesson and the page on where learners get stuck live (#559); search: bn/en pairs, place in the course and better descriptions for every course page |
-| 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | | |
+| 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | `e2e/every-page.spec.ts` green | every page of the three courses opened as a learner on the production build (`gh workflow run ci.yml --ref <branch> -f every_page=true`): first run 28 findings of over 700 pages (English header 20px too wide at 1280), no dead link, error or closed door |
 
 ## Added on 1 January 2027 (Shuvo's messages of the day)
 

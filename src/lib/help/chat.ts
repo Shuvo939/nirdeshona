@@ -6,6 +6,8 @@
  * site facts. Heavy feelings get care first, not jokes.
  */
 
+import { clockText, dateText } from "@/lib/i18n/config";
+
 import type { Lang } from "./agent-core";
 import { normalize } from "./search";
 
@@ -360,7 +362,6 @@ const fmtNum = (n: number, lang: Lang) => (lang === "bn" ? n.toLocaleString("bn-
 /** A reply for everyday talk, with follow-up chips. `now` is injectable for tests. */
 export function chatReply(intent: ChatIntent, text: string, lang: Lang, now = new Date()): { text: string; suggestions: string[] } {
   const chips = FOLLOW[lang][intent] ?? [];
-  const tz = { timeZone: "Asia/Dhaka" } as const;
   switch (intent) {
     case "joke":
       return { text: vary(JOKES[lang], text), suggestions: chips };
@@ -373,11 +374,11 @@ export function chatReply(intent: ChatIntent, text: string, lang: Lang, now = ne
     case "motivate":
       return { text: vary(MOTIVATE[lang], text), suggestions: chips };
     case "time": {
-      const t = now.toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-GB", { ...tz, hour: "numeric", minute: "2-digit" });
+      const t = clockText(now, lang);
       return { text: lang === "bn" ? `বাংলাদেশে এখন ${t}। ⏰` : `It's ${t} in Bangladesh right now. ⏰`, suggestions: [] };
     }
     case "date": {
-      const d = now.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { ...tz, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const d = dateText(now, lang, { weekday: true });
       return { text: lang === "bn" ? `আজ ${d}। 📅` : `Today is ${d}. 📅`, suggestions: [] };
     }
     case "math": {

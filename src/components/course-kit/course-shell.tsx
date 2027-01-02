@@ -130,7 +130,7 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
-          <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:min-w-16 lg:border-l lg:border-border lg:pl-3">
+          <Link href={home} className="flex min-w-0 shrink-[9999] items-center gap-2.5 pl-1 lg:min-w-16 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />
             {/* The whole name or none of it: a name that does not fit wraps out of sight instead of being cut to a letter. */}
             <span className="flex h-6 min-w-0 flex-wrap overflow-hidden text-[15px] leading-6 font-bold max-lg:hidden">
@@ -149,8 +149,9 @@ export async function CourseHeader({ course, locale }: { course: KitContent; loc
           <div className="ml-auto flex min-w-0 pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ToolButton id="search" label={L.tools.search} className="flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.07] text-sm text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden xl:w-40 xl:justify-start xl:px-4 min-[1400px]:w-64 2xl:w-80">
+          {/* Wider letters than usual: first the course's name goes, then the search box narrows; nothing leaves the screen. */}
+          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 xl:shrink [&>*]:shrink-0">
+            <ToolButton id="search" label={L.tools.search} className="flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.07] text-sm text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden xl:w-40 xl:min-w-10 xl:!shrink xl:justify-start xl:px-4 min-[1400px]:w-64 2xl:w-80">
               <SearchIcon className="size-5 shrink-0" /> <span className="truncate max-xl:sr-only">{S.searchLessons}</span>
             </ToolButton>
             <CourseView locale={locale} />

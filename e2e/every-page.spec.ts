@@ -26,8 +26,8 @@ async function look(page: Page, url: string): Promise<{ bad: string[]; links: st
     const r = await page.goto(url, { timeout: 45_000 });
     if (r?.status() !== 200) bad.add(`status ${r?.status()}`);
     const main = () => page.evaluate(() => (document.querySelector("main") ?? document.body).innerText);
-    const settled = await expect.poll(async () => WAITING.test(await main()) || (await page.locator("[data-enrol-wall]:visible").count()) > 0, { timeout: 15_000, intervals: [300, 500, 1000] }).toBe(false).then(() => true, () => false);
-    if (!settled) bad.add(`stays closed or waiting: ${(await main()).match(WAITING)?.[0] ?? "enrol"}`);
+    const settled = await expect.poll(async () => WAITING.test(await main()) || (await main()).length < 100 || (await page.locator("[data-enrol-wall]:visible").count()) > 0, { timeout: 15_000, intervals: [300, 500, 1000] }).toBe(false).then(() => true, () => false);
+    if (!settled) bad.add(`stays closed or waiting: ${(await main()).match(WAITING)?.[0] ?? ((await main()).length < 100 ? "nearly empty" : "enrol")}`);
     for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 780 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -37,15 +37,13 @@ async function look(page: Page, url: string): Promise<{ bad: string[]; links: st
       const main = document.querySelector("main") ?? document.body;
       return {
         h1: document.querySelectorAll("h1").length,
-        odd: main.innerText.match(/\bundefined\b|\[object |\bNaN\b|\{[a-z]\}/)?.[0],
-        size: main.innerText.length,
+        odd: main.innerText.match(/\bundefined\b(?! (?:reference|symbol))|\[object |\bNaN\b|\{[a-z]\}/)?.[0],
         nameless: [...main.querySelectorAll("button, a[href]")].filter((b) => (b as HTMLElement).offsetParent && !(b.textContent?.trim() || b.getAttribute("aria-label") || b.getAttribute("title") || b.querySelector("img[alt]:not([alt=''])"))).length,
         links: [...main.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href")!.split("#")[0]),
       };
     });
     if (seen.h1 !== 1) bad.add(`${seen.h1} main headings`);
     if (seen.odd) bad.add(`says "${seen.odd}"`);
-    if (seen.size < 100) bad.add("nearly empty");
     if (seen.nameless) bad.add(`${seen.nameless} buttons or links without a name`);
     links = seen.links;
   } catch (e) {

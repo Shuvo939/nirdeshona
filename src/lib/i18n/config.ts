@@ -68,6 +68,12 @@ export function formatDate(date: Date | string, locale: Locale, withTime = false
   return withTime ? `${dateText(date, locale)}, ${clockText(date, locale)}` : dateText(date, locale);
 }
 
+/** "শনিবার" / "Saturday"; short: "শনি" / "Sat". Of the date as it is in UTC unless asked for Dhaka. */
+export function weekdayText(date: Date | string | number, locale: Locale, { short = false, zone = "utc" }: { short?: boolean; zone?: "dhaka" | "utc" } = {}): string {
+  const name = WEEKDAYS[locale][new Date(new Date(date).getTime() + (zone === "utc" ? 0 : DHAKA)).getUTCDay()];
+  return !short ? name : locale === "bn" ? name.replace(/বার$/, "") : name.slice(0, 3);
+}
+
 /** "৫ মিনিট আগে" / "5 minutes ago"; older than a week falls back to the date. */
 export function timeAgo(date: Date | string, locale: Locale, now: number = Date.now()): string {
   const diff = Math.round((new Date(date).getTime() - now) / 1000);
