@@ -5,7 +5,7 @@ One report only, when every line below is ticked. Decisions go to `docs/FOR_SHUV
 
 ## Next
 
-Part 6 is made (#557 to #560). Then the last look (7).
+All parts are made and on live (#527 to #564). Left for people: an English teacher and an ICT teacher reading the texts, and a round on a real phone. After this: Disha phases 6 to 9 (docs/DISHA.md), then steps 9 to 12 of docs/AI_PROGRESS.md.
 
 How it is built: a paper is a list of the course's practice sets (`kit_papers`, `lib/course-kit/papers.ts`), sat at `/<course>/tests/hall?id=…` (`hall.tsx`, one question: `paper-part.tsx`). The last 5 sets of each item (3 topics of a writing item) are kept: `use: "check"` in the index (`scripts/courses/sources.ts` KEPT), in no list, no page of their own, opened only by a unit's check (`board-check.tsx`). A later model uses `use: "model"`. MCQ of the question bank stays with the exam engine.
 
@@ -61,7 +61,7 @@ State: blank = to do, "made" = on a branch, "live (#n)" = merged, deployed and l
 | 5.5 | Student code never on our servers; limits of time, memory, output; old projects open | | holds: everything runs in the browser; 5 seconds, 64 MB, limited output; old projects open in the studio |
 | 5.6 | Challenges by chapter and level, solved marks, hints in steps, answer only after a try or "show" | | live (#556), 2 Jan 2027: 76 challenges (HTML 16, C and Python by chapter 5, SQL by chapter 6), every solution run by the tests; e2e `challenges.spec.ts` |
 | 6 | Both English courses (and ICT where it fits): plan by weak items, mistakes coming back, routine by exam date, Disha's help, teacher's part, search | ENGLISH2.md phases 5 to 8, ENGLISH1.md phase 5 on | the plan page of all three courses made (`/<course>/plan`: today, route, mistakes, marks, level check), live (#557); Disha knows every course's lessons and rules and a practice set gives a hint, live (#558); one-page notes of every chapter (`/<course>/<chapter>/notes`), a video for any lesson and the page on where learners get stuck live (#559); search: bn/en pairs, place in the course and better descriptions for every course page |
-| 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | `e2e/every-page.spec.ts` green | every page of the three courses opened as a learner on the production build (`gh workflow run ci.yml --ref <branch> -f every_page=true`): first run 28 findings of over 700 pages (English header 20px too wide at 1280), no dead link, error or closed door |
+| 7 | Whole round on live as a learner in all three courses, then every line above compared, then the report | `e2e/every-page.spec.ts` green | done 2 Jan 2027, as far as it can be without a learner's account on live: every page of the three courses opened as an enrolled learner on the production build (over 700 pages; first run 28 findings, put right in #562, second run green); live looked at as a visitor at 390 and 1280, light and dark. Found there and put right: dark blocks flat black or white (#563), a white 404 page in dark mode (#563), Disha asking for a login when asked how a paper's marks are shared out (#564). **Not done on live:** sitting a paper, a lab or the studio as a signed-in learner, a real phone |
 
 ## Added on 1 January 2027 (Shuvo's messages of the day)
 
