@@ -53,7 +53,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "ফলাফল পড়া, মেধাতালিকা, ভুল প্রশ্নের রিভিশন, দিনের প্রশ্ন আর স্ট্রিক।",
   "order": 2,
   "updated": "2026-12-28",
-  "minutes": 8,
+  "minutes": 9,
   "headings": [
    {
     "depth": 2,

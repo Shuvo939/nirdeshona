@@ -12,8 +12,6 @@ import { cut, toCanvas, turned, WHOLE, type Box } from "@/lib/browser/picture";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
 import { photoText } from "@/lib/i18n/photo";
-import type { DeskTool } from "@/lib/study/tools";
-import { ToolIcon } from "@/components/study/kit/tool-icon";
 import { cn } from "@/lib/utils";
 
 const PhotoDialog = dynamic(() => import("@/components/photo/photo-dialog").then((m) => m.PhotoDialog), { ssr: false });
@@ -23,15 +21,12 @@ type Pic = { canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean };
 const SOFT = 12;
 const picOf = (canvas: HTMLCanvasElement): Pic => ({ canvas, url: canvas.toDataURL("image/jpeg", 0.8), box: WHOLE, soft: preparePage(canvas).sharp < SOFT });
 
-/** What "+" opens besides files; a PDF has its own line above. */
-const TOOLS_HERE = ["writing", "quiz", "coach", "planner"] as const satisfies readonly DeskTool[];
-
 /**
  * "+" beside Disha's box: a photo for the teacher (taken or chosen, then cut, turned and checked for blur
  * before it costs anything), or only the words of a photo or PDF, read on this device for free.
- * Then a PDF, and the study tools, which open beside the talk.
+ * Then a PDF. Everything else she can do is asked for in words, or picked from the "/" list.
  */
-export function DishaAttach({ locale, photos, room, onPhoto, onText, onPdf, onTool, onBad }: { locale: Locale; /** Signed in: the teacher can look at a photo. */ photos: boolean; room: number; onPhoto: (p: Photo) => void; onText: (text: string) => void; onPdf: (file: File) => void; onTool: (tool: DeskTool) => void; onBad: () => void }) {
+export function DishaAttach({ locale, photos, room, onPhoto, onText, onPdf, onBad }: { locale: Locale; /** Signed in: the teacher can look at a photo. */ photos: boolean; room: number; onPhoto: (p: Photo) => void; onText: (text: string) => void; onPdf: (file: File) => void; onBad: () => void }) {
   const T = dishaText(locale);
   const P = photoText(locale);
   const [menu, setMenu] = useState(false);
@@ -101,14 +96,6 @@ export function DishaAttach({ locale, photos, room, onPhoto, onText, onPdf, onTo
                 </span>
               </button>
             </li>
-            <li role="separator" className="mx-3 my-1.5 border-t border-border" />
-            {TOOLS_HERE.map((k) => (
-              <li key={k}>
-                <button type="button" role="menuitem" onClick={() => onTool(k)} className={cn(item, "pl-2")}>
-                  <ToolIcon tool={k} className="size-7 rounded-lg" /> {T.desk.names[k]}
-                </button>
-              </li>
-            ))}
           </ul>
         </>
       )}

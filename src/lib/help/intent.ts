@@ -34,6 +34,8 @@ const FROM_TEXT = `(?:নোট|লেখা|টেক্সট|অধ্যা�
 const MAKE = `(?:বানা|তৈরি|বানি|করে দা|make|create|generate|banao|banaye|banai)`;
 const QUIZ = `(?:কুইজ|এমসিকিউ|প্রশ্ন|mcqs?|quiz(?:zes)?|questions?)`;
 const MAKE_QUIZ = re(`${FROM_TEXT}.{0,40}${QUIZ}.{0,20}|${QUIZ}.{0,30}${MAKE}|${MAKE}.{0,30}${QUIZ}|${QUIZ}.{0,20}(?:from|out of) (?:this|my|these|the)`);
+/** "ICT কুইজ দাও", "HTML থেকে ৫টা MCQ": asked now, not made from a text. */
+const QUIZ_GIVE = re(`(?:কুইজ|এমসিকিউ|বহুনির্বাচনি|\\bmcqs?\\b|\\bquiz(?:zes)?\\b) ?(?:দা|দি|দে|নাও|নিন|নেন|ধর|কর|চাই|dao|din|de |koro|dhoro|please)|(?:give|ask) me .{0,20}(?:mcqs?|quiz|questions?)|(?:থেকে|theke) .{0,16}প্রশ্ন ?(?:কর|ধর|দা|দি|koro)|^(?:\\S+ ){1,4}(?:কুইজ|quiz)$`);
 const ROUTINE = re(`${B}রুটিন|পড়ার (?:প্ল্যান|পরিকল্পনা)|স্টাডি প্ল্যান|\\b(?:routine|study plan|timetable|study schedule)\\b|(?:মাসে|দিনে|সপ্তাহে|months?|weeks?|days?).{0,24}(?:শেষ করার|সিলেবাস শেষ|finish).{0,24}(?:প্ল্যান|পরিকল্পনা|plan)`);
 const CHECK = re(`(?:উত্তর|খাতা|সৃজনশীল|রচনা|লেখা|লিখেছি|uttor|khata|lekha).{0,30}(?:দেখে (?:দা|দি)|যাচাই|নম্বর (?:দা|দি|কত)|কত নম্বর|কত পা|মূল্যায়ন|মার্ক|check|dekhe d|number d)|কত নম্বর (?:পাব|পেতাম)|\\b(?:check|mark|grade|evaluate|score)\\b.{0,24}\\b(?:my|this)\\b.{0,20}\\b(?:answer|essay|writing|paragraph|script)\\b|how many marks`);
 const WRONG_LANG = re(`বানান|ব্যাকরণ|শুদ্ধ|গ্রামার|\\b(?:spelling|grammar|proofread|banan|grammer)\\b`);
@@ -123,6 +125,7 @@ function plain({ message, photo, code, history = [], lang = "bn" }: Heard): Unde
   if (PDF.test(t)) return sure("pdf");
   if (CODE.test(t)) return sure("code");
   if (MAKE_QUIZ.test(t) && !re(`প্রশ্ন (?:আছে|হলো)|mcq test`).test(t)) return sure("make_quiz");
+  if (QUIZ_GIVE.test(t)) return sure("quiz_me");
   if (re(`(?:go|went) wrong in (?:this|it)|এখানে ভুল`).test(t)) return sure("mistake");
   const self = selfKind(m);
   if (self === "weak" || self === "today" || COACH.test(t)) return sure("coach");

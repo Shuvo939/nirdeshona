@@ -12,6 +12,7 @@ import { clean } from "./talk";
 import { formOnly, normOf, sameQuestion } from "./same";
 import type { Manifest, Shard, ShardAnswer, ShardCard } from "./shard-rules";
 import { kitOfPath } from "./marks";
+import { fromBank } from "./quiz-topic";
 import { pageKind, starters } from "./starters";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { insideKit, KIT_LIST } from "@/lib/course-kit/kit";
@@ -210,6 +211,8 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
   const { job } = ask.mode ? { job: jobOf(ask.mode) } : understand({ message: ask.message, hinting: ask.hinting, history: ask.history, lang });
   const mode = modeOf(job);
   if (!keepsMode(mode)) return null;
+  // Asked from our question bank: the server knows what is in it.
+  if (job === "make_quiz" && fromBank(ask.message)) return null;
   // A member whose exams we don't know yet: the server knows.
   if (ask.member && ask.examUntil === undefined) return null;
   const inExam = !!ask.examUntil && ask.examUntil > now;

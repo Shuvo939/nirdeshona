@@ -6,6 +6,7 @@ import type { Lang } from "./agent-core";
 import { chatIntent } from "./chat";
 import type { AgentReply } from "./front";
 import { understand, type Job } from "./intent";
+import { routineOf } from "./skill-parts";
 import { clean } from "./talk";
 import { convertIn } from "./units";
 
@@ -42,6 +43,9 @@ export function toolsFor(message: string, lang: Lang, max = 3) {
   return found.map((f) => ({ title: f.name, href: `/${lang}${taskPath(f.id)}`, sub: f.text }));
 }
 
+/** Today in Bangladesh (YYYY-MM-DD). */
+const dhakaDay = (now: Date) => new Date(now.getTime() + 6 * 3_600_000).toISOString().slice(0, 10);
+
 /** The reply for a skill, a tool, a unit or an age; null when it is none of these. */
 export function skillReply(message: string, lang: Lang, now = new Date()): AgentReply | null {
   const sum = convertIn(message, lang, now);
@@ -50,7 +54,7 @@ export function skillReply(message: string, lang: Lang, now = new Date()): Agent
   const { job } = understand({ message, lang });
   if (job in SKILL) {
     const s = SKILL[job as Skill];
-    return { lang, text: s[lang][0], cards: [{ title: s[lang][1], href: `/${lang}${s.path}` }], suggestions: [], source: "kb", sourceId: `skill:${job}`, why: "Asks for a study skill" };
+    return { lang, text: s[lang][0], cards: [{ title: s[lang][1], href: `/${lang}${s.path}` }], suggestions: [], source: "kb", sourceId: `skill:${job}`, why: "Asks for a study skill", ...(job === "routine" && { skill: routineOf(message, dhakaDay(now)) }), ...(job === "coach" && { skill: { kind: "coach" as const } }) };
   }
   if (job !== "tool" && job !== "calc") return null;
   if (job === "calc" && MONEY.test(message.normalize("NFC"))) return { lang, text: RATE[lang], suggestions: [], source: "kb", sourceId: "skill:rate", why: "A rate of today: not from memory" };

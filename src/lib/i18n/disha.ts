@@ -69,7 +69,7 @@ const bn = {
   steps: { send: "পাঠাচ্ছি…", read: "পড়ার লেখা খুঁজছি…", write: "উত্তর লিখছি…", check: "উত্তর মিলিয়ে দেখছি…", again: "ঠিক করে আবার লিখছি…" },
   stop: "থামান",
   stopped: "থামানো হয়েছে। ক্রেডিট কাটেনি।",
-  attach: { open: "ছবি, PDF বা টুল", pdf: "PDF খুলুন", camera: "ছবি তুলুন", gallery: "ছবি বেছে নিন", text: "ছবি বা PDF থেকে লেখা", textNote: "আপনার ডিভাইসেই পড়া হয়, ক্রেডিট লাগে না" },
+  attach: { open: "ছবি, PDF বা নোট", pdf: "PDF খুলুন", camera: "ছবি তুলুন", gallery: "ছবি বেছে নিন", text: "ছবি বা PDF থেকে লেখা", textNote: "আপনার ডিভাইসেই পড়া হয়, ক্রেডিট লাগে না" },
   picture: { title: "ছবি ঠিক করে নিন", hint: "কোণা টেনে শুধু প্রশ্নটুকু রাখুন, উত্তর ভালো আসবে।", rotate: "ঘোরান", blurry: "ছবিটি ঝাপসা মনে হচ্ছে। আবার তুললে উত্তর ঠিক আসার সম্ভাবনা বাড়বে।", again: "আবার তুলুন", use: "ছবিটি দিন" },
   menu: { open: "মেনু", chats: "চ্যাট", settings: "সেটিংস", usage: "ব্যবহার ও ক্রেডিট", interests: "শ্রেণি ও বিষয়", alerts: "নোটিফিকেশন", trash: "মুছে ফেলা কথোপকথন", failed: "সেটিংস আনা গেল না। আবার খুলুন।" },
   chats: {
@@ -152,7 +152,7 @@ const en: typeof bn = {
   steps: { send: "Sending…", read: "Looking for what to read…", write: "Writing the answer…", check: "Checking the answer…", again: "Correcting it…" },
   stop: "Stop",
   stopped: "Stopped. No credits were taken.",
-  attach: { open: "Photo, PDF or a tool", pdf: "Open a PDF", camera: "Take a photo", gallery: "Choose a photo", text: "Text from a photo or PDF", textNote: "Read on your own device, no credits" },
+  attach: { open: "Photo, PDF or notes", pdf: "Open a PDF", camera: "Take a photo", gallery: "Choose a photo", text: "Text from a photo or PDF", textNote: "Read on your own device, no credits" },
   picture: { title: "Get the photo ready", hint: "Drag the corners to keep only the question: the answer will be better.", rotate: "Rotate", blurry: "This photo looks blurry. A new one is more likely to get a right answer.", again: "Take another", use: "Use this photo" },
   menu: { open: "Menu", chats: "Chats", settings: "Settings", usage: "Usage and credits", interests: "Class and subjects", alerts: "Notifications", trash: "Deleted conversations", failed: "Couldn't get the settings. Open this again." },
   chats: {
