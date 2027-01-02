@@ -4,6 +4,8 @@ import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/course-kit/blocks";
 import { CourseAd } from "@/components/course-kit/course-ad";
 import { BookmarkButton, RevisionBar } from "@/components/course-kit/course-tools";
+import { JsonLd } from "@/components/seo/json-ld";
+import { placeLd } from "@/lib/course-kit/meta";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { LessonTalk } from "@/components/course-kit/course-popups";
 import { LessonBody } from "@/components/course-kit/lesson-body";
@@ -29,7 +31,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
   const { locked, course: row } = await lockedPage(course, { lesson: key });
   const text = await course.lesson(key);
   const lessonRowId = row.lessons.get(key)?.id ?? null;
-  const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: text.objectives, isAccessibleForFree: !locked, isPartOf: { "@type": "Course", name: L.name } };
+  const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, ...(l.en !== l.title && { alternateName: l.en }), inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: text.objectives, isAccessibleForFree: !locked, isPartOf: { "@type": "Course", name: L.name } };
   const step = {
     prev: prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`,
     next: next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`,
@@ -38,7 +40,7 @@ export async function KitLesson({ course, found: f, lang }: { course: KitContent
   return (
     <CourseColumns step={step} course={course} locale={lang} outline>
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={[jsonLd, placeLd(course, lang, c, l)]} />
       <article className="ict-lesson mt-3 flex flex-col gap-6">
         <header>
           {l.extra && <p className="mb-2"><span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-bold">{L.extra}</span></p>}

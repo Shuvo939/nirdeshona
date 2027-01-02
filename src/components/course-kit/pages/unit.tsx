@@ -6,6 +6,8 @@ import { LessonTick } from "@/components/course-kit/lesson-client";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
 import { ChapterGo } from "@/components/course-kit/home-client";
 import { Segments } from "@/components/course-kit/segments";
+import { JsonLd } from "@/components/seo/json-ld";
+import { placeLd } from "@/lib/course-kit/meta";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { UnitNeighbours } from "@/components/course-kit/unit-way";
@@ -68,6 +70,7 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
   };
   return (
     <CourseColumns step={step} course={course} locale={lang} side={side}>
+      <JsonLd data={placeLd(course, lang, c)} />
       <PageHero
         className="max-sm:mb-0 max-sm:mt-0 max-sm:border-b-0 sm:mb-0"
         compact

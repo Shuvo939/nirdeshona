@@ -9,6 +9,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { kitContent } from "@/lib/course-kit/all";
 import type { SlimChallenge } from "@/lib/course-kit/content";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { getDict } from "@/lib/i18n/dict";
 import { CHALLENGE_TEXT } from "@/lib/i18n/ict-challenges";
 import { href } from "@/lib/utils";
@@ -19,7 +20,7 @@ export const generateStaticParams = () => [{ lang: "bn" }];
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/challenges">): Promise<Metadata> {
   const { lang } = await params;
   const L = getDict(isLocale(lang) ? lang : "bn").ict;
-  return { title: `${L.challenges} — HSC ICT`, description: CHALLENGE_TEXT[isLocale(lang) ? lang : "bn"].text, alternates: { canonical: `/${lang}/ict/challenges` } };
+  return kitMeta(await kitContent("ict"), lang, `/challenges`, `${L.challenges} — HSC ICT`, CHALLENGE_TEXT[isLocale(lang) ? lang : "bn"].text);
 }
 
 const ROOMS = [

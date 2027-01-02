@@ -6,6 +6,7 @@ import { IctMarkdown } from "@/components/course-kit/maths";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { PageHero } from "@/components/ui/page-hero";
 import { kitContent } from "@/lib/course-kit/all";
+import { kitMeta } from "@/lib/course-kit/meta";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ict/challe
   const { lang, key } = await params;
   const course = await kitContent("ict");
   const c = course.challenges.find((x) => x.key === key);
-  return c ? { title: `${c.title} — HSC ICT চ্যালেঞ্জ`, description: c.md, alternates: { canonical: `/${lang}/ict/challenges/${c.key}` } } : {};
+  return c ? await kitMeta(await kitContent("ict"), lang, `/challenges/${c.key}`, `${c.title} — HSC ICT চ্যালেঞ্জ`, c.md) : {};
 }
 
 export default async function ChallengePage({ params }: PageProps<"/[lang]/ict/challenges/[key]">) {
