@@ -337,6 +337,8 @@ export const dishaChats = pgTable(
     title: text().notNull(),
     subject: text().notNull().default("other"), // lib/help/chat-subject
     msgs: jsonb().$type<Record<string, unknown>[]>().notNull(),
+    /** Kept at the top of their list, and never the one that makes room for a new one. */
+    pinnedAt: timestamp({ withTimezone: true }),
     trashedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -42,6 +42,8 @@ async function open(page: Page) {
   await expect(log).toBeVisible({ timeout: 30_000 });
   return log;
 }
+/** The page is put away, as when the phone goes to another app. */
+const leave = (page: Page) => page.evaluate(() => void window.dispatchEvent(new Event("pagehide")));
 const box = (page: Page) => page.locator("textarea").last();
 
 test.describe("signed in", () => {
@@ -58,6 +60,8 @@ test.describe("signed in", () => {
     const kept = page.waitForResponse((r) => r.url().endsWith("/api/help/chats") && r.request().method() === "PUT");
     await page.locator("form button[type=submit]").last().tap();
     await expect(log.locator(".katex").first()).toBeVisible();
+    // Not at every message: it goes once nothing is said for a while, or as here when the page is left.
+    await leave(page);
     expect((await kept).status()).toBe(200);
     expect(sent[0]).toMatchObject({ message: ASK, mode: "hint" });
     // The three dots open above the writing box, in sight at once, without scrolling.
@@ -75,6 +79,9 @@ test.describe("signed in", () => {
     await expect.poll(() => sent.map((s) => s.mode)).toEqual(["hint", "hint", "solve"]);
     expect(sent[1].hinting).toBe(true);
     await expect(next).toBeVisible();
+    const last = page.waitForResponse((r) => r.url().endsWith("/api/help/chats") && r.request().method() === "PUT");
+    await leave(page);
+    expect((await last).status()).toBe(200);
 
     const other = await browser.newContext({ storageState: authFile("student"), viewport: { width: 1280, height: 860 } });
     try {
@@ -86,11 +93,25 @@ test.describe("signed in", () => {
       await row.getByRole("button").first().click();
       await expect(pc.getByRole("log", { name: "দিশা" })).toContainText(ASK);
       await pc.getByRole("button", { name: "মেনু", exact: true }).click();
-      await row.getByRole("button", { name: /মুছে ফেলুন/ }).click();
+      // A name of their own, and at the top; then a copy to keep, and out.
+      const more = row.getByRole("button", { name: /^আরও/ });
+      await more.click();
+      await row.getByRole("button", { name: "নাম বদলান" }).click();
+      await row.getByRole("textbox", { name: "নতুন নাম" }).fill("e2e সুদের অঙ্ক");
+      await row.getByRole("button", { name: "রাখুন" }).click();
+      const named = pc.locator("[data-disha-chat]").filter({ hasText: "e2e সুদের অঙ্ক" });
+      await named.getByRole("button", { name: /^আরও/ }).click();
+      await named.getByRole("button", { name: "ওপরে পিন করুন" }).click();
+      await expect(named).toContainText("পিন করা");
+      await named.getByRole("button", { name: /^আরও/ }).click();
+      const file = pc.waitForEvent("download");
+      await named.getByRole("button", { name: "নামান" }).click();
+      expect((await file).suggestedFilename()).toBe("e2e সুদের অঙ্ক.txt");
+      await named.getByRole("button", { name: /মুছে ফেলুন/ }).click();
       await pc.getByRole("button", { name: "মুছে ফেলুন", exact: true }).last().click();
-      await expect(row).toHaveCount(0);
+      await expect(named).toHaveCount(0);
       await pc.goto("/bn/dashboard/trash");
-      await expect(pc.getByText(ASK.slice(0, 30)).first()).toBeVisible();
+      await expect(pc.getByText("e2e সুদের অঙ্ক").first()).toBeVisible();
     } finally {
       await other.close();
     }
@@ -116,6 +137,27 @@ test.describe("signed in", () => {
     await page.reload();
     await expect(page.getByRole("log", { name: "দিশা" })).toContainText("উত্তর");
     expect(calls).toHaveLength(1);
+  });
+
+  test("a temporary conversation is kept nowhere", async ({ page }) => {
+    const sent = await teacher(page);
+    const calls: string[] = [];
+    page.on("request", (r) => r.url().includes("/api/help/chats") && r.method() === "PUT" && calls.push(r.url()));
+    const log = await open(page);
+    const fresh = page.getByRole("button", { name: "নতুন কথোপকথন" });
+    if (await fresh.count()) await fresh.first().tap();
+    await page.getByRole("button", { name: "অস্থায়ী চ্যাট", exact: true }).tap();
+    await expect(log.locator("[data-disha-temp]")).toBeVisible();
+    await box(page).fill("e2e গোপন কথা");
+    await page.locator("form button[type=submit]").last().tap();
+    await expect(log.locator(".katex").first()).toBeVisible();
+    expect(sent[0]).toMatchObject({ temp: true });
+    await leave(page);
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).not.toContain("গোপন");
+    await page.reload();
+    await expect(log).toBeVisible({ timeout: 30_000 });
+    await expect(log).not.toContainText("গোপন");
+    expect(calls).toEqual([]);
   });
 
   test("Stop gives the question back, and a photo is cut before it is sent", async ({ page }) => {

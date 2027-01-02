@@ -103,7 +103,7 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const r = await answer(input, manner, job);
   if (r.source === "ai" && r.version && mannerNote(manner)) r.version += `+b${input.dry?.behaviour ? "draft" : version}`;
   if (input.dry) return r;
-  const ref = countReply(r, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
+  const ref = countReply(r, { question: input.temp ? "" : input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
   const sig = r.text && !r.offer ? await signSaid(r.text) : undefined;
   // Where the answer came from is for the admin, not for the reader's browser.
   return { ...r, job, sig, sourceId: undefined, model: undefined, version: undefined, why: undefined, ref };
