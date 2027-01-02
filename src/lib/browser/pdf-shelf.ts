@@ -6,7 +6,7 @@
 
 import type { PdfItem, PdfJob } from "@/lib/pdfchat/jobs";
 
-export type ShelfMsg = { role: "user" | "assistant"; text: string; pages?: number[]; items?: PdfItem[]; job?: PdfJob; /** Its row in the history. */ runId?: string | null; error?: boolean };
+export type ShelfMsg = { role: "user" | "assistant"; text: string; pages?: number[]; items?: PdfItem[]; job?: PdfJob; /** Its row in the history. */ runId?: string | null; error?: boolean; /** Their own AI wrote it. */ own?: boolean };
 export type ShelfPdf = {
   id: string;
   owner: string;

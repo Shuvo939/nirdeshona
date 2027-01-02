@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, eq, gt, gte, isNotNull, lt, sql } from "drizzle-orm";
 
+import type { OwnErrorCode } from "@/lib/ai/own-rules";
 import { runForUser } from "@/lib/ai/run";
 import { creditBalance } from "@/lib/credits";
 import { db } from "@/lib/db";
@@ -188,8 +189,8 @@ export async function savedAdvice(userId: string, stats: CoachStats, lang: Coach
 }
 
 export type AdviceResult =
-  | { ok: true; plan: CoachPlan; batch: string | null; tasks: PlanTask[]; createdAt: string; cached: boolean; remaining: number | null }
-  | { ok: false; error: "few" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" };
+  | { ok: true; /** Their own AI made it. */ own?: boolean; plan: CoachPlan; batch: string | null; tasks: PlanTask[]; createdAt: string; cached: boolean; remaining: number | null }
+  | { ok: false; error: "few" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function coachAdvice(userId: string, lang: CoachLang): Promise<AdviceResult> {
   const stats = await coachStats(userId, lang);
@@ -218,5 +219,5 @@ export async function coachAdvice(userId: string, lang: CoachLang): Promise<Advi
     },
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
-  return { ok: true, plan: r.value, batch, tasks: await tasksOf(userId, batch), createdAt: now.toISOString(), cached: false, remaining: r.remaining };
+  return { ok: true, own: r.source === "user" || undefined, plan: r.value, batch, tasks: await tasksOf(userId, batch), createdAt: now.toISOString(), cached: false, remaining: r.remaining };
 }

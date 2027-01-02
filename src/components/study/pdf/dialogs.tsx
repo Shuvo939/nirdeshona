@@ -16,6 +16,8 @@ import { SURE } from "@/lib/photo/rules";
 import { TEXT_MAX as QUIZ_MAX } from "@/lib/quizmaker/rules";
 
 import { field } from "../kit/text-box";
+import { ownHeaders, useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 const main = "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50";
 const chip = "h-10 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-border/70 aria-pressed:bg-foreground aria-pressed:text-background";
@@ -36,6 +38,7 @@ function Range({ label, from, to, max, onChange }: { label: string; from: number
 
 /** Which pages a one-tap job reads, what part of them fits, and its price. */
 export function PagesDialog({ lang, job, chunks, pages, now, credits, onClose, onGo }: { lang: Locale; job: PageJob | "quiz"; chunks: Chunk[]; pages: number; now: number; credits: { cost: number; left: number; renewsAt: string | null } | null; onClose: () => void; onGo: (text: Chunk[], pages: string) => void }) {
+  const own = useOwn("pdf", !!credits);
   const S = toolText(lang);
   const T = S.pdf;
   const n = (v: number) => formatNumber(v, lang);
@@ -64,10 +67,10 @@ export function PagesDialog({ lang, job, chunks, pages, now, credits, onClose, o
         ) : (
           got.share < 0.995 && <p className="rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">{T.partOf.replace("{p}", n(Math.max(1, Math.round(got.share * 100))))}</p>
         )}
-        <button type="button" className={main} disabled={!got.chunks.length || (!!credits && credits.left < credits.cost)} onClick={() => onGo(got.chunks, label)} data-pdf-go>
+        <button type="button" className={main} disabled={!got.chunks.length || (!!credits && credits.left < credits.cost && !own.goes(true))} onClick={() => onGo(got.chunks, label)} data-pdf-go>
           <Sparkles className="size-4" /> {T.go[job]}
         </button>
-        {credits && <CreditLine cost={credits.cost} left={credits.left} renewsAt={credits.renewsAt} lang={lang} />}
+        {credits && <CreditLine cost={credits.cost} left={credits.left} renewsAt={credits.renewsAt} lang={lang} tool="pdf" />}
       </div>
     </Overlay>
   );
@@ -117,7 +120,7 @@ export function ReadDialog({ lang, doc, unread, now, credits, onClose, onRead, o
         if (!live()) return;
         if (ai) {
           abort.current = new AbortController();
-          const res = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo: pageJpeg(pic), hand: false }), signal: abort.current.signal });
+          const res = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ photo: pageJpeg(pic), hand: false }), signal: abort.current.signal });
           const r = (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; remaining?: number | null; error?: string };
           if (!live()) return;
           if (typeof r.remaining === "number") onLeft(r.remaining);
@@ -127,7 +130,7 @@ export function ReadDialog({ lang, doc, unread, now, credits, onClose, onRead, o
           } else if (r.error === "empty") poor.push(p);
           else {
             const code = r.error === "quota" ? "quota" : r.error === "exam" ? "exam" : res.status === 429 ? "slow" : r.error === "busy" ? "busy" : "unavailable";
-            setError(T.errors[code]);
+            setError(ownSay(lang, r.error) ?? T.errors[code]);
             poor.push(...list.slice(i));
             break;
           }
@@ -151,6 +154,7 @@ export function ReadDialog({ lang, doc, unread, now, credits, onClose, onRead, o
     setDone(good);
   }
 
+  const own = useOwn("scan", !!credits);
   const cost = credits ? credits.cost * weak.length : 0;
   return (
     <Overlay open onClose={onClose} side="bottom" title={T.readTitle} closeLabel={S.close} z={80}>
@@ -182,10 +186,10 @@ export function ReadDialog({ lang, doc, unread, now, credits, onClose, onRead, o
                 <p className="text-sm leading-relaxed">{T.weak.replace("{p}", pageRanges(weak, n))}</p>
                 {credits && (
                   <>
-                    <button type="button" disabled={credits.left < cost} onClick={() => void read(weak, true)} className={main}>
+                    <button type="button" disabled={credits.left < cost && !own.goes(true)} onClick={() => void read(weak, true)} className={main}>
                       <Sparkles className="size-4" /> {T.weakAi}
                     </button>
-                    <CreditLine cost={cost} left={credits.left} renewsAt={credits.renewsAt} lang={lang} />
+                    <CreditLine cost={cost} left={credits.left} renewsAt={credits.renewsAt} lang={lang} tool="scan" />
                   </>
                 )}
               </div>

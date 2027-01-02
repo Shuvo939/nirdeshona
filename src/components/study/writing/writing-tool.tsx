@@ -26,6 +26,9 @@ import { useAsk, Waiting } from "../kit/wait";
 import { writingExample } from "./examples";
 import { ProgressCard } from "./progress";
 import { WritingPdf, WritingResult, writingText } from "./result";
+import { OwnMark } from "@/components/credits/own-line";
+import { useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 const BankPicker = dynamic(() => import("./bank-picker").then((m) => m.BankPicker), { ssr: false });
 
@@ -92,6 +95,8 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
 
   const goTop = () => window.setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 
+  const own = useOwn("writing", !!userId);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -107,7 +112,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
       const { feedback, runId, remaining } = r.body;
       if (remaining !== null) setLeft(remaining);
       setShown({
-        run: { id: runId ?? "", tool: "writing", title: question, input: { question, parts, level: d.level || null, bankId: bank?.id ?? null }, result: feedback, score: feedback.score, max: feedback.marks, parentId: d.parent?.id ?? null, shareKey: null, helpful: null, createdAt: new Date().toISOString() },
+        run: { id: runId ?? "", tool: "writing", title: question, input: { question, parts, level: d.level || null, bankId: bank?.id ?? null }, result: feedback, score: feedback.unmarked ? null : feedback.score, max: feedback.unmarked ? null : feedback.marks, parentId: d.parent?.id ?? null, shareKey: null, helpful: null, createdAt: new Date().toISOString() },
         before: d.parent?.feedback ?? null,
       });
       setEnd(null);
@@ -118,7 +123,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
     const code = r?.body && "error" in r.body ? r.body.error : null;
     const key = (r?.status === 429 && code !== "quota" ? "slow" : code && code in T.errors ? code : "unavailable") as keyof typeof T.errors;
     if (key === "quota" && credits) setLeft((v) => Math.min(v, credits.cost - 1));
-    setError(T.errors[key]);
+    setError(ownSay(lang, code) ?? T.errors[key]);
   }
 
   async function improve() {
@@ -174,6 +179,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
               {r.input.bankId ? <QuestionMd className="mt-1 text-[0.95rem] leading-relaxed">{r.input.question}</QuestionMd> : <p className="mt-1 whitespace-pre-wrap font-semibold leading-relaxed">{r.input.question}</p>}
             </section>
             <WritingResult key={r.id} lang={lang} run={r} before={shown.before} />
+            {!example && !run && <OwnMark of="/api/study/writing" lang={lang} />}
           </div>
           <div className="flex flex-col gap-4 lg:sticky lg:top-16">
             {example ? (
@@ -204,7 +210,7 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
     <div ref={top} className="grid scroll-mt-20 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <section className="flex flex-col gap-4 rounded-3xl bg-card p-4 shadow-soft sm:p-6">
-          {d.parent && <p className="rounded-2xl bg-muted px-4 py-3 text-sm">{T.fixing.replace("{s}", n(d.parent.feedback.score)).replace("{m}", n(d.parent.feedback.marks))}</p>}
+          {d.parent && <p className="rounded-2xl bg-muted px-4 py-3 text-sm">{d.parent.feedback.unmarked ? T.fixingPlain : T.fixing.replace("{s}", n(d.parent.feedback.score)).replace("{m}", n(d.parent.feedback.marks))}</p>}
           <div role="group" aria-label={T.question} className="flex gap-1 rounded-2xl bg-muted p-1">
             <button type="button" aria-pressed={d.from === "own"} onClick={() => change({ from: "own" })} className={seg(d.from === "own")}>
               {T.own}
@@ -320,10 +326,10 @@ export function WritingTool({ L, lang, userId, credits, run, before, progress }:
           <Waiting lang={lang} what={T.checking} onStop={stop} />
         ) : (
           <div className="sticky bottom-[calc(var(--tab-bar,4.25rem)+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-3xl bg-card p-3 shadow-float sm:flex-row sm:items-center sm:gap-4 md:static md:shadow-soft">
-            <button type="submit" disabled={!!credits && left < credits.cost} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-check>
+            <button type="submit" disabled={!!credits && left < credits.cost && !own.goes(true)} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-check>
               {userId ? <PenLine className="size-4" /> : <LogIn className="size-4" />} {userId ? T.check : S.login}
             </button>
-            {credits ? <CreditLine cost={credits.cost} left={left} renewsAt={credits.renewsAt} lang={lang} className="max-sm:justify-center" /> : !userId ? <p className="text-center text-xs text-muted-foreground sm:text-left">{S.loginNote}</p> : null}
+            {credits ? <CreditLine cost={credits.cost} left={left} renewsAt={credits.renewsAt} lang={lang} className="max-sm:justify-center" tool="writing" /> : !userId ? <p className="text-center text-xs text-muted-foreground sm:text-left">{S.loginNote}</p> : null}
           </div>
         )}
       </form>

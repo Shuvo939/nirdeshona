@@ -3,6 +3,7 @@
  * this tab. A member's are also kept in the account (/api/help/chats), after an answer and, for those that
  * didn't get there (offline, or older than that), when Disha is opened next; another device has them too; photos never leave this device's copy.
  */
+import type { OwnErrorCode } from "@/lib/ai/own-rules";
 import { MODES, type TutorMode } from "@/lib/ict/tutor-rules";
 
 import type { Job } from "@/lib/help/intent";
@@ -14,10 +15,10 @@ import { loadChats, saveChats, type StoredChat } from "./chat-store";
 
 export type DishaCard = { title: string; href: string; sub?: string | null };
 export type DishaSource = { title: string; path: string };
-export type DishaErrorKey = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro";
+export type DishaErrorKey = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro" | `own_${OwnErrorCode}`;
 export type DishaMsg =
   | { id: number; from: "user"; text: string; mode?: TutorMode; code?: boolean; /** Thumbnail of a sent photo, on this device only; the photo itself is kept nowhere. */ pic?: string; photo?: boolean }
-  | { id: number; from: "agent"; text: string; /** What was understood (lib/help/intent.ts). */ job?: Job; skill?: SkillPart; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; /** What an answer like this takes. */ cost?: number; said?: 1 | -1; reported?: boolean; /** The kept answer it is, to tell it another way for free. */ of?: string; /** Shows the server that Disha said this. */ sig?: string; /** It can go on with credits, once they agree. */ offer?: { credits: number; left: number; first: boolean } };
+  | { id: number; from: "agent"; text: string; /** Their own AI account wrote it. */ own?: boolean; /** What was understood (lib/help/intent.ts). */ job?: Job; skill?: SkillPart; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; /** What an answer like this takes. */ cost?: number; said?: 1 | -1; reported?: boolean; /** The kept answer it is, to tell it another way for free. */ of?: string; /** Shows the server that Disha said this. */ sig?: string; /** It can go on with credits, once they agree. */ offer?: { credits: number; left: number; first: boolean } };
 
 /** `at`: the version the account has; without it the conversation is on this device only. */
 export type DishaChatExtra = { at?: string; /** Something was added that the account doesn't have yet. */ dirty?: boolean; /** They gave it a name themselves. */ named?: boolean; subject?: ChatSubject };
@@ -97,6 +98,12 @@ const isUuid = (id: string) => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.
 export const newDishaId = () => crypto.randomUUID();
 export const keepableId = (id: string) => (isUuid(id) ? id : newDishaId());
 
+/** Has the account's copy nothing that this device doesn't have? (Its first ones may be left out there or here.) */
+export function holds(mine: Pick<DishaMsg, "from" | "text">[], theirs: Pick<DishaMsg, "from" | "text">[]): boolean {
+  const start = theirs.length ? mine.findIndex((m) => m.from === theirs[0].from && m.text === theirs[0].text) : 0;
+  return start >= 0 && theirs.every((m, i) => mine[start + i]?.from === m.from && mine[start + i].text === m.text);
+}
+
 /** The account lacks something of this one. */
 const waits = (c: DishaChat) => (!c.extra?.at || !!c.extra.dirty) && c.msgs.some((m) => m.from === "agent" && !m.error);
 let line: Promise<unknown> = Promise.resolve();
@@ -118,6 +125,11 @@ export function syncChat(userId: string, id: string, onMoved: (to: string) => vo
     };
     let as = id;
     let r = await put(as, c.extra?.at);
+    if (r?.status === 409) {
+      // Sent while the page was closing, it got there but the answer never came back here: still the same conversation.
+      const kept = await fetch(`${API}?id=${id}`).then((x) => (x.ok ? (x.json() as Promise<{ chat?: { at: string; msgs: DishaMsg[] } }>) : null)).catch(() => null);
+      if (kept?.chat && holds(c.msgs, kept.chat.msgs)) r = await put(as, kept.chat.at);
+    }
     if (r?.status === 409) {
       as = newDishaId();
       r = await put(as);

@@ -50,6 +50,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
         body: [
           "সৃজনশীল বা লিখিত উত্তর মূল্যায়নে ও পড়ার টুলে আমরা Google Gemini ব্যবহার করি; দিশার সাইট-সংক্রান্ত সাহায্য, কমেন্টের অনুবাদ আর লেখা-ছবির নিরাপত্তা যাচাইয়ে Cloudflare Workers AI।",
           "AI-কে শুধু প্রশ্ন, মূল্যায়নের রুব্রিক আর উত্তরের লেখাটুকু পাঠানো হয় — আপনার নাম, ইমেইল বা পরিচয় নয়। দিশার উত্তর যেন মানানসই হয়, তাই সঙ্গে শুধু আপনার শ্রেণি আর আপনি কেমন উত্তর চান (যেমন ছোট), তা যায়।",
+          "নিজের AI অ্যাকাউন্ট যুক্ত করলে আপনার অনুমতিতে ওই টুলগুলোর প্রশ্ন, পাঠ বা ছবি আপনার বাছা কোম্পানির কাছে যায়, আর সেখানে তাদের নিয়ম চলে। আপনার key এনক্রিপ্ট করে রাখা হয়, কেউ দেখতে পায় না; বিচ্ছিন্ন করলে তখনই মুছে যায়।",
           "AI যেখানে নিশ্চিত নয়, সেখানে শিক্ষক উত্তর যাচাই করে নম্বর চূড়ান্ত করেন। প্রতিটি AI মূল্যায়নের রেকর্ড রাখা হয়।",
         ],
       },
@@ -119,6 +120,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
         body: [
           "Written answers and the study tools use Google Gemini; Disha's help about the site, comment translations and safety checks of posts and pictures use Cloudflare Workers AI.",
           "Only the question, the grading rubric and the answer text are sent — never your name, email or identity. So that Disha answers in a fitting way, your class and how you like the answers (short, for example) go along.",
+          "If you connect your own AI account, the question, text or picture in those tools goes, with your permission, to the company you chose, under its own rules. Your key is kept encrypted and nobody can see it; disconnecting deletes it at once.",
           "When the AI is unsure, a teacher reviews the answer and finalises the marks. Every AI grade is recorded.",
         ],
       },

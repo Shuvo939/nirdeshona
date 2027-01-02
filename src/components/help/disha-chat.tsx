@@ -37,7 +37,9 @@ import { AgentBubble } from "./disha-answer";
 import { AnswerBar, ChatSay, type Way } from "./answer-say";
 import { DishaFace } from "./disha-face";
 import { DishaHeard } from "./disha-heard";
-import { DishaOffer } from "./disha-offer";
+import { DishaOffer, DishaOwn } from "./disha-offer";
+import { OwnMark } from "@/components/credits/own-line";
+import { ownSay, ownText } from "@/lib/i18n/own-ai";
 import { DishaHistory, type HistoryRow } from "./disha-history";
 import { DishaMenu } from "./disha-menu";
 import { DishaAttach } from "./disha-photo";
@@ -56,9 +58,11 @@ const DishaSkill = dynamic(() => import("./disha-skill"), { ssr: false });
 const DishaDesk = dynamic(() => import("./disha-desk").then((m) => m.DishaDesk), { ssr: false });
 
 type A = Dict["help"]["agent"];
-type Reply = { style?: ChatStyle; job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
+type Reply = { own?: boolean; style?: ChatStyle; job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
 type Msg = DishaMsg;
 type ErrorKey = DishaErrorKey;
+/** When our side can't answer, their own AI account may, if they say so. */
+const OWN_MAY = ["quota", "limit", "busy", "unavailable", "rejected"];
 /** What the server says it is doing (lib/ai/run). */
 type WaitStep = "send" | "read" | "write" | "check" | "again";
 
@@ -202,6 +206,9 @@ export function DishaChat({
   /** A temporary conversation: kept nowhere. */
   const [temp, setTemp] = useState(false);
   const tempId = useRef<string | null>(null);
+  /** Conversations that got another id in the account; an answer on its way then still finds its own. */
+  const moved = useRef(new Map<string, string>());
+  const nowId = (id: string): string => (moved.current.has(id) ? nowId(moved.current.get(id)!) : id);
   const course = place === "ict" || place === "ictLesson";
   const W = course ? L.course : L.site;
 
@@ -236,6 +243,7 @@ export function DishaChat({
   const sync = (id: string) => {
     if (!userId || tempId.current === id) return;
     syncSoon(userId, id, (to) => {
+      moved.current.set(id, to);
       if (chatNow.current !== id) return;
       chatNow.current = to;
       setChatId(to);
@@ -257,6 +265,7 @@ export function DishaChat({
   const syncAll = useCallback(async () => {
     if (!userId) return;
     await syncWaiting(userId, (from, to) => {
+      moved.current.set(from, to);
       if (chatNow.current !== from) return;
       chatNow.current = to;
       setChatId(to);
@@ -368,7 +377,7 @@ export function DishaChat({
   /** What was just asked with its photo or code, to go on with once they agree to the price. */
   const asking = useRef<{ id: number; photo: Photo | null; ctx: DishaAsk | null } | null>(null);
 
-  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { pay?: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }, fresh = false) {
+  async function send(q: string, base?: Msg[], as?: TutorMode, yes?: { own?: boolean; pay?: number; upTo?: number; photo: Photo | null; ctx: DishaAsk | null }, fresh = false) {
     q = q.trim();
     const how = as ?? chosen ?? undefined;
     const on = yes ? yes.ctx : ctx;
@@ -408,13 +417,13 @@ export function DishaChat({
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/x-ndjson" },
         signal: stop.signal,
-        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, style: styleOf(userId), lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
+        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, style: styleOf(userId), lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, own: yes?.own || undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
         });
         if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
         return readReply(res, setStep);
       };
       // First what this device knows itself; it says so only when the server would answer the same.
-      const plain = !fresh && !pic && !code && yes?.pay === undefined && (!on?.lesson || course);
+      const plain = !fresh && !pic && !code && yes?.pay === undefined && !yes?.own && (!on?.lesson || course);
       const here = plain ? await askLocal({ message: mine.text, mode: how, hinting, history: history(before), of: lastSaid?.from === "agent" ? lastSaid.of : undefined }, { userId, level, locale }).catch(() => null) : null;
       if (stop.signal.aborted) throw new Error("stopped");
       // A photo leaves this device only once the price is agreed.
@@ -427,40 +436,42 @@ export function DishaChat({
       const mode = r.job && MODE_OF[r.job];
       if (mode) mine.mode = mode;
       if (r.error) reply = { id: seq + 1, from: "agent", text: "", error: r.error, cards: r.cards };
-      else reply = { id: seq + 1, from: "agent", ...(r.job && { job: r.job }), ...(r.of && { of: r.of }), ...(r.sig && { sig: r.sig }), ...(r.offer && { offer: { credits: r.offer.credits, left: r.offer.left, first: r.offer.first } }), text: r.text, ...(r.skill && { skill: r.skill }), cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, cost: r.cost, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && !r.offer && { ref: r.ref, receipt: r.receipt }) };
+      else reply = { id: seq + 1, from: "agent", ...(r.own && { own: true }), ...(r.job && { job: r.job }), ...(r.of && { of: r.of }), ...(r.sig && { sig: r.sig }), ...(r.offer && { offer: { credits: r.offer.credits, left: r.offer.left, first: r.offer.first } }), text: r.text, ...(r.skill && { skill: r.skill }), cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, cost: r.cost, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && !r.offer && { ref: r.ref, receipt: r.receipt }) };
     } catch (e) {
       if (stop.signal.aborted) {
         // They stopped it: the question goes back into the box.
         setBusy(false);
         const kept = sent.slice(0, -1);
-        if (chatNow.current === id) {
+        const at = nowId(id);
+        if (chatNow.current === at) {
           setMsgs(kept);
           setText(q);
           setChosen(how ?? null);
           setNote(T.stopped);
           if (pic) setPhoto(pic);
         }
-        if (userId && !kept.length) writeChats(userId, readChats(userId).filter((c) => c.id !== id));
-        else keep(id, kept);
+        if (userId && !kept.length) writeChats(userId, readChats(userId).filter((c) => c.id !== at));
+        else keep(at, kept);
         return;
       }
       const key = e instanceof Error && e.message in L.errors ? (e.message as ErrorKey) : "connection";
       reply = { id: seq + 1, from: "agent", text: "", error: key };
     }
     setBusy(false);
-    keep(id, [...sent, reply]);
-    if (chatNow.current === id) {
+    const at = nowId(id);
+    keep(at, [...sent, reply]);
+    if (chatNow.current === at) {
       setMsgs([...sent, reply]);
       setNewest(reply.id);
     }
-    if (!(reply.from === "agent" && reply.error)) sync(id);
+    if (!(reply.from === "agent" && reply.error)) sync(at);
     if (window.matchMedia("(min-width: 768px)").matches) box.current?.focus();
   }
 
   /** They agreed: the same question goes on, with what came with it. */
-  const agree = (m: Extract<Msg, { from: "agent" }>, always: boolean) => {
+  const agree = (m: Extract<Msg, { from: "agent" }>, always: boolean, own = false) => {
     const mine = msgs.at(-2);
-    if (!m.offer || mine?.from !== "user") return;
+    if ((!m.offer && !own) || mine?.from !== "user") return;
     const had = asking.current?.id === mine.id ? asking.current : null;
     // After a reload the photo or code is no longer here.
     if (!had && (mine.pic || mine.code)) {
@@ -469,7 +480,7 @@ export function DishaChat({
       setNote(T.offer.again);
       return;
     }
-    void send(mine.text, msgs.slice(0, -2), mine.mode, { pay: m.offer.credits, upTo: always ? Math.max(5, m.offer.credits) : undefined, photo: had?.photo ?? null, ctx: had?.ctx ?? null });
+    void send(mine.text, msgs.slice(0, -2), mine.mode, { ...(own ? { own } : { pay: m.offer!.credits, upTo: always ? Math.max(5, m.offer!.credits) : undefined }), photo: had?.photo ?? null, ctx: had?.ctx ?? null });
   };
 
   /** Sends what is written as this job (the buttons above the box). */
@@ -728,16 +739,22 @@ export function DishaChat({
                     key={m.id}
                     locale={locale}
                     inParts={m.id === newest}
-                    text={m.error ? L.errors[m.error] : m.text}
+                    text={m.error ? (ownSay(locale, m.error) ?? L.errors[m.error as keyof typeof L.errors]) : m.text}
                     failed={!!m.error}
                     head={
                       !m.error && (m.job || msgs[at - 1]?.from === "user") ? (
                         <DishaHeard locale={locale} job={m.job} mode={modeAt(msgs[at - 1])} modes={L.modes} onChange={m.id === last?.id && !busy ? redo : undefined} />
                       ) : undefined
                     }
-                    onRetry={m.error && !["quota", "limit", "exam", "pro"].includes(m.error) && m.id === last?.id ? () => void send(lastQuestion, msgs.slice(0, -2), [...msgs].reverse().flatMap((x) => (x.from === "user" ? [x.mode] : []))[0]) : undefined}
+                    onRetry={m.error && !m.error.startsWith("own_") && !["quota", "limit", "exam", "pro"].includes(m.error) && m.id === last?.id ? () => void send(lastQuestion, msgs.slice(0, -2), [...msgs].reverse().flatMap((x) => (x.from === "user" ? [x.mode] : []))[0]) : undefined}
                     retry={L.retry}
                   >
+                    <OwnMark show={!!m.own} lang={locale} />
+                    {m.error?.startsWith("own_") && (
+                      <Link href={`/${locale}/account?tab=ai`} className="mt-2 inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-semibold">
+                        {ownText(locale).settings}
+                      </Link>
+                    )}
                     {m.error === "limit" && (
                       <Link href={`/${locale}/account?tab=usage`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-sm font-semibold">
                         {T.offer.settings}
@@ -754,6 +771,7 @@ export function DishaChat({
                       m.cards && m.cards.length > 0 && <FoundCards cards={m.cards} />
                     )}
                     {m.offer && m.id === last?.id && !busy && <DishaOffer locale={locale} offer={m.offer} onYes={(always) => agree(m, always)} />}
+                    {user && m.id === last?.id && !busy && (m.offer || OWN_MAY.includes(m.error ?? "")) && <DishaOwn locale={locale} add={m.error === "quota"} onYes={() => agree(m, false, true)} />}
                     {m.sources && m.sources.length > 0 && (
                       <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <span className="font-semibold">{L.sources}</span>

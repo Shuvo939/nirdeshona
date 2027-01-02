@@ -4,7 +4,10 @@ import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { cn } from "@/lib/utils";
 
+import type { OwnTool } from "@/lib/ai/own-rules";
+
 import { GetCredits } from "./get-credits";
+import { OwnLine } from "./own-line";
 
 /** What a tool page needs to know: what is left, when more come, and the price of its job. */
 export type ToolCredits = { left: number; renewsAt: string | null; cost: number };
@@ -13,7 +16,7 @@ export type ToolCredits = { left: number; renewsAt: string | null; cost: number 
  * Beside every AI button: what it costs and what is left. When there is too little it says so,
  * when new credits come, and where to get more. `left` is the live figure from the last answer.
  */
-export function CreditLine({ cost, left, renewsAt, lang, className }: { cost: number; left: number; renewsAt: string | null; lang: Locale; className?: string }) {
+export function CreditLine({ cost, left, renewsAt, lang, className, tool }: { cost: number; left: number; renewsAt: string | null; lang: Locale; className?: string; /** With it: their own AI account may answer instead (lib/ai/own). */ tool?: OwnTool }) {
   const T = creditText(lang);
   const n = (v: number) => formatNumber(v, lang);
   if (left < cost)
@@ -29,9 +32,14 @@ export function CreditLine({ cost, left, renewsAt, lang, className }: { cost: nu
             {T.seePro}
           </GetCredits>
         </p>
+        {tool && (
+          <div className="mt-2.5 empty:hidden">
+            <OwnLine tool={tool} short lang={lang} />
+          </div>
+        )}
       </div>
     );
-  return (
+  const line = (
     <p className={cn("flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground tabular-nums", className)} data-credits="ok">
       <Coins className="size-3.5" />
       <span>{T.cost.replace("{n}", n(cost))},</span>
@@ -39,5 +47,12 @@ export function CreditLine({ cost, left, renewsAt, lang, className }: { cost: nu
         {T.left.replace("{n}", n(left))}
       </Link>
     </p>
+  );
+  if (!tool) return line;
+  return (
+    <div className="flex flex-col gap-1">
+      {line}
+      <OwnLine tool={tool} short={false} lang={lang} />
+    </div>
   );
 }

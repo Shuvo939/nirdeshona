@@ -17,6 +17,8 @@ export type Criterion = { part: number; name: string; max: number; got: number; 
 export const MISTAKES = ["off_topic", "missing_points", "wrong_fact", "no_example", "too_short", "too_long", "structure", "unclear", "spelling"] as const;
 export type Mistake = (typeof MISTAKES)[number];
 export type Feedback = {
+  /** Only an opinion: no mark is shown or counted anywhere. */
+  unmarked?: boolean;
   score: number;
   marks: number;
   verdict: string;
@@ -26,6 +28,9 @@ export type Feedback = {
   mistakes: Mistake[];
   sample: string;
 };
+
+/** The same feedback with every number taken out; each criterion keeps only "met", "partly" or "not". */
+export const withoutMarks = (f: Feedback): Feedback => ({ ...f, unmarked: true, score: 0, marks: 0, criteria: f.criteria.map((c) => ({ ...c, max: 1, got: c.got >= c.max ? 1 : c.got > 0 ? 0.5 : 0 })) });
 
 export const QUESTION_MAX = 2500;
 export const ANSWER_MAX = 8000;

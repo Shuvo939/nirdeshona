@@ -30,6 +30,8 @@ import { PagesDialog, ReadDialog } from "./dialogs";
 import { pdfExample } from "./example";
 import { PdfTalk } from "./talk";
 import type { Target } from "./viewer";
+import { useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 const PdfViewer = dynamic(() => import("./viewer").then((m) => m.PdfViewer), { ssr: false });
 
@@ -43,6 +45,7 @@ type Failed = { ok?: undefined; error: string };
  * question sends only the few passages that fit it. PDF and conversation side by side, two tabs on a phone.
  */
 export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; text: string; userId: string | null; credits: { left: number; renewsAt: string | null; costs: Costs } | null }) {
+  const own = useOwn("pdf", !!userId);
   const S = toolText(lang);
   const T = S.pdf;
   const n = (v: number) => formatNumber(v, lang);
@@ -210,7 +213,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
     const code = r && "error" in r.body ? String(r.body.error) : "";
     const key = (r?.status === 429 && code !== "quota" ? "slow" : code in T.errors ? code : "unavailable") as keyof typeof T.errors;
     if (key === "quota") setLeft((v) => Math.min(v, (credits?.costs.ask ?? 1) - 1));
-    return { role: "assistant", text: T.errors[key], error: true };
+    return { role: "assistant", text: ownSay(lang, code) ?? T.errors[key], error: true };
   };
 
   async function ask(raw: string) {
@@ -238,7 +241,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
       return say(id, failure(r));
     }
     if (r.body.remaining !== null) setLeft(r.body.remaining);
-    say(id, { role: "assistant", text: r.body.answer, pages: r.body.pages });
+    say(id, { role: "assistant", text: r.body.answer, pages: r.body.pages, ...(r.body.own && { own: true }) });
   }
 
   async function work(job: PageJob | PassageJob, asked: string, from: Chunk[], pages: string) {
@@ -256,7 +259,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
     if (r === "stopped") return say(id, { role: "assistant", text: whole ? S.stopped : T.stopped, error: true });
     if (!r?.body.ok) return say(id, failure(r));
     if (r.body.remaining !== null) setLeft(r.body.remaining);
-    say(id, { role: "assistant", text: r.body.answer, items: r.body.items, pages: r.body.pages, job, ...(whole ? { runId: r.body.runId } : {}) });
+    say(id, { role: "assistant", text: r.body.answer, items: r.body.items, pages: r.body.pages, job, ...(r.body.own && { own: true }), ...(whole ? { runId: r.body.runId } : {}) });
   }
 
   const picker = <input ref={input} type="file" accept="application/pdf,.pdf" className="hidden" id="pdf-file" onChange={(e) => void open(e.target.files?.[0])} />;
@@ -337,7 +340,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
         <LogIn className="size-4" /> {T.login}
       </Link>
     );
-  else if (credits && left < credits.costs.ask) closed = <CreditLine cost={credits.costs.ask} left={left} renewsAt={credits.renewsAt} lang={lang} />;
+  else if (credits && left < credits.costs.ask && !own.goes(true)) closed = <CreditLine cost={credits.costs.ask} left={left} renewsAt={credits.renewsAt} lang={lang} tool="pdf" />;
 
   const toPage = (page: number, q: string, a: string) => {
     setTab("pdf");
@@ -410,7 +413,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
             signedIn={!!userId && !example}
             foot={
               <>
-                {!closed && credits && <CreditLine cost={credits.costs.ask} left={left} renewsAt={credits.renewsAt} lang={lang} />}
+                {!closed && credits && <CreditLine cost={credits.costs.ask} left={left} renewsAt={credits.renewsAt} lang={lang} tool="pdf" />}
                 {!closed && !many && unread.length > 0 && doc && (
                   <button type="button" onClick={() => setDialog("read")} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
                     <ScanText className="size-3.5" /> {T.someUnread.replace("{n}", n(unread.length))}

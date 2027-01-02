@@ -18,10 +18,13 @@ import { startPath } from "@/lib/study/plan-items";
 import { cn, href } from "@/lib/utils";
 
 import { useToolNav } from "../kit/nav";
+import { OwnMark } from "@/components/credits/own-line";
+import { ownHeaders, sawOwn, useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 export type Advice = { plan: CoachPlan; batch: string | null; tasks: PlanTask[]; createdAt: string; current: boolean };
 type Errors = Dict["study"]["coach"]["errors"];
-type Reply = ({ ok: true; cached: boolean; remaining: number | null } & Omit<Advice, "current">) | { ok?: false; error: string };
+type Reply = ({ ok: true; own?: boolean; cached: boolean; remaining: number | null } & Omit<Advice, "current">) | { ok?: false; error: string };
 
 /** The AI's 7 days as things to tick, each with its start, and one tap to put them in the routine. */
 export function CoachPlanCard({ lang, saved, credits, enough, errors, sample }: { lang: Locale; saved: Advice | null; credits: ToolCredits | null; enough: boolean; errors: Errors; sample?: boolean }) {
@@ -36,21 +39,24 @@ export function CoachPlanCard({ lang, saved, credits, enough, errors, sample }: 
   const [left, setLeft] = useState(credits?.left ?? 0);
   const num = (x: number) => formatNumber(x, lang);
 
+  const own = useOwn("coach", !!credits);
+
   async function ask() {
     if (busy || !credits) return;
     setBusy("ask");
     setError(null);
     try {
-      const res = await fetch("/api/study/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang }) });
+      const res = await fetch("/api/study/coach", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ lang }) });
       const r = (await res.json().catch(() => ({ error: "unavailable" }))) as Reply;
       if (r.ok) {
         setAdvice({ plan: r.plan, batch: r.batch, tasks: r.tasks, createdAt: r.createdAt, current: true });
         setCached(r.cached);
+        sawOwn("coach", r.own);
         if (r.remaining !== null) setLeft(r.remaining);
       } else {
         const code = r.error in errors ? r.error : res.status === 429 ? "slow" : "unavailable";
         if (code === "quota") setLeft((v) => Math.min(v, credits.cost - 1));
-        setError(errors[code as keyof Errors]);
+        setError(ownSay(lang, r.error) ?? errors[code as keyof Errors]);
       }
     } catch {
       setError(errors.unavailable);
@@ -102,6 +108,7 @@ export function CoachPlanCard({ lang, saved, credits, enough, errors, sample }: 
         <>
           {cached && <p className="text-sm text-muted-foreground">{P.same}</p>}
           <p className="text-[0.95rem] leading-relaxed">{advice.plan.summary}</p>
+          <OwnMark of="coach" lang={lang} />
           {days.map((d) => (
             <div key={d}>
               <h3 className="text-sm font-semibold text-muted-foreground">{P.day.replace("{n}", num(d))}</h3>
@@ -178,10 +185,10 @@ export function CoachPlanCard({ lang, saved, credits, enough, errors, sample }: 
       {!sample && credits && (!advice || !advice.current) && (
         <div className="flex flex-col gap-3">
           {advice && <p className="text-sm text-muted-foreground">{P.old}</p>}
-          <button type="button" onClick={() => void ask()} disabled={busy !== null || !enough || left < credits.cost} className={cn("inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold disabled:opacity-50 sm:w-auto sm:self-start", advice ? "bg-muted hover:bg-border/70" : "bg-foreground text-background")}>
+          <button type="button" onClick={() => void ask()} disabled={busy !== null || !enough || (left < credits.cost && !own.goes(true))} className={cn("inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold disabled:opacity-50 sm:w-auto sm:self-start", advice ? "bg-muted hover:bg-border/70" : "bg-foreground text-background")}>
             {busy === "ask" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {busy === "ask" ? P.working : advice ? P.again : P.ask}
           </button>
-          {enough ? <CreditLine cost={credits.cost} left={left} renewsAt={credits.renewsAt} lang={lang} /> : <p className="text-sm text-muted-foreground">{errors.few}</p>}
+          {enough ? <CreditLine cost={credits.cost} left={left} renewsAt={credits.renewsAt} lang={lang} tool="coach" /> : <p className="text-sm text-muted-foreground">{errors.few}</p>}
         </div>
       )}
       <p className="text-xs leading-relaxed text-muted-foreground">{P.note}</p>

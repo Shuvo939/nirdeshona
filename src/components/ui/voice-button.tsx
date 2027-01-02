@@ -49,7 +49,7 @@ function findInput(from: HTMLElement | null): HTMLInputElement | HTMLTextAreaEle
  * a plain search form (no `onText`) is sent, so the results come at once. Hidden where the browser
  * has no speech recognition.
  */
-export function VoiceButton({ className, label, onText, onStart, onError, submit = true }: { className?: string; label?: string; onText?: (text: string) => void; onStart?: () => void; onError?: (code: string) => void; submit?: boolean }) {
+export function VoiceButton({ className, label, onText, onStart, onError, submit = true, english }: { className?: string; label?: string; onText?: (text: string) => void; onStart?: () => void; onError?: (code: string) => void; submit?: boolean; /** What is searched has English names, whatever the page speaks. */ english?: boolean }) {
   const supported = useSyncExternalStore(noop, () => !!ctor(), () => false);
   const [on, setOn] = useState(false);
   const rec = useRef<Rec | null>(null);
@@ -65,7 +65,7 @@ export function VoiceButton({ className, label, onText, onStart, onError, submit
     const C = ctor();
     if (!C) return;
     const r = new C();
-    r.lang = lang === "en" ? "en-US" : "bn-BD";
+    r.lang = english || lang === "en" ? "en-US" : "bn-BD";
     r.interimResults = true;
     r.maxAlternatives = 1;
     r.continuous = false;

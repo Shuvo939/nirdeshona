@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 
-import { AiTaskForm, AiTaskUndo, ModelCheck } from "@/components/admin/forms/ai-tasks";
+import { AiTaskForm, AiTaskUndo, ModelCheck, OwnModelForm } from "@/components/admin/forms/ai-tasks";
 import { AdminHeader, Badge, Card } from "@/components/admin/ui";
 import { TriangleAlert } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { taskOverview, type TaskRow } from "@/lib/admin/ai-tasks";
+import { suggested } from "@/lib/ai/own";
+import { OWN, SUGGESTED, SUGGESTED_KEYS, type OwnProvider, type Suggested } from "@/lib/ai/own-rules";
 import { SAMPLES, TASK_OF } from "@/lib/ai/samples";
 import { TASKS, type Step } from "@/lib/ai/tasks";
 import { requireRole } from "@/lib/auth/session";
@@ -14,6 +16,10 @@ export const metadata = { title: "AI tasks" };
 
 const PROVIDER = { gemini: "Gemini", "workers-ai": "Workers AI" } as const;
 const said = (s: Step) => `${PROVIDER[s.provider]}, ${s.model?.replace(/^@cf\/[^/]+\//, "") ?? "the site's model"}`;
+const ownLabel = (k: Suggested) => {
+  const [p, kind] = k.split(":");
+  return `${OWN[p as OwnProvider].name}${kind ? `, ${kind}` : ""}`;
+};
 const nf = new Intl.NumberFormat("en");
 
 function Job({ r }: { r: TaskRow }) {
@@ -88,7 +94,7 @@ export default async function AiTasksPage({ params }: PageProps<"/[lang]/admin/a
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "super_admin");
-  const rows = await taskOverview();
+  const [rows, own] = await Promise.all([taskOverview(), suggested()]);
   const off = rows.filter((r) => r.retired);
   const tested = rows.filter((r) => "tested" in TASKS[r.id]);
   return (
@@ -114,6 +120,21 @@ export default async function AiTasksPage({ params }: PageProps<"/[lang]/admin/a
             Runs our own written samples through a model. It passes when 95% get through the checks and 9 of 10 answers take 6 seconds or less. Read the answers too: the checks can&apos;t catch every wrong fact. One full run costs about a cent.
           </p>
           <ModelCheck jobs={tested.map((r) => ({ id: r.id, label: TASKS[r.id].label, allowed: [...TASKS[r.id].allowed], step: r.chain[0], samples: SAMPLES.filter((s) => TASK_OF[s.job] === r.id).map((s) => ({ id: s.id, q: s.job === "translate" ? s.text : s.q })) }))} />
+        </Card>
+        <Card>
+          <h2 className="text-lg font-semibold">Members&apos; own AI accounts</h2>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+            The model suggested to a member who connects their own account. They pay for it, and can choose another. Who may connect is in{" "}
+            <Link href={`/${lang}/admin/settings`} className="font-semibold underline">
+              Settings
+            </Link>
+            .
+          </p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2">
+            {SUGGESTED_KEYS.map((k) => (
+              <OwnModelForm key={`${k}${own[k]}`} id={k} label={ownLabel(k)} model={own[k]} usual={SUGGESTED[k]} />
+            ))}
+          </div>
         </Card>
         <p className="text-sm text-muted-foreground">
           How many free answers and translations one person gets in a day is in{" "}

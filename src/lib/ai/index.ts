@@ -2,10 +2,10 @@ import "server-only";
 
 import { bindings, env } from "@/lib/env";
 
-import { capsFor, chatBody, geminiConfig } from "./body";
+import { AiError, askChat, askGemini, timeoutOf, toBase64, type Reply } from "./adapters";
+import { capsFor } from "./body";
 import type { JsonSchema } from "./contract";
 import { laneOf, Rest, type Lane } from "./lanes";
-import { rateLimitCooldown } from "./limits";
 import type { Payer } from "./payer";
 import { isTask, SAFETY_MODEL, TASKS, type Step } from "./tasks";
 import { isAccountTrouble, isRetired, workersInput, workersText } from "./workers";
@@ -49,17 +49,7 @@ export type AiAttempt = { provider: string; model: string; ok: boolean; status: 
 export type Who = { userId: string } | { guest: string | true };
 export type AiResponse = { provider: string; model: string; text: string; inputTokens?: number; outputTokens?: number; neurons?: number; latencyMs: number; attempts: AiAttempt[] };
 
-export class AiError extends Error {
-  constructor(
-    message: string,
-    readonly retryable: boolean,
-    /** How long to leave this provider alone (quota or rate limit), in ms. */
-    readonly cooldownMs = 0,
-    readonly status: number | null = null,
-  ) {
-    super(message);
-  }
-}
+export { AiError } from "./adapters";
 
 /** A limit the owner switched on is reached: this feature's daily cap, or the month's spending (Admin → Settings → AI budget; both are off by default). */
 export class AiBudgetError extends AiError {
@@ -106,55 +96,14 @@ async function overBudget(feature: string): Promise<boolean> {
 
 const DAY = 86_400_000;
 
-type Provider = { name: string; configured(): boolean; model(): string; call(req: AiRequest): Promise<Omit<AiResponse, "provider" | "latencyMs" | "attempts"> & { cut?: boolean }> };
-
-function classify(status: number, body: string, retryAfter?: string | null): AiError {
-  const cooldown = status === 429 ? rateLimitCooldown(body, retryAfter) : status >= 500 ? 15_000 : 0;
-  return new AiError(`HTTP ${status}: ${body.slice(0, 300)}`, status === 429 || status >= 500, cooldown, status);
-}
-
-const timeoutOf = (req: AiRequest) => AbortSignal.timeout(isTask(req.feature) ? TASKS[req.feature].timeoutMs : 120_000);
-
-/** Send with the schema; a model that refuses it (400) gets the same request without. */
-async function send(url: string, headers: Record<string, string>, req: AiRequest, body: (req: AiRequest) => unknown): Promise<string> {
-  const signal = timeoutOf(req);
-  const post = (r: AiRequest) => fetch(url, { signal, method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body(r)) });
-  let res = await post(req);
-  let text = await res.text();
-  if (res.status === 400 && req.schema) {
-    console.warn("[ai] schema refused, asking without it:", text.slice(0, 200));
-    res = await post({ ...req, schema: undefined });
-    text = await res.text();
-  }
-  if (!res.ok) throw classify(res.status, text, res.headers.get("retry-after"));
-  return text;
-}
-
-type GeminiUsage = { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
-/** Thinking is billed as output. */
-const geminiOutput = (u?: GeminiUsage) => (u?.candidatesTokenCount === undefined && u?.thoughtsTokenCount === undefined ? undefined : (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0));
-
-const geminiUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+type Provider = { name: string; configured(): boolean; model(): string; call(req: AiRequest): Promise<Reply & { neurons?: number }> };
 
 const gemini: Provider = {
   name: "gemini",
   configured: () => !!env("GEMINI_API_KEY"),
   model: () => env("GEMINI_MODEL") ?? "gemini-flash-lite-latest",
-  async call(req) {
-    const model = req.model ?? this.model();
-    const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, req, (r) => ({
-      systemInstruction: { parts: [{ text: r.system }] },
-      contents: [{ role: "user", parts: [{ text: r.user }] }],
-      generationConfig: geminiConfig(r),
-    }));
-    const data = JSON.parse(body) as {
-      candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
-      usageMetadata?: GeminiUsage;
-      modelVersion?: string;
-    };
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    // The model that really answered: an alias ("…-latest") names it here.
-    return { model: data.modelVersion || model, text, cut: data.candidates?.[0]?.finishReason === "MAX_TOKENS", inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: geminiOutput(data.usageMetadata) };
+  call(req) {
+    return askGemini(env("GEMINI_API_KEY")!, req.model ?? this.model(), req);
   },
 };
 
@@ -165,14 +114,9 @@ function openAiCompatible(name: string, defaultBaseUrl: string, keyVar: string, 
     name,
     configured: () => !!env(keyVar),
     model: () => env(modelVar) ?? defaultModel,
-    async call(req) {
+    call(req) {
       const model = req.model ?? this.model();
-      const body = await send(`${env(baseVar) ?? defaultBaseUrl}/chat/completions`, { authorization: `Bearer ${env(keyVar)}` }, req, (r) => chatBody(r, model, capsFor(name, model)));
-      const data = JSON.parse(body) as {
-        choices?: { message?: { content?: string }; finish_reason?: string }[];
-        usage?: { prompt_tokens?: number; completion_tokens?: number };
-      };
-      return { model, text: data.choices?.[0]?.message?.content ?? "", cut: data.choices?.[0]?.finish_reason === "length", inputTokens: data.usage?.prompt_tokens, outputTokens: data.usage?.completion_tokens };
+      return askChat(env(baseVar) ?? defaultBaseUrl, env(keyVar)!, model, capsFor(name, model), req);
     },
   };
 }
@@ -258,7 +202,7 @@ async function stepsFor(req: AiRequest, only?: string[]): Promise<{ provider: st
 }
 
 /** The request held to its job's ceilings. */
-function within(req: AiRequest): AiRequest {
+export function within(req: AiRequest): AiRequest {
   if (!isTask(req.feature)) return req;
   const t = TASKS[req.feature];
   if (req.system.length + req.user.length > t.maxInputChars) throw new AiError(`Too long for ${req.feature}: ${req.system.length + req.user.length} characters`, false);
@@ -350,13 +294,6 @@ export async function logAiCalls(feature: string, attempts: AiAttempt[], { payer
 export const FILE_MAX_BYTES = 14 * 1024 * 1024;
 export const fileReaderConfigured = () => PROVIDERS.gemini.configured();
 
-function toBase64(bytes: ArrayBuffer): string {
-  const u8 = new Uint8Array(bytes);
-  let bin = "";
-  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-
 /**
  * Ask for a JSON answer about a PDF or an image (vision). Only Gemini reads PDFs, so this does not fall back
  * to other providers. Logged and budgeted like completeJson. The file must hold no personal data.
@@ -371,17 +308,8 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
   try {
     for (let room = 1; ; room++) {
       started = Date.now();
-      const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, { ...req, maxOutputTokens: (req.maxOutputTokens ?? 8192) * room }, (r) => ({
-        systemInstruction: { parts: [{ text: r.system }] },
-        contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: r.user }] }],
-        generationConfig: geminiConfig(r, 8192),
-      }));
-      const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[]; usageMetadata?: GeminiUsage };
-      const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-      const cut = data.candidates?.[0]?.finishReason === "MAX_TOKENS";
+      const { text, cut, inputTokens, outputTokens } = await askGemini(env("GEMINI_API_KEY")!, model, { ...req, maxOutputTokens: (req.maxOutputTokens ?? 8192) * room }, file);
       const latencyMs = Date.now() - started;
-      const inputTokens = data.usageMetadata?.promptTokenCount;
-      const outputTokens = geminiOutput(data.usageMetadata);
       attempts.push({ provider: "gemini", model, ok: !cut, status: null, error: cut ? "Failed the check: cut off at the length limit" : null, latencyMs, inputTokens, outputTokens, cut, restUntil: null });
       if (!cut) return { provider: "gemini", model, text, inputTokens, outputTokens, latencyMs, attempts };
       if (room === 2) throw new AiError("The answer was cut off at the length limit", true);
@@ -463,9 +391,6 @@ export async function aiTextSafety(text: string, trying?: string): Promise<Safet
 
 /** Image check for member uploads: "block" (nudity, sexual, gore, hate symbols), "review" (borderline) or "ok". null = no answer. */
 export async function aiImageSafety(bytes: ArrayBuffer, mime: string, trying?: string): Promise<{ verdict: "ok" | "review" | "block"; categories: string[] } | null> {
-  const u8 = new Uint8Array(bytes);
-  let bin = "";
-  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
   const prompt =
     "You check images uploaded to an education website used by students in Bangladesh. " +
     'Reply with JSON only: {"verdict":"ok"|"review"|"block","categories":[...]} using categories sexual, violence, hate, drugs. ' +
@@ -476,7 +401,7 @@ export async function aiImageSafety(bytes: ArrayBuffer, mime: string, trying?: s
         role: "user",
         content: [
           { type: "text", text: prompt },
-          { type: "image_url", image_url: { url: `data:${mime};base64,${btoa(bin)}` } },
+          { type: "image_url", image_url: { url: `data:${mime};base64,${toBase64(bytes)}` } },
         ],
       },
     ],

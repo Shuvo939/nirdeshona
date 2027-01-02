@@ -168,6 +168,9 @@ jobs:
       INTERNAL_SECRET: ci-e2e-internal-secret
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       NEXT_TELEMETRY_DISABLED: "1"
+      # Members' own AI (e2e/own-ai.spec.ts): a stand-in for OpenRouter that the test itself starts.
+      AI_KEYS_SECRET: ci-e2e-ai-keys-secret-not-used-anywhere-else-0123
+      OPENROUTER_BASE_URL: http://localhost:4010/api/v1
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

@@ -8,10 +8,13 @@ import { CreditLine, type ToolCredits } from "@/components/credits/credit-line";
 import { Overlay } from "@/components/ui/sheet";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { OwnMark } from "@/components/credits/own-line";
+import { ownHeaders, sawOwn, useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 type L = Dict["dash"]["notes"]["ai"];
 export type SavedSummary = { summary: string; cards: { q: string; a: string }[]; createdAt: string };
-type Result = ({ ok: true; cached: boolean; remaining: number | null } & SavedSummary) | { ok: false; error: keyof L["errors"] };
+type Result = ({ ok: true; own?: boolean; cached: boolean; remaining: number | null } & SavedSummary) | { ok: false; error: keyof L["errors"] };
 
 /** "AI summary" for one course's notes: shows the saved summary, or makes one (lib/notes/summary). */
 export function NotesSummaryButton({
@@ -36,20 +39,23 @@ export function NotesSummaryButton({
   const [msg, setMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const own = useOwn("summary", open && !!credits);
+
   async function make() {
     setBusy(true);
     setMsg(null);
     try {
-      const res = await fetch("/api/notes/summary", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ courseId, lang: locale }) });
+      const res = await fetch("/api/notes/summary", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ courseId, lang: locale }) });
       const r = (await res.json().catch(() => ({ ok: false, error: res.status === 429 ? "slow" : "unavailable" }))) as Result | { error: string };
       if ("ok" in r && r.ok) {
+        sawOwn("summary", r.own);
         setSaved({ summary: r.summary, cards: r.cards, createdAt: r.createdAt });
         setRemaining(r.remaining);
         if (r.cached) setMsg(L.same);
       } else {
         const code = ("error" in r && r.error in L.errors ? r.error : res.status === 429 ? "slow" : "unavailable") as keyof L["errors"];
         if (code === "quota") setRemaining(0);
-        setMsg(L.errors[code]);
+        setMsg(ownSay(locale, "error" in r ? r.error : null) ?? L.errors[code]);
       }
     } catch {
       setMsg(L.errors.unavailable);
@@ -104,13 +110,14 @@ export function NotesSummaryButton({
                   </ol>
                 </div>
               )}
+              <OwnMark of="summary" lang={locale} />
               <p className="text-xs text-muted-foreground">
                 {L.made}: {formatDate(saved.createdAt, locale)} · {L.note}
               </p>
             </>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-            <button type="button" onClick={() => void make()} disabled={busy || (!!credits && remaining !== null && remaining < credits.cost && !saved)} className={`${btn} bg-foreground text-background`}>
+            <button type="button" onClick={() => void make()} disabled={busy || (!!credits && remaining !== null && remaining < credits.cost && !saved && !own.goes(true))} className={`${btn} bg-foreground text-background`}>
               {saved ? <RefreshCw className="size-4" /> : <Sparkles className="size-4" />} {saved ? L.refresh : L.make}
             </button>
             {saved && (
@@ -119,7 +126,7 @@ export function NotesSummaryButton({
               </button>
             )}
           </div>
-          {credits && remaining !== null && <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={locale} />}
+          {credits && remaining !== null && <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={locale} tool="summary" />}
         </div>
       </Overlay>
     </>

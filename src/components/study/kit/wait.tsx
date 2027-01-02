@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LoaderCircle } from "@/components/icons";
+import { ownHeaders, sawOwn } from "@/lib/browser/own-ai";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { toolText } from "@/lib/i18n/tools";
 
@@ -17,8 +18,10 @@ export function useAsk<R>(url: string) {
       abort.current = c;
       setBusy(true);
       try {
-        const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: c.signal });
-        return { status: res.status, body: (await res.json().catch(() => ({}))) as R };
+        const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify(body), signal: c.signal });
+        const got = (await res.json().catch(() => ({}))) as R;
+        if (res.ok) sawOwn(url, (got as { own?: boolean }).own);
+        return { status: res.status, body: got };
       } catch {
         return c.signal.aborted ? "stopped" : null;
       } finally {

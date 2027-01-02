@@ -442,6 +442,25 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
   An answer the AI couldn't mark gives its share back.
 - Per-tool counters (`usage_counters`) remain only for things that aren't AI, like custom quizzes a day.
 
+## One's own AI (`src/lib/ai/own*.ts`)
+
+- A member connects an account of theirs (OpenRouter in one tap, or a key of Gemini, OpenAI, Anthropic, DeepSeek or Groq) in Account → My AI.
+  `lib/ai/run.ts` is the only door: `whoPays()` decides, `completeOwn()` asks. So only the tools of `OWN_TOOLS` can use it; exams, help, translation,
+  safety, question making, embeddings and the autopilot can't reach it. During any exam of theirs it is closed like every AI tool.
+- **Never mixed:** their AI failing is shown to them (`own_key`, `own_credit`, `own_limit` …) and never tried with our key; ours failing never moves to
+  theirs. They choose: by itself when credits are used up (`auto`), before credits (`first`), or by a press (`x-own-ai: 1`).
+- **Keys** (`own-key.ts`): AES-256-GCM, a new IV each time, bound to the person and company (AAD), key derived from `AI_KEYS_SECRET`. The browser only ever
+  gets the last four characters. Company messages are read for their kind (`ownError`) and not kept; `ai_calls.error` holds the code alone.
+  Disconnecting deletes the row at once (no Trash).
+- **OpenRouter:** PKCE and `state` live in a sealed HttpOnly SameSite=Lax cookie of ten minutes that only the same person's session opens. The page asks our
+  API for the address and goes there with `location.assign`, so the CSP stays as it is. Spending limit chosen by the person is set on the key there.
+- **Who may** is one function, `ownAllowed()` (`own-policy.ts`), now only the switch `ai.own` (0 nobody, 1 super admin, 2 all). Later rules go there.
+- **Not counted:** `ai_calls.payer = 'user'` is left out of our cost, budget, alerts and credits. A 429 rests that person's key only.
+- **Never given to others:** Disha's answer from a member's AI isn't put in the kept answers. Marks only from models in `MAY_MARK`; until a
+  model passes (step 10) the writing check gives an opinion without marks.
+- Models: fixed names suggested in `own-rules.ts`, changed in Admin → AI tasks. Adding a company: a line in `OWN`, and an adapter in `adapters.ts` if its format is its own.
+- Tests: `own-rules`, `own-key`, `own.db`, and `e2e/own-ai.spec.ts` with a stand-in (`OPENROUTER_BASE_URL`, accepted only for localhost).
+
 ## Purchases (`src/lib/purchases`)
 
 - One `purchases` row is one request: a plan, credit packs, courses or a package, with prices copied in at that moment (`items`). At most 3 wait per person.

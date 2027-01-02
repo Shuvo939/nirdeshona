@@ -27,7 +27,7 @@ describe.runIf(process.env.ITEST)("runForUser (local Postgres, AI mocked)", () =
     // 100 a month on Free, 10 for a summary.
     const used = async () => (100 - (await creditBalance(id)).total) / 10;
     try {
-      expect(await runForUser(job)).toEqual({ ok: true, value: "good", remaining: 90, source: "platform", model: "m", receipt: expect.stringMatching(/^run:/) });
+      expect(await runForUser(job)).toEqual({ ok: true, value: "good", remaining: 90, source: "platform", provider: "mock", model: "m", receipt: expect.stringMatching(/^run:/) });
       expect(await used()).toBe(1);
 
       ai.mockResolvedValueOnce({ provider: "mock", model: "m", text: "bad", latencyMs: 1, attempts: [] });

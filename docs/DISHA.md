@@ -35,7 +35,8 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - This is the first time each question is asked. The second time an answer costs nothing: in the proof 50 of 50 the same words, 50 of 50 reworded once checked, no AI call and no credit.
 - **After part 2** the same messages: guest 80 without AI and 3.0 reads each, free member 92 and 3.3 reads: a sixth fewer database reads, because one index is asked instead of a dozen tables.
 - **After part 5** (free member, no AI really asked): 112 of 203 without AI (55%, was 92), credits offered 78 (was 91), free AI 13 (was 20). Guest: 102 without AI, 2.4 reads each. The phone alone answers 79 of 203 (was 60).
-- The aims of the command (70% without AI, 90% without credits) are **not reached yet**: they need parts 2 to 5 (registry, sums and units in the browser, the store filled, intents).
+- **After part 9** (2 Jan 2027, all nine parts): free member 114 without AI (56%), 127 without credits (63%), credits offered 76, free AI 13, 2.8 reads, half of the answers within 42 ms and nine of ten within 216 ms; guest 103 (51%), 2.4 reads.
+- The aims of the command (70% without AI, 90% without credits) are **not reached yet**: they need the store of answers filled beforehand, which waits for Gemini billing.
 - The live site on 29 Dec 2026: six counted replies in all (chat half in 279 ms, the one AI answer 3.9 s), three learned answers. Too few to say what a month costs.
 
 ## Part 6: skills inside the talk
