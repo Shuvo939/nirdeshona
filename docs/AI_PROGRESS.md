@@ -24,7 +24,8 @@ continues from the first step that is not done.
 | 8c | Groups tabs, search beside "For you", courses like exams (`docs/PERSONALISATION.md`) | done, live (#445) |
 | **8k** | Exams as the board sets them, English courses whole, ICT exams, code studio (`docs/EXAMS.md`) | **done** 2 Jan 2027, live; teachers' reading and a real phone left |
 | **8f, part 6** | Disha's skills inside the talk: quiz, routine, coach (`docs/DISHA.md`) | live (#566) 2 Jan 2027 |
-| **8f, part 8** | Disha's conversations: saved in pauses, temporary chat, pin, rename, download, delete all | **done** 2 Jan 2027; next part 9 |
+| **8f, part 8** | Disha's conversations: saved in pauses, temporary chat, pin, rename, download, delete all | live (#567) 2 Jan 2027 |
+| **8f, part 9** | Learning from talks, manner of answers, "What Disha knows about me", first questions that matter | **done** 2 Jan 2027; all nine parts made; next step 9 (one's own AI) |
 | **8j** | Desktop and phone UI, chat, menu, courses, enrol first (`docs/DESKTOP_UI.md`) | all live but nothing: E (tools) phases 1–9 live, 10 (work kept in the account) with its PR |
 | **8i** | HSC English 1st Paper (`docs/ENGLISH1.md`) | done and published, 1 Jan 2027: 97 lessons, 7 labs, 28 sets of each question, 8 models, challenge; what is left is in `docs/EXAMS.md` part 6 |
 | **8h** | Smaller code, faster deploys, safe Pro content (`docs/SCALE_BUILD.md`), before anything new | PR 1a, 2, 3, 3b (one gate for every course) live; 1b put aside; 5a (english-2nd as files) live; 5b (ICT as files) live (#521); 4 (CI in parallel) live (#522); 6 (progress) #523; 7 (texts without a build, sitemap in parts, private-repo reminder) made, branch `publish-content` |

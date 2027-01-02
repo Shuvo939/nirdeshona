@@ -13,8 +13,8 @@ Update this table after every part.
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
 | 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | live (#566, 2 Jan 2027): see "Part 6" below |
 | 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | **live** (#481, 29 Dec): new look, page held still while Disha or a chat is open. Pin and rename came with part 8. Left: a real screen reader and phone |
-| 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | **done** (2 Jan 2027): see "Part 8" below |
-| 9 | Learning from chats, personal Disha | Only signals, all of them seen and deletable; forbidden kinds never stored | to do |
+| 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | live (#567, 2 Jan 2027): see "Part 8" below |
+| 9 | Learning from chats, personal Disha | Only signals, all of them seen and deletable; forbidden kinds never stored | **done** (2 Jan 2027): see "Part 9" below |
 
 Order: 0, then 1 together with 4a, 2, 3, 4b (first 3,000), 5 to 9. More batches of 4b go between later steps.
 
@@ -58,6 +58,18 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **Staff** have no page, query or search over conversations. A report carries the question and the answer only, and what came before only with the member's tick.
 - **Room:** at most 200 messages in a conversation and 200 conversations a person (the oldest unpinned goes to the Trash). Buttons and signatures of older answers are left out, and Postgres packs the text. Measured on made-up talks: 5 questions 4.9 KB, 20 questions 18 KB, 100 questions 90 KB, before leaving those out (a further 25–30% less). Reckoned: 20 talks of 5 questions is about 100 KB a member, 1 GB for 10,000 such members; the most one person can fill is about 23 MB.
 - **Loading:** the list comes without messages, 30 rows shown at a time; one conversation is read when opened; "save all" comes 20 at a time.
+
+## Part 9: learning from talks
+
+- **What is taken** (`lib/help/chat-signals.ts`, by rules in the browser, no AI): the subject, the exam (SSC, HSC, admission, job) and the chapter or subject somebody says they don't get. At most two or three words of ours go out ("sub:ict", "ict/3"), never the question.
+- **Where:** the feed's events (`type: "ask"`), checked again on the server against the syllabus and the chapters there are, into `feed_interests`: `t:sub:…`, `t:lvl:…` and `c:<chapter or subject>` for a stuck place. No new table. So the feed, groups, courses and quotes that go by interests gain from it by themselves.
+- **Not from one sentence:** a stuck place counts from the second time on, and everything fades by half in 45 days. `studyOf(…).stuck` gives the strongest five: exam lists put that subject higher, Disha's device loads its file, and the first questions offer a quiz on it.
+- **Never:** faith, politics, health, mood, family, money troubles, a question for somebody else ("আমার ভাইয়ের জন্য"), a temporary chat, a guest, or anything while `prefs.learn` is off. Words decide this, so a study question that names one of them is left out too; better that than the other way round.
+- **How they like the answers** (`lib/help/style.ts`, `prefs.disha`, a guest's in the browser): short or detailed, "তুমি" or "আপনি", a hint first in sums. Chosen in the settings or said in words ("এখন থেকে ছোট করে উত্তর দিও"). "সংক্ষেপে বলো" alone is for that answer only. It shapes what the AI teacher writes; an answer made short or long for one reader isn't kept for everybody, and ready answers stay as they are.
+- **To the AI:** besides the question, only the class and that manner. Interests and stuck places never go to it.
+- **"What Disha knows about me"** (menu → Settings, `/api/help/me`): manner, class, exam date, weak chapters, stuck places, interests. Each learned thing can be deleted, or all of them; the switch is the feed's own (`prefs.learn`).
+- **First questions** say what really waits: "গতকালের আইসিটি পরীক্ষায় ৩টা ভুল, একসাথে দেখি?", a quiz on the chapter they are stuck in, a routine when an exam date is set and there is none. All of them are answered without credits, guarded by `starters.test.ts`.
+- **Cost:** no AI, and a few words in the batches the feed sends already. The list is read only when the settings are opened.
 
 ## Decisions
 

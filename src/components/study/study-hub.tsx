@@ -89,7 +89,7 @@ export async function StudyHub({ lang, intro, pick: sp = {} }: { lang: Locale; i
   const quiet = open.filter((e) => e.exam.mode !== "live");
   const exams = [
     ...open.filter((e) => e.exam.mode === "live"),
-    ...(study && !q ? rankExams(quiet, { results: study.results, chosen: study.me?.subjects, interest: subjectInterest(studyTopics(study.results)), taken: new Set(study.taken), locale: lang }) : quiet),
+    ...(study && !q ? rankExams(quiet, { results: study.results, stuck: study.stuck, chosen: study.me?.subjects, interest: subjectInterest(studyTopics(study.results)), taken: new Set(study.taken), locale: lang }) : quiet),
   ];
   const courses = filterCourses(found, { class: at.active?.slug, group: at.activeGroup, subject: subject?.slug ?? undefined });
   const finished = new Set(enrolled.filter((c) => c.completedAt).map((c) => c.id));

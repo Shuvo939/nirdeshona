@@ -6,6 +6,7 @@ import type { RunStep } from "@/lib/ai/run";
 import { getSessionUser } from "@/lib/auth/session";
 import { ipOf, rateLimited } from "@/lib/edge";
 import { dishaReply } from "@/lib/help/disha";
+import { ADDRESSES, FIRSTS, LENGTHS } from "@/lib/help/style";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 import { CODE_MAX, MODES, PHOTO_MAX, QUESTION_MAX } from "@/lib/ict/tutor-rules";
 
@@ -35,6 +36,7 @@ const Body = z.object({
   /** The kept answer the last reply was. */
   of: z.uuid().optional(),
   temp: z.boolean().optional(),
+  style: z.object({ length: z.enum(LENGTHS), address: z.enum(ADDRESSES), first: z.enum(FIRSTS) }).optional(),
   photo: z.string().max(PHOTO_MAX).regex(/^\/9j\/[A-Za-z0-9+/]+=*$/).optional(),
 });
 

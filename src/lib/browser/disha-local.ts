@@ -1,7 +1,9 @@
 import { accountKey } from "@/lib/account-storage";
 import type { ChatStart } from "@/components/help/use-starters";
 import { chatSubject } from "@/lib/help/chat-subject";
+import type { Job } from "@/lib/help/intent";
 import type { LocalAsk, LocalReply } from "@/lib/help/local";
+import { readStyle, type ChatStyle } from "@/lib/help/style";
 import type { SeenItem } from "@/lib/help/seen";
 import type { At, Reader } from "@/lib/help/shard-rules";
 
@@ -49,7 +51,7 @@ function tell<T>(d: Send, ms: number): Promise<T | null> {
 
 /* ---------------------------------------------------------------- the reader */
 
-export type Mine = { level: string | null; group: string | null; subjects: string[]; weak: At[]; courses: At[]; examUntil: number | null };
+export type Mine = { level: string | null; group: string | null; subjects: string[]; weak: At[]; courses: At[]; examUntil: number | null; style?: ChatStyle };
 type KeptMine = Mine & { at: number; examAt: number };
 const DAY = 12 * 3_600_000;
 const EXAM_FRESH = 5 * 60_000;
@@ -88,6 +90,26 @@ async function mineOf(userId: string, level: string | null): Promise<Mine | null
 export function examRuns(userId: string | null, until: number | null) {
   const had = userId && read<KeptMine>(mineKey(userId));
   if (had) write(mineKey(userId), { ...had, examUntil: until, examAt: Date.now() });
+}
+
+const GUEST_STYLE = "nd-disha-style";
+/** How this reader likes the answers; a guest's choice is in this browser only. */
+export const styleOf = (userId: string | null): ChatStyle => readStyle(userId ? read<KeptMine>(mineKey(userId))?.style : read(GUEST_STYLE));
+export function keepStyle(userId: string | null, style: ChatStyle) {
+  if (!userId) return write(GUEST_STYLE, style);
+  const had = read<KeptMine>(mineKey(userId));
+  if (had) write(mineKey(userId), { ...had, style });
+}
+
+/** What their question says about their studies (lib/help/chat-signals.ts), to the interests of their account; never the question. */
+export function learnFrom(message: string, job: Job | undefined, before?: string) {
+  const path = window.location.pathname;
+  void Promise.all([import("@/lib/help/chat-signals"), import("@/lib/feed/signals")])
+    .then(([{ signalOf }, { feedSignal }]) => {
+      const s = signalOf({ message, job, path, before });
+      s?.topics.forEach((topic, i) => feedSignal({ type: "ask", topic, ...(i === 0 && s.stuck && { stuck: s.stuck }) }));
+    })
+    .catch(() => {});
 }
 
 /** What a page is about, from its address and title. */
@@ -138,7 +160,7 @@ export async function askLocal(a: Asked, who: Who): Promise<(LocalReply & { ref:
   const exam = who.userId ? (stale ? undefined : (read<KeptMine>(mineKey(who.userId))?.examUntil ?? null)) : null;
   const order = [...(known?.weak ?? []), ...(known?.courses ?? [])].flatMap((w) => [w.chapter, w.subject ? `/${w.subject}` : null]).filter((x): x is string => !!x);
   const path = window.location.pathname;
-  const r = await tell<LocalReply>({ do: "ask", ask: { ...a, locale: who.locale, path, member: !!who.userId, examUntil: exam, level: known?.level ?? who.level, order } }, 3000);
+  const r = await tell<LocalReply>({ do: "ask", ask: { ...a, locale: who.locale, path, member: !!who.userId, examUntil: exam, level: known?.level ?? who.level, hintFirst: styleOf(who.userId).first === "hint", order } }, 3000);
   const s = chatSubject([a.message], path);
   if (s !== "other" && s !== "site") lately(who.userId, { subject: s });
   if (!r) return null;

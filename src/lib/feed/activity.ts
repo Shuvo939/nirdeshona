@@ -17,13 +17,14 @@ import { memo } from "@/lib/memo";
 import { SHARED, shared } from "@/lib/shared-cache";
 import { publicUrl } from "@/lib/storage/url";
 import { sayingsForFeed } from "@/lib/quotes/for-you";
+import { STUCK_FROM, STUCK_KEY } from "@/lib/help/chat-signals";
 import { asPractice, askable } from "@/lib/study";
 import { takesSubject } from "@/lib/syllabus/choices";
 
 import { pickPool, planCards, slotsOfPage, weakSpots, type Activity, type ActivityWhy, type ExamInfo, type PoolRow, type Result } from "./activity-rules";
 import { recordEvents } from "./learn";
 import { rankExams, weakest } from "./picks";
-import { rankGroups } from "./learn-rules";
+import { HALF_LIFE_DAYS, rankGroups } from "./learn-rules";
 
 /*
  * The cards between the posts of the community feed (activity-rules.ts says which and when). One
@@ -47,10 +48,19 @@ export type Study = {
   taken: string[];
   /** The member lets the site learn from what they do (feed settings). */
   learn: boolean;
+  /** Where they told Disha they are stuck, more than once ("ict/3", "math"). */
+  stuck: string[];
   enrolled: { id: string; slug: string; title: string; builtin: string | null; key: string | null; lesson: string | null; subject: string | null; done: number; total: number; finished: boolean }[];
 };
 
-const EMPTY: Study = { me: null, hasProfile: false, results: [], seen: [], days: [], attempt: null, due: 0, taken: [], learn: true, enrolled: [] };
+const EMPTY: Study = { me: null, hasProfile: false, results: [], seen: [], days: [], attempt: null, due: 0, taken: [], learn: true, stuck: [], enrolled: [] };
+
+const stuckRows = (userId: string) => sql`
+  select substr(key, 3) as key from feed_interests where user_id = ${userId} and key like ${`${STUCK_KEY}%`}
+    and score * power(0.5, extract(epoch from (now() - updated_at)) / ${HALF_LIFE_DAYS * 86400}) >= ${STUCK_FROM}
+  order by score * power(0.5, extract(epoch from (now() - updated_at)) / ${HALF_LIFE_DAYS * 86400}) desc limit 5`;
+/** Where they are stuck, strongest first: chapters of our courses and subjects. */
+export const stuckOf = async (userId: string): Promise<string[]> => [...(await db.execute<{ key: string }>(stuckRows(userId)))].map((r) => r.key);
 
 /** What the site already knows of this member's studies, in one read. Results held back by their exam don't count. */
 export async function studyOf(userId: string): Promise<Study> {
@@ -77,6 +87,7 @@ export async function studyOf(userId: string): Promise<Study> {
         where a.user_id = ${userId} and a.status = 'in_progress' and a.expires_at > now() order by a.started_at desc limit 1) as attempt,
       (select json_agg(distinct a.exam_id) from exam_attempts a where a.user_id = ${userId} and a.submitted_at > now() - interval '1 year') as taken,
       (select prefs->>'learn' from profiles where user_id = ${userId}) as learn,
+      (select json_agg(x.key) from (${stuckRows(userId)}) x) as stuck,
       (select count(*)::int from review_cards where review_cards.user_id = ${userId} and review_cards.due_at <= now() and ${askable}) as due,
       (select json_agg(c) from (
         select c.id, c.slug, c.title, c.builtin, l.builtin_key as key, en.last_lesson_id as lesson, s.slug as subject, en.completed_at is not null as finished,
@@ -94,6 +105,7 @@ export async function studyOf(userId: string): Promise<Study> {
     hasProfile: !!me?.level,
     // Asked not to be learned from: only their class and subjects decide.
     results: learn ? ((row.results as Result[] | null) ?? []) : [],
+    stuck: learn ? ((row.stuck as string[] | null) ?? []) : [],
     seen: (row.seen as string[] | null) ?? [],
     days: (row.days as Study["days"] | null) ?? [],
     attempt: row.attempt as Study["attempt"],
@@ -168,7 +180,7 @@ export async function feedActivities(o: { locale: Locale; page: number; seed: st
   const weak = weakSpots(st.results);
   const mineExam = (e: (typeof allExams)[number]) => !me || (levelIds.length ? !!e.exam.levelId && levelIds.includes(e.exam.levelId) && takes(e.subjectSlug) : false);
   const taken = new Set(st.taken);
-  const exams = rankExams(allExams.filter((e) => e.exam.mode === "practice" && mineExam(e) && e.questionCount > 0 && !taken.has(e.exam.id)), { results: st.results, chosen: me?.subjects, interest, locale, unit: rank }).slice(0, 5);
+  const exams = rankExams(allExams.filter((e) => e.exam.mode === "practice" && mineExam(e) && e.questionCount > 0 && !taken.has(e.exam.id)), { results: st.results, stuck: st.stuck, chosen: me?.subjects, interest, locale, unit: rank }).slice(0, 5);
   // Live: running now, or starting within two weeks.
   const lives = o.cached
     ? []

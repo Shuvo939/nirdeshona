@@ -31,6 +31,7 @@ export const FEED_EVENTS = [
   "mute", // never show this writer
   "unmute",
   "visit", // opened an exam, a course or a lesson, or answered a question: its subject (a topic, no post)
+  "ask", // asked Disha: the subject of it, and where they are stuck (lib/help/chat-signals.ts), never the question
   "search", // searched the site: the topics and words of the search, never the text itself
 ] as const;
 export type FeedEvent = (typeof FEED_EVENTS)[number];

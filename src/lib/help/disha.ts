@@ -29,7 +29,9 @@ import { fromBanglish } from "./banglish";
 import { frontReply, kbDocs } from "./front";
 import { claimQuestion, countUse, keptFor, keptForm, releaseQuestion, rememberAnswer, rememberForm, saidFromKept, type LearnedHit, type May } from "./learned";
 import { aboutHere, leansOn, studyQuestion, pointsHere } from "./disha-rules";
-import { jobOf, modeOf, understand, type Job } from "./intent";
+import { asksWhole, jobOf, modeOf, understand, type Job } from "./intent";
+import { saveStyle } from "./known";
+import { readStyle, styleNote, styleReply, styleSaid, type ChatStyle } from "./style";
 import { paidFor } from "./pay-back";
 import { fromGrammar, grammarReply } from "./grammar";
 import { fromMarks, marksReply } from "./marks";
@@ -56,7 +58,7 @@ import { honest, jobKey, pageText, retell, signSaid, studyWithoutCredits, type S
 export type DishaError = "quota" | "limit" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
 /** Step 4 costs credits: nothing is taken until the reader agrees. `go`: they agreed already, only the photo is missing. */
 export type DishaOffer = { credits: number; left: number; /** Asked for the first time: explained. */ first: boolean; go?: boolean };
-export type DishaReply = Omit<AgentReply, "source"> & { /** What was understood. */ job?: Job; /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer took. */ cost?: number; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
+export type DishaReply = Omit<AgentReply, "source"> & { /** They said how they like the answers: for their device to know. */ style?: ChatStyle; /** What was understood. */ job?: Job; /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"] | "offer"; sources?: TutorSource[]; remaining?: number | null; /** Credits a study answer took. */ cost?: number; error?: DishaError; offer?: DishaOffer; /** The kept answer this is or became, to tell it another way. */ of?: string; /** Shows later that Disha said this (study.ts honest). */ sig?: string };
 export type DishaTurn = AgentTurn & { sig?: string };
 export type DishaInput = {
   message: string; history: DishaTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; hinting?: boolean; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer;
@@ -65,6 +67,7 @@ export type DishaInput = {
   /** With it: up to this many from now on without asking. */ upTo?: number;
   /** The kept answer the last reply came from. */ of?: string;
   /** A temporary conversation: nothing of it is kept. */ temp?: boolean;
+  /** How they like the answers (style.ts). */ style?: ChatStyle;
   /** Told what the AI teacher is doing meanwhile. */ onStep?: (s: RunStep) => void; stopped?: AbortSignal;
   /** Who is asking, to count the free AI answers of a day. */ person?: Person;
   /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest;
@@ -97,8 +100,18 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const closed = input.dry ? null : closedFor(settings, pageKind(input.path ?? ""), !!input.viewer, lang);
   if (closed) return { lang, text: closed.text, suggestions: [], source: "handoff", handoff: closed.why === "off", login: closed.why === "guest" };
   const manner = input.dry?.behaviour ?? behaviour;
+  // "এখন থেকে ছোট করে উত্তর দিও": kept as they said it, and told where to change it.
+  const said = input.dry || input.mode || input.photo || input.pictured || input.code?.trim() ? null : styleSaid(input.message);
+  if (said) {
+    const style = input.viewer && !input.temp ? await saveStyle(input.viewer.id, said) : { ...readStyle(input.style), ...said };
+    const text = styleReply(said, style, lang, !input.temp);
+    const r = { lang, text, suggestions: [], source: "chat" as const };
+    return { ...r, job: "talk", ...(!input.temp && { style }), ref: countReply(r, { question: "", path: input.path, member: !!input.viewer, ms: Date.now() - t0 }) };
+  }
   // Chosen by them, or understood from their words, photo or code.
-  const { job } = input.mode ? { job: jobOf(input.mode) } : understand({ message: input.message, photo: !!input.photo || !!input.pictured, code: !!input.code?.trim(), hinting: input.hinting, history: input.history, lang });
+  const heard = input.mode ? { job: jobOf(input.mode) } : understand({ message: input.message, photo: !!input.photo || !!input.pictured, code: !!input.code?.trim(), hinting: input.hinting, history: input.history, lang });
+  // They like a hint before the solution, unless they ask for the whole of it.
+  const job: Job = heard.job === "solve" && !input.mode && !input.hinting && input.style?.first === "hint" && !asksWhole(input.message) ? "hint" : heard.job;
   input = { ...input, mode: modeOf(job) };
   const r = await answer(input, manner, job);
   if (r.source === "ai" && r.version && mannerNote(manner)) r.version += `+b${input.dry?.behaviour ? "draft" : version}`;
@@ -331,6 +344,12 @@ async function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]):
   return all.length ? all : undefined;
 }
 
+/** Their class, so that the words and examples fit; nothing else about them goes to the AI. */
+async function readerNote(userId: string): Promise<string> {
+  const level = (await myClass(userId).catch(() => null))?.level;
+  return level ? `READER: preparing for or studying in "${level}". Choose words and examples that fit that stage; the answer itself stays right and complete for anybody.` : "";
+}
+
 /**
  * Step 4: the AI teacher, for credits. Without a sign-in or a yes to the price it only says what it could do.
  * `left`: what the steps before found. `keep`: may the answer be kept. `way`: the last answer told another way.
@@ -338,6 +357,9 @@ async function sourcesOf(input: DishaInput, place: Place, cited: TutorSource[]):
 async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: { form: string; of?: string }): Promise<DishaReply> {
   const { input, lang, place, manner } = a;
   const { viewer, message, history, dry } = input;
+  const style = readStyle(input.style);
+  // Made short or long for one reader, it isn't the answer for everybody.
+  keep &&= style.length === "auto";
   const course = place.kind === "course" ? place.kit : null;
   if (dry?.noAi) return viewer ? { lang, text: "(The AI teacher would write this answer.)", suggestions: [], source: "ai", model: "not asked" } : { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" };
   const photo = !!input.photo || !!input.pictured;
@@ -373,7 +395,7 @@ async function teacher(a: Asking, left: StudyLeft | null, keep: boolean, way?: {
   if (waited) return fromKept(a, waited);
   const page = left ?? (await pageText(place, viewer.id, dry?.plan === "pro" ? "pro" : undefined).catch((): Awaited<ReturnType<typeof pageText>> => ({ access: null, locked: true })));
   const again = async () => !a.free || a.free.take();
-  const common = { userId: viewer.id, question: message, photo: input.photo, code: input.code, output: input.output, manner, trial: !!dry, key: dry ? undefined : key, again, onStep: input.onStep, stopped: input.stopped };
+  const common = { userId: viewer.id, question: message, photo: input.photo, code: input.code, output: input.output, manner: [manner, styleNote(style), course ? "" : await readerNote(viewer.id)].filter(Boolean).join("\n"), trial: !!dry, key: dry ? undefined : key, again, onStep: input.onStep, stopped: input.stopped };
   // HSC ICT has its own teacher (code, output, the syllabus); the other courses' lessons are the text in front of the ordinary one.
   const r = course === "ict"
     ? await askIctTutor({ ...common, mode: input.mode ?? "explain", lesson: page.locked || place.kind !== "course" ? undefined : place.lesson, lang: input.codeLang, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })) })

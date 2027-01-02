@@ -8,8 +8,10 @@ import Link from "@/components/ui/link";
 import { dishaText } from "@/lib/i18n/disha";
 import { cn } from "@/lib/utils";
 
+import { DishaKnown } from "./disha-known";
+
 /** What the menu button in Disha's header opens: the conversations (`children`) and Disha's settings, side by side as tabs. */
-export function DishaMenu({ locale, children }: { locale: "bn" | "en"; children: ReactNode }) {
+export function DishaMenu({ locale, userId, children }: { locale: "bn" | "en"; userId: string; children: ReactNode }) {
   const T = dishaText(locale).menu;
   const [tab, setTab] = useState<"chats" | "settings">("chats");
   return (
@@ -21,12 +23,12 @@ export function DishaMenu({ locale, children }: { locale: "bn" | "en"; children:
           </button>
         ))}
       </div>
-      {tab === "chats" ? children : <DishaSettings locale={locale} />}
+      {tab === "chats" ? children : <DishaSettings locale={locale} userId={userId} />}
     </div>
   );
 }
 
-function DishaSettings({ locale }: { locale: "bn" | "en" }) {
+function DishaSettings({ locale, userId }: { locale: "bn" | "en"; userId: string }) {
   const T = dishaText(locale).menu;
   /** undefined: on its way; null: couldn't be had. */
   const [choice, setChoice] = useState<Choice | null | undefined>(undefined);
@@ -46,6 +48,7 @@ function DishaSettings({ locale }: { locale: "bn" | "en" }) {
   ];
   return (
     <div role="tabpanel" className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-4">
+      <DishaKnown locale={locale} userId={userId} />
       {choice ? (
         <SpendSettings lang={locale} first={choice} className="" />
       ) : choice === null ? (

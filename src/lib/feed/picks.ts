@@ -1,3 +1,5 @@
+import { subjectOfStuck } from "@/lib/help/chat-signals";
+
 import { weakSpots, type Result } from "./activity-rules";
 
 /*
@@ -9,6 +11,8 @@ import { weakSpots, type Result } from "./activity-rules";
 export type ExamLike = { exam: { id: string; locale: string }; subjectSlug: string | null; attempts: number };
 export type PickContext = {
   results: Result[];
+  /** Where they told Disha they are stuck (studyOf). */
+  stuck?: string[];
   /** Subjects chosen in their setup. */
   chosen?: string[];
   /** Interest per subject slug (any scale). */
@@ -24,11 +28,12 @@ const plain = (s: string) => s.replace(/\d+$/, "");
 
 export function examScorer(c: PickContext): (e: ExamLike) => number {
   const weak = weakSpots(c.results);
+  const stuck = new Set((c.stuck ?? []).map(subjectOfStuck));
   const top = Math.max(1, ...Object.values(c.interest ?? {}));
   return (e) => {
     const s = e.subjectSlug;
     return (
-      (s && weak.subjects.has(s) ? 1.5 : 0) +
+      (s && weak.subjects.has(s) ? 1.5 : s && stuck.has(plain(s)) ? 1 : 0) +
       (s && c.chosen?.includes(s) ? 0.7 : 0) +
       (s ? (0.8 * Math.max(0, c.interest?.[plain(s)] ?? 0)) / top : 0) +
       0.25 * Math.log1p(e.attempts) +

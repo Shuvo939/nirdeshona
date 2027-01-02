@@ -10,14 +10,20 @@ import { listOpenExams } from "@/lib/content/queries";
 import { listCourses, myCourses } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { attemptAnswers, courseLessons, courseModules, exams, levels, profiles } from "@/lib/db/schema";
-import { listMyAttempts } from "@/lib/exam/view";
+import { listMyAttempts, resultParts } from "@/lib/exam/view";
+import { stuckOf } from "@/lib/feed/activity";
+import { learnsFrom } from "@/lib/feed/learn";
 import { activePlan } from "@/lib/plans";
 import { reviewStats } from "@/lib/study";
+import { getPlan } from "@/lib/study/planner";
+import { daysLeft } from "@/lib/study/planner-rules";
 import { takesSubject } from "@/lib/syllabus/choices";
 
 import type { Lang } from "./agent-core";
 import type { AgentCard, AgentReply } from "./agent";
 import type { SelfKind } from "./ask";
+import { bankTopics } from "./quiz-bank";
+import { askOf, chapterNo, type BankTopic } from "./quiz-topic";
 import type { Facts } from "./starters";
 
 /*
@@ -166,7 +172,7 @@ export async function factsOf(userId: string | null, lang: Lang): Promise<Facts>
     .then((r) => !!r[0]?.startsAt && r[0].startsAt.getTime() < Date.now() + 7 * 86_400_000)
     .catch(() => false);
   if (!userId) return { signedIn: false, live: await live };
-  const [soon, attempts, mine, review, stats, plan, cls] = await Promise.all([
+  const [soon, attempts, mine, review, stats, plan, cls, goal, stuck, bank] = await Promise.all([
     live,
     lastResult(userId).catch(() => null),
     myCourses(userId).catch(() => []),
@@ -174,12 +180,23 @@ export async function factsOf(userId: string | null, lang: Lang): Promise<Facts>
     coachStats(userId, lang).catch(() => null),
     activePlan(userId).catch(() => null),
     myClass(userId).catch(() => null),
+    getPlan(userId).catch(() => null),
+    learnsFrom(userId).then((on) => (on ? stuckOf(userId) : [])).catch(() => [] as string[]),
+    bankTopics().catch(() => []),
   ]);
+  const at = attempts ? (attempts.attempt.submittedAt ?? attempts.attempt.startedAt).getTime() : 0;
+  const parts = attempts && Date.now() - at < 3 * 86_400_000 ? (await resultParts([attempts.attempt.id]).catch(() => null))?.get(attempts.attempt.id) : null;
+  const about = parts?.subjects.length === 1 ? parts.subjects[0]! : null;
+  // Where they said they are stuck, when the bank can ask about it; the weakest chapter of their results is offered by itself (disha-start.tsx).
+  const ofBank = (b: BankTopic) => b.n >= 5 && b.lang === "bn" && !!b.chapterId && b.chapterId !== stats?.weak[0]?.chapterId;
+  const ask = stuck.flatMap((k) => bank.filter((b) => ofBank(b) && b.level === "hsc" && k === `${b.subject}/${chapterNo(b)}`))[0];
   const ends = plan?.sub?.endsAt?.getTime();
   return {
     signedIn: true,
     live: soon,
-    result: attempts ? { at: (attempts.attempt.submittedAt ?? attempts.attempt.startedAt).getTime() } : null,
+    result: attempts ? { at, wrong: parts?.counts.wrong, subject: about && (lang === "bn" ? about.bn : (about.en ?? about.bn)) } : null,
+    quiz: ask ? askOf(ask, lang) : null,
+    examDays: goal?.targetDate && !goal.setup ? daysLeft(goal.targetDate, dhakaToday()) : null,
     course: mine.some((c) => !c.completedAt && c.total > 0),
     due: review?.due ?? 0,
     weak: stats?.weak[0] ? topicName(stats.weak[0]) : null,

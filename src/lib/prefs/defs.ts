@@ -1,4 +1,6 @@
 
+import { readStyle, type ChatStyle } from "@/lib/help/style";
+
 /*
  * A member's own layout and display choices ("customise"), stored in profiles.prefs (jsonb).
  * Pure: shared by the server (pages, actions) and the browser (tab bar, shortcuts, display).
@@ -68,6 +70,8 @@ export type Prefs = {
   learn: boolean;
   /** Keep the study tools' results (lib/study/runs.ts). */
   toolHistory: boolean;
+  /** How they like Disha's answers (lib/help/style.ts). */
+  disha: ChatStyle;
 };
 
 /** The default home order for each kind of member (students: their space and exams first…). */
@@ -90,6 +94,7 @@ export const DEFAULT_PREFS: Prefs = {
   chatHeads: true,
   learn: true,
   toolHistory: true,
+  disha: readStyle(null),
 };
 
 /** Keeps known values in order, once each, at most `max`. */
@@ -123,6 +128,7 @@ export function normalizePrefs(raw: unknown): Prefs {
     chatHeads: typeof r.chatHeads === "boolean" ? r.chatHeads : true,
     learn: r.learn !== false,
     toolHistory: r.toolHistory !== false,
+    disha: readStyle(r.disha),
   };
 }
 

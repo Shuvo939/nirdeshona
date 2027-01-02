@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordEvents } from "@/lib/feed/learn";
 import { FEED_EVENTS } from "@/lib/feed/learn-rules";
+import { isStuckKey } from "@/lib/help/chat-signals";
 import { sameOrigin } from "@/lib/http";
 
 const item = z.string().regex(/^([ts]:)?[0-9a-f-]{36}$/i);
@@ -16,6 +17,7 @@ const Body = z.object({
         ms: z.number().int().min(0).max(3_600_000).optional(),
         // A topic key as the feed gives it: a slug, "#tag" (tags can be Bangla), "sub:physics" or "lvl:hsc".
         topic: z.string().min(1).max(60).regex(/^(#|sub:|lvl:|say:)?[\p{L}\p{N}_-]+$/u).optional(),
+        stuck: z.string().max(20).refine(isStuckKey).optional(),
         q: z.string().trim().min(2).max(100).optional(),
         author: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
       }),

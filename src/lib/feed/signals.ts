@@ -10,7 +10,7 @@ import { SAID, type FeedEvent } from "./learn-rules";
  * goes, in small batches, to /api/feed/events so "For you" follows them on every device.
  */
 
-export type Signal = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; q?: string };
+export type Signal = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; q?: string; /** Asking Disha: a chapter or subject they are stuck in. */ stuck?: string };
 /** The post, for the browser's own history. */
 type Post = { id: string; cat?: string | null; author?: string | null };
 

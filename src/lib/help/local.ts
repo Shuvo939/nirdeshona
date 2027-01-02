@@ -6,7 +6,8 @@ import { chatIntent, chatReply } from "./chat";
 import { chatSubject } from "./chat-subject";
 import { aboutHere, leansOn, pointsHere } from "./disha-rules";
 import { frontReply, kbDocs, KIND_WORDS, L, liveText, topicWords, type AgentCard, type AgentReply, type Doc } from "./front";
-import { jobOf, modeOf, understand, type Job } from "./intent";
+import { asksWhole, jobOf, modeOf, understand, type Job } from "./intent";
+import { styleSaid } from "./style";
 import { byKeywords, hitOf, lookFor, ranked, type Found, type Kept, type LearnedHit } from "./kept-match";
 import { clean } from "./talk";
 import { formOnly, normOf, sameQuestion } from "./same";
@@ -177,6 +178,8 @@ export type LocalAsk = {
   examUntil?: number | null;
   /** Their class, for how a thing is told and what is suggested first. */
   level?: string | null;
+  /** They like a hint before the solution of a sum. */
+  hintFirst?: boolean;
   /** Groups and chapters to suggest from first, weakest first. */
   order?: string[];
 };
@@ -211,6 +214,8 @@ export async function localReply(ask: LocalAsk, store: LocalStore | null, list: 
   const { job } = ask.mode ? { job: jobOf(ask.mode) } : understand({ message: ask.message, hinting: ask.hinting, history: ask.history, lang });
   const mode = modeOf(job);
   if (!keepsMode(mode)) return null;
+  // How they want the answers from now on is for the account to keep; a hint first is the teacher's.
+  if (!ask.mode && (styleSaid(ask.message) || (ask.hintFirst && job === "solve" && !ask.hinting && !asksWhole(ask.message)))) return null;
   // Asked from our question bank: the server knows what is in it.
   if (job === "make_quiz" && fromBank(ask.message)) return null;
   // A member whose exams we don't know yet: the server knows.
