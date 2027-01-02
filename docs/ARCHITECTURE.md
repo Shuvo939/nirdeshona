@@ -471,6 +471,11 @@ own connected account.
 - **OpenRouter:** PKCE and `state` live in a sealed HttpOnly SameSite=Lax cookie of ten minutes that only the same person's session opens. The page asks our
   API for the address and goes there with `location.assign`, so the CSP stays as it is. Spending limit chosen by the person is set on the key there.
 - **Who may** is one function, `ownAllowed()` (`own-policy.ts`), now only the switch `ai.own` (0 nobody, 1 super admin, 2 all). Later rules go there.
+- **Practice marks** (`lib/exam/own-mark.ts`): a result whose written answers wait for credits offers to mark them with the learner's own AI, by a press,
+  never by itself. Only with `grading.v2` on, approved checks, and a model that passed our test; never what we pay for (live, competition, institution,
+  owned course). `grading_jobs.payer = 'user'`, the message carries the answer's id alone. The attempt gets `own_ai`, and everything that compares or
+  decides leaves it out (`lib/exam/counted.ts`; `counted.test.ts` reads every file that uses `total_score`). Failing puts the answers back to waiting,
+  an unsure verdict stays with the learner (not the teachers' list), and nothing goes into `grading_verdicts`.
 - **Not counted:** `ai_calls.payer = 'user'` is left out of our cost, budget, alerts and credits. A 429 rests that person's key only.
 - **Never given to others:** Disha's answer from a member's AI isn't put in the kept answers. Marks only from models that passed the model test
   (`lib/ai/markers.ts`); any other gives the writing check an opinion without marks.

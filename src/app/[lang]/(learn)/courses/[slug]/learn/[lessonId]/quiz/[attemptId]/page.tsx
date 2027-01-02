@@ -10,6 +10,7 @@ import { ExamRunner } from "@/components/exam/exam-runner";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { completeLesson, getCourse, getCurriculum, getEnrollment } from "@/lib/courses";
 import { isExamOpen } from "@/lib/exam/service";
+import { ownMarking } from "@/lib/exam/own-mark";
 import { waitingCost } from "@/lib/exam/payer";
 import { creditText } from "@/lib/i18n/credits";
 import { getAttemptView, resultBefore } from "@/lib/exam/view";
@@ -108,9 +109,10 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
   const pct = view.attempt.maxScore > 0 ? Math.round((Math.max(0, view.attempt.totalScore) / view.attempt.maxScore) * 100) : 0;
   const graded = view.attempt.status === "graded";
   const enrolled = !!(await getEnrollment(user.id, course.id));
-  const done = graded && enrolled && pct >= course.passPercent ? await completeLesson(user.id, lesson.id, { staff: roleAtLeast(user.role, "teacher") }) : null;
+  const done = graded && !view.attempt.ownAi && enrolled && pct >= course.passPercent ? await completeLesson(user.id, lesson.id, { staff: roleAtLeast(user.role, "teacher") }) : null;
   const unpaid = view.questions.filter((q) => q.status === "waiting").length;
   const mark = await waitingCost(view.attempt, unpaid).catch(() => null);
+  const own = await ownMarking(view.attempt, unpaid).catch(() => null);
   const before = view.attempt.status === "graded" && view.attempt.attemptNo > 1 ? await resultBefore(view.attempt).catch(() => null) : null;
   const next = lessons[idx + 1];
   const canRetake = isExamOpen(view.exam) && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
@@ -137,7 +139,13 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
           </div>
         ) : (
           <p className="rounded-3xl border border-warning/40 bg-warning-soft p-5 text-warning">
-            {t.courses.quizPass.replace("{pct}", formatNumber(course.passPercent, lang))} {t.courses.lastScore}: <b>{formatNumber(pct, lang)}%</b>
+            {view.attempt.ownAi && pct >= course.passPercent ? (
+              creditText(lang).ownMarkedLesson
+            ) : (
+              <>
+                {t.courses.quizPass.replace("{pct}", formatNumber(course.passPercent, lang))} {t.courses.lastScore}: <b>{formatNumber(pct, lang)}%</b>
+              </>
+            )}
           </p>
         )}
       </div>
@@ -146,7 +154,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ mark, before, shareUrl: `${site.url}/${lang}/courses/${slug}`, rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
+        extras={{ mark, own, before, shareUrl: `${site.url}/${lang}/courses/${slug}`, rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
       />
     </>
   );

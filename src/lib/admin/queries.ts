@@ -271,7 +271,7 @@ export async function getExamAdmin(id: string) {
   const [stats] = await db
     .select({
       attempts: count(),
-      avg: sql<number | null>`avg(${examAttempts.totalScore})::float`,
+      avg: sql<number | null>`avg(${examAttempts.totalScore}) filter (where not ${examAttempts.ownAi})::float`,
       graded: sql<number>`count(*) filter (where ${examAttempts.status} = 'graded')::int`,
     })
     .from(examAttempts)

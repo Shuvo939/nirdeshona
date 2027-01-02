@@ -57,6 +57,11 @@ const bn = {
   waitAnswer: "মূল্যায়নের অপেক্ষায়",
   waitLesson: "লিখিত উত্তরের মূল্যায়ন হলে পাঠটি সম্পন্ন হবে।",
   markNow: "এখন মূল্যায়ন করুন",
+  markOwn: "আমার {p} দিয়ে মূল্যায়ন করুন",
+  markOwnNote: "ক্রেডিট লাগবে না, আপনার নিজের AI-এর খরচ। {n}টি উত্তরের নম্বর পাবেন, শুধু আপনার জন্য: এই ফল তখন র‍্যাংক, কোর্সের পাস আর কোচের হিসাবে ধরা হবে না।",
+  markOwnFailed: "আপনার AI আগের বার কাজটা শেষ করতে পারেনি। আবার চেষ্টা করতে পারেন, বা ক্রেডিট দিয়ে করুন।",
+  ownMarked: "এই ফলের কিছু নম্বর আপনার নিজের AI দিয়েছে। তাই এটি শুধু আপনার জন্য: র‍্যাংক, কোর্সের পাস আর কোচের হিসাবে ধরা হয় না।",
+  ownMarkedLesson: "এই ফলের কিছু নম্বর আপনার নিজের AI দিয়েছে, তাই পাঠটি এতে সম্পন্ন হয় না। পাঠ শেষ করতে পরীক্ষাটি আবার দিন।",
   markFailed: "এখন করা গেল না। আবার চেষ্টা করুন।",
   trialNote: "৭ দিনের ট্রায়ালে মোট {n} ক্রেডিট। প্রতিটি সংখ্যা শুধু ওই একটি কাজে সব ক্রেডিট খরচ করলে।",
 };
@@ -117,6 +122,11 @@ const en: typeof bn = {
   waitAnswer: "Waiting to be marked",
   waitLesson: "The lesson completes once your written answers are marked.",
   markNow: "Mark them now",
+  markOwn: "Mark them with my {p}",
+  markOwnNote: "No credits: it runs on your own AI account. You get marks for {n} answer(s), for yourself only: this result then doesn't count in ranks, a course's pass mark or the coach.",
+  markOwnFailed: "Your AI couldn't finish this last time. Try again, or use credits.",
+  ownMarked: "Some marks here come from your own AI, so this result is for you only: it doesn't count in ranks, a course's pass mark or the coach.",
+  ownMarkedLesson: "Some marks here come from your own AI, so they don't complete the lesson. Take the quiz again to finish it.",
   markFailed: "That didn't work. Please try again.",
   trialNote: "The 7-day trial has {n} credits in all. Each number is for spending every credit on that one thing.",
 };

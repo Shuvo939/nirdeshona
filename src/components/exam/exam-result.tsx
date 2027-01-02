@@ -1,5 +1,5 @@
 import { normalizeText } from "@/lib/grading/normalize";
-import { Award, BookOpen, CheckCircle2, ChevronRight, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Repeat, Shuffle, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
+import { Award, BookOpen, CheckCircle2, ChevronRight, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Repeat, Shuffle, Sparkles, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
@@ -10,6 +10,7 @@ import { inlineText, usesBlanks } from "@/lib/exam/blanks";
 import { ResultPdf } from "@/components/pdf/result-pdf";
 import { humanDuration, shortDuration } from "@/lib/exam/format";
 import type { LeaderRow } from "@/lib/exam/stats";
+import type { OwnMarking } from "@/lib/exam/own-mark";
 import type { MarkCost } from "@/lib/exam/payer";
 import type { getAttemptView } from "@/lib/exam/view";
 import { boardLabel } from "@/lib/exam/boards";
@@ -51,6 +52,8 @@ export type ResultExtras = {
   before?: { id: string; score: number; max: number; timeMs: number; right: number | null } | null;
   /** Written answers wait for credits: what marking them takes. */
   mark?: MarkCost | null;
+  /** …and their own AI could mark some of them. */
+  own?: OwnMarking | null;
 };
 
 function outcomeOf(q: View["questions"][number]): Outcome {
@@ -720,7 +723,12 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
         )}
       </section>
 
-      {unpaid > 0 && mine && extras.mark && <MarkNow attemptId={attempt.id} answers={unpaid} lang={locale} {...extras.mark} />}
+      {unpaid > 0 && mine && extras.mark && <MarkNow attemptId={attempt.id} answers={unpaid} lang={locale} {...extras.mark} own={extras.own} />}
+      {attempt.ownAi && (
+        <p className="flex items-start gap-2.5 rounded-3xl bg-card p-4 text-sm leading-relaxed shadow-soft sm:p-5" data-own-marked>
+          <Sparkles className="mt-0.5 size-5 shrink-0" /> {creditText(locale).ownMarked}
+        </p>
+      )}
 
       {extras.before && !grading && (
         <section className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:p-5">

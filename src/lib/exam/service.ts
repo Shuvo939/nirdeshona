@@ -29,6 +29,7 @@ import { isFail, liveEnabled, liveStore, withLive } from "./live";
 import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
 import { dailyAllowance, drawBySections } from "./draw";
 import { getPaper } from "./paper";
+import { queueJobs, runOwnJob } from "./own-mark";
 import { payForMarking, returnAnswerShare } from "./payer";
 import { inSlot } from "./slot-rules";
 import { myBooking } from "./slots";
@@ -506,7 +507,7 @@ export async function markWaiting(attemptId: string, userId: string): Promise<{ 
   const queued = await db.transaction(async (tx) => {
     await tx.update(examAttempts).set({ gradingPayer: paid.payer, gradingCredits: paid.credits }).where(eq(examAttempts.id, attemptId));
     const now = await tx.update(attemptAnswers).set({ status: "pending" }).where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.status, "waiting"))).returning({ id: attemptAnswers.id });
-    if (now.length) await tx.insert(gradingJobs).values(now.map((r) => ({ answerId: r.id }))).onConflictDoNothing();
+    if (now.length) await queueJobs(tx, now.map((r) => r.id), "platform");
     return now.map((r) => r.id);
   });
   await enqueueGrading(queued);
@@ -592,6 +593,12 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
     )
     .returning();
   if (!job) return "skipped";
+  if (job.payer === "user") {
+    const r = await runOwnJob(job, job.tries >= MAX_TRIES);
+    if (r === "again") throw new Error("the student's own AI is busy");
+    if (r) await recomputeAttempt(r.attemptId);
+    return "done";
+  }
 
   try {
     const [row] = await db

@@ -5,6 +5,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { competitionEntries, examAttempts, exams, institutionMembers, institutions, users } from "@/lib/db/schema";
 import { newJoinCode, normalizeCode } from "@/lib/exam/competition-rules";
+import { counted } from "@/lib/exam/counted";
 
 import { buildQuizReport } from "./report";
 import { institutionSlug, pct1, roleAfterJoin, type InstRole } from "./rules";
@@ -185,7 +186,7 @@ export async function institutionQuizzes(institutionId: string) {
         maxScore: sql<number>`sum(${examAttempts.maxScore})::float`,
       })
       .from(examAttempts)
-      .where(and(inArray(examAttempts.examId, ids), eq(examAttempts.status, "graded")))
+      .where(and(inArray(examAttempts.examId, ids), eq(examAttempts.status, "graded"), counted))
       .groupBy(examAttempts.examId),
   ]);
   const entrants = new Map(entries.map((e) => [e.examId, e.n]));
@@ -219,7 +220,7 @@ export async function studentResults(institutionId: string) {
       select distinct on (a.user_id, a.exam_id) a.user_id, a.exam_id,
              case when a.max_score > 0 then a.total_score / a.max_score * 100 end as pct, a.graded_at as at
       from ${examAttempts} a join ${exams} x on x.id = a.exam_id
-      where x.institution_id = ${institutionId} and a.status = 'graded'
+      where x.institution_id = ${institutionId} and a.status = 'graded' and not a.own_ai
         and a.user_id in (${sql.join(students.map((s) => sql`${s.userId}`), sql`, `)})
       order by a.user_id, a.exam_id, a.total_score desc
     ) b group by user_id`);
@@ -276,7 +277,7 @@ export async function quizReport(institutionId: string, examId: string) {
     ? await db
         .select({ userId: examAttempts.userId, status: examAttempts.status, totalScore: examAttempts.totalScore, maxScore: examAttempts.maxScore, submittedAt: examAttempts.submittedAt })
         .from(examAttempts)
-        .where(and(eq(examAttempts.examId, examId), inArray(examAttempts.userId, students.map((s) => s.userId))))
+        .where(and(eq(examAttempts.examId, examId), counted, inArray(examAttempts.userId, students.map((s) => s.userId))))
     : [];
   const report = buildQuizReport(
     students,
