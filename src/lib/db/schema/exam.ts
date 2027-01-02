@@ -847,6 +847,31 @@ export const gradingVerdicts = pgTable(
   (t) => [index().on(t.questionId)],
 );
 
+/** A practice answer judged by checks beside its real mark, before that way is switched on (lib/exam/shadow.ts). The student never sees it. */
+export const gradingShadows = pgTable(
+  "grading_shadows",
+  {
+    answerId: uuid()
+      .primaryKey()
+      .references(() => attemptAnswers.id, { onDelete: "cascade" }),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    provider: text(),
+    model: text(),
+    promptVersion: text().notNull(),
+    oldScore: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    /** Null: no usable reply (`problem`). */
+    newScore: numeric({ precision: 6, scale: 2, mode: "number" }),
+    maxScore: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    unsure: boolean().notNull().default(false),
+    checks: jsonb().$type<{ id: string; verdict: "met" | "partial" | "not_met"; evidence: string; reason: string; unsure: boolean }[]>(),
+    problem: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.createdAt), index().on(t.questionId)],
+);
+
 export const gradingReviews = pgTable(
   "grading_reviews",
   {

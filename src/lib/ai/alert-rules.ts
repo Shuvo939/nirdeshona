@@ -20,6 +20,8 @@ export type AlertFacts = {
   /** The last 15 minutes. */
   failing: { feature: string; label: string; calls: number; failed: number }[];
   retired: string[];
+  /** Models whose marks teachers change too often (lib/exam/shadow-rules). */
+  changed: { model: string; reviewed: number; changed: number }[];
 };
 export type Alert = { key: string; title: string; body: string };
 
@@ -49,6 +51,7 @@ export function alertsDue(f: AlertFacts, l: AlertLimits): Alert[] {
     for (const x of f.failing)
       if (x.calls >= FAIL_MIN && (x.failed / x.calls) * 100 > l.failPercent) out.push({ key: `fail:${f.day}:${x.feature}`, title: `${x.label} is failing often`, body: `${x.failed} of ${x.calls} calls failed in the last 15 minutes. People get the next model, or are asked to try again.` });
   for (const m of f.retired) out.push({ key: `retired:${m}`, title: "An AI model was switched off", body: `${m} no longer answers. The next model does its work meanwhile; choose another in AI tasks.` });
+  for (const m of f.changed) out.push({ key: `marks:${month}:${m.model}`, title: "Teachers often change an AI model's marks", body: `${m.model}: ${m.changed} of ${m.reviewed} answers that teachers looked at in the last 30 days were changed by more than half a mark. See Model test, and choose another model if it goes on.` });
   return out;
 }
 

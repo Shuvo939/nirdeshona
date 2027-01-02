@@ -34,8 +34,8 @@ continues from the first step that is not done.
 | **9** | One's own AI (`docs/ARCHITECTURE.md`) | live (#569) 2 Jan 2027, switched on for the owner only until `AI_KEYS_SECRET` is set and tried; marks by it wait for step 10 |
 | **10a** | Checks in the admin, the model test, "may this model mark?" from real results | live (#570) 2 Jan 2027; waits for approved checks and real answers |
 | **10b** | `/study/writing` by the same checks for every AI (`writing.v3`) | live (#571) 2 Jan 2027 |
-| **10c** | Practice marking by one's own AI, kept out of ranks, course passes, the coach and class reports | made 2 Jan 2027; shows only when `grading.v2` is on |
-| 10d | Shadow mode (new marks beside the old ones) and teacher-changed marks per model | next |
+| **10c** | Practice marking by one's own AI, kept out of ranks, course passes, the coach and class reports | live (#572) 2 Jan 2027; shows only when `grading.v2` is on |
+| **10d** | Shadow mode (new marks beside the old ones) and teacher-changed marks per model | made 2 Jan 2027; `grading.shadow` is 0 until Shuvo sets it |
 | 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |
 | 11 | Search by meaning, related posts, explanations, voice (W4–W9) | to do |
 | 11b | Personalisation everywhere (`docs/PERSONALISATION.md`) | to do |

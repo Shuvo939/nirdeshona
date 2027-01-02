@@ -75,11 +75,13 @@ type Job = {
   ask?: Pick<AiRequest, "who" | "lane">;
   /** The student's own AI judges (lib/exam/own-mark): an account of theirs and the model that may mark. */
   own?: { userId: string; provider: string; model: string };
+  /** Only to compare (lib/exam/shadow): before the switch is on, practice only, nothing remembered or reused. */
+  shadow?: boolean;
 };
 
 /** Mark with checks, or null when this answer isn't for `grade-v2`. */
 export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
-  if ((await setting("grading.v2")) <= 0) return null;
+  if (!job.shadow && (await setting("grading.v2")) <= 0) return null;
   const [at] = await db
     .select({ layout: examAttempts.layout, exam: { id: exams.id, mode: exams.mode, grader: exams.grader } })
     .from(examAttempts)
@@ -92,7 +94,7 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
   const [rubric] = await db.select().from(rubrics).where(eq(rubrics.id, rubricId));
   if (!readyForChecks(rubric, job.maxScore)) return null;
   // A live exam is always marked by us.
-  if (job.own && at.exam.mode === "live") return null;
+  if ((job.own || job.shadow) && at.exam.mode === "live") return null;
   const grader = job.own ? { ...job.own, name: `own ${job.own.provider}/${job.own.model}` } : await graderOf(at.exam);
   if (!grader) return null;
 
@@ -108,10 +110,10 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
     answer: job.answer,
   };
   const key = await verdictKey({ questionId: job.question.id, rubricVersion: rubric.version, maxScore: job.maxScore }, input);
-  const known = await recall(key, rubric.id);
+  const known = job.shadow ? null : await recall(key, rubric.id);
   if (known) return known;
 
-  const req: AiRequest = { ...buildChecksPrompt(input), maxOutputTokens: checksOutputTokens(rubric.criteria), schema: CHECKS_SCHEMA, temperature: 0, feature: "grading", model: grader.model, ...job.ask };
+  const req: AiRequest = { ...buildChecksPrompt(input), maxOutputTokens: checksOutputTokens(rubric.criteria), schema: CHECKS_SCHEMA, temperature: 0, feature: job.shadow ? "grading-shadow" : "grading", model: grader.model, ...job.ask };
   const spent = { inputTokens: 0, outputTokens: 0, latencyMs: 0 };
   const ask = async (r: AiRequest): Promise<AiResponse> => {
     try {
@@ -146,8 +148,8 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
   }
   const { score, criteria } = scoreJudged(rubric.criteria, judged);
   const grade = { ok: true as const, score, criteria, checks: judged.checks, feedback: judged.feedback, needsReview, remembered: false, key, rubricId: rubric.id, provider: grader.provider, model: grader.model, ...spent };
-  // Their AI's verdict is theirs alone: never remembered for others.
-  if (needsReview || job.own) return grade;
+  // Their AI's verdict is theirs alone: never remembered for others. A comparison decides nothing.
+  if (needsReview || job.own || job.shadow) return grade;
   // Two identical answers marked at the same moment: the first one kept decides for both.
   const kept = await db
     .insert(gradingVerdicts)

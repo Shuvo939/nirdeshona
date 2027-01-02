@@ -440,6 +440,11 @@ judged by two teachers (`ai_eval_samples`). `lib/ai/markers.ts` is the one place
 answers, with today's prompt version, passed (in that subject). Unknown or unreachable = no. A company without a key of ours is tested through the owner's
 own connected account.
 
+**Before the switch** (`lib/exam/shadow.ts`): `grading.shadow` is the share of practice answers (default 0) that, after the student got the usual mark, are
+judged by checks too and kept in `grading_shadows`. Chosen by the answer's id, never in live exams, no credits, lane `back`, task `grading-shadow`; a failure
+changes nothing. Model test shows both marks side by side and against a teacher's mark. The same page counts how often teachers change each model's marks
+(`model-marks.ts`, 30 days); above `eval.changed` percent after 20 reviews the owner gets a warning (`alert-rules.ts`).
+
 ## AI credits (`src/lib/credits`)
 
 - Every AI action a member starts goes through `lib/ai/run.ts` with an `action` (`credits/rules.ts`). `takeCredits()` holds the price,

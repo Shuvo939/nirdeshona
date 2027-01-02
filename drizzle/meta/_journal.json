@@ -925,6 +925,13 @@
       "when": 1798879704009,
       "tag": "0131_safe_rockslide",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1798880535999,
+      "tag": "0132_short_silver_samurai",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grad
 import { isStimulus } from "@/lib/grading/criteria";
 import { CHECKS_PROMPT_VERSION } from "@/lib/grading/grade-v2";
 import { runArchive } from "./archive";
+import { shadowMark } from "./shadow";
 import { alertGraderDown, gradeByChecks, GraderDownError, WAIT_ALERT, WAIT_MAX } from "./check-grader";
 import { gradeAttempt } from "./grade-attempt";
 import { isFail, liveEnabled, liveStore, withLive } from "./live";
@@ -690,6 +691,8 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
       await tx.update(gradingJobs).set({ status: "done", lastError: null, updatedAt: new Date() }).where(eq(gradingJobs.id, job.id));
     });
     await recomputeAttempt(answer.attemptId);
+    // The student has the mark; the comparison is only for us.
+    await shadowMark({ answerId, attemptId: answer.attemptId, question, parentStem: parent?.stem, maxScore: answer.maxScore, answer: text, score: outcome.score });
     return "done";
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
