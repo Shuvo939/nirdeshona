@@ -52,7 +52,7 @@ Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), a
 
 - An answer from the AI teacher uses AI credits (see below); what Disha already knows is free. The line under the question box shows the cost and what you have left. Nothing is charged when no answer comes back.
 - The AI teacher is closed while you have an exam running.
-- The first screen asks what you want: explain, solve a sum, test me, give an example or fix my writing. Your weak chapters are there too.
+- **Just write what you want; there are no separate buttons.** "Quiz me on ICT chapter 3" starts a quiz inside the chat: the questions come from our question bank, each answer is explained at once, and one press puts the wrong ones in your revision cards. "Make me a 3 month HSC routine" arranges one and shows it; nothing is saved until you use it. "How prepared am I?" shows your weak chapters. None of these take credits, only a login. Where the bank has no questions on a topic, the AI teacher can ask, and tells you the price first.
 - **Hints only:** with "Only a hint" Disha goes one step at a time and doesn't tell the final answer until you ask for the whole solution.
 - **Photos:** press **+** to take or choose one, cut it down to the question and turn it if needed. You are told before sending if it looks blurry. If you only need the words, reading a photo or PDF is free and happens on your device.
 - Under an answer you can ask for something simpler, an example or a question, copy it, or put it in revision. **Stop** ends the wait and takes no credits.

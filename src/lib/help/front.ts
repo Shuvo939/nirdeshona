@@ -12,6 +12,7 @@ import type { LearnedHit } from "./kept-match";
 import { knowledgeAnswer } from "./knowledge";
 import { intentOf, normalize, search, terms, type Hit, type HelpDoc } from "./search";
 import { skillReply, vague } from "./skills";
+import type { SkillPart } from "./skill-parts";
 import { STUDY } from "./starters";
 import { clean, isRemark, talk } from "./talk";
 
@@ -22,9 +23,14 @@ import { clean, isRemark, talk } from "./talk";
  */
 export type AgentTurn = { role: "user" | "agent"; text: string };
 export type AgentCard = { title: string; href: string; sub?: string | null };
+const STUDY_SKILL = /^skill:(?:make_quiz|check_writing|pdf|routine|coach)$/;
+const ASKS_HOW = /কীভাবে|কিভাবে|কেমনে|কোথায়|কোথায়|পারি|যায়|যাবে|\b(?:how|where|can i)\b/i;
+
 export type AgentReply = {
   lang: Lang;
   text: string;
+  /** A skill that works inside the talk (a quiz, the routine, how ready they are). */
+  skill?: SkillPart;
   cards?: AgentCard[];
   suggestions: string[];
   /** Offer to pass the question to a person (the chat shows the hand-off form). */
@@ -324,6 +330,12 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
   if (self) return hands.live({ kind: "self", of: self });
   const plainly = clean(message);
   if (dataKind(message) === "compare") return hands.live({ kind: "compare" });
+  // "আমার নোট থেকে কুইজ বানাও" wants it done; "… কীভাবে করব" wants to know how.
+  const wants = ASKS_HOW.test(plainly) ? null : skillReply(message, lang);
+  if (wants?.sourceId && STUDY_SKILL.test(wants.sourceId)) {
+    await hands.note(1);
+    return wants;
+  }
   const site = KB.find((e) => e.ask?.test(plainly));
   if (site && plainly.split(" ").length <= 14) {
     await hands.note(1);

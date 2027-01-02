@@ -11,6 +11,7 @@ import { byKeyIn } from "@/lib/course-kit/content";
 import { kitMay } from "@/lib/course-kit/access";
 import { KITS } from "@/lib/course-kit/kit";
 import { kitsAbout, lessonFor } from "@/lib/course-kit/lesson-find";
+import { myClass } from "@/lib/prefs";
 import { askIctTutor } from "@/lib/ict/tutor";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { askTutor, type TutorSource } from "@/lib/tutor";
@@ -33,6 +34,8 @@ import { paidFor } from "./pay-back";
 import { fromGrammar, grammarReply } from "./grammar";
 import { fromMarks, marksReply } from "./marks";
 import { placeName, placeOf, type Place } from "./place";
+import { bankTopics } from "./quiz-bank";
+import { askOf, fromBank, pickQuiz, wantedQuiz } from "./quiz-topic";
 import { countReply } from "./replies";
 import { exactKey, followKey, formOnly, keepable } from "./same";
 import { pageKind } from "./starters";
@@ -97,7 +100,7 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   // Chosen by them, or understood from their words, photo or code.
   const { job } = input.mode ? { job: jobOf(input.mode) } : understand({ message: input.message, photo: !!input.photo || !!input.pictured, code: !!input.code?.trim(), hinting: input.hinting, history: input.history, lang });
   input = { ...input, mode: modeOf(job) };
-  const r = await answer(input, manner);
+  const r = await answer(input, manner, job);
   if (r.source === "ai" && r.version && mannerNote(manner)) r.version += `+b${input.dry?.behaviour ? "draft" : version}`;
   if (input.dry) return r;
   const ref = countReply(r, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
@@ -107,9 +110,9 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
 }
 
 /** What every step needs to know about this question. */
-type Asking = { input: DishaInput; lang: Lang; place: Place; manner: string; free?: FreeTurn; may: May; /** Asked about the page on screen. */ here: boolean; /** What it follows: the question before, or the page. */ before?: string; turn?: Turn };
+type Asking = { input: DishaInput; job: Job; lang: Lang; place: Place; manner: string; free?: FreeTurn; may: May; /** Asked about the page on screen. */ here: boolean; /** What it follows: the question before, or the page. */ before?: string; turn?: Turn };
 
-async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaReply> {
+async function answer(input: DishaInput, behaviour: Behaviour, job: Job): Promise<DishaReply> {
   const { message, history, viewer, dry } = input;
   const lang = langOf(input);
   // What the owner closed or passes to a person. Never before someone who isn't well has been answered.
@@ -122,7 +125,7 @@ async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaRep
   const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text;
   const here = place.kind !== "page" && (aboutHere(message) || (!lastAsked && pointsHere(message, lang)));
   const a: Asking = {
-    input, lang, place, manner, here,
+    input, job, lang, place, manner, here,
     free: dry || !input.person ? undefined : freeTurn(input.person, "help"),
     may: async (access) => dry?.plan === "pro" || (!!viewer && access.startsWith("course:") && (await courseTier(viewer.id, access.slice(7))) === "pro"),
     before: here ? `page:${placeName(place)}` : lastAsked && leansOn(message, lang) ? lastAsked : undefined,
@@ -148,11 +151,64 @@ async function fromRules(a: Asking): Promise<DishaReply | null> {
   return { lang, ...fromGrammar(r!, input.uiLocale), why: "The courses' own grammar rules" };
 }
 
+const QUIZ = {
+  bn: {
+    ready: "**{t}** থেকে {n}টি প্রশ্ন। একটা করে উত্তর দিন, ঠিক না ভুল আর কেন, সঙ্গে সঙ্গে দেখাব।",
+    guest: "**{t}** থেকে {n}টি প্রশ্ন দিতে পারব। একবার লগইন করে নিন, এখানেই শুরু হবে। একদম ফ্রি।",
+    which: "কোন বিষয় থেকে প্রশ্ন করব?", ask: "{t} থেকে কুইজ দাও",
+  },
+  en: {
+    ready: "{n} questions from **{t}**. Answer one at a time; you see at once whether it is right, and why.",
+    guest: "I can ask you {n} questions from **{t}**. Log in once and it starts right here, free.",
+    which: "What shall I ask you about?", ask: "Quiz me on {t}",
+  },
+} as const;
+
+/** "ICT অধ্যায় ৩ থেকে প্রশ্ন করো": from our own question bank, free, played inside the talk. Null: the bank has nothing on it, or the quiz is to come from a text of theirs. */
+async function quizReply(a: Asking): Promise<DishaReply | null> {
+  const { input, job, lang, place } = a;
+  const { message, history, viewer } = input;
+  if ((job !== "quiz_me" && job !== "make_quiz") || input.photo || input.pictured || input.code?.trim() || input.pay !== undefined || !fromBank(message)) return null;
+  const [bank, mine] = await Promise.all([bankTopics(), viewer ? myClass(viewer.id) : null]);
+  // What they are in, or the lesson their words (or the question before) belong to, says which chapter is meant.
+  const kit = place.kind === "course" ? place.kit : null;
+  const w = wantedQuiz(message);
+  const bare = !w.rest && !w.subject && w.chapter === null;
+  const before = bare ? [...history].reverse().find((h) => h.role === "user")?.text : undefined;
+  let here: { level: string; subject: string; chapter: number | null } | null = kit === "ict" ? { level: "hsc", subject: "ict", chapter: null } : null;
+  let lesson: TutorSource | null = null;
+  const about = w.rest || before;
+  if (kit === "ict" && place.kind === "course" && bare && (place.lesson || !before)) {
+    const ict = await kitContent("ict", true);
+    const at = input.path?.split(/[/?#]/)[3];
+    here!.chapter = (place.lesson ? byKeyIn(ict, place.lesson)?.chapter.n : ict.units.find((u) => u.slug === at)?.n) ?? null;
+  }
+  else if (about && (kit === "ict" || w.subject === "ict" || ["ict", "other"].includes(chatSubject([about])))) {
+    const found = await lessonFor(about, ["ict"]);
+    if (found) [here, lesson] = [{ level: "hsc", subject: "ict", chapter: Number(/\d+/.exec(found.key)?.[0]) || null }, { title: found.title, path: `/${input.uiLocale}${found.path}` }];
+  }
+  const got = pickQuiz(message, bank, { lang, myLevel: mine?.level, here });
+  if (!got) return null;
+  const T = QUIZ[lang];
+  if ("which" in got) {
+    // In the middle of a talk, or on another course or a post: about that, so the teacher asks.
+    if (before || place.kind !== "page" || !got.which.length) return null;
+    return { lang, text: T.which, suggestions: got.which.map((b) => T.ask.replace("{t}", askOf(b, lang))), source: "chat", why: "A quiz, but nothing says what about" };
+  }
+  const closed = await locked(a);
+  if (closed) return closed;
+  const { part } = got;
+  const text = (viewer ? T.ready : T.guest).replace("{t}", part.title).replace("{n}", lang === "bn" ? part.count.toLocaleString("bn-BD") : String(part.count));
+  return { lang, text, suggestions: [], source: "kb", sourceId: "skill:quiz", why: "From our own question bank", sources: lesson ? [lesson] : undefined, ...(viewer ? { skill: part } : { login: true }) };
+}
+
 async function climb(a: Asking): Promise<DishaReply> {
   const { input, lang, place, here } = a;
   const { message, history, viewer, mode, dry } = input;
   const ruled = await fromRules(a);
   if (ruled) return ruled;
+  const quiz = await quizReply(a);
+  if (quiz) return quiz;
   // A photo, code, a hint, a new test, or something only this person can be helped with: step 4, never a kept answer.
   if (input.photo || input.pictured || input.code?.trim() || !keepsMode(mode)) return (await locked(a)) ?? teacher(a, null, true);
   const again = await anotherWay(a);

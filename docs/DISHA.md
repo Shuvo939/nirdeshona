@@ -11,7 +11,7 @@ Update this table after every part.
 | 3 | Store on the CDN in shards, chosen for the person, searched in the browser | Four test people load different shards; first load under 200 KB; plain questions of guests never wake Neon | live (#473); searches of guests still ask the server |
 | 4b | Store filled beforehand: 3,000 then 15,000+ | First batch costed and shown to Shuvo; 20 of each 200 checked again | live (#474); the first 200 are made by themselves, then wait for Shuvo's yes |
 | 5 | Understands what is asked, no menu of modes | At least 90% of the 200 test messages get the right job | live (#475, with #476): 202 of the 203 known messages, 65 of 70 new ones (93%) at first sight |
-| 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | to do |
+| 6 | Tools become skills inside the chat | Each started from plain words; nothing saved without a yes | **done** (2 Jan 2027): see "Part 6" below |
 | 7 | New look | 360, 390, 1280, light and dark, bn and en, keyboard and screen reader | **live** (#481, 29 Dec): new look, page held still while Disha or a chat is open. Left: pin and rename a conversation (with part 8), a real screen reader and phone |
 | 8 | Saving chats | Local first, batched; temporary chat leaves nothing; size reckoned | to do |
 | 9 | Learning from chats, personal Disha | Only signals, all of them seen and deletable; forbidden kinds never stored | to do |
@@ -37,6 +37,16 @@ The 203 messages of `lib/help/test-messages.ts`, on a copy of the data, with no 
 - **After part 5** (free member, no AI really asked): 112 of 203 without AI (55%, was 92), credits offered 78 (was 91), free AI 13 (was 20). Guest: 102 without AI, 2.4 reads each. The phone alone answers 79 of 203 (was 60).
 - The aims of the command (70% without AI, 90% without credits) are **not reached yet**: they need parts 2 to 5 (registry, sums and units in the browser, the store filled, intents).
 - The live site on 29 Dec 2026: six counted replies in all (chat half in 279 ms, the one AI answer 3.9 s), three learned answers. Too few to say what a month costs.
+
+## Part 6: skills inside the talk
+
+- **How:** an answer may carry a small `skill` (`lib/help/skill-parts.ts`): which quiz, routine or coach card to show. Never questions, answers or results; `components/help/disha-skill.tsx` reads those live, for the reader alone, so a kept conversation holds none of them. A card begins by itself only in the newest answer.
+- **Quiz:** "ICT অধ্যায় ৩ থেকে ৫টা প্রশ্ন করো", "লজিক গেট থেকে কুইজ দাও", "এই অধ্যায় থেকে…", "আমাকে যাচাই করো" after an answer. `quiz-topic.ts` reads class, subject, chapter and number from the words (pure, tested); `quiz-bank.ts` lists what the bank holds, read once an hour for everybody. A topic the bank doesn't have is never swapped for another: it goes on to the AI teacher, with its price. Questions and checking are the practice APIs: answers leave the server only after each one is given. The wrong ones go to revision cards when the button is pressed.
+- **Routine:** months, weeks or days left and hours a day are read from the words. Made by rule from subjects, time and weak chapters. `previewRoutineAction(…, { draft: true })` keeps nothing; the routine, exam date and choices are saved together by the yes.
+- **Coach:** share right, change, weakest chapters with "quiz me" beside each, cards due today.
+- **Written answers, PDF, quiz from own notes** open beside the talk on a computer and over the whole screen on a phone, as before, from words or "/". "+" has only photo, photo from the gallery, PDF, and text from a photo or PDF.
+- **Cost:** a quiz in the talk took the AI teacher's credits each time; now no AI and no credits where the bank has the topic (today HSC ICT whole, and a few small sets). One database read an hour for the list, the rest as in practice.
+- **Not done:** the two English courses' own question sets aren't in this bank, so "English grammar quiz" still goes to the teacher, with the lesson linked.
 
 ## Decisions
 

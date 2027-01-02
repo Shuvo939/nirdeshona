@@ -145,23 +145,30 @@ const Setup = z.object({
 });
 export type RoutinePreview = { sessions: NewSession[]; weak: string[]; daysLeft: number | null };
 
-/** The routine these choices give, for them to look at first. Nothing changes until they accept it. */
-export async function previewRoutineAction(input: z.input<typeof Setup>, lang: string): Promise<RoutinePreview | { error: string }> {
+/** The routine these choices give, for them to look at first. Nothing changes until they accept it. `until`: an exam date not kept yet; `draft`: the choices aren't kept either. */
+export async function previewRoutineAction(input: z.input<typeof Setup>, lang: string, o: { until?: string; draft?: boolean } = {}): Promise<RoutinePreview | { error: string }> {
   const user = await me();
   if (!user) return { error: "unauthorized" };
   const p = Setup.safeParse(input);
-  if (!p.success || !isLocale(lang)) return { error: "invalid" };
+  if (!p.success || !isLocale(lang) || (o.until && !day.safeParse(o.until).success)) return { error: "invalid" };
   const [stats, plan] = await Promise.all([coachStats(user.id, lang), getPlan(user.id)]);
   const weak = stats.weak.filter((w) => p.data.subjects.some((s) => s.subjectId === w.subjectId)).map((w) => ({ subjectId: w.subjectId, chapterId: w.chapterId, name: w.chapter ?? w.subject, pct: w.pct }));
-  const left = plan.targetDate ? daysLeft(plan.targetDate, dhakaNow().day) : null;
+  const until = o.until ?? plan.targetDate;
+  const left = until ? daysLeft(until, dhakaNow().day) : null;
   const sessions = buildWeek({ ...p.data, weak, daysLeft: left, words: plannerText(lang).build });
   if (!sessions.length) return { error: "empty" };
-  await savePlan(user.id, { setup: p.data });
+  if (!o.draft) await savePlan(user.id, { setup: p.data });
   return { sessions, weak: stats.weak.filter((w) => weak.some((x) => x.chapterId === w.chapterId && x.subjectId === w.subjectId)).map(topicName), daysLeft: left };
 }
 
-export async function acceptRoutineAction(list: z.input<typeof Session>[]): Promise<PlannerResult> {
-  return change(z.array(Session).min(1).max(MAX_SESSIONS), list, (user, sessions) => replaceRoutine(user, sessions));
+/** `keep`: the exam date and the choices that came with it, kept together with the routine. */
+export async function acceptRoutineAction(list: z.input<typeof Session>[], keep?: { until?: string; setup: z.input<typeof Setup> }): Promise<PlannerResult> {
+  const Keep = z.object({ until: day.optional(), setup: Setup }).optional();
+  return change(z.object({ list: z.array(Session).min(1).max(MAX_SESSIONS), keep: Keep }), { list, keep }, async (user, p) => {
+    const r = await replaceRoutine(user, p.list);
+    if (p.keep) await savePlan(user, { setup: p.keep.setup, ...(p.keep.until && { targetDate: p.keep.until }) });
+    return r;
+  });
 }
 export async function restoreRoutineAction(at: string): Promise<PlannerResult> {
   return change(z.iso.datetime(), at, (user, x) => restoreRoutine(user, new Date(x)));

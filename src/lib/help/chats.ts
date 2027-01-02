@@ -30,6 +30,13 @@ const Msg = z.object({
   job: z.enum(JOBS).optional(),
   code: z.boolean().optional(),
   photo: z.boolean().optional(),
+  skill: z
+    .discriminatedUnion("kind", [
+      z.object({ kind: z.literal("quiz"), title: z.string().max(400), subjectId: z.uuid(), chapterIds: z.array(z.uuid()).max(5), count: z.number().int().min(1).max(10), locale: z.enum(["bn", "en"]), right: z.number().int().min(0).max(10).optional(), of: z.number().int().min(1).max(10).optional() }),
+      z.object({ kind: z.literal("routine"), until: z.iso.date().optional(), minutes: z.number().int().min(30).max(720).optional() }),
+      z.object({ kind: z.literal("coach") }),
+    ])
+    .optional(),
   cards: z.array(z.object({ title: z.string().max(300), href: link, sub: z.string().max(300).nullish() })).max(12).optional(),
   suggestions: z.array(z.string().max(300)).max(8).optional(),
   handoff: z.boolean().optional(),

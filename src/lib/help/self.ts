@@ -88,11 +88,14 @@ export async function selfAnswer(kind: SelfKind, lang: Lang, viewerId: string | 
           : bn ? "গত ৯০ দিনের উত্তরে ৬০%-এর নিচে কোনো অধ্যায় নেই। দারুণ! 🎉" : "No chapter is below 60% in your last 90 days. Well done! 🎉",
         bn ? ["আজ কী পড়ব?", "আমার জন্য একটা পরীক্ষা বেছে দাও"] : ["What should I study today?", "Which exam should I take?"],
       );
-    return say(
-      bn ? "গত ৯০ দিনের উত্তর অনুযায়ী এগুলোতে সবচেয়ে কম পেয়েছেন। চাপলে শুধু ওই অধ্যায়ের অনুশীলন খুলবে:" : "By your answers of the last 90 days, these are lowest. Tap one to practise only that chapter:",
-      bn ? ["আজ কী পড়ব?", "শেষ পরীক্ষায় কোথায় ভুল করলাম?"] : ["What should I study today?", "Where did I go wrong in my last exam?"],
-      s.weak.slice(0, 4).map((w) => ({ title: topicName(w), href: to(`/exams/practice?subject=${w.subjectId}${w.chapterId ? `&chapter=${w.chapterId}` : ""}`), sub: bn ? `${num(Math.round(w.pct * 100), lang)}% ঠিক · ${num(w.answered, lang)}টি উত্তর` : `${Math.round(w.pct * 100)}% right · ${w.answered} answers` })),
-    );
+// The chapters themselves are shown live, in the card of the talk (components/help/disha-skill.tsx).
+    return {
+      ...say(
+        bn ? "আপনার গত ৯০ দিনের উত্তর থেকে দেখাচ্ছি। যেটা আগে ধরতে চান, পাশের বোতাম চাপলেই প্রশ্ন করব।" : "This is from your answers of the last 90 days. Press the button beside the one to take first and I'll quiz you.",
+        bn ? ["আজ কী পড়ব?", "শেষ পরীক্ষায় কোথায় ভুল করলাম?"] : ["What should I study today?", "Where did I go wrong in my last exam?"],
+      ),
+      skill: { kind: "coach" as const },
+    };
   }
 
   if (kind === "due") {

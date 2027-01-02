@@ -26,6 +26,7 @@ import { QUESTION_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
 import { cn } from "@/lib/utils";
 
 import { ToolIcon } from "@/components/study/kit/tool-icon";
+import type { SkillPart } from "@/lib/help/skill-parts";
 import { deskHints, TEXT_WORDS } from "@/lib/help/desk-hint";
 import { handFile, handOver } from "@/lib/browser/draft";
 import { deskOf, type DeskTool } from "@/lib/study/tools";
@@ -48,10 +49,12 @@ import { useStarters } from "./use-starters";
 // The place for a study tool beside the talk loads when the first one is opened.
 // The list of everything she can do, on the first "/".
 const DishaSlash = dynamic(() => import("./disha-slash"), { ssr: false });
+// A skill inside the talk: a quiz, the routine, how ready they are.
+const DishaSkill = dynamic(() => import("./disha-skill"), { ssr: false });
 const DishaDesk = dynamic(() => import("./disha-desk").then((m) => m.DishaDesk), { ssr: false });
 
 type A = Dict["help"]["agent"];
-type Reply = { job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
+type Reply = { job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
 type Msg = DishaMsg;
 type ErrorKey = DishaErrorKey;
 /** What the server says it is doing (lib/ai/run). */
@@ -390,7 +393,7 @@ export function DishaChat({
       const mode = r.job && MODE_OF[r.job];
       if (mode) mine.mode = mode;
       if (r.error) reply = { id: seq + 1, from: "agent", text: "", error: r.error, cards: r.cards };
-      else reply = { id: seq + 1, from: "agent", ...(r.job && { job: r.job }), ...(r.of && { of: r.of }), ...(r.sig && { sig: r.sig }), ...(r.offer && { offer: { credits: r.offer.credits, left: r.offer.left, first: r.offer.first } }), text: r.text, cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, cost: r.cost, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && !r.offer && { ref: r.ref, receipt: r.receipt }) };
+      else reply = { id: seq + 1, from: "agent", ...(r.job && { job: r.job }), ...(r.of && { of: r.of }), ...(r.sig && { sig: r.sig }), ...(r.offer && { offer: { credits: r.offer.credits, left: r.offer.left, first: r.offer.first } }), text: r.text, ...(r.skill && { skill: r.skill }), cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, cost: r.cost, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && !r.offer && { ref: r.ref, receipt: r.receipt }) };
     } catch (e) {
       if (stop.signal.aborted) {
         // They stopped it: the question goes back into the box.
@@ -470,7 +473,7 @@ export function DishaChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask, chatId, busy]);
 
-  const said = (at: number, v: { said?: 1 | -1; reported?: boolean }) => {
+  const said = (at: number, v: { said?: 1 | -1; reported?: boolean; skill?: SkillPart }) => {
     const all = msgs.map((m) => (m.id === at && m.from === "agent" ? { ...m, ...v } : m));
     setMsgs(all);
     if (chatId) {
@@ -701,7 +704,11 @@ export function DishaChat({
                         <Sparkles className="size-4" /> {L.plans}
                       </Link>
                     )}
-                    {m.cards && m.cards.length > 0 && <FoundCards cards={m.cards} />}
+                    {m.skill && user ? (
+                      <DishaSkill part={m.skill} locale={locale} now={m.id === newest} onAsk={(q) => void send(q)} onDesk={(k) => toTool(k)} onPart={(skill) => said(m.id, { skill })} />
+                    ) : (
+                      m.cards && m.cards.length > 0 && <FoundCards cards={m.cards} />
+                    )}
                     {m.offer && m.id === last?.id && !busy && <DishaOffer locale={locale} offer={m.offer} onYes={(always) => agree(m, always)} />}
                     {m.sources && m.sources.length > 0 && (
                       <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -867,7 +874,6 @@ export function DishaChat({
                     setPdf(f);
                     setPhoto(null);
                   }}
-                  onTool={(k) => toTool(k)}
                   onBad={() => setNote(L.photoBad)}
                   onPhoto={(p) => {
                     setPhoto(p);
