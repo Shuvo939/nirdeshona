@@ -46,7 +46,7 @@ export async function runForUser<T, C>(job: {
   again?: () => Promise<boolean>;
   photo?: ArrayBuffer;
   /** Built only when the call will really be made (retrieval and the like happen here). */
-  request: () => Prompt | Promise<Prompt>;
+  request: (by: { /** Their own AI answers. */ own: boolean }) => Prompt | Promise<Prompt>;
   contract: Contract<T, C>;
   /** What the checks compare the answer with; read after `request`. */
   context: () => C;
@@ -84,7 +84,7 @@ export async function runForUser<T, C>(job: {
   try {
     const { contract } = job;
     job.onStep?.("read");
-    const prompt = await job.request();
+    const prompt = await job.request({ own: theirs });
     if (job.stopped?.aborted) return { ok: false, error: "unavailable" };
     const ctx = job.context();
     const checked = (await setting("ai.checks")) > 0;

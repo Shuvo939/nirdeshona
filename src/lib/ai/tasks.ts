@@ -48,6 +48,7 @@ export const TASKS = {
   quizmaker: gemini("Quiz from notes", "“Try again”, credits given back", 120_000, 6000),
   coach: gemini("Coach's plan", "“Try again”, credits given back", 80_000, 3000),
   writing: gemini("Written-answer check", "“Try again”, credits given back", 120_000, 5000),
+  "writing-checks": gemini("Checks for a practice question (kept)", "“Try again”, credits given back", 20_000, 5000),
   cv: gemini("Words for a CV or cover letter", "“Try again”, credits given back", 30_000, 2500),
   scan: gemini("Reading a photographed page", "“Try again”, credits given back", 40_000, 8000),
   grading: gemini("Marking exam answers", "A teacher marks it", 200_000, 12_000, 90_000),

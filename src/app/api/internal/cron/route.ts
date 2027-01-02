@@ -5,6 +5,7 @@ import { draftWaiting } from "@/lib/grading/checks-admin";
 import { isInternal, json } from "@/lib/http";
 import { fillOldCosts } from "@/lib/ai/costs";
 import { purgeFreeUse } from "@/lib/ai/free-use";
+import { purgeWritingChecks } from "@/lib/writing/checks-store";
 import { creditUpkeep } from "@/lib/credits";
 import { purgeClearedMemory } from "@/lib/feed/learn";
 import { nightlyPriorities } from "@/lib/quotes/nightly";
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
   await finishPurchases().catch((e: unknown) => console.error("[purchases] finish", e));
   const credits = await creditUpkeep().catch((e: unknown) => String(e).slice(0, 200));
   await fillOldCosts().catch((e: unknown) => console.error("[ai costs]", e));
+  await purgeWritingChecks().catch((e: unknown) => console.error("[writing] purge", e));
   await purgeFreeUse().catch((e: unknown) => console.error("[free use] purge", e));
   // Model tests whose queue message was lost, and drafts of marking checks (lib/ai/eval, lib/grading/checks-admin).
   const ai = await Promise.all([resumeRuns(), draftWaiting()]).then(() => "ok", (e: unknown) => String(e).slice(0, 200));

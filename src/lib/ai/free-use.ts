@@ -16,7 +16,8 @@ import { dhakaDay } from "@/lib/study/srs";
  * Admin → Settings. When the count can't be read, people are let through.
  */
 
-export type FreeJob = "help" | "translation";
+/** "checks": what our AI writes so that a member's own AI can judge a practice answer (lib/writing/checks-store). */
+export type FreeJob = "help" | "translation" | "checks";
 /** An account, or a guest's address and browser together: many phones share one address. */
 export type Person = { userId: string } | { guest: string };
 
@@ -29,6 +30,7 @@ export async function personOf(userId: string | null, req: Request | Headers): P
 }
 
 async function limitFor(p: Person, job: FreeJob): Promise<number> {
+  if (job === "checks") return setting("free.checks");
   if ("guest" in p) return setting(`free.${job}.guest`);
   const { plan } = await activePlan(p.userId);
   return setting(plan ? `free.${job}.pro` : `free.${job}.free`);

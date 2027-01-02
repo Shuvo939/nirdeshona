@@ -5,9 +5,11 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import type { RubricCriterion } from "@/lib/db/schema";
 import { isBoard, liveIds } from "@/lib/exam/custom";
+import { allChecks, readyForChecks } from "@/lib/grading/checks";
 import type { Locale } from "@/lib/i18n/config";
 import { myClassNamed } from "@/lib/prefs";
 
+import type { WritingCheck } from "./checks";
 import type { BankCriterion, Part } from "./rules";
 
 /*
@@ -56,16 +58,16 @@ export async function bankList(userId: string, o: { q?: string; subjectId?: stri
   return { rows: all.slice(0, PAGE).map((r) => ({ id: r.id, stem: r.stem, marks: Number(r.marks), parts: Number(r.parts), subject: r.subject, chapter: r.chapter, board: r.board, year: r.year })), subjects: [...subjects].map((s) => ({ id: s.id, name: s.name, n: Number(s.n) })), more: all.length > PAGE };
 }
 
-type Loaded = { q: BankQuestion; criteria: BankCriterion[]; key: string };
+type Loaded = { q: BankQuestion; criteria: BankCriterion[]; key: string; /** Approved by a teacher for every part; else our AI writes them from the criteria. */ checks: WritingCheck[] | null; subject: string | null };
 
 /** One question with its marking key (server only), or null when it can't be practised now. */
 export async function bankQuestion(id: string): Promise<Loaded | null> {
-  const [q] = await db.execute<{ id: string; stem: string; type: string; marks: number; level: string | null }>(sql`
-    select q.id, q.stem, q.type::text as type, q.marks::float as marks, coalesce(pl.slug, l.slug) as level
-    from questions q left join levels l on l.id = q.level_id left join levels pl on pl.id = l.parent_id where q.id = ${id} and ${usable}`);
+  const [q] = await db.execute<{ id: string; stem: string; type: string; marks: number; level: string | null; subject: string | null }>(sql`
+    select q.id, q.stem, q.type::text as type, q.marks::float as marks, coalesce(pl.slug, l.slug) as level, s.slug as subject
+    from questions q left join subjects s on s.id = q.subject_id left join levels l on l.id = q.level_id left join levels pl on pl.id = l.parent_id where q.id = ${id} and ${usable}`);
   if (!q) return null;
-  type Row = { id: string; label: string | null; stem: string; marks: number; model: string | null; points: string[] | null; criteria: RubricCriterion[] | null; accepted: string[] | null };
-  const cols = sql`c.id, c.part_label as label, c.stem, c.marks::float as marks, r.model_answer as model, r.key_points as points, r.criteria, k.accepted
+  type Row = { id: string; label: string | null; stem: string; marks: number; model: string | null; points: string[] | null; criteria: RubricCriterion[] | null; status: string | null; accepted: string[] | null };
+  const cols = sql`c.id, c.part_label as label, c.stem, c.marks::float as marks, r.model_answer as model, r.key_points as points, r.criteria, r.checks_status as status, k.accepted
     from questions c left join lateral (select * from rubrics r where r.question_id = c.id order by r.version desc limit 1) r on true left join answer_keys k on k.question_id = c.id`;
   const parts = [...(await db.execute<Row>(q.type === "creative" ? sql`select ${cols} where c.parent_id = ${id} order by c.sort, c.part_label` : sql`select ${cols} where c.id = ${id}`))];
   if (!parts.length) return null;
@@ -84,7 +86,15 @@ export async function bankQuestion(id: string): Promise<Loaded | null> {
       return single ? text : `${p.label ?? ""}. ${text}`;
     })
     .join("\n\n");
+  const approved = parts.map((p) => ({ criteria: p.criteria ?? [], checksStatus: p.status ?? "" }));
+  // Ids are only unique inside one rubric, so each part puts its own sign before them.
+  const sign = (part: number, id: string) => `p${part + 1}-${id}`;
+  const checks = approved.every((r, i) => readyForChecks(r, Number(parts[i].marks)))
+    ? approved.flatMap((r, part) => allChecks(r.criteria).map((k) => ({ ...k, id: sign(part, k.id), part, ...(k.dependsOn ? { dependsOn: sign(part, k.dependsOn) } : {}) })))
+    : null;
   return {
+    checks,
+    subject: q.subject,
     q: { id: q.id, stem: q.stem, level: q.level, parts: parts.map((p, i) => ({ label: single ? "" : (p.label ?? String(i + 1)), question: single ? "" : p.stem, marks: Number(p.marks) })) },
     criteria,
     key,

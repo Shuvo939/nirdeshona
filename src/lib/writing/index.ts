@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, isNull } from "drizzle-orm";
 
+import { AiBudgetError } from "@/lib/ai";
 import { mayMark } from "@/lib/ai/markers";
 import type { OwnErrorCode } from "@/lib/ai/own-rules";
 import { runForUser } from "@/lib/ai/run";
@@ -13,10 +14,14 @@ import { saveRun } from "@/lib/study/runs";
 
 import { bankQuestion, withAnswers } from "./bank";
 import { WRITING_CONTRACT } from "./contract";
-import { enough, parseFeedback, systemPrompt, totalMarks, userPrompt, withoutMarks, type Feedback, type Mistake, type Part, type WritingInput, type WritingLang } from "./rules";
+import { checksFor } from "./checks-store";
+import { plainChecks } from "./checks";
+import { enough, readFeedback, systemPrompt, userPrompt, withoutMarks, type Feedback, type Mistake, type Part, type WritingInput, type WritingLang } from "./rules";
 
 /*
  * Practice feedback on a written answer (Step 18). Signed-in only, paid with AI credits (lib/credits).
+ * Whoever's AI judges, it works from the same checks: a teacher's approved ones, or those our AI wrote once for the
+ * question without seeing any answer (checks-store). Code adds the marks.
  * Closed while the person has a live exam running, so it can't be used on a running paper.
  * Personal details are removed before the AI call. The result goes to the person's own history
  * (lib/study/runs) unless they keep none.
@@ -26,29 +31,47 @@ export type WritingRequest = { question: string; parts: Part[]; level: string | 
 export type WritingResult = { ok: true; /** Their own AI made it. */ own?: boolean; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function checkWriting(userId: string, req: WritingRequest): Promise<WritingResult> {
-  let input: WritingInput = { question: req.question, parts: req.parts, level: req.level };
-  if (req.bankId) {
-    const b = await bankQuestion(req.bankId);
-    if (!b) return { ok: false, error: "gone" };
-    input = { question: b.q.stem, parts: withAnswers(b.q, req.parts.map((p) => p.answer)), level: b.q.level, criteria: b.criteria, key: b.key };
-  }
-  if (!enough(input.parts)) return { ok: false, error: "too_short" };
-  const clean: WritingInput = { ...input, question: stripPersonal(input.question), parts: input.parts.map((p) => ({ ...p, answer: stripPersonal(p.answer) })) };
+  const bank = req.bankId ? await bankQuestion(req.bankId) : null;
+  if (req.bankId && !bank) return { ok: false, error: "gone" };
+  const question = bank ? bank.q.stem : req.question;
+  const parts = bank ? withAnswers(bank.q, req.parts.map((p) => p.answer)) : req.parts;
+  const level = bank ? bank.q.level : req.level;
+  if (!enough(parts)) return { ok: false, error: "too_short" };
+  const asked = { question: stripPersonal(question), parts: parts.map(({ label, question: q, marks }) => ({ label, marks, ...(q ? { question: q } : {}) })), level, ...(bank ? { criteria: bank.criteria, key: bank.key } : {}) };
+  const clean: WritingInput = { question: asked.question, parts: parts.map((p) => ({ ...p, answer: stripPersonal(p.answer) })), level, checks: [], key: bank?.key };
+  /** Checks of its own: without them there is an opinion, never marks. */
+  let fair = true;
+  const prepare = async (own: boolean) => {
+    const set = bank?.checks ? { checks: bank.checks, sample: "" } : await checksFor(asked, { userId, free: own }).catch((err: unknown) => {
+      if (!own) throw err;
+      return null;
+    });
+    if (!set && !own) throw new Error("no checks for this question");
+    fair = !!set;
+    clean.checks = set?.checks ?? plainChecks(parts, req.lang);
+    clean.sample = set?.sample;
+  };
   const r = await runForUser({
     userId,
     action: "writing",
     contract: WRITING_CONTRACT,
     context: () => ({ lang: req.lang, input: clean }),
-    request: () => ({ system: systemPrompt(req.lang, totalMarks(clean.parts), clean.level, { parts: clean.parts.length, criteria: !!clean.criteria?.length, key: !!clean.key }), user: userPrompt(clean) }),
-    parse: (text) => parseFeedback(text, clean),
+    request: async ({ own }) => {
+      await prepare(own);
+      return { system: systemPrompt(req.lang, clean.level, { parts: clean.parts.length, key: !!clean.key }), user: userPrompt(clean) };
+    },
+    parse: (text) => readFeedback(text, clean, req.lang).value,
+  }).catch((err: unknown) => {
+    console.warn("[writing] checks", err instanceof Error ? err.message : err);
+    return { ok: false as const, error: err instanceof AiBudgetError ? ("busy" as const) : ("unavailable" as const) };
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
   // A model that hasn't passed our marking test may say what it thinks, but gives no marks.
   const own = r.source === "user" || undefined;
-  const feedback = own && !(await mayMark(r.provider, r.model)) ? withoutMarks(r.value) : r.value;
+  const feedback = !fair ? { ...withoutMarks(r.value), noChecks: true } : own && !(await mayMark(r.provider, r.model, bank?.subject ?? undefined)) ? withoutMarks(r.value) : r.value;
   const runId = await saveRun(userId, "writing", {
-    title: input.question,
-    input: { question: input.question, parts: input.parts, level: req.bankId ? null : req.level, bankId: req.bankId ?? null },
+    title: question,
+    input: { question, parts, level: req.bankId ? null : req.level, bankId: req.bankId ?? null },
     result: feedback,
     ...(feedback.unmarked ? {} : { score: feedback.score, max: feedback.marks }),
     parentId: req.parentId,
