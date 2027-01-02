@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hasPro, lessonOpen, toolOpen } from "./access-rules";
+import { hasPro, lessonOpen, proSplit, toolOpen } from "./access-rules";
 
 const free = { pro: false, preview: false };
 const pro = { pro: true, preview: false };
@@ -33,4 +33,11 @@ describe("toolOpen and hasPro", () => {
     expect(hasPro("mixed", [free], ["tests"])).toBe(true);
     expect(hasPro("pro", [], [])).toBe(true);
   });
+});
+
+describe("proSplit", () => {
+  const chapters = [["a", "b", "c"], ["d", "e", "f"], ["g"]];
+  it("leaves the first lessons of every chapter free", () => expect(proSplit(chapters, 2, false)).toEqual(["c", "f"]));
+  it("leaves the first chapter whole when asked", () => expect(proSplit(chapters, 1, true)).toEqual(["e", "f"]));
+  it("can make everything Pro", () => expect(proSplit(chapters, 0, false)).toHaveLength(7));
 });
