@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { aiAlerts } from "@/lib/db/schema";
 import { queueEmail } from "@/lib/email";
 import { env } from "@/lib/env";
+import { marksByModel } from "@/lib/exam/model-marks";
+import { changedOften } from "@/lib/exam/shadow-rules";
 import { setting } from "@/lib/settings";
 
 import { alertsDue, type Alert } from "./alert-rules";
@@ -34,7 +36,7 @@ export async function checkAlerts(now = new Date()): Promise<Alert[]> {
   const n = now.getTime();
   const [today, month] = [dhakaDay0(0, n).toISOString(), dhakaMonthStart(n).toISOString()];
   const jobs = sql.join(BACK_JOBS.map((j) => sql`${j}`), sql`, `);
-  const [cost, users, failing, retired, l] = await Promise.all([
+  const [cost, users, failing, retired, l, marks, often] = await Promise.all([
     rowsOf<{ today: number; jobs: number; before: number; month: number; gemini: number }>(sql`
       select coalesce(sum(cost_usd) filter (where created_at >= ${today}::timestamptz and feature not in (${jobs})), 0)::float8 as today,
              coalesce(sum(cost_usd) filter (where created_at >= ${today}::timestamptz and feature in (${jobs})), 0)::float8 as jobs,
@@ -55,6 +57,8 @@ export async function checkAlerts(now = new Date()): Promise<Alert[]> {
       where payer = 'platform' and feature <> 'ai-test' and created_at >= ${new Date(n - 15 * 60_000).toISOString()}::timestamptz group by 1`),
     rowsOf<{ model: string }>(sql`select distinct model from ai_calls where status = 410 and feature <> 'ai-test' and created_at >= ${new Date(n - 86_400_000).toISOString()}::timestamptz`),
     limits(),
+    marksByModel(),
+    setting("eval.changed"),
   ]);
   const c = cost[0];
   const due = alertsDue(
@@ -68,6 +72,7 @@ export async function checkAlerts(now = new Date()): Promise<Alert[]> {
       users: users.map((u) => ({ id: u.id, name: u.name, usd: u.usd, percent: ((u.usd * l.taka) / u.bdt) * 100 })),
       failing: failing.map((f) => ({ ...f, label: labelOf(f.feature) })),
       retired: retired.map((r) => r.model),
+      changed: marks.filter((m) => changedOften(m, often)).map((m) => ({ model: `${m.provider}/${m.model}`, reviewed: m.reviewed, changed: m.changed })),
     },
     l,
   );

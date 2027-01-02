@@ -52,6 +52,7 @@ export const TASKS = {
   cv: gemini("Words for a CV or cover letter", "“Try again”, credits given back", 30_000, 2500),
   scan: gemini("Reading a photographed page", "“Try again”, credits given back", 40_000, 8000),
   grading: gemini("Marking exam answers", "A teacher marks it", 200_000, 12_000, 90_000),
+  "grading-shadow": gemini("Marking by checks, only to compare", "Nothing: the student has their mark", 200_000, 12_000, 90_000),
   qgen: gemini("Making questions, reading question papers", "Tried again later", 400_000, 40_000, 280_000),
   "article-translation": gemini("Blog post translation", "Tried again later", 400_000, 40_000, 280_000),
   "disha-draft": gemini("Draft of a corrected Disha answer", "The editor writes it", 40_000, 2000),

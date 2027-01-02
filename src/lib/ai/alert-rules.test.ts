@@ -4,7 +4,7 @@ import { alertsDue, marksPassed, monthForecast, type AlertFacts, type AlertLimit
 import { laneOf, Rest } from "./lanes";
 
 const L: AlertLimits = { times: 3, dayUsd: 2, first: 10, second: 25, third: 50, step: 100, userPercent: 80, geminiUsd: 0, geminiPercent: 70, failPercent: 10 };
-const quiet: AlertFacts = { day: "2026-12-28", todayUsd: 0, usualUsd: 0, jobsUsd: 0, monthUsd: 0, geminiMonthUsd: 0, users: [], failing: [], retired: [] };
+const quiet: AlertFacts = { day: "2026-12-28", todayUsd: 0, usualUsd: 0, jobsUsd: 0, monthUsd: 0, geminiMonthUsd: 0, users: [], failing: [], retired: [], changed: [] };
 const keys = (f: Partial<AlertFacts>, l: Partial<AlertLimits> = {}) => alertsDue({ ...quiet, ...f }, { ...L, ...l }).map((a) => a.key);
 
 describe("AI alerts", () => {
@@ -25,6 +25,7 @@ describe("AI alerts", () => {
     expect(keys({ geminiMonthUsd: 71 }, { geminiUsd: 100 })).toEqual(["gemini:2026-12"]);
     expect(keys({ failing: [{ feature: "tutor", label: "T", calls: 5, failed: 5 }, { feature: "pdf", label: "P", calls: 20, failed: 3 }, { feature: "scan", label: "S", calls: 20, failed: 2 }] })).toEqual(["fail:2026-12-28:pdf"]);
     expect(keys({ retired: ["m"] })).toEqual(["retired:m"]);
+    expect(keys({ changed: [{ model: "gemini/m", reviewed: 20, changed: 9 }] })).toEqual(["marks:2026-12:gemini/m"]);
   });
   it("forecasts the month from the days gone", () => {
     expect(monthForecast(10, new Date("2026-12-10T18:00:00Z"))).toBeCloseTo(31, 0);

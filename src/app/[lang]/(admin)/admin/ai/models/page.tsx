@@ -11,6 +11,9 @@ import { configuredProviders } from "@/lib/ai";
 import { OWN, type OwnProvider } from "@/lib/ai/own-rules";
 import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
+import { marksByModel } from "@/lib/exam/model-marks";
+import { shadowPairs } from "@/lib/exam/shadow";
+import { changedOften, compareShadows, REVIEWS_MIN } from "@/lib/exam/shadow-rules";
 import { checksProgress } from "@/lib/grading/checks-admin";
 import { parseGrader } from "@/lib/grading/grade-v2";
 import { env } from "@/lib/env";
@@ -55,10 +58,11 @@ export default async function ModelTestPage({ params, searchParams }: PageProps<
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "super_admin");
   const open = sp(await searchParams, "run");
-  const [latest, recent, settings, progress, counts, detail] = await Promise.all([latestRuns(), recentRuns(), getSettings(), checksProgress(), evalCounts(), open && /^[0-9a-f-]{36}$/.test(open) ? runDetail(open) : null]);
+  const [latest, recent, settings, progress, counts, pairs, marks, detail] = await Promise.all([latestRuns(), recentRuns(), getSettings(), checksProgress(), evalCounts(), shadowPairs(), marksByModel(), open && /^[0-9a-f-]{36}$/.test(open) ? runDetail(open) : null]);
   const limits = evalLimits(settings);
   const here = `/${lang}/admin/ai/models`;
   const grader = parseGrader(env("GRADING_MODEL"));
+  const shadow = compareShadows(pairs);
   const sum = (k: "approved" | "draft" | "none") => progress.reduce((n, p) => n + p[k], 0);
   const models = [...Map.groupBy(latest, (r) => `${r.provider}/${r.model}`)];
   const left = detail?.run.numbers && detail.run.tool === "marking" ? markingShortfalls(detail.run.numbers, limits, detail.run.origin === "fixture" ? 0 : undefined) : [];
@@ -66,6 +70,7 @@ export default async function ModelTestPage({ params, searchParams }: PageProps<
     { done: sum("approved") > 0, text: `Marking checks approved by a teacher: ${sum("approved")} of ${sum("approved") + sum("draft") + sum("none")} questions`, href: `/${lang}/admin/questions/checks` },
     { done: counts.final >= limits.samples, text: `Real answers judged by two teachers: ${counts.final} of ${limits.samples}`, href: `/${lang}/admin/questions/checks?state=approved` },
     { done: !!grader, text: grader ? `Our marking model: ${grader.name}` : "A fixed marking model in GRADING_MODEL (now the name can move)" },
+    { done: shadow.answers >= 100, text: `Compared with today's marks on practice answers, unseen by students: ${shadow.answers} (share in Settings: ${settings["grading.shadow"]}%)`, href: `/${lang}/admin/settings` },
     { done: settings["grading.v2"] > 0, text: "Marking by checks switched on", href: `/${lang}/admin/settings` },
   ];
 
@@ -163,6 +168,76 @@ export default async function ModelTestPage({ params, searchParams }: PageProps<
           <ModelTestForm tools={EVAL_TOOLS.map((id) => ({ id, label: TOOL[id], samples: counts.fixtures[id] }))} ready={configuredProviders()} teacher={counts.final} />
           <p className="mt-3 max-w-prose text-sm text-muted-foreground">Each marking sample is asked three times. It goes on in the background and can be stopped. Only made-up or nameless answers are sent.</p>
         </Card>
+
+        {shadow.answers > 0 && (
+          <Card>
+            <h2 className="text-lg font-semibold">New marks beside the old ones</h2>
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground">Practice answers judged by checks after the student got the usual mark. Nobody else sees these.</p>
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+              {(
+                [
+                  ["Answers compared", String(shadow.answers)],
+                  ["Within 0.5 of the old mark", pc(shadow.close)],
+                  ["Average difference", shadow.bias === null ? "–" : `${shadow.bias > 0 ? "+" : ""}${shadow.bias.toFixed(2)}`],
+                  ["Usable replies", pc(shadow.usable)],
+                  ["Unsure, for a teacher", pc(shadow.unsure)],
+                  ["Also marked by a teacher", String(shadow.teachers)],
+                  ["Old mark near the teacher's", pc(shadow.oldNear)],
+                  ["New mark near the teacher's", pc(shadow.newNear)],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="text-base font-semibold tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {shadow.apart.length > 0 && (
+              <details className="mt-4 text-sm">
+                <summary className="cursor-pointer font-semibold underline underline-offset-4">Furthest apart ({shadow.apart.length})</summary>
+                <ul className="mt-2 flex flex-col divide-y divide-border">
+                  {shadow.apart.slice(0, 30).map((r) => (
+                    <li key={r.answerId} className="flex flex-col gap-1 py-3">
+                      <Link href={`/${lang}/admin/questions/checks/${r.questionId}`} className="line-clamp-2 font-medium underline decoration-border underline-offset-4">
+                        {r.stem}
+                      </Link>
+                      <span className="text-muted-foreground tabular-nums">
+                        {r.subject ? `${r.subject}: ` : ""}old {r.oldScore}, new {r.newScore} of {r.maxScore}
+                        {r.teacher !== null && `, teacher ${r.teacher}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </Card>
+        )}
+
+        {marks.length > 0 && (
+          <div>
+            <h2 className="mb-2 text-lg font-semibold">Marks teachers changed, last 30 days</h2>
+            <Table head={["Model", "Marked", "Looked at", "Changed", "Average change"]}>
+              {marks.map((m) => (
+                <tr key={`${m.provider}/${m.model}/${m.promptVersion}`}>
+                  <td className="px-4 py-3">
+                    <span className="font-medium">{m.model}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {company(m.provider)}, {m.promptVersion}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 tabular-nums">{m.marked}</td>
+                  <td className="px-4 py-3 tabular-nums">{m.reviewed}</td>
+                  <td className="px-4 py-3 tabular-nums">
+                    {m.changed}
+                    {m.reviewed > 0 && ` (${pc(m.changed / m.reviewed)})`} {changedOften(m, settings["eval.changed"]) && <Badge value="failed">Too often</Badge>}
+                  </td>
+                  <td className="px-4 py-3 tabular-nums">{m.bias === null ? "–" : `${m.bias > 0 ? "+" : ""}${m.bias.toFixed(2)}`}</td>
+                </tr>
+              ))}
+            </Table>
+            <p className="mt-2 text-sm text-muted-foreground">Changed means by more than half a mark. A warning comes after {REVIEWS_MIN} answers, above the limit in Settings ({settings["eval.changed"]}%).</p>
+          </div>
+        )}
 
         {models.length > 0 && (
           <div>
