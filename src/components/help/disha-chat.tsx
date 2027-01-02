@@ -16,10 +16,11 @@ import { addText } from "@/components/photo/photo-text";
 import { accountKey } from "@/lib/account-storage";
 import { chatTitle } from "@/lib/browser/chat-store";
 import { accountChat, clearGuest, guestChat, keepableId, keepGuest, newDishaId, readChats, keepTemp, syncNow, syncSoon, syncWaiting, tempChat, trashAccountChat, writeChats, DRAFT, OPEN_CHAT, type DishaCard, type DishaErrorKey, type DishaMsg, type DishaSource } from "@/lib/browser/disha-store";
-import { askLocal, openLocal } from "@/lib/browser/disha-local";
+import { askLocal, keepStyle, learnFrom, openLocal, styleOf } from "@/lib/browser/disha-local";
 import type { Photo } from "@/lib/browser/photo";
 import { chatSubject } from "@/lib/help/chat-subject";
 import { CHAT_TURNS } from "@/lib/help/chat-text";
+import type { ChatStyle } from "@/lib/help/style";
 import { formatNumber } from "@/lib/i18n/config";
 import { dishaText } from "@/lib/i18n/disha";
 import type { Dict } from "@/lib/i18n/dict";
@@ -55,7 +56,7 @@ const DishaSkill = dynamic(() => import("./disha-skill"), { ssr: false });
 const DishaDesk = dynamic(() => import("./disha-desk").then((m) => m.DishaDesk), { ssr: false });
 
 type A = Dict["help"]["agent"];
-type Reply = { job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
+type Reply = { style?: ChatStyle; job?: Extract<Msg, { from: "agent" }>["job"]; lang: "bn" | "en"; text: string; skill?: SkillPart; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; cost?: number; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string; of?: string; sig?: string; offer?: { credits: number; left: number; first: boolean; go?: boolean } };
 type Msg = DishaMsg;
 type ErrorKey = DishaErrorKey;
 /** What the server says it is doing (lib/ai/run). */
@@ -407,7 +408,7 @@ export function DishaChat({
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/x-ndjson" },
         signal: stop.signal,
-        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
+        body: JSON.stringify({ message: mine.text, locale, history: history(before), path: window.location.pathname.slice(0, 400), mode: how, hinting, temp: tempId.current === id || undefined, style: styleOf(userId), lesson: on?.lesson, code, codeLang: code ? on?.lang : undefined, output: code ? on?.output?.slice(0, 4000) : undefined, pay, upTo: pay === undefined ? undefined : yes?.upTo, of: lastSaid?.from === "agent" ? lastSaid.of : undefined, ...(pic && (pay === undefined ? { pictured: true } : { photo: pic.data })) }),
         });
         if (!res.ok) throw new Error(res.status === 429 ? "slow" : "connection");
         return readReply(res, setStep);
@@ -420,6 +421,9 @@ export function DishaChat({
       let r: Reply = here ?? (await ask(yes?.pay));
       if (r.offer?.go) r = await ask(r.offer.credits);
       if (r.remaining !== undefined) setLeft(r.remaining);
+      if (r.style) keepStyle(userId, r.style);
+      // What it says about their studies, in a word or two; never of a temporary conversation (lib/help/chat-signals.ts).
+      if (userId && tempId.current !== id && !r.error) learnFrom(mine.text, r.job, [...before].reverse().find((m) => m.from === "user")?.text);
       const mode = r.job && MODE_OF[r.job];
       if (mode) mine.mode = mode;
       if (r.error) reply = { id: seq + 1, from: "agent", text: "", error: r.error, cards: r.cards };
@@ -659,7 +663,7 @@ export function DishaChat({
       </div>
 
       {list && userId ? (
-        <DishaMenu locale={locale}>
+        <DishaMenu locale={locale} userId={userId}>
           <DishaHistory locale={locale} labels={L} userId={userId} now={chatId} onSync={syncAll} onOpen={openRow} onRemove={removeRow} onEmpty={() => fresh()} onAsk={(q) => (closeList(), void send(q))} />
         </DishaMenu>
       ) : (

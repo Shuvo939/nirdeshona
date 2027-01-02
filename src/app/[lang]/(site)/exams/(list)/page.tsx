@@ -98,7 +98,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   // A search and a visitor keep the usual order.
   const ordered =
     study && browsing && !q
-      ? [...fitting.filter((i) => i.exam.mode === "live"), ...rankExams(fitting.filter((i) => i.exam.mode !== "live"), { results: study.results, chosen: study.me?.subjects, interest: subjectInterest(studyTopics(study.results)), taken: new Set(study.taken), locale })]
+      ? [...fitting.filter((i) => i.exam.mode === "live"), ...rankExams(fitting.filter((i) => i.exam.mode !== "live"), { results: study.results, stuck: study.stuck, chosen: study.me?.subjects, interest: subjectInterest(studyTopics(study.results)), taken: new Set(study.taken), locale })]
       : fitting;
 
   // The sorts of paper in this list (board, creative …), read from the exams themselves.

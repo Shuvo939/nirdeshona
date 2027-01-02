@@ -13,7 +13,7 @@ export type Facts = {
   signedIn: boolean;
   /** A live exam within a week. */
   live?: boolean;
-  result?: { at: number } | null;
+  result?: { at: number; /** Wrong answers in it, and of which subject. */ wrong?: number; subject?: string | null } | null;
   /** A course in progress. */
   course?: boolean;
   due?: number;
@@ -21,6 +21,10 @@ export type Facts = {
   weak?: string | null;
   /** The weakest chapters, for "quiz me on …". */
   weakest?: string[];
+  /** A chapter they are stuck in that our question bank can ask about: "আইসিটি অধ্যায় ৩". */
+  quiz?: string | null;
+  /** Days to the exam they set, while they have no routine yet. */
+  examDays?: number | null;
   planEnds?: { trial: boolean; days: number } | null;
   /** profiles.levelSlug: "class-9", "hsc", "admission", "job"… */
   level?: string | null;
@@ -82,7 +86,14 @@ export function starters(f: Facts, path: string, lang: Lang, now = Date.now()): 
   const mine: T[] = [];
   if (f.signedIn) {
     if (f.planEnds && f.planEnds.days <= 7) mine.push(f.planEnds.trial ? ["আমার ট্রায়াল কবে শেষ?", "When does my trial end?"] : ["আমার প্ল্যানের মেয়াদ কবে শেষ?", "When does my plan end?"]);
-    if (f.result && now - f.result.at < 3 * 86_400_000) mine.push(["শেষ পরীক্ষায় কোথায় ভুল করলাম?", "Where did I go wrong in my last exam?"]);
+    if (f.result && now - f.result.at < 3 * 86_400_000) {
+      const { wrong, subject } = f.result;
+      const ago = day - Math.floor((f.result.at + 6 * 3600_000) / 86_400_000);
+      const [when, whenEn] = ago <= 0 ? ["আজকের", "today's"] : ago === 1 ? ["গতকালের", "yesterday's"] : ["শেষ", "my last"];
+      mine.push(wrong === undefined ? ["শেষ পরীক্ষায় কোথায় ভুল করলাম?", "Where did I go wrong in my last exam?"] : wrong > 0 ? [`${when} ${subject ? `${subject} ` : ""}পরীক্ষায় ${wrong.toLocaleString("bn-BD")}টা ভুল, একসাথে দেখি?`, `${wrong} ${wrong === 1 ? "mistake" : "mistakes"} in ${whenEn} ${subject ? `${subject} ` : ""}exam, shall we go over ${wrong === 1 ? "it" : "them"}?`] : ["শেষ পরীক্ষায় কেমন করলাম?", "How did I do in my last exam?"]);
+    }
+    if (f.quiz) mine.push([`${f.quiz} থেকে ৫টা প্রশ্ন করো`, `Ask me 5 questions from ${f.quiz}`]);
+    if (f.examDays && f.examDays >= 3 && f.examDays <= 120) mine.push([`পরীক্ষার আর ${f.examDays.toLocaleString("bn-BD")} দিন, পড়ার রুটিন বানিয়ে দাও`, `My exam is in ${f.examDays} days, make me a study routine`]);
     if ((f.due ?? 0) > 0) mine.push([`রিভিশনে ${f.due!.toLocaleString("bn-BD")}টা বাকি, শুরু করি?`, `${f.due} revision cards due, shall we start?`]);
     if (f.course) mine.push(["এখন কোন পাঠ পড়ব?", "What's my next lesson?"]);
     if (f.weak) mine.push(["আমি কোন অধ্যায়ে দুর্বল?", "Where am I weak?"]);

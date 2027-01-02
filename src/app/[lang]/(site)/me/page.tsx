@@ -136,7 +136,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     (exams.length ? exams : [])
       .filter((e) => e.exam.mode !== "live" && takesSubject(e.subjectSlug, studies))
       .sort((a, b) => focusRank(a.subjectSlug) - focusRank(b.subjectSlug) || groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group)),
-    { results: study?.results ?? [], chosen: profile?.subjectSlugs ?? [], interest, taken: new Set(study?.taken), locale },
+    { results: study?.results ?? [], stuck: study?.stuck, chosen: profile?.subjectSlugs ?? [], interest, taken: new Set(study?.taken), locale },
   ).slice(0, 4);
   const myQuestion = cards.find((c) => c.kind === "question");
   const inCourse = new Set(courses.map((c) => c.id));

@@ -91,7 +91,7 @@ export function wantedQuiz(message: string, subjects: { slug: string; bn: string
   return out;
 }
 
-const chapterNo = (x: BankTopic) => Number(/\d+/.exec(fold(x.chapterBn ?? ""))?.[0] ?? NaN);
+export const chapterNo = (x: BankTopic) => Number(/\d+/.exec(fold(x.chapterBn ?? ""))?.[0] ?? NaN);
 /** "অধ্যায় ৩: সংখ্যা পদ্ধতি …" → its name alone. */
 const nameOf = (s: string) => s.replace(/^[^:]{0,20}:\s*/, "");
 

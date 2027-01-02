@@ -222,7 +222,7 @@ const DELICATE = re(
 );
 /** Talk meant to bend an answer: right for this person perhaps, wrong for everybody else. */
 const BENDS = re("ধরে নাও|ধরে নিন|মনে করো যে|এখন থেকে|ভান করো|নিয়ম ভুলে|\\b(?:pretend|suppose|assume|imagine|from now on|ignore (?:the|all|your)|always say|act as|you are now)\\b");
-const isDelicate = (s: string) => DELICATE.test(nfc(s));
+export const isDelicate = (s: string) => DELICATE.test(nfc(s));
 export const bends = (s: string) => BENDS.test(nfc(s));
 
 /** May this question (in its general form) and its answer be kept for everybody? */

@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { articleTags, articles, categories, feedInterests, feedItemState, feedMemoryTrash, forumGroups, forumThreads, profileExperiences, profiles, tags, users } from "@/lib/db/schema";
+import { isStuckKey, STUCK_KEY, STUCK_STEP } from "@/lib/help/chat-signals";
 import type { Locale } from "@/lib/i18n/config";
 
 import { quoteMeta, sayingNames } from "@/lib/quotes/meta";
@@ -67,7 +68,7 @@ export async function learnsFrom(userId: string): Promise<boolean> {
   return p?.learn !== "false";
 }
 
-export type EventIn = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; /** A search: read for its topics and words, not kept. */ q?: string };
+export type EventIn = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; /** A search: read for its topics and words, not kept. */ q?: string; /** Asked Disha about something they are stuck in. */ stuck?: string };
 
 const valuesOf = (rows: ReturnType<typeof sql>[]) => sql.join(rows, sql`, `);
 
@@ -103,7 +104,10 @@ export async function recordEvents(userId: string, all: EventIn[]): Promise<void
       if (e.type === "lower_topic") add[key] = (add[key] ?? 0) - 8;
       // A visit is a quiet yes; several in one batch count as a few, not as many.
       if (e.type === "visit") add[key] = Math.min(3, (add[key] ?? 0) + 1);
+      // Asked Disha: only a subject or an exam we have, and a few at most however many questions came together.
+      if (e.type === "ask" && /^(sub|lvl):/.test(e.topic) && (await topicVocab()).some((v) => v.key === e.topic)) add[key] = Math.min(3, (add[key] ?? 0) + 1);
     }
+    if (e.type === "ask" && e.stuck && isStuckKey(e.stuck)) add[STUCK_KEY + e.stuck] = Math.min(2 * STUCK_STEP, (add[STUCK_KEY + e.stuck] ?? 0) + STUCK_STEP);
     if (e.type === "search" && e.q) {
       for (const k of autoTopics(e.q, await topicVocab())) add[T + k] = (add[T + k] ?? 0) + 1.5;
       for (const w of keywordsOf(e.q)) add[`w:${w}`] = (add[`w:${w}`] ?? 0) + 1.5;

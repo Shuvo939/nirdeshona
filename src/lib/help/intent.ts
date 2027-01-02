@@ -78,6 +78,8 @@ const FIND_NOT = re(`পারি না|ভয়|টেনশন|বুঝি 
 const TALKY = re(`^(?:হাই|হ্যালো|সালাম|আসসালামু|hi+|hello|hey|yo|salam|assalamu)|জোকস?|কৌতুক|ধাঁধা|মন(?:টা)? (?:ভালো নেই|খারাপ)|ভয় (?:লাগ|পাচ্ছি)|টেনশন|ভালো লাগে না|ভাল্লাগে না|ঘুম (?:আসে|পাচ্ছে)|bored|boring|nervous|(?:i'?m|feeling) (?:sad|tired|scared|stressed)|mon kharap|(?:তুমি|আপনি|তোমার|আপনার).{0,16}(?:কে|নাম|রোবট|মানুষ|বয়স|পছন্দ)|are you (?:a |an )?(?:robot|human|real|bot|ai)|who (?:are you|made you)|tumi ke|motivat|(?:শুভ|good) (?:সকাল|রাত্রি|রাত|জন্মদিন|morning|night)|গল্প (?:কর|বল)|thank|ধন্যবাদ|dhonnobad`);
 
 const WHOLE = re(`(?:পুরো|সম্পূর্ণ|পুরা|puro|full|whole|complete) (?:সমাধান|উত্তর|অঙ্ক|solution|answer|somadhan)|(?:উত্তর|সমাধান)(?:টা|টি)? ?(?:বলে |করে )?(?:দাও|দেখাও|বলো|দিন|বলুন)|(?:show|tell|give) (?:me )?the (?:answer|solution)|uttor(?:ta)? (?:dao|bolo)`);
+/** The whole answer, in so many words. */
+export const asksWhole = (message: string) => WHOLE.test(toAscii(nfc(message)).toLowerCase());
 /** What stays part of working through a sum with hints: a step tried, "didn't get it", the next one. */
 const GOES_ON = new Set<Job>(["solve", "explain", "steps", "calc", "mistake"]);
 
@@ -85,7 +87,7 @@ const GOES_ON = new Set<Job>(["solve", "explain", "steps", "calc", "mistake"]);
 export function understand(heard: Heard): Understood {
   const u = plain(heard);
   if (!heard.hinting) return u;
-  if (WHOLE.test(toAscii(nfc(heard.message)).toLowerCase())) return { job: "solve", sure: true };
+  if (asksWhole(heard.message)) return { job: "solve", sure: true };
   return GOES_ON.has(u.job) ? { job: "hint", sure: true } : u;
 }
 

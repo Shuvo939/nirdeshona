@@ -12,7 +12,7 @@ import type { Lang } from "./agent-core";
 export type SelfKind = "mistakes" | "weak" | "today" | "next_lesson" | "due" | "pick_course" | "pick_exam";
 
 const SELF: [SelfKind, RegExp][] = [
-  ["mistakes", /(কোথায়|কোথাই|কোন কোন|কোনটা|কী কী|কয়টা|কতগুলো).{0,24}ভুল|(শেষ|আগের|এই) পরীক্ষা(য়|টায়|র)? .{0,20}(ভুল|কেমন)|ভুলগুলো (দেখ|কোথায়)|my mistakes|what did i get wrong|where did i go wrong|how did i do in (my|the) last/],
+  ["mistakes", /(কোথায়|কোথাই|কোন কোন|কোনটা|কী কী|কয়টা|কতগুলো).{0,24}ভুল|ভুল,? একসাথে দেখি|mistakes?.{0,60}go over (it|them)|(শেষ|আগের|এই) পরীক্ষা(য়|টায়|র)? .{0,20}(ভুল|কেমন)|ভুলগুলো (দেখ|কোথায়)|my mistakes|what did i get wrong|where did i go wrong|how did i do in (my|the) last/],
   ["weak", /(কোন|কী|কোথায়).{0,24}দুর্বল|আমার দুর্বল|দুর্বল (বিষয়|অধ্যায়|জায়গা|দিক)|my weak|where am i weak|what am i weak/],
   ["today", /(আজ|কাল)(কে)? (আমি )?(কী|কি) (কী |কি )?(পড়|কর)|এখন (কী|কি) পড়ব|(কী|কি) দিয়ে (পড়া )?শুরু করব|what should i (study|do) (today|now|next|tomorrow)/],
   ["next_lesson", /(এখন|এরপর|পরের|পরে) (কোন )?(পাঠ|লেসন)|কোর্সে.{0,16}(কোথায় আছি|এখন কোন|কতদূর|কতটুকু)|(পড়া )?যেখানে থেমেছি|(my|the) next lesson|where am i in (the|my) course|continue my course/],
