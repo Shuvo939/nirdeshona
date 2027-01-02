@@ -18,7 +18,7 @@ export function ProSplit({ courseId, chapters, access }: { courseId: string; cha
   const pro = proSplit(chapters, free, first).length;
   const run = async (off: boolean) => {
     const r = await splitCourse(courseId, off ? null : { free, first });
-    toast(r.error ?? "Saved");
+    toast(r?.error ?? "Saved");
     router.refresh();
   };
   const now = access === "mixed" ? "The course is mixed, so this counts at once for learners without Pro." : "Nothing closes yet: it starts to count when the course's access is set to mixed.";
