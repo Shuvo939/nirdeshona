@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 
+import type { OwnErrorCode } from "@/lib/ai/own-rules";
 import { runForUser, type RunStep } from "@/lib/ai/run";
 import { db } from "@/lib/db";
 import { articles, categories, sections } from "@/lib/db/schema";
@@ -23,8 +24,8 @@ import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTe
 
 export type TutorSource = { title: string; path: string };
 export type TutorResult =
-  | { ok: true; answer: string; sources: TutorSource[]; remaining: number | null; model: string; version: string; receipt: string; keep: ToKeep; /** What it was written from: "article:<id>". */ basis: string[] }
-  | { ok: false; error: "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "rejected"; remaining?: number | null };
+  | { ok: true; /** Their own AI made it. */ own?: boolean; answer: string; sources: TutorSource[]; remaining: number | null; model: string; version: string; receipt: string; keep: ToKeep; /** What it was written from: "article:<id>". */ basis: string[] }
+  | { ok: false; error: "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "rejected" | `own_${OwnErrorCode}`; remaining?: number | null };
 
 /** Published articles that share words with the question, best first, as short passages. */
 export async function findPassages(question: string, locale: TutorLang): Promise<Passage[]> {
@@ -52,7 +53,7 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS), ref: `article:${r.id}` }));
 }
 
-export async function askTutor(input: { userId: string; onStep?: (s: RunStep) => void; stopped?: AbortSignal; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean; key?: string; again?: () => Promise<boolean>; /** Found already on the way here. */ found?: Passage[] }): Promise<TutorResult> {
+export async function askTutor(input: { userId: string; /** With their own AI. */ own?: boolean; onStep?: (s: RunStep) => void; stopped?: AbortSignal; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean; key?: string; again?: () => Promise<boolean>; /** Found already on the way here. */ found?: Passage[] }): Promise<TutorResult> {
   let passages: Passage[] = [];
   const r = await runForUser({
     userId: input.userId,
@@ -61,6 +62,7 @@ export async function askTutor(input: { userId: string; onStep?: (s: RunStep) =>
     context: () => ({ lang: input.lang, question: `${input.question}\n${input.code ?? ""}`, passages }),
     photo: input.photo,
     trial: input.trial,
+    own: input.own,
     key: input.key,
     again: input.again,
     onStep: input.onStep,
@@ -86,5 +88,5 @@ export async function askTutor(input: { userId: string; onStep?: (s: RunStep) =>
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error, ...(r.error === "quota" ? { remaining: 0 } : {}) };
   const used = r.value.sources.map((n) => passages[n - 1]);
-  return { ok: true, answer: unsigned(r.value.answer, input.question), keep: r.value.keep, basis: used.flatMap((p) => p.ref ?? []), sources: used.map((p) => ({ title: p.title, path: p.path })), remaining: r.remaining, model: r.model, version: TUTOR_CONTRACT.id, receipt: r.receipt };
+  return { ok: true, own: r.source === "user" || undefined, answer: unsigned(r.value.answer, input.question), keep: r.value.keep, basis: used.flatMap((p) => p.ref ?? []), sources: used.map((p) => ({ title: p.title, path: p.path })), remaining: r.remaining, model: r.model, version: TUTOR_CONTRACT.id, receipt: r.receipt };
 }

@@ -10,6 +10,9 @@ import type { CvText } from "@/lib/i18n/cv-studio";
 import type { Lang } from "@/lib/tools/cv/model";
 
 import { Area, Field, Input, softBtn } from "../base/parts";
+import { OwnMark } from "@/components/credits/own-line";
+import { ownHeaders, sawOwn, useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 /** What is asked of the AI, and where the words go when the person takes them. */
 export type Ask = { job: "polish"; about: string; headline: string; text: string; lang: Lang; apply: (text: string) => void } | { job: "letter"; cv: string; post: string; company: string; lang: Lang; apply: (text: string) => void } | { job: "application"; about: string; to: string; lang: Lang; apply: (text: string) => void };
@@ -71,17 +74,19 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
   }, [signedIn]);
 
   const few = (ask.job === "letter" && (post.trim().length < 2 || ask.cv.length + points.trim().length < 20)) || (ask.job === "application" && (about.trim().length < 3 || points.trim().length < 15));
+  const own = useOwn("cv", signedIn);
   const run = async () => {
     setBusy(true);
     setError("");
     const body = ask.job === "polish" ? { job: "polish", lang: ask.lang, about: ask.about, headline: ask.headline.slice(0, 200), text: ask.text.slice(0, 3000) } : ask.job === "application" ? { job: "application", lang: ask.lang, about, to: ask.to.slice(0, 200), points } : { job: "letter", lang: ask.lang, post, company, points, cv: ask.cv };
     try {
-      const r = await fetch("/api/tools/cv-write", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const got = (await r.json()) as { ok?: boolean; text?: string; remaining?: number | null; error?: string };
+      const r = await fetch("/api/tools/cv-write", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify(body) });
+      const got = (await r.json()) as { ok?: boolean; own?: boolean; text?: string; remaining?: number | null; error?: string };
       if (got.ok && got.text) {
         setText(got.text);
+        sawOwn("cv", got.own);
         if (got.remaining != null) setCredits((c) => c && { ...c, left: got.remaining! });
-      } else setError(got.error === "exam" ? A.exam : got.error === "quota" ? A.quota : got.error === "limit" ? A.limit : got.error === "rate_limited" ? A.wait : A.failed);
+      } else setError(ownSay(locale, got.error) ?? (got.error === "exam" ? A.exam : got.error === "quota" ? A.quota : got.error === "limit" ? A.limit : got.error === "rate_limited" ? A.wait : A.failed));
     } catch {
       setError(A.failed);
     }
@@ -135,13 +140,14 @@ export function AiHelp({ ask, onClose, signedIn, loginHref, locale, T }: { ask: 
             {text && (
               <Field label={A.result} hint={A.check}><Area value={text} onChange={(e) => setText(e.target.value)} className="min-h-32" /></Field>
             )}
+            {text && <OwnMark of="cv" lang={locale} />}
             {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
             {!text && (
-              <button type="button" disabled={busy || few || (!!credits && credits.left < credits.cost)} onClick={() => void run()} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-semibold text-background disabled:opacity-50">
+              <button type="button" disabled={busy || few || (!!credits && credits.left < credits.cost && !own.goes(true))} onClick={() => void run()} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-semibold text-background disabled:opacity-50">
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />} {busy ? A.working : ask.job === "polish" ? A.run : A.runDraft}
               </button>
             )}
-            {credits && <CreditLine {...credits} lang={locale} />}
+            {credits && <CreditLine {...credits} lang={locale} tool="cv" />}
             <p className="text-xs leading-relaxed text-muted-foreground">{A.privacy}</p>
           </>
         )}

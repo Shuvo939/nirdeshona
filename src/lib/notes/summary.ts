@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 
+import type { OwnErrorCode } from "@/lib/ai/own-rules";
 import { runForUser } from "@/lib/ai/run";
 import { myNotes } from "@/lib/courses";
 import { creditBalance } from "@/lib/credits";
@@ -19,8 +20,8 @@ import { MIN_WORDS, notesText, noteWords, parseSummary, summaryPrompt, textHash,
  */
 
 export type SummaryResult =
-  | ({ ok: true; cached: boolean; remaining: number | null; createdAt: string } & Summary)
-  | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" };
+  | ({ ok: true; /** Their own AI made it. */ own?: boolean; cached: boolean; remaining: number | null; createdAt: string } & Summary)
+  | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 /** Saved summaries of this person (for showing them without asking again). */
 export async function mySummaries(userId: string) {
@@ -72,5 +73,5 @@ export async function summarizeCourse(input: { userId: string; courseId: string;
     },
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
-  return { ok: true, cached: false, remaining: r.remaining, ...r.value, createdAt: now.toISOString() };
+  return { ok: true, own: r.source === "user" || undefined, cached: false, remaining: r.remaining, ...r.value, createdAt: now.toISOString() };
 }

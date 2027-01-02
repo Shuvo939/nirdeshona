@@ -26,6 +26,9 @@ import { QuizEditor } from "./edit";
 import { QuizEnd } from "./end";
 import { quizExample } from "./example";
 import { optionsOf, QuizPlayer, SECONDS } from "./player";
+import { OwnMark } from "@/components/credits/own-line";
+import { useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 type Draft = { text: string; title: string; type: QuizType; hardness: Hardness; count: number };
 const EMPTY: Draft = { text: "", title: "", type: "mixed", hardness: "medium", count: 5 };
@@ -64,6 +67,8 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
 
   const goTop = () => window.setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 
+  const own = useOwn("quizmaker", !!userId);
+
   async function make(from: Draft, avoid: string[] = [], parentId: string | null = null) {
     if (busy) return;
     setError(null);
@@ -80,7 +85,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
     const code = r?.body && "error" in r.body ? r.body.error : null;
     const key = (r?.status === 429 && code !== "quota" ? "slow" : code && code in T.errors ? code : "unavailable") as keyof typeof T.errors;
     if (key === "quota") setLeft((v) => Math.min(v, (credits?.costs[from.count] ?? 1) - 1));
-    setError(T.errors[key]);
+    setError(ownSay(lang, code) ?? T.errors[key]);
   }
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -145,10 +150,10 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
             <Waiting lang={lang} what={T.making} onStop={stop} />
           ) : (
             <div className="sticky bottom-[calc(var(--tab-bar,4.25rem)+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-3xl bg-card p-3 shadow-float sm:flex-row sm:items-center sm:gap-4 md:static md:shadow-soft">
-              <button type="submit" disabled={!!credits && left < cost} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-make>
+              <button type="submit" disabled={!!credits && left < cost && !own.goes(true)} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background disabled:opacity-50" data-make>
                 {userId ? <ListChecks className="size-4" /> : <LogIn className="size-4" />} {userId ? T.make : S.login}
               </button>
-              {credits ? <CreditLine cost={cost} left={left} renewsAt={credits.renewsAt} lang={lang} className="max-sm:justify-center" /> : !userId ? <p className="text-center text-xs text-muted-foreground sm:text-left">{S.loginNote}</p> : null}
+              {credits ? <CreditLine cost={cost} left={left} renewsAt={credits.renewsAt} lang={lang} className="max-sm:justify-center" tool="quizmaker" /> : !userId ? <p className="text-center text-xs text-muted-foreground sm:text-left">{S.loginNote}</p> : null}
             </div>
           )}
         </form>
@@ -247,6 +252,7 @@ export function QuizTool({ lang, text: about, userId, credits, run }: { lang: Lo
           <div className="flex flex-col gap-4 lg:sticky lg:top-16">
             {busy ? <Waiting lang={lang} what={T.making} onStop={stop} /> : <NextSteps lang={lang} steps={steps} />}
             <Say error={error} note={note} />
+            {!quiz.example && !run && <OwnMark of="/api/study/quiz-maker" lang={lang} />}
             {!quiz.example && (
               <section className="flex flex-col gap-4 rounded-3xl bg-card p-5 shadow-soft">
                 <ResultActions lang={lang} quiz runId={quiz.id} shareKey={quiz.shareKey} title={quiz.title} text={quizText(quiz.questions, lang)} pdf={<QuizPdf lang={lang} title={quiz.title} questions={quiz.questions} />} />

@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, isNull } from "drizzle-orm";
 
+import { mayMark, type OwnErrorCode } from "@/lib/ai/own-rules";
 import { runForUser } from "@/lib/ai/run";
 import { db } from "@/lib/db";
 import { toolRuns } from "@/lib/db/schema";
@@ -11,7 +12,7 @@ import { saveRun } from "@/lib/study/runs";
 
 import { bankQuestion, withAnswers } from "./bank";
 import { WRITING_CONTRACT } from "./contract";
-import { enough, parseFeedback, systemPrompt, totalMarks, userPrompt, type Feedback, type Mistake, type Part, type WritingInput, type WritingLang } from "./rules";
+import { enough, parseFeedback, systemPrompt, totalMarks, userPrompt, withoutMarks, type Feedback, type Mistake, type Part, type WritingInput, type WritingLang } from "./rules";
 
 /*
  * Practice feedback on a written answer (Step 18). Signed-in only, paid with AI credits (lib/credits).
@@ -21,7 +22,7 @@ import { enough, parseFeedback, systemPrompt, totalMarks, userPrompt, type Feedb
  */
 
 export type WritingRequest = { question: string; parts: Part[]; level: string | null; bankId?: string | null; parentId?: string | null; lang: WritingLang };
-export type WritingResult = { ok: true; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" };
+export type WritingResult = { ok: true; /** Their own AI made it. */ own?: boolean; remaining: number | null; runId: string | null; feedback: Feedback } | { ok: false; error: "too_short" | "gone" | "exam" | "quota" | "limit" | "busy" | "unavailable" | "rejected" | `own_${OwnErrorCode}` };
 
 export async function checkWriting(userId: string, req: WritingRequest): Promise<WritingResult> {
   let input: WritingInput = { question: req.question, parts: req.parts, level: req.level };
@@ -41,15 +42,17 @@ export async function checkWriting(userId: string, req: WritingRequest): Promise
     parse: (text) => parseFeedback(text, clean),
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
+  // A model that hasn't passed our marking test may say what it thinks, but gives no marks.
+  const own = r.source === "user" || undefined;
+  const feedback = own && !mayMark(r.provider, r.model) ? withoutMarks(r.value) : r.value;
   const runId = await saveRun(userId, "writing", {
     title: input.question,
     input: { question: input.question, parts: input.parts, level: req.bankId ? null : req.level, bankId: req.bankId ?? null },
-    result: r.value,
-    score: r.value.score,
-    max: r.value.marks,
+    result: feedback,
+    ...(feedback.unmarked ? {} : { score: feedback.score, max: feedback.marks }),
     parentId: req.parentId,
   });
-  return { ok: true, remaining: r.remaining, runId, feedback: r.value };
+  return { ok: true, own, remaining: r.remaining, runId, feedback };
 }
 
 export type WritingProgress = { points: { id: string; at: string; pct: number }[]; mistakes: { key: Mistake; n: number }[]; checked: number };

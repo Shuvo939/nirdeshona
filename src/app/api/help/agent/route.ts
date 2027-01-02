@@ -33,6 +33,8 @@ const Body = z.object({
   /** The price they agreed to, and up to how much needs no asking from now on. */
   pay: z.number().int().min(0).max(1000).optional(),
   upTo: z.number().int().min(0).max(100).optional(),
+  /** Answer with my own AI account (lib/ai/own). */
+  own: z.boolean().optional(),
   /** The kept answer the last reply was. */
   of: z.uuid().optional(),
   temp: z.boolean().optional(),

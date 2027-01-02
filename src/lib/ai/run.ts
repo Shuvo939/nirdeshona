@@ -6,6 +6,8 @@ import { setting } from "@/lib/settings";
 
 import { problemsOf, repairNote, type Contract, type Problem } from "./contract";
 import { AiBudgetError, completeJson, completeJsonWithFile, configuredProviders, fileReaderConfigured, type AiRequest, type AiResponse } from "./index";
+import { completeOwn, OwnAiError, ownFor } from "./own";
+import type { OwnErrorCode } from "./own-rules";
 import { whoPays } from "./payer";
 import { mendTex } from "./tex";
 
@@ -16,13 +18,16 @@ import { mendTex } from "./tex";
  * contract (lib/ai/contract.ts) with the settings and the checks. While the checks are switched on
  * (Admin → Settings → "Check AI answers"), a reply that fails them is sent back once with the
  * reasons, and a second failure is "rejected": not shown, not counted.
+ * When the credits are used up, or the person chose it, their own AI account answers (lib/ai/own): nothing is
+ * charged, and a failure there is theirs to see, never tried again with our key. Ours failing never moves
+ * to theirs by itself either.
  * A tool with a saved result returns it before calling this. Platform work (exam grading, Disha,
  * translation, question making, autopilot) never comes here: it calls lib/ai directly.
  */
 
 /** "limit": the person's own ceiling on spending. */
-export type RunError = "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "invalid" | "rejected";
-export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform"; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
+export type RunError = "exam" | "quota" | "limit" | "busy" | "photo" | "unavailable" | "invalid" | "rejected" | `own_${OwnErrorCode}`;
+export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform" | "user"; /** Who answered; with "user" it is the company of their own account. */ provider: string; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
 
 /** Where a job is, for the person waiting: gathering what to work from, writing, checking, writing it again. */
 export type RunStep = "read" | "write" | "check" | "again";
@@ -49,24 +54,31 @@ export async function runForUser<T, C>(job: {
   parse: (text: string) => T | null;
   /** A test from the admin (nobody's account): no credits, no exam lock. */
   trial?: boolean;
+  /** They asked for their own AI, this time. Left out: read from the request ("x-own-ai"). */
+  own?: boolean;
   onStep?: (step: RunStep) => void;
   /** The person stopped waiting: nothing more is asked of the AI and nothing is charged. */
   stopped?: AbortSignal;
   /** Keep the result; if this throws, the credits are given back. */
   save?: (value: T) => Promise<void>;
 }): Promise<RunResult<T>> {
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  if (job.photo && !fileReaderConfigured()) return { ok: false, error: "photo" };
   const inExam = !job.trial && (await inLiveExam(job.userId));
+  const want = !job.trial && !inExam && (job.own ?? (await askedOwn()));
+  const mine = job.trial || inExam ? { ready: false, auto: false, first: false } : await ownFor(job.userId, job.contract.budget);
+  const ownFirst = want || mine.first;
+  // They asked for theirs: never quietly ours, at a price, instead.
+  if (want && !mine.ready) return { ok: false, error: "own_key" };
+  const platform = configuredProviders().length > 0 && (!job.photo || fileReaderConfigured());
+  if (!platform && !inExam && !(mine.ready && (ownFirst || mine.auto))) return { ok: false, error: job.photo && configuredProviders().length > 0 ? "photo" : "unavailable" };
   const receipt = `run:${job.key ?? crypto.randomUUID()}`;
-  const use = job.trial ? { ok: true as const, charge: null } : inExam ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
-  // Connecting one's own AI comes later (docs/ROADMAP.md, Step 18): nobody has one ready yet.
-  const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: false });
+  const use = job.trial ? { ok: true as const, charge: null } : inExam || (mine.ready && ownFirst) ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
+  const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: mine.ready && (ownFirst || mine.auto), ownFirst });
   if (payer === "exam") return { ok: false, error: "exam" };
-  if (!use?.ok) return { ok: false, error: use?.limit ? "limit" : "quota" };
-  const repeat = "repeat" in use && use.repeat;
+  const theirs = payer === "user";
+  if (!theirs && !use?.ok) return { ok: false, error: use?.limit ? "limit" : "quota" };
+  const repeat = !!use?.ok && "repeat" in use && use.repeat;
   if (repeat && job.again && !(await job.again())) return { ok: false, error: "quota" };
-  const { charge } = use;
+  const charge = use?.ok ? use.charge : null;
 
   let done = false;
   try {
@@ -78,7 +90,7 @@ export async function runForUser<T, C>(job: {
     const checked = (await setting("ai.checks")) > 0;
     const req: AiRequest = { ...prompt, temperature: contract.temperature, maxOutputTokens: contract.maxOutputTokens(ctx), feature: contract.budget, ...(job.trial ? {} : { who: { userId: job.userId } }), ...(checked ? { schema: contract.schema } : {}) };
     const ask = async (r: AiRequest) => {
-      const got = await (job.photo ? completeJsonWithFile(r, { data: job.photo, mime: "image/jpeg" }) : completeJson(r));
+      const got = await (theirs ? completeOwn(job.userId, r, job.photo && { data: job.photo, mime: "image/jpeg" }) : job.photo ? completeJsonWithFile(r, { data: job.photo, mime: "image/jpeg" }) : completeJson(r));
       return { ...got, text: mendTex(got.text) };
     };
     let r: AiResponse;
@@ -117,6 +129,7 @@ export async function runForUser<T, C>(job: {
         }
       }
     } catch (err) {
+      if (err instanceof OwnAiError) return { ok: false, error: `own_${err.code}` };
       if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
       console.warn(`[${job.action}]`, err instanceof Error ? err.message : err);
       return { ok: false, error: "unavailable" };
@@ -127,9 +140,18 @@ export async function runForUser<T, C>(job: {
     done = true;
     // If this fails the upkeep job gives the credits back; the person still has the answer.
     if (charge && !repeat) await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
-    return { ok: true, value, remaining: charge?.remaining ?? null, source: "platform", model: r.model, receipt };
+    return { ok: true, value, remaining: charge?.remaining ?? null, source: theirs ? "user" : "platform", provider: r.provider, model: r.model, receipt };
   } finally {
     if (!done && charge && !repeat) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
+  }
+}
+
+/** The tool's own button "with my AI" sends this; not in a request (a queue, a test): no. */
+async function askedOwn(): Promise<boolean> {
+  try {
+    return (await (await import("next/headers")).headers()).get("x-own-ai") === "1";
+  } catch {
+    return false;
   }
 }
 

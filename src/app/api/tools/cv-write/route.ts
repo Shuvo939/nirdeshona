@@ -40,6 +40,6 @@ export async function POST(req: Request) {
     request: () => ({ system: cvSystem(clean.job, clean.lang), user: cvUser(clean) }),
     parse: readCvText,
   });
-  if (r.ok) return json({ ok: true, text: r.value, remaining: r.remaining });
+  if (r.ok) return json({ ok: true, own: r.source === "user" || undefined, text: r.value, remaining: r.remaining });
   return json({ ok: false, error: r.error }, r.error === "quota" ? 429 : r.error === "exam" ? 409 : 503);
 }

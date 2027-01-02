@@ -55,12 +55,19 @@ npx wrangler secret put RESEND_WEBHOOK_SECRET # Resend → Webhooks → add http
 npx wrangler secret put GEMINI_API_KEY       # aistudio.google.com
 npx wrangler secret put DEEPSEEK_API_KEY     # optional
 npx wrangler secret put GROQ_API_KEY         # optional
+npx wrangler secret put AI_KEYS_SECRET       # members' own AI accounts: openssl rand -hex 32, used for nothing else
 npx wrangler secret put GOOGLE_CLIENT_ID     # optional: Google sign-in
 npx wrangler secret put GOOGLE_CLIENT_SECRET # redirect URI: https://nirdeshona.com/api/auth/callback/google
 ```
 
 Optional: `npx wrangler secret put ADMIN_EMAIL`, the address for contact messages, job applications and AI alerts.
 Without it, AI alerts go to the super admins' own addresses, and the other two send no e-mail.
+
+**Members' own AI accounts.** Without `AI_KEYS_SECRET` (32 characters or more) no key is kept and the feature is closed.
+Order: set the secret; sign in as super admin, Account → My AI, connect and ask Disha something; then Admin → Settings →
+"Members' own AI accounts" = 2 opens it for everybody (0 closes it at once; keys stay, sealed).
+To change the secret: add `AI_KEYS_SECRET_2` (next `_3` …) and keep the old one. New and used keys move to the newest; a key
+whose secret is gone can't be opened and its owner is asked for it again. Losing the secret loses only these keys.
 
 **AI limits per minute** (checked 28 Dec 2026)
 - Workers AI: text generation 300 requests a minute per account, `gpt-oss-20b` included

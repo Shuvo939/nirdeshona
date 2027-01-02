@@ -1,5 +1,7 @@
 "use server";
 
+import { setSuggested } from "@/lib/ai/own";
+import { modelName, SUGGESTED, type OwnProvider, type Suggested } from "@/lib/ai/own-rules";
 import type { EvalRow } from "@/lib/ai/samples";
 import { cleanStep, isTask, type Step } from "@/lib/ai/tasks";
 import { setTask, undoTask } from "@/lib/ai/task-store";
@@ -23,6 +25,19 @@ export async function saveAiTask(_: ActionState, form: FormData): Promise<Action
   if (bad) return { error: `Not saved. The model was tried once and failed: ${bad}` };
   await setTask(task, step, me.id);
   await logActivity(me.id, "ai.task.set", { type: "ai_task", id: task }, { to: name(step) });
+  return { ok: true };
+}
+
+/** The model suggested to members who connect their own account. Empty: back to the built-in name. */
+export async function saveOwnModel(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const key = String(form.get("key") ?? "");
+  if (!Object.hasOwn(SUGGESTED, key)) return { error: "No such choice." };
+  const model = String(form.get("model") ?? "").trim() || null;
+  if (model && !modelName(key.split(":")[0] as OwnProvider, model)) return { fieldErrors: { model: "Write the exact name, as the company does. No “latest” and no automatic router." } };
+  if (key === "openrouter:free" && model && !model.endsWith(":free")) return { fieldErrors: { model: "A free model on OpenRouter ends in :free." } };
+  await setSuggested(key as Suggested, model, me.id);
+  await logActivity(me.id, "ai.task.set", { type: "ai_task", id: `own:${key}` }, { to: model ?? "usual" });
   return { ok: true };
 }
 

@@ -31,7 +31,10 @@ export function WritingResult({ lang, run, before }: { lang: Locale; run: Run<"w
   const list = useRef<HTMLOListElement>(null);
   const many = input.parts.length > 1;
   const pct = fb.marks ? fb.score / fb.marks : 0;
-  const plus = before ? gained(fb, before) : [];
+  // An opinion without marks (their own AI, a model that hasn't passed our marking test): no number anywhere.
+  const scored = !fb.unmarked;
+  const was = scored && before && !before.unmarked ? before : null;
+  const plus = was ? gained(fb, was) : [];
 
   const show = (i: number) => {
     setOn(i);
@@ -41,7 +44,12 @@ export function WritingResult({ lang, run, before }: { lang: Locale; run: Run<"w
   return (
     <div className="flex flex-col gap-4" data-writing-result>
       <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
-        <div className="flex items-end justify-between gap-4">
+        {!scored && (
+          <p className="text-lg font-bold" data-unmarked>
+            {T.opinion}
+          </p>
+        )}
+        <div className={cn("flex items-end justify-between gap-4", !scored && "hidden")}>
           <div>
             <p className="text-sm text-muted-foreground">{T.estimate}</p>
             <p className="font-display text-5xl font-bold leading-none tabular-nums" data-score>
@@ -49,10 +57,10 @@ export function WritingResult({ lang, run, before }: { lang: Locale; run: Run<"w
               <span className="text-2xl font-semibold text-muted-foreground">/{n(fb.marks)}</span>
             </p>
           </div>
-          {before && (
+          {was && (
             <p className="text-right text-sm tabular-nums text-muted-foreground" data-compare>
-              {T.before} {n(before.score)}/{n(before.marks)}
-              <span className={cn("block text-base font-bold", fb.score > before.score ? "text-success" : "text-foreground")}>
+              {T.before} {n(was.score)}/{n(was.marks)}
+              <span className={cn("block text-base font-bold", fb.score > was.score ? "text-success" : "text-foreground")}>
                 {T.now} {n(fb.score)}/{n(fb.marks)}
               </span>
             </p>
@@ -66,13 +74,13 @@ export function WritingResult({ lang, run, before }: { lang: Locale; run: Run<"w
           ))}
         </div>
         <p className="mt-4 text-[0.95rem] leading-relaxed">{fb.verdict}</p>
-        {before && plus.length > 0 && (
+        {was && plus.length > 0 && (
           <p className="mt-3 rounded-2xl bg-success/10 px-4 py-3 text-sm leading-relaxed">
             <span className="font-semibold">{T.gained}:</span> {plus.map((c) => c.name).join(", ")}
           </p>
         )}
-        {before && fb.score === before.score && <p className="mt-3 text-sm text-muted-foreground">{T.same}</p>}
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{T.estimateNote}</p>
+        {was && fb.score === was.score && <p className="mt-3 text-sm text-muted-foreground">{T.same}</p>}
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{fb.unmarked ? T.opinionNote : T.estimateNote}</p>
       </section>
 
       <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
@@ -104,9 +112,11 @@ export function WritingResult({ lang, run, before }: { lang: Locale; run: Run<"w
                     )}
                     {c.advice && <p className="mt-2 text-sm leading-relaxed">{c.advice}</p>}
                   </div>
-                  <span className="shrink-0 text-sm font-bold tabular-nums">
-                    {n(c.got)}/{n(c.max)}
-                  </span>
+                  {scored && (
+                    <span className="shrink-0 text-sm font-bold tabular-nums">
+                      {n(c.got)}/{n(c.max)}
+                    </span>
+                  )}
                 </div>
               </li>
             );
@@ -198,8 +208,8 @@ export function writingText(run: Run<"writing">, lang: Locale): string {
   return [
     `${T.question}: ${input.question}`,
     `${T.answer}:\n${input.parts.map((p) => (p.label ? `${p.label}. ${p.answer}` : p.answer)).join("\n")}`,
-    `${T.estimate}: ${n(fb.score)}/${n(fb.marks)}\n${fb.verdict}`,
-    fb.criteria.map((c) => `${T.states[stateOf(c)]} (${n(c.got)}/${n(c.max)}): ${c.name}${c.advice ? `. ${c.advice}` : ""}`).join("\n"),
+    fb.unmarked ? `${T.opinion}: ${fb.verdict}` : `${T.estimate}: ${n(fb.score)}/${n(fb.marks)}\n${fb.verdict}`,
+    fb.criteria.map((c) => `${T.states[stateOf(c)]}${fb.unmarked ? "" : ` (${n(c.got)}/${n(c.max)})`}: ${c.name}${c.advice ? `. ${c.advice}` : ""}`).join("\n"),
     fb.improve.length ? `${T.improve}:\n${fb.improve.map((x) => `- ${x}`).join("\n")}` : "",
   ]
     .filter(Boolean)
@@ -214,7 +224,7 @@ export function WritingPdf({ run, lang }: { run: Run<"writing">; lang: Locale })
     <>
       <h1 style={{ fontSize: "14pt", fontWeight: 700, whiteSpace: "pre-wrap" }}>{input.question}</h1>
       <p style={{ margin: "6pt 0", fontWeight: 700 }}>
-        {T.estimate}: {n(fb.score)}/{n(fb.marks)}
+        {fb.unmarked ? T.opinion : `${T.estimate}: ${n(fb.score)}/${n(fb.marks)}`}
       </p>
       <p>{fb.verdict}</p>
       <h2 style={{ fontSize: "12pt", fontWeight: 700, marginTop: "10pt" }}>{T.answer}</h2>
@@ -235,7 +245,8 @@ export function WritingPdf({ run, lang }: { run: Run<"writing">; lang: Locale })
                 {c.advice && <div style={{ color: "#555" }}>{c.advice}</div>}
               </td>
               <td style={{ padding: "4pt 0", textAlign: "right", whiteSpace: "nowrap" }}>
-                {T.states[stateOf(c)]}, {n(c.got)}/{n(c.max)}
+                {T.states[stateOf(c)]}
+                {!fb.unmarked && `, ${n(c.got)}/${n(c.max)}`}
               </td>
             </tr>
           ))}
@@ -247,7 +258,7 @@ export function WritingPdf({ run, lang }: { run: Run<"writing">; lang: Locale })
           <li key={i}>{x}</li>
         ))}
       </ul>
-      <p style={{ marginTop: "10pt", color: "#555" }}>{T.estimateNote}</p>
+      <p style={{ marginTop: "10pt", color: "#555" }}>{fb.unmarked ? T.opinionNote : T.estimateNote}</p>
     </>
   );
 }

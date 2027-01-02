@@ -20,6 +20,8 @@ import { SURE } from "@/lib/photo/rules";
 import { cn } from "@/lib/utils";
 
 import { CropBox } from "./crop-box";
+import { ownHeaders, useOwn } from "@/lib/browser/own-ai";
+import { ownSay } from "@/lib/i18n/own-ai";
 
 const PAGES = 10;
 /** Pages of a PDF taken at once: its own text costs nothing to read, only the scanned ones count as photos. */
@@ -186,14 +188,14 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
   /** One page read by AI; null when this reading was stopped, a string when it failed (the reason). */
   async function aiPage(part: HTMLCanvasElement, live: () => boolean): Promise<{ text: string; unclear: string[] } | string | null> {
     abort.current = new AbortController();
-    const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
+    const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json", ...ownHeaders() }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
       .then(async (res) => ({ status: res.status, body: (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; unclear?: string[]; remaining?: number | null; error?: string } }))
       .catch(() => null);
     if (!live()) return null;
     if (!r?.body.ok) {
       const code = (r?.body.error ?? (r?.status === 429 ? "busy" : "unavailable")) as keyof typeof T.errors;
       if (code === "quota") setCredits((c) => (c ? { ...c, left: Math.min(c.left ?? 0, (c.cost ?? 1) - 1) } : c));
-      return T.errors[code] ?? T.errors.unavailable;
+      return ownSay(lang, r?.body.error) ?? T.errors[code] ?? T.errors.unavailable;
     }
     if (typeof r.body.remaining === "number") setCredits((c) => (c ? { ...c, left: r.body.remaining! } : c));
     return { text: r.body.text!, unclear: r.body.unclear ?? [] };
@@ -281,7 +283,8 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
   const change = (p: Partial<Page>) => setPages((all) => all.map((x) => (x.id === page?.id ? { ...x, ...p } : x)));
   const toAi = own.length ? Math.min(PAGES, own.filter((x) => x.maths).length) : pages.filter((p) => p.known === undefined || p.maths).length;
   const total = (credits?.cost ?? 0) * toAi;
-  const short = !!credits?.signedIn && (credits.left ?? 0) < total;
+  const ownAi = useOwn("scan", !!credits?.signedIn);
+  const short = !!credits?.signedIn && (credits.left ?? 0) < total && !ownAi.goes(true);
   const soft = "inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-border/70";
   const main = "inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50";
 
@@ -297,7 +300,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
       ) : (
         <>
           <p className="text-xs leading-relaxed text-muted-foreground">{T.aiNote}</p>
-          {credits?.signedIn && <CreditLine cost={total} left={credits.left ?? 0} renewsAt={credits.renewsAt ?? null} lang={lang} />}
+          {credits?.signedIn && <CreditLine cost={total} left={credits.left ?? 0} renewsAt={credits.renewsAt ?? null} lang={lang} tool="scan" />}
         </>
       )}
     </div>

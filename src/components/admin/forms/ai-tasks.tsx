@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
-import { checkAiTask, saveAiTask, undoAiTask, usualAiTask } from "@/app/actions/ai-tasks";
+import { checkAiTask, saveAiTask, saveOwnModel, undoAiTask, usualAiTask } from "@/app/actions/ai-tasks";
 import { ActionForm } from "@/components/admin/action-form";
 import { btnGhost, btnPrimary, input, Label } from "@/components/admin/ui";
 import { CircleCheck, CircleX, Undo2 } from "@/components/icons";
@@ -45,6 +45,22 @@ function ModelFields({ allowed, step, error }: { allowed: TaskProvider[]; step: 
         </datalist>
       </Label>
     </div>
+  );
+}
+
+/** One suggested model for members' own accounts. */
+export function OwnModelForm({ id, label, model, usual }: { id: string; label: string; model: string; usual: string }) {
+  return (
+    <ActionForm action={saveOwnModel} submitLabel="Save" className="flex flex-col gap-2">
+      {(s) => (
+        <>
+          <input type="hidden" name="key" value={id} />
+          <Label text={label} error={s?.fieldErrors?.model} hint={model === usual ? undefined : `Empty goes back to ${usual}.`}>
+            <input name="model" defaultValue={model} maxLength={120} spellCheck={false} autoComplete="off" className={input} />
+          </Label>
+        </>
+      )}
+    </ActionForm>
   );
 }
 

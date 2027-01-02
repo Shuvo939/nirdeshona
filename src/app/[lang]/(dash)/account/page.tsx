@@ -5,11 +5,13 @@ import { notFound } from "next/navigation";
 import { BellRing, ShieldUser } from "@/components/icons";
 import { ChangePassword } from "@/components/account/account-view";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
+import { OwnAiPanel } from "@/components/account/own-ai-panel";
 import { UsagePanel } from "@/components/credits/usage-panel";
 import { CustomizeForm } from "@/components/account/customize-form";
 import { NotifyPrefsForm } from "@/components/dashboard/notify-prefs-form";
 import { MessageSettings } from "@/components/messages/message-ui";
 import { PushSwitch } from "@/components/messages/push-prompt";
+import { ownState } from "@/lib/ai/own";
 import { getMessagesFrom, listBlocked } from "@/lib/messages";
 import { getPrefs } from "@/lib/notifications";
 import { defaultHomeOrder, normalizePrefs } from "@/lib/prefs/defs";
@@ -25,6 +27,7 @@ import { accounts, levels, profiles, users } from "@/lib/db/schema";
 
 import { isLocale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
+import { ownText } from "@/lib/i18n/own-ai";
 import { getDict } from "@/lib/i18n/dict";
 
 import { chosenSubjects, subjectChoices } from "@/lib/syllabus/choices";
@@ -34,7 +37,8 @@ export const metadata: Metadata = { robots: { index: false } };
 
 export default async function AccountPage({ params, searchParams }: PageProps<"/[lang]/account">) {
   const { lang } = await params;
-  const tab = String((await searchParams).tab ?? "");
+  const q = await searchParams;
+  const tab = String(q.tab ?? "");
   if (!isLocale(lang)) notFound();
   const user = await requireUser(lang, `/${lang}/account`);
   const t = getDict(lang);
@@ -50,7 +54,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   const student = !profile?.accountType || profile.accountType === "student";
   const A = t.account;
   const N = t.notifyPrefs;
-  const [notifyPrefs, msgFrom, blocked, cz] = await Promise.all([getPrefs(user.id), getMessagesFrom(user.id), listBlocked(user.id), customizeData(user.id)]);
+  const [notifyPrefs, msgFrom, blocked, cz, ownAi] = await Promise.all([getPrefs(user.id), getMessagesFrom(user.id), listBlocked(user.id), customizeData(user.id), ownState(user.id).catch(() => null)]);
   const groups = t.onboarding.groups as Record<string, string>;
   const czLevel = lang === "bn" ? cz?.levelBn : (cz?.levelEn ?? cz?.levelBn);
   // The subjects they chose, by name, so the line shows everything the site goes by.
@@ -109,6 +113,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
               ),
             },
             { key: "usage", label: creditText(lang).tab, count: 0, always: true, body: <UsagePanel userId={user.id} lang={lang} /> },
+            ...(ownAi?.on ? [{ key: "ai", label: ownText(lang).tab, count: 0, always: true, body: <OwnAiPanel lang={lang} first={ownAi} end={typeof q.ai === "string" ? q.ai : undefined} back={q.back === "1"} /> }] : []),
             {
               key: "alerts",
               label: A.tabs.alerts,

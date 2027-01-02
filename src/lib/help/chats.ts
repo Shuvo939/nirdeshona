@@ -42,6 +42,7 @@ const Msg = z.object({
     .optional(),
   cards: z.array(z.object({ title: z.string().max(300), href: link, sub: z.string().max(300).nullish() })).max(12).optional(),
   suggestions: z.array(z.string().max(300)).max(8).optional(),
+  own: z.boolean().optional(),
   handoff: z.boolean().optional(),
   login: z.boolean().optional(),
   sources: z.array(z.object({ title: z.string().max(300), path: link })).max(8).optional(),

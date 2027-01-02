@@ -16,6 +16,7 @@ import { QUESTION_MAX } from "@/lib/pdfchat/rules";
 import { cn } from "@/lib/utils";
 
 import { ResultActions, Useful } from "../kit/result-actions";
+import { OwnMark } from "@/components/credits/own-line";
 
 const small = "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground";
 
@@ -174,6 +175,7 @@ export function PdfTalk({ lang, name, msgs, busy, closed, text, onText, onAsk, o
                   <div className={cn("min-w-0 rounded-3xl px-4 py-3 text-[0.95rem] leading-relaxed", m.role === "user" ? "max-w-[88%] bg-foreground text-background" : m.error ? "bg-danger-soft text-sm text-danger" : "w-full bg-card shadow-soft")} role={m.error ? "alert" : undefined}>
                     <span className="sr-only">{m.role === "user" ? T.you : T.assistant}: </span>
                     {m.role === "user" || m.error ? <p className="line-clamp-6 whitespace-pre-wrap break-words">{m.text}</p> : <PdfMarkdown text={m.text} />}
+                    <OwnMark show={!!m.own} lang={lang} />
                     {m.items && m.items.length > 0 && <PdfItems items={m.items} quiz={m.job !== "terms"} lang={lang} onPage={(p, it) => onPage(p, it.front, it.back)} />}
                     {m.role === "assistant" && !m.error && (
                       <>
