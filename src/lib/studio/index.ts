@@ -30,7 +30,7 @@ export async function teachingSummary(userId: string) {
         mode: exams.mode,
         updatedAt: exams.updatedAt,
         attempts: sql<number>`(select count(*)::int from ${examAttempts} a where a.exam_id = ${exams.id} and a.status in ('submitted','grading','graded'))`,
-        avgPercent: sql<number | null>`(select round(avg(case when a.max_score > 0 then a.total_score * 100 / a.max_score end))::int from ${examAttempts} a where a.exam_id = ${exams.id} and a.status = 'graded')`,
+        avgPercent: sql<number | null>`(select round(avg(case when a.max_score > 0 then a.total_score * 100 / a.max_score end))::int from ${examAttempts} a where a.exam_id = ${exams.id} and a.status = 'graded' and not a.own_ai)`,
       })
       .from(exams)
       .where(and(eq(exams.createdBy, userId), ne(exams.status, "archived")))

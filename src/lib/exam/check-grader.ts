@@ -4,6 +4,8 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { AiBudgetError, completeJson, type AiRequest, type AiResponse } from "@/lib/ai";
 import { repairNote } from "@/lib/ai/contract";
+import { askOwnModel } from "@/lib/ai/own";
+import type { OwnProvider } from "@/lib/ai/own-rules";
 import { notify } from "@/lib/community/notify";
 import { db } from "@/lib/db";
 import { examAttempts, exams, gradingResults, gradingVerdicts, rubrics, users } from "@/lib/db/schema";
@@ -71,6 +73,8 @@ type Job = {
   answer: string;
   /** Who it is for and how urgent (lib/ai/lanes). */
   ask?: Pick<AiRequest, "who" | "lane">;
+  /** The student's own AI judges (lib/exam/own-mark): an account of theirs and the model that may mark. */
+  own?: { userId: string; provider: string; model: string };
 };
 
 /** Mark with checks, or null when this answer isn't for `grade-v2`. */
@@ -87,7 +91,9 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
   if (!rubricId) return null;
   const [rubric] = await db.select().from(rubrics).where(eq(rubrics.id, rubricId));
   if (!readyForChecks(rubric, job.maxScore)) return null;
-  const grader = await graderOf(at.exam);
+  // A live exam is always marked by us.
+  if (job.own && at.exam.mode === "live") return null;
+  const grader = job.own ? { ...job.own, name: `own ${job.own.provider}/${job.own.model}` } : await graderOf(at.exam);
   if (!grader) return null;
 
   const live = at.exam.mode === "live";
@@ -109,7 +115,7 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
   const spent = { inputTokens: 0, outputTokens: 0, latencyMs: 0 };
   const ask = async (r: AiRequest): Promise<AiResponse> => {
     try {
-      const res = await completeJson(r, [grader.provider]);
+      const res = job.own ? await askOwnModel(job.own.userId, job.own.provider as OwnProvider, job.own.model, r) : await completeJson(r, [grader.provider]);
       spent.inputTokens += res.inputTokens ?? 0;
       spent.outputTokens += res.outputTokens ?? 0;
       spent.latencyMs += res.latencyMs;
@@ -140,7 +146,8 @@ export async function gradeByChecks(job: Job): Promise<CheckedGrade | null> {
   }
   const { score, criteria } = scoreJudged(rubric.criteria, judged);
   const grade = { ok: true as const, score, criteria, checks: judged.checks, feedback: judged.feedback, needsReview, remembered: false, key, rubricId: rubric.id, provider: grader.provider, model: grader.model, ...spent };
-  if (needsReview) return grade;
+  // Their AI's verdict is theirs alone: never remembered for others.
+  if (needsReview || job.own) return grade;
   // Two identical answers marked at the same moment: the first one kept decides for both.
   const kept = await db
     .insert(gradingVerdicts)

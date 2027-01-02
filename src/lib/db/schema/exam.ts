@@ -664,6 +664,8 @@ export const examAttempts = pgTable(
     // null: nothing to mark, or it waits). Answers nobody pays for yet have the status "waiting".
     gradingPayer: text().$type<"platform" | "credits">(),
     gradingCredits: integer().notNull().default(0),
+    // Some of its marks come from the student's own AI: never in ranks, pass marks, reports or the coach (lib/exam/own-mark).
+    ownAi: boolean().notNull().default(false),
     // Suspicious activity (tab switches, paste) for live exams.
     events: jsonb().$type<{ at: string; type: string }[]>().notNull().default([]),
     // Answer rows moved to R2 (lib/exam/archive.ts): practice after 90 days, live after 12 months.
@@ -779,6 +781,8 @@ export const gradingJobs = pgTable(
       .references(() => attemptAnswers.id, { onDelete: "cascade" }),
     status: jobStatus().notNull().default("queued"),
     tries: integer().notNull().default(0),
+    // "user": the student asked for their own AI (lib/exam/own-mark).
+    payer: text().$type<"platform" | "user">().notNull().default("platform"),
     lockedAt: timestamp({ withTimezone: true }),
     lastError: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

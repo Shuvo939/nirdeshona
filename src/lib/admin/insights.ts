@@ -24,7 +24,7 @@ export async function examInsights(days = 30): Promise<ExamInsight[]> {
       count(*)::int as started,
       count(*) filter (where t.status in ('submitted', 'grading', 'graded'))::int as finished,
       count(*) filter (where t.status = 'expired' or (t.status = 'in_progress' and t.expires_at < now()))::int as abandoned,
-      round(avg(case when t.status = 'graded' and t.max_score > 0 then t.total_score / t.max_score * 100 end))::int as "avgPct",
+      round(avg(case when t.status = 'graded' and not t.own_ai and t.max_score > 0 then t.total_score / t.max_score * 100 end))::int as "avgPct",
       round(avg(case when t.submitted_at is not null then extract(epoch from (t.submitted_at - t.started_at)) end) / 60)::int as "avgMin"
     from exam_attempts t join exams e on e.id = t.exam_id
     where t.started_at > now() - make_interval(days => ${days}) and not e.custom

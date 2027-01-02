@@ -53,7 +53,7 @@ export async function returnAnswerShare(answerId: string): Promise<void> {
     .select({ n: sql<number>`count(*)::int` })
     .from(gradingJobs)
     .innerJoin(attemptAnswers, eq(attemptAnswers.id, gradingJobs.answerId))
-    .where(eq(attemptAnswers.attemptId, a.id));
+    .where(and(eq(attemptAnswers.attemptId, a.id), eq(gradingJobs.payer, "platform")));
   const share = Math.floor(a.credits / Math.max(1, n));
   if (share) await returnPart(a.userId, chargeKey(a.id), share);
 }

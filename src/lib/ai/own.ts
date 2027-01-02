@@ -56,6 +56,20 @@ export async function ownFor(userId: string, tool: string | undefined): Promise<
   return { ready: true, auto: m.auto, first: m.first };
 }
 
+/** Their connections that are switched on, with the model each really uses: for marking, which names both. */
+export async function ownMarkers(userId: string): Promise<{ provider: OwnProvider; model: string }[]> {
+  if (!canKeepKeys()) return [];
+  const m = await mine(userId).catch(() => null);
+  if (!m) return [];
+  const names = await suggested();
+  const out: { provider: OwnProvider; model: string }[] = [];
+  for (const r of m.rows) {
+    const by = { provider: r.provider as OwnProvider, model: runsOn(r, names) };
+    if (r.status === "active" && (await ownAllowed({ role: m.role, ...by }))) out.push(by);
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------ models */
 
 const SUGGEST = "ai:own-models";

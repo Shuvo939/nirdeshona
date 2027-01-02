@@ -27,7 +27,7 @@ export async function examStats(examId: string): Promise<ExamStats> {
            round(avg(case when max_score > 0 then total_score / max_score * 100 end))::int as avg_pct,
            round(max(case when max_score > 0 then total_score / max_score * 100 end))::int as best_pct,
            round(avg(extract(epoch from (submitted_at - started_at)) * 1000))::bigint as avg_time
-    from exam_attempts where exam_id = ${examId} and ${FINISHED}`);
+    from exam_attempts where exam_id = ${examId} and ${FINISHED} and not own_ai`);
   return {
     attempts: r?.attempts ?? 0,
     students: r?.students ?? 0,
@@ -46,7 +46,7 @@ const BEST = (examId: string) => sql`
   select distinct on (a.user_id) a.id, a.user_id, a.total_score, a.max_score,
          (extract(epoch from (a.submitted_at - a.started_at)) * 1000)::bigint as time_ms
   from exam_attempts a
-  where a.exam_id = ${examId} and a.status = 'graded' and a.submitted_at is not null and a.user_id is not null
+  where a.exam_id = ${examId} and a.status = 'graded' and not a.own_ai and a.submitted_at is not null and a.user_id is not null
   order by a.user_id, a.total_score desc, (a.submitted_at - a.started_at) asc`;
 
 async function ensureBoard(examId: string) {
@@ -67,7 +67,7 @@ export async function pushResults(attemptIds: string[]) {
     select a.id, a.exam_id, a.user_id, a.total_score, a.max_score, e.custom, u.name, u.image,
            (extract(epoch from (a.submitted_at - a.started_at)) * 1000)::bigint as time_ms
     from exam_attempts a join exams e on e.id = a.exam_id join users u on u.id = a.user_id
-    where a.id in ${attemptIds} and a.status = 'graded' and a.submitted_at is not null`);
+    where a.id in ${attemptIds} and a.status = 'graded' and not a.own_ai and a.submitted_at is not null`);
   const byExam = new Map<string, BoardRow[]>();
   for (const r of rows) {
     if (r.custom) continue;
@@ -100,7 +100,7 @@ export async function leaderboard(examId: string, limit = 10): Promise<LeaderRow
       select distinct on (a.user_id) a.id, a.user_id, a.total_score, a.max_score,
              (extract(epoch from (a.submitted_at - a.started_at)) * 1000)::bigint as time_ms
       from exam_attempts a
-      where a.exam_id = ${examId} and a.status = 'graded' and a.submitted_at is not null
+      where a.exam_id = ${examId} and a.status = 'graded' and not a.own_ai and a.submitted_at is not null
       order by a.user_id, a.total_score desc, (a.submitted_at - a.started_at) asc
     )
     select b.*, u.name, u.image, rank() over (order by b.total_score desc, b.time_ms asc)::int as rank
@@ -119,7 +119,7 @@ export async function rankOf(examId: string, userId: string, score: number, time
       select distinct on (user_id) user_id, total_score,
              (extract(epoch from (submitted_at - started_at)) * 1000)::bigint as time_ms
       from exam_attempts
-      where exam_id = ${examId} and status = 'graded' and submitted_at is not null and user_id <> ${userId}
+      where exam_id = ${examId} and status = 'graded' and not own_ai and submitted_at is not null and user_id <> ${userId}
       order by user_id, total_score desc, (submitted_at - started_at) asc
     )
     select count(*) filter (where total_score > ${score} or (total_score = ${score} and time_ms < ${timeMs}))::int as better,

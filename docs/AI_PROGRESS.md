@@ -33,8 +33,9 @@ continues from the first step that is not done.
 | 8g | Course "HSC English 2nd Paper" (`docs/ENGLISH2.md`) | phase 0 (#477) and module 5 (#478) live, approved 29 Dec; modules 1 (articles, #480 live) , 2 (prepositions, #482) , 3 (special uses, #483) 4 (completing sentences, #484) 0 (foundation, #485), 6 (changing sentences, #486) , 7 (narration, #487) 8 (pronoun reference, #488) 9 (modifiers, #489), 10 (connectors, #490) and 11 (synonyms and antonyms) made; modules go on one by one, table in docs/ENGLISH2.md |
 | **9** | One's own AI (`docs/ARCHITECTURE.md`) | live (#569) 2 Jan 2027, switched on for the owner only until `AI_KEYS_SECRET` is set and tried; marks by it wait for step 10 |
 | **10a** | Checks in the admin, the model test, "may this model mark?" from real results | live (#570) 2 Jan 2027; waits for approved checks and real answers |
-| **10b** | `/study/writing` by the same checks for every AI (`writing.v3`) | made 2 Jan 2027 |
-| 10c | Practice marking by one's own AI, kept out of points and ranks; comparison beside the old marks | to do |
+| **10b** | `/study/writing` by the same checks for every AI (`writing.v3`) | live (#571) 2 Jan 2027 |
+| **10c** | Practice marking by one's own AI, kept out of ranks, course passes, the coach and class reports | made 2 Jan 2027; shows only when `grading.v2` is on |
+| 10d | Shadow mode (new marks beside the old ones) and teacher-changed marks per model | next |
 | 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |
 | 11 | Search by meaning, related posts, explanations, voice (W4–W9) | to do |
 | 11b | Personalisation everywhere (`docs/PERSONALISATION.md`) | to do |
