@@ -206,7 +206,7 @@ export const ictBn = {
   },
   testsPage: {
     title: "পরীক্ষা ও মডেল টেস্ট",
-    text: "প্রশ্নব্যাংক থেকে প্রতিবার নতুন প্রশ্ন — সার্ভারে মূল্যায়ন, সঙ্গে সঙ্গে ফল আর প্রতিটি প্রশ্নের ব্যাখ্যা। ফল তোমার ফলাফল পাতায় জমা থাকে।",
+    text: "পূর্ণ মডেল, অধ্যায় টেস্ট, সৃজনশীল আর বোর্ডের প্রশ্ন। জমা দিলেই ফল ও প্রতিটি প্রশ্নের ব্যাখ্যা দেখবে।",
     modelTitle: "পূর্ণ সিলেবাস মডেল টেস্ট",
     model: "নির্দেশনার মডেল টেস্ট",
     modelText: "ছয় অধ্যায় থেকে ২৫টি MCQ, ২৫ মিনিট — HSC বোর্ডের MCQ অংশের মতো।",
@@ -739,7 +739,7 @@ export const ictEn: typeof ictBn = {
   },
   testsPage: {
     title: "Tests and model tests",
-    text: "New questions from the question bank every time — graded on the server, with the result and an explanation for every question. Results are kept on your results page.",
+    text: "Whole models, chapter tests, creative questions and board papers. Hand in and see the result with every question explained.",
     modelTitle: "Full-syllabus model tests",
     model: "Nirdeshona's model test",
     modelText: "25 MCQs from all six chapters in 25 minutes — like the HSC board's MCQ part.",
