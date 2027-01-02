@@ -424,6 +424,16 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
 - `grading_verdicts` remembers sure verdicts by a hash of question, rubric version, prompt, marks and answer, so identical answers get
   identical marks. Only the platform's AI writes there. A teacher's change of mark corrects it for later answers.
 
+**Writing the checks** (`/admin/questions/checks`, platform teachers and up; `lib/grading/checks-admin.ts`): the AI drafts (`checks-draft.ts`,
+one by one or with the setting `grading.autoDraft` in the 3-hourly maintenance), a teacher corrects and approves. Changed checks make a new rubric version.
+
+**The model test** (`/admin/ai/models`, owner; `lib/ai/eval`): which models may give marks. A run asks a model for every sample (marking: three
+times each) through the question factory's queue, never from a cache, with the tools' own prompts, parsers and checks. `metrics.ts` holds the numbers
+and limits (settings `eval.*`). Samples are made-up ones, clearly named (`fixtures-*.ts`, a dry run that opens nothing), or real nameless answers
+judged by two teachers (`ai_eval_samples`). `lib/ai/markers.ts` is the one place that answers "may this model mark?": its latest test on teachers'
+answers, with today's prompt version, passed (in that subject). Unknown or unreachable = no. A company without a key of ours is tested through the owner's
+own connected account.
+
 ## AI credits (`src/lib/credits`)
 
 - Every AI action a member starts goes through `lib/ai/run.ts` with an `action` (`credits/rules.ts`). `takeCredits()` holds the price,

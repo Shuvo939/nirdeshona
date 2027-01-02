@@ -39,5 +39,6 @@ export const MEDIA_REFS: MediaRef[] = [
 export const NOT_MEDIA = new Set([
   "course_modules.builtin_key", "course_lessons.builtin_key", "credit_grants.period_key", "email_log.idempotency_key", "known_devices.device_key",
   "grading_results.verdict_key", "grading_verdicts.verdict_key", "question_options.match_key", "tool_runs.share_key",
+  "user_ai_connections.encrypted_key", // a member's own AI key, locked (lib/ai/own-key)
   "exam_attempts.archive_key", // an old attempt's answers, kept as JSON in the private bucket (lib/exam/archive)
 ]);

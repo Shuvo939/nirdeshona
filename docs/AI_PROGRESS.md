@@ -32,7 +32,9 @@ continues from the first step that is not done.
 | 8f | Disha rebuilt, nine parts (`docs/DISHA.md`) | part 0 live (#470); part 1 + 4a (ladder, consent, kept answers) live (#471); part 2 (registry) live (#472); part 3 (answers on the CDN, found in the browser) live (#473); 4b (store filled beforehand) live (#474): after the first 200 Shuvo decides; 5 live (#475, with #476) |
 | 8g | Course "HSC English 2nd Paper" (`docs/ENGLISH2.md`) | phase 0 (#477) and module 5 (#478) live, approved 29 Dec; modules 1 (articles, #480 live) , 2 (prepositions, #482) , 3 (special uses, #483) 4 (completing sentences, #484) 0 (foundation, #485), 6 (changing sentences, #486) , 7 (narration, #487) 8 (pronoun reference, #488) 9 (modifiers, #489), 10 (connectors, #490) and 11 (synonyms and antonyms) made; modules go on one by one, table in docs/ENGLISH2.md |
 | **9** | One's own AI (`docs/ARCHITECTURE.md`) | made 2 Jan 2027, switched on for the owner only until `AI_KEYS_SECRET` is set and tried; marks by it wait for step 10 |
-| 10 | `grade-v2` and the model test (half built on the branch `model-test`) | to do |
+| **10a** | Checks in the admin, the model test, "may this model mark?" from real results | made 2 Jan 2027; waits for approved checks and real answers |
+| 10b | `/study/writing` by the same checks for every AI | in progress |
+| 10c | Practice marking by one's own AI, kept out of points and ranks; comparison beside the old marks | to do |
 | 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |
 | 11 | Search by meaning, related posts, explanations, voice (W4–W9) | to do |
 | 11b | Personalisation everywhere (`docs/PERSONALISATION.md`) | to do |

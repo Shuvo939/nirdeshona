@@ -11,9 +11,10 @@ import { forget, memo } from "@/lib/memo";
 import { AiError, askChat, askClaude, askGemini, type Picture, type Reply } from "./adapters";
 import { capsFromList, type ModelCaps } from "./body";
 import { logAiCalls, within, type AiAttempt, type AiRequest, type AiResponse } from "./index";
+import { marksWith, markers } from "./markers";
 import { canKeepKeys, keyVersion, seal, unseal } from "./own-key";
 import { ownAllowed } from "./own-policy";
-import { isChatModel, isOwn, isOwnTool, mayMark, modelName, OWN, ownCaps, ownError, scrub, seesPictures, SUGGESTED, SUGGESTED_KEYS, suggestionFor, type OwnErrorCode, type OwnModel, type OwnProvider, type OwnState, type OwnTool, type OwnView, type Suggested } from "./own-rules";
+import { isChatModel, isOwn, isOwnTool, modelName, OWN, ownCaps, ownError, scrub, seesPictures, SUGGESTED, SUGGESTED_KEYS, suggestionFor, type OwnErrorCode, type OwnModel, type OwnProvider, type OwnState, type OwnTool, type OwnView, type Suggested } from "./own-rules";
 
 /*
  * A member's own AI account (docs/ARCHITECTURE.md, "One's own AI"). Their key pays, so nothing of it is
@@ -173,6 +174,28 @@ export async function completeOwn(userId: string, asked: AiRequest, photo?: Pict
   }
 }
 
+/** One question to one model with the person's key, for the model test. A limit is worth waiting for; anything else ends it. */
+export async function askOwnModel(userId: string, provider: OwnProvider, model: string, req: AiRequest): Promise<AiResponse> {
+  const row = (await mine(userId))?.rows.find((r) => r.provider === provider);
+  const key = row && (await unseal(row, userId, provider));
+  if (!key) throw new AiError("no such connection", false);
+  const started = Date.now();
+  let attempt: AiAttempt = { provider, model, ok: false, status: null, error: null, latencyMs: 0, restUntil: null };
+  try {
+    const { cut, ...r } = await ask(provider, key, model, req);
+    const latencyMs = Date.now() - started;
+    attempt = { ...attempt, ok: true, latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, cut: !!cut };
+    return { ...r, provider, latencyMs, attempts: [attempt] };
+  } catch (err) {
+    const status = err instanceof AiError ? err.status : null;
+    const code = ownError(status, err instanceof Error ? err.message : "");
+    attempt = { ...attempt, status, error: code, latencyMs: Date.now() - started };
+    throw new AiError(code, code === "limit" || code === "down", 0, status);
+  } finally {
+    await logAiCalls(req.feature ?? "eval", [attempt], { payer: "user", who: { userId } });
+  }
+}
+
 /** Never stops the answer. */
 const note = (row: Row, v: Partial<Row>) =>
   db.update(userAiConnections).set(v).where(and(eq(userAiConnections.id, row.id), eq(userAiConnections.userId, row.userId))).then(() => {}, () => {});
@@ -188,11 +211,12 @@ export async function ownState(userId: string): Promise<OwnState> {
     suggested(),
     m.rows.length ? db.select({ provider: aiCalls.provider, n: count() }).from(aiCalls).where(and(eq(aiCalls.userId, userId), eq(aiCalls.payer, "user"), eq(aiCalls.ok, true), gte(aiCalls.createdAt, dhakaStart("day", new Date())))).groupBy(aiCalls.provider) : [],
   ]);
+  const marking = m.rows.length ? await markers().catch(() => []) : [];
   const list = await Promise.all(
     m.rows.map(async (r): Promise<OwnView> => {
       const provider = r.provider as OwnProvider;
       const runs = runsOn(r, names);
-      return { provider, last4: r.keyLast4, model: r.model, runs, primary: r.isPrimary, status: r.status, error: r.lastError as OwnErrorCode | null, today: used.find((u) => u.provider === provider)?.n ?? 0, usedAt: r.lastUsedAt?.toISOString() ?? null, marks: mayMark(provider, runs), sees: (await about(provider, runs)).sees };
+      return { provider, last4: r.keyLast4, model: r.model, runs, primary: r.isPrimary, status: r.status, error: r.lastError as OwnErrorCode | null, today: used.find((u) => u.provider === provider)?.n ?? 0, usedAt: r.lastUsedAt?.toISOString() ?? null, marks: marksWith(marking, provider, runs), sees: (await about(provider, runs)).sees };
     }),
   );
   return { on, ready, list, auto: m.auto, first: m.first, off: m.off };
@@ -269,13 +293,14 @@ export async function ownModels(userId: string, provider: OwnProvider): Promise<
   if (!res?.ok) return null;
   type Any = { id?: string; name?: string; displayName?: string; display_name?: string; created?: number; supportedGenerationMethods?: string[]; architecture?: { input_modalities?: string[]; output_modalities?: string[] } };
   const d = (await res.json().catch(() => ({}))) as { data?: Any[]; models?: Any[] };
+  const marking = await markers().catch(() => []);
   return (d.models ?? d.data ?? [])
     .filter((x) => (x.supportedGenerationMethods ? x.supportedGenerationMethods.includes("generateContent") : x.architecture?.output_modalities ? x.architecture.output_modalities.join() === "text" : true))
     .map((x) => ({ id: (provider === "gemini" ? (x.name ?? "").replace(/^models\//, "") : x.id) ?? "", name: x.displayName ?? x.display_name ?? (provider === "gemini" ? "" : x.name) ?? "", at: x.created ?? 0, see: x.architecture?.input_modalities?.includes("image") }))
     .filter((x) => isChatModel(provider, x.id))
     .sort((a, b) => b.at - a.at)
     .slice(0, 600)
-    .map((x) => ({ id: x.id, name: x.name || x.id, sees: x.see ?? seesPictures(provider, x.id), free: provider === "openrouter" && x.id.endsWith(":free"), marks: mayMark(provider, x.id) }));
+    .map((x) => ({ id: x.id, name: x.name || x.id, sees: x.see ?? seesPictures(provider, x.id), free: provider === "openrouter" && x.id.endsWith(":free"), marks: marksWith(marking, provider, x.id) }));
 }
 
 /* ------------------------------------------------------------ OpenRouter in one tap (OAuth, PKCE) */

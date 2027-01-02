@@ -38,7 +38,7 @@ table at the end of every step. Steps 8c, 11a, 11b, 11c and the page in 12 are t
 | 8g | Course "HSC English 2nd Paper", command of 29 Dec 2026: `docs/ENGLISH2.md`. Starts when Disha part 5 is live: phases 0–4 in one go (module 5 is shown to Shuvo first, then a stop for the yes), then Disha 6–9 and the steps below, with phases 5–8 in between, all before 12 | phase 0 (course kit) live (#477); module 5 with its lab and 25 sets made: **waits for Shuvo's yes**, then modules 0–4 and on in the same pattern |
 | 8e | Tools (টুলস) rebuilt as eight studios, command of 28 Dec 2026: `docs/TOOLS.md`. Phases 1–5 before step 9, 6–10 between the later steps, all before 12 | phase 1 live (#464); phase 2a (CV Studio itself) live (#465); 2b (keep in the account, AI help) live (#466); 3 (Photo Studio) live (#467); 4a (PDF Studio) live (#468); 4b (scanner, writing and signing) in `pdf-scan`; phase 5 and later wait for step 8f (Disha), asked for on 29 Dec 2026. The CV example fix is live (#446) |
 | 9 | A member's own AI (`own_ai`, encrypted keys, OpenRouter sign-in, same model list as 8b) | to do |
-| 10 | `grade-v2` and the model test | half built on branch `model-test`; its migration number must follow the latest |
+| 10 | `grade-v2` and the model test | 10a (checks and test in the admin) made; 10b writing check, 10c own AI in practice exams next |
 | 11a | One keyword table for all content (no AI), used by step 11 and by recommendations | to do |
 | 11 | Search by meaning, related posts, explanations (with Gemini Batch for the big run), voice | to do |
 | 11b | Personalisation everywhere: one store of interests (`feed_interests`), skipping, something new in every ten, every list ordered by `lib/feed` | to do |

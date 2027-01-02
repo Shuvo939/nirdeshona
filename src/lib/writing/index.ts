@@ -2,7 +2,8 @@ import "server-only";
 
 import { and, asc, eq, isNull } from "drizzle-orm";
 
-import { mayMark, type OwnErrorCode } from "@/lib/ai/own-rules";
+import { mayMark } from "@/lib/ai/markers";
+import type { OwnErrorCode } from "@/lib/ai/own-rules";
 import { runForUser } from "@/lib/ai/run";
 import { db } from "@/lib/db";
 import { toolRuns } from "@/lib/db/schema";
@@ -44,7 +45,7 @@ export async function checkWriting(userId: string, req: WritingRequest): Promise
   if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
   // A model that hasn't passed our marking test may say what it thinks, but gives no marks.
   const own = r.source === "user" || undefined;
-  const feedback = own && !mayMark(r.provider, r.model) ? withoutMarks(r.value) : r.value;
+  const feedback = own && !(await mayMark(r.provider, r.model)) ? withoutMarks(r.value) : r.value;
   const runId = await saveRun(userId, "writing", {
     title: input.question,
     input: { question: input.question, parts: input.parts, level: req.bankId ? null : req.level, bankId: req.bankId ?? null },
