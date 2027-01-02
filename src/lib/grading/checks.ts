@@ -59,21 +59,47 @@ export function sameCriteria(a: RubricCriterion[], b: RubricCriterion[]): boolea
 
 export type ScoredCriterion = { name: string; score: number; maxScore: number; reason?: string };
 
+/** How a check is judged: the same words in an exam and in the practice tool. */
+export const JUDGE_RULES = [
+  "- Judge each check on its own, in the order given, and return every check id exactly once.",
+  "- Judge meaning, not wording. A correct idea in the student's own words, a synonym or a valid alternative explanation meets the check fully.",
+  "- Judge only what is written. Never assume the student knew something they did not write.",
+  "- Length, neat language and repetition earn nothing. Spelling matters only when a check says so.",
+  `- verdict: "met", "not_met", or "partial". Use "partial" only for a check that has a "partial when" line, and only when that line fits.`,
+  `- evidence: for "met" and "partial", the exact words of the answer that show it, copied letter for letter, as short as possible. For "not_met", an empty string.`,
+].join("\n");
+
+/** A check as the AI reads it. */
+export const checkLines = (k: RubricCheck): string[] => [
+  `[${k.id}] ${k.text}`,
+  ...(k.partialWhen ? [`  partial when: ${k.partialWhen}`] : []),
+  ...(k.accept?.length ? [`  also accept: ${k.accept.join(" | ")}`] : []),
+  ...(k.reject?.length ? [`  do not accept: ${k.reject.join(" | ")}`] : []),
+];
+
 const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** What each check earns. */
+export function earnedBy(checks: RubricCheck[], verdicts: Map<string, { verdict: CheckVerdict }>): Map<string, number> {
+  const earned = new Map<string, number>();
+  for (const k of checks) {
+    const v = verdicts.get(k.id)?.verdict;
+    const blocked = !!k.dependsOn && !(earned.get(k.dependsOn) ?? 0);
+    earned.set(k.id, blocked || !v || v === "not_met" ? 0 : v === "met" ? k.marks : k.marks / 2);
+  }
+  return earned;
+}
 
 /** The marks: met = full, partial = half, not met = nothing; a check whose `dependsOn` isn't met earns nothing. */
 export function scoreChecks(criteria: RubricCriterion[], verdicts: Map<string, { verdict: CheckVerdict; reason?: string }>): { score: number; criteria: ScoredCriterion[] } {
-  const earned = new Map<string, number>();
+  const earned = earnedBy(allChecks(criteria), verdicts);
   const out = criteria.map((c) => {
     let score = 0;
     const reasons: string[] = [];
     for (const k of c.checks ?? []) {
-      const v = verdicts.get(k.id);
-      const blocked = !!k.dependsOn && !(earned.get(k.dependsOn) ?? 0);
-      const got = blocked || !v || v.verdict === "not_met" ? 0 : v.verdict === "met" ? k.marks : k.marks / 2;
-      earned.set(k.id, got);
-      score += got;
-      if (v?.reason) reasons.push(v.reason);
+      score += earned.get(k.id) ?? 0;
+      const reason = verdicts.get(k.id)?.reason;
+      if (reason) reasons.push(reason);
     }
     return { name: c.name, score: cents(Math.min(c.maxScore, score)), maxScore: c.maxScore, ...(reasons.length ? { reason: reasons.join(" ").slice(0, 500) } : {}) };
   });

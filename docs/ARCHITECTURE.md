@@ -424,6 +424,12 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
 - `grading_verdicts` remembers sure verdicts by a hash of question, rubric version, prompt, marks and answer, so identical answers get
   identical marks. Only the platform's AI writes there. A teacher's change of mark corrects it for later answers.
 
+**The practice tool** (`/study/writing`, `lib/writing`) marks the same way (`writing.v3`, the judging rules shared with `grade-v2`). The checks are a
+bank question's approved ones, or written once by our own AI from the question, marks and level, never seeing an answer (`checks.ts`), and kept in
+`writing_checks` under a hash of the question (`checks-store.ts`; unused for 180 days: deleted). So one question has one set for every learner
+and every AI. For a member using their own AI ours makes at most `free.checks` new sets a day; over it, or when ours is silent, plain checks give an opinion
+without marks.
+
 **Writing the checks** (`/admin/questions/checks`, platform teachers and up; `lib/grading/checks-admin.ts`): the AI drafts (`checks-draft.ts`,
 one by one or with the setting `grading.autoDraft` in the 3-hourly maintenance), a teacher corrects and approves. Changed checks make a new rubric version.
 
@@ -466,8 +472,8 @@ own connected account.
   API for the address and goes there with `location.assign`, so the CSP stays as it is. Spending limit chosen by the person is set on the key there.
 - **Who may** is one function, `ownAllowed()` (`own-policy.ts`), now only the switch `ai.own` (0 nobody, 1 super admin, 2 all). Later rules go there.
 - **Not counted:** `ai_calls.payer = 'user'` is left out of our cost, budget, alerts and credits. A 429 rests that person's key only.
-- **Never given to others:** Disha's answer from a member's AI isn't put in the kept answers. Marks only from models in `MAY_MARK`; until a
-  model passes (step 10) the writing check gives an opinion without marks.
+- **Never given to others:** Disha's answer from a member's AI isn't put in the kept answers. Marks only from models that passed the model test
+  (`lib/ai/markers.ts`); any other gives the writing check an opinion without marks.
 - Models: fixed names suggested in `own-rules.ts`, changed in Admin → AI tasks. Adding a company: a line in `OWN`, and an adapter in `adapters.ts` if its format is its own.
 - Tests: `own-rules`, `own-key`, `own.db`, and `e2e/own-ai.spec.ts` with a stand-in (`OPENROUTER_BASE_URL`, accepted only for localhost).
 

@@ -18,7 +18,8 @@ import { CV_CONTRACT, cvSystem } from "@/lib/tools/cv/ai";
 import { ICT_TUTOR_CONTRACT, TUTOR_CONTRACT } from "@/lib/tutor/contract";
 import { systemPrompt as tutorPrompt } from "@/lib/tutor/rules";
 import { WRITING_CONTRACT } from "@/lib/writing/contract";
-import { parseFeedback, systemPrompt as writingPrompt } from "@/lib/writing/rules";
+import { checksPrompt, WRITING_CHECKS_VERSION } from "@/lib/writing/checks";
+import { systemPrompt as writingPrompt } from "@/lib/writing/rules";
 
 import { problemsOf, repairNote, textProblems, type JsonSchema, type Problem } from "./contract";
 
@@ -26,7 +27,7 @@ const codes = (p: Problem[]) => p.map((x) => x.code);
 const BN = "উদ্ভিদ সূর্যের আলো ব্যবহার করে নিজের খাদ্য নিজেই তৈরি করে, একে সালোকসংশ্লেষণ বলে";
 const EN = "Plants use sunlight to make their own food, and this process is called photosynthesis";
 
-const WRITTEN = { question: "প্রবাসী আয়ের ভূমিকা কী?", level: null, parts: [{ label: "", answer: "প্রবাসী আয় বৈদেশিক মুদ্রার রিজার্ভ বাড়ায়।", marks: 5 }] };
+const WRITTEN = { question: "প্রবাসী আয়ের ভূমিকা কী?", level: null, parts: [{ label: "", answer: "প্রবাসী আয় বৈদেশিক মুদ্রার রিজার্ভ বাড়ায়।", marks: 2 }], checks: [{ id: "p1a", part: 0, text: "রিজার্ভের কথা বলেছে", marks: 1, partialWhen: "শুধু নাম" }, { id: "p1b", part: 0, text: "উদাহরণ দিয়েছে", marks: 1 }] };
 const ALL = [PDF_CONTRACT, PDF_JOB_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT, SCAN_CONTRACT, CV_CONTRACT];
 
 describe("contracts", () => {
@@ -39,7 +40,8 @@ describe("contracts", () => {
       [SUMMARY_CONTRACT.id]: summaryPrompt("bn", "c") + summaryPrompt("en", "c"),
       [QUIZ_CONTRACT.id]: quizPrompt("bn", 5) + quizPrompt("en", 10, "mixed", "hard"),
       [COACH_CONTRACT.id]: coachPrompt("bn") + coachPrompt("en"),
-      [WRITING_CONTRACT.id]: writingPrompt("bn", 10, "hsc") + writingPrompt("en", 5, null) + writingPrompt("bn", 10, "ssc", { parts: 4, criteria: true, key: true }),
+      [WRITING_CONTRACT.id]: writingPrompt("bn", "hsc") + writingPrompt("en", null) + writingPrompt("bn", "ssc", { parts: 4, key: true }),
+      [WRITING_CHECKS_VERSION]: [{ marks: 2 }, { marks: 10 }].map((m) => checksPrompt({ question: "q", parts: [{ label: "", ...m }], level: "hsc" }).system).join("") + checksPrompt({ question: "q", parts: [{ label: "a", marks: 1 }, { label: "b", marks: 2 }], level: null, key: "k", criteria: [{ part: 0, name: "n", max: 1 }] }).system,
       [SCAN_CONTRACT.id]: scanPrompt(false) + scanPrompt(true),
       [CV_CONTRACT.id]: cvSystem("polish", "bn") + cvSystem("polish", "en") + cvSystem("letter", "bn") + cvSystem("letter", "en") + cvSystem("application", "bn") + cvSystem("application", "en"),
     };
@@ -54,7 +56,8 @@ describe("contracts", () => {
         "scan.v2": "69548b48205b2cad",
         "summary.v1": "58e0f4975bd1b74d",
         "tutor.v4": "44ff2c81c30badbf",
-        "writing.v2": "325aa9f1dfb22723",
+        "writing-checks.v1": "12f69bfb75fc1a25",
+        "writing.v3": "966b1f3d8b33a484",
       }
     `);
   });
@@ -222,16 +225,25 @@ describe("coach", () => {
 });
 
 describe("written answers", () => {
-  const run = (o: object) => {
-    const criteria = [{ part: 0, name: "রিজার্ভ", max: 2, got: 2, quote: "রিজার্ভ বাড়ায়", advice: "" }, { part: 0, name: "উদাহরণ", max: 3, got: 1, quote: "", advice: "উদাহরণ দাও" }];
-    const text = JSON.stringify({ verdict: BN, strengths: [], improve: ["উদাহরণ দাও"], mistakes: [], sample: BN, criteria, ...o });
-    return codes(WRITING_CONTRACT.check(parseFeedback(text, WRITTEN), { lang: "bn", input: WRITTEN }, text));
+  const run = (checks: object[], o: object = {}) => {
+    const text = JSON.stringify({ checks, verdict: BN, strengths: [], improve: ["উদাহরণ দাও"], mistakes: [], ...o });
+    return codes(WRITING_CONTRACT.check(null, { lang: "bn", input: WRITTEN }, text));
   };
-  it("a mark on another scale is not quietly cut to full marks", () => {
-    expect(run({})).toEqual([]);
-    expect(run({ criteria: [{ part: 0, name: "সব", max: 5, got: 8, quote: "রিজার্ভ", advice: "" }] })).toContain("score");
-    expect(run({ criteria: [{ part: 0, name: "সব", max: 10, got: 8, quote: "রিজার্ভ", advice: "" }] })).toEqual(["criteria"]);
-    expect(run({ sample: "" })).toEqual(["sample"]);
-    expect(run({ improve: [] })).toEqual(["improve"]);
+  const a = { id: "p1a", verdict: "met", evidence: "রিজার্ভ বাড়ায়", reason: "" };
+  const b = { id: "p1b", verdict: "not_met", evidence: "", reason: "একটি উদাহরণ দাও" };
+  it("every check once, half marks only where there are any, and proof from the answer", () => {
+    expect(run([a, b])).toEqual([]);
+    expect(run([{ ...a, verdict: "partial" }, b])).toEqual([]);
+    expect(run([a])).toEqual(["ids"]);
+    expect(run([a, a])).toEqual(["ids"]);
+    expect(run([a, b, { ...b, id: "p1c" }])).toEqual(["ids"]);
+    expect(run([a, { ...b, verdict: "good" }])).toEqual(["ids"]);
+    expect(run([a, { ...a, id: "p1b", verdict: "partial" }])).toEqual(["partial"]);
+    expect(run([a, { ...a, id: "p1b", evidence: "২০২৪ সালে ২৪ বিলিয়ন ডলার এসেছে" }])).toEqual(["evidence"]);
+    expect(run([a, { ...a, id: "p1b", evidence: "" }])).toEqual(["evidence"]);
+  });
+  it("words that state marks, or nothing to improve, are asked again", () => {
+    expect(run([a, b], { verdict: `${BN}। তুমি ৫ নম্বর পেয়েছ` })).toEqual(["marks"]);
+    expect(run([a, b], { improve: [] })).toEqual(["improve"]);
   });
 });

@@ -1,5 +1,7 @@
 import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
+import type { RubricCheck } from "./exam";
+
 import { users } from "./auth";
 
 /** The owner's choice of model per AI job (lib/ai/tasks). No row, or null: the choice in the code. */
@@ -23,10 +25,27 @@ export const aiFreeUse = pgTable(
   {
     day: date({ mode: "string" }).notNull(),
     who: text().notNull(),
-    job: text().notNull(), // help | translation
+    job: text().notNull(), // help | translation | checks
     n: integer().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.day, t.who, t.job] }), index().on(t.day)],
+);
+
+/**
+ * The checks a practice question is judged by in the written-answer tool (lib/writing/checks-store), by a hash of the
+ * question, its marks and level. Nobody's name or text. Gone when unused for 180 days.
+ */
+export const writingChecks = pgTable(
+  "writing_checks",
+  {
+    key: text().primaryKey(),
+    checks: jsonb().$type<(RubricCheck & { part: number })[]>().notNull(),
+    sample: text().notNull().default(""),
+    model: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    usedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.usedAt)],
 );
 
 /** Work given to Gemini's Batch API, at half the price, collected when it is ready (lib/ai/batch). */

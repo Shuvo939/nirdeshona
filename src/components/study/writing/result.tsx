@@ -80,7 +80,7 @@ export function WritingResult({ lang, run, before }: { lang: Locale; run: Run<"w
           </p>
         )}
         {was && fb.score === was.score && <p className="mt-3 text-sm text-muted-foreground">{T.same}</p>}
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{fb.unmarked ? T.opinionNote : T.estimateNote}</p>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{fb.noChecks ? T.noChecksNote : fb.unmarked ? T.opinionNote : T.estimateNote}</p>
       </section>
 
       <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
@@ -258,7 +258,7 @@ export function WritingPdf({ run, lang }: { run: Run<"writing">; lang: Locale })
           <li key={i}>{x}</li>
         ))}
       </ul>
-      <p style={{ marginTop: "10pt", color: "#555" }}>{fb.unmarked ? T.opinionNote : T.estimateNote}</p>
+      <p style={{ marginTop: "10pt", color: "#555" }}>{fb.noChecks ? T.noChecksNote : fb.unmarked ? T.opinionNote : T.estimateNote}</p>
     </>
   );
 }

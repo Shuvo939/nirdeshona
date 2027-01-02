@@ -14,7 +14,7 @@ import { parseQuiz, systemPrompt as quizPrompt, userPrompt as quizUser } from "@
 import { ICT_TUTOR_CONTRACT, TUTOR_CONTRACT } from "@/lib/tutor/contract";
 import { parseReply as parseTutor, systemPrompt as tutorPrompt, userPrompt as tutorUser } from "@/lib/tutor/rules";
 import { WRITING_CONTRACT } from "@/lib/writing/contract";
-import { parseFeedback, systemPrompt as writingPrompt, userPrompt as writingUser, type WritingInput } from "@/lib/writing/rules";
+import { readFeedback, systemPrompt as writingPrompt, userPrompt as writingUser, type WritingInput } from "@/lib/writing/rules";
 
 import type { EvalJob } from "./engine";
 import { MARKING_FIXTURES, type MarkingFixture } from "./fixtures-marking";
@@ -123,8 +123,9 @@ export function toolJobs(tool: Exclude<EvalTool, "marking">): EvalJob<unknown>[]
     case "writing":
       return MARKING_FIXTURES.flatMap((f) =>
         f.answers.slice(0, 2).map((x, i) => {
-          const input: WritingInput = { question: f.stem, parts: [{ label: "", answer: x.a, marks: 5 }], level: "ssc" };
-          return toolJob(`${f.id}-${i + 1}`, f.subject, WRITING_CONTRACT, { lang: f.language, input }, { system: writingPrompt(f.language, 5, "ssc"), user: writingUser(input) }, (t) => parseFeedback(t, input));
+          const checks = f.checks.map((c, n) => ({ id: `p1${String.fromCharCode(97 + n)}`, part: 0, ...c }));
+          const input: WritingInput = { question: f.stem, parts: [{ label: "", answer: x.a, marks: checks.reduce((s, c) => s + c.marks, 0) }], level: "ssc", checks };
+          return toolJob(`${f.id}-${i + 1}`, f.subject, WRITING_CONTRACT, { lang: f.language, input }, { system: writingPrompt(f.language, "ssc"), user: writingUser(input) }, (t) => readFeedback(t, input, f.language).value);
         }),
       );
   }

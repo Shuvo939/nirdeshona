@@ -106,7 +106,8 @@ The AI sees only subject and chapter names and numbers, not your name or other d
 ## Written-answer check
 At **Revision → Written-answer check** (/en/study/writing), give the question, its marks, the kind of exam (for example BCS written) and your own answer. AI reads it like an examiner and gives an **estimated mark**, what's good, what to improve and what a full-mark answer covers.
 
-- This is practice feedback, not an exam mark. Answers need at least 20 words.
+- This is practice feedback, not an exam mark. Answers need at least 20 words (fewer for questions of a few marks).
+- The marks are split into small points, the same for everyone who brings that question. The AI only says which ones your answer has, with proof from it; the marks are then added by rule.
 - Each check uses AI credits; it is closed while you have an exam running.
 - Your answer and its result stay in your history, and you can delete them. Details like phone numbers or e-mail addresses are removed before anything is sent to AI.
 

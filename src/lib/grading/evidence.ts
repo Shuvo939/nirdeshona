@@ -47,3 +47,6 @@ export function quoted(evidence: string, answer: string): boolean {
     return editsWithin(p, text, Math.floor([...p].length * SLIP));
   });
 }
+
+/** Does a comment state a number of marks? It could contradict the mark that code adds up. */
+export const saysMarks = (text: string) => /\d+(?:\.\d+)?\s*(?:নম্বর|মার্ক|marks?\b|points?\b|\/\s*\d|out of)/i.test(normalizeText(text, { ignorePunctuation: false }));
