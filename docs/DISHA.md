@@ -116,6 +116,7 @@ Moved before the English modules on Shuvo's word (29 Dec 2026).
 - **The lesson on screen** is known in every built-in course (`place.ts`, `kind: "course"`), not only ICT. HSC ICT keeps its own teacher (code, output);
   the English courses use the ordinary one with the lesson's text in front of it. Whether a Pro lesson's text may be used is asked of the same gate (`kitVerdict`).
 - **All lessons are in the index** with their words from the course files, and the labs and the grammar rules as rows of their own (`docs/DISHA_DATA.md`).
+- **The marks of a paper, before any AI and without a login** (`lib/help/marks.ts`): "ICT MCQ কয়টা আসে", "English 2nd paper মানবণ্টন", "narration কত নম্বর" (inside its course), in Bangla and English, on the device too. The numbers are the kits' own (`marks.test.ts`).
 - **Grammar from our own rules, before any AI** (`lib/help/grammar.ts`): "এই বাক্যটা passive কেন?" gets the rule and its lesson, "আমার narration-টা দেখো" what the rules
   can see in the text. In the reader's browser already, so it costs nothing. The sentence itself is offered after it; nobody is told "all right" by a rule.
   Only in Bangla (the rules are written in Bangla); "passive" counts as grammar only beside a word of grammar or inside an English course.

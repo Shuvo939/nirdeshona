@@ -1,3 +1,4 @@
+import type { KitId } from "@/lib/course-kit/kit";
 import { clockText, dateText } from "@/lib/i18n/config";
 import { wantedSaying } from "@/lib/quotes/ask-rules";
 
@@ -5,6 +6,7 @@ import { bestPassage, isFollowUp, localiseLinks, pick, smallTalk, type Lang } fr
 import { followUps, selfKind, wantsCircular, wantsThing, wantsWriting, type SelfKind } from "./ask";
 import { chatIntent, chatReply, vary } from "./chat";
 import { fromGrammar, grammarReply } from "./grammar";
+import { fromMarks, marksReply } from "./marks";
 import { KB } from "./kb";
 import type { LearnedHit } from "./kept-match";
 import { knowledgeAnswer } from "./knowledge";
@@ -249,6 +251,8 @@ export type AskFront = {
   inCourse: boolean;
   /** Ask the grammar rules too; "english": asked inside an English course. */
   rules?: true | "english";
+  /** The course they stand in, for "কত নম্বর" without the paper's name (asked only with `rules`). */
+  kit?: KitId | null;
   /** The question this one follows, when it can't stand alone. */
   before?: string;
 };
@@ -289,7 +293,14 @@ export async function frontReply(ask: AskFront, hands: Hands): Promise<AgentRepl
     return { ...fromLearned(fixed), why: "A correction by an editor, which comes before everything else" };
   }
 
-  // 0c. English grammar from the courses' own rules (on the server disha.ts has asked them already).
+  // 0c. The marks of a paper, then English grammar, from the courses' own rules (on the server disha.ts has asked them already).
+  const shared = ask.rules ? marksReply(message, ask.kit ?? null, lang) : null;
+  if (shared) {
+    const closed = await hands.locked();
+    if (closed) return closed;
+    await hands.note(1);
+    return { lang, ...fromMarks(shared), why: "The marks of the paper, from the courses" };
+  }
   const ruled = ask.rules && lang === "bn" ? grammarReply(message, ask.rules === "english") : null;
   if (ruled) {
     const closed = await hands.locked();
