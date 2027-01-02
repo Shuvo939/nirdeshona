@@ -64,7 +64,7 @@ const ADMIN = [
   "/bn/admin/exercises/new",
   "/bn/admin/help",
   "/bn/admin/home",
-  "/bn/admin/ict",
+  "/bn/admin/courses/learning?course=eng2",
   "/bn/admin/inbox",
   "/bn/admin/insights",
   "/bn/admin/launch",

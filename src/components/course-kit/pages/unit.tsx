@@ -1,6 +1,6 @@
 import { CourseColumns } from "@/components/course-kit/course-right";
 import { PartGate } from "@/components/course-kit/tool-gate";
-import { CircleCheck, FlaskConical, Target } from "@/components/icons";
+import { CircleCheck, FileText, FlaskConical, Target } from "@/components/icons";
 import { LessonBar } from "@/components/course-kit/lesson-bar";
 import { LessonTick } from "@/components/course-kit/lesson-client";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/course-kit/app-list";
@@ -9,8 +9,10 @@ import { Segments } from "@/components/course-kit/segments";
 import { PageHero } from "@/components/ui/page-hero";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { UnitNeighbours } from "@/components/course-kit/unit-way";
+import { NOTES_SLUG } from "@/lib/course-kit/notes";
 import { unitNo } from "@/lib/course-kit/numbers";
 import { formatNumber } from "@/lib/i18n/config";
+import { NOTES } from "@/lib/i18n/course-notes";
 import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { href } from "@/lib/utils";
 import type { ReactNode } from "react";
@@ -106,6 +108,12 @@ export function KitUnit({ course, unit: c, lang, tests }: { course: KitContent; 
                       title={L.chapterCheck.title.replace("{n}", formatNumber(unitNo(course.kit, c.n), lang))}
                       sub={checkLine}
                       trail={<LessonTick lesson={checkKey(c.n, course.kit.unit)} />}
+                    />
+                    <AppRow
+                      href={`${base}/${c.slug}/${NOTES_SLUG}`}
+                      lead={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted"><FileText className="size-5" /></span>}
+                      title={NOTES[lang].title}
+                      sub={NOTES[lang].sub}
                     />
                   </AppList>
                   <aside className="grid gap-6 sm:grid-cols-2 xl:hidden">{side}</aside>

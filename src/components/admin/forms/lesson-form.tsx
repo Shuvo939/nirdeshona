@@ -109,15 +109,15 @@ export function LessonForm({ lesson, modules, exams, back }: { lesson: Lesson; m
   );
 }
 
-/** A lesson of a built-in course (HSC ICT): its content is in the code, so only who may open it is set here. */
+/** A lesson of a built-in course (HSC ICT): its text is in the code; who may open it and its video are set here. */
 export function BuiltinLessonForm({ lesson, back }: { lesson: Lesson; back: string }) {
   return (
     <ActionForm action={saveLesson} redirectTo={back} submitLabel="Save" className="flex max-w-xl flex-col gap-4">
-      {() => (
+      {(s) => (
         <Card className="flex flex-col gap-3">
           <input type="hidden" name="id" value={lesson.id} />
           <p className="text-sm text-muted-foreground">
-            The text, labs and questions of this lesson come from the code ({lesson.builtinKey}) and follow every update. Here you set who may open it.
+            The text, labs and questions of this lesson come from the code ({lesson.builtinKey}) and follow every update. Here you set who may open it, and a video for it.
           </p>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="preview" defaultChecked={lesson.preview} /> Free preview (opens for everyone, even in a Pro course)
@@ -125,6 +125,9 @@ export function BuiltinLessonForm({ lesson, back }: { lesson: Lesson; back: stri
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="pro" defaultChecked={lesson.pro ?? false} /> Pro lesson (in a mixed course)
           </label>
+          <Label text="Video (optional)" error={s?.fieldErrors?.videoUrl} hint="A YouTube or Vimeo link. It is shown at the top of the lesson, only to those who may open the lesson. Empty it to take the video away.">
+            <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder="https://www.youtube.com/watch?v=…" className={input} />
+          </Label>
         </Card>
       )}
     </ActionForm>

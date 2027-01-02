@@ -13,15 +13,19 @@ export type ToolProps = { locale: Locale; T: IctLabels["tools"]; close: string; 
 const once: Partial<Record<KitId, Promise<StudySheet | null>>> = {};
 /** Every term, formula and summary of the course: one static file, fetched the first time a popup needs it. */
 export function useStudySheet(): StudySheet | null {
+  return useStudySheetState().sheet;
+}
+/** The same, and whether it could not be fetched. */
+export function useStudySheetState(): { sheet: StudySheet | null; failed: boolean } {
   const kit = useKit();
-  const [v, setV] = useState<StudySheet | null>(null);
+  const [v, setV] = useState<{ sheet: StudySheet | null; failed: boolean }>({ sheet: null, failed: false });
   useEffect(() => {
     const got = (once[kit.id] ??= fetch(`${kit.api}/terms`)
       .then((r) => (r.ok ? (r.json() as Promise<StudySheet>) : null))
       .catch(() => null));
     void got.then((x) => {
       if (!x) delete once[kit.id];
-      setV(x);
+      setV({ sheet: x, failed: !x });
     });
   }, [kit]);
   return v;

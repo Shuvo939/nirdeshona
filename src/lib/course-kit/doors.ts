@@ -14,6 +14,7 @@ export const PAGE_DOORS: Record<string, Door> = {
   "[chapter]": "gate", // written questions with their answers
   "[chapter]/[lesson]": "gate",
   "[chapter]/test": "gate", // questions from the unit's lessons
+  "[chapter]/notes": "all", // the page is names only; its lines come from "terms GET", where Pro lessons are left out
   book: "all", // names of the book's units
   challenges: "all", // names and one line each; a round of short questions is asked for (sprint POST)
   "challenges/[key]": "gate",

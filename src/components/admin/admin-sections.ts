@@ -103,6 +103,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     under: "Learning",
     links: [
       { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate hsc ict এইচএসসি আইসিটি" },
+      { href: "/courses/learning", label: "Course learning", icon: ChartNoAxesColumn, need: "staff", keywords: "stuck hard questions wrong answers ict english teacher progress accuracy কোথায় আটকায়" },
       { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
     ],
   },

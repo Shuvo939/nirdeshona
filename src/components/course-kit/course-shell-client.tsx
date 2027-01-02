@@ -24,6 +24,7 @@ import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Outline } from "@/lib/course-kit/content";
 import { insideKit, KIT_ROOTS } from "@/lib/course-kit/kit";
+import { NOTES_SLUG } from "@/lib/course-kit/notes";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
 import { useKit } from "./kit-context";
@@ -424,7 +425,7 @@ export function HeaderNext({ base, label }: { base: string; label: string }) {
 /** On a lesson: a hairline along the header's bottom edge for how far the page is scrolled. */
 export function LessonScroll({ base }: { base: string }) {
   const seg = usePathname().slice(base.length + 1).split("/");
-  const lesson = seg.length === 2 && !TOOL_ROOTS.includes(seg[0]) && seg[1] !== CHECK_SLUG ? seg.join("/") : null;
+  const lesson = seg.length === 2 && !TOOL_ROOTS.includes(seg[0]) && seg[1] !== CHECK_SLUG && seg[1] !== NOTES_SLUG ? seg.join("/") : null;
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!lesson) return;

@@ -12,7 +12,7 @@ Update this table after every module and every phase.
 | 4 | Writing studio (40 marks) | A wrong format is caught without AI; 8 topics of each sort with three levels of model answers; Disha marks only when asked, price first | done: 32 topics (letters and e-mails, reports, paragraphs, compositions), three model answers each; not read by an English teacher yet |
 | 5 | Personal learning | Level check, plan for 90 / 60 / 30 days, 15 minutes a day, notebook of mistakes, expected marks only with enough answers | done (2 Jan 2027): `/english-2nd/plan`, one list for both papers (`lib/course-kit/plan.ts`) |
 | 6 | Disha knows the course | Questions on a rule answered from our own texts before any AI; a hint before the answer | done (2 Jan 2027): every lesson of the course in the index, the rules as rows of their own (`lib/help/grammar.ts`), "Hint" in every practice set of grammar |
-| 7 | Motivation and teacher | Challenges, badges, same set with a friend, notes PDF, video slot, admin page on where learners get stuck | the five-minute challenge made (1 Jan 2027); the rest to do |
+| 7 | Motivation and teacher | Challenges, badges, same set with a friend, notes PDF, video slot, admin page on where learners get stuck | done (2 Jan 2027): challenge, badges, the same paper with a friend, Q&A, news and certificate from the kit; `/<chapter>/notes` one page to read or print; a video field on every lesson in the admin; `/admin/courses/learning` |
 | 8 | Publishing | Modules 0 to 7 and the studio open, the rest "coming"; free and Pro split changeable in the admin; no claim without proof | to do |
 
 Order: starts when part 5 of Disha (8f) is live. Phases 0 to 4 in one go (after module 5 a stop for Shuvo's yes), then the earlier
