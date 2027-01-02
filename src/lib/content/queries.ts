@@ -21,6 +21,7 @@ import {
   users,
 } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
+import { likeThis } from "@/lib/meaning";
 import { SHARED, shared } from "@/lib/shared-cache";
 
 const DAY = 86_400;
@@ -686,7 +687,7 @@ export const getSiteStats = cache((locale: Locale) =>
   }),
 );
 
-/** Same-category (then same-section) articles for "read next". */
+/** "Read next": what is about the same (lib/meaning), then the same category, then the same section. */
 export function relatedArticles(
   locale: Locale,
   article: {
@@ -699,6 +700,8 @@ export function relatedArticles(
   limit = 3,
 ) {
   return safe([] as ArticleCard[], async () => {
+    const like = (await likeThis({ kind: "article", ref: article.id, locale }, { lang: locale, kinds: ["article"], limit: Math.ceil(limit / 2) })).map((n) => n.ref);
+    const place = like.length ? sql`array_position(${sql`array[${sql.join(like.map((id) => sql`${id}::uuid`), sql`, `)}]`}, ${articles.id})` : null;
     const rows = (await db
       .select(articleCard)
       .from(articles)
@@ -708,7 +711,7 @@ export function relatedArticles(
         and(
           shownIn(locale),
           eq(articles.status, "published"),
-          eq(articles.sectionId, article.sectionId),
+          like.length ? or(eq(articles.sectionId, article.sectionId), inArray(articles.id, like)) : eq(articles.sectionId, article.sectionId),
           sql`${articles.id} <> ${article.id}`,
           // never the other-language version of this same article
           sql`${articles.id} is distinct from ${article.translationOf}`,
@@ -719,6 +722,7 @@ export function relatedArticles(
         ),
       )
       .orderBy(
+        ...(place ? [sql`${place} nulls last`] : []),
         ownFirst(locale),
         article.categoryId
           ? sql`(${articles.categoryId} = ${article.categoryId}) desc nulls last`

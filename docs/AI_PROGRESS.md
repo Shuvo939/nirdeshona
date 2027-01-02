@@ -35,9 +35,10 @@ continues from the first step that is not done.
 | **10a** | Checks in the admin, the model test, "may this model mark?" from real results | live (#570) 2 Jan 2027; waits for approved checks and real answers |
 | **10b** | `/study/writing` by the same checks for every AI (`writing.v3`) | live (#571) 2 Jan 2027 |
 | **10c** | Practice marking by one's own AI, kept out of ranks, course passes, the coach and class reports | live (#572) 2 Jan 2027; shows only when `grading.v2` is on |
-| **10d** | Shadow mode (new marks beside the old ones) and teacher-changed marks per model | made 2 Jan 2027; `grading.shadow` is 0 until Shuvo sets it |
-| 11a | One keyword table for all content (`docs/PERSONALISATION.md`) | to do |
-| 11 | Search by meaning, related posts, explanations, voice (W4–W9) | to do |
+| **10d** | Shadow mode (new marks beside the old ones) and teacher-changed marks per model | live (#573) 2 Jan 2027; `grading.shadow` is 0 until Shuvo sets it |
+| **11a** | One keyword table for all content (`docs/PERSONALISATION.md`) | live: `content_index.topics`, made with Disha part 2 |
+| **11 (W4, W5, half of W6)** | pgvector and `bge-m3`, related results in search, read next on posts and lessons | made 2 Jan 2027 |
+| 11 (rest) | More questions like a wrong one, the feed's small signal, topics, alike questions, explanations, voice (W6–W9) | next |
 | 11b | Personalisation everywhere (`docs/PERSONALISATION.md`) | to do |
 | 11c | Our own adverts and Pro messages (`docs/PERSONALISATION.md`) | to do |
 | 12 | The admin panel brought in line with the main site: add what is missing, drop what is gone, fix the rest | to do |

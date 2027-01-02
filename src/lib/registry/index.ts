@@ -144,8 +144,12 @@ export async function matchAll(kind?: string): Promise<{ kind: string; source: n
 }
 
 /** Bring the index in step, then the files the browser answers from. Only where the bucket is at hand (the Worker), or at home. */
-export async function syncAll(): Promise<{ changed: number; files: number }> {
+export async function syncAll(): Promise<{ changed: number; files: number; meant: number }> {
   const changed = await syncChanges();
   const { publishShards } = await import("@/lib/help/shards");
-  return { changed, files: await publishShards() };
+  const files = await publishShards();
+  // What it means, as numbers (lib/meaning): only what is new, and never in the way of the rest.
+  const { syncMeaning } = await import("@/lib/meaning");
+  const meant = await syncMeaning().catch((e: unknown) => (console.error("[meaning]", e), 0));
+  return { changed, files, meant };
 }

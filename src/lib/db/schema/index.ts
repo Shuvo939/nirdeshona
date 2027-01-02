@@ -24,5 +24,6 @@ export * from "./roles";
 export * from "./feed";
 export * from "./ict";
 export * from "./registry";
+export * from "./meaning";
 export * from "./course-kit";
 export * from "./ai";

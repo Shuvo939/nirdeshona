@@ -18,6 +18,8 @@ import { search as rankHelp } from "@/lib/help/search";
 import { quotePath } from "@/lib/quotes/path";
 import type { Locale } from "@/lib/i18n/config";
 
+import { findByMeaning } from "@/lib/meaning";
+
 import { guidePages } from "./guides";
 import type { SearchScope } from "./scope";
 import { likePattern, normalizeQuery, searchVariants, searchWords, stemOf } from "./variants";
@@ -156,6 +158,22 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
     console.error("[search]", err instanceof Error ? err.message : err);
     return [];
   }
+}
+
+const AS: Record<string, SearchKind> = { lesson: "course", chapter: "exam", "ict-lab": "course", "ict-challenge": "course", rule: "course", answer: "help", page: "help" };
+/** With this many found by their words, nobody needs to guess what was meant. */
+export const ENOUGH = 5;
+
+/** Things about the same as the question in other words, without what the words already found. */
+export async function relatedHits(rawQuery: string, locale: Locale, had: readonly SearchHit[]): Promise<SearchHit[]> {
+  const q = normalizeQuery(rawQuery);
+  if (q.length < 3 || had.length >= ENOUGH) return [];
+  const seen = new Set(had.map((h) => h.path));
+  const near = await findByMeaning(q, { lang: locale, limit: 8 });
+  return near
+    .filter((n) => !seen.has(n.path) && seen.add(n.path))
+    .slice(0, 5)
+    .map((n) => ({ kind: AS[n.kind] ?? (n.kind as SearchKind), id: `${n.kind}:${n.ref}`, title: n.kind === "quote" ? `“${short(n.title, 90)}”` : (short(n.title, 120) ?? n.title), snippet: n.sub, path: n.path, lang: n.locale }));
 }
 
 /** Blog posts. */
