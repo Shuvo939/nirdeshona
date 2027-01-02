@@ -5,7 +5,7 @@ import { useContext, useMemo, useState, type ReactNode } from "react";
 import { BenchPlace } from "@/components/course-kit/bench";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, RotateCcw, Search, Star, Volume2, X } from "@/components/icons";
 import { chip, chipRow, LabFrame, useLabUse } from "@/components/ict/labs/shared";
-import { useListen } from "@/components/quotes/use-listen";
+import { useListen } from "@/lib/voice/say";
 import { PAPERS, paperName, WORD_LIST, type WordRow } from "@/lib/eng2/board-words";
 import { MODEL_WORDS } from "@/lib/eng2/model-words";
 import { BOX_DAYS, dueWords, KIND_NAMES, nextCard } from "@/lib/eng2/vocab";

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BookOpen, Pause, Play } from "@/components/icons";
-import { useListen } from "@/components/quotes/use-listen";
+import { useListen } from "@/lib/voice/say";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { inSentences } from "@/lib/course-kit/sentences";
 import { cn } from "@/lib/utils";

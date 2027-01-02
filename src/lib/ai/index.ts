@@ -347,6 +347,30 @@ export async function embed(texts: string[], timeoutMs: number): Promise<number[
   }
 }
 
+/* ---------------------------------------------------------------- speech to text (api/voice) */
+
+const EAR = "@cf/openai/whisper-large-v3-turbo";
+const EAR_NEURONS = 46.63; // per minute of sound (Workers AI pricing, 2 Jan 2027)
+
+/** What was said in a short WAV, on Cloudflare's own Workers AI. Neither the sound nor the words are kept or logged. Null = no answer. */
+export async function hear(wav: ArrayBuffer, seconds: number, lang: "bn" | "en", who: Who): Promise<string | null> {
+  const ai = bindings().AI;
+  if (!ai || isResting("workers-ai", EAR, "front") || (await overBudget("voice"))) return null;
+  const started = Date.now();
+  const log = (a: Partial<AiAttempt>) => logAiCalls("voice", [{ provider: "workers-ai", model: EAR, ok: false, status: null, error: null, latencyMs: Date.now() - started, restUntil: null, neurons: Math.ceil((seconds / 60) * EAR_NEURONS), ...a }], { who });
+  try {
+    const out = (await Promise.race([ai.run(EAR, { audio: Buffer.from(wav).toString("base64"), language: lang, vad_filter: true }), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 20_000))])) as { text?: unknown } | null;
+    const text = typeof out?.text === "string" ? out.text.replace(/\s+/g, " ").trim().slice(0, 2000) : null;
+    await log({ ok: text !== null, error: text === null ? "unreadable answer" : null });
+    return text;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const until = msg === "timeout" ? null : rest("workers-ai", EAR, isRetired(null, msg) ? DAY : isAccountTrouble(msg) ? 10 * 60_000 : 60_000, msg, "front");
+    await log({ error: msg.slice(0, 300), neurons: undefined, restUntil: until ? new Date(until) : null });
+    return null;
+  }
+}
+
 /* ---------------------------------------------------------------- content safety (lib/moderation) */
 
 export type SafetyVerdict = { severity: 0 | 1 | 2 | 3; categories: string[] };

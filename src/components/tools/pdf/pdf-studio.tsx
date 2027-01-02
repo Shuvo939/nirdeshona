@@ -404,7 +404,7 @@ export function PdfStudio({ job, locale, T }: { job: PdfJob; locale: Locale; T: 
         </label>
         <button type="button" className={iconBtn} disabled={!work.canUndo} onClick={work.undo} aria-label={T.bar.undo} title={`${T.bar.undo} (Ctrl+Z)`}><Undo2 className="size-5" /></button>
         <button type="button" className={iconBtn} disabled={!work.canRedo} onClick={work.redo} aria-label={T.bar.redo} title={`${T.bar.redo} (Ctrl+Y)`}><Redo2 className="size-5" /></button>
-        <button type="button" className={cn(iconBtn, "max-sm:hidden")} onClick={() => void fresh()} aria-label={T.bar.fresh} title={T.bar.fresh}><X className="size-5" /></button>
+        <button type="button" className={iconBtn} onClick={() => void fresh()} aria-label={T.bar.fresh} title={T.bar.fresh}><X className="size-5" /></button>
         <button type="button" onClick={take} disabled={opening} className={cn(softBtn, "max-lg:hidden")}>{opening ? <Loader2 className="size-4 animate-spin" /> : <FilePlus className="size-4" />} {T.bar.add}</button>
         <button type="button" data-save onClick={making === null ? () => void make(desk.pages) : stop} className="ml-1 hidden h-10 min-w-36 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 lg:inline-flex">
           {making === null ? <><Download className="size-4" /> {save}</> : <><Loader2 className="size-4 animate-spin" /> {percent} · {T.save.stop}</>}

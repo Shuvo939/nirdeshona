@@ -56,4 +56,4 @@ Free plans can make a set number of exam-style quizzes a day; Pro has no limit. 
 
 - Correct answers never reach your browser before you submit.
 - Question and option order can differ for each student.
-- Leaving the exam for another tab or app is recorded in the attempt's activity.
+- In a live exam, leaving it for another tab or app is recorded in the attempt's activity.

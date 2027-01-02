@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /*
- * Reading a quote aloud with the device's own voice: free, and nothing leaves the device. A device without
- * a voice for the quote's language gets no button at all, rather than a wrong accent.
+ * Reading aloud, the one way for the whole site (quotes, passages, words, Disha's answers, the book pages): the
+ * device's own voice, free, and nothing leaves the device. A device without a voice for the language gets no
+ * button at all, rather than a wrong accent. The other half, speaking instead of typing, is ui/voice-button.
  */
 const synth = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 

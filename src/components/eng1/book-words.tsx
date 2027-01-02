@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useStudySheet } from "@/components/course-kit/tools/shared";
 import { Check, RotateCcw, Search, Volume2 } from "@/components/icons";
 import { chip, chipRow, LabFrame, useLabUse } from "@/components/ict/labs/shared";
-import { useListen } from "@/components/quotes/use-listen";
+import { useListen } from "@/lib/voice/say";
 import { BOX_DAYS, nextCard } from "@/lib/eng2/vocab";
 import { allCards, levelOf } from "@/lib/eng2/word-practice";
 import { formatNumber } from "@/lib/i18n/config";

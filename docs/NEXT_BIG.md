@@ -5,18 +5,19 @@
 
 ## Next
 
-1. Branch `fill-code`: ঘ০'s workflow and ঘ১ 1, 2, 3, 4, 6. Merge, then b001, b002, b003 (ঘ২).
+1. (ঘ২ is done: 489 answers live.)
 2. After the 3-hourly run: are `embeddings`, `question_vectors` and the first explanations filled on the live site?
-3. W9 (voice).
+3. W9 (voice): branch `voice`, merge.
+4. Part ক১ (credits), then the rest of ক; batch b004 after it.
 
 ## Progress
 
 | Order | Part | State |
 |---|---|---|
 | ১ | PR #575 and the explanations branch | done: #575, #576 |
-| ২ | ঘ০, ঘ১ (1, 2, 3, 4, 6), then ঘ২: b001–b003 live | ঘ০, ঘ১ made (branch `fill-code`) |
-| ৩ | Step 11: W6–W9 | W6, W7 live (#575); W8 live (#576), its big run waits for billing; W9 to do |
-| ৪ | 8j, 8h, 8g, 8f, 8e leftovers, ঘ১.7 | not started |
+| ২ | ঘ০, ঘ১ (1, 2, 3, 4, 6), then ঘ২: b001–b003 live | ঘ০, ঘ১ live (#577); ঘ২ live: 489 answers, 8 pending |
+| ৩ | Step 11: W6–W9 | W6, W7 live (#575); W8 live (#576), its big run waits for billing; W9 made (branch `voice`), switch open for the owner only |
+| ৪ | 8j, 8h, 8g, 8f, 8e leftovers, ঘ১.7 | done: the cells of ROADMAP were old, all of it is live but one comparison with other courses (goes with খ); ঘ১.7, four wordings that didn't agree with the code, mended with the voice branch |
 | ৫ক | ক১ credits · ক২ remembering · ক৩ admin answers by AI · ক৪ own AI · ক৫ big store · ক৬ pro level | not started |
 | ৫খ | খ০ exam year · খ১ book text · খ২ four steps · খ৩ read as a book · খ৪ sample · খ৫ English 1st · খ৬ Bangla 1st | not started |
 | ৫গ | গ১ finding and who may write · গ২ look · গ৩ emoji · গ৪ GIF, stickers · গ৫ pictures · গ৬ own stickers · গ৭ cards · admin in each | not started |

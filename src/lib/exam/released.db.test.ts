@@ -62,15 +62,16 @@ describe.runIf(process.env.ITEST)("results before their publish time (local Post
         types: extras.byType.length,
         trash: trash.find((t) => t.kind === "result")?.detail ?? null,
         export: data.examAttempts[0].score,
+        exportMarks: data.examAnswers.filter((x) => x.score !== null).length,
         best,
         latest: quiz.latest?.pct ?? null,
         cards: cards.length,
       };
     };
     try {
-      expect(await seen()).toEqual({ answered: 0, bySubject: 0, recent: 0, day: null, coach: 0, coachExams: 0, types: 0, trash: null, export: null, best: null, latest: null, cards: 0 });
+      expect(await seen()).toEqual({ answered: 0, bySubject: 0, recent: 0, day: null, coach: 0, coachExams: 0, types: 0, trash: null, export: null, exportMarks: 0, best: null, latest: null, cards: 0 });
       await db.update(s.exams).set({ resultPublishAt: sql`now() - interval '1 minute'` }).where(eq(s.exams.id, exam.id));
-      expect(await seen()).toEqual({ answered: 2, bySubject: 1, recent: 1, day: 50, coach: 2, coachExams: 1, types: 1, trash: "1 / 2", export: 1, best: 50, latest: 50, cards: 1 });
+      expect(await seen()).toEqual({ answered: 2, bySubject: 1, recent: 1, day: 50, coach: 2, coachExams: 1, types: 1, trash: "1 / 2", export: 1, exportMarks: 2, best: 50, latest: 50, cards: 1 });
 
       // A teacher who reviewed an answer can still delete their account: the review stays without a
       // name, and their own pictures go (not the ones they put in a post).

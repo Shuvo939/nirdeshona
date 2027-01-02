@@ -25,7 +25,7 @@ export const aiFreeUse = pgTable(
   {
     day: date({ mode: "string" }).notNull(),
     who: text().notNull(),
-    job: text().notNull(), // help | translation | checks
+    job: text().notNull(), // help | translation | checks | voice
     n: integer().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.day, t.who, t.job] }), index().on(t.day)],

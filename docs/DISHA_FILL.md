@@ -11,7 +11,7 @@ A new session, or "চালিয়ে যাও": read this file first and go
 
 ## Next
 
-1. **Put b001, b002 and b003 on the live site**, by GitHub only: `bundle.ts b001`, the file into the private bucket, then the workflow "Disha's answers" (job `put`), see "How a batch goes", step 6. Before that `check.ts` again with the new keys and the 35 site answers read again beside today's code. Then ask five reworded questions on the live site and fill in "Live checked" below.
+1. b001 to b003 are live (2 January 2027): 489 answers, 8 pending, 1 dropped. Of 15 questions worded anew on the live site 11 got their answer without AI, all 11 the right one. The four that didn't: a word of another meaning field ("ফেনা কম হয়" for "ফেনা দেয় না"), "করার নিয়ম বলো" for "রূপান্তরের নিয়ম", "লসাগু … একটা ২৪" without "সংখ্যা", "সেন্ট মার্টিন" without "দ্বীপ". Ask them again once `embeddings` is filled.
 2. Phase খ (3,000, b004 on). First: main pulled, this file's "For কাজ ১" looked at again, `data/paths.json` made anew. By the changed method: every batch gets the strict reading of everything (`again`), not the sample alone. Nothing that needs point 1 under "For কাজ ১" may pass 3,000.
    Order: what people ask (`help_searches`, `disha_replies`: only 5 unanswered questions so far, none of study), then site, then the chapters boards set most.
 
@@ -19,9 +19,9 @@ A new session, or "চালিয়ে যাও": read this file first and go
 
 | Batch | Written | Live | Pending | Dropped | Faults found: 2nd reader / 3rd (20 + mended) / strict reading of all / last | Local DB | Live site | Live checked | When |
 |---|---|---|---|---|---|---|---|---|---|
-| b001 | 199 | 192 | 6 | 1 | 5 / 3 / 23 / 5 | yes | **not yet** | no | 1–2 Jan 2027 |
-| b002 | 200 | 200 | 0 | 0 | 9 / 0 / 8 / 0 | yes | **not yet** | no | 1–2 Jan 2027 |
-| b003 | 99 | 96 | 3 | 0 | 3 / 1 / 10 / 1 | yes | **not yet** | no | 1–2 Jan 2027 |
+| b001 | 199 | 193 | 5 | 1 | 5 / 3 / 23 / 5 | yes | yes | 4 of 5 | 1–2 Jan 2027 |
+| b002 | 200 | 200 | 0 | 0 | 9 / 0 / 8 / 0 | yes | yes | 4 of 5 | 1–2 Jan 2027 |
+| b003 | 99 | 96 | 3 | 0 | 3 / 1 / 10 / 1 | yes | yes | 3 of 5 | 1–2 Jan 2027 |
 
 **Phase ক, measured (498 answers)**
 
@@ -64,7 +64,7 @@ A new session, or "চালিয়ে যাও": read this file first and go
 
 ## For কাজ ১ (one session does both since 2 January 2027)
 
-Mended on 2 January 2027 (branch `fill-code`, tests in `src/lib/help/mixed-up.test.ts`): 1, 4, 5, 6, 7, 8. Measured with the 498 answers: 2,198 of 2,234 other wordings now reach their answer without AI, before 1,904.
+Mended on 2 January 2027 (branch `fill-code`, tests in `src/lib/help/mixed-up.test.ts`): 1, 4, 5, 6, 7, 8. Measured with the 498 answers: 2,198 of 2,234 other wordings (the writers' own) now reach their answer without AI, before 1,904. Questions worded by somebody else reach less: 11 of 15 on the live site.
 30,000 made-up answers, compared in full with 128 MB allowed: 60 MB at most, 11 to 12 s (24 s when all are new). **Open: 2 and 3** (before 10,000), **9** (before part ক).
 
 1. **The nightly match reads every kept answer at once.** `match(c, null)` in `lib/registry/index.ts` calls `learned.read(null)`, which selects whole rows (`db.select().from(sathiAnswers)`), all in memory, and then builds a topic list for each.
@@ -80,7 +80,7 @@ Mended on 2 January 2027 (branch `fill-code`, tests in `src/lib/help/mixed-up.te
    - "মানুষের …" goes to "talk to a person": "মানুষের হৃদপিণ্ডে রক্ত সঞ্চালন কীভাবে ঘটে?", "মানুষের ইন্দ্রিয় কয়টা আর কী কী?";
    - "… চাপ লাগে কেন?" goes to small talk, "মার্কনিকভের নিয়ম কী?" to `kb:exam-rules`, "প্রশ্ন বানানো" (grammar) to the quiz maker, a sum on the ages of father and son to the age tool;
    - "একাধিক পিডিএফ জোড়া লাগাব কীভাবে" and "পিডিএফ ছোট করা যাবে?" go to the PDF summary instead of the tools `/tools/pdf/join` and `/compress`.
-9. **Words on the site that don't agree with its code** (found while checking; not touched): the PDF tool says "সই আমরা কোথাও জমা রাখি না", but the last work stays in the browser for a day (`pdf-studio.tsx`, `photo-desk.ts`), and its "নতুন করে শুরু" is hidden on phones; the data export says "আপনার সব তথ্য" but leaves out points, purchases and English course progress (`lib/account/security.ts`); `content/docs/*/learners/exams.md` says leaving the tab is noted in every exam (only live ones); in an exam, after a click on an option the arrow keys change the answer chosen (`exam-runner.tsx`).
+9. **Words on the site that don't agree with its code** (found while checking; **all four mended 2 January 2027**): the PDF tool says "সই আমরা কোথাও জমা রাখি না", but the last work stays in the browser for a day (`pdf-studio.tsx`, `photo-desk.ts`), and its "নতুন করে শুরু" is hidden on phones; the data export says "আপনার সব তথ্য" but leaves out points, purchases and English course progress (`lib/account/security.ts`); `content/docs/*/learners/exams.md` says leaving the tab is noted in every exam (only live ones); in an exam, after a click on an option the arrow keys change the answer chosen (`exam-runner.tsx`).
 
 ## The command
 

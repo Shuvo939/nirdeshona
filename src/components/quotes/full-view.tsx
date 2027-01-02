@@ -13,7 +13,7 @@ import { QuoteActions } from "./quote-card";
 import { authorHref, type QuoteLabels, type QuoteView } from "./quote-item";
 import { quoteSignal } from "./signals";
 import { SourceLine } from "./source-line";
-import { useListen } from "./use-listen";
+import { useListen } from "@/lib/voice/say";
 
 type Page = { items: QuoteView[]; more: boolean };
 /** `next`: more of the list it was opened on; without it, a mix. */

@@ -24,6 +24,8 @@ export type Me = {
   dm?: number;
   /** Ticket for the live socket (lib/live/ticket.ts). */
   live?: string | null;
+  /** May have a recording turned into text (lib/voice/allowed). */
+  voice?: boolean;
 };
 
 /** `cached`: the user shown is the last answer kept in this browser, until /api/me confirms it. */
