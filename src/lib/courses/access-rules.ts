@@ -47,3 +47,8 @@ export function hasPro(access: CourseAccess, lessons: { pro: boolean }[], proToo
   if (access === "free") return false;
   return lessons.some((l) => l.pro) || proTools.length > 0;
 }
+
+/** Which lessons become Pro when a course is split in one go: the first `free` of every chapter stay open, and the first chapter whole when asked. */
+export function proSplit(chapters: readonly (readonly string[])[], free: number, firstWhole: boolean): string[] {
+  return chapters.flatMap((lessons, i) => (i === 0 && firstWhole ? [] : lessons.slice(free)));
+}

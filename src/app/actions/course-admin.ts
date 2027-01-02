@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { NOT_TOLD, tellPages } from "@/lib/course-kit/renew";
 import { db } from "@/lib/db";
 import { courseGrants, courseLessons, courseModules, courseReviews, courses, enrollments, exams, media, users } from "@/lib/db/schema";
 import { courseNewsFresh, removeNews, ringNews, saveNews, type Announcement } from "@/lib/courses/news";
-import { isProTool } from "@/lib/courses/access-rules";
+import { isProTool, proSplit } from "@/lib/courses/access-rules";
 import { videoEmbed } from "@/lib/courses/video";
 import { slugify } from "@/lib/slug";
 
@@ -432,6 +432,30 @@ export async function saveLesson(_p: ActionState, form: FormData): Promise<Actio
   await logActivity(user.id, "course.lesson.update", { type: "course", id: old.courseId }, { lesson: d.title, kind: d.kind });
   refresh();
   return { ok: true, id: d.id };
+}
+
+/** Free and Pro lessons of a whole course in one go; null takes every Pro mark away. Free previews stay as they are. */
+export async function splitCourse(courseId: string, how: { free: number; first: boolean } | null): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(courseId).success || !(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
+  const d = z.object({ free: z.number().int().min(0).max(20), first: z.boolean() }).nullable().safeParse(how);
+  if (!d.success) return { error: "Check the numbers" };
+  const rows = await db
+    .select({ id: courseLessons.id, module: courseLessons.moduleId })
+    .from(courseLessons)
+    .innerJoin(courseModules, eq(courseModules.id, courseLessons.moduleId))
+    .where(eq(courseLessons.courseId, courseId))
+    .orderBy(asc(courseModules.sort), asc(courseModules.title), asc(courseLessons.sort));
+  const chapters = new Map<string, string[]>();
+  for (const r of rows) chapters.set(r.module, [...(chapters.get(r.module) ?? []), r.id]);
+  const pro = d.data ? proSplit([...chapters.values()], d.data.free, d.data.first) : [];
+  // One statement, so nobody ever sees a course half split.
+  await db.update(courseLessons).set({ pro: pro.length ? sql`${inArray(courseLessons.id, pro)}` : false }).where(eq(courseLessons.courseId, courseId));
+  await touch(courseId);
+  await logActivity(user.id, "course.lesson.split", { type: "course", id: courseId }, { ...d.data, pro: pro.length });
+  const told = await tellPages(await builtinOf(courseId));
+  refresh();
+  return told ? { ok: true } : { error: NOT_TOLD };
 }
 
 export async function moveLesson(lessonId: string, dir: -1 | 1): Promise<ActionState> {

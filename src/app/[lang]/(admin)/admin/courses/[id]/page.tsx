@@ -12,6 +12,7 @@ import { courseGrantsAdmin, curriculum, getCourseAdmin } from "@/lib/admin/queri
 import { CourseGrants } from "@/components/admin/forms/course-grants";
 import { roleAtLeast } from "@/lib/auth/session";
 import { canEditCourse } from "@/lib/auth/ownership";
+import { ProSplit } from "@/components/admin/forms/pro-split";
 import { requireRole } from "@/lib/auth/session";
 import { courseAnalytics } from "@/lib/courses";
 import { courseNewsFresh } from "@/lib/courses/news";
@@ -99,8 +100,9 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
         <Card className="flex flex-col gap-3">
           <div>
             <h2 className="text-lg font-bold text-brand-deep">Curriculum</h2>
-            <p className="text-sm text-muted-foreground">Built in: chapters and lessons follow the code on every deploy. Open a lesson to make it a free preview or Pro.</p>
+            <p className="text-sm text-muted-foreground">Built in: chapters and lessons follow the code on every deploy. Open a lesson to make it a free preview or Pro, or to give it a video.</p>
           </div>
+          <ProSplit courseId={course.id} access={course.access} chapters={modules.map((m) => m.lessons.map((l) => l.id))} />
           {modules.map((m) => (
             <div key={m.id}>
               <p className="mb-1 text-sm font-semibold">{m.title}</p>
@@ -111,6 +113,7 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
                       <span className="min-w-0 flex-1 truncate">{l.title}</span>
                       {l.preview && <Badge value="preview">preview</Badge>}
                       {l.pro && <Badge value="pro">Pro</Badge>}
+                      {l.videoUrl && <Badge value="video">video</Badge>}
                       <span className="text-xs tabular-nums text-muted-foreground">{l.done} done</span>
                     </Link>
                   </li>

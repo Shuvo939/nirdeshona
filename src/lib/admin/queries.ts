@@ -464,6 +464,7 @@ export async function getCourseAdmin(id: string) {
         minutes: courseLessons.minutes,
         preview: courseLessons.preview,
         pro: courseLessons.pro,
+        videoUrl: courseLessons.videoUrl,
         builtinKey: courseLessons.builtinKey,
         sort: courseLessons.sort,
         examId: courseLessons.examId,
